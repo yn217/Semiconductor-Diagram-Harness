@@ -2,16 +2,19 @@
 // router for the harness placement. Node rectangles and pin positions are
 // taken from an existing layout (default: the own engine's automatic layout
 // in samples/placement), only the wires are re-routed.
-// Usage: node scripts/poc/libavoid.js EXAMPLE [OUT_DIR] [LAYOUT_JSON]
+// Usage: node scripts/poc/libavoid.js EXAMPLE [OUT_DIR] [LAYOUT_JSON|''] [hyperedge|pins]
+// 'pins' reproduces the first attempt (one connector per sink, a fresh pin
+// class per use): libavoid falls back to straight diagonal lines for the
+// connectors it cannot attach, which is the defect seen in the review.
 import { readFileSync } from 'node:fs'
 import { AvoidLib } from 'libavoid-js'
 import { load, clean, toRoutes, measure, save, labelSize, key } from './common.js'
 import { pen } from '../../harness/layout.js'
 import { segments, overlaps } from '../../harness/geometry.js'
 
-const [ex = 'detail', out = 'runs/poc', file] = process.argv.slice(2)
+const [ex = 'detail', out = 'runs/poc', file = '', variant = 'hyperedge'] = process.argv.slice(2)
 const { top, nets } = load(ex)
-const base = JSON.parse(readFileSync(file ?? 'samples/placement/' + ex + '-auto.layout.json'))
+const base = JSON.parse(readFileSync(file || 'samples/placement/' + ex + '-auto.layout.json'))
 await AvoidLib.load()
 const A = AvoidLib.getInstance()
 const t0 = performance.now()
@@ -48,7 +51,11 @@ function pin(endKey) {
 const conns = []
 for (const n of nets) {
   const src = { shape: shapes.get(n.source.instance_id), pin: pin(key(n.source)) }
-  if (n.sinks.length === 1) {
+  if (n.sinks.length === 1 || variant === 'pins') {
+    if (variant === 'pins') {
+      conns.push({ net: n, parts: n.sinks.map((s) => ({ sink: s, c: router.addConnector({ shape: shapes.get(n.source.instance_id), pin: pin(key(n.source)) }, { shape: shapes.get(s.instance_id), pin: pin(key(s)) }) })) })
+      continue
+    }
     const s = n.sinks[0]
     conns.push({ net: n, parts: [{ sink: s, c: router.addConnector(src, { shape: shapes.get(s.instance_id), pin: pin(key(s)) }) }] })
     continue
@@ -91,6 +98,6 @@ for (const r of routes) {
   placed.push(r.label)
 }
 const l = { ...base, id: 'libavoid', routes, port_positions: base.port_positions }
-const result = { library: 'libavoid-js 0.5.0', placement: 'own engine (auto)', example: ex, ms, ...measure(top, l) }
-save(out, ex + '-libavoid', top, l, result)
+const result = { library: 'libavoid-js 0.5.0', variant, placement: 'own engine (auto)', example: ex, ms, ...measure(top, l) }
+save(out, ex + '-libavoid' + (variant === 'pins' ? '-pins' : ''), top, l, result)
 console.log(JSON.stringify(result))

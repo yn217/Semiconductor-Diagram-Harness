@@ -1,5 +1,5 @@
 // Hard gate report over the committed drawings: every example (hand and
-// automatic placement, samples/placement) and every PoC output (samples/poc).
+// automatic placement and its top-3 candidates, samples/placement) and every PoC output (samples/poc).
 // Usage: node scripts/hardgate-report.js [OUT=samples/hardgate]
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,8 +15,9 @@ function check(ex, source, layoutFile, svgFile) {
   const r = hardGate(top, l, svg)
   rows.push({ example: ex, source, layout: layoutFile.split(String.fromCharCode(92)).join('/'), svg_checked: !!svg, legal: r.legal && !!svg, counts: r.counts, violations: r.violations })
 }
-for (const f of readdirSync('samples/placement').filter((f) => /-(hand|auto)\.layout\.json$/.test(f))) {
-  const [, ex, mode] = f.match(/^(.*)-(hand|auto)\.layout\.json$/)
+// Hand, selected automatic, and the saved top-3 automatic candidates.
+for (const f of readdirSync('samples/placement').filter((f) => /-(hand|auto|auto-top\d)\.layout\.json$/.test(f))) {
+  const [, ex, mode] = f.match(/^(.*?)-(hand|auto|auto-top\d)\.layout\.json$/)
   check(ex, 'own ' + mode, join('samples/placement', f), join('samples/placement', f.replace('.layout.json', '.svg')))
 }
 for (const ex of readdirSync('samples/poc').filter((d) => !d.includes('.'))) {

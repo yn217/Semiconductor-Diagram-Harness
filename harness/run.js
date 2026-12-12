@@ -389,6 +389,27 @@ function controlOnly(results) {
         '。ARCH-003 では残してよいが、図で役割が伝わるか目視で確認する。'
     : ''
 }
+// Write a generated run. Hard gate (docs/30): a drawing whose rendering
+// misstates the circuit is not a deliverable; only the evidence is kept
+// under rejected/ and the call fails. Exported for the rejection test: the
+// layout engine itself refuses most such drawings before this point.
+export function writeRun(out, files) {
+  const verdicts = JSON.parse(files['validation.json']).rule_results ?? []
+  const hard = verdicts.filter((r) => r.rule_id.startsWith('HG-') && r.status === 'FAIL')
+  if (hard.length) {
+    mkdirSync(join(out, 'rejected'), { recursive: true })
+    for (const name of ['validation.json', 'review.md', 'layout.json', 'diagram.svg'])
+      if (files[name]) writeFileSync(join(out, 'rejected', name), files[name], { flag: 'wx' })
+    throw new Error('hard gate: ' + hard.map((r) => r.rule_id + ' ' + r.affected_ids.slice(0, 3).join('; ')).join(' | '))
+  }
+  mkdirSync(out, { recursive: true })
+  mkdirSync(join(out, 'overlays'))
+  mkdirSync(join(out, 'modules'))
+  mkdirSync(join(out, 'quality'))
+  mkdirSync(join(out, 'physical'))
+  for (const [name, body] of Object.entries(files))
+    writeFileSync(join(out, name), body, { flag: 'wx' })
+}
 export function generate(dir, out, operationFile, placement) {
   check(!existsSync(out), 'output exists: ' + out)
   let files
@@ -410,23 +431,7 @@ export function generate(dir, out, operationFile, placement) {
     )
     throw error
   }
-  // Hard gate (docs/30): a drawing whose rendering misstates the circuit is
-  // not a deliverable. Keep the evidence under rejected/ and fail.
-  const verdicts = JSON.parse(files['validation.json']).rule_results ?? []
-  const hard = verdicts.filter((r) => r.rule_id.startsWith('HG-') && r.status === 'FAIL')
-  if (hard.length) {
-    mkdirSync(join(out, 'rejected'), { recursive: true })
-    for (const name of ['validation.json', 'review.md', 'layout.json', 'diagram.svg'])
-      if (files[name]) writeFileSync(join(out, 'rejected', name), files[name], { flag: 'wx' })
-    throw new Error('hard gate: ' + hard.map((r) => r.rule_id + ' ' + r.affected_ids.slice(0, 3).join('; ')).join(' | '))
-  }
-  mkdirSync(out, { recursive: true })
-  mkdirSync(join(out, 'overlays'))
-  mkdirSync(join(out, 'modules'))
-  mkdirSync(join(out, 'quality'))
-  mkdirSync(join(out, 'physical'))
-  for (const [name, body] of Object.entries(files))
-    writeFileSync(join(out, name), body, { flag: 'wx' })
+  writeRun(out, files)
   return JSON.parse(files['validation.json']).status
 }
 export function verify(dir) {

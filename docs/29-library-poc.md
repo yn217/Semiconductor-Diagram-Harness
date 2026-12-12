@@ -126,14 +126,21 @@ ELK の H1 は合法だが、曲がりが 204〜222 本のフローチャート�
 
 ## 6. 画像レビュー（v0.11 追加指示）への対応
 
-レビューで見た 3 枚（ELK、独自配置+libavoid、CP-SAT+libavoid）は PoC 出力であり、v0.10 の正式出力ではない。
-ただし、指摘された欠陥の一部は v0.10 の検査器では FAIL にならなかった。
-v0.11 で描画結果の Hard Gate（[30-hard-gate](30-hard-gate.md)）を実装し、次を確認した。
+レビューで見た 3 枚は、どれも PoC の途中出力で、v0.10 の正式出力ではない。
+対応関係を訂正したうえで、指摘された欠陥と、それを検出する Hard Gate 規則（[30-hard-gate](30-hard-gate.md)）を対応付ける。
+件数は [samples/hardgate/report.json](../samples/hardgate/report.json) による。
 
-- Acc 2/Acc 3 の出力が同じ縦線に乗る短絡（CP-SAT+libavoid）を検出する。HG-005 は線分重複、HG-006 は「2 本の Net が 1 つに接続されて見える」として FAIL にする。
-- libavoid の斜め配線、矢印の食い込み、別 Net 上の接続点も HG-002/004/005 で検出する。
-- SVG の実描画範囲で文字衝突を判定する（HG-008）。libavoid 系のバス幅ラベルと配線の衝突を検出する。
-- 独自エンジンの全 12 作例（hand 11、auto 12）は HG 違反 0 件である（[samples/hardgate/table.md](../samples/hardgate/table.md)）。
+| 画像 | 実体 | 指摘された欠陥 | 検出する規則（Vector MAC の件数） |
+|---|---|---|---|
+| 1枚目 | Graphviz（`detail-graphviz`） | Lane 名と RAM 枠、Coeff FF と 16、16 同士、Acc FF と 40、41bit ADD と 41 の重なり | HG-008（33 件。例: 「Lane 0」と記号 b0、「Coeff FF」と「16」、「41 bit」と「41」、「Acc 0」と「40」）。加えて Port 無視が HG-003（157 件） |
+| 2枚目 | 独自配置 + libavoid の最初の試行（Pin を接続ごとに作る方式）。上書きしていたので `libavoid.js ... pins` で再現した（`detail-libavoid-pins`） | Coeff FF からの斜め配線、MUL 内部への矢印、Acc 内部からの Feedback、ADD の文字と配線の重なり、記号内部の接続点 | HG-002 斜め配線 22 件、HG-004 記号貫通・矢印の食い込み・記号内部の接続点 61 件、HG-005 86 件、HG-006 短絡 5 件、HG-008 161 件 |
+| 3枚目 | 独自配置 + libavoid（Hyperedge 版、`detail-libavoid`）。CP-SAT 版ではない | Acc 2/Acc 3 の出力が同じ縦線に乗り、接続ドットまで描かれる。下側の 41bit ADD に入力が 1 本しか見えない | HG-005（線分重複・別 Net 上の接続点）、HG-006「2 本の Net が 1 つに接続されて見える（短絡）」、HG-003「1 つの入力点に複数の Net」 |
+
+再現した 2 枚目は元の画像と同一ではない。
+同じ方式（接続ごとの Pin、libavoid が接続できない分を斜めの直線で代替）で再生成したものであり、欠陥の種類は同じである。
+
+独自エンジンの全描画は HG 違反 0 件である。
+対象は 12 作例の hand 11 件、auto 12 件、保存済みの上位 3 候補 33 件である（[samples/hardgate/table.md](../samples/hardgate/table.md)）。
 
 未対応のまま残っている項目:
 - Lane 一致度の再定義

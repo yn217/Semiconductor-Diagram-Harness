@@ -3,7 +3,10 @@
 // crossing and legal dots from being flagged.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { writeRun } from '../harness/run.js'
 import { drawingGate, hardGate } from '../harness/hardgate.js'
 import { render, svg } from '../harness/render.js'
 import { inspect } from '../harness/model.js'
@@ -126,6 +129,32 @@ test('HG-004/HG-003 reject: wire through a symbol and into a port from inside', 
   const r = mutate((l) => (route(l, 'n1').points = [[60, 20], [230, 20], [230, 60], [200, 60]]))
   assert.ok(rules(r).has('HG-004'))
   assert.ok(rules(r).has('HG-003'))
+})
+
+test('HG-004 reject: arrow head pushed into a symbol and a junction inside a symbol', () => {
+  // H grows upwards over the arrow head of n4 (the port stays where it was).
+  let r = mutate((l) => Object.assign(l.node_rects.H, { y: 174, h: 36 }))
+  assert.ok(r.violations.some((v) => v.rule === 'HG-004' && /矢印が記号に食い込む H/.test(v.message)))
+  // C widens over the branch point of n3.
+  r = mutate((l) => Object.assign(l.node_rects.C, { w: 120 }))
+  assert.ok(r.violations.some((v) => v.rule === 'HG-004' && /接続点が記号内部 C/.test(v.message)))
+})
+
+test('HG generate output: an HG FAIL writes only rejected/ evidence and fails; a pass writes the run', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hg-run-'))
+  const files = (status) => ({
+    'validation.json': JSON.stringify({ status: status === 'FAIL' ? 'FAIL' : 'BLOCKED', rule_results: [{ rule_id: 'HG-006', status, affected_ids: ['dot: total2+total3 short'] }] }),
+    'review.md': '# review',
+    'layout.json': '{}',
+    'diagram.svg': '<svg/>',
+  })
+  const bad = join(dir, 'bad')
+  assert.throws(() => writeRun(bad, files('FAIL')), /hard gate: HG-006/)
+  assert.ok(existsSync(join(bad, 'rejected', 'diagram.svg')) && existsSync(join(bad, 'rejected', 'validation.json')))
+  assert.ok(!existsSync(join(bad, 'diagram.svg')))
+  const good = join(dir, 'good')
+  writeRun(good, files('PASS'))
+  assert.ok(existsSync(join(good, 'diagram.svg')) && !existsSync(join(good, 'rejected')))
 })
 
 test('HG-002 reject: diagonal wire', () => {

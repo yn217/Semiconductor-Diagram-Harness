@@ -40,7 +40,7 @@ HG-008 MUST: 実際に描画した SVG の文字は、ほかの文字、配線�
 | 経路 | 扱い |
 |---|---|
 | 自動配置の候補（`auto.js`） | 違反があれば候補を棄却する（`acceptGeometry`） |
-| 正式生成（`generate`） | HG の FAIL があれば成果物を出力しない。`rejected/` に Layout・SVG・検査結果を残し、生成失敗にする |
-| 外部 Layout 検査（`judge-layout`） | HG-001〜HG-008 で判定する |
+| 正式生成（`generate`） | HG の FAIL があれば成果物を出力しない。`rejected/` に Layout・SVG・検査結果を残し、生成失敗（終了コード 1）にする（`writeRun`）。ただし、記号の重なりなど多くの欠陥はレイアウトエンジン自体が先に拒否する。その場合は従来どおり、最上位の validation.json に FAIL と理由を記録して生成失敗にする |
+| 外部 Layout 検査（`check-layout`） | HG-001〜HG-008 で判定する |
 | 外部ライブラリ PoC（`scripts/poc`） | 同じ検査器で合否を付ける |
 | 単体の確認 | `node scripts/hardgate-check.js EXAMPLE LAYOUT [SVG] [N]` |
