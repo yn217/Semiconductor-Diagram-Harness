@@ -117,3 +117,6 @@ node --test tests/*.test.js
 
 ## 現在のClaude開発Goal
 - [複雑な半導体回路図生成ハーネスの構築](docs/claude-goal-complex-diagrams.md) — View Planning、Interface Bundle、階層・配置配線・FF段数・品質検査の継続開発指示。
+
+## Astra開発・評価Goal
+- [複雑回路の評価・仕様改善・独立レビュー](docs/astra-goal-complex-diagrams.md) — Claudeの実装と分担し、評価サンプル、期待値、画像レビュー、修正要求を担当する。
