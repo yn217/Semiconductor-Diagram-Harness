@@ -6,6 +6,7 @@ import { segments, strip, overlaps } from './geometry.js'
 import { width as advance, bus, inkRect } from './layout.js'
 import { recognize } from './structure.js'
 import { drawingGate } from './hardgate.js'
+import { laneConsistency } from './lanes.js'
 import { pipelines } from './pipeline.js'
 
 const round = (x) => Math.round(x * 100) / 100
@@ -69,6 +70,8 @@ function measure(id, { top, l, comparison }, reasons = {}) {
   const out = { id, structure: structure.kinds }
   // HG-001..HG-008 (docs/30): judged on the drawing, never on the IR alone.
   out.hard = comparison?.report?.hard ?? drawingGate(top, l)
+  // LC-001 (docs/31): attribute-by-attribute consistency of repeated lanes.
+  out.lanes = laneConsistency(top, l, structure)
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const shown = top.nets.filter(visible)
 
@@ -541,6 +544,20 @@ export const VALIDATORS = {
       },
     ]),
   ),
+  'LC-001': (ctx) => {
+    const sets = ctx.views.flatMap((v) => v.lanes.map((x) => ({ view: v.id, ...x })))
+    if (!sets.length) return na('no repeated lanes recognised (structure.parallel is empty)')
+    const bad = sets.flatMap((x) => [
+      ...x.structural.map((e) => x.view + ': structural ' + e.edge + ' missing in ' + e.missing.join(',')),
+      ...x.mismatches.map((m) => x.view + ': ' + m.lane + ' ' + m.attribute + ' ' + m.element),
+    ])
+    return verdict(
+      bad,
+      sets.map((x) => ({ view: x.view, kind: x.kind, lanes: x.lanes, consistency: x.consistency, aspects: x.aspects, allowed: x.allowed.length })),
+      'repeated lanes identical in every compared attribute (symbols, ports, routes, bends, feedback, labels, frame)',
+      'harness/lanes.js on layout.json',
+    )
+  },
   'RT-002': (ctx) => {
     const s = all(ctx, (v) => v.shared_segments)
     return verdict(s, { shared_segments: s }, 'no collinear overlap between different nets', 'normalized segments')

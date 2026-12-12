@@ -73,7 +73,7 @@ for (const r of rows) {
   r.illegal_reasons = why
 }
 writeFileSync(join(out, 'metrics.json'), JSON.stringify(rows, null, 1))
-const cols = ['example', 'variant', 'legal', 'hard', 'area', 'total_length', 'total_bends', 'max_bends', 'crossings', 'missing_arrows', 'geometry_issues', 'shared_segments', 'lane_consistency', 'ms']
+const cols = ['example', 'variant', 'legal', 'hard', 'area', 'total_length', 'total_bends', 'max_bends', 'crossings', 'missing_arrows', 'geometry_issues', 'shared_segments', 'lane_consistency', 'lane_offset_consistency', 'ms']
 const fmt = (v) => (v === undefined || v === null ? '-' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v))
 const table = ['| ' + cols.join(' | ') + ' |', '|' + cols.map(() => '---').join('|') + '|', ...rows.map((r) => '| ' + cols.map((c) => (r.failed && c === 'area' ? 'FAILED: ' + r.failed : fmt(r[c]))).join(' | ') + ' |')]
 writeFileSync(join(out, 'table.md'), table.join('\n') + '\n')
