@@ -4,6 +4,8 @@ import { visible, check, json, hash, key } from './model.js'
 import { structuredPlan } from './placer.js'
 import { combPlan, arrayOf } from './comb.js'
 import { treePlan } from './tree.js'
+import { xbarPlan } from './xbar.js'
+import { labelReport } from './labels.js'
 import { layoutMetrics } from './metrics.js'
 import { readFileSync } from 'node:fs'
 
@@ -479,6 +481,29 @@ export function choose(top, plan, attempts, comparison = {}) {
           attempts.push({ variant: 'tree', params, error: e.message.slice(0, 120) })
         }
       }
+  // Switch template candidates (xbar.js): two arrays sharing one hub set,
+  // inputs left, outputs right, datapath hub on the centre line.
+  if (variants[0] !== 'fixed' && xbarPlan(top, plan))
+    for (const track of [24, 32])
+      for (const rowGap of [24, 40])
+        for (const hubRow of [false, true]) {
+          const params = { track, rowGap, hubRow }
+          try {
+            const candidate = xbarPlan(top, plan, params)
+            const l = layout(top, candidate)
+            const report = acceptGeometry(evaluate(top, l))
+            // The template also has to pass LBL-001 (labels.js), the same test
+            // the validator applies: a label with no attributable position
+            // would otherwise be drawn ambiguously.
+            const bad = labelReport(l.routes).filter((r) => r.issues.length)
+            check(!bad.length, 'LBL-001 ' + bad.map((r) => r.net + ' ' + r.issues.join('/')).join('; '))
+            const entry = { variant: 'xbar', params, ...report.metrics, centers: candidate.centers }
+            attempts.push(entry)
+            solutions.push({ l, entry, report })
+          } catch (e) {
+            attempts.push({ variant: 'xbar', params, error: e.message.slice(0, 120) })
+          }
+        }
   // Structure-aware candidates from the optimisation loop.
   let structured = null
   if (variants[0] !== 'fixed') {
@@ -516,9 +541,9 @@ export function choose(top, plan, attempts, comparison = {}) {
     [0.86, 1],
     [1, 0.86],
   ]
-  // Uniform rescaling only refines the legacy variants; structured plans
-  // carry pins and frame reserves that a rescale would not preserve.
-  if (variants[0] !== 'fixed' && base.variant !== 'structured')
+  // Uniform rescaling only refines the legacy variants; structured and xbar
+  // plans carry pins and fixed wire points that a rescale would not preserve.
+  if (variants[0] !== 'fixed' && base.variant !== 'structured' && base.variant !== 'xbar')
     for (const [sx, sy] of trials) {
       const variant = base.variant,
         scale = [sx, sy]
