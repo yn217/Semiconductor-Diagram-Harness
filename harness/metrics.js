@@ -4,6 +4,7 @@
 import { segments, bounds } from './geometry.js'
 import { visible } from './model.js'
 import { recognize } from './structure.js'
+import { laneConsistency } from './lanes.js'
 
 const round = (x) => Math.round(x * 100) / 100
 const len = (pts) =>
@@ -44,7 +45,9 @@ function laneShape(l, ids, routes) {
   return JSON.stringify({ nodes, shapes })
 }
 
-export function layoutMetrics(top, l, structure = recognize(top)) {
+// opts.repeated = false skips the lane comparison (docs/31). Candidate scoring
+// does not use it, so the placement loop does not pay for it.
+export function layoutMetrics(top, l, structure = recognize(top), opts = {}) {
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const routeLen = l.routes.map((r) => len(r.points))
   const bendCounts = l.routes.map((r) => r.points.length - 2)
@@ -99,8 +102,9 @@ export function layoutMetrics(top, l, structure = recognize(top)) {
       ),
     )
     const same = shapes.filter((s) => s === shapes[0]).length
-    return { groups: p.lanes, consistency: round(same / shapes.length), gaps: gapsY }
+    return { groups: p.lanes, offset_consistency: round(same / shapes.length), gaps: gapsY }
   })
+  const repeated = opts.repeated === false ? [] : laneConsistency(top, l, structure)
   const groupWhitespace = Object.fromEntries(
     top.groups.map((g) => {
       const r = l.group_rects[g.id]
@@ -134,7 +138,12 @@ export function layoutMetrics(top, l, structure = recognize(top)) {
       const all = lanes.flatMap((x) => x.gaps)
       return all.length ? round(all.reduce((a, b) => a + b, 0) / all.length) : null
     })(),
-    lane_consistency: lanes.length ? round(Math.min(...lanes.map((x) => x.consistency))) : null,
+    // lane_consistency: every compared attribute (docs/31-lane-consistency.md).
+    // lane_offset_consistency: the earlier definition (node offsets and
+    // intra-lane route shapes only), kept for comparison with old reports.
+    lane_consistency: repeated.length ? round(Math.min(...repeated.map((x) => x.consistency))) : null,
+    lane_offset_consistency: lanes.length ? round(Math.min(...lanes.map((x) => x.offset_consistency))) : null,
+    repeated_structure: repeated,
     group_whitespace: groupWhitespace,
     stage_alignment: byStage.size ? round(aligned / byStage.size) : null,
     min_font_px: 10,

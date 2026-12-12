@@ -142,7 +142,7 @@ ELK の H1 は合法だが、曲がりが 204〜222 本のフローチャート�
 独自エンジンの全描画は HG 違反 0 件である。
 対象は 12 作例の hand 11 件、auto 12 件、保存済みの上位 3 候補 33 件である（[samples/hardgate/table.md](../samples/hardgate/table.md)）。
 
-未対応のまま残っている項目:
-- Lane 一致度の再定義
-  - 現行の `lane_consistency` はブロックの相対配置だけを見ている
-  - 配線経路、曲がり位置、ラベル位置は比較していない
+Lane 一致度の再定義は [31-lane-consistency](31-lane-consistency.md) で対応した。
+新定義では、記号・Port・配線・曲がり・Feedback・ラベル・枠をすべて比較する。
+Vector MAC の自動配置は 0.75（旧定義 1.0）で、Lane 3 の係数バスラベルの位置だけが異なる。
+PoC 各方式の値（新旧両方）は [samples/poc/table.md](../samples/poc/table.md) にある。

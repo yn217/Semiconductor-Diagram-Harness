@@ -1452,6 +1452,7 @@
       "text_hash": "ec70f0f33c03c6c0",
       "tests": {
         "positive": [
+          "placer.test.js: Vector MAC: automatic placement beats the hand placement on area, length, bends and lane gap",
           "rules.test.js: FLOW-007 / RT-006 parallel buses with width-only labels"
         ],
         "negative": [
@@ -3256,6 +3257,36 @@
         ]
       },
       "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
+    },
+    {
+      "rule_id": "LC-001",
+      "source": "31-lane-consistency.md:25",
+      "severity": "SHOULD",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "構造認識で同型と判定した Lane は、記号の相対座標、記号の寸法、Port の相対座標・側面・順序、配線経路、曲がり位置、Feedback 形状、Lane 境界をまたぐ配線の Lane 内部分、バスラベル位置、機能グループ枠の寸法と見出し位置がすべて一致すること。ブロックの並びが同じだけで一致とはしない。",
+      "text_hash": "52ad820440e7032a",
+      "tests": {
+        "positive": [
+          "lanes.test.js: LC-001 lane consistency: committed Vector MAC auto layout, §5 finding (lane 3 coefficient label)",
+          "lanes.test.js: LC-001 lane consistency: identical lanes score 1.0, also after translating the whole drawing",
+          "lanes.test.js: LC-001 lane consistency: wiring outside the lane frame is not part of the lane"
+        ],
+        "negative": [
+          "lanes.test.js: LC-001 lane consistency rejects: a changed boundary stub is a boundary_route mismatch",
+          "lanes.test.js: LC-001 lane consistency rejects: a different feedback shape is a feedback_shape mismatch",
+          "lanes.test.js: LC-001 lane consistency rejects: a missing intra-lane net is a structural mismatch",
+          "lanes.test.js: LC-001 lane consistency rejects: a moved bend is a route_path and route_bends mismatch",
+          "lanes.test.js: LC-001 lane consistency rejects: a port on another side is a port_side mismatch",
+          "lanes.test.js: LC-001 lane consistency rejects: a resized frame is a frame_size mismatch",
+          "lanes.test.js: LC-001 lane consistency rejects: a resized symbol is a node_size mismatch",
+          "lanes.test.js: LC-001 lane consistency rejects: a shifted bus label is a label_position mismatch",
+          "lanes.test.js: LC-001 lane consistency rejects: swapped port order is a port_order mismatch"
+        ]
+      },
+      "fix": "See 31-lane-consistency.md",
       "revisions": []
     },
     {
