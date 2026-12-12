@@ -12,3 +12,7 @@ samples/results/<case-id>/ に spec.md, circuit.json, layout.json, manifest.json
 生成担当とは別のレビューで元spec/IRと実画像を確認。接続、階層、FF、幅、記号、配線曲がり/交差、余白、文字、減光、処理順、帯域/物理仮定を項目別PASS/FAIL/NOT_CHECKED/N/A。問題は画像名・座標・instance/net ID・仕様ID・修正指示・優先度を記録。docs/04のhard gateと採点を適用。画像未確認でPASS禁止。修正前後の画像と指標を保存し再レビュー。承認済みのみgoldenへ昇格。
 ## 状態管理
 PLANNED→SPEC_READY→GENERATED→REVIEW_REQUIRED→CHANGES_REQUIREDまたはACCEPTED。生成者の自己採点だけでACCEPTEDにしない。初期状態は全件PLANNED。ユーザーがレビューを依頼した時点で登録済みPR/画像を取得して評価する。自動監視を意味しない。
+
+
+## 追加62件の作業順
+samples/specs/flow-control-extended.md、memory-interconnect.md、clock-power-cdc.md、cpu-gate-dsp.md、peripheral-system.md を対象に追加。FC10/13/14/15、MI01/05/07、CG01/06/09、CP03/07、PS08/10を優先し、H1〜H3とJPEG等の既存優先ケースを並行する。各IDを独立成果物として登録し、同型反復や概要図のみで完了しない。作図機能の不足はハーネス側の修正課題とする。参考資料: https://opentitan.org/book/hw/ip/index.html , https://opentitan.org/book/hw/ip/dma/doc/theory_of_operation.html , https://opentitan.org/book/hw/ip/i3c/doc/programmers_guide.html 。追加ケースは独自評価用構成でありOpenTitan RTLの忠実な再現を主張しない。
