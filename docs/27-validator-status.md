@@ -8,8 +8,8 @@ HG の FAIL がある候補は自動配置の比較から除外する。正式�
 LC-001（[31-lane-consistency](31-lane-consistency.md)）は同型 Lane の視覚的一致を、記号・Port・配線・曲がり・Feedback・ラベル・枠の項目ごとに判定する（SHOULD、計測専用）。
 GL-007（ゲートレベル図は矢印なし）と SYM-005（DFF の縦横比 1:1.15）と SYM-006（ゲート外形が寸法表どおり）と SYM-007（1:N・N:1 の switch を台形で描く）は自動判定する。矢印の方針は図ごとに `arrow_policy` で決まり、HG-007 は方針に合わない矢印も検出する。
 
-v0.12 で View Planning と Interface Bundle の規則（VIEW-001〜VIEW-005、IFB-001〜IFB-006、[32-view-planning](32-view-planning.md)）を追加した。
-- IFB-001〜IFB-006 は View IR と Circuit IR の対応、および描画上の Bundle 表現を判定する。HG と同じく、FAIL なら成果物を出力しない。Detail 表示では NOT_APPLICABLE。
+v0.12 で View Planning と Interface Bundle の規則（VIEW-001〜VIEW-005、IFB-001〜IFB-007、[32-view-planning](32-view-planning.md)）を追加した。
+- IFB-001〜IFB-007 は View IR と Circuit IR の対応、および描画上の Bundle 表現を判定する。HG と同じく、FAIL なら成果物を出力しない。Detail 表示では NOT_APPLICABLE。
 - VIEW-001（Circuit IR の不変）と VIEW-004（Port 数だけで伸びた箱）は自動判定する。
 - VIEW-002・VIEW-003・VIEW-005 の検査器は未実装（NOT_CHECKED）。
 

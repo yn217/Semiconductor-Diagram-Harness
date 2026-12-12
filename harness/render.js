@@ -2,7 +2,7 @@ import { netFamilies } from './families.js'
 import { overlayObstacles, reserveArrow, reserveAll, wireHighlight } from './arrows.js'
 import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
-import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET } from './layout.js'
+import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel } from './layout.js'
 import { check, validate } from './model.js'
 import { arrowPolicy } from './view.js'
 
@@ -45,6 +45,13 @@ function halo(points, w) {
   p[0] = trim(p[0], p[1], 6)
   p[p.length - 1] = trim(p.at(-1), p.at(-2), 12)
   return `<polyline data-halo="1" class="halo" points="${p.join(' ')}" fill="none" stroke="white" stroke-width="${w + 4}"/>`
+}
+function core(points, w, end) {
+  if (end) {
+    const [x, y] = points.at(-1), [u, v] = points.at(-2)
+    points = [...points.slice(0, -1), [x - Math.sign(x - u) * 8, y - Math.sign(y - v) * 8]]
+  }
+  return `<polyline data-inner="1" points="${points.join(' ')}" fill="none" stroke="white" stroke-width="${w - 3}"/>`
 }
 function line(points, w, color = ink, end = true, hollow = false) {
   const [x, y] = points.at(-1),
@@ -158,9 +165,12 @@ export function render(top, l) {
   const title = top.name,
     legend =
       'Bus labels in bits    /    Dashed: function    /    Crossing: no join' +
-      (l.routes.some((r) => r.junction) ? '    /    Dot: junction' : '') +
-      (top.nets.some((n) => n.kind === 'bundle')
+      (l.routes.some((r) => r.junction && !top.nets.find((n) => n.id === r.net_id)?.indexed) ? '    /    Dot: junction' : '') +
+      (top.nets.some((n) => n.kind === 'bundle' && !n.indexed)
         ? '    /    Double line: interface bundle (net count, not a bus width)'
+        : '') +
+      (top.nets.some((n) => n.indexed)
+        ? '    /    N × Wb: N independent channels, [n] to member n'
         : '') +
       (top.instances.some((n) => n.gate)
         ? '    /    Clock and control wires omitted'
@@ -216,17 +226,31 @@ export function render(top, l) {
   }
   for (const n of top.instances) s += symbol(n, l.node_rects[n.id], l.port_positions)
   const arrows = arrowPolicy(top) !== 'none'
+  const cores = []
   for (const r of l.routes) {
     const b = r.label,
       n = top.nets.find((n) => n.id === r.net_id)
+    // IFB-007: a reverse indexed bundle (members drive the hub) is drawn from
+    // the hub: its root route is reversed so the head points into the hub,
+    // and its taps carry no head.
+    const rev = n.indexed && n.flow === 'reverse'
+    const pts = rev && !r.junction ? [...r.points].reverse() : r.points
+    const head = arrows && !(rev && r.junction)
+    const color = fam.colors.get(r.net_id) ?? ink
     s +=
       `<g id="net-${r.net_id}${r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : ''}" class="trace-${r.net_id}"><title>${r.net_id}</title>` +
-      halo(r.points, r.stroke) +
-      line(r.points, r.stroke, fam.colors.get(r.net_id) ?? ink, arrows, n.kind === 'bundle')
-    if (r.junction)
-      s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${fam.colors.get(r.net_id) ?? ink}"/>`
-    s += text(b.x + b.w / 2, b.y + b.h / 2, bus(n), 11) + '</g>'
+      halo(pts, r.stroke) +
+      line(pts, r.stroke, color, head, n.kind === 'bundle' && !n.indexed)
+    // Indexed bundles: the white cores of trunk and taps are drawn after all
+    // their outlines, so a tap opens into the trunk (no electrical dot).
+    if (n.indexed) cores.push(core(pts, r.stroke, head))
+    if (r.junction && !n.indexed)
+      s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${color}"/>`
+    s += text(b.x + b.w / 2, b.y + b.h / 2, routeLabel(n, r), 11)
+    if (r.bundle_label) s += text(r.bundle_label.x + r.bundle_label.w / 2, r.bundle_label.y + r.bundle_label.h / 2, trunkLabel(n), 11)
+    s += '</g>'
   }
+  if (cores.length) s += '<g class="bundle-core">' + cores.join('') + '</g>'
   return { base: s + '</g>', frame }
 }
 export function svg({ base, frame }, layer = '', extra = 0) {

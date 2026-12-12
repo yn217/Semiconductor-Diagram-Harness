@@ -1,6 +1,6 @@
 import { DFF } from './gates.js'
 import { bounds, segments, strip, overlaps } from './geometry.js'
-import { bus, inkRect } from './layout.js'
+import { inkRect, routeLabel, trunkLabel } from './layout.js'
 import { reserveAll, tipBounds } from './arrows.js'
 import { check, visible, key, json, hash } from './model.js'
 import { drawingGate } from './hardgate.js'
@@ -111,8 +111,10 @@ export function evaluate(top, l) {
       b = r.label
     labels.push({
       id,
-      box: inkRect(bus(nets.get(id)), b.x + b.w / 2, b.y + b.h / 2, 11),
+      box: inkRect(routeLabel(nets.get(id), r), b.x + b.w / 2, b.y + b.h / 2, 11),
     })
+    if (r.bundle_label)
+      labels.push({ id, box: inkRect(trunkLabel(nets.get(id)), r.bundle_label.x + r.bundle_label.w / 2, r.bundle_label.y + r.bundle_label.h / 2, 11) })
     if (!arrows.has(r)) missing.push(id + (r.sink ? '.' + key(r.sink) : ''))
     const tip = tipBounds(r)
     tips.push({ id, box: tip })

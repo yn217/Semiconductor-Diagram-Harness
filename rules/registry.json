@@ -3581,6 +3581,24 @@
       },
       "fix": "See 32-view-planning.md",
       "revisions": []
+    },
+    {
+      "rule_id": "IFB-007",
+      "source": "32-view-planning.md:35",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "Indexed Interface Bundle。1 つのハブが規則配列（同じ module_ref の Instance 3 個以上、外部の駆動元と受け手が同じ）の各 Member と 1 本ずつ、同じ幅・同じ向きの独立 Net でつながるとき、`--view indexed` ではそれらを 1 本の幹線と Member ごとの Tap で描く。表示だけの束であり、電気的な共有バスではない。",
+      "text_hash": "e5f93e08943f9461",
+      "tests": {
+        "positive": [
+          "view.test.js: IFB-007: indexed bundles keep every channel; trunk N × Wb once, [n] per tap; swapped or merged channels fail"
+        ],
+        "negative": []
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
     }
   ]
 }

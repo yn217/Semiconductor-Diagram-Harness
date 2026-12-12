@@ -52,7 +52,13 @@ export function verifyRoutes(top, l, pins = {}) {
         check(!r.junction, 'junction on root ' + net.id)
         terminal(net.source, start, path[1])
       } else {
-        const parents = tracks.filter((t) => interior(start, t.pair))
+        let parents = tracks.filter((t) => interior(start, t.pair))
+        // IFB-007: an indexed bundle's tap may also leave a bend of its own
+        // trunk (a T at the hub corner); both segments there are this net's.
+        if (net.indexed && !parents.length) {
+          const at = tracks.filter((t) => t.id === net.id && (equal(start, t.pair[0]) || equal(start, t.pair[1])))
+          if (at.length === 2) parents = [at[0]]
+        }
         check(
           equal(start, r.junction) &&
             parents.length === 1 &&

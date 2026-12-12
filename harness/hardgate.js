@@ -344,7 +344,14 @@ export function svgGate(top, l, src) {
   const withHeads = arrowPolicy(top) !== 'none'
   const wires = svg.polylines.filter((p) => p.owner.startsWith('net:'))
   const arrows = svg.paths.filter((p) => p.owner.startsWith('net:') && p.arrow)
-  for (const r of routes) {
+  const netOf_ = new Map(top.nets.map((n) => [n.id, n]))
+  for (const r0 of routes) {
+    // IFB-007: a reverse indexed bundle is drawn from the hub; its root route
+    // is reversed (head into the hub) and its taps have no head.
+    const n0 = netOf_.get(r0.net_id)
+    const rev = n0?.indexed && n0.flow === 'reverse'
+    const r = rev && !r0.junction ? { ...r0, points: [...r0.points].reverse() } : r0
+    const head = withHeads && !(rev && r0.junction)
     const tag = 'net:' + r.net_id + (r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : '')
     const w = wires.filter((x) => x.owner === tag)
     const a = arrows.filter((x) => x.owner === tag)
@@ -358,11 +365,11 @@ export function svgGate(top, l, src) {
     // The last point is pulled back 8 px for the arrow head, if any.
     const [x, y] = lp.at(-1),
       [u, vv] = lp.at(-2)
-    const back = withHeads ? [x - Math.sign(x - u) * 8, y - Math.sign(y - vv) * 8] : [x, y]
+    const back = head ? [x - Math.sign(x - u) * 8, y - Math.sign(y - vv) * 8] : [x, y]
     if (!body || !same(pts.at(-1), back)) add('HG-007', tag, 'SVG の配線経路が Layout と異なる')
     if (Math.abs(w[0].sw - r.stroke) > EPS) add('HG-007', tag, 'SVG の線幅が Layout と異なる')
-    if (!withHeads) {
-      if (a.length) add('HG-007', tag, '矢印なしの図（GL-007）に矢印がある')
+    if (!head) {
+      if (a.length) add('HG-007', tag, withHeads ? '逆向き Indexed Bundle の Tap に矢印がある' : '矢印なしの図（GL-007）に矢印がある')
       continue
     }
     if (a.length !== 1 || !same([a[0].arrow.x, a[0].arrow.y], [x, y])) add('HG-007', tag, 'SVG の矢印が Layout の終点にない')
@@ -374,7 +381,8 @@ export function svgGate(top, l, src) {
   const tags = new Set(routes.map((r) => 'net:' + r.net_id + (r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : '')))
   for (const w of wires) if (!tags.has(w.owner)) add('HG-007', w.owner, 'Layout にない配線が SVG にある')
   const dots = svg.circles.filter((c) => !c.owner.startsWith('node:'))
-  const junctions = routes.filter((r) => r.junction)
+  // Indexed bundle taps are not electrical branches: no dot (IFB-007).
+  const junctions = routes.filter((r) => r.junction && !netOf_.get(r.net_id)?.indexed)
   for (const c of dots) {
     const r = junctions.find((r) => same(r.junction, [c.x, c.y]) && c.junction === r.net_id)
     if (!r) add('HG-007', c.junction ?? c.owner, 'Layout にない接続ドット ' + fmt([c.x, c.y]))

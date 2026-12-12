@@ -8,29 +8,9 @@
 // decides which hubs share a side, never changes the IR.
 import { visible, key } from './model.js'
 import { boxSize } from './layout.js'
+import { arrayOf } from './array.js'
 
-export function arrayOf(top, min = 3) {
-  const nets = top.nets.filter(visible)
-  const byRef = new Map()
-  for (const n of top.instances) if (n.module_ref) byRef.set(n.module_ref, [...(byRef.get(n.module_ref) ?? []), n.id])
-  for (const ids of byRef.values()) {
-    if (ids.length < min) continue
-    const set = new Set(ids)
-    const ends = ids.map((m) => {
-      const d = new Set(), r = new Set()
-      for (const n of nets) {
-        if (n.sinks.some((s) => s.instance_id === m) && !set.has(n.source.instance_id)) d.add(n.source.instance_id)
-        if (n.source.instance_id === m) for (const s of n.sinks) if (!set.has(s.instance_id)) r.add(s.instance_id)
-      }
-      return [[...d].sort().join(), [...r].sort().join()]
-    })
-    if (ends.some(([d, r]) => d !== ends[0][0] || r !== ends[0][1])) continue
-    const drivers = ends[0][0] ? ends[0][0].split(',') : []
-    const receivers = ends[0][1] ? ends[0][1].split(',') : []
-    if (!drivers.length || !receivers.length || drivers.some((d) => receivers.includes(d))) continue
-    return { members: ids, drivers, receivers }
-  }
-}
+export { arrayOf }
 
 export function combPlan(top, plan, opt = {}) {
   const arr = arrayOf(top)
@@ -80,8 +60,8 @@ export function combPlan(top, plan, opt = {}) {
   // Pin pitch 24 for 3+ pins: the minimum that keeps the 12 px pin
   // clearance and a label-free gap, so hubs are sized by their text, not
   // stretched by their pins (2026-12-13 review).
-  const spread = (keys, s) => {
-    const p = keys.length > 2 ? 24 : 16
+  const spread = (keys, s, pitch) => {
+    const p = pitch ?? (keys.length > 2 ? 24 : 16)
     keys.forEach((k, i) => (pins[k] = { side: s, offset: keys.length > 1 ? (i - (keys.length - 1) / 2) * p : 0 }))
   }
   const hubX = new Map([...rows.top, ...rows.bottom].map((h, i) => [h, rows.top.includes(h) ? rows.top.indexOf(h) : rows.bottom.indexOf(h)]))
@@ -95,7 +75,9 @@ export function combPlan(top, plan, opt = {}) {
         }
       // opt.flip[side]: member pins in reverse hub order (searched in auto.js).
       const ks = [...new Set(keys)]
-      spread(opt.flip?.[s] ? ks.reverse() : ks, s)
+      // Indexed taps carry a [i] label beside them: 36 px between taps.
+      const tapped = nets.some((n) => n.indexed && n.sinks.some((t) => ks.includes(key(t))))
+      spread(opt.flip?.[s] ? ks.reverse() : ks, s, tapped && ks.length > 1 ? 48 : undefined)
     }
   }
   for (const h of hubs) {
@@ -171,11 +153,14 @@ export function combPlan(top, plan, opt = {}) {
         const fromMember = isMember.has(n.source.instance_id) && n.sinks[0].instance_id === h
         if (toMember || fromMember) tracked[s].push({ net: n, hub: h, member: toMember ? n.sinks[0].instance_id : n.source.instance_id, hubKey: toMember ? key(n.source) : key(n.sinks[0]), memberKey: toMember ? key(n.sinks[0]) : key(n.source), toMember })
       }
+  // A hollow bundle trunk (view.js indexed bundles) needs a wider track.
+  const gapOf = (n) => (n.kind === 'bundle' ? Math.max(track, 18) : track)
+  const hubPadOf = (s) => (tracked[s].some((x) => x.net.indexed) ? Math.max(hubPad, 34) : hubPad)
   const hubH = (s) => Math.max(0, ...sideUnits[s].map((u) => Math.max(...u.heights)))
   for (const s of ['top', 'bottom']) {
     if (!sideUnits[s].length) continue
-    const band = tracked[s].length * track
-    const yHub = (s === 'top' ? -1 : 1) * (mh / 2 + rowGap + band + hubPad + hubH(s) / 2)
+    const band = tracked[s].reduce((t, x) => t + gapOf(x.net), 0)
+    const yHub = (s === 'top' ? -1 : 1) * (mh / 2 + rowGap + band + hubPadOf(s) + hubH(s) / 2)
     for (const u of sideUnits[s]) {
       let x = u.x0
       u.keys.forEach((c, i) => {
@@ -196,9 +181,17 @@ export function combPlan(top, plan, opt = {}) {
     const id = k.split('.')[0], [cx, cy] = round[id], { h } = size(id), p = pins[k]
     return p.side === 'bottom' ? [cx + p.offset, cy + h / 2] : p.side === 'top' ? [cx + p.offset, cy - h / 2] : null
   }
-  const via = {}, label_segment = {}
+  const via = {}, label_segment = {}, primary = {}, branch_via = {}
   for (const s of ['top', 'bottom']) {
-    const list = tracked[s].map((t) => ({ ...t, hx: pinXY(t.hubKey)[0], mx: pinXY(t.memberKey)[0] }))
+    const list = tracked[s].map((t) => {
+      const hx = pinXY(t.hubKey)[0]
+      if (!t.net.indexed) return { ...t, hx, mx: pinXY(t.memberKey)[0] }
+      // Indexed bundle: one trunk to the farthest tap; the other taps branch
+      // straight off it (layout.js branchRoute).
+      const taps = t.net.sinks.map((e) => ({ k: key(e), x: pinXY(key(e))[0] }))
+      const far = taps.reduce((a, b) => (Math.abs(b.x - hx) > Math.abs(a.x - hx) ? b : a))
+      return { ...t, hx, mx: far.x, memberKey: far.k, taps }
+    })
     if (!list.length) continue
     const memberEdge = s === 'top' ? -mh / 2 - rowGap : mh / 2 + rowGap // track nearest the members
     const dir = s === 'top' ? -1 : 1 // away from the members
@@ -213,7 +206,12 @@ export function combPlan(top, plan, opt = {}) {
     const tracksFor = (famOrder) => {
       const ys = new Map()
       let k = 0
-      for (const f of famOrder) for (const t of orderWithin(f)) if (t.mx !== t.hx) ys.set(t.net.id, memberEdge + dir * track * k++)
+      for (const f of famOrder)
+        for (const t of orderWithin(f))
+          if (t.mx !== t.hx || t.taps) {
+            ys.set(t.net.id, memberEdge + dir * (k + gapOf(t.net) - track))
+            k += gapOf(t.net)
+          }
       return ys
     }
     const crossings = (ys) => {
@@ -221,6 +219,14 @@ export function combPlan(top, plan, opt = {}) {
         const y = ys.get(t.net.id)
         if (y == null) return [{ v: true, x: t.hx, y0: -1e9, y1: 1e9, id: t.net.id, straight: true, hy: pinXY(t.hubKey)[1], my: pinXY(t.memberKey)[1] }]
         const hy = pinXY(t.hubKey)[1], my = pinXY(t.memberKey)[1]
+        if (t.taps) {
+          const xs = [t.hx, ...t.taps.map((p) => p.x)]
+          return [
+            { v: true, x: t.hx, y0: Math.min(hy, y), y1: Math.max(hy, y), id: t.net.id },
+            { v: false, y, x0: Math.min(...xs), x1: Math.max(...xs), id: t.net.id },
+            ...t.taps.map((p) => ({ v: true, x: p.x, y0: Math.min(my, y), y1: Math.max(my, y), id: t.net.id })),
+          ]
+        }
         return [
           { v: true, x: t.hx, y0: Math.min(hy, y), y1: Math.max(hy, y), id: t.net.id },
           { v: false, y, x0: Math.min(t.hx, t.mx), x1: Math.max(t.hx, t.mx), id: t.net.id },
@@ -246,9 +252,20 @@ export function combPlan(top, plan, opt = {}) {
       const [ax, ay] = t.toMember ? [t.hx, null] : [t.mx, null]
       void ax, void ay
       via[t.net.id] = y == null ? [] : t.toMember ? [[t.hx, y], [t.mx, y]] : [[t.mx, y], [t.hx, y]]
+      if (t.taps && y != null) {
+        primary[t.net.id] = t.memberKey
+        // Taps on the trunk drop straight down; taps beyond the hub on the
+        // other side extend the trunk from the hub corner (farthest first).
+        const lo = Math.min(t.hx, t.mx), hi = Math.max(t.hx, t.mx)
+        const opposite = t.taps.filter((p) => p.k !== t.memberKey && (p.x < lo || p.x > hi))
+        const farOpp = opposite.reduce((a, b) => (!a || Math.abs(b.x - t.hx) > Math.abs(a.x - t.hx) ? b : a), null)
+        branch_via[t.net.id] = Object.fromEntries(
+          t.taps.filter((p) => p.k !== t.memberKey).map((p) => [p.k, p === farOpp ? [[t.hx, y], [p.x, y]] : [[p.x, y]]]),
+        )
+      }
       // Bus-width label on the short vertical next to the member.
       label_segment[t.net.id] = t.toMember ? 'last' : 'first'
     }
   }
-  return { ...plan, centers: round, pins: { ...pins, ...plan.pins }, via: { ...via, ...(plan.via ?? {}) }, label_segment, comb: { members, rows } }
+  return { ...plan, centers: round, pins: { ...pins, ...plan.pins }, via: { ...via, ...(plan.via ?? {}) }, primary: { ...primary, ...(plan.primary ?? {}) }, branch_via, label_segment, comb: { members, rows } }
 }

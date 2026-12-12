@@ -54,6 +54,13 @@ export const bus = (n) =>
   n.kind === 'bundle'
     ? (n.label_name ? n.label_name + ': ' : '') + n.members.length + ' nets'
     : (n.label_name ? n.label_name + ' ' : '') + String(n.physical_width_bits)
+// IFB-007: the label of one route; an indexed bundle's tap names its channel.
+export function routeLabel(n, route) {
+  if (!n.indexed) return bus(n)
+  const sink = route.sink ?? n.sinks[0]
+  return '[' + n.sinks.findIndex((s) => s.instance_id === sink.instance_id && s.port_id === sink.port_id) + ']'
+}
+export const trunkLabel = (n) => n.sinks.length + ' × ' + n.channel_width_bits + 'b'
 function segDistance(p, [[x, y], [u, v]]) {
   const cx = Math.max(Math.min(x, u), Math.min(p[0], Math.max(x, u)))
   const cy = Math.max(Math.min(y, v), Math.min(p[1], Math.max(y, v)))
@@ -67,11 +74,13 @@ function segDistance(p, [[x, y], [u, v]]) {
 export const FUNNEL_INSET = 14
 export function funnel(n) {
   if (n.type !== 'switch' || n.gate) return null
+  // An indexed-bundle port (view.js) counts as its channels.
   const d = n.ports.filter((p) => !['control', 'clock'].includes(p.kind))
+  const count = (list) => list.reduce((t, p) => t + (p.channels ?? 1), 0)
   const i = d.filter((p) => p.direction === 'in'),
     o = d.filter((p) => p.direction === 'out')
-  if (i.length === 1 && o.length >= 3) return { kind: 'demux', single: i[0].id }
-  if (o.length === 1 && i.length >= 3) return { kind: 'arbiter', single: o[0].id }
+  if (count(i) === 1 && count(o) >= 3) return { kind: 'demux', single: i[0].id }
+  if (count(o) === 1 && count(i) >= 3) return { kind: 'arbiter', single: o[0].id }
   return null
 }
 export function boxSize(n, pins) {
@@ -200,12 +209,21 @@ export function layout(top, plan, spacing = 0) {
     // A planner may name the sink routed first (e.g. a feedback loop, so the
     // loop stays local and forward sinks branch off its first segment).
     const first = plan.primary?.[id]
+    // Given branch paths: longer ones first, so a branch that extends the
+    // trunk exists before the taps that leave it.
+    const gl = (s) => plan.branch_via?.[id]?.[key(s)]?.length ?? 0
+    if (plan.branch_via?.[id]) targets.sort((a, b) => gl(b) - gl(a))
     if (first) targets.sort((a, b) => Number(key(b) === first) - Number(key(a) === first))
     const stroke = net.kind === 'bundle' ? BUNDLE_STROKE : pen(net.physical_width_bits)
     for (const [i, b] of targets.entries()) {
       const [end, dst] = terminal(b)
+      // A planner may give a branch's path: its first point lies on a wire
+      // of the same net already drawn (the junction), then the bends.
+      const given = i ? plan.branch_via?.[id]?.[key(b)] : null
       const branch = i
-        ? branchRoute(end, dst, obstacles, wires, stroke, id, !!plan.auto)
+        ? given
+          ? { start: given[0], via: given.slice(1) }
+          : branchRoute(end, dst, obstacles, wires, stroke, id, !!plan.auto)
         : null
       const via = branch
         ? branch.via
@@ -294,9 +312,18 @@ export function layout(top, plan, spacing = 0) {
       obstacles.push({ ...e, id: 'array-frame' })
   }
   // Prefer the longest segment. Reserve the opposite side for operation arrows.
+  const netById = new Map(top.nets.map((n) => [n.id, n]))
+  // IFB-007: an indexed bundle labels each tap with its channel [i] next to
+  // the member, and its trunk (root route, first segment) once with N × Wb.
+  const labelText = (route) => routeLabel(netById.get(route.net_id), route)
   for (const route of routes) {
+    route.label = placeLabel(route, labelText(route), netById.get(route.net_id).indexed ? 'last' : plan.label_segment?.[route.net_id])
+    const n = netById.get(route.net_id)
+    if (n.indexed && !route.junction) route.bundle_label = placeLabel(route, trunkLabel(n), 'first')
+  }
+  function placeLabel(route, labelString, pref) {
     const { net_id: id, points } = route
-    const w = width(bus(top.nets.find((n) => n.id === id)), 11) + 2,
+    const w = width(labelString, 11) + 2,
       h = 14
     const length = ([a, b]) => Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])
     const candidates = []
@@ -315,7 +342,6 @@ export function layout(top, plan, spacing = 0) {
     }
     // A planner may name the segment for the label (e.g. comb.js: the short
     // vertical next to each array member, the same place on every member).
-    const pref = plan.label_segment?.[id]
     if (pref && ordered.length > 1) {
       const seg = pref === 'first' ? all[0] : last
       ordered.splice(ordered.indexOf(seg), 1)
@@ -326,8 +352,18 @@ export function layout(top, plan, spacing = 0) {
       // Automatic plans pair both sides of each position (see clearance
       // below); fixed plans keep the original order so that hand-made
       // layouts are reproduced unchanged.
-      const order = plan.auto
-        ? [0.5, 0.35, 0.65].flatMap((f) => [[-1, f], [1, f]])
+      const fs = pref === 'first' && netById.get(id).indexed ? [0.5, 0.35, 0.65, 0.2, 0.8] : [0.5, 0.35, 0.65]
+      // IFB-007: a tap's [i] sits on the side facing its own member, so it
+      // never reads as the neighbour's channel.
+      const tapSide = (() => {
+        if (pref !== 'last' || !netById.get(id).indexed || x !== u || pair !== last) return 0
+        const m = nodes[(route.sink ?? netById.get(id).sinks[0]).instance_id]
+        return x < m.x + m.w / 2 ? 1 : -1
+      })()
+      const order = tapSide
+        ? [...fs.map((f) => [tapSide, f]), ...fs.map((f) => [-tapSide, f])]
+        : plan.auto
+        ? fs.flatMap((f) => [[-1, f], [1, f]])
         : [-1, 1].flatMap((sign) => [0.5, 0.35, 0.65].map((f) => [sign, f]))
       for (const [sign, f] of order) {
           const cx = x + (u - x) * f,
@@ -371,12 +407,12 @@ export function layout(top, plan, spacing = 0) {
     if (plan.auto) for (let i = 0; i + 1 < candidates.length; i += 2) {
       const a = candidates[i],
         b = candidates[i + 1]
-      if (clearance(b) > clearance(a) + 4) [candidates[i], candidates[i + 1]] = [b, a]
+      if (!(netById.get(id).indexed && pref === 'last') && clearance(b) > clearance(a) + 4) [candidates[i], candidates[i + 1]] = [b, a]
     }
-    route.label =
-      candidates.find((r) => free(r) && unambiguous(r)) ?? candidates.find(free)
-    check(route.label, 'no bus label space ' + id)
-    obstacles.push({ ...route.label, id })
+    const chosen = candidates.find((r) => free(r) && unambiguous(r)) ?? candidates.find(free)
+    check(chosen, 'no bus label space ' + id + (route.sink ? ' ' + route.sink.instance_id : '') + ' ' + labelString)
+    obstacles.push({ ...chosen, id })
+    return chosen
   }
   const result = {
     schema_version: '0.1',

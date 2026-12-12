@@ -631,7 +631,7 @@ export const VALIDATORS = {
     ]),
   ),
   ...Object.fromEntries(
-    ['IFB-001', 'IFB-002', 'IFB-003', 'IFB-004', 'IFB-005', 'IFB-006'].map((id) => [
+    ['IFB-001', 'IFB-002', 'IFB-003', 'IFB-004', 'IFB-005', 'IFB-006', 'IFB-007'].map((id) => [
       id,
       (ctx) => {
         if (!ctx.views.some((v) => v.view)) return na('no View IR transformation (drawing is the projected Circuit IR)')

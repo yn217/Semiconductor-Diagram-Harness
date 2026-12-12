@@ -3,8 +3,9 @@
 // (instances, nets, groups) plus `view_ir`, the map back to the Circuit IR, so
 // the placer, router, renderer and hard gate run on it unchanged.
 import { check, key, visible } from './model.js'
+import { arrayOf } from './array.js'
 
-export const MODES = ['detail', 'interface', 'functional']
+export const MODES = ['detail', 'interface', 'functional', 'indexed']
 
 // GL-007: a gate-level drawing (every resource is a gate, FF or SEL apart from
 // external ports) shows direction by the symbols' input and output sides and
@@ -106,6 +107,73 @@ export function inferBundles(circuit, top, mode) {
     })
 }
 
+// IFB-007 (docs/32): an indexed interface bundle. One hub exchanges one
+// independent net with every member of a regular array (array.js), all of one
+// width and direction. The view draws them as one hollow trunk with a tap per
+// member, labelled [i] (the member's index in the array) and once with
+// "N × Wb". Display only: the member nets stay separate in the View IR record
+// and in the Circuit IR; no net is merged, shortened or re-ended.
+export function inferIndexed(top) {
+  const arr = arrayOf(top)
+  if (!arr) return []
+  const nets = top.nets.filter(visible)
+  const inst = new Map(top.instances.map((n) => [n.id, n]))
+  const members = [...arr.members].sort((a, b) => (inst.get(a).generate_index ?? 0) - (inst.get(b).generate_index ?? 0) || arr.members.indexOf(a) - arr.members.indexOf(b))
+  const out = []
+  for (const hub of [...arr.drivers, ...arr.receivers]) {
+    for (const flow of ['forward', 'reverse']) {
+      const list = nets.filter((n) =>
+        flow === 'forward'
+          ? n.source.instance_id === hub && n.sinks.length === 1 && members.includes(n.sinks[0].instance_id)
+          : members.includes(n.source.instance_id) && n.sinks.length === 1 && n.sinks[0].instance_id === hub,
+      )
+      const memberOf = (n) => (flow === 'forward' ? n.sinks[0] : n.source)
+      const hubEnd = (n) => (flow === 'forward' ? n.source : n.sinks[0])
+      const ids = list.map((n) => memberOf(n).instance_id)
+      if (list.length !== members.length || new Set(ids).size !== members.length) continue
+      if (new Set(list.map((n) => n.physical_width_bits)).size !== 1) continue
+      const ref = inst.get(members[0]).module_ref ?? 'array'
+      const id = 'ixb_' + safe(hub) + '_' + safe(ref) + (flow === 'reverse' ? '_in' : '_out')
+      const w = list[0].physical_width_bits
+      out.push({
+        id,
+        indexed: true,
+        flow,
+        name: inst.get(hub).label + (flow === 'forward' ? ' → ' : ' ← ') + ref + '[0:' + (members.length - 1) + ']',
+        source: hub,
+        destination: members.join(','),
+        source_port: 'ix_' + safe(ref) + (flow === 'reverse' ? '_in' : '_out'),
+        destination_port: null,
+        channels: members.length,
+        channel_width_bits: w,
+        members: list
+          .map((n) => ({
+            net_id: n.id,
+            name: n.label_name ?? n.id,
+            width_bits: n.physical_width_bits,
+            direction: 'forward',
+            index: members.indexOf(memberOf(n).instance_id),
+            member: memberOf(n).instance_id,
+            member_port: memberOf(n).port_id,
+            hub_port: hubEnd(n).port_id,
+            function: UNKNOWN,
+          }))
+          .sort((a, b) => a.index - b.index),
+        function: UNKNOWN,
+        function_source: null,
+        protocol: TBD,
+        clock_domain: UNKNOWN,
+        bandwidth: TBD,
+        latency: TBD,
+        bidirectional: false,
+        expanded: false,
+        title: inst.get(hub).label + (flow === 'forward' ? ' → ' : ' ← ') + ref,
+      })
+    }
+  }
+  return out
+}
+
 // VIEW-006: an external port group is an interface instance that the IR
 // declares `external_ports: true`, with no hierarchy and data ports all
 // pointing one way. It is a set of ports, not a resource: the view draws one
@@ -156,7 +224,7 @@ export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
   const split = splitPorts(top0)
   if (spec.mode === 'detail' && !Object.keys(split.instance_map).length) return top0
   const top = split.top
-  const bundles = spec.mode === 'detail' ? [] : inferBundles(circuit, top, spec.mode)
+  const bundles = spec.mode === 'detail' ? [] : spec.mode === 'indexed' ? inferIndexed(top) : inferBundles(circuit, top, spec.mode)
   for (const id of spec.expand) check(bundles.some((b) => b.id === id), 'unknown bundle ' + id)
   for (const b of bundles) b.expanded = spec.expand.includes(b.id)
   const collapsed = bundles.filter((b) => !b.expanded)
@@ -164,7 +232,15 @@ export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const portMap = {}
   const drop = new Map() // instance -> Set(port ids replaced by a bundle port)
-  for (const b of collapsed)
+  for (const b of collapsed.filter((b) => b.indexed))
+    for (const m of b.members) {
+      // Hub side: the bundle port. Member side: the member's own port.
+      portMap[b.source + '.' + m.hub_port] = b.source + '.' + b.source_port
+      portMap[m.member + '.' + m.member_port] = m.member + '.' + m.member_port
+      if (!drop.has(b.source)) drop.set(b.source, new Set())
+      drop.get(b.source).add(m.hub_port)
+    }
+  for (const b of collapsed.filter((b) => !b.indexed))
     for (const m of b.members) {
       const n = nets.get(m.net_id)
       for (const [e, port] of [[n.source, b.source_port], ...n.sinks.map((s) => [s, b.destination_port])]) {
@@ -175,7 +251,7 @@ export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
     }
   const instances = top.instances.map((n) => {
     const out = collapsed.filter((b) => b.source === n.id)
-    const inn = collapsed.filter((b) => b.destination === n.id)
+    const inn = collapsed.filter((b) => !b.indexed && b.destination === n.id)
     if (!out.length && !inn.length) return n
     const gone = drop.get(n.id) ?? new Set()
     return {
@@ -183,7 +259,7 @@ export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
       ports: [
         ...n.ports.filter((p) => !gone.has(p.id)),
         ...inn.map((b) => ({ id: b.destination_port, direction: 'in', kind: 'bundle', width_bits: 0, bundle: b.id })),
-        ...out.map((b) => ({ id: b.source_port, direction: 'out', kind: 'bundle', width_bits: 0, bundle: b.id })),
+        ...out.map((b) => ({ id: b.source_port, direction: b.flow === 'reverse' ? 'in' : 'out', kind: 'bundle', width_bits: 0, bundle: b.id, ...(b.indexed ? { channels: b.channels } : {}) })),
       ],
     }
   })
@@ -199,7 +275,8 @@ export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
       // Placement weight only: a bundle attracts like its strongest member.
       weight_bits: Math.max(...b.members.map((m) => m.width_bits)),
       source: { instance_id: b.source, port_id: b.source_port },
-      sinks: [{ instance_id: b.destination, port_id: b.destination_port }],
+      sinks: b.indexed ? b.members.map((m) => ({ instance_id: m.member, port_id: m.member_port })) : [{ instance_id: b.destination, port_id: b.destination_port }],
+      ...(b.indexed ? { indexed: true, flow: b.flow, channel_width_bits: b.channel_width_bits } : {}),
     })),
   ]
   for (const n of top.nets.filter((n) => visible(n) && !members.has(n.id)))
@@ -286,6 +363,15 @@ export function viewCheck(top, view0) {
         add('IFB-003', b.id, 'Member ' + m.net_id + ' が Circuit IR にない')
         continue
       }
+      if (b.indexed) {
+        // IFB-007: each channel joins the hub and exactly its own member.
+        const hubEnd = b.flow === 'forward' ? n.source : n.sinks[0]
+        const memEnd = b.flow === 'forward' ? n.sinks[0] : n.source
+        if (n.sinks.length !== 1 || hubEnd.instance_id !== b.source || hubEnd.port_id !== m.hub_port || memEnd.instance_id !== m.member || memEnd.port_id !== m.member_port)
+          add('IFB-007', b.id, 'Channel ' + m.net_id + ' の端点が記録と一致しない（誤結合）')
+        if (m.width_bits !== n.physical_width_bits) add('IFB-003', b.id, 'Member ' + m.net_id + ' の幅の記録が IR と一致しない')
+        continue
+      }
       const fwd = n.source.instance_id === b.source && n.sinks.every((s) => s.instance_id === b.destination)
       const rev = n.source.instance_id === b.destination && n.sinks.every((s) => s.instance_id === b.source)
       if (!fwd && !rev) add('IFB-003', b.id, 'Member ' + m.net_id + ' の端点が Bundle の端点と異なる（誤結合）')
@@ -294,6 +380,12 @@ export function viewCheck(top, view0) {
       if (m.width_bits !== undefined && m.width_bits !== n.physical_width_bits) add('IFB-003', b.id, 'Member ' + m.net_id + ' の幅の記録が IR と一致しない')
     }
     const vn = viewNets.get(b.id)
+    if (b.indexed) {
+      if (!b.expanded && vn && (vn.source.instance_id !== b.source || JSON.stringify(vn.sinks.map((s) => s.instance_id + '.' + s.port_id)) !== JSON.stringify(b.members.map((m) => m.member + '.' + m.member_port))))
+        add('IFB-007', b.id, '集約配線の Tap が Channel の Member と一致しない')
+      if (new Set(b.members.map((m) => m.index)).size !== b.members.length) add('IFB-007', b.id, 'Channel 番号の重複')
+      continue
+    }
     if (!b.expanded && vn && (vn.source.instance_id !== b.source || vn.sinks.some((s) => s.instance_id !== b.destination)))
       add('IFB-003', b.id, '集約配線の端点が Bundle の端点と異なる')
     if (b.expanded && vn) add('IFB-005', b.id, '展開済みの Bundle が集約配線として残っている')
@@ -337,9 +429,21 @@ export function bundleDrawingCheck(view, l, svgSource) {
   const bundles = new Set(view.nets.filter((n) => n.kind === 'bundle').map((n) => n.id))
   for (const r of l.routes.filter((r) => bundles.has(r.net_id))) {
     if (r.stroke !== BUNDLE_STROKE) v.push({ rule: 'IFB-006', id: r.net_id, message: 'Bundle の線幅が ' + r.stroke + '（上限 ' + BUNDLE_STROKE + '）' })
-    const g = svgSource.match(new RegExp('<g id="net-' + r.net_id + '[^"]*"[^>]*>(.*?)</g>'))
-    if (!g || !/data-inner="1"/.test(g[1])) v.push({ rule: 'IFB-006', id: r.net_id, message: 'Bundle が中抜きの二重線で描かれていない' })
+    const g = svgSource.match(new RegExp('<g id="net-' + r.net_id + (r.sink ? '\.' + r.sink.instance_id + '\.' + r.sink.port_id : '') + '"[^>]*>(.*?)</g>'))
+    const indexed = view.nets.find((n) => n.id === r.net_id).indexed
+    if (indexed && !/<g class="bundle-core">.*data-inner="1"/.test(svgSource)) v.push({ rule: 'IFB-007', id: r.net_id, message: 'Indexed Bundle が中抜きの二重線で描かれていない' })
+    if (!indexed && (!g || !/data-inner="1"/.test(g[1]))) v.push({ rule: 'IFB-006', id: r.net_id, message: 'Bundle が中抜きの二重線で描かれていない' })
     const t = g?.[1].match(/<text[^>]*>([^<]*)<\/text>/)?.[1] ?? ''
+    const net = view.nets.find((n) => n.id === r.net_id)
+    if (net.indexed) {
+      // IFB-007: every tap names its channel; the trunk names N × width once.
+      const texts = [...(g?.[1] ?? '').matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((x) => x[1])
+      const i = net.sinks.findIndex((s) => s.instance_id === r.sink?.instance_id && s.port_id === r.sink?.port_id)
+      if (!texts.includes('[' + i + ']')) v.push({ rule: 'IFB-007', id: r.net_id, message: 'Tap ' + (r.sink?.instance_id ?? '?') + ' に Channel 番号 [' + i + '] がない' })
+      if (r.bundle_label && !texts.includes(net.sinks.length + ' × ' + net.channel_width_bits + 'b'))
+        v.push({ rule: 'IFB-007', id: r.net_id, message: '幹線に Channel 数と幅（N × Wb）がない' })
+      continue
+    }
     if (!/\d+ nets$/.test(t)) v.push({ rule: 'IFB-006', id: r.net_id, message: 'Bundle のラベルが Net 数を示していない: ' + t })
   }
   for (const r of l.routes.filter((r) => !bundles.has(r.net_id))) {

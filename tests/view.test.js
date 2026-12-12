@@ -196,3 +196,44 @@ test('Bank Array 2D (D): detected from shared definition and connectivity; route
   const d = JSON.parse(readFileSync('examples/detail/circuit.json'))
   assert.equal(bankArray(inspect(d, automatic(d.revision))), undefined)
 })
+
+test('IFB-007: indexed bundles keep every channel; trunk N × Wb once, [n] per tap; swapped or merged channels fail', async () => {
+  const { svg } = await import('../harness/render.js')
+  const { hardGate } = await import('../harness/hardgate.js')
+  const { evaluate } = await import('../harness/quality.js')
+  const c = JSON.parse(readFileSync('examples/l2c/circuit.json'))
+  const plan = automatic(c.revision)
+  const top = inspect(c, plan)
+  const v = planView(c, top, parseView('indexed'))
+  const b = v.view_ir.bundles
+  // Four independent channel groups of four nets: nothing merged or lost.
+  assert.deepEqual(b.map((x) => x.id + ':' + x.flow + ':' + x.channels + 'x' + x.channel_width_bits).sort(), [
+    'ixb_fill_Bank_out:forward:4x520', 'ixb_issue_Bank_out:forward:4x200', 'ixb_mem_Bank_in:reverse:4x560', 'ixb_reply_Bank_in:reverse:4x144',
+  ])
+  assert.equal(new Set(b.flatMap((x) => x.members.map((m) => m.net_id))).size, 16)
+  assert.deepEqual(viewCheck(top, v).violations, [])
+  const { l, view } = makeView(v, plan)
+  assert.deepEqual(bundleDrawingCheck(v, l, view.base), [])
+  const src = svg(view)
+  assert.equal(hardGate(v, l, src).legal, true)
+  // Taps carry no electrical dot; every [n] and each N × Wb appear.
+  assert.equal((view.base.match(/data-junction="ixb_/g) ?? []).length, 0)
+  for (const x of b) assert.ok(view.base.includes('>' + x.channels + ' × ' + x.channel_width_bits + 'b<'))
+  // Display metrics against the individual-net drawing of the same circuit.
+  const ind = makeView(top, plan)
+  const q = evaluate(v, l).metrics, q0 = evaluate(top, ind.l).metrics
+  assert.ok(q.crossings <= q0.crossings / 2, q.crossings + ' vs ' + q0.crossings)
+  // Negative: a channel recorded against the wrong member.
+  const bad = structuredClone(v)
+  const m = bad.view_ir.bundles[0].members
+  ;[m[0].member, m[1].member] = [m[1].member, m[0].member]
+  assert.ok(viewCheck(top, bad).violations.some((x) => x.rule === 'IFB-007' && /誤結合/.test(x.message)))
+  // Negative: a tap drawn without its channel number.
+  const tap = l.routes.find((r) => r.net_id === b[0].id && r.junction)
+  const i = v.nets.find((n) => n.id === b[0].id).sinks.findIndex((s) => s.instance_id === tap.sink.instance_id)
+  const gid = '<g id="net-' + b[0].id + '.' + tap.sink.instance_id + '.' + tap.sink.port_id + '"'
+  const at = view.base.indexOf(gid), end = view.base.indexOf('</g>', at)
+  assert.ok(at >= 0 && view.base.slice(at, end).includes('>[' + i + ']<'))
+  const stripped = view.base.slice(0, at) + view.base.slice(at, end).replace('>[' + i + ']<', '><') + view.base.slice(end)
+  assert.ok(bundleDrawingCheck(v, l, stripped).some((x) => x.rule === 'IFB-007' && /Channel 番号/.test(x.message)))
+})
