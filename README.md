@@ -47,3 +47,12 @@
 
 
 - [23-flow-control-benchmark-spec](docs/23-flow-control-benchmark-spec.md) — FIFO・Credit・Backpressure重点評価
+
+
+## 追加サンプル62件
+- [FIFO/flow control 16件](samples/specs/flow-control-extended.md)
+- [Memory/interconnect 12件](samples/specs/memory-interconnect.md)
+- [Clock/power/CDC 10件](samples/specs/clock-power-cdc.md)
+- [CPU/gate/DSP 14件](samples/specs/cpu-gate-dsp.md)
+- [Peripheral/system 10件](samples/specs/peripheral-system.md)
+全件PLANNED。docs/24に従い登録・独立レビューする。
