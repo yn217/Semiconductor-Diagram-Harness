@@ -61,9 +61,23 @@ function segDistance(p, [[x, y], [u, v]]) {
 }
 // Box size from text and pin offsets; shared with the placer so that the
 // placement and the drawn geometry agree exactly.
+// SYM-007: a switch with one data port on one side and 3+ on the other
+// (demultiplexer 1:N, arbiter / multiplexer N:1) is drawn as a trapezoid.
+// Inferred from the port structure only; other switches stay rectangles.
+export const FUNNEL_INSET = 14
+export function funnel(n) {
+  if (n.type !== 'switch' || n.gate) return null
+  const d = n.ports.filter((p) => !['control', 'clock'].includes(p.kind))
+  const i = d.filter((p) => p.direction === 'in'),
+    o = d.filter((p) => p.direction === 'out')
+  if (i.length === 1 && o.length >= 3) return { kind: 'demux', single: i[0].id }
+  if (o.length === 1 && i.length >= 3) return { kind: 'arbiter', single: o[0].id }
+  return null
+}
 export function boxSize(n, pins) {
   if (n.gate) return gateSize(n)
   let w =
+    (funnel(n) ? FUNNEL_INSET : 0) +
     Math.max(width(n.label), width(n.detail || '', 11)) +
     // CMP-001 / LAY-005: 5 px each side (upper end of 3-5 px). The register
     // clock mark (4 px) and memory inner frame (2.5 px) fit inside it.

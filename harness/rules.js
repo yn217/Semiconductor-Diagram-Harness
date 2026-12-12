@@ -7,7 +7,7 @@ import { width as advance, bus, inkRect } from './layout.js'
 import { recognize } from './structure.js'
 import { drawingGate } from './hardgate.js'
 import { viewCheck, bundleDrawingCheck, portDrivenShapes, arrowPolicy } from './view.js'
-import { boxSize } from './layout.js'
+import { boxSize, funnel } from './layout.js'
 import { render } from './render.js'
 import { laneConsistency } from './lanes.js'
 import { gateSize } from './gates.js'
@@ -116,6 +116,10 @@ function measure(id, { top, l, comparison, source, view }, reasons = {}) {
       const r = l.node_rects[n.id], s = gateSize(n)
       return { id: n.id, gate: n.gate, w: r.w, h: r.h, ok: r.w === s.w && r.h === s.h, expected: s.w + 'x' + s.h }
     })
+  // SYM-007: a 1:N / N:1 switch is drawn as a trapezoid (data-symbol).
+  out.funnels = top.instances
+    .filter((n) => funnel(n))
+    .map((n) => ({ id: n.id, kind: funnel(n).kind, drawn: base === null ? null : new RegExp(`<g id="node-${n.id}" data-symbol="${funnel(n).kind}"><path `).test(base) }))
   // VIEW-004: boxes stretched by port pitch rather than by their text.
   out.port_shapes = portDrivenShapes(top, l, (n) => boxSize(n, null))
   // LC-001 (docs/31): attribute-by-attribute consistency of repeated lanes.
@@ -416,6 +420,7 @@ const na = (reason) => ({
   affected_ids: [],
   reason,
 })
+const notChecked = (reason) => ({ status: 'NOT_CHECKED', measured: null, expected: null, affected_ids: [], reason })
 const all = (ctx, f) => ctx.views.flatMap((v) => f(v).map((x) => v.id + ': ' + (typeof x === 'string' ? x : JSON.stringify(x))))
 
 // --- overlay measurement (OVL-002 / OP-002 / OP-007 / OP-009 / SQ-008) ---
@@ -586,6 +591,13 @@ export const VALIDATORS = {
     if (!all_.length) return na('no gate symbol in this circuit')
     const bad = all_.filter((g) => !g.ok).map((g) => g.view + ': ' + g.id + ' ' + g.gate + ' ' + g.w + 'x' + g.h + ' (library ' + g.expected + ')')
     return verdict(bad, { gates: all_.length, kinds: [...new Set(all_.map((g) => g.gate + ' ' + g.w + 'x' + g.h))] }, 'each gate outline equals the Symbol Library size of its kind (harness/gates.js)', 'layout node_rects')
+  },
+  'SYM-007': (ctx) => {
+    const all_ = ctx.views.flatMap((v) => (v.funnels ?? []).map((f) => ({ ...f, view: v.id })))
+    if (!all_.length) return na('no 1:N or N:1 switch in this circuit')
+    if (all_.some((f) => f.drawn === null)) return notChecked('drawing not rendered')
+    const bad = all_.filter((f) => !f.drawn).map((f) => f.view + ': ' + f.id + ' ' + f.kind + ' not drawn as a trapezoid')
+    return verdict(bad, { funnels: all_.map((f) => f.id + ' ' + f.kind) }, '1:N / N:1 switches drawn as trapezoids', 'rendered SVG node symbols')
   },
   'GL-007': (ctx) => {
     const gate = ctx.views.filter((v) => v.gate_level)

@@ -87,3 +87,35 @@ test('SYM-006: gate outlines come from the library table; a stretched gate fails
   const c = load('cache')
   assert.equal(VALIDATORS['SYM-006'](ctxOf(c.top, c.l)).status, 'NOT_APPLICABLE')
 })
+
+test('SYM-007: 1:N and N:1 switches are trapezoids with every pin on the outline; others stay boxes', async () => {
+  const { automatic, makeView } = await import('../harness/hierarchy.js')
+  const { funnel } = await import('../harness/layout.js')
+  const c = JSON.parse(readFileSync('examples/l2c/circuit.json'))
+  const plan = automatic(c.revision)
+  const { view, l } = makeView(inspect(c, plan), plan)
+  const top = inspect(c, plan)
+  // Inferred from ports only: Fill demux 1:4, Memory arb 4:1; dispatch 2:4 and response 4:2 are not.
+  assert.deepEqual(top.instances.filter((n) => funnel(n)).map((n) => n.id + ':' + funnel(n).kind).sort(), ['fill:demux', 'mem:arbiter'])
+  const ok = { views: measureAll(new Map([[top.id, { top, l, view }]])) }
+  assert.equal(VALIDATORS['SYM-007'](ok).status, 'PASS')
+  // Every pin of a trapezoid lies on a drawn edge.
+  for (const id of ['fill', 'mem']) {
+    const d = view.base.match(new RegExp(`<g id="node-${id}" data-symbol="[a-z]+"><path d="([^"]+)"`))[1]
+    const p = d.slice(1, -1).split('L').map((s) => s.split(' ').map(Number))
+    const on = ([x, y]) => p.some((a, i) => {
+      const b = p[(i + 1) % p.length]
+      const cross = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])
+      return Math.abs(cross) < 1e-6 && x >= Math.min(a[0], b[0]) - 1e-6 && x <= Math.max(a[0], b[0]) + 1e-6 && y >= Math.min(a[1], b[1]) - 1e-6 && y <= Math.max(a[1], b[1]) + 1e-6
+    })
+    for (const [k, xy] of Object.entries(l.port_positions)) if (k.startsWith(id + '.')) assert.ok(on(xy), k + ' off the outline')
+  }
+  // Negative: the same drawing with Fill demux as a plain box.
+  const bad = { views: measureAll(new Map([[top.id, { top, l, view: { ...view, base: view.base.replace('<g id="node-fill" data-symbol="demux">', '<g id="node-fill">') } }]])) }
+  const v = VALIDATORS['SYM-007'](bad)
+  assert.equal(v.status, 'FAIL')
+  assert.match(v.affected_ids[0], /fill demux not drawn as a trapezoid/)
+  // Not applicable where no switch has that port structure.
+  const g = load('detail')
+  assert.equal(VALIDATORS['SYM-007'](ctxOf(g.top, g.l)).status, 'NOT_APPLICABLE')
+})

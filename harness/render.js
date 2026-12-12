@@ -2,7 +2,7 @@ import { netFamilies } from './families.js'
 import { overlayObstacles, reserveArrow, reserveAll, wireHighlight } from './arrows.js'
 import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
-import { bounds, font, width, segments, strip, bus } from './layout.js'
+import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET } from './layout.js'
 import { check, validate } from './model.js'
 import { arrowPolicy } from './view.js'
 
@@ -68,11 +68,41 @@ function line(points, w, color = ink, end = true, hollow = false) {
       : '')
   )
 }
-function symbol(n, r) {
+// SYM-007: trapezoid for a 1:N / N:1 switch. The wide side carries the N
+// ports; the opposite side is narrowed, except at a corner next to the
+// single port's side, so every pin stays on the outline.
+function funnelPath(n, r, ports) {
+  const f = funnel(n)
+  if (!f || !ports) return null
+  const { x, y, w, h } = r
+  const sideOf = ([px, py]) =>
+    px === x ? 'left' : px === x + w ? 'right' : py === y ? 'top' : py === y + h ? 'bottom' : null
+  const sides = n.ports.filter((p) => p.id !== f.single).map((p) => ports[n.id + '.' + p.id]).filter(Boolean).map(sideOf)
+  const wide = sides[0]
+  if (!wide || sides.some((s) => s !== wide)) return null
+  const single = ports[n.id + '.' + f.single] ? sideOf(ports[n.id + '.' + f.single]) : null
+  const narrow = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }[wide]
+  const k = Math.min(FUNNEL_INSET, (['top', 'bottom'].includes(narrow) ? w : h) / 4)
+  const inset = (a) => (single === a ? 0 : k)
+  let p
+  if (narrow === 'top') p = [[x + inset('left'), y], [x + w - inset('right'), y], [x + w, y + h], [x, y + h]]
+  else if (narrow === 'bottom') p = [[x, y], [x + w, y], [x + w - inset('right'), y + h], [x + inset('left'), y + h]]
+  else if (narrow === 'left') p = [[x, y + inset('top')], [x + w, y], [x + w, y + h], [x, y + h - inset('bottom')]]
+  else p = [[x, y], [x + w, y + inset('top')], [x + w, y + h - inset('bottom')], [x, y + h]]
+  return `M${p.map((q) => q.join(' ')).join('L')}Z`
+}
+function symbol(n, r, ports) {
   if (n.gate) return gateSymbol(n, r, ink, text, esc)
   const { x, y, w, h } = r,
     c = x + w / 2,
     m = y + h / 2
+  const fp = funnelPath(n, r, ports)
+  if (fp)
+    return (
+      `<g id="node-${n.id}" data-symbol="${funnel(n).kind}"><path d="${fp}" fill="${palette.switch}" stroke="${ink}"/>${text(c, m - (n.detail ? 7 : 0), n.label)}` +
+      (n.detail ? text(c, m + 7, n.detail, 11, 'middle', '#36485c') : '') +
+      '</g>'
+    )
   // VIEW-006: an external port is a pentagon pointing along the data flow,
   // not a resource box.
   if (n.type === 'port') {
@@ -184,7 +214,7 @@ export function render(top, l) {
     s += `<g class="array-frame">` + box(r, '#f3f8f1', 'stroke="#5f8a57" stroke-dasharray="5 3"')
     s += text(r.heading.x, r.heading.y + 7, r.label, 11, 'start', '#3f6b38') + '</g>'
   }
-  for (const n of top.instances) s += symbol(n, l.node_rects[n.id])
+  for (const n of top.instances) s += symbol(n, l.node_rects[n.id], l.port_positions)
   const arrows = arrowPolicy(top) !== 'none'
   for (const r of l.routes) {
     const b = r.label,

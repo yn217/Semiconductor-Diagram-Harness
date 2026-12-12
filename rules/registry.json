@@ -1387,6 +1387,24 @@
       "revisions": []
     },
     {
+      "rule_id": "SYM-007",
+      "source": "10-symbol-library-spec.md:25",
+      "severity": "SHOULD",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "データ Port が一方に 1 個、他方に 3 個以上ある switch（1:N の分配器、N:1 の調停器・選択器）は台形で描く。N 個の Port が並ぶ辺を長辺とし、対辺を短くする。単独の Port がある辺に接する角は削らず、すべての Port が外形上に乗るようにする。判定は Port の構成だけから行い、名前や表示名は使わない。台形の分だけ外形を文字寸法より 14 px 広げる。これはゲート記号の規格（GL-003）に基づくものではなく、本ハーネスの表記規則である。",
+      "text_hash": "c843668ca59e812a",
+      "tests": {
+        "positive": [
+          "symbols.test.js: SYM-007: 1:N and N:1 switches are trapezoids with every pin on the outline; others stay boxes"
+        ],
+        "negative": []
+      },
+      "fix": "See 10-symbol-library-spec.md",
+      "revisions": []
+    },
+    {
       "rule_id": "RT-001",
       "source": "11-routing-spec.md:2",
       "severity": "MUST",
