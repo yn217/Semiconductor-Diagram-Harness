@@ -1,0 +1,52 @@
+{
+  "Compute": [
+    [
+      "read0 read1",
+      "Fetch both operand pairs"
+    ],
+    [
+      "lane0 lane1",
+      "Read registered tile results"
+    ],
+    [
+      "sum",
+      "Combine signed results"
+    ]
+  ],
+  "tile/Writeback": [
+    [
+      "args",
+      "Accept packed operands"
+    ],
+    [
+      "partial",
+      "Clamp the accumulator"
+    ],
+    [
+      "limited",
+      "Latch the signed result"
+    ],
+    [
+      "result",
+      "Return the registered value"
+    ]
+  ],
+  "macPipe/Accumulate": [
+    [
+      "packed",
+      "Read the signed pair"
+    ],
+    [
+      "prod",
+      "Multiply the two operands"
+    ],
+    [
+      "next",
+      "Register the updated sum"
+    ],
+    [
+      "state",
+      "Return the value and feed it back"
+    ]
+  ]
+}

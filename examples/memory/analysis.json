@@ -1,0 +1,258 @@
+{
+  "schema_version": "0.1",
+  "circuit_revision": "memory1",
+  "module_id": "readFabric",
+  "source": "Synthetic floorplan study",
+  "assumptions": [
+    "Sustained payload demands, no compression. Placement coordinates are hypothetical. Net transfer delays exclude queueing and logic."
+  ],
+  "merges": [
+    {
+      "id": "simultaneous",
+      "instance_id": "mux",
+      "inputs": [
+        "read0",
+        "read1"
+      ],
+      "output": "shared",
+      "concurrency": "simultaneous",
+      "reason": "Both banks continuously request 48 GB/s."
+    },
+    {
+      "id": "exclusive",
+      "instance_id": "mux",
+      "inputs": [
+        "read0",
+        "read1"
+      ],
+      "output": "shared",
+      "concurrency": "exclusive",
+      "reason": "Only one bank is active."
+    }
+  ],
+  "physical": {
+    "units": "mm",
+    "die": {
+      "w": 12,
+      "h": 6
+    },
+    "keepouts": [
+      {
+        "x": 6.5,
+        "y": 0.25,
+        "w": 1.5,
+        "h": 0.5
+      }
+    ],
+    "technology": {
+      "source": "Illustrative assumption from docs/02 PHY-005",
+      "model_version": "linear-1",
+      "pvt": null,
+      "unknown_reason": "No PDK or corner supplied.",
+      "metal": "unspecified",
+      "wire_ps_per_mm": 180,
+      "overhead_ps": 180
+    },
+    "macros": [
+      {
+        "id": "bank0",
+        "w": 1,
+        "h": 1,
+        "halo": 0.1,
+        "orientations": [
+          "R0",
+          "MY"
+        ],
+        "pins": {
+          "out_read0": [
+            1,
+            0.5
+          ]
+        },
+        "clock_domain": "core"
+      },
+      {
+        "id": "bank1",
+        "w": 1,
+        "h": 1,
+        "halo": 0.1,
+        "orientations": [
+          "R0",
+          "MY"
+        ],
+        "pins": {
+          "out_read1": [
+            1,
+            0.5
+          ]
+        },
+        "clock_domain": "core"
+      },
+      {
+        "id": "mux",
+        "w": 1,
+        "h": 3,
+        "halo": 0.1,
+        "orientations": [
+          "R0"
+        ],
+        "fixed": {
+          "x": 6.5,
+          "y": 1.5,
+          "orientation": "R0"
+        },
+        "pins": {
+          "in_read0": [
+            0,
+            0.5
+          ],
+          "in_read1": [
+            0,
+            2.5
+          ],
+          "out_shared": [
+            1,
+            1.5
+          ]
+        },
+        "clock_domain": "core"
+      },
+      {
+        "id": "cdc",
+        "w": 1,
+        "h": 1.5,
+        "halo": 0.1,
+        "orientations": [
+          "R0"
+        ],
+        "fixed": {
+          "x": 8.5,
+          "y": 2.25,
+          "orientation": "R0"
+        },
+        "pins": {
+          "in_shared": [
+            0,
+            0.75
+          ],
+          "out_hostData": [
+            1,
+            0.75
+          ]
+        },
+        "pin_clocks": {
+          "in_shared": "core",
+          "out_hostData": "host"
+        }
+      },
+      {
+        "id": "host",
+        "w": 1,
+        "h": 1,
+        "halo": 0.1,
+        "orientations": [
+          "R0"
+        ],
+        "fixed": {
+          "x": 10.5,
+          "y": 2.5,
+          "orientation": "R0"
+        },
+        "pins": {
+          "in_hostData": [
+            0,
+            0.5
+          ]
+        },
+        "clock_domain": "host"
+      }
+    ],
+    "layouts": [
+      {
+        "id": "central",
+        "locations": {
+          "bank0": {
+            "x": 0.5,
+            "y": 1.5,
+            "orientation": "R0"
+          },
+          "bank1": {
+            "x": 0.5,
+            "y": 3.5,
+            "orientation": "R0"
+          }
+        },
+        "via": {}
+      },
+      {
+        "id": "local",
+        "locations": {
+          "bank0": {
+            "x": 4.5,
+            "y": 1.5,
+            "orientation": "R0"
+          },
+          "bank1": {
+            "x": 4.5,
+            "y": 3.5,
+            "orientation": "R0"
+          }
+        },
+        "via": {}
+      },
+      {
+        "id": "mirrored",
+        "locations": {
+          "bank0": {
+            "x": 4.5,
+            "y": 1.5,
+            "orientation": "MY"
+          },
+          "bank1": {
+            "x": 4.5,
+            "y": 3.5,
+            "orientation": "MY"
+          }
+        },
+        "via": {
+          "read0/mux.in_read0": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              6,
+              2
+            ]
+          ],
+          "read1/mux.in_read1": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              6,
+              4
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

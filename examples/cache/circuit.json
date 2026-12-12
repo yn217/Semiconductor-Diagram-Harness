@@ -1,0 +1,396 @@
+{
+  "schema_version": "0.1",
+  "revision": "demo1",
+  "source": "Synthetic example / cache",
+  "assumptions": [
+    "Illustrative widths and depths. Timing, control details and physical dimensions unspecified."
+  ],
+  "top_module_id": "cache",
+  "modules": [
+    {
+      "id": "cache",
+      "name": "L2 slice   /   Lookup and refill",
+      "instances": [
+        {
+          "id": "req",
+          "type": "interface",
+          "label": "Request",
+          "detail": "PA [39:0]",
+          "ports": [
+            {
+              "id": "out_pa",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 40
+            },
+            {
+              "id": "out_allocate",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 40
+            }
+          ]
+        },
+        {
+          "id": "idx",
+          "type": "compute",
+          "label": "Address split",
+          "detail": "tag / set",
+          "ports": [
+            {
+              "id": "in_pa",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 40
+            },
+            {
+              "id": "out_setTag",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 10
+            },
+            {
+              "id": "out_requested",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 24
+            },
+            {
+              "id": "out_setData",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 10
+            }
+          ]
+        },
+        {
+          "id": "tag",
+          "type": "memory",
+          "label": "Tag SRAM",
+          "detail": "1K x 24   1R",
+          "ports": [
+            {
+              "id": "in_setTag",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 10
+            },
+            {
+              "id": "out_stored",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 24
+            }
+          ]
+        },
+        {
+          "id": "match",
+          "type": "control",
+          "label": "Tag compare",
+          "detail": "24 bit",
+          "ports": [
+            {
+              "id": "in_stored",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 24
+            },
+            {
+              "id": "in_requested",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 24
+            },
+            {
+              "id": "out_hit",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "bank",
+          "type": "memory",
+          "label": "Data SRAM",
+          "detail": "1K x 512   1R1W",
+          "ports": [
+            {
+              "id": "in_setData",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 10
+            },
+            {
+              "id": "out_line",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 512
+            },
+            {
+              "id": "in_refill",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 512
+            }
+          ]
+        },
+        {
+          "id": "out",
+          "type": "register",
+          "label": "Response FF",
+          "detail": "512 bit",
+          "ports": [
+            {
+              "id": "in_line",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 512
+            },
+            {
+              "id": "in_hit",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "miss",
+          "type": "fifo",
+          "label": "MSHR",
+          "detail": "40 x 8",
+          "ports": [
+            {
+              "id": "in_allocate",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 40
+            },
+            {
+              "id": "out_missAddr",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 40
+            }
+          ]
+        },
+        {
+          "id": "mem",
+          "type": "interface",
+          "label": "Refill port",
+          "detail": "line / address",
+          "ports": [
+            {
+              "id": "in_missAddr",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 40
+            },
+            {
+              "id": "out_refill",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 512
+            }
+          ]
+        }
+      ],
+      "ports": [],
+      "nets": [
+        {
+          "id": "pa",
+          "source": {
+            "instance_id": "req",
+            "port_id": "out_pa"
+          },
+          "sinks": [
+            {
+              "instance_id": "idx",
+              "port_id": "in_pa"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 40,
+          "physical_width_bits": 40
+        },
+        {
+          "id": "setTag",
+          "source": {
+            "instance_id": "idx",
+            "port_id": "out_setTag"
+          },
+          "sinks": [
+            {
+              "instance_id": "tag",
+              "port_id": "in_setTag"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10
+        },
+        {
+          "id": "stored",
+          "source": {
+            "instance_id": "tag",
+            "port_id": "out_stored"
+          },
+          "sinks": [
+            {
+              "instance_id": "match",
+              "port_id": "in_stored"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 24,
+          "physical_width_bits": 24
+        },
+        {
+          "id": "requested",
+          "source": {
+            "instance_id": "idx",
+            "port_id": "out_requested"
+          },
+          "sinks": [
+            {
+              "instance_id": "match",
+              "port_id": "in_requested"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 24,
+          "physical_width_bits": 24
+        },
+        {
+          "id": "setData",
+          "source": {
+            "instance_id": "idx",
+            "port_id": "out_setData"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank",
+              "port_id": "in_setData"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10
+        },
+        {
+          "id": "line",
+          "source": {
+            "instance_id": "bank",
+            "port_id": "out_line"
+          },
+          "sinks": [
+            {
+              "instance_id": "out",
+              "port_id": "in_line"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 512,
+          "physical_width_bits": 512
+        },
+        {
+          "id": "allocate",
+          "source": {
+            "instance_id": "req",
+            "port_id": "out_allocate"
+          },
+          "sinks": [
+            {
+              "instance_id": "miss",
+              "port_id": "in_allocate"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 40,
+          "physical_width_bits": 40
+        },
+        {
+          "id": "missAddr",
+          "source": {
+            "instance_id": "miss",
+            "port_id": "out_missAddr"
+          },
+          "sinks": [
+            {
+              "instance_id": "mem",
+              "port_id": "in_missAddr"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 40,
+          "physical_width_bits": 40
+        },
+        {
+          "id": "refill",
+          "source": {
+            "instance_id": "mem",
+            "port_id": "out_refill"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank",
+              "port_id": "in_refill"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 512,
+          "physical_width_bits": 512
+        },
+        {
+          "id": "hit",
+          "source": {
+            "instance_id": "match",
+            "port_id": "out_hit"
+          },
+          "sinks": [
+            {
+              "instance_id": "out",
+              "port_id": "in_hit"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        }
+      ],
+      "groups": [
+        {
+          "id": "lookup",
+          "label": "Tag lookup",
+          "reason": "Read and compare tag",
+          "member_ids": [
+            "tag",
+            "match"
+          ],
+          "parent_module_id": "cache"
+        },
+        {
+          "id": "return",
+          "label": "Read data",
+          "reason": "Line storage and response",
+          "member_ids": [
+            "out",
+            "bank"
+          ],
+          "parent_module_id": "cache"
+        },
+        {
+          "id": "refilling",
+          "label": "Miss handling",
+          "reason": "Track outstanding lines",
+          "member_ids": [
+            "miss",
+            "mem"
+          ],
+          "parent_module_id": "cache"
+        }
+      ]
+    }
+  ]
+}

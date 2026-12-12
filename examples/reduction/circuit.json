@@ -1,0 +1,304 @@
+{
+  "schema_version": "0.1",
+  "revision": "demo1",
+  "source": "Synthetic example / reduction",
+  "assumptions": [
+    "Illustrative widths and depths. Timing, control details and physical dimensions unspecified."
+  ],
+  "top_module_id": "reduction",
+  "modules": [
+    {
+      "id": "reduction",
+      "name": "Reduction tree   /   Four signed inputs",
+      "instances": [
+        {
+          "id": "src0",
+          "type": "register",
+          "label": "Input 0",
+          "detail": "16 bit",
+          "ports": [
+            {
+              "id": "out_term0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "src1",
+          "type": "register",
+          "label": "Input 1",
+          "detail": "16 bit",
+          "ports": [
+            {
+              "id": "out_term1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "src2",
+          "type": "register",
+          "label": "Input 2",
+          "detail": "16 bit",
+          "ports": [
+            {
+              "id": "out_term2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "src3",
+          "type": "register",
+          "label": "Input 3",
+          "detail": "16 bit",
+          "ports": [
+            {
+              "id": "out_term3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "add0",
+          "type": "compute",
+          "label": "Add 0",
+          "detail": "17 bit",
+          "ports": [
+            {
+              "id": "in_term0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "in_term1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "out_pair0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 17
+            }
+          ]
+        },
+        {
+          "id": "add1",
+          "type": "compute",
+          "label": "Add 1",
+          "detail": "17 bit",
+          "ports": [
+            {
+              "id": "in_term2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "in_term3",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "out_pair1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 17
+            }
+          ]
+        },
+        {
+          "id": "total",
+          "type": "compute",
+          "label": "Add",
+          "detail": "18 bit",
+          "ports": [
+            {
+              "id": "in_pair0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 17
+            },
+            {
+              "id": "in_pair1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 17
+            },
+            {
+              "id": "out_result",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 18
+            }
+          ]
+        },
+        {
+          "id": "reg",
+          "type": "register",
+          "label": "Sum FF",
+          "detail": "18 bit",
+          "ports": [
+            {
+              "id": "in_result",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 18
+            }
+          ]
+        }
+      ],
+      "ports": [],
+      "nets": [
+        {
+          "id": "term0",
+          "source": {
+            "instance_id": "src0",
+            "port_id": "out_term0"
+          },
+          "sinks": [
+            {
+              "instance_id": "add0",
+              "port_id": "in_term0"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "term1",
+          "source": {
+            "instance_id": "src1",
+            "port_id": "out_term1"
+          },
+          "sinks": [
+            {
+              "instance_id": "add0",
+              "port_id": "in_term1"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "term2",
+          "source": {
+            "instance_id": "src2",
+            "port_id": "out_term2"
+          },
+          "sinks": [
+            {
+              "instance_id": "add1",
+              "port_id": "in_term2"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "term3",
+          "source": {
+            "instance_id": "src3",
+            "port_id": "out_term3"
+          },
+          "sinks": [
+            {
+              "instance_id": "add1",
+              "port_id": "in_term3"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "pair0",
+          "source": {
+            "instance_id": "add0",
+            "port_id": "out_pair0"
+          },
+          "sinks": [
+            {
+              "instance_id": "total",
+              "port_id": "in_pair0"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 17,
+          "physical_width_bits": 17
+        },
+        {
+          "id": "pair1",
+          "source": {
+            "instance_id": "add1",
+            "port_id": "out_pair1"
+          },
+          "sinks": [
+            {
+              "instance_id": "total",
+              "port_id": "in_pair1"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 17,
+          "physical_width_bits": 17
+        },
+        {
+          "id": "result",
+          "source": {
+            "instance_id": "total",
+            "port_id": "out_result"
+          },
+          "sinks": [
+            {
+              "instance_id": "reg",
+              "port_id": "in_result"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 18,
+          "physical_width_bits": 18
+        }
+      ],
+      "groups": [
+        {
+          "id": "pairGroup0",
+          "label": "Pair 0",
+          "reason": "First-stage sum",
+          "member_ids": [
+            "src0",
+            "src1",
+            "add0"
+          ],
+          "parent_module_id": "reduction"
+        },
+        {
+          "id": "pairGroup1",
+          "label": "Pair 1",
+          "reason": "First-stage sum",
+          "member_ids": [
+            "src2",
+            "src3",
+            "add1"
+          ],
+          "parent_module_id": "reduction"
+        }
+      ]
+    }
+  ]
+}

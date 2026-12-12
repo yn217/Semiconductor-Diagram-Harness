@@ -1,0 +1,159 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+    },
+    "auto": {
+      "type": "boolean"
+    },
+    "circuit_revision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f]+$"
+    },
+    "centers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "pins": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "offset": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "side",
+          "offset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "via": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "minItems": 0
+      }
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "const": "0.1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "auto": {
+            "type": "boolean"
+          },
+          "circuit_revision": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$"
+          },
+          "centers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "pins": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "side": {
+                  "enum": [
+                    "left",
+                    "right",
+                    "top",
+                    "bottom"
+                  ]
+                },
+                "offset": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "side",
+                "offset"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "via": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 0
+            }
+          }
+        },
+        "required": [
+          "schema_version",
+          "id",
+          "circuit_revision",
+          "centers",
+          "via"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "circuit_revision",
+    "centers",
+    "via"
+  ],
+  "additionalProperties": false
+}

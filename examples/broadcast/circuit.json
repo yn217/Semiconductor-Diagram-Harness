@@ -1,0 +1,452 @@
+{
+  "schema_version": "0.1",
+  "revision": "demo1",
+  "source": "Synthetic example / broadcast",
+  "assumptions": [
+    "Illustrative widths and depths. Timing, control details and physical dimensions unspecified."
+  ],
+  "top_module_id": "broadcast",
+  "modules": [
+    {
+      "id": "broadcast",
+      "name": "Coefficient broadcast   /   Four parallel multipliers",
+      "instances": [
+        {
+          "id": "coeff",
+          "type": "register",
+          "label": "Weight FF",
+          "detail": "16 bit",
+          "ports": [
+            {
+              "id": "out_weight",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mul0",
+          "type": "compute",
+          "label": "MUL 0",
+          "detail": "16 x 16",
+          "ports": [
+            {
+              "id": "in_weight",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "in_operand0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "out_product0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "data0",
+          "type": "memory",
+          "label": "RAM 0",
+          "detail": "128 x 16  1R",
+          "ports": [
+            {
+              "id": "out_operand0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "reg0",
+          "type": "register",
+          "label": "P0",
+          "detail": "32 bit",
+          "ports": [
+            {
+              "id": "in_product0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "mul1",
+          "type": "compute",
+          "label": "MUL 1",
+          "detail": "16 x 16",
+          "ports": [
+            {
+              "id": "in_weight",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "in_operand1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "out_product1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "data1",
+          "type": "memory",
+          "label": "RAM 1",
+          "detail": "128 x 16  1R",
+          "ports": [
+            {
+              "id": "out_operand1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "reg1",
+          "type": "register",
+          "label": "P1",
+          "detail": "32 bit",
+          "ports": [
+            {
+              "id": "in_product1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "mul2",
+          "type": "compute",
+          "label": "MUL 2",
+          "detail": "16 x 16",
+          "ports": [
+            {
+              "id": "in_weight",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "in_operand2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "out_product2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "data2",
+          "type": "memory",
+          "label": "RAM 2",
+          "detail": "128 x 16  1R",
+          "ports": [
+            {
+              "id": "out_operand2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "reg2",
+          "type": "register",
+          "label": "P2",
+          "detail": "32 bit",
+          "ports": [
+            {
+              "id": "in_product2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "mul3",
+          "type": "compute",
+          "label": "MUL 3",
+          "detail": "16 x 16",
+          "ports": [
+            {
+              "id": "in_weight",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "in_operand3",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "out_product3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "data3",
+          "type": "memory",
+          "label": "RAM 3",
+          "detail": "128 x 16  1R",
+          "ports": [
+            {
+              "id": "out_operand3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "reg3",
+          "type": "register",
+          "label": "P3",
+          "detail": "32 bit",
+          "ports": [
+            {
+              "id": "in_product3",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        }
+      ],
+      "ports": [],
+      "nets": [
+        {
+          "id": "weight",
+          "source": {
+            "instance_id": "coeff",
+            "port_id": "out_weight"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul3",
+              "port_id": "in_weight"
+            },
+            {
+              "instance_id": "mul0",
+              "port_id": "in_weight"
+            },
+            {
+              "instance_id": "mul1",
+              "port_id": "in_weight"
+            },
+            {
+              "instance_id": "mul2",
+              "port_id": "in_weight"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "operand0",
+          "source": {
+            "instance_id": "data0",
+            "port_id": "out_operand0"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul0",
+              "port_id": "in_operand0"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "product0",
+          "source": {
+            "instance_id": "mul0",
+            "port_id": "out_product0"
+          },
+          "sinks": [
+            {
+              "instance_id": "reg0",
+              "port_id": "in_product0"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "operand1",
+          "source": {
+            "instance_id": "data1",
+            "port_id": "out_operand1"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul1",
+              "port_id": "in_operand1"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "product1",
+          "source": {
+            "instance_id": "mul1",
+            "port_id": "out_product1"
+          },
+          "sinks": [
+            {
+              "instance_id": "reg1",
+              "port_id": "in_product1"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "operand2",
+          "source": {
+            "instance_id": "data2",
+            "port_id": "out_operand2"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul2",
+              "port_id": "in_operand2"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "product2",
+          "source": {
+            "instance_id": "mul2",
+            "port_id": "out_product2"
+          },
+          "sinks": [
+            {
+              "instance_id": "reg2",
+              "port_id": "in_product2"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "operand3",
+          "source": {
+            "instance_id": "data3",
+            "port_id": "out_operand3"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul3",
+              "port_id": "in_operand3"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "product3",
+          "source": {
+            "instance_id": "mul3",
+            "port_id": "out_product3"
+          },
+          "sinks": [
+            {
+              "instance_id": "reg3",
+              "port_id": "in_product3"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        }
+      ],
+      "groups": [
+        {
+          "id": "lane0",
+          "label": "L0",
+          "reason": "Local operand and registered product",
+          "member_ids": [
+            "data0",
+            "mul0",
+            "reg0"
+          ],
+          "parent_module_id": "broadcast"
+        },
+        {
+          "id": "lane1",
+          "label": "L1",
+          "reason": "Local operand and registered product",
+          "member_ids": [
+            "data1",
+            "mul1",
+            "reg1"
+          ],
+          "parent_module_id": "broadcast"
+        },
+        {
+          "id": "lane2",
+          "label": "L2",
+          "reason": "Local operand and registered product",
+          "member_ids": [
+            "data2",
+            "mul2",
+            "reg2"
+          ],
+          "parent_module_id": "broadcast"
+        },
+        {
+          "id": "lane3",
+          "label": "L3",
+          "reason": "Local operand and registered product",
+          "member_ids": [
+            "data3",
+            "mul3",
+            "reg3"
+          ],
+          "parent_module_id": "broadcast"
+        }
+      ]
+    }
+  ]
+}

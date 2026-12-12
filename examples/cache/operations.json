@@ -1,0 +1,44 @@
+{
+  "Read": [
+    [
+      "pa",
+      "Decode request"
+    ],
+    [
+      "setTag setData",
+      "Read both arrays"
+    ],
+    [
+      "stored",
+      "Compare tag"
+    ],
+    [
+      "line",
+      "Return on hit"
+    ]
+  ],
+  "Write": [
+    [
+      "missAddr",
+      "Request missing line"
+    ],
+    [
+      "refill",
+      "Write returned line"
+    ]
+  ],
+  "Retry": [
+    [
+      "pa",
+      "Reissue address"
+    ],
+    [
+      "setData",
+      "Index updated bank"
+    ],
+    [
+      "line",
+      "Return on hit"
+    ]
+  ]
+}

@@ -1,0 +1,686 @@
+{
+  "schema_version": "0.1",
+  "revision": "tile1",
+  "source": "Synthetic two-tile review example",
+  "top_module_id": "cluster",
+  "assumptions": [
+    "Packed signed 16-bit operand pairs. MAC wraps at 32 bits. Each tile clamps to 16 signed bits before final addition.",
+    "Reset clears state. Memory internals, timing and clock distribution are outside this view."
+  ],
+  "modules": [
+    {
+      "id": "cluster",
+      "name": "Dual tile   /   Signed dot products",
+      "ports": [
+        {
+          "id": "sum",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 17
+        },
+        {
+          "id": "rst",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        }
+      ],
+      "instances": [
+        {
+          "id": "add",
+          "type": "compute",
+          "label": "ADD",
+          "detail": "17 bit",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "sum",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 17
+            }
+          ]
+        },
+        {
+          "id": "ram0",
+          "type": "module",
+          "label": "RAM 0",
+          "detail": "operandRAM",
+          "ports": [
+            {
+              "id": "pair",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ],
+          "module_ref": "operandRAM"
+        },
+        {
+          "id": "tile0",
+          "type": "module",
+          "label": "Tile 0",
+          "detail": "tile",
+          "ports": [
+            {
+              "id": "pair",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "result",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "rst",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            }
+          ],
+          "module_ref": "tile"
+        },
+        {
+          "id": "ram1",
+          "type": "module",
+          "label": "RAM 1",
+          "detail": "operandRAM",
+          "ports": [
+            {
+              "id": "pair",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ],
+          "module_ref": "operandRAM"
+        },
+        {
+          "id": "tile1",
+          "type": "module",
+          "label": "Tile 1",
+          "detail": "tile",
+          "ports": [
+            {
+              "id": "pair",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "result",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "rst",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            }
+          ],
+          "module_ref": "tile"
+        }
+      ],
+      "nets": [
+        {
+          "id": "sum",
+          "kind": "data",
+          "source": {
+            "instance_id": "add",
+            "port_id": "sum"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "sum"
+            }
+          ],
+          "payload_width_bits": 17,
+          "physical_width_bits": 17
+        },
+        {
+          "id": "reset",
+          "kind": "reset",
+          "source": {
+            "instance_id": null,
+            "port_id": "rst"
+          },
+          "sinks": [
+            {
+              "instance_id": "tile0",
+              "port_id": "rst"
+            },
+            {
+              "instance_id": "tile1",
+              "port_id": "rst"
+            }
+          ],
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "read0",
+          "kind": "data",
+          "source": {
+            "instance_id": "ram0",
+            "port_id": "pair"
+          },
+          "sinks": [
+            {
+              "instance_id": "tile0",
+              "port_id": "pair"
+            }
+          ],
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "lane0",
+          "kind": "data",
+          "source": {
+            "instance_id": "tile0",
+            "port_id": "result"
+          },
+          "sinks": [
+            {
+              "instance_id": "add",
+              "port_id": "a"
+            }
+          ],
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "read1",
+          "kind": "data",
+          "source": {
+            "instance_id": "ram1",
+            "port_id": "pair"
+          },
+          "sinks": [
+            {
+              "instance_id": "tile1",
+              "port_id": "pair"
+            }
+          ],
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "lane1",
+          "kind": "data",
+          "source": {
+            "instance_id": "tile1",
+            "port_id": "result"
+          },
+          "sinks": [
+            {
+              "instance_id": "add",
+              "port_id": "b"
+            }
+          ],
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        }
+      ],
+      "groups": [
+        {
+          "parent_module_id": "cluster",
+          "id": "lane0",
+          "label": "Lane 0",
+          "member_ids": [
+            "ram0",
+            "tile0"
+          ],
+          "reason": "Private operand source and compute tile"
+        },
+        {
+          "parent_module_id": "cluster",
+          "id": "lane1",
+          "label": "Lane 1",
+          "member_ids": [
+            "ram1",
+            "tile1"
+          ],
+          "reason": "Private operand source and compute tile"
+        }
+      ]
+    },
+    {
+      "id": "tile",
+      "name": "Compute tile   /   Signed result",
+      "ports": [
+        {
+          "id": "pair",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 32
+        },
+        {
+          "id": "result",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 16
+        },
+        {
+          "id": "rst",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        }
+      ],
+      "instances": [
+        {
+          "id": "pipe",
+          "type": "module",
+          "label": "MAC pipeline",
+          "detail": "macPipe",
+          "ports": [
+            {
+              "id": "pair",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "acc",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "rst",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            }
+          ],
+          "module_ref": "macPipe"
+        },
+        {
+          "id": "clip",
+          "type": "compute",
+          "label": "Saturate",
+          "detail": "32 to 16",
+          "ports": [
+            {
+              "id": "value",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "outFF",
+          "type": "register",
+          "label": "Result FF",
+          "detail": "16 bit",
+          "ports": [
+            {
+              "id": "value",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "rst",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "args",
+          "kind": "data",
+          "source": {
+            "instance_id": null,
+            "port_id": "pair"
+          },
+          "sinks": [
+            {
+              "instance_id": "pipe",
+              "port_id": "pair"
+            }
+          ],
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "partial",
+          "kind": "data",
+          "source": {
+            "instance_id": "pipe",
+            "port_id": "acc"
+          },
+          "sinks": [
+            {
+              "instance_id": "clip",
+              "port_id": "value"
+            }
+          ],
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "limited",
+          "kind": "data",
+          "source": {
+            "instance_id": "clip",
+            "port_id": "out"
+          },
+          "sinks": [
+            {
+              "instance_id": "outFF",
+              "port_id": "value"
+            }
+          ],
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "result",
+          "kind": "data",
+          "source": {
+            "instance_id": "outFF",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "result"
+            }
+          ],
+          "payload_width_bits": 16,
+          "physical_width_bits": 16
+        },
+        {
+          "id": "reset",
+          "kind": "reset",
+          "source": {
+            "instance_id": null,
+            "port_id": "rst"
+          },
+          "sinks": [
+            {
+              "instance_id": "pipe",
+              "port_id": "rst"
+            },
+            {
+              "instance_id": "outFF",
+              "port_id": "rst"
+            }
+          ],
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        }
+      ],
+      "groups": [
+        {
+          "parent_module_id": "tile",
+          "id": "writeback",
+          "label": "Writeback",
+          "member_ids": [
+            "clip",
+            "outFF"
+          ],
+          "reason": "Limit precision and latch output"
+        },
+        {
+          "parent_module_id": "tile",
+          "id": "arithmetic",
+          "label": "Arithmetic",
+          "member_ids": [
+            "pipe",
+            "clip"
+          ],
+          "reason": "Alternate classification of arithmetic",
+          "display": false
+        }
+      ]
+    },
+    {
+      "id": "macPipe",
+      "name": "Signed MAC   /   Accumulation pipeline",
+      "ports": [
+        {
+          "id": "pair",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 32
+        },
+        {
+          "id": "acc",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 32
+        },
+        {
+          "id": "rst",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        }
+      ],
+      "instances": [
+        {
+          "id": "mul",
+          "type": "compute",
+          "label": "MUL",
+          "detail": "16 x 16",
+          "ports": [
+            {
+              "id": "pair",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "p",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "add",
+          "type": "compute",
+          "label": "ADD",
+          "detail": "wrap 32",
+          "ports": [
+            {
+              "id": "p",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "prev",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "sum",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "ff",
+          "type": "register",
+          "label": "Acc FF",
+          "detail": "32 bit",
+          "ports": [
+            {
+              "id": "sum",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "rst",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "packed",
+          "kind": "data",
+          "source": {
+            "instance_id": null,
+            "port_id": "pair"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul",
+              "port_id": "pair"
+            }
+          ],
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "prod",
+          "kind": "data",
+          "source": {
+            "instance_id": "mul",
+            "port_id": "p"
+          },
+          "sinks": [
+            {
+              "instance_id": "add",
+              "port_id": "p"
+            }
+          ],
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "next",
+          "kind": "data",
+          "source": {
+            "instance_id": "add",
+            "port_id": "sum"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff",
+              "port_id": "sum"
+            }
+          ],
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "state",
+          "kind": "data",
+          "source": {
+            "instance_id": "ff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "acc"
+            },
+            {
+              "instance_id": "add",
+              "port_id": "prev"
+            }
+          ],
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "reset",
+          "kind": "reset",
+          "source": {
+            "instance_id": null,
+            "port_id": "rst"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff",
+              "port_id": "rst"
+            }
+          ],
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        }
+      ],
+      "groups": [
+        {
+          "parent_module_id": "macPipe",
+          "id": "stateGroup",
+          "label": "Accumulator",
+          "member_ids": [
+            "add",
+            "ff"
+          ],
+          "reason": "State and update logic"
+        }
+      ]
+    },
+    {
+      "id": "operandRAM",
+      "name": "Local operand buffer",
+      "black_box": true,
+      "ports": [
+        {
+          "id": "pair",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 32
+        }
+      ],
+      "instances": [],
+      "groups": [],
+      "nets": []
+    }
+  ]
+}

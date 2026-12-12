@@ -1,0 +1,291 @@
+import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
+import { check, key, visible, validate } from './model.js'
+import { findRoute, branchRoute } from './router.js'
+import { verifyRoutes } from './connectivity.js'
+import { gateSize, symbolPlan } from './gates.js'
+
+const ctx = createCanvas(1, 1).getContext('2d')
+export const font = ['Arial', 'Liberation Sans', 'DejaVu Sans'].find((f) =>
+  GlobalFonts.has(f),
+)
+check(font, 'No supported font')
+export function width(s, size = 12) {
+  ctx.font = size + 'px "' + font + '", "Meiryo", "Noto Sans CJK JP"'
+  return Math.ceil(ctx.measureText(s).width)
+}
+// Same baseline and alignment as render.text; Canvas is a font-dependent
+// estimate of the ink bounds, not a claim about every SVG rasterizer.
+export function inkRect(s, x, y, size = 12, align = 'center') {
+  ctx.font = size + 'px "' + font + '", "Meiryo", "Noto Sans CJK JP"'
+  ctx.textAlign = align
+  const m = ctx.measureText(s)
+  ctx.textAlign = 'start'
+  return {
+    x: x - m.actualBoundingBoxLeft,
+    y: y + size * 0.34 - m.actualBoundingBoxAscent,
+    w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
+    h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent,
+  }
+}
+export const pen = (w) =>
+  w === 1
+    ? 1
+    : w <= 8
+      ? 1.7
+      : w <= 32
+        ? 2.5
+        : w <= 64
+          ? 3.5
+          : w <= 128
+            ? 4.5
+            : 6
+import {
+  anchor,
+  overlaps,
+  bounds,
+  segments,
+  strip,
+  pinPoint,
+} from './geometry.js'
+export { overlaps, bounds, segments, strip }
+export const bus = (n) =>
+  (n.label_name ? n.label_name + ' ' : '') + String(n.physical_width_bits)
+function segDistance(p, [[x, y], [u, v]]) {
+  const cx = Math.max(Math.min(x, u), Math.min(p[0], Math.max(x, u)))
+  const cy = Math.max(Math.min(y, v), Math.min(p[1], Math.max(y, v)))
+  return Math.hypot(p[0] - cx, p[1] - cy)
+}
+export function layout(top, plan, spacing = 0) {
+  plan = symbolPlan(top, plan)
+  const nodes = Object.create(null),
+    groups = Object.create(null),
+    ports = Object.create(null)
+  const obstacles = [],
+    wires = [],
+    routes = [],
+    headings = []
+  for (const n of top.instances) {
+    const [x, y] = plan.centers[n.id]
+    let w =
+      Math.max(width(n.label), width(n.detail || '', 11)) +
+      // CMP-001 / LAY-005: 5 px each side (upper end of 3-5 px). The register
+      // clock mark (4 px) and memory inner frame (2.5 px) fit inside it.
+      10 +
+      (n.type === 'fifo' ? 8 : 0)
+    let h = n.detail ? 34 : 20
+    for (const port of n.ports) {
+      const pin = plan.pins?.[n.id + '.' + port.id]
+      if (!pin) continue
+      const size = 2 * (Math.abs(pin.offset) + 8)
+      if (['left', 'right'].includes(pin.side)) h = Math.max(h, size)
+      else w = Math.max(w, size)
+    }
+    if (n.gate) ({ w, h } = gateSize(n))
+    const rect = (nodes[n.id] = { x: x - w / 2, y: y - h / 2, w, h })
+    for (const o of obstacles)
+      check(!overlaps(o, rect), 'node overlap ' + n.id + ' ' + o.id)
+    obstacles.push({ ...rect, id: n.id })
+  }
+  for (const g of top.groups) {
+    const r = bounds(
+      g.member_ids.map((id) => nodes[id]),
+      7,
+    )
+    r.y -= 15
+    r.h += 15
+    r.w = Math.max(r.w, width(g.label, 11) + 14)
+    for (const o of obstacles)
+      check(
+        g.member_ids.includes(o.id) || !overlaps(r, o),
+        'group overlap ' + g.id + ' ' + o.id,
+      )
+    for (const other of Object.values(groups))
+      check(!overlaps(r, other), 'group intersection ' + g.id)
+    groups[g.id] = r
+    // Crossing the dashed boundary is fine. Running on top of it is not.
+    for (const x of [r.x, r.x + r.w])
+      wires.push({
+        x: x - 0.5,
+        y: r.y,
+        w: 1,
+        h: r.h,
+        vertical: true,
+        border: true,
+      })
+    for (const y of [r.y, r.y + r.h])
+      wires.push({
+        x: r.x,
+        y: y - 0.5,
+        w: r.w,
+        h: 1,
+        vertical: false,
+        border: true,
+      })
+    headings.push({
+      x: r.x + 5,
+      y: r.y + 2,
+      w: width(g.label, 11) + 2,
+      h: 14,
+      id: g.id,
+    })
+  }
+  const nets = top.nets.filter(visible)
+  const pinSlots = new Map()
+  for (const [name, pin] of Object.entries(plan.pins ?? {})) {
+    const slot = name.split('.')[0] + '.' + pin.side
+    const offsets = pinSlots.get(slot) ?? []
+    check(
+      offsets.every((v) => Math.abs(pin.offset - v) >= 12),
+      'pin clearance ' + name,
+    )
+    offsets.push(pin.offset)
+    pinSlots.set(slot, offsets)
+  }
+  function terminal(endpoint) {
+    const rect = nodes[endpoint.instance_id],
+      pin = plan.pins?.[key(endpoint)]
+    return pin
+      ? [pinPoint(rect, pin), { w: 0, h: 0 }]
+      : [plan.centers[endpoint.instance_id], rect]
+  }
+  const locked = (n) => Object.hasOwn(plan.via, n.id)
+  if (plan.auto)
+    nets.sort(
+      (a, b) =>
+        Number(locked(b)) - Number(locked(a)) ||
+        b.physical_width_bits - a.physical_width_bits,
+    )
+  for (const net of nets) {
+    const { id, source: a } = net
+    const [start, src] = terminal(a)
+    const targets = [...net.sinks]
+    const distance = (s) =>
+      plan.centers[s.instance_id].reduce(
+        (d, v, i) => d + Math.abs(v - start[i]),
+        0,
+      )
+    if (plan.auto && !locked(net))
+      targets.sort((a, b) => distance(b) - distance(a))
+    const stroke = pen(net.physical_width_bits)
+    for (const [i, b] of targets.entries()) {
+      const [end, dst] = terminal(b)
+      const branch = i
+        ? branchRoute(end, dst, obstacles, wires, stroke, id)
+        : null
+      const via = branch
+        ? branch.via
+        : locked(net)
+          ? plan.via[id]
+          : plan.auto
+            ? findRoute(start, end, src, dst, obstacles, wires, stroke, id)
+            : []
+      const p = branch
+        ? branch.start
+        : (ports[key(a)] = anchor(start, via[0] ?? end, src, id))
+      const q = (ports[key(b)] = anchor(
+        end,
+        via.at(-1) ?? branch?.start ?? start,
+        dst,
+        id,
+      ))
+      const points = [p, ...via, q]
+      for (const pair of segments(points)) {
+        const [s, t] = pair
+        check((s[0] === t[0]) !== (s[1] === t[1]), 'invalid segment ' + id)
+        const box = strip(pair, stroke / 2 + 1)
+        for (const o of obstacles)
+          check(!overlaps(o, box), 'wire collision ' + id + ' ' + o.id)
+        const vertical = s[0] === t[0]
+        for (const w of wires)
+          if (vertical === w.vertical)
+            check(
+              !overlaps(w, box),
+              'wire overlap ' + id + ' ' + (w.border ? 'group boundary' : w.id),
+            )
+        wires.push({ ...box, vertical, id })
+      }
+      const route = { net_id: id, points, stroke }
+      if (targets.length > 1) route.sink = b
+      if (branch) route.junction = branch.start
+      routes.push(route)
+    }
+  }
+  const heading_rects = Object.create(null)
+  for (const { id, ...rect } of headings) {
+    const g = groups[id]
+    while (
+      wires.some(
+        (w) =>
+          !w.border && overlaps(w, { ...rect, x: rect.x - 14, w: rect.w + 14 }),
+      )
+    ) {
+      rect.x += 4
+      check(rect.x + rect.w < g.x + g.w, 'no heading space ' + id)
+    }
+    heading_rects[id] = rect
+    obstacles.push({ ...rect, id })
+  }
+  // Prefer the longest segment. Reserve the opposite side for operation arrows.
+  for (const route of routes) {
+    const { net_id: id, points } = route
+    const w = width(bus(top.nets.find((n) => n.id === id)), 11) + 2,
+      h = 14
+    const length = ([a, b]) => Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])
+    const candidates = []
+    for (const pair of segments(points).sort((a, b) => length(b) - length(a))) {
+      const [[x, y], [u, v]] = pair
+      for (const sign of [-1, 1])
+        for (const f of [0.5, 0.35, 0.65]) {
+          const cx = x + (u - x) * f,
+            cy = y + (v - y) * f
+          candidates.push({
+            x: cx - w / 2 + (x === u ? sign * (w / 2 + 6 + spacing) : 0),
+            y: cy - h / 2 + (y === v ? sign * (h / 2 + 5 + spacing) : 0),
+            w,
+            h,
+          })
+        }
+    }
+    // RT-006: the label's nearest wire must be its own net.
+    const own = routes
+        .filter((o) => o.net_id === id)
+        .flatMap((o) => segments(o.points)),
+      others = routes
+        .filter((o) => o.net_id !== id)
+        .flatMap((o) => segments(o.points))
+    const unambiguous = (r) => {
+      const c = [r.x + r.w / 2, r.y + r.h / 2]
+      const d = Math.min(...own.map((s) => segDistance(c, s)))
+      return others.every((s) => segDistance(c, s) > d + 0.5)
+    }
+    const free = (r) =>
+        ![...obstacles, ...wires].some((o) => overlaps(r, o)) &&
+        Object.values(groups).every(
+          (g) =>
+            !overlaps(g, r) ||
+            (r.x > g.x &&
+              r.y > g.y &&
+              r.x + w < g.x + g.w &&
+              r.y + h < g.y + g.h),
+        )
+    route.label =
+      candidates.find((r) => free(r) && unambiguous(r)) ?? candidates.find(free)
+    check(route.label, 'no bus label space ' + id)
+    obstacles.push({ ...route.label, id })
+  }
+  const result = {
+    schema_version: '0.1',
+    id: plan.id,
+    circuit_revision: plan.circuit_revision,
+    units: 'px',
+    view_kind: 'datapath',
+    node_rects: nodes,
+    group_rects: groups,
+    heading_rects,
+    port_positions: ports,
+    routes,
+  }
+  validate('layout', result)
+  verifyRoutes(top, result, plan.pins)
+  return result
+}

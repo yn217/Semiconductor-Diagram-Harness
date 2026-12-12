@@ -16,8 +16,57 @@
 - [AI Skill](skills/architecture-diagram/SKILL.md)
 - [エージェント指示](AGENTS.md)
 
-## 状態
-初期仕様策定段階。実装・検証済みの機能はまだない。数値閾値や技術選定は初期案であり、標準図による評価後に確定する。
+## ローカルで試す
+
+Node.js 24 と npm を使用。リポジトリ直下で各行を実行する。
+
+```sh
+npm ci
+node harness/cli.js generate examples/vector runs/vector-01
+node harness/cli.js generate examples/cache runs/cache-01
+node harness/cli.js validate runs/cache-01
+npm run check:sample
+```
+
+`runs/cache-01/index.html` を開くと、同じ図の上で基本図・Read・Write・Retry を切り替えられる。出力先は毎回新しい名前にする。**判定は3段階:** 必須規則の FAIL・入力異常・成果物の不一致は FAIL（終了コード1）。FAIL はないが未検査の必須規則が残る場合は BLOCKED（2）。必須規則がすべて PASS か対象外なら PASS（0）。FAIL の場合も成果物は出力し、`review.md` に不合格の規則と対象 ID を一覧で出す。規則ごとの判定方法と未実装の検査器は [検査エンジンの実装状況](docs/27-validator-status.md) を参照。
+
+| 独自の作例 | 確認する点 |
+|---|---|
+| [H1: L2 4バンク・深さ5階層](docs/25-h1.md) ・ [全展開](docs/previews/h1-full.svg) ・ [部分展開](docs/previews/h1-partial.svg) | 同一定義の4インスタンス、106葉の展開、バンク別FF経路の照合 |
+| [4レーン積和](docs/26-vector-detail.md) ・ [図](docs/previews/detail-diagram.svg) | 係数の4分岐、4か所の帰還、2段の加算木、ビット幅の変化 |
+| [ゲート回路とFF段数](docs/24-gates.md) | 32ビット並列演算、上1・下0のSEL、3段と2段が合流する負例 |
+| [SRAM 2バンク](docs/23-performance-physical.md) | 同時要求と排他要求の帯域差、端子方向による迂回、中継FF候補 |
+| [3階層 Tile](docs/21-hierarchy-spec.md) | 2つの Tile から同じ MAC 定義を開き、親側ネットと内部配線を対応付ける |
+| [Broadcast](docs/previews/broadcast.svg) | 係数バスを4個の乗算器へ分岐し、接続点と動作番号を表示 |
+| [Reduction](docs/previews/reduction.svg) | 加算器の同じ辺に2入力を取り、部分和と最終和を区別 |
+| [Vector](docs/previews/vector.svg) | 座標指定なしで20資源を配置し、4レーンの演算を並列表示 |
+| [Cache](docs/previews/cache.svg) ・ [Read](docs/previews/cache-read.svg) | タグとデータの並列読み出し、裏側に保持する hit 制御線 |
+| [NoC](docs/previews/noc.svg) | 4方向の入力 FIFO からスイッチまで |
+| [MAC](docs/previews/mac.svg) | 2レーンの積和演算と加算結果の保持 |
+
+![Cache の読み出し動作](docs/previews/cache-read.svg)
+
+入力の作り方、保存済みの図の再利用、検査範囲は [試作版ガイド](docs/19-prototype.md) を参照。座標指定を省略すると自動配置・自動配線を行う。既存の配置を部分的に固定することもできる。作例は未承認で、Phase 1 の完了判定は保留中。
+
+[共有バス・端子指定の仕様と作例](docs/20-fanout-port-spec.md) に回路入力、分岐経路、検査方法をまとめた。CLI 0.2 で既存の作例を再生成する場合は新規の出力先を使う。
+
+## 帯域と物理配置を比較する
+
+`node harness/cli.js generate examples/memory runs/memory-01` の実行後、`runs/memory-01/performance.html` を開く。2バンクが同時に読み出す場合の帯域不足と、3通りの配置による配線長・中継FF候補の差を確認できる。[入力条件と計算式](docs/23-performance-physical.md) を参照。計算には仮定値を使用している。
+
+## 配置の調整結果を見る
+
+生成先の `quality.html` に調整前と採用案、配線長・外接面積・交差・動作矢印の空き、各案の除外理由をまとめる。`quality.json` には ID ごとの警告と計測値を記録する。手動の固定座標は動かさない。[測定方法と試作結果](docs/22-layout-quality.md) を参照。
+
+## 階層図を開く
+
+`node harness/cli.js generate examples/tile runs/tile-01` を実行し、`runs/tile-01/index.html` を開く。図中の **Tile 0 → MAC pipeline → Accumulate** と進むと、累積値の帰還経路を確認できる。上部の階層名から親図に戻れる。
+
+[親子端子・階層別の配置と動作の仕様](docs/21-hierarchy-spec.md) ・ [最上位図](docs/previews/cluster.svg) ・ [Tile 内部](docs/previews/tile.svg) ・ [MAC 内部](docs/previews/macPipe.svg)
+
+## 自動配置を使う
+
+`examples/vector` は回路と動作だけを持つ。出力された `runs/vector-01/index.html` で基本図と Compute を比較できる。候補の座標と計測結果は `manifest.json` の `attempts` に記録する。自動配置の限定テストは `node --test tests/auto.test.js`。
 
 ## 詳細仕様（第2回レビュー追記）
 - [06-compact-layout-spec](docs/06-compact-layout-spec.md)

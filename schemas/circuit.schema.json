@@ -1,0 +1,624 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "top_module_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f]+$"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f]+$"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^\\x00-\\x1f]+$"
+      },
+      "minItems": 0
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$"
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "direction": {
+                  "enum": [
+                    "in",
+                    "out"
+                  ]
+                },
+                "kind": {
+                  "enum": [
+                    "data",
+                    "address",
+                    "control",
+                    "clock",
+                    "reset"
+                  ]
+                },
+                "width_bits": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "signed": {
+                  "type": "boolean"
+                },
+                "width_parameter": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "bit_map": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "kind",
+                "width_bits"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "instances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "type": {
+                  "enum": [
+                    "interface",
+                    "memory",
+                    "fifo",
+                    "register",
+                    "compute",
+                    "control",
+                    "module",
+                    "switch"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\x00-\\x1f]+$"
+                },
+                "gate": {
+                  "enum": [
+                    "AND",
+                    "OR",
+                    "NAND",
+                    "NOR",
+                    "XOR",
+                    "NOT",
+                    "DFF",
+                    "SEL"
+                  ]
+                },
+                "clock_domain": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "timing": {
+                  "enum": [
+                    "stall",
+                    "enable",
+                    "cdc",
+                    "variable",
+                    "multicycle",
+                    "feedback"
+                  ]
+                },
+                "select": {
+                  "type": "object",
+                  "properties": {
+                    "signal": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                    },
+                    "meaning": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^[^\\x00-\\x1f]+$"
+                    },
+                    "zero": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                    },
+                    "one": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                    }
+                  },
+                  "required": [
+                    "signal",
+                    "meaning",
+                    "zero",
+                    "one"
+                  ],
+                  "additionalProperties": false
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\x00-\\x1f]+$"
+                },
+                "module_ref": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "generate_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "parameters": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "ports": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                      },
+                      "direction": {
+                        "enum": [
+                          "in",
+                          "out"
+                        ]
+                      },
+                      "kind": {
+                        "enum": [
+                          "data",
+                          "address",
+                          "control",
+                          "clock",
+                          "reset"
+                        ]
+                      },
+                      "width_bits": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "signed": {
+                        "type": "boolean"
+                      },
+                      "width_parameter": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                      },
+                      "bit_map": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "direction",
+                      "kind",
+                      "width_bits"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "label",
+                "ports"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "nets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "instance_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "port_id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                    }
+                  },
+                  "required": [
+                    "instance_id",
+                    "port_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "sinks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "instance_id": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "port_id": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                      }
+                    },
+                    "required": [
+                      "instance_id",
+                      "port_id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "kind": {
+                  "enum": [
+                    "data",
+                    "address",
+                    "control",
+                    "clock",
+                    "reset"
+                  ]
+                },
+                "payload_width_bits": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "physical_width_bits": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "clock_frequency_mhz": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "transfers_per_cycle": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "parallel_channels": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "efficiency": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "required_GBps": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "latency_cycles": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "source",
+                "sinks",
+                "kind",
+                "payload_width_bits",
+                "physical_width_bits"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "parent_module_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "member_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                  },
+                  "minItems": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\x00-\\x1f]+$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\x00-\\x1f]+$"
+                },
+                "display": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "parent_module_id",
+                "member_ids",
+                "label",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "black_box": {
+            "type": "boolean"
+          },
+          "pipelines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "start": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "end": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "clock_domain": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "transaction": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\x00-\\x1f]+$"
+                },
+                "condition": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\x00-\\x1f]+$"
+                },
+                "expected": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "exceptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "port": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                      },
+                      "stages": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^[^\\x00-\\x1f]+$"
+                      }
+                    },
+                    "required": [
+                      "port",
+                      "stages",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "id",
+                "start",
+                "end",
+                "clock_domain",
+                "transaction",
+                "condition",
+                "expected"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "ports",
+          "instances",
+          "nets",
+          "groups"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "expansion": {
+      "type": "object",
+      "properties": {
+        "partial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$"
+          },
+          "minItems": 1
+        },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "start": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$"
+              },
+              "end": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$"
+              },
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "minItems": 2
+              },
+              "through": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$"
+              },
+              "launch_ports": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+                },
+                "minItems": 2
+              },
+              "clock_domain": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "transaction": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$"
+              },
+              "condition": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$"
+              },
+              "expected": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "start",
+              "end",
+              "inputs",
+              "through",
+              "launch_ports",
+              "clock_domain",
+              "transaction",
+              "condition",
+              "expected"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "partial",
+        "comparisons"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "top_module_id",
+    "revision",
+    "source",
+    "assumptions",
+    "modules"
+  ],
+  "additionalProperties": false
+}

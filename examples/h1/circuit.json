@@ -1,0 +1,4073 @@
+{
+  "schema_version": "0.1",
+  "revision": "h1-v1",
+  "source": "Synthetic L2 / docs/25-h1.md",
+  "assumptions": [
+    "Independent bank channels. Control and SRAM commit are outside this model."
+  ],
+  "top_module_id": "L2",
+  "modules": [
+    {
+      "id": "tag",
+      "name": "L2  /  tag",
+      "instances": [
+        {
+          "id": "ram",
+          "type": "memory",
+          "label": "Tag RAM",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 56,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "capture",
+          "type": "register",
+          "label": "Tag FF",
+          "ports": [
+            {
+              "width_bits": 56,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 56,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        },
+        {
+          "id": "compare",
+          "type": "compute",
+          "label": "Tag compare",
+          "ports": [
+            {
+              "width_bits": 56,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "result",
+          "type": "register",
+          "label": "Status FF",
+          "ports": [
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "intag",
+          "direction": "in"
+        },
+        {
+          "width_bits": 8,
+          "kind": "data",
+          "id": "outtag",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_intag",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "intag"
+          },
+          "sinks": [
+            {
+              "instance_id": "ram",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ram_q",
+          "kind": "data",
+          "physical_width_bits": 56,
+          "payload_width_bits": 56,
+          "source": {
+            "instance_id": "ram",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "capture",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "capture_q",
+          "kind": "data",
+          "physical_width_bits": 56,
+          "payload_width_bits": 56,
+          "source": {
+            "instance_id": "capture",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "compare",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "compare_q",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "compare",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "result",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "result_q",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "result",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outtag"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "pipe",
+          "label": "tag path",
+          "member_ids": [
+            "ram",
+            "capture",
+            "compare",
+            "result"
+          ],
+          "parent_module_id": "tag",
+          "reason": "One bank channel"
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "name": "L2  /  data",
+      "instances": [
+        {
+          "id": "ram",
+          "type": "memory",
+          "label": "Data RAM",
+          "ports": [
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "capture",
+          "type": "register",
+          "label": "Code FF",
+          "ports": [
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        },
+        {
+          "id": "ecc",
+          "type": "compute",
+          "label": "ECC decode",
+          "ports": [
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "result",
+          "type": "register",
+          "label": "Line FF",
+          "ports": [
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 12,
+          "kind": "data",
+          "id": "indata",
+          "direction": "in"
+        },
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "outdata",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_indata",
+          "kind": "data",
+          "physical_width_bits": 12,
+          "payload_width_bits": 12,
+          "source": {
+            "instance_id": null,
+            "port_id": "indata"
+          },
+          "sinks": [
+            {
+              "instance_id": "ram",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ram_q",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "ram",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "capture",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "capture_q",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "capture",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ecc",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ecc_q",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "ecc",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "result",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "result_q",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "result",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outdata"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "pipe",
+          "label": "data path",
+          "member_ids": [
+            "ram",
+            "capture",
+            "ecc",
+            "result"
+          ],
+          "parent_module_id": "data",
+          "reason": "One bank channel"
+        }
+      ]
+    },
+    {
+      "id": "arrays",
+      "name": "L2  /  arrays",
+      "instances": [
+        {
+          "id": "tag",
+          "type": "module",
+          "label": "tag",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "intag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "outtag",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "tag"
+        },
+        {
+          "id": "data",
+          "type": "module",
+          "label": "data",
+          "ports": [
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "indata",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outdata",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "data"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "intag",
+          "direction": "in"
+        },
+        {
+          "width_bits": 8,
+          "kind": "data",
+          "id": "outtag",
+          "direction": "out"
+        },
+        {
+          "width_bits": 12,
+          "kind": "data",
+          "id": "indata",
+          "direction": "in"
+        },
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "outdata",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_intag",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "intag"
+          },
+          "sinks": [
+            {
+              "instance_id": "tag",
+              "port_id": "intag"
+            }
+          ]
+        },
+        {
+          "id": "tag_outtag",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "tag",
+            "port_id": "outtag"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outtag"
+            }
+          ]
+        },
+        {
+          "id": "in_indata",
+          "kind": "data",
+          "physical_width_bits": 12,
+          "payload_width_bits": 12,
+          "source": {
+            "instance_id": null,
+            "port_id": "indata"
+          },
+          "sinks": [
+            {
+              "instance_id": "data",
+              "port_id": "indata"
+            }
+          ]
+        },
+        {
+          "id": "data_outdata",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "data",
+            "port_id": "outdata"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outdata"
+            }
+          ]
+        }
+      ],
+      "groups": []
+    },
+    {
+      "id": "miss",
+      "name": "L2  /  miss",
+      "instances": [
+        {
+          "id": "match",
+          "type": "memory",
+          "label": "Miss CAM",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "allocate",
+          "type": "compute",
+          "label": "Slot allocate",
+          "ports": [
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "mshr",
+          "type": "memory",
+          "label": "MSHR",
+          "ports": [
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "request",
+          "type": "fifo",
+          "label": "Miss FIFO",
+          "ports": [
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "inmiss",
+          "direction": "in"
+        },
+        {
+          "width_bits": 48,
+          "kind": "data",
+          "id": "outmiss",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_inmiss",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "inmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": "match",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "match_q",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "match",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "allocate",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "allocate_q",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "allocate",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mshr",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "mshr_q",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "mshr",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "request",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "request_q",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "request",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outmiss"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "pipe",
+          "label": "miss path",
+          "member_ids": [
+            "match",
+            "allocate",
+            "mshr",
+            "request"
+          ],
+          "parent_module_id": "miss",
+          "reason": "One bank channel"
+        }
+      ]
+    },
+    {
+      "id": "lookup",
+      "name": "L2  /  lookup",
+      "instances": [
+        {
+          "id": "arrays",
+          "type": "module",
+          "label": "arrays",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "intag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "outtag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "indata",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outdata",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "arrays"
+        },
+        {
+          "id": "miss",
+          "type": "module",
+          "label": "miss",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inmiss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "outmiss",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "miss"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "intag",
+          "direction": "in"
+        },
+        {
+          "width_bits": 8,
+          "kind": "data",
+          "id": "outtag",
+          "direction": "out"
+        },
+        {
+          "width_bits": 12,
+          "kind": "data",
+          "id": "indata",
+          "direction": "in"
+        },
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "outdata",
+          "direction": "out"
+        },
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "inmiss",
+          "direction": "in"
+        },
+        {
+          "width_bits": 48,
+          "kind": "data",
+          "id": "outmiss",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_intag",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "intag"
+          },
+          "sinks": [
+            {
+              "instance_id": "arrays",
+              "port_id": "intag"
+            }
+          ]
+        },
+        {
+          "id": "arrays_outtag",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "arrays",
+            "port_id": "outtag"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outtag"
+            }
+          ]
+        },
+        {
+          "id": "in_indata",
+          "kind": "data",
+          "physical_width_bits": 12,
+          "payload_width_bits": 12,
+          "source": {
+            "instance_id": null,
+            "port_id": "indata"
+          },
+          "sinks": [
+            {
+              "instance_id": "arrays",
+              "port_id": "indata"
+            }
+          ]
+        },
+        {
+          "id": "arrays_outdata",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "arrays",
+            "port_id": "outdata"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outdata"
+            }
+          ]
+        },
+        {
+          "id": "in_inmiss",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "inmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": "miss",
+              "port_id": "inmiss"
+            }
+          ]
+        },
+        {
+          "id": "miss_outmiss",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "miss",
+            "port_id": "outmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outmiss"
+            }
+          ]
+        }
+      ],
+      "groups": []
+    },
+    {
+      "id": "refill",
+      "name": "L2  /  refill",
+      "instances": [
+        {
+          "id": "buffer",
+          "type": "fifo",
+          "label": "Refill FIFO",
+          "ports": [
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "encode",
+          "type": "compute",
+          "label": "ECC encode",
+          "ports": [
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "pack",
+          "type": "compute",
+          "label": "Line pack",
+          "ports": [
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "type": "register",
+          "label": "Write FF",
+          "ports": [
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "inrefill",
+          "direction": "in"
+        },
+        {
+          "width_bits": 576,
+          "kind": "data",
+          "id": "outrefill",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_inrefill",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": null,
+            "port_id": "inrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": "buffer",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "buffer_q",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "buffer",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "encode",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "encode_q",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "encode",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "pack",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "pack_q",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "pack",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "write",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "write_q",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "write",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outrefill"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "pipe",
+          "label": "refill path",
+          "member_ids": [
+            "buffer",
+            "encode",
+            "pack",
+            "write"
+          ],
+          "parent_module_id": "refill",
+          "reason": "One bank channel"
+        }
+      ]
+    },
+    {
+      "id": "writeback",
+      "name": "L2  /  writeback",
+      "instances": [
+        {
+          "id": "victim",
+          "type": "memory",
+          "label": "Victim RAM",
+          "ports": [
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "decode",
+          "type": "compute",
+          "label": "ECC decode",
+          "ports": [
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "queue",
+          "type": "fifo",
+          "label": "WB FIFO",
+          "ports": [
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "send",
+          "type": "register",
+          "label": "Send FF",
+          "ports": [
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 576,
+          "kind": "data",
+          "id": "inwriteback",
+          "direction": "in"
+        },
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "outwriteback",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_inwriteback",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": null,
+            "port_id": "inwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": "victim",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "victim_q",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "victim",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "decode",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "decode_q",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "decode",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "queue",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "queue_q",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "queue",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "send",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "send_q",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "send",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outwriteback"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "pipe",
+          "label": "writeback path",
+          "member_ids": [
+            "victim",
+            "decode",
+            "queue",
+            "send"
+          ],
+          "parent_module_id": "writeback",
+          "reason": "One bank channel"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "name": "L2  /  service",
+      "instances": [
+        {
+          "id": "refill",
+          "type": "module",
+          "label": "refill",
+          "ports": [
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "inrefill",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "outrefill",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "refill"
+        },
+        {
+          "id": "writeback",
+          "type": "module",
+          "label": "writeback",
+          "ports": [
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "inwriteback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outwriteback",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "writeback"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "inrefill",
+          "direction": "in"
+        },
+        {
+          "width_bits": 576,
+          "kind": "data",
+          "id": "outrefill",
+          "direction": "out"
+        },
+        {
+          "width_bits": 576,
+          "kind": "data",
+          "id": "inwriteback",
+          "direction": "in"
+        },
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "outwriteback",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_inrefill",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": null,
+            "port_id": "inrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": "refill",
+              "port_id": "inrefill"
+            }
+          ]
+        },
+        {
+          "id": "refill_outrefill",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "refill",
+            "port_id": "outrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outrefill"
+            }
+          ]
+        },
+        {
+          "id": "in_inwriteback",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": null,
+            "port_id": "inwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": "writeback",
+              "port_id": "inwriteback"
+            }
+          ]
+        },
+        {
+          "id": "writeback_outwriteback",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "writeback",
+            "port_id": "outwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outwriteback"
+            }
+          ]
+        }
+      ],
+      "groups": []
+    },
+    {
+      "id": "ticket",
+      "name": "L2  /  ticket",
+      "instances": [
+        {
+          "id": "ff1",
+          "type": "register",
+          "label": "ID FF1",
+          "ports": [
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        },
+        {
+          "id": "ff2",
+          "type": "register",
+          "label": "ID FF2",
+          "ports": [
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        },
+        {
+          "id": "ff3",
+          "type": "register",
+          "label": "ID FF3",
+          "ports": [
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 16,
+          "kind": "data",
+          "id": "inticket",
+          "direction": "in"
+        },
+        {
+          "width_bits": 16,
+          "kind": "data",
+          "id": "outticket",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_inticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "inticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ff1_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ff2_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ff3_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outticket"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "pipe",
+          "label": "ticket path",
+          "member_ids": [
+            "ff1",
+            "ff2",
+            "ff3"
+          ],
+          "parent_module_id": "ticket",
+          "reason": "One bank channel"
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "name": "L2  /  address",
+      "instances": [
+        {
+          "id": "ff1",
+          "type": "register",
+          "label": "PA FF1",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        },
+        {
+          "id": "ff2",
+          "type": "register",
+          "label": "PA FF2",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        },
+        {
+          "id": "ff3",
+          "type": "register",
+          "label": "PA FF3",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "d",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "q",
+              "direction": "out"
+            }
+          ],
+          "clock_domain": "core"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "inaddress",
+          "direction": "in"
+        },
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "outaddress",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_inaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "inaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ff1_q",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ff2_q",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "ff3_q",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outaddress"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "pipe",
+          "label": "address path",
+          "member_ids": [
+            "ff1",
+            "ff2",
+            "ff3"
+          ],
+          "parent_module_id": "address",
+          "reason": "One bank channel"
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "name": "L2  /  context",
+      "instances": [
+        {
+          "id": "ticket",
+          "type": "module",
+          "label": "ticket",
+          "ports": [
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "inticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "outticket",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "ticket"
+        },
+        {
+          "id": "address",
+          "type": "module",
+          "label": "address",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inaddress",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "outaddress",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "address"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 16,
+          "kind": "data",
+          "id": "inticket",
+          "direction": "in"
+        },
+        {
+          "width_bits": 16,
+          "kind": "data",
+          "id": "outticket",
+          "direction": "out"
+        },
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "inaddress",
+          "direction": "in"
+        },
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "outaddress",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_inticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "inticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "ticket",
+              "port_id": "inticket"
+            }
+          ]
+        },
+        {
+          "id": "ticket_outticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "ticket",
+            "port_id": "outticket"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outticket"
+            }
+          ]
+        },
+        {
+          "id": "in_inaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "inaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": "address",
+              "port_id": "inaddress"
+            }
+          ]
+        },
+        {
+          "id": "address_outaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "address",
+            "port_id": "outaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outaddress"
+            }
+          ]
+        }
+      ],
+      "groups": []
+    },
+    {
+      "id": "bank",
+      "name": "L2  /  bank",
+      "instances": [
+        {
+          "id": "lookup",
+          "type": "module",
+          "label": "lookup",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "intag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "outtag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "indata",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outdata",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inmiss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "outmiss",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "lookup"
+        },
+        {
+          "id": "service",
+          "type": "module",
+          "label": "service",
+          "ports": [
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "inrefill",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "outrefill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "inwriteback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outwriteback",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "service"
+        },
+        {
+          "id": "context",
+          "type": "module",
+          "label": "context",
+          "ports": [
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "inticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "outticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inaddress",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "outaddress",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "context"
+        }
+      ],
+      "ports": [
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "intag",
+          "direction": "in"
+        },
+        {
+          "width_bits": 8,
+          "kind": "data",
+          "id": "outtag",
+          "direction": "out"
+        },
+        {
+          "width_bits": 12,
+          "kind": "data",
+          "id": "indata",
+          "direction": "in"
+        },
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "outdata",
+          "direction": "out",
+          "width_parameter": "LINE"
+        },
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "inmiss",
+          "direction": "in"
+        },
+        {
+          "width_bits": 48,
+          "kind": "data",
+          "id": "outmiss",
+          "direction": "out"
+        },
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "inrefill",
+          "direction": "in",
+          "width_parameter": "LINE"
+        },
+        {
+          "width_bits": 576,
+          "kind": "data",
+          "id": "outrefill",
+          "direction": "out"
+        },
+        {
+          "width_bits": 576,
+          "kind": "data",
+          "id": "inwriteback",
+          "direction": "in"
+        },
+        {
+          "width_bits": 512,
+          "kind": "data",
+          "id": "outwriteback",
+          "direction": "out",
+          "width_parameter": "LINE"
+        },
+        {
+          "width_bits": 16,
+          "kind": "data",
+          "id": "inticket",
+          "direction": "in"
+        },
+        {
+          "width_bits": 16,
+          "kind": "data",
+          "id": "outticket",
+          "direction": "out"
+        },
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "inaddress",
+          "direction": "in"
+        },
+        {
+          "width_bits": 40,
+          "kind": "data",
+          "id": "outaddress",
+          "direction": "out"
+        }
+      ],
+      "nets": [
+        {
+          "id": "in_intag",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "intag"
+          },
+          "sinks": [
+            {
+              "instance_id": "lookup",
+              "port_id": "intag"
+            }
+          ]
+        },
+        {
+          "id": "lookup_outtag",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "lookup",
+            "port_id": "outtag"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outtag"
+            }
+          ]
+        },
+        {
+          "id": "in_indata",
+          "kind": "data",
+          "physical_width_bits": 12,
+          "payload_width_bits": 12,
+          "source": {
+            "instance_id": null,
+            "port_id": "indata"
+          },
+          "sinks": [
+            {
+              "instance_id": "lookup",
+              "port_id": "indata"
+            }
+          ]
+        },
+        {
+          "id": "lookup_outdata",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "lookup",
+            "port_id": "outdata"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outdata"
+            }
+          ]
+        },
+        {
+          "id": "in_inmiss",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "inmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": "lookup",
+              "port_id": "inmiss"
+            }
+          ]
+        },
+        {
+          "id": "lookup_outmiss",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "lookup",
+            "port_id": "outmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outmiss"
+            }
+          ]
+        },
+        {
+          "id": "in_inrefill",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": null,
+            "port_id": "inrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": "service",
+              "port_id": "inrefill"
+            }
+          ]
+        },
+        {
+          "id": "service_outrefill",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "service",
+            "port_id": "outrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outrefill"
+            }
+          ]
+        },
+        {
+          "id": "in_inwriteback",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": null,
+            "port_id": "inwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": "service",
+              "port_id": "inwriteback"
+            }
+          ]
+        },
+        {
+          "id": "service_outwriteback",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "service",
+            "port_id": "outwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outwriteback"
+            }
+          ]
+        },
+        {
+          "id": "in_inticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "inticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "context",
+              "port_id": "inticket"
+            }
+          ]
+        },
+        {
+          "id": "context_outticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "context",
+            "port_id": "outticket"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outticket"
+            }
+          ]
+        },
+        {
+          "id": "in_inaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": null,
+            "port_id": "inaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": "context",
+              "port_id": "inaddress"
+            }
+          ]
+        },
+        {
+          "id": "context_outaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "context",
+            "port_id": "outaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "outaddress"
+            }
+          ]
+        }
+      ],
+      "groups": []
+    },
+    {
+      "id": "L2",
+      "name": "L2  /  L2",
+      "instances": [
+        {
+          "id": "issue",
+          "type": "switch",
+          "label": "Issue",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank0_tag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "bank0_data",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank0_miss",
+              "direction": "out"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank0_refill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "bank0_writeback",
+              "direction": "out"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "bank0_ticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank0_address",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank1_tag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "bank1_data",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank1_miss",
+              "direction": "out"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank1_refill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "bank1_writeback",
+              "direction": "out"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "bank1_ticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank1_address",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank2_tag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "bank2_data",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank2_miss",
+              "direction": "out"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank2_refill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "bank2_writeback",
+              "direction": "out"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "bank2_ticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank2_address",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank3_tag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "bank3_data",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank3_miss",
+              "direction": "out"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank3_refill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "bank3_writeback",
+              "direction": "out"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "bank3_ticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank3_address",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "id": "arb",
+          "type": "switch",
+          "label": "Arbiter",
+          "ports": [
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "bank0_tag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank0_data",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "bank0_miss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "bank0_refill",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank0_writeback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "bank0_ticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank0_address",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "bank1_tag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank1_data",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "bank1_miss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "bank1_refill",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank1_writeback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "bank1_ticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank1_address",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "bank2_tag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank2_data",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "bank2_miss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "bank2_refill",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank2_writeback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "bank2_ticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank2_address",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "bank3_tag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank3_data",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "bank3_miss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "bank3_refill",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "bank3_writeback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "bank3_ticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "bank3_address",
+              "direction": "in"
+            }
+          ]
+        },
+        {
+          "id": "bank0",
+          "type": "module",
+          "label": "Bank 0",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "intag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "outtag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "indata",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outdata",
+              "direction": "out",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inmiss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "outmiss",
+              "direction": "out"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "inrefill",
+              "direction": "in",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "outrefill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "inwriteback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outwriteback",
+              "direction": "out",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "inticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "outticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inaddress",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "outaddress",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "bank",
+          "parameters": {
+            "BANK_ID": 0,
+            "LINE": 512
+          },
+          "generate_index": 0
+        },
+        {
+          "id": "bank1",
+          "type": "module",
+          "label": "Bank 1",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "intag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "outtag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "indata",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outdata",
+              "direction": "out",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inmiss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "outmiss",
+              "direction": "out"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "inrefill",
+              "direction": "in",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "outrefill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "inwriteback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outwriteback",
+              "direction": "out",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "inticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "outticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inaddress",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "outaddress",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "bank",
+          "parameters": {
+            "BANK_ID": 1,
+            "LINE": 512
+          },
+          "generate_index": 1
+        },
+        {
+          "id": "bank2",
+          "type": "module",
+          "label": "Bank 2",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "intag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "outtag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "indata",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outdata",
+              "direction": "out",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inmiss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "outmiss",
+              "direction": "out"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "inrefill",
+              "direction": "in",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "outrefill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "inwriteback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outwriteback",
+              "direction": "out",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "inticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "outticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inaddress",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "outaddress",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "bank",
+          "parameters": {
+            "BANK_ID": 2,
+            "LINE": 512
+          },
+          "generate_index": 2
+        },
+        {
+          "id": "bank3",
+          "type": "module",
+          "label": "Bank 3",
+          "ports": [
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "intag",
+              "direction": "in"
+            },
+            {
+              "width_bits": 8,
+              "kind": "data",
+              "id": "outtag",
+              "direction": "out"
+            },
+            {
+              "width_bits": 12,
+              "kind": "data",
+              "id": "indata",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outdata",
+              "direction": "out",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inmiss",
+              "direction": "in"
+            },
+            {
+              "width_bits": 48,
+              "kind": "data",
+              "id": "outmiss",
+              "direction": "out"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "inrefill",
+              "direction": "in",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "outrefill",
+              "direction": "out"
+            },
+            {
+              "width_bits": 576,
+              "kind": "data",
+              "id": "inwriteback",
+              "direction": "in"
+            },
+            {
+              "width_bits": 512,
+              "kind": "data",
+              "id": "outwriteback",
+              "direction": "out",
+              "width_parameter": "LINE"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "inticket",
+              "direction": "in"
+            },
+            {
+              "width_bits": 16,
+              "kind": "data",
+              "id": "outticket",
+              "direction": "out"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "inaddress",
+              "direction": "in"
+            },
+            {
+              "width_bits": 40,
+              "kind": "data",
+              "id": "outaddress",
+              "direction": "out"
+            }
+          ],
+          "module_ref": "bank",
+          "parameters": {
+            "BANK_ID": 3,
+            "LINE": 512
+          },
+          "generate_index": 3
+        }
+      ],
+      "ports": [],
+      "nets": [
+        {
+          "id": "issue_bank0_tag",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank0_tag"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank0",
+              "port_id": "intag"
+            }
+          ]
+        },
+        {
+          "id": "bank0_outtag",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "bank0",
+            "port_id": "outtag"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank0_tag"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank0_data",
+          "kind": "data",
+          "physical_width_bits": 12,
+          "payload_width_bits": 12,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank0_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank0",
+              "port_id": "indata"
+            }
+          ]
+        },
+        {
+          "id": "bank0_outdata",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "bank0",
+            "port_id": "outdata"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank0_data"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank0_miss",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank0_miss"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank0",
+              "port_id": "inmiss"
+            }
+          ]
+        },
+        {
+          "id": "bank0_outmiss",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "bank0",
+            "port_id": "outmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank0_miss"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank0_refill",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank0_refill"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank0",
+              "port_id": "inrefill"
+            }
+          ]
+        },
+        {
+          "id": "bank0_outrefill",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "bank0",
+            "port_id": "outrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank0_refill"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank0_writeback",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank0_writeback"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank0",
+              "port_id": "inwriteback"
+            }
+          ]
+        },
+        {
+          "id": "bank0_outwriteback",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "bank0",
+            "port_id": "outwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank0_writeback"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank0_ticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank0_ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank0",
+              "port_id": "inticket"
+            }
+          ]
+        },
+        {
+          "id": "bank0_outticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "bank0",
+            "port_id": "outticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank0_ticket"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank0_address",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank0_address"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank0",
+              "port_id": "inaddress"
+            }
+          ]
+        },
+        {
+          "id": "bank0_outaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "bank0",
+            "port_id": "outaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank0_address"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank1_tag",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank1_tag"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank1",
+              "port_id": "intag"
+            }
+          ]
+        },
+        {
+          "id": "bank1_outtag",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "bank1",
+            "port_id": "outtag"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank1_tag"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank1_data",
+          "kind": "data",
+          "physical_width_bits": 12,
+          "payload_width_bits": 12,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank1_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank1",
+              "port_id": "indata"
+            }
+          ]
+        },
+        {
+          "id": "bank1_outdata",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "bank1",
+            "port_id": "outdata"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank1_data"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank1_miss",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank1_miss"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank1",
+              "port_id": "inmiss"
+            }
+          ]
+        },
+        {
+          "id": "bank1_outmiss",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "bank1",
+            "port_id": "outmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank1_miss"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank1_refill",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank1_refill"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank1",
+              "port_id": "inrefill"
+            }
+          ]
+        },
+        {
+          "id": "bank1_outrefill",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "bank1",
+            "port_id": "outrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank1_refill"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank1_writeback",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank1_writeback"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank1",
+              "port_id": "inwriteback"
+            }
+          ]
+        },
+        {
+          "id": "bank1_outwriteback",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "bank1",
+            "port_id": "outwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank1_writeback"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank1_ticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank1_ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank1",
+              "port_id": "inticket"
+            }
+          ]
+        },
+        {
+          "id": "bank1_outticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "bank1",
+            "port_id": "outticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank1_ticket"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank1_address",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank1_address"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank1",
+              "port_id": "inaddress"
+            }
+          ]
+        },
+        {
+          "id": "bank1_outaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "bank1",
+            "port_id": "outaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank1_address"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank2_tag",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank2_tag"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank2",
+              "port_id": "intag"
+            }
+          ]
+        },
+        {
+          "id": "bank2_outtag",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "bank2",
+            "port_id": "outtag"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank2_tag"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank2_data",
+          "kind": "data",
+          "physical_width_bits": 12,
+          "payload_width_bits": 12,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank2_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank2",
+              "port_id": "indata"
+            }
+          ]
+        },
+        {
+          "id": "bank2_outdata",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "bank2",
+            "port_id": "outdata"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank2_data"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank2_miss",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank2_miss"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank2",
+              "port_id": "inmiss"
+            }
+          ]
+        },
+        {
+          "id": "bank2_outmiss",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "bank2",
+            "port_id": "outmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank2_miss"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank2_refill",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank2_refill"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank2",
+              "port_id": "inrefill"
+            }
+          ]
+        },
+        {
+          "id": "bank2_outrefill",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "bank2",
+            "port_id": "outrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank2_refill"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank2_writeback",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank2_writeback"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank2",
+              "port_id": "inwriteback"
+            }
+          ]
+        },
+        {
+          "id": "bank2_outwriteback",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "bank2",
+            "port_id": "outwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank2_writeback"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank2_ticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank2_ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank2",
+              "port_id": "inticket"
+            }
+          ]
+        },
+        {
+          "id": "bank2_outticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "bank2",
+            "port_id": "outticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank2_ticket"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank2_address",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank2_address"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank2",
+              "port_id": "inaddress"
+            }
+          ]
+        },
+        {
+          "id": "bank2_outaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "bank2",
+            "port_id": "outaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank2_address"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank3_tag",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank3_tag"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank3",
+              "port_id": "intag"
+            }
+          ]
+        },
+        {
+          "id": "bank3_outtag",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "bank3",
+            "port_id": "outtag"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank3_tag"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank3_data",
+          "kind": "data",
+          "physical_width_bits": 12,
+          "payload_width_bits": 12,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank3_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank3",
+              "port_id": "indata"
+            }
+          ]
+        },
+        {
+          "id": "bank3_outdata",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "bank3",
+            "port_id": "outdata"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank3_data"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank3_miss",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank3_miss"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank3",
+              "port_id": "inmiss"
+            }
+          ]
+        },
+        {
+          "id": "bank3_outmiss",
+          "kind": "data",
+          "physical_width_bits": 48,
+          "payload_width_bits": 48,
+          "source": {
+            "instance_id": "bank3",
+            "port_id": "outmiss"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank3_miss"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank3_refill",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank3_refill"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank3",
+              "port_id": "inrefill"
+            }
+          ]
+        },
+        {
+          "id": "bank3_outrefill",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "bank3",
+            "port_id": "outrefill"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank3_refill"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank3_writeback",
+          "kind": "data",
+          "physical_width_bits": 576,
+          "payload_width_bits": 576,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank3_writeback"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank3",
+              "port_id": "inwriteback"
+            }
+          ]
+        },
+        {
+          "id": "bank3_outwriteback",
+          "kind": "data",
+          "physical_width_bits": 512,
+          "payload_width_bits": 512,
+          "source": {
+            "instance_id": "bank3",
+            "port_id": "outwriteback"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank3_writeback"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank3_ticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank3_ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank3",
+              "port_id": "inticket"
+            }
+          ]
+        },
+        {
+          "id": "bank3_outticket",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "bank3",
+            "port_id": "outticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank3_ticket"
+            }
+          ]
+        },
+        {
+          "id": "issue_bank3_address",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "issue",
+            "port_id": "bank3_address"
+          },
+          "sinks": [
+            {
+              "instance_id": "bank3",
+              "port_id": "inaddress"
+            }
+          ]
+        },
+        {
+          "id": "bank3_outaddress",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "bank3",
+            "port_id": "outaddress"
+          },
+          "sinks": [
+            {
+              "instance_id": "arb",
+              "port_id": "bank3_address"
+            }
+          ]
+        }
+      ],
+      "groups": []
+    }
+  ],
+  "expansion": {
+    "partial": [
+      "L2/bank0",
+      "L2/bank1"
+    ],
+    "comparisons": [
+      {
+        "id": "sync0",
+        "start": "L2/issue",
+        "end": "L2/arb",
+        "inputs": [
+          "bank0_ticket",
+          "bank0_address"
+        ],
+        "launch_ports": [
+          "bank0_ticket",
+          "bank0_address"
+        ],
+        "through": "L2/bank0/context",
+        "clock_domain": "core",
+        "transaction": "Bank 0 request",
+        "condition": "Accepted on same edge, no stall",
+        "expected": 3
+      },
+      {
+        "id": "sync1",
+        "start": "L2/issue",
+        "end": "L2/arb",
+        "inputs": [
+          "bank1_ticket",
+          "bank1_address"
+        ],
+        "launch_ports": [
+          "bank1_ticket",
+          "bank1_address"
+        ],
+        "through": "L2/bank1/context",
+        "clock_domain": "core",
+        "transaction": "Bank 1 request",
+        "condition": "Accepted on same edge, no stall",
+        "expected": 3
+      },
+      {
+        "id": "sync2",
+        "start": "L2/issue",
+        "end": "L2/arb",
+        "inputs": [
+          "bank2_ticket",
+          "bank2_address"
+        ],
+        "launch_ports": [
+          "bank2_ticket",
+          "bank2_address"
+        ],
+        "through": "L2/bank2/context",
+        "clock_domain": "core",
+        "transaction": "Bank 2 request",
+        "condition": "Accepted on same edge, no stall",
+        "expected": 3
+      },
+      {
+        "id": "sync3",
+        "start": "L2/issue",
+        "end": "L2/arb",
+        "inputs": [
+          "bank3_ticket",
+          "bank3_address"
+        ],
+        "launch_ports": [
+          "bank3_ticket",
+          "bank3_address"
+        ],
+        "through": "L2/bank3/context",
+        "clock_domain": "core",
+        "transaction": "Bank 3 request",
+        "condition": "Accepted on same edge, no stall",
+        "expected": 3
+      }
+    ]
+  }
+}

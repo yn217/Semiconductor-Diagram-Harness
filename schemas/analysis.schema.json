@@ -1,0 +1,417 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "circuit_revision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f]+$"
+    },
+    "module_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f]+$"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^\\x00-\\x1f]+$"
+      },
+      "minItems": 1
+    },
+    "merges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "instance_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          },
+          "output": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "concurrency": {
+            "enum": [
+              "simultaneous",
+              "exclusive",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$"
+          }
+        },
+        "required": [
+          "id",
+          "instance_id",
+          "inputs",
+          "output",
+          "concurrency",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "round_trips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "request": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "response": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          }
+        },
+        "required": [
+          "id",
+          "request",
+          "response"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "physical": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "enum": [
+            "mm",
+            "um"
+          ]
+        },
+        "die": {
+          "type": "object",
+          "properties": {
+            "w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "w",
+            "h"
+          ],
+          "additionalProperties": false
+        },
+        "keepouts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "h": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "technology": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]+$"
+            },
+            "model_version": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]+$"
+            },
+            "metal": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]+$"
+            },
+            "pvt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\x00-\\x1f]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "unknown_reason": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]+$"
+            },
+            "wire_ps_per_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "overhead_ps": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ff_area_um2": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ff_power_uw": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "source",
+            "model_version",
+            "metal",
+            "pvt",
+            "wire_ps_per_mm",
+            "overhead_ps"
+          ],
+          "additionalProperties": false
+        },
+        "macros": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "w": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "h": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "halo": {
+                "type": "number",
+                "minimum": 0
+              },
+              "orientations": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "R0",
+                    "R90",
+                    "R180",
+                    "R270",
+                    "MX",
+                    "MY"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "fixed": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "orientation": {
+                    "enum": [
+                      "R0",
+                      "R90",
+                      "R180",
+                      "R270",
+                      "MX",
+                      "MY"
+                    ]
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "orientation"
+                ],
+                "additionalProperties": false
+              },
+              "pins": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "clock_domain": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$"
+              },
+              "power_domain": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$"
+              },
+              "pin_clocks": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\x00-\\x1f]+$"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "w",
+              "h",
+              "halo",
+              "orientations",
+              "pins"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "layouts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "locations": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "orientation": {
+                      "enum": [
+                        "R0",
+                        "R90",
+                        "R180",
+                        "R270",
+                        "MX",
+                        "MY"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "orientation"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "via": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 0
+                }
+              }
+            },
+            "required": [
+              "id",
+              "locations",
+              "via"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "units",
+        "die",
+        "keepouts",
+        "technology",
+        "macros",
+        "layouts"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "circuit_revision",
+    "module_id",
+    "source",
+    "assumptions",
+    "merges"
+  ],
+  "additionalProperties": false
+}

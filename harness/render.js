@@ -1,0 +1,241 @@
+import { overlayObstacles, reserveArrow, reserveAll } from './arrows.js'
+import { Resvg } from '@resvg/resvg-js'
+import { gateSymbol } from './gates.js'
+import { bounds, font, width, segments, strip, bus } from './layout.js'
+import { check, validate } from './model.js'
+
+const ink = '#20344a',
+  accent = '#c54b09'
+const palette = {
+  memory: '#e6ddfa',
+  fifo: '#e6ddfa',
+  compute: '#ffdfb6',
+  register: '#c9edda',
+  switch: '#ffe4b8',
+  interface: '#f9dce6',
+  control: '#d9ebff',
+  module: '#eff3f7',
+  boundary: '#e1f2f3',
+}
+const esc = (s) =>
+  String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+function box({ x, y, w, h }, fill, attrs = '') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${attrs}/>`
+}
+function text(x, y, s, size = 12, anchor = 'middle', color = ink) {
+  return `<text x="${x}" y="${y + size * 0.34}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${esc(s)}</text>`
+}
+function line(points, w, color = ink, end = true) {
+  const [x, y] = points.at(-1),
+    [u, v] = points.at(-2)
+  const d = (Math.atan2(y - v, x - u) * 180) / Math.PI
+  if (end) {
+    check(Math.abs(x - u) + Math.abs(y - v) >= 10, 'short arrow segment')
+    points = [
+      ...points.slice(0, -1),
+      [x - Math.sign(x - u) * 8, y - Math.sign(y - v) * 8],
+    ]
+  }
+  return (
+    `<polyline points="${points.join(' ')}" fill="none" stroke="${color}" stroke-width="${w}"/>` +
+    (end
+      ? `<path transform="translate(${x} ${y}) rotate(${d})" d="M0 0L-9 -5V5Z" fill="${color}"/>`
+      : '')
+  )
+}
+function symbol(n, r) {
+  if (n.gate) return gateSymbol(n, r, ink, text, esc)
+  const { x, y, w, h } = r,
+    c = x + w / 2,
+    m = y + h / 2
+  let s = box(r, palette[n.type], `stroke="${ink}"`)
+  if (n.type === 'module')
+    s += box(
+      { x: x + 2, y: y + 2, w: w - 4, h: h - 4 },
+      'none',
+      'stroke="#527290" stroke-width=".75"',
+    )
+  if (n.type === 'boundary') s += box({ x, y, w, h: 2 }, '#187a80')
+  if (n.type === 'fifo' || n.type === 'memory')
+    s += box(
+      { x: x + 2.5, y: y + 2.5, w: w - 5, h: h - 5 },
+      'none',
+      `stroke="${ink}" stroke-width=".65"`,
+    )
+  if (n.type === 'register')
+    s += line(
+      [
+        [x, y + h - 9],
+        [x + 4, y + h - 5],
+        [x, y + h - 1],
+      ],
+      1,
+      ink,
+      false,
+    )
+  return (
+    `<g id="node-${n.id}"${n.module_ref ? ' data-module="' + n.module_ref + '"' : ''}>${s}${text(c, m - (n.detail ? 7 : 0), n.label)}` +
+    (n.detail ? text(c, m + 7, n.detail, 11, 'middle', '#36485c') : '') +
+    '</g>'
+  )
+}
+export function render(top, l) {
+  const frame = bounds(
+    [
+      ...Object.values(l.node_rects),
+      ...Object.values(l.group_rects),
+      ...l.routes.flatMap((r) => [
+        r.label,
+        ...segments(r.points).map((p) => strip(p, 6)),
+      ]),
+    ],
+    14,
+  )
+  const title = top.name,
+    legend =
+      'Bus labels in bits    /    Dashed: function    /    Crossing: no join' +
+      (l.routes.some((r) => r.junction) ? '    /    Dot: junction' : '') +
+      (top.instances.some((n) => n.gate)
+        ? '    /    Clock and control wires omitted'
+        : '')
+  frame.w = Math.max(frame.w, width(title, 16) + 28, width(legend, 11) + 28)
+  frame.y -= 34
+  frame.h += 60
+  const { x, y, w, h } = frame
+  let s =
+    '<g id="base">' + box(frame, 'white', `stroke="${ink}" stroke-width="1.5"`)
+  s += text(x + 12, y + 16, title, 16, 'start')
+  s += text(x + 12, y + h - 14, legend, 11, 'start', '#495f77')
+  for (const g of top.groups) {
+    const r = l.group_rects[g.id]
+    s += box(r, '#f6f9fc', 'stroke="#66829c" stroke-dasharray="3 3"')
+    s += text(
+      l.heading_rects[g.id].x + 1,
+      r.y + 9,
+      g.label,
+      11,
+      'start',
+      '#395777',
+    )
+  }
+  for (const n of top.instances) s += symbol(n, l.node_rects[n.id])
+  for (const r of l.routes) {
+    const b = r.label,
+      n = top.nets.find((n) => n.id === r.net_id)
+    s +=
+      `<g id="net-${r.net_id}${r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : ''}" class="trace-${r.net_id}"><title>${r.net_id}</title>` +
+      line(r.points, r.stroke)
+    if (r.junction)
+      s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${ink}"/>`
+    s += text(b.x + b.w / 2, b.y + b.h / 2, bus(n), 11) + '</g>'
+  }
+  return { base: s + '</g>', frame }
+}
+export function svg({ base, frame }, layer = '', extra = 0) {
+  const { x, y, w, h } = frame
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - 10} ${y - 10} ${w + 20} ${h + 20 + extra}" font-family="${font}, Meiryo, Noto Sans CJK JP, sans-serif">` +
+    box({ x: x - 10, y: y - 10, w: w + 20, h: h + 20 + extra }, 'white') +
+    base +
+    layer +
+    '</svg>'
+  )
+}
+export function png(source) {
+  return new Resvg(source, {
+    fitTo: { mode: 'zoom', value: 2 },
+    font: { defaultFontFamily: font },
+  })
+    .render()
+    .asPng()
+}
+export function overlay(view, l, op, digest, top) {
+  validate('overlay', op)
+  check(op.base_layout_hash === digest, 'stale layout hash')
+  const used = new Set(),
+    steps = new Set()
+  const blocked = overlayObstacles(l)
+  const reserved = reserveAll(l)
+  const { x, y, w, h } = view.frame
+  let layer =
+    '<g id="operation">' +
+    text(
+      x + 10,
+      y + h + 17,
+      op.operation + '  /  Transfer steps',
+      14,
+      'start',
+      accent,
+    )
+  check(
+    width(op.operation + '  /  Transfer steps', 14) < w - 20,
+    'operation title too long',
+  )
+  for (const [i, step] of op.steps.entries()) {
+    check(
+      !steps.has(step.id) && step.predecessors.every((p) => steps.has(p)),
+      'step order ' + step.id,
+    )
+    steps.add(step.id)
+    const caption = i + 1 + '   ' + step.text
+    check(width(caption) < w - 30, 'caption too long ' + step.id)
+    layer += box(
+      { x: x + 10, y: y + h + 31 + i * 25, w: width(caption) + 10, h: 20 },
+      '#fff1de',
+    )
+    layer += text(x + 15, y + h + 41 + i * 25, caption, 12, 'start', accent)
+    for (const ref of step.net_refs) {
+      const [net, sink] = ref.split('@')
+      const paths = l.routes.filter(
+        (r) =>
+          r.net_id === net &&
+          (!sink ||
+            (r.sink && r.sink.instance_id + '.' + r.sink.port_id === sink)),
+      )
+      check(
+        paths.length && !used.has(net),
+        'unknown, hidden or repeated net ' + ref,
+      )
+      used.add(net)
+      for (const route of paths) {
+        const arrow =
+          reserved.size === l.routes.length
+            ? reserved.get(route)
+            : reserveArrow(route, blocked)
+        check(arrow, 'no overlay clearance ' + ref)
+        if (arrow.trunk)
+          layer += `<g opacity=".82">${line([arrow.trunk.start, arrow.trunk.end], 6, accent)}</g>`
+        const { start, end } = arrow,
+          [u, v] = start
+        layer +=
+          `<g opacity=".82">${line([start, end], 6, accent)}</g>` +
+          `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
+          text(u, v, i + 1, 10, 'middle', 'white')
+      }
+    }
+  }
+  // Keep the exact base markup and style only the standalone operation SVG.
+  const traces = [...used]
+    .map((id) => {
+      const selectors = [`.trace-${id}`]
+      return selectors
+        .map(
+          (s) =>
+            `${s} polyline{stroke:${accent}}${s} path,${s} circle{fill:${accent}}`,
+        )
+        .join('')
+    })
+    .join('')
+  const style =
+    '<style>#base rect,#base polyline,#base path,#base circle{opacity:0.4}#base text{opacity:0.78}' +
+    traces +
+    '</style>'
+  return svg(
+    { ...view, base: style + view.base },
+    layer + '</g>',
+    34 + 25 * op.steps.length,
+  )
+}

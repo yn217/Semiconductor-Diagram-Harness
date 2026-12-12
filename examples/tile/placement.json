@@ -1,0 +1,103 @@
+{
+  "schema_version": "0.1",
+  "id": "cluster_view",
+  "circuit_revision": "tile1",
+  "auto": true,
+  "centers": {
+    "ram0": [
+      0,
+      0
+    ],
+    "tile0": [
+      150,
+      0
+    ],
+    "ram1": [
+      0,
+      124
+    ],
+    "tile1": [
+      150,
+      124
+    ],
+    "add": [
+      322,
+      62
+    ],
+    "boundary_sum": [
+      466,
+      62
+    ]
+  },
+  "via": {},
+  "pins": {
+    "add.a": {
+      "side": "left",
+      "offset": -10
+    },
+    "add.b": {
+      "side": "left",
+      "offset": 10
+    }
+  },
+  "modules": {
+    "tile": {
+      "schema_version": "0.1",
+      "id": "tile_view",
+      "circuit_revision": "tile1",
+      "auto": true,
+      "centers": {
+        "boundary_pair": [
+          0,
+          0
+        ],
+        "pipe": [
+          165,
+          0
+        ],
+        "clip": [
+          330,
+          0
+        ],
+        "outFF": [
+          330,
+          112
+        ],
+        "boundary_result": [
+          165,
+          112
+        ]
+      },
+      "via": {}
+    },
+    "macPipe": {
+      "schema_version": "0.1",
+      "id": "pipe_view",
+      "circuit_revision": "tile1",
+      "auto": true,
+      "centers": {
+        "boundary_pair": [
+          0,
+          0
+        ],
+        "mul": [
+          132,
+          0
+        ],
+        "add": [
+          266,
+          0
+        ],
+        "ff": [
+          406,
+          0
+        ],
+        "boundary_acc": [
+          558,
+          0
+        ]
+      },
+      "via": {}
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "schema_version": "0.1",
+  "revision": "memory1",
+  "source": "Synthetic architecture example / docs 02",
+  "assumptions": [
+    "All frequencies, utilization factors and transfer cycles are assumptions. Each beat carries 512 payload bits and 64 check bits.",
+    "The 64 GB/s sustained output requirement is distinct from the simultaneous 96 GB/s input scenario.",
+    "FIFO internal CDC delay and arbitration are not included in transfer cycles."
+  ],
+  "top_module_id": "readFabric",
+  "modules": [
+    {
+      "id": "readFabric",
+      "name": "Read fabric   /   Two SRAM banks",
+      "ports": [],
+      "instances": [
+        {
+          "id": "bank0",
+          "type": "memory",
+          "label": "SRAM 0",
+          "detail": "512 x 576  1R",
+          "ports": [
+            {
+              "id": "out_read0",
+              "direction": "out",
+              "width_bits": 576,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "bank1",
+          "type": "memory",
+          "label": "SRAM 1",
+          "detail": "512 x 576  1R",
+          "ports": [
+            {
+              "id": "out_read1",
+              "direction": "out",
+              "width_bits": 576,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "mux",
+          "type": "switch",
+          "label": "Read MUX",
+          "detail": "2 to 1",
+          "ports": [
+            {
+              "id": "in_read0",
+              "direction": "in",
+              "width_bits": 576,
+              "kind": "data"
+            },
+            {
+              "id": "in_read1",
+              "direction": "in",
+              "width_bits": 576,
+              "kind": "data"
+            },
+            {
+              "id": "out_shared",
+              "direction": "out",
+              "width_bits": 576,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "cdc",
+          "type": "fifo",
+          "label": "Async FIFO",
+          "detail": "576 x 8",
+          "ports": [
+            {
+              "id": "in_shared",
+              "direction": "in",
+              "width_bits": 576,
+              "kind": "data"
+            },
+            {
+              "id": "out_hostData",
+              "direction": "out",
+              "width_bits": 576,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "host",
+          "type": "interface",
+          "label": "Host RX",
+          "detail": "576 bit",
+          "ports": [
+            {
+              "id": "in_hostData",
+              "direction": "in",
+              "width_bits": 576,
+              "kind": "data"
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "read0",
+          "kind": "data",
+          "source": {
+            "instance_id": "bank0",
+            "port_id": "out_read0"
+          },
+          "sinks": [
+            {
+              "instance_id": "mux",
+              "port_id": "in_read0"
+            }
+          ],
+          "payload_width_bits": 512,
+          "physical_width_bits": 576,
+          "clock_frequency_mhz": 2000,
+          "efficiency": 0.8,
+          "parallel_channels": 1,
+          "transfers_per_cycle": 1,
+          "required_GBps": 48,
+          "latency_cycles": 1
+        },
+        {
+          "id": "read1",
+          "kind": "data",
+          "source": {
+            "instance_id": "bank1",
+            "port_id": "out_read1"
+          },
+          "sinks": [
+            {
+              "instance_id": "mux",
+              "port_id": "in_read1"
+            }
+          ],
+          "payload_width_bits": 512,
+          "physical_width_bits": 576,
+          "clock_frequency_mhz": 2000,
+          "efficiency": 0.8,
+          "parallel_channels": 1,
+          "transfers_per_cycle": 1,
+          "required_GBps": 48,
+          "latency_cycles": 1
+        },
+        {
+          "id": "shared",
+          "kind": "data",
+          "source": {
+            "instance_id": "mux",
+            "port_id": "out_shared"
+          },
+          "sinks": [
+            {
+              "instance_id": "cdc",
+              "port_id": "in_shared"
+            }
+          ],
+          "payload_width_bits": 512,
+          "physical_width_bits": 576,
+          "clock_frequency_mhz": 2000,
+          "efficiency": 0.6,
+          "parallel_channels": 1,
+          "transfers_per_cycle": 1,
+          "required_GBps": 64,
+          "latency_cycles": 1
+        },
+        {
+          "id": "hostData",
+          "kind": "data",
+          "source": {
+            "instance_id": "cdc",
+            "port_id": "out_hostData"
+          },
+          "sinks": [
+            {
+              "instance_id": "host",
+              "port_id": "in_hostData"
+            }
+          ],
+          "payload_width_bits": 512,
+          "physical_width_bits": 576,
+          "clock_frequency_mhz": 1500,
+          "efficiency": 0.8,
+          "parallel_channels": 1,
+          "transfers_per_cycle": 1,
+          "required_GBps": 64,
+          "latency_cycles": 2
+        }
+      ],
+      "groups": [
+        {
+          "id": "storage",
+          "parent_module_id": "readFabric",
+          "label": "Operand banks",
+          "member_ids": [
+            "bank0",
+            "bank1"
+          ],
+          "reason": "Independent source banks"
+        }
+      ]
+    }
+  ]
+}

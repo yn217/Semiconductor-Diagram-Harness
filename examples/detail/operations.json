@@ -1,0 +1,46 @@
+{
+  "Accumulate": [
+    [
+      "a0 a1 a2 a3",
+      "Read local A"
+    ],
+    [
+      "operand0 operand1 operand2 operand3 weight",
+      "Supply operands"
+    ],
+    [
+      "product0 product1 product2 product3",
+      "Register products"
+    ],
+    [
+      "extended0 extended1 extended2 extended3 total0@sum0.prev total1@sum1.prev total2@sum2.prev total3@sum3.prev",
+      "Present product and previous sum"
+    ],
+    [
+      "next0 next1 next2 next3",
+      "Update accumulators"
+    ]
+  ],
+  "Reduce": [
+    [
+      "total0@pair0.a total1@pair0.b total2@pair1.a total3@pair1.b",
+      "Present four sums"
+    ],
+    [
+      "partial0 partial1",
+      "Combine pair sums"
+    ],
+    [
+      "sum",
+      "Shift full sum"
+    ],
+    [
+      "scale",
+      "Limit to signed 16 bits"
+    ],
+    [
+      "clip",
+      "Store output"
+    ]
+  ]
+}

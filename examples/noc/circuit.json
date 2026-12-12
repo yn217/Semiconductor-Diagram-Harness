@@ -1,0 +1,354 @@
+{
+  "schema_version": "0.1",
+  "revision": "demo1",
+  "source": "Synthetic example / noc",
+  "assumptions": [
+    "Illustrative widths and depths. Timing, control details and physical dimensions unspecified."
+  ],
+  "top_module_id": "noc",
+  "modules": [
+    {
+      "id": "noc",
+      "name": "NoC router   /   Four directional inputs",
+      "instances": [
+        {
+          "id": "xbar",
+          "type": "switch",
+          "label": "4 x 4 switch",
+          "detail": "128 bit / lane",
+          "ports": [
+            {
+              "id": "in_nFlit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "in_sFlit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "in_wFlit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "in_eFlit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        },
+        {
+          "id": "n",
+          "type": "fifo",
+          "label": "North FIFO",
+          "detail": "128 x 4",
+          "ports": [
+            {
+              "id": "in_nIn",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "out_nFlit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        },
+        {
+          "id": "nrx",
+          "type": "interface",
+          "label": "North RX",
+          "ports": [
+            {
+              "id": "out_nIn",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        },
+        {
+          "id": "s",
+          "type": "fifo",
+          "label": "South FIFO",
+          "detail": "128 x 4",
+          "ports": [
+            {
+              "id": "in_sIn",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "out_sFlit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        },
+        {
+          "id": "srx",
+          "type": "interface",
+          "label": "South RX",
+          "ports": [
+            {
+              "id": "out_sIn",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        },
+        {
+          "id": "w",
+          "type": "fifo",
+          "label": "West FIFO",
+          "detail": "128 x 4",
+          "ports": [
+            {
+              "id": "in_wIn",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "out_wFlit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        },
+        {
+          "id": "wrx",
+          "type": "interface",
+          "label": "West RX",
+          "ports": [
+            {
+              "id": "out_wIn",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        },
+        {
+          "id": "e",
+          "type": "fifo",
+          "label": "East FIFO",
+          "detail": "128 x 4",
+          "ports": [
+            {
+              "id": "in_eIn",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "out_eFlit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        },
+        {
+          "id": "erx",
+          "type": "interface",
+          "label": "East RX",
+          "ports": [
+            {
+              "id": "out_eIn",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ]
+        }
+      ],
+      "ports": [],
+      "nets": [
+        {
+          "id": "nIn",
+          "source": {
+            "instance_id": "nrx",
+            "port_id": "out_nIn"
+          },
+          "sinks": [
+            {
+              "instance_id": "n",
+              "port_id": "in_nIn"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128
+        },
+        {
+          "id": "nFlit",
+          "source": {
+            "instance_id": "n",
+            "port_id": "out_nFlit"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in_nFlit"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128
+        },
+        {
+          "id": "sIn",
+          "source": {
+            "instance_id": "srx",
+            "port_id": "out_sIn"
+          },
+          "sinks": [
+            {
+              "instance_id": "s",
+              "port_id": "in_sIn"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128
+        },
+        {
+          "id": "sFlit",
+          "source": {
+            "instance_id": "s",
+            "port_id": "out_sFlit"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in_sFlit"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128
+        },
+        {
+          "id": "wIn",
+          "source": {
+            "instance_id": "wrx",
+            "port_id": "out_wIn"
+          },
+          "sinks": [
+            {
+              "instance_id": "w",
+              "port_id": "in_wIn"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128
+        },
+        {
+          "id": "wFlit",
+          "source": {
+            "instance_id": "w",
+            "port_id": "out_wFlit"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in_wFlit"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128
+        },
+        {
+          "id": "eIn",
+          "source": {
+            "instance_id": "erx",
+            "port_id": "out_eIn"
+          },
+          "sinks": [
+            {
+              "instance_id": "e",
+              "port_id": "in_eIn"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128
+        },
+        {
+          "id": "eFlit",
+          "source": {
+            "instance_id": "e",
+            "port_id": "out_eFlit"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in_eFlit"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128
+        }
+      ],
+      "groups": [
+        {
+          "id": "ngroup",
+          "label": "N RX",
+          "reason": "Buffer ingress flits",
+          "member_ids": [
+            "n",
+            "nrx"
+          ],
+          "parent_module_id": "noc"
+        },
+        {
+          "id": "sgroup",
+          "label": "S RX",
+          "reason": "Buffer ingress flits",
+          "member_ids": [
+            "s",
+            "srx"
+          ],
+          "parent_module_id": "noc"
+        },
+        {
+          "id": "wgroup",
+          "label": "W RX",
+          "reason": "Buffer ingress flits",
+          "member_ids": [
+            "w",
+            "wrx"
+          ],
+          "parent_module_id": "noc"
+        },
+        {
+          "id": "egroup",
+          "label": "E RX",
+          "reason": "Buffer ingress flits",
+          "member_ids": [
+            "e",
+            "erx"
+          ],
+          "parent_module_id": "noc"
+        }
+      ]
+    }
+  ]
+}
