@@ -24,3 +24,9 @@ ALG-002 MUST: 機能検証用reference model/test vectorを用意し、作図検
 ALG-003 MUST: 制御線は通常Datapath図で非表示とするが、handshakeの理解に必要な状態・条件は動作説明または専用viewで示す。元IRは保持する。
 ALG-004 MUST: 正常動作だけでなくstall、full/empty、wrap、例外、可変長、反復、境界条件等の該当ケースを含む。動作図は固定基本図を減光し再利用。
 ALG-005 MUST: docs/21の深階層suiteと並行して実施し、単純例の合格で代替しない。初期優先順は提案でありユーザー承認・実測で調整する。
+
+
+フロー制御重点suiteはdocs/23 FC-001〜008を適用する。
+
+
+追加62ケースはsamples/specs/の5追加ファイルを参照。docs/24の登録・独立レビューを適用する。
