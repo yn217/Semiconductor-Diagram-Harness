@@ -213,7 +213,7 @@ function place(top, plan, rows, variant, pattern) {
 // (OP-003) dominates, then wire length, bends, crossings and area.
 export function placementCost(top, l, report) {
   const m = report.metrics
-  const x = layoutMetrics(top, l)
+  const x = layoutMetrics(top, l, undefined, { repeated: false })
   const w = CONFIG.weights
   return (
     w.missing_arrow * m.missingArrows +

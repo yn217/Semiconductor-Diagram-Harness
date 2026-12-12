@@ -45,7 +45,9 @@ function laneShape(l, ids, routes) {
   return JSON.stringify({ nodes, shapes })
 }
 
-export function layoutMetrics(top, l, structure = recognize(top)) {
+// opts.repeated = false skips the lane comparison (docs/31). Candidate scoring
+// does not use it, so the placement loop does not pay for it.
+export function layoutMetrics(top, l, structure = recognize(top), opts = {}) {
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const routeLen = l.routes.map((r) => len(r.points))
   const bendCounts = l.routes.map((r) => r.points.length - 2)
@@ -102,7 +104,7 @@ export function layoutMetrics(top, l, structure = recognize(top)) {
     const same = shapes.filter((s) => s === shapes[0]).length
     return { groups: p.lanes, offset_consistency: round(same / shapes.length), gaps: gapsY }
   })
-  const repeated = laneConsistency(top, l, structure)
+  const repeated = opts.repeated === false ? [] : laneConsistency(top, l, structure)
   const groupWhitespace = Object.fromEntries(
     top.groups.map((g) => {
       const r = l.group_rects[g.id]
