@@ -33,3 +33,5 @@
 - [16-data-schema-spec](docs/16-data-schema-spec.md)
 - [17-implementation-test-spec](docs/17-implementation-test-spec.md)
 - [18-requirements-traceability](docs/18-requirements-traceability.md)
+
+- [19-gate-level-pipeline-spec](docs/19-gate-level-pipeline-spec.md)
