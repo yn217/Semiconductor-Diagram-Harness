@@ -36,3 +36,6 @@ D16: FIFOの種類、Handshake、JPEG等の一定の複雑さを持つアルゴ�
 
 
 D17: FIFO、Credit、Backpressure重点評価。docs/23 FC-001〜008、T19。
+
+
+D18: MAC/L2画像レビューによる構造的配置品質改善。docs/25 SQ-001〜010、T20。
