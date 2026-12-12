@@ -1519,8 +1519,33 @@
       "revisions": []
     },
     {
-      "rule_id": "RT-007",
+      "rule_id": "LBL-001",
       "source": "11-routing-spec.md:8",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "バスラベルは次の4条件をすべて満たす。(1) 自線（同一Netの最近接線分）までの距離が10px以下、(2) 自線と最近接線分の間の直線区間を他Netの線分が横切らない、(3) 他Netの線同士の交点から12px以内にない、(4) 他Netの線までの距離が自線までの距離＋1px以下にならない。条件を満たす候補がある限り、満たさない候補は採用しない。文字の縮小や配線の移動で解決しない。候補がない場合は配置を報告しFAILとして残す。",
+      "text_hash": "9f4f739baeaf24a5",
+      "tests": {
+        "positive": [
+          "labels.test.js: LBL-001 positive: automatic detail layout keeps every bus label attributable",
+          "labels.test.js: LBL-001 unit: a label within reach of its own wire and clear of foreign wires is attributable"
+        ],
+        "negative": [
+          "labels.test.js: LBL-001 reject: a foreign wire lies in the gap between label and own wire",
+          "labels.test.js: LBL-001 reject: a label 30 px away from its own wire",
+          "labels.test.js: LBL-001 reject: a label within 12 px of a crossing of two other nets",
+          "labels.test.js: LBL-001 reject: hand detail layout with a label moved 30 px off its wire",
+          "labels.test.js: LBL-001 reject: hand detail layout with a label moved onto a foreign wire"
+        ]
+      },
+      "fix": "Move the label to another side or segment of its own wire; never shrink text or move wires",
+      "revisions": []
+    },
+    {
+      "rule_id": "RT-007",
+      "source": "11-routing-spec.md:9",
       "severity": "SHOULD",
       "applicability": "always",
       "method": "unimplemented",
@@ -1536,7 +1561,7 @@
     },
     {
       "rule_id": "RT-008",
-      "source": "11-routing-spec.md:9",
+      "source": "11-routing-spec.md:10",
       "severity": "MUST",
       "applicability": "always",
       "method": "auto",
@@ -1555,7 +1580,7 @@
     },
     {
       "rule_id": "RT-009",
-      "source": "11-routing-spec.md:13",
+      "source": "11-routing-spec.md:14",
       "severity": "MUST",
       "applicability": "always",
       "method": "unimplemented",
@@ -1571,7 +1596,7 @@
     },
     {
       "rule_id": "RT-010",
-      "source": "11-routing-spec.md:14",
+      "source": "11-routing-spec.md:15",
       "severity": "SHOULD",
       "applicability": "always",
       "method": "partial",
@@ -1595,7 +1620,7 @@
     },
     {
       "rule_id": "RT-011",
-      "source": "11-routing-spec.md:15",
+      "source": "11-routing-spec.md:16",
       "severity": "MUST",
       "applicability": "always",
       "method": "unimplemented",
@@ -1611,7 +1636,7 @@
     },
     {
       "rule_id": "RT-012",
-      "source": "11-routing-spec.md:16",
+      "source": "11-routing-spec.md:17",
       "severity": "SHOULD",
       "applicability": "always",
       "method": "unimplemented",
@@ -1627,7 +1652,7 @@
     },
     {
       "rule_id": "RT-013",
-      "source": "11-routing-spec.md:17",
+      "source": "11-routing-spec.md:18",
       "severity": "MUST",
       "applicability": "always",
       "method": "auto",
@@ -1643,7 +1668,7 @@
     },
     {
       "rule_id": "RT-014",
-      "source": "11-routing-spec.md:18",
+      "source": "11-routing-spec.md:19",
       "severity": "MUST",
       "applicability": "always",
       "method": "unimplemented",

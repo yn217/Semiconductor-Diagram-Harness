@@ -12,6 +12,7 @@ import { render } from './render.js'
 import { laneConsistency } from './lanes.js'
 import { gateSize } from './gates.js'
 import { pipelines } from './pipeline.js'
+import { labelReport } from './labels.js'
 
 const round = (x) => Math.round(x * 100) / 100
 const STATUSES = ['PASS', 'FAIL', 'NOT_APPLICABLE', 'NOT_CHECKED']
@@ -261,6 +262,11 @@ function measure(id, { top, l, comparison, source, view }, reasons = {}) {
         other_px: round(other),
       })
   }
+  // LBL-001: each bus label must read as belonging to its own wire
+  // (foreign-in-gap, foreign-nearer, near-crossing, too-far; see labels.js).
+  out.ambiguous_labels = labelReport(l.routes)
+    .filter((x) => x.issues.length)
+    .map((x) => x.net + ': ' + x.issues.join(',') + ' (own ' + x.own_px + 'px, foreign ' + x.foreign_px + 'px, crossing ' + x.crossing_px + 'px)')
   // Same net labelled more than once on a shared trunk reads as two buses.
   out.repeated_labels = []
   for (const net of shown) {
@@ -679,6 +685,10 @@ export const VALIDATORS = {
       r = all(ctx, (v) => v.repeated_labels),
       p = all(ctx, (v) => v.ambiguous_parallel)
     return verdict([...m, ...r, ...p], { nearer_to_other_net: m, repeated_on_trunk: r, parallel_width_only: p }, 'label nearest to its own wire, once per trunk, parallel buses distinguishable', 'label centre to segment distance')
+  },
+  'LBL-001': (ctx) => {
+    const bad = all(ctx, (v) => v.ambiguous_labels)
+    return verdict(bad, { ambiguous_labels: bad, conditions: 'foreign-in-gap, foreign-nearer, near-crossing, too-far' }, 'each bus label: own wire within 10 px, no foreign wire in the gap, no foreign crossing within 12 px, no foreign wire as near as own', 'labels.js on layout routes and label rects')
   },
   'FLOW-007': (ctx) => {
     const p = all(ctx, (v) => v.ambiguous_parallel)

@@ -20,6 +20,7 @@ const FIX = [
   [/^HG-/, 'Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks'],
   [/^(LAY|CMP)-/, 'Adjust placement, pin side or box size; regenerate into a new run directory'],
   [/^RT-/, 'Move blocks or pins, or re-route; never delete nets to reduce crossings'],
+  [/^LBL-/, 'Move the label to another side or segment of its own wire; never shrink text or move wires'],
   [/^(OVL|OP|SQ-008)/, 'Change overlay style or step net references; never move the base layout'],
   [/^(HIER|GRP|DH)-/, 'Fix group membership or hierarchy ports in circuit.json'],
   [/^(FLOW|ARCH)-/, 'Fix circuit.json connections or labels; do not invent nets'],

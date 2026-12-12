@@ -4,6 +4,7 @@ import { check, key, visible, validate } from './model.js'
 import { findRoute, branchRoute } from './router.js'
 import { verifyRoutes } from './connectivity.js'
 import { gateSize, symbolPlan } from './gates.js'
+import { labelIssues, crossingPoints } from './labels.js'
 
 const ctx = createCanvas(1, 1).getContext('2d')
 export const font = ['Arial', 'Liberation Sans', 'DejaVu Sans'].find((f) =>
@@ -311,6 +312,8 @@ export function layout(top, plan, spacing = 0) {
     ])
       obstacles.push({ ...e, id: 'array-frame' })
   }
+  // Routes are final here, so crossings are known for every label candidate.
+  const crossings = crossingPoints(routes)
   // Prefer the longest segment. Reserve the opposite side for operation arrows.
   const netById = new Map(top.nets.map((n) => [n.id, n]))
   // IFB-007: an indexed bundle labels each tap with its channel [i] next to
@@ -409,7 +412,13 @@ export function layout(top, plan, spacing = 0) {
         b = candidates[i + 1]
       if (!(netById.get(id).indexed && pref === 'last') && clearance(b) > clearance(a) + 4) [candidates[i], candidates[i + 1]] = [b, a]
     }
-    const chosen = candidates.find((r) => free(r) && unambiguous(r)) ?? candidates.find(free)
+    // LBL-001: a candidate that violates any attribution condition is
+    // rejected while an alternative exists. Text and wires never move.
+    const attributable = (r) => labelIssues(routes, id, r, crossings).length === 0
+    const chosen =
+      candidates.find((r) => free(r) && attributable(r)) ??
+      candidates.find((r) => free(r) && unambiguous(r)) ??
+      candidates.find(free)
     check(chosen, 'no bus label space ' + id + (route.sink ? ' ' + route.sink.instance_id : '') + ' ' + labelString)
     obstacles.push({ ...chosen, id })
     return chosen
