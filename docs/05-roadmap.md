@@ -1,0 +1,23 @@
+# 開発計画
+
+## Phase 0: 仕様・手本
+要求レビュー、実回路に近い複雑な標準図3件（Cache、NoC、MAC）を作成しユーザー承認。既存EditorのAPI/JSONを調査。配色・余白・記号の最終調整。
+
+## Phase 1: 最小実装
+Circuit/Layout/Overlay Schema、手書きfixture、SVG Renderer、文字計測、階層・点線Group、四方向Port、幅ラベル、制御線非表示。接続・重なり検査。完了条件: 3標準ケースを再現しHard gate合格。
+
+## Phase 2: 配置・配線
+制約付き2D配置、直交Router、Compaction、複数候補比較、固定Layout、動作Overlay。完了条件: 基本図不変テスト、負例検出、9ケース評価。
+
+## Phase 3: 性能・物理
+帯域計算、要求対比、物理座標、Macro/Pin、Technology DB、Latency/Pipeline候補、混雑推定。完了条件: 単位テストと仮定明示、既知の手計算との一致。
+
+## Phase 4: AI Harness
+Claude Code/Codex用Skill、モデルAdapter、検査・修正ループ、独立レビュー、実行上限、再現可能ログ。完了条件: 同一仕様で複数モデル比較、失敗時にPASSを返さない。
+
+## Phase 5: 拡張
+既存Editorとの連携、階層ナビゲーション、標準図集拡充、物理設計ツールとの連携。
+
+## ディレクトリ予定
+skills/, rules/, schemas/, harness/, validators/, layout/, renderers/, symbols/, styles/, references/, golden-examples/, benchmarks/, tests/, docs/。空ディレクトリは実装時に作成。
+実装言語・依存ライブラリはPhase 0で決定。現時点でGitHub Actions等のCIは追加しない。ローカル検査を優先する初期案。
