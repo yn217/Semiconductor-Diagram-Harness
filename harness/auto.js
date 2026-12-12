@@ -3,6 +3,7 @@ import { evaluate, acceptGeometry } from './quality.js'
 import { visible, check, json, hash, key } from './model.js'
 import { structuredPlan } from './placer.js'
 import { combPlan, arrayOf } from './comb.js'
+import { treePlan } from './tree.js'
 import { layoutMetrics } from './metrics.js'
 import { readFileSync } from 'node:fs'
 
@@ -460,6 +461,24 @@ export function choose(top, plan, attempts, comparison = {}) {
           }
         }
   }
+  // Reduction tree candidates (tree.js): column gaps only.
+  if (variants[0] !== 'fixed')
+    for (const colGap of [56, 72])
+      for (const rowGap of [18, 26]) {
+        const params = { colGap, rowGap }
+        let candidate
+        try {
+          candidate = treePlan(top, plan, params)
+          if (!candidate) break
+          const l = layout(top, candidate)
+          const report = acceptGeometry(evaluate(top, l))
+          const entry = { variant: 'tree', params, ...report.metrics, centers: candidate.centers }
+          attempts.push(entry)
+          solutions.push({ l, entry, report })
+        } catch (e) {
+          attempts.push({ variant: 'tree', params, error: e.message.slice(0, 120) })
+        }
+      }
   // Structure-aware candidates from the optimisation loop.
   let structured = null
   if (variants[0] !== 'fixed') {
@@ -555,6 +574,9 @@ export function choose(top, plan, attempts, comparison = {}) {
     'aspectPenalty',
     'missingArrows',
     'closeGroups',
+    'ambiguousLabels',
+    'detours',
+    'ink',
   ]
   for (const { entry } of solutions)
     entry.pareto = !solutions.some(
@@ -562,7 +584,12 @@ export function choose(top, plan, attempts, comparison = {}) {
         criteria.every((k) => other[k] <= entry[k]) &&
         criteria.some((k) => other[k] < entry[k]),
     )
-  const best = solutions.sort(rank)[0]
+  // Pareto first (docs/33): a candidate dominated on every criterion (e.g.
+  // smaller only because it adds crossings elsewhere) is never selected
+  // over the one that dominates it; the weighted cost breaks ties on the
+  // front. The clean radial star (LAY-001) keeps its priority.
+  const front = (s) => (s.entry.pareto ? 0 : 1)
+  const best = solutions.sort((a, b) => Number(clean(b.entry)) - Number(clean(a.entry)) || front(a) - front(b) || a.entry.detours - b.entry.detours || a.entry.objective - b.entry.objective)[0]
   best.entry.selected = true
   comparison.selected = best.entry
   comparison.report = best.report
