@@ -96,7 +96,7 @@ IR にないもの:
   - 端子揃えで Issue/Arbiter の箱は接続先の Bank 列と同じ高さになり、曲がりは0になった。
   - 非展開インスタンスの小型化、多重の階層枠、階層間の協調配置は未実装。
 - **Graph Compaction:** 個別の圧縮処理はない。列・行の間隔を最適化ループで探索しているだけである。
-- **未実装の配置方式:** Bank Array の二次元配置候補、Shared Resource の近接配置、FF 段の列揃えの明示的な制約。
+- **未実装の配置方式:** Shared Resource の近接配置、FF 段の列揃えの明示的な制約。Bank Array の二次元配置候補は v0.12 で追加した（[32-view-planning.md](32-view-planning.md) の D）。Detail 表示では配線できない。
 - **探索方式:** 座標降下法だけである。局所的なブロック移動を探索に含めること、ランダム探索（Seed の保存付き）は未実装。
 - **生成時間:** Vector MAC の自動配置は約12秒かかる（評価29回）。
 - **評価対象:** Registered Ready、Credit link、Async FIFO の作例はまだない。

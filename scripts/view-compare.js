@@ -12,6 +12,7 @@ import { evaluate } from '../harness/quality.js'
 import { layoutMetrics } from '../harness/metrics.js'
 import { drawingGate } from '../harness/hardgate.js'
 import { planView, parseView, viewCheck, bundleDrawingCheck, portDrivenShapes } from '../harness/view.js'
+import { bankArrayPlan } from '../harness/auto.js'
 
 const [ex = 'h1', out = 'samples/view/' + ex] = process.argv.slice(2)
 const dir = 'examples/' + ex
@@ -26,14 +27,31 @@ const candidates = [
   { id: 'B-interface', label: 'B: Bank ごとの Interface Bundle', view: 'interface' },
   { id: 'C-functional', label: 'C: 機能別 Interface Bundle', view: 'functional' },
   { id: 'B-partial-bank0', label: 'B + bank0 の Interface だけ展開', view: 'interface:expand=ifb_issue_bank0,ifb_bank0_arb' },
+  // D: the Bank Array 2D candidate pinned (auto placement would pick it only
+  // when it wins on cost).
+  { id: 'D-array2d-interface', label: 'D: Bank Array 2×2 + Interface Bundle', view: 'interface', planner: bankArrayPlan },
+  { id: 'D-array2d-detail', label: 'D: Bank Array 2×2（個別 Net）', view: 'detail', planner: bankArrayPlan },
 ]
+const failed = []
 const rows = []
 for (const c of candidates) {
-  const plan = c.plan ?? automatic(circuit.revision)
+  let plan = c.plan ?? automatic(circuit.revision)
   const source = inspect(circuit, plan)
   const top = c.view ? planView(circuit, source, parseView(c.view)) : source
   const t0 = performance.now()
-  const { l, view } = makeView(top, plan)
+  let made
+  try {
+    if (c.planner) {
+      plan = c.planner(top, plan)
+      if (!plan) throw Error('not a bank array')
+    }
+    made = makeView(top, plan)
+  } catch (e) {
+    failed.push([c.id, c.label, e.message.slice(0, 160)])
+    console.log(c.id, 'FAILED', e.message.slice(0, 120))
+    continue
+  }
+  const { l, view } = made
   const ms = Math.round(performance.now() - t0)
   const body = svg(view)
   const hard = drawingGate(top, l)
@@ -68,7 +86,7 @@ for (const c of candidates) {
 }
 if (hash(json(circuit)) !== before) throw Error('Circuit IR changed')
 const notImplemented = [
-  ['D', '4 Bank の 2×2 配置', 'Bank Array の二次元配置候補の生成は未実装（P2）。手置きでは作らない'],
+  ...failed.map(([id, label, msg]) => [id, label, '生成失敗: ' + msg]),
   ['E', '選択 Bank の内部展開（部分階層）と Bundle の併用', 'expanded.js の部分展開は Detail の配線で描く。Bundle との併用は未実装'],
   ['F', '物理近接を考慮した配置', 'H1 に Floorplan データがないため NOT_CHECKED'],
 ]
@@ -80,6 +98,6 @@ writeFileSync(
     '再生成: `node scripts/view-compare.js ' + ex + ' ' + out + '`\n\n' +
     '| ' + cols.join(' | ') + ' |\n|' + cols.map(() => '---').join('|') + '|\n' +
     rows.map((r) => '| ' + cols.map((k) => r[k]).join(' | ') + ' |').join('\n') +
-    '\n\n`stretched` は VIEW-004（Port 数だけで 4:1 を超えて伸びた箱）。\n\n## 未実装の候補\n\n| 候補 | 内容 | 状態 |\n|---|---|---|\n' +
+    '\n\n`stretched` は VIEW-004（Port 数だけで 4:1 を超えて伸びた箱）。\n\n## 未実装・生成失敗の候補\n\n| 候補 | 内容 | 状態 |\n|---|---|---|\n' +
     notImplemented.map((r) => '| ' + r.join(' | ') + ' |').join('\n') + '\n',
 )

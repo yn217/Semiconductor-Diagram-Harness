@@ -5,6 +5,9 @@
 | broadcast | own auto-top3 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | broadcast | own auto | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | broadcast | own hand | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cache | own auto-top1 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cache | own auto-top2 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cache | own auto-top3 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | cache | own auto | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | cache | own hand | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | detail | own auto-top1 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |

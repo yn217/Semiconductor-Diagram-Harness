@@ -116,6 +116,26 @@ export function findRoute(
         ])
       }
   }
+  // Four bends through two channels (e.g. into the far column of a 2D bank
+  // array past the near column). Automatic plans only, after every simpler
+  // shape failed. The first turn is taken from the 12 tracks nearest the
+  // start, the last from the 12 nearest the end; the middle track from all.
+  if (!best && extended) {
+    const near = (tracks, c, n = 12) =>
+      [...tracks].sort((a, b) => Math.abs(a - c) - Math.abs(b - c)).slice(0, n)
+    for (const a of near(xs, x))
+      for (const b of near(ys, (y + v) / 2, Infinity))
+        for (const a2 of near(xs, u)) {
+          if (a2 === a) continue
+          consider([[a, y], [a, b], [a2, b], [a2, v]])
+        }
+    for (const b of near(ys, y))
+      for (const a of near(xs, (x + u) / 2, Infinity))
+        for (const b2 of near(ys, v)) {
+          if (b2 === b) continue
+          consider([[x, b], [a, b], [a, b2], [u, b2]])
+        }
+  }
   if (!best && !parent && extended) {
     minInterior = 4
     for (const a of [...xs].sort((p, q) => Math.abs(p - (x + u) / 2) - Math.abs(q - (x + u) / 2)).slice(0, 12))

@@ -19,7 +19,7 @@
       "hard_violations": 0,
       "ifb_violations": 0,
       "stretched": "issue 33:1, arb 28:1, bank0 5.8:1, bank1 5.8:1, bank2 5.8:1, bank3 5.8:1",
-      "ms": 116
+      "ms": 118
     },
     {
       "id": "A-detail-auto",
@@ -38,7 +38,7 @@
       "hard_violations": 0,
       "ifb_violations": 0,
       "stretched": "issue 33.6:1, arb 28.5:1, bank0 6.3:1, bank1 6.3:1, bank2 6.3:1, bank3 6.3:1",
-      "ms": 2913
+      "ms": 3316
     },
     {
       "id": "B-interface",
@@ -57,7 +57,7 @@
       "hard_violations": 0,
       "ifb_violations": 0,
       "stretched": "-",
-      "ms": 876
+      "ms": 1253
     },
     {
       "id": "C-functional",
@@ -76,7 +76,7 @@
       "hard_violations": 0,
       "ifb_violations": 0,
       "stretched": "issue 13.9:1, arb 11.8:1",
-      "ms": 1141
+      "ms": 1320
     },
     {
       "id": "B-partial-bank0",
@@ -95,14 +95,33 @@
       "hard_violations": 0,
       "ifb_violations": 0,
       "stretched": "issue 11.5:1, arb 9.7:1, bank0 6.3:1",
-      "ms": 1846
+      "ms": 1496
+    },
+    {
+      "id": "D-array2d-interface",
+      "label": "D: Bank Array 2×2 + Interface Bundle",
+      "view": "interface",
+      "drawn_wires": 8,
+      "circuit_nets": 56,
+      "bundles": 8,
+      "area": 97523.8,
+      "width": 502.7,
+      "height": 194,
+      "total_length": 1606.8,
+      "total_bends": 8,
+      "crossings": 0,
+      "hard_gate": "LEGAL",
+      "hard_violations": 0,
+      "ifb_violations": 0,
+      "stretched": "-",
+      "ms": 7
     }
   ],
   "not_implemented": [
     [
-      "D",
-      "4 Bank の 2×2 配置",
-      "Bank Array の二次元配置候補の生成は未実装（P2）。手置きでは作らない"
+      "D-array2d-detail",
+      "D: Bank Array 2×2（個別 Net）",
+      "生成失敗: no feasible placement [{\"variant\":\"fixed\",\"error\":\"no automatic route issue_bank3_address\"}]"
     ],
     [
       "E",

@@ -1,6 +1,6 @@
 import { layout, width } from './layout.js'
 import { evaluate, acceptGeometry } from './quality.js'
-import { visible, check, json, hash } from './model.js'
+import { visible, check, json, hash, key } from './model.js'
 import { structuredPlan } from './placer.js'
 import { layoutMetrics } from './metrics.js'
 import { readFileSync } from 'node:fs'
@@ -94,6 +94,120 @@ function star(top, rows) {
     return positions
   }
 }
+// Bank Array 2D (v0.12 P2, docs/28): instances of one definition (same
+// module_ref, 4 or more) that all have the same driver set and the same
+// receiver set, with every other instance being one of those drivers or
+// receivers. Members go into a ceil(sqrt n) column grid, row-major in
+// generate_index (else declaration) order; drivers sit left of the grid at
+// its vertical centre, receivers right. Columns are 1.6 pitches apart so the
+// wires to the far column and from the near column have a channel. Returns
+// grid positions in pitch units, like star().
+export function bankArray(top) {
+  const nets = top.nets.filter(visible)
+  const byRef = new Map()
+  for (const n of top.instances)
+    if (n.module_ref) byRef.set(n.module_ref, [...(byRef.get(n.module_ref) ?? []), n])
+  for (const members of byRef.values()) {
+    if (members.length < 4) continue
+    const ids = new Set(members.map((n) => n.id))
+    const sets = members.map((m) => {
+      const drv = new Set(), rcv = new Set()
+      for (const n of nets) {
+        if (n.sinks.some((s) => s.instance_id === m.id) && !ids.has(n.source.instance_id)) drv.add(n.source.instance_id)
+        if (n.source.instance_id === m.id) for (const s of n.sinks) if (!ids.has(s.instance_id)) rcv.add(s.instance_id)
+      }
+      return [[...drv].sort().join(), [...rcv].sort().join()]
+    })
+    if (sets.some(([d, r]) => d !== sets[0][0] || r !== sets[0][1])) continue
+    const drivers = sets[0][0] ? sets[0][0].split(',') : []
+    const receivers = sets[0][1] ? sets[0][1].split(',') : []
+    if (!drivers.length || !receivers.length || drivers.some((d) => receivers.includes(d))) continue
+    if (top.instances.some((n) => !ids.has(n.id) && !drivers.includes(n.id) && !receivers.includes(n.id))) continue
+    const order = [...members].sort((a, b) => (a.generate_index ?? 0) - (b.generate_index ?? 0) || members.indexOf(a) - members.indexOf(b))
+    const cols = Math.ceil(Math.sqrt(order.length)), rows = Math.ceil(order.length / cols)
+    const step = 1.6, mid = (rows - 1) / 2
+    const map = new Map()
+    order.forEach((n, i) => map.set(n.id, [1 + step * (i % cols), Math.floor(i / cols)]))
+    drivers.forEach((id, k) => map.set(id, [0, mid + k - (drivers.length - 1) / 2]))
+    const right = 1 + step * (cols - 1) + 1.3
+    receivers.forEach((id, k) => map.set(id, [right, mid + k - (receivers.length - 1) / 2]))
+    return map
+  }
+}
+// Explicit candidate D for view comparison: the full Bank Array 2D plan, or
+// null when the structure is not a bank array.
+export function bankArrayPlan(top, plan) {
+  const grid = bankArray(top)
+  if (!grid) return null
+  // Row pitch: the tallest member (pins spaced 32 px around mid-height) plus a
+  // row gap with room for the wires routed through it (16 px each) and a
+  // label row.
+  const inst = new Map(top.instances.map((n) => [n.id, n]))
+  const members = [...grid.keys()].filter((id) => grid.get(id)[0] > 0 && inst.get(id).module_ref)
+  const pinsOf = (id) => Math.max(...['in', 'out'].map((d) => inst.get(id).ports.filter((p) => visible(top.nets.find((n) => [n.source, ...n.sinks].some((e) => e.instance_id === id && e.port_id === p.id)) ?? {}) && p.direction === d).length))
+  const tall = Math.max(...members.map((id) => { const k = pinsOf(id); return 2 * ((k > 1 ? ((k - 1) / 2) * (k > 2 ? 32 : 16) : 0) + 8) }), 20)
+  const k = pinsOf(members[0])
+  const pitchY = tall + 40 + 16 * 2 * k
+  const scaled = new Map([...grid].map(([id, [c, r]]) => [id, [c, (r * pitchY) / 104]]))
+  const placed = place(top, plan, chains(top), 'array2d', scaled)
+  // Wires from the drivers into members beyond the first grid column route
+  // first: they need the row gap (see arrayPins).
+  const cols = members.map((id) => grid.get(id)[0])
+  const far = new Set(members.filter((id) => grid.get(id)[0] > Math.min(...cols)))
+  const route_first = top.nets
+    .filter(visible)
+    .filter((n) => !grid.has(n.source.instance_id) || grid.get(n.source.instance_id)[0] === 0)
+    .filter((n) => n.sinks.some((s) => far.has(s.instance_id)))
+    .map((n) => n.id)
+  return { ...placed, pins: { ...arrayPins(top, placed.centers), ...plan.pins }, route_first }
+}
+// Pins for the 2D array: inputs left, outputs right. Each pin takes the
+// height of the box at the other end, so wires to the nearest column run
+// straight. Ends at the same height are shifted 32 px per step of distance:
+// on an output side toward this box's centre (the wire to a far column runs
+// through the row gap past the near column), on an input side away from it
+// (the wire from a near-column driver goes around the outside of the
+// far column). The two families then never share a horizontal track.
+// Pins stay at least 16 px apart, in order.
+function arrayPins(top, centers) {
+  const pins = {}
+  const nets = top.nets.filter(visible)
+  for (const n of top.instances) {
+    if (n.gate) continue
+    const [cx, cy] = centers[n.id]
+    const sides = { left: new Map(), right: new Map() }
+    for (const net of nets) {
+      if (net.source.instance_id === n.id && !sides.right.has(key(net.source)))
+        sides.right.set(key(net.source), centers[net.sinks[0].instance_id])
+      for (const s of net.sinks) if (s.instance_id === n.id) sides.left.set(key(s), centers[net.source.instance_id])
+    }
+    for (const [side, ends] of Object.entries(sides)) {
+      if (!ends.size) continue
+      // Pins that all meet one box (e.g. a bank's inputs from the issue
+      // stage) are spaced around mid-height; no box grows toward a hub.
+      const others = new Set([...ends.values()].map((c) => c.join()))
+      if (others.size < 2) {
+        const ks = [...ends.keys()], p = ks.length > 2 ? 32 : 16
+        ks.forEach((k, i) => (pins[k] = { side, offset: ks.length > 1 ? (i - (ks.length - 1) / 2) * p : 0 }))
+        continue
+      }
+      const dir = side === 'right' ? 1 : -1
+      const rows = new Map()
+      for (const [k, [x, y]] of ends) rows.set(y, [...(rows.get(y) ?? []), [k, Math.abs(x - cx)]])
+      const want = []
+      for (const [y, list] of rows) {
+        list.sort((a, b) => a[1] - b[1])
+        const toward = Math.sign(cy - y) || 1
+        list.forEach(([k], r) => want.push([k, y + dir * toward * 32 * r]))
+      }
+      want.sort((a, b) => a[1] - b[1])
+      let last = -Infinity
+      for (const w of want) last = w[1] = Math.max(w[1], last + 16)
+      for (const [k, y] of want) pins[k] = { side, offset: Math.round(y - cy) }
+    }
+  }
+  return pins
+}
 // When each destination belongs to a distinct lane, expose the receiving
 // block to a common bus. Fold its local input chain underneath it.
 function broadcast(top, rows) {
@@ -178,7 +292,7 @@ function place(top, plan, rows, variant, pattern) {
         col = line % 2 ? cols - 1 - (j % cols) : j % cols
       } else if (variant === 'fold' && i % 2) col = longest - j - 1
       else if (variant === 'columns') [col, line] = [line, col]
-      if (variant === 'radial' || variant === 'broadcast')
+      if (variant === 'radial' || variant === 'broadcast' || variant === 'array2d')
         [col, line] = pattern.get(id)
       suggested.set(id, [col * pitch, line * dy])
     }
@@ -298,7 +412,8 @@ function optimise(top, plan, attempts, budget = { evals: CONFIG.budget.evaluatio
 export function choose(top, plan, attempts, comparison = {}) {
   const rows = chains(top),
     radial = star(top, rows),
-    bus = broadcast(top, rows)
+    bus = broadcast(top, rows),
+    grid2d = bankArray(top)
   const variants =
     Object.keys(plan.centers).length === top.instances.length
       ? ['fixed']
@@ -308,11 +423,13 @@ export function choose(top, plan, attempts, comparison = {}) {
           'fold',
           'grid',
           'columns',
+          ...(grid2d ? ['array2d'] : []),
         ]
   const solutions = []
   for (const variant of variants) {
     try {
-      const candidate = place(top, plan, rows, variant, bus ?? radial)
+      const candidate =
+        variant === 'array2d' ? bankArrayPlan(top, plan) : place(top, plan, rows, variant, bus ?? radial)
       const l = layout(top, candidate)
       const report = acceptGeometry(evaluate(top, l))
       const metrics = report.metrics

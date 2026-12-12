@@ -162,10 +162,14 @@ export function layout(top, plan, spacing = 0) {
       : [plan.centers[endpoint.instance_id], rect]
   }
   const locked = (n) => Object.hasOwn(plan.via, n.id)
+  // A planner may name nets routed first (e.g. the wires into the far column
+  // of a 2D bank array, which need the row gap before other wires take it).
+  const first = new Set(plan.route_first ?? [])
   if (plan.auto)
     nets.sort(
       (a, b) =>
         Number(locked(b)) - Number(locked(a)) ||
+        Number(first.has(b.id)) - Number(first.has(a.id)) ||
         b.physical_width_bits - a.physical_width_bits,
     )
   for (const net of nets) {

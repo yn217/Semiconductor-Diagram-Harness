@@ -174,3 +174,25 @@ test('VIEW-006 is never inferred: undeclared interface instances stay resources'
     assert.equal(planView(c, top, parseView()), top, ex)
   }
 })
+
+test('Bank Array 2D (D): detected from shared definition and connectivity; routes legally under the interface view', async () => {
+  const { bankArray, bankArrayPlan } = await import('../harness/auto.js')
+  const { drawingGate } = await import('../harness/hardgate.js')
+  const top = planView(circuit, inspect(circuit, automatic(circuit.revision)), parseView('interface'))
+  const grid = bankArray(top)
+  // 2 x 2, row-major in declaration order; issue left, arbiter right.
+  assert.deepEqual(['bank0', 'bank1', 'bank2', 'bank3'].map((id) => grid.get(id)[1]), [0, 0, 1, 1])
+  assert.ok(grid.get('issue')[0] < grid.get('bank0')[0] && grid.get('arb')[0] > grid.get('bank1')[0])
+  const { l } = makeView(top, bankArrayPlan(top, automatic(circuit.revision)))
+  assert.deepEqual(drawingGate(top, l).violations, [])
+  const sizes = new Set(['bank0', 'bank1', 'bank2', 'bank3'].map((id) => l.node_rects[id].w + 'x' + l.node_rects[id].h))
+  assert.equal(sizes.size, 1) // identical members keep one shape
+  // Negative: a member with a different receiver set is not a bank array.
+  const bad = clone(top)
+  const n = bad.nets.find((x) => x.source.instance_id === 'bank3')
+  n.sinks = [{ instance_id: 'issue', port_id: n.sinks[0].port_id }]
+  assert.equal(bankArray(bad), undefined)
+  // Not a bank array: Vector MAC has no repeated module instances.
+  const d = JSON.parse(readFileSync('examples/detail/circuit.json'))
+  assert.equal(bankArray(inspect(d, automatic(d.revision))), undefined)
+})
