@@ -246,6 +246,39 @@ export function layout(top, plan, spacing = 0) {
     heading_rects[id] = rect
     obstacles.push({ ...rect, id })
   }
+  // View-level frame around a regular array (comb.js): not an IR group, so it
+  // never changes membership; only drawn. Heading slides right past wires.
+  const array_rects = Object.create(null)
+  if (plan.comb) {
+    const ms = plan.comb.members.map((m) => nodes[m])
+    let x0 = Math.min(...ms.map((r) => r.x)) - 12
+    const x1 = Math.max(...ms.map((r) => r.x + r.w)) + 12,
+      y0 = Math.min(...ms.map((r) => r.y)) - 28,
+      y1 = Math.max(...ms.map((r) => r.y + r.h)) + 12
+    const inst = top.instances.find((n) => n.id === plan.comb.members[0])
+    const label = `${inst.module_ref ?? inst.type} array (${ms.length})`
+    const head = { x: x0 + 6, y: y0 + 4, w: width(label, 11), h: 14 }
+    const blocked = () => wires.some((w) => !w.border && overlaps(w, { ...head, x: head.x - 6, w: head.w + 12 }))
+    while (blocked() && head.x + head.w < x1) head.x += 4
+    if (blocked() || head.x + head.w >= x1) {
+      // No gap between the wires: the heading takes a margin left of the row.
+      const m = Math.min(...ms.map((r) => r.x))
+      x0 = m - head.w - 18
+      head.x = x0 + 6
+      head.y = Math.min(...ms.map((r) => r.y))
+      check(!blocked() && !obstacles.some((o) => overlaps(o, head)), 'no heading space array')
+    }
+    array_rects.array = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, label, heading: head }
+    obstacles.push({ ...head, id: 'array-heading' })
+    // Bus labels keep clear of the frame edges (HG-008).
+    for (const e of [
+      { x: x0, y: y0 - 1, w: x1 - x0, h: 2 },
+      { x: x0, y: y1 - 1, w: x1 - x0, h: 2 },
+      { x: x0 - 1, y: y0, w: 2, h: y1 - y0 },
+      { x: x1 - 1, y: y0, w: 2, h: y1 - y0 },
+    ])
+      obstacles.push({ ...e, id: 'array-frame' })
+  }
   // Prefer the longest segment. Reserve the opposite side for operation arrows.
   for (const route of routes) {
     const { net_id: id, points } = route
@@ -340,6 +373,7 @@ export function layout(top, plan, spacing = 0) {
     node_rects: nodes,
     group_rects: groups,
     heading_rects,
+    ...(plan.comb ? { array_rects } : {}),
     port_positions: ports,
     routes,
   }

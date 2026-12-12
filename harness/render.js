@@ -117,6 +117,7 @@ export function render(top, l) {
     [
       ...Object.values(l.node_rects),
       ...Object.values(l.group_rects),
+      ...Object.values(l.array_rects ?? {}),
       ...l.routes.flatMap((r) => [
         r.label,
         ...segments(r.points).map((p) => strip(p, 6)),
@@ -178,6 +179,10 @@ export function render(top, l) {
       'start',
       '#395777',
     )
+  }
+  for (const r of Object.values(l.array_rects ?? {})) {
+    s += `<g class="array-frame">` + box(r, '#f3f8f1', 'stroke="#5f8a57" stroke-dasharray="5 3"')
+    s += text(r.heading.x, r.heading.y + 7, r.label, 11, 'start', '#3f6b38') + '</g>'
   }
   for (const n of top.instances) s += symbol(n, l.node_rects[n.id])
   const arrows = arrowPolicy(top) !== 'none'

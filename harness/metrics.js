@@ -55,6 +55,7 @@ export function layoutMetrics(top, l, structure = recognize(top), opts = {}) {
   const frame = bounds([
     ...Object.values(l.node_rects),
     ...Object.values(l.group_rects),
+    ...Object.values(l.array_rects ?? {}),
     ...l.routes.flatMap((r) => [r.label, ...r.points.map(([x, y]) => ({ x, y, w: 0, h: 0 }))]),
   ])
   const ink = [

@@ -271,6 +271,8 @@ const schemas = {
     group_rects: map(rect),
     heading_rects: map(rect),
     port_positions: map(point),
+    // View-level frame around a regular array (comb.js); not an IR group.
+    array_rects: map(obj({ x: num, y: num, w: num, h: num, label: str, heading: rect })),
     routes: list(
       obj(
         {
@@ -284,7 +286,7 @@ const schemas = {
         ['sink', 'junction'],
       ),
     ),
-  }),
+  }, ['array_rects']),
   overlay: obj({
     ...version,
     id,

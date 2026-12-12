@@ -167,6 +167,7 @@ export function evaluate(top, l) {
     ...lines.map((s) => s.box),
     ...boxes.map((n) => n.box),
     ...Object.values(l.group_rects),
+    ...Object.values(l.array_rects ?? {}),
     ...l.routes.map((r) => r.label),
   ])
   const footprint = area(rect),
