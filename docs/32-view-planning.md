@@ -34,7 +34,7 @@ IFB-006 MUST: Bundle の線は通常のデータバスと異なる線種（中�
 
 IFB-007 MUST: Indexed Interface Bundle。1 つのハブが規則配列（同じ module_ref の Instance 3 個以上、外部の駆動元と受け手が同じ）の各 Member と 1 本ずつ、同じ幅・同じ向きの独立 Net でつながるとき、`--view indexed` ではそれらを 1 本の幹線と Member ごとの Tap で描く。表示だけの束であり、電気的な共有バスではない。
 - View IR は Channel ごとに Net ID、幅、向き、ハブ側 Port、Member と Member 側 Port、Channel 番号（配列内の Member の順）を記録し、Circuit IR と照合する。Net の結合、削除、端点の変更をしない。
-- 幹線は中抜きの二重線とし、ラベル `N × Wb`（Channel 数 × 1 Channel の幅）を 1 回だけ書く。各 Tap には Channel 番号 `[n]` を、その Member に面した側に書く。Tap の分岐には接続ドットを描かない（電気的な分岐でないため）。
+- 幹線も Tap も、1 Channel の幅で決まる通常の単線で描く（二重線にしない。2026-12-13 の 2 回目のレビューで二重線を廃止）。幹線には Bundle 記号（斜線）を付け、ラベル `N × Wb`（Channel 数 × 1 Channel の幅）を幹線に沿って 1 回だけ書く。各 Tap には Channel 番号 `[n]` を、その Member に面した側に、全 Member で同じ相対位置に書く。Tap の分岐点には白抜きの菱形を描き、電気的な接続点（黒丸）と区別する。
 - 向きは論理の向きで示す。Member からハブへ向かう束は、矢印をハブ側の端に 1 つだけ描き、Tap には描かない。
 - 個別 Net 表示（`detail` など）と切り替えられる。指標は表示ごとに分けて報告する。
 
@@ -139,13 +139,13 @@ Indexed Interface Bundle 表示（`--view indexed`、IFB-007、`samples/l2c/afte
 |---|---|---|
 | 交差 | 16 | 8 |
 | 曲がり | 40 | 20 |
-| 総配線長 | 3,949 | 2,905 |
+| 総配線長 | 3,949 | 2,821 |
 | 面積 | 211,098 | 207,666 |
 | 幅の数値ラベル | 22（200・144・520・560 を各 4〜5 回） | 幅は幹線ごとに 1 回（4 個）と単独 Net 6 個。Tap は [n] |
 | 色 | 系統ごとの色分け | 単色 |
 | Hard gate / IFB-001〜007 | LEGAL | LEGAL / 違反なし |
 
-Bundle 表示の残る課題：Refill の幹線ラベル `4 × 520b` がハブの直下に置けず、幹線の右端に付く。Tap の `[n]` は各 Bank の 2 本の Tap の間に並ぶ。二重線は単線より目立つ。
+Bundle 表示の残る課題：Refill の幹線ラベル `4 × 520b` が幹線の上に置けず、ハブからの縦線の横に付く。上下とも、外側の幹線から下りる Tap が内側の幹線と交差する（各側 4 か所）。視覚的な評価指標（Visual Ink、Label Association など）は未実装で、配置候補の選択は従来のコストのままである。
 
 総配線長の 2,282 は Astra の記録値で、計測方法が同じかは確認していない。
 交差は 16 である。Fill demux、Memory arb、Bank dispatch、Response の 4 つのハブが 4 つの Bank すべてとつながるため、接続は K4,4 を含み、交差を 0 にはできない（K4,4 の交差数は 4）。

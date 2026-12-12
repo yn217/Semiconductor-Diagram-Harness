@@ -428,10 +428,14 @@ export function bundleDrawingCheck(view, l, svgSource) {
   const v = []
   const bundles = new Set(view.nets.filter((n) => n.kind === 'bundle').map((n) => n.id))
   for (const r of l.routes.filter((r) => bundles.has(r.net_id))) {
-    if (r.stroke !== BUNDLE_STROKE) v.push({ rule: 'IFB-006', id: r.net_id, message: 'Bundle の線幅が ' + r.stroke + '（上限 ' + BUNDLE_STROKE + '）' })
+    if (!view.nets.find((n) => n.id === r.net_id).indexed && r.stroke !== BUNDLE_STROKE) v.push({ rule: 'IFB-006', id: r.net_id, message: 'Bundle の線幅が ' + r.stroke + '（上限 ' + BUNDLE_STROKE + '）' })
     const g = svgSource.match(new RegExp('<g id="net-' + r.net_id + (r.sink ? '\.' + r.sink.instance_id + '\.' + r.sink.port_id : '') + '"[^>]*>(.*?)</g>'))
     const indexed = view.nets.find((n) => n.id === r.net_id).indexed
-    if (indexed && !/<g class="bundle-core">.*data-inner="1"/.test(svgSource)) v.push({ rule: 'IFB-007', id: r.net_id, message: 'Indexed Bundle が中抜きの二重線で描かれていない' })
+    // IFB-007: single line (no hollow core), the bundle mark on the trunk and
+    // an open tap mark (never a junction dot) on every tap.
+    if (indexed && g && /data-inner="1"/.test(g[1])) v.push({ rule: 'IFB-007', id: r.net_id, message: 'Indexed Bundle が二重線で描かれている（単線とする）' })
+    if (indexed && !r.junction && !svgSource.includes('data-bundle-mark="' + r.net_id + '"')) v.push({ rule: 'IFB-007', id: r.net_id, message: '幹線に Bundle 記号がない' })
+    if (indexed && r.junction && !svgSource.includes('data-tap="' + r.net_id + '" d="M' + r.junction[0] + ' ' + (r.junction[1] - 4) + 'L')) v.push({ rule: 'IFB-007', id: r.net_id, message: 'Tap に分岐記号がない ' + r.junction.join(',') })
     if (!indexed && (!g || !/data-inner="1"/.test(g[1]))) v.push({ rule: 'IFB-006', id: r.net_id, message: 'Bundle が中抜きの二重線で描かれていない' })
     const t = g?.[1].match(/<text[^>]*>([^<]*)<\/text>/)?.[1] ?? ''
     const net = view.nets.find((n) => n.id === r.net_id)

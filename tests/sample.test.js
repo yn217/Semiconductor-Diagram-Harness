@@ -35,7 +35,7 @@ test('T01 SC-001 rejects invalid IR', () => {
 test('T02 T04 RT-003 LAY-003', () => {
   assert.deepEqual(
     [1, 8, 32, 64, 128, 512].map(pen),
-    [1, 1.7, 2.5, 3, 3, 4.5], // 2026-12-13 widths (docs/01 §4)
+    [1, 1.25, 1.5, 1.8, 1.8, 2.5], // 2026-12-13 widths (docs/01 §4)
   )
   const [c, p] = sample()
   const top = inspect(c, p)

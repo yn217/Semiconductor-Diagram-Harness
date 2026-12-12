@@ -170,7 +170,7 @@ export function render(top, l) {
         ? '    /    Double line: interface bundle (net count, not a bus width)'
         : '') +
       (top.nets.some((n) => n.indexed)
-        ? '    /    N × Wb: N independent channels, [n] to member n'
+        ? '    /    Slash N × Wb: N separate channels, [n] at open diamond: channel n'
         : '') +
       (top.instances.some((n) => n.gate)
         ? '    /    Clock and control wires omitted'
@@ -191,18 +191,26 @@ export function render(top, l) {
     }
   }
   const famLines = fam.legend.length ? famRows.length : 0
-  frame.w = Math.max(frame.w, width(title, 16) + 28, width(legend, 11) + 28)
+  // The text legend wraps at the drawing width too (items stay whole).
+  const legendLines = ['']
+  for (const item of legend.split('    /    ')) {
+    const cur = legendLines.at(-1)
+    const next = cur ? cur + '    /    ' + item : item
+    if (cur && width(next, 11) > frame.w - 24) legendLines.push(item)
+    else legendLines[legendLines.length - 1] = next
+  }
+  frame.w = Math.max(frame.w, width(title, 16) + 28, ...legendLines.map((t) => width(t, 11) + 28))
   frame.y -= 34
-  frame.h += 60 + famLines * 20
+  frame.h += 60 + famLines * 20 + (legendLines.length - 1) * 16
   const { x, y, w, h } = frame
   let s =
     '<g id="base">' + box(frame, 'white', `stroke="${ink}" stroke-width="1.5"`)
   s += text(x + 12, y + 16, title, 16, 'start')
-  s += text(x + 12, y + h - 14, legend, 11, 'start', '#495f77')
+  legendLines.forEach((t, i) => (s += text(x + 12, y + h - 14 - (legendLines.length - 1 - i) * 16, t, 11, 'start', '#495f77')))
   // Colour legend for net families (families.js), one row above.
   famRows.forEach((row, r) => {
     let lx = x + 12
-    const ly = y + h - 34 - (famLines - 1 - r) * 20
+    const ly = y + h - 34 - (legendLines.length - 1) * 16 - (famLines - 1 - r) * 20
     for (const e of row) {
       s += `<g class="family-legend"><polyline points="${lx},${ly} ${lx + 22},${ly}" fill="none" stroke="${e.color}" stroke-width="3" data-legend="1"/>` + text(lx + 28, ly, e.text, 11, 'start', '#495f77') + '</g>'
       lx += 30 + width(e.text, 11) + 24
@@ -243,14 +251,29 @@ export function render(top, l) {
       line(pts, r.stroke, color, head, n.kind === 'bundle' && !n.indexed)
     // Indexed bundles: the white cores of trunk and taps are drawn after all
     // their outlines, so a tap opens into the trunk (no electrical dot).
-    if (n.indexed) cores.push(core(pts, r.stroke, head))
+    // IFB-007 marks (outside the net group, so they are not wires): a slash
+    // across the trunk, and an open diamond where a tap leaves it (not a dot).
+    if (n.indexed && !r.junction) {
+      const segs = segments(r.points)
+      const [[a, b], [c, d]] = segs[Math.min(1, segs.length - 1)]
+      const t = r.bundle_label
+      // Put the slash next to the N × Wb label when the label is on the trunk.
+      let mx = (a + c) / 2, my = (b + d) / 2
+      if (t && b === d && t.x < Math.max(a, c) && t.x + t.w > Math.min(a, c)) mx = Math.min(Math.max(t.x - 6, Math.min(a, c) + 6), Math.max(a, c) - 6)
+      if (t && a === c && t.y < Math.max(b, d) && t.y + t.h > Math.min(b, d)) my = Math.min(Math.max(t.y - 6, Math.min(b, d) + 6), Math.max(b, d) - 6)
+      cores.push(`<path data-bundle-mark="${r.net_id}" d="M${mx - 4} ${my + 6}L${mx + 4} ${my - 6}" stroke="${color}" stroke-width="1.5" fill="none"/>`)
+    }
+    if (n.indexed && r.junction) {
+      const [x, y] = r.junction
+      cores.push(`<path data-tap="${r.net_id}" d="M${x} ${y - 4}L${x + 4} ${y}L${x} ${y + 4}L${x - 4} ${y}Z" fill="white" stroke="${color}" stroke-width="1.2"/>`)
+    }
     if (r.junction && !n.indexed)
       s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${color}"/>`
     s += text(b.x + b.w / 2, b.y + b.h / 2, routeLabel(n, r), 11)
     if (r.bundle_label) s += text(r.bundle_label.x + r.bundle_label.w / 2, r.bundle_label.y + r.bundle_label.h / 2, trunkLabel(n), 11)
     s += '</g>'
   }
-  if (cores.length) s += '<g class="bundle-core">' + cores.join('') + '</g>'
+  if (cores.length) s += '<g class="bundle-mark">' + cores.join('') + '</g>'
   return { base: s + '</g>', frame }
 }
 export function svg({ base, frame }, layer = '', extra = 0) {

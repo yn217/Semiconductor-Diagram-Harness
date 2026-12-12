@@ -154,7 +154,8 @@ export function combPlan(top, plan, opt = {}) {
         if (toMember || fromMember) tracked[s].push({ net: n, hub: h, member: toMember ? n.sinks[0].instance_id : n.source.instance_id, hubKey: toMember ? key(n.source) : key(n.sinks[0]), memberKey: toMember ? key(n.sinks[0]) : key(n.source), toMember })
       }
   // A hollow bundle trunk (view.js indexed bundles) needs a wider track.
-  const gapOf = (n) => (n.kind === 'bundle' ? Math.max(track, 18) : track)
+  // An indexed trunk keeps room for its N × Wb label along it.
+  const gapOf = (n) => (n.indexed ? Math.max(track, 24) : n.kind === 'bundle' ? Math.max(track, 18) : track)
   const hubPadOf = (s) => (tracked[s].some((x) => x.net.indexed) ? Math.max(hubPad, 34) : hubPad)
   const hubH = (s) => Math.max(0, ...sideUnits[s].map((u) => Math.max(...u.heights)))
   for (const s of ['top', 'bottom']) {

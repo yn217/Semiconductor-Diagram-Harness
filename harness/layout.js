@@ -29,18 +29,20 @@ export function inkRect(s, x, y, size = 12, align = 'center') {
     h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent,
   }
 }
+// docs/01 §4 (second 2026-12-13 review): at most 2.5 px; the width tier
+// helps, the bit label identifies.
 export const pen = (w) =>
   w === 1
     ? 1
     : w <= 8
-      ? 1.7
+      ? 1.25
       : w <= 32
-        ? 2.5
+        ? 1.5
         : w <= 128
-          ? 3
+          ? 1.8
           : w <= 256
-            ? 3.5
-            : 4.5 // 2026-12-13 review: thinner wide buses, 129-256 vs 257+ distinct
+            ? 2.1
+            : 2.5
 import {
   anchor,
   overlaps,
@@ -215,7 +217,9 @@ export function layout(top, plan, spacing = 0) {
     const gl = (s) => plan.branch_via?.[id]?.[key(s)]?.length ?? 0
     if (plan.branch_via?.[id]) targets.sort((a, b) => gl(b) - gl(a))
     if (first) targets.sort((a, b) => Number(key(b) === first) - Number(key(a) === first))
-    const stroke = net.kind === 'bundle' ? BUNDLE_STROKE : pen(net.physical_width_bits)
+    // IFB-007: an indexed bundle is a single line of its channel width; the
+    // bundle is told by its mark and N × Wb label, not by a heavier line.
+    const stroke = net.indexed ? pen(net.channel_width_bits) : net.kind === 'bundle' ? BUNDLE_STROKE : pen(net.physical_width_bits)
     for (const [i, b] of targets.entries()) {
       const [end, dst] = terminal(b)
       // A planner may give a branch's path: its first point lies on a wire
@@ -286,10 +290,10 @@ export function layout(top, plan, spacing = 0) {
     const ms = plan.comb.members.map((m) => nodes[m])
     let x0 = Math.min(...ms.map((r) => r.x)) - 12
     const x1 = Math.max(...ms.map((r) => r.x + r.w)) + 12,
-      y0 = Math.min(...ms.map((r) => r.y)) - 28,
       y1 = Math.max(...ms.map((r) => r.y + r.h)) + 12
     const inst = top.instances.find((n) => n.id === plan.comb.members[0])
     const label = `${inst.module_ref ?? inst.type} array (${ms.length})`
+    let y0 = Math.min(...ms.map((r) => r.y)) - 28
     const head = { x: x0 + 6, y: y0 + 4, w: width(label, 11), h: 14 }
     const blocked = () => wires.some((w) => !w.border && overlaps(w, { ...head, x: head.x - 6, w: head.w + 12 }))
     while (blocked() && head.x + head.w < x1) head.x += 4
@@ -299,6 +303,7 @@ export function layout(top, plan, spacing = 0) {
       x0 = m - head.w - 18
       head.x = x0 + 6
       head.y = Math.min(...ms.map((r) => r.y))
+      y0 = head.y - 12 // no heading row above the members
       check(!blocked() && !obstacles.some((o) => overlaps(o, head)), 'no heading space array')
     }
     array_rects.array = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, label, heading: head }
@@ -322,7 +327,7 @@ export function layout(top, plan, spacing = 0) {
   for (const route of routes) {
     route.label = placeLabel(route, labelText(route), netById.get(route.net_id).indexed ? 'last' : plan.label_segment?.[route.net_id])
     const n = netById.get(route.net_id)
-    if (n.indexed && !route.junction) route.bundle_label = placeLabel(route, trunkLabel(n), 'first')
+    if (n.indexed && !route.junction) route.bundle_label = placeLabel(route, trunkLabel(n), 'trunk')
   }
   function placeLabel(route, labelString, pref) {
     const { net_id: id, points } = route
@@ -346,7 +351,7 @@ export function layout(top, plan, spacing = 0) {
     // A planner may name the segment for the label (e.g. comb.js: the short
     // vertical next to each array member, the same place on every member).
     if (pref && ordered.length > 1) {
-      const seg = pref === 'first' ? all[0] : last
+      const seg = pref === 'trunk' ? all[Math.min(1, all.length - 1)] : pref === 'first' ? all[0] : last
       ordered.splice(ordered.indexOf(seg), 1)
       ordered.unshift(seg)
     }
@@ -355,7 +360,9 @@ export function layout(top, plan, spacing = 0) {
       // Automatic plans pair both sides of each position (see clearance
       // below); fixed plans keep the original order so that hand-made
       // layouts are reproduced unchanged.
-      const fs = pref === 'first' && netById.get(id).indexed ? [0.5, 0.35, 0.65, 0.2, 0.8] : [0.5, 0.35, 0.65]
+      // The trunk label sits along the trunk, near the hub end, above it.
+      const isTrunk = pref === 'trunk' && pair === ordered[0]
+      const fs = isTrunk ? [0.2, 0.35, 0.5, 0.65, 0.8] : netById.get(id).indexed ? [0.5, 0.35, 0.65, 0.2, 0.8] : [0.5, 0.35, 0.65]
       // IFB-007: a tap's [i] sits on the side facing its own member, so it
       // never reads as the neighbour's channel.
       const tapSide = (() => {
@@ -363,7 +370,9 @@ export function layout(top, plan, spacing = 0) {
         const m = nodes[(route.sink ?? netById.get(id).sinks[0]).instance_id]
         return x < m.x + m.w / 2 ? 1 : -1
       })()
-      const order = tapSide
+      const order = isTrunk
+        ? [...fs.map((f) => [-1, f]), ...fs.map((f) => [1, f])]
+        : tapSide
         ? [...fs.map((f) => [tapSide, f]), ...fs.map((f) => [-tapSide, f])]
         : plan.auto
         ? fs.flatMap((f) => [[-1, f], [1, f]])
@@ -410,7 +419,7 @@ export function layout(top, plan, spacing = 0) {
     if (plan.auto) for (let i = 0; i + 1 < candidates.length; i += 2) {
       const a = candidates[i],
         b = candidates[i + 1]
-      if (!(netById.get(id).indexed && pref === 'last') && clearance(b) > clearance(a) + 4) [candidates[i], candidates[i + 1]] = [b, a]
+      if (!(netById.get(id).indexed && pref) && clearance(b) > clearance(a) + 4) [candidates[i], candidates[i + 1]] = [b, a]
     }
     // LBL-001: a candidate that violates any attribution condition is
     // rejected while an alternative exists. Text and wires never move.
