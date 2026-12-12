@@ -18,3 +18,4 @@ SYM-002 MUST: Symbol定義はID、viewBox、最小寸法、Port anchor、回転�
 SYM-003 MUST: 記号とPortは論理モデルの型に一致。制御Port非表示でもデータPortを失わない。
 SYM-004 SHOULD: 12px基準、最小余白、装飾なし。白黒でも判別できる。内部Clock配線は標準図に描かない。
 受入: 各記号の最小/最大ラベル、四方向、複数Port、白黒、縮小表示をfixtureで確認。実SVGライブラリは未実装。
+ゲート・FF・SELの詳細は docs/19-gate-level-pipeline-spec.md を優先する。古典規格記号を忠実に再現し、矩形代用を禁止する。
