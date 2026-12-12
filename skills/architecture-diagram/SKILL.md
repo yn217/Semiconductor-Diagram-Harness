@@ -40,3 +40,6 @@ FIFO、Handshake、JPEG、FFT等の実用回路評価はdocs/22を参照。実�
 
 
 フロー制御回路はdocs/23を参照。通常図と専用flow-control viewを区別し、往復Latency、容量、credit保存則、停止時の保持を検査する。
+
+
+配置時はdocs/25を必読。直列一律配置を避け、共有資源・bank・feedback・分岐合流に応じた候補を比較。局所階層名、コンパクトな折畳み、規則的な幹線、動作対象のみ強調を徹底する。
