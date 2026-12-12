@@ -1,0 +1,651 @@
+{
+  "modules": [
+    {
+      "path": "NOC5",
+      "parent": null,
+      "depth": 0,
+      "definition": "NOC5",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "rxN",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txN",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "backN",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "creditN",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rxS",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txS",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "backS",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "creditS",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rxW",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txW",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "backW",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "creditW",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rxE",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txE",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "backE",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "creditE",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rxL",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txL",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "backL",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "creditL",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "count": 92
+    },
+    {
+      "path": "NOC5/iN",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Ingress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "rx",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "accept",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "request",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 10
+        },
+        {
+          "id": "back",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "head",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/oN",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Egress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "out",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "tx",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "credit",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "grant",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "permit",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/iS",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Ingress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "rx",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "accept",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "request",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 10
+        },
+        {
+          "id": "back",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "head",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/oS",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Egress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "out",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "tx",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "credit",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "grant",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "permit",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/iW",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Ingress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "rx",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "accept",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "request",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 10
+        },
+        {
+          "id": "back",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "head",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/oW",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Egress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "out",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "tx",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "credit",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "grant",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "permit",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/iE",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Ingress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "rx",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "accept",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "request",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 10
+        },
+        {
+          "id": "back",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "head",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/oE",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Egress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "out",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "tx",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "credit",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "grant",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "permit",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/iL",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Ingress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "rx",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "accept",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "request",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 10
+        },
+        {
+          "id": "back",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "head",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "count": 9
+    },
+    {
+      "path": "NOC5/oL",
+      "parent": "NOC5",
+      "depth": 1,
+      "definition": "Egress",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "out",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "tx",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "credit",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "grant",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "permit",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "count": 9
+    }
+  ],
+  "leaves": [
+    "NOC5/x",
+    "NOC5/sa",
+    "NOC5/iN/ff",
+    "NOC5/iN/demux",
+    "NOC5/iN/pick",
+    "NOC5/iN/mux",
+    "NOC5/iN/ret",
+    "NOC5/iN/q0",
+    "NOC5/iN/xy0",
+    "NOC5/iN/q1",
+    "NOC5/iN/xy1",
+    "NOC5/oN/pipe",
+    "NOC5/oN/split",
+    "NOC5/oN/ready",
+    "NOC5/oN/add0",
+    "NOC5/oN/cnt0",
+    "NOC5/oN/nz0",
+    "NOC5/oN/add1",
+    "NOC5/oN/cnt1",
+    "NOC5/oN/nz1",
+    "NOC5/iS/ff",
+    "NOC5/iS/demux",
+    "NOC5/iS/pick",
+    "NOC5/iS/mux",
+    "NOC5/iS/ret",
+    "NOC5/iS/q0",
+    "NOC5/iS/xy0",
+    "NOC5/iS/q1",
+    "NOC5/iS/xy1",
+    "NOC5/oS/pipe",
+    "NOC5/oS/split",
+    "NOC5/oS/ready",
+    "NOC5/oS/add0",
+    "NOC5/oS/cnt0",
+    "NOC5/oS/nz0",
+    "NOC5/oS/add1",
+    "NOC5/oS/cnt1",
+    "NOC5/oS/nz1",
+    "NOC5/iW/ff",
+    "NOC5/iW/demux",
+    "NOC5/iW/pick",
+    "NOC5/iW/mux",
+    "NOC5/iW/ret",
+    "NOC5/iW/q0",
+    "NOC5/iW/xy0",
+    "NOC5/iW/q1",
+    "NOC5/iW/xy1",
+    "NOC5/oW/pipe",
+    "NOC5/oW/split",
+    "NOC5/oW/ready",
+    "NOC5/oW/add0",
+    "NOC5/oW/cnt0",
+    "NOC5/oW/nz0",
+    "NOC5/oW/add1",
+    "NOC5/oW/cnt1",
+    "NOC5/oW/nz1",
+    "NOC5/iE/ff",
+    "NOC5/iE/demux",
+    "NOC5/iE/pick",
+    "NOC5/iE/mux",
+    "NOC5/iE/ret",
+    "NOC5/iE/q0",
+    "NOC5/iE/xy0",
+    "NOC5/iE/q1",
+    "NOC5/iE/xy1",
+    "NOC5/oE/pipe",
+    "NOC5/oE/split",
+    "NOC5/oE/ready",
+    "NOC5/oE/add0",
+    "NOC5/oE/cnt0",
+    "NOC5/oE/nz0",
+    "NOC5/oE/add1",
+    "NOC5/oE/cnt1",
+    "NOC5/oE/nz1",
+    "NOC5/iL/ff",
+    "NOC5/iL/demux",
+    "NOC5/iL/pick",
+    "NOC5/iL/mux",
+    "NOC5/iL/ret",
+    "NOC5/iL/q0",
+    "NOC5/iL/xy0",
+    "NOC5/iL/q1",
+    "NOC5/iL/xy1",
+    "NOC5/oL/pipe",
+    "NOC5/oL/split",
+    "NOC5/oL/ready",
+    "NOC5/oL/add0",
+    "NOC5/oL/cnt0",
+    "NOC5/oL/nz0",
+    "NOC5/oL/add1",
+    "NOC5/oL/cnt1",
+    "NOC5/oL/nz1"
+  ],
+  "max_depth": 2
+}

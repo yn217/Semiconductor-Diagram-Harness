@@ -1,0 +1,1498 @@
+{
+  "schema_version": "0.1",
+  "status": "FAIL",
+  "score": null,
+  "unresolved": [
+    "no feasible placement [{\"variant\":\"center\",\"error\":\"no automatic route outS\"},{\"variant\":\"right\",\"error\":\"no automatic route headW\"},{\"variant\":\"fold\",\"error\":\"no automatic route headW\"},{\"variant\":\"grid\",\"error\":\"no automatic route headS\"},{\"variant\":\"columns\",\"error\":\"no automatic route headW\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":true,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":48,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":true,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":52,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":60,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":90,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":110,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":90,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":112,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":34,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":46,\"gapY\":24,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":20,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":28,\"blockGap\":26},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":20},\"error\":\"group overlap fabric iN\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":34},\"error\":\"group overlap fabric iN\"}]"
+  ],
+  "rule_results": [
+    {
+      "rule_id": "ARCH-001",
+      "severity": "MUST",
+      "expected": "Module/Instance、SRAM、FIFO、Register、MUX、演算器、Comparator、Arbiter、Crossbar等の実在資源を描く。条件分岐の菱形や開始/終了記号を用いない。",
+      "source": "01-diagram-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ARCH-002",
+      "severity": "MUST",
+      "expected": "共有資源を動作ごとに複製しない。並列処理は実際の並列資源、反復はArrayやFeedbackで示す。",
+      "source": "01-diagram-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ARCH-003",
+      "severity": "MUST",
+      "expected": "データ、アドレス等の設計判断に必要な情報を保持し、標準図はデータパス中心。Ready/Valid/Enable/Select/Clock/Reset等の制御線は非表示。必要なScheduler/FSM等の資源は残す。",
+      "source": "01-diagram-spec.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ARCH-004",
+      "severity": "MUST",
+      "expected": "データ接続の方向と処理順序を示す。順序番号は動作別Overlayで使用し、並列・分岐・反復を無理に直列化しない。",
+      "source": "01-diagram-spec.md",
+      "line": 9,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ARCH-005",
+      "severity": "MUST",
+      "expected": "Pipeline FF、メモリ容量・Bank・Port、FIFO幅・深さを設計上必要な粒度で示す。未確定はTBD。",
+      "source": "01-diagram-spec.md",
+      "line": 10,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ARCH-006",
+      "severity": "SHOULD",
+      "expected": "一箱一主要機能。独立機能が4以上なら分割または階層化。ラベルは原則1〜2行。説明文を箱に詰めない。",
+      "source": "01-diagram-spec.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HIER-001",
+      "severity": "MUST",
+      "expected": "Chip→Subsystem→Module→Datapath→必要時Logic。各図は対象階層を明示し、親子Port対応を維持。",
+      "source": "01-diagram-spec.md",
+      "line": 14,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HIER-002",
+      "severity": "MUST",
+      "expected": "実際のModule境界は実線、同一階層の機能グループは点線。グループはRTL階層を変更しない。",
+      "source": "01-diagram-spec.md",
+      "line": 15,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HIER-003",
+      "severity": "MUST",
+      "expected": "グループは同一親の資源を参照し、交差するグループは禁止。包含は許容。重複所属は意味情報として保持し、表示は別ビュー等で解決。",
+      "source": "01-diagram-spec.md",
+      "line": 16,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HIER-004",
+      "severity": "SHOULD",
+      "expected": "グループ名は左上に小さく置き、巨大な見出し領域を作らない。Input Buffering、Address Generation、Operand Storage、Arithmetic、Accumulation、Memory Access等の意味で分類。",
+      "source": "01-diagram-spec.md",
+      "line": 17,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HIER-005",
+      "severity": "MUST",
+      "expected": "Hard Macroは二重枠を候補とし、凡例を付ける。配色だけに意味を依存させない。",
+      "source": "01-diagram-spec.md",
+      "line": 18,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "LAY-001",
+      "severity": "MUST",
+      "expected": "左→右を強制せず四辺Portを利用。物理近接、高帯域、低Latency、Feedback、配線長を優先。",
+      "source": "01-diagram-spec.md",
+      "line": 21,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "LAY-002",
+      "severity": "MUST",
+      "expected": "直交配線を基本とし、不要な曲げ・交差・迂回を減らす。接続分岐は明示的Junction、非接続交差は区別する。",
+      "source": "01-diagram-spec.md",
+      "line": 22,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "LAY-003",
+      "severity": "MUST",
+      "expected": "文字・枠・無関係な配線・資源の意図しない重なりゼロ。Port以外から資源を貫通しない。",
+      "source": "01-diagram-spec.md",
+      "line": 23,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "LAY-004",
+      "severity": "SHOULD",
+      "expected": "文字実測とPort数から最小枠を決定。任意の等サイズ化や過剰な余白を避ける。物理寸法指定やArray整列は例外。",
+      "source": "01-diagram-spec.md",
+      "line": 24,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "LAY-005",
+      "severity": "SHOULD",
+      "expected": "12px文字の初期値として左右padding 3〜5px、上下2〜3px、グループ4〜6px、ブロック間12〜20px、平行配線間6px。必要な配線チャネルは確保し、文字縮小で解決しない。",
+      "source": "01-diagram-spec.md",
+      "line": 25,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "LAY-006",
+      "severity": "SHOULD",
+      "expected": "角丸・影・グラデーションを避ける。基本線幅0.8〜1px。表示倍率に依存しない判定は基準SVG座標で行う。",
+      "source": "01-diagram-spec.md",
+      "line": 26,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "LAY-007",
+      "severity": "MUST",
+      "expected": "固定座標、Macro形状、Port制約を尊重。制約衝突時は報告し、勝手に回路変更しない。",
+      "source": "01-diagram-spec.md",
+      "line": 27,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "LAY-008",
+      "severity": "SHOULD",
+      "expected": "面積、配線長、曲げ、交差、混雑を多目的最適化。縦横比は対象回路に合わせる。",
+      "source": "01-diagram-spec.md",
+      "line": 28,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OVL-001",
+      "severity": "MUST",
+      "expected": "基本図を固定し、動作ごとに既存Net/Instance IDを参照する。",
+      "source": "01-diagram-spec.md",
+      "line": 37,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OVL-002",
+      "severity": "MUST",
+      "expected": "動作矢印を実配線からずらす。基本図を減光し動作矢印を最も目立たせる。初期値は基本図の塗り・枠・配線 opacity 0.30（許容0.20〜0.45）、動作矢印 0.82（許容0.65〜0.85）、動作番号・説明文字 1.0、offset 6〜12px、幅6〜10px。数値だけで合格とせず、背景・線色・文字色との合成結果で基本構造の判別と動作矢印の優位を確認する。動作対象外の経路を強調しない。衝突時は経路を調整する（2026-12 改訂: 旧値 opacity 0.35〜0.55 を廃止）。",
+      "source": "01-diagram-spec.md",
+      "line": 38,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OVL-003",
+      "severity": "MUST",
+      "expected": "基本図に動作矢印・吹き出しを混入させない。動作図の注釈は短く、番号と説明の対応を明示。",
+      "source": "01-diagram-spec.md",
+      "line": 39,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OVL-004",
+      "severity": "MUST",
+      "expected": "Read/Write/Stall/Retry等の各動作で共有資源を同一位置に保つ。存在しない接続を作らない。",
+      "source": "01-diagram-spec.md",
+      "line": 40,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "BW-001",
+      "severity": "MUST",
+      "expected": "payload幅W[bit]、周波数f[GHz]、転送回数R[/cycle]、独立並列チャネル数Nを定義。",
+      "source": "02-data-physical-spec.md",
+      "line": 20,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "BW-002",
+      "severity": "MUST",
+      "expected": "payloadとECC等を含む物理幅を分離。共有Read/WriteとFull Duplexを区別。平均・Burst・方向・同時実行条件を保持。",
+      "source": "02-data-physical-spec.md",
+      "line": 24,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "BW-003",
+      "severity": "MUST",
+      "expected": "合流点で同時要求の合計とサービス能力を比較。分岐は複製と分配を区別。SRAM Bank/Port競合、Arbitration、NoC競合、Backpressure、Outstanding、FIFO深さを評価する。単純加算できない場合は未評価とする。",
+      "source": "02-data-physical-spec.md",
+      "line": 25,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "BW-004",
+      "severity": "MUST",
+      "expected": "PipelineはLatencyを増やしても定常Throughputを必ずしも減らさない。II、処理Latency、転送Latencyを別管理。",
+      "source": "02-data-physical-spec.md",
+      "line": 26,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "BW-005",
+      "severity": "MUST",
+      "expected": "主要Netに幅・Peak/Effective・必要帯域・Latencyを表示可能にし、ラベル衝突時は専用ビューを使用。入力変更時に再計算する。",
+      "source": "02-data-physical-spec.md",
+      "line": 27,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PHY-001",
+      "severity": "MUST",
+      "expected": "Die/Partition寸法、Macro面積・縦横比・固定座標・Pin位置、Halo/Keepout/Blockage、IO位置、Clock/Power domainを保持。",
+      "source": "02-data-physical-spec.md",
+      "line": 30,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PHY-002",
+      "severity": "MUST",
+      "expected": "高帯域・低Latency・Feedbackを近接配置。Array/Mesh、局所SRAM、配線チャネル、混雑、Clock/Power routingを考慮。論理階層と物理Partitionは別。",
+      "source": "02-data-physical-spec.md",
+      "line": 31,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PHY-003",
+      "severity": "MUST",
+      "expected": "物理座標はmmまたはµmで保持し、表示座標pxと混同しない。距離は初期Manhattan推定と実配線長を区別する。",
+      "source": "02-data-physical-spec.md",
+      "line": 32,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PHY-004",
+      "severity": "MUST",
+      "expected": "Technology DBにMetal RC、Repeater、Fanout、FF setup/clk-q、Clock uncertainty、Logic delay、SRAM access、FF面積/電力、混雑補正を保持。出典・PVT・単位を必須とする。",
+      "source": "02-data-physical-spec.md",
+      "line": 33,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PHY-005",
+      "severity": "MUST",
+      "expected": "初期推定の例として周期T、各段の固定オーバーヘッドO、配線遅延Dを用い、利用可能予算B=T-O>0、段数=max(1,ceil(D/B))、中間FF段数=段数-1。これは均等分割・線形遅延を仮定した候補でありSTA保証ではない。Logic delay、Repeater、Hold、CDC、既存段、プロトコルを別途確認。",
+      "source": "02-data-physical-spec.md",
+      "line": 34,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PHY-006",
+      "severity": "MUST",
+      "expected": "Pipeline追加候補は設計変更提案として扱い、承認なしに論理モデルを書き換えない。Latency/帯域/面積/電力を再評価。",
+      "source": "02-data-physical-spec.md",
+      "line": 36,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PHY-007",
+      "severity": "MUST",
+      "expected": "L0概念→L1 Macro/Pin→L2 RC/混雑推定→L3部分RTL→L4配置STA→L5 Global route/CTS→L6 Signoff。初期段階で精度を誇張しない。",
+      "source": "02-data-physical-spec.md",
+      "line": 37,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "G01",
+      "severity": "MUST",
+      "expected": "Schema/ID/参照エラーゼロ。",
+      "source": "04-quality-benchmarks.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "G02",
+      "severity": "MUST",
+      "expected": "元モデルと表示ポリシーに対する意図しない資源・データ接続欠落ゼロ。",
+      "source": "04-quality-benchmarks.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "G03",
+      "severity": "MUST",
+      "expected": "幅不整合、未接続必須Port、誤Junctionゼロ。",
+      "source": "04-quality-benchmarks.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "G04",
+      "severity": "MUST",
+      "expected": "意図しない文字/枠/配線重なり、クリッピング、資源貫通ゼロ。",
+      "source": "04-quality-benchmarks.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "G05",
+      "severity": "MUST",
+      "expected": "階層/Group境界の矛盾ゼロ。",
+      "source": "04-quality-benchmarks.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "G06",
+      "severity": "MUST",
+      "expected": "基本図固定後のOverlayによる座標・経路変更ゼロ。",
+      "source": "04-quality-benchmarks.md",
+      "line": 9,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "G07",
+      "severity": "MUST",
+      "expected": "帯域計算矛盾、単位誤り、根拠のない確定Latencyゼロ。",
+      "source": "04-quality-benchmarks.md",
+      "line": 10,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "G08",
+      "severity": "MUST",
+      "expected": "フローチャート化、資源重複、無断簡略化なし（意味レビュー）。",
+      "source": "04-quality-benchmarks.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-001",
+      "severity": "MUST",
+      "expected": "文字の実測外接矩形、記号固有寸法、Port間隔の最大必要量から枠を決める。12px文字で左右3〜5px、上下2〜3pxを初期値とし、1行箱は概ね16〜20px。固定Macroは除外。計測は次を別々に行う: (1) 文字レイアウト領域（フォント送り幅×行高14.4px）と枠の余白、(2) 実際の文字描画領域（グリフ実寸）と枠の衝突・クリッピング、(3) 複数行の行間（グリフ実寸の重なりなし）、(4) 端子・記号（FFのクロック記号、メモリの内枠）と文字の干渉、(5) 端子間隔で必要な寸法を超える不要な空白。送り幅だけで文字が枠内に収まると判断しない。",
+      "source": "06-compact-layout-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-002",
+      "severity": "MUST",
+      "expected": "グループ枠は子資源、内部配線、見出しの外接矩形に必要余白を加えて決定。空の見出し帯は禁止。",
+      "source": "06-compact-layout-spec.md",
+      "line": 3,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-003",
+      "severity": "SHOULD",
+      "expected": "配線チャネル幅は各線幅の合計＋線間隔＋ラベル必要幅から算出。無配線領域は縮小する。グループ間隔も同様。",
+      "source": "06-compact-layout-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-004",
+      "severity": "SHOULD",
+      "expected": "直列配置、2Dクラスタ、上下折返し、Array、Mesh、物理制約配置を候補化。直列は実際のPipeline等に限定しないが、強制しない。折返しで接続順を変更しない。",
+      "source": "06-compact-layout-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-005",
+      "severity": "MUST",
+      "expected": "衝突、固定位置、Port、階層、可読文字サイズをHard constraintとする。候補の面積、縦横比、交差、曲げ、配線長、物理距離を比較しPareto候補を保存。単一重みで物理制約を破らない。",
+      "source": "06-compact-layout-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-006",
+      "severity": "SHOULD",
+      "expected": "空白を配線用・物理制約用・不要に分類。不要空白面積と箱内paddingを計測。文字面積率は補助指標のみ。",
+      "source": "06-compact-layout-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-007",
+      "severity": "MUST",
+      "expected": "コンパクト化前後の資源/Net集合が一致すること。縮小で文字を読めなくしない。横長の許容はArray等の根拠を記録。",
+      "source": "06-compact-layout-spec.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-008",
+      "severity": "MUST",
+      "expected": "配線曲がり数を配置評価に組み込み、端子のX/Y整列とブロック移動による直線化を試す。詳細はRT-009〜014。面積縮小だけを目的として曲がりを増やさない。",
+      "source": "06-compact-layout-spec.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CMP-009",
+      "severity": "MUST",
+      "expected": "太い装飾タイトル帯を既定で使用しない。図外タイトルまたは小型見出しを用い、凡例・説明欄も必要最小限にする。直線配線の長さも縮小候補として評価する（CX-005）。",
+      "source": "06-compact-layout-spec.md",
+      "line": 14,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FLOW-001",
+      "severity": "MUST",
+      "expected": "基本図のNetに転送方向を表示し、矢印はsink側を基本とする。双方向は明示する。基本図だけで主要データの生成・加工・保持・消費を追えること。",
+      "source": "07-datapath-flow-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FLOW-002",
+      "severity": "MUST",
+      "expected": "処理順序と物理位置を独立管理。実際の資源を時刻ごとに複製しない。",
+      "source": "07-datapath-flow-spec.md",
+      "line": 3,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FLOW-003",
+      "severity": "MUST",
+      "expected": "分岐、合流、並列、Feedback、共有演算器、SRAMへの書戻しを実際の接続で示す。条件菱形は禁止。",
+      "source": "07-datapath-flow-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FLOW-004",
+      "severity": "MUST",
+      "expected": "Pipeline境界、転送Latency、演算Latency、IIを区別。時分割再利用は動作ステップが同一資源IDを再参照する。",
+      "source": "07-datapath-flow-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FLOW-005",
+      "severity": "MUST",
+      "expected": "動作はstep ID、resource/net ID、predecessors、条件、iteration、並列groupを持つ。順序未確定はTBD。反復は明示的loop参照とし依存DAGの循環と区別。",
+      "source": "07-datapath-flow-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FLOW-006",
+      "severity": "MUST",
+      "expected": "Read/Write/Hit/Miss/Refill等を別Overlayにできる。基本図の制御線は省略し、動作条件は注釈に保持。",
+      "source": "07-datapath-flow-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FLOW-007",
+      "severity": "MUST",
+      "expected": "機能ごとに入力と出力のデータ種別・幅・接続先を照合。Address/Tag/Index等のデータとして必要な信号は制御線と区別。",
+      "source": "07-datapath-flow-spec.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GRP-001",
+      "severity": "MUST",
+      "expected": "実際の設計階層は実線、表示上の機能分類は点線。Groupは同一親内の資源を参照し、RTL階層や接続を変更しない。",
+      "source": "08-hierarchy-grouping-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GRP-002",
+      "severity": "SHOULD",
+      "expected": "同一目的、データ種別、演算、保持、Pipeline段、共有資源、転送目的を根拠として分類。近接だけを理由にしない。根拠をgroup.reasonに記録。",
+      "source": "08-hierarchy-grouping-spec.md",
+      "line": 3,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GRP-003",
+      "severity": "SHOULD",
+      "expected": "単一資源だけの点線枠や全資源の無意味な一括囲いを避ける。包含は必要な場合のみ。交差する枠は禁止。",
+      "source": "08-hierarchy-grouping-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GRP-004",
+      "severity": "MUST",
+      "expected": "複数所属はモデルに保持し、表示上は主分類を選ぶか別ビューにする。物理Partitionは機能Groupとは別。",
+      "source": "08-hierarchy-grouping-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GRP-005",
+      "severity": "MUST",
+      "expected": "上位図のModule Portと下位図の境界PortをIDで対応付け、幅・方向・意味を維持。階層を開く際は親名・パスを表示。",
+      "source": "08-hierarchy-grouping-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GRP-006",
+      "severity": "SHOULD",
+      "expected": "同一階層では同程度の抽象度を採用。詳細が異なる場合はMacro/black box/展開済みを明示し、下位図への参照を持つ。",
+      "source": "08-hierarchy-grouping-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GRP-007",
+      "severity": "MUST",
+      "expected": "階層間で記号、色、Port名、幅、単位の一貫性を保つ。未設計の内部構成は捏造しない。",
+      "source": "08-hierarchy-grouping-spec.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PL-001",
+      "severity": "MUST",
+      "expected": "論理図（記号寸法）、物理考慮図（相対近接・面積）、Floorplan（物理単位）を区別。各図に精度と縮尺を明示。表示切替は基本図固定、別配置は別Layout ID。",
+      "source": "09-physical-layout-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PL-002",
+      "severity": "MUST",
+      "expected": "Macro形状、許容orientation、Pin、固定位置、Halo、Keepout、Die境界を制約化。SRAMのPort面を接続先へ向ける候補を評価するが合法orientationを優先。",
+      "source": "09-physical-layout-spec.md",
+      "line": 3,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PL-003",
+      "severity": "SHOULD",
+      "expected": "高帯域・低Latency・往復Feedbackを近接させ、Arrayの規則性、局所SRAM、IO位置を考慮。論理階層と物理Partitionの対応表を保持。",
+      "source": "09-physical-layout-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PL-004",
+      "severity": "SHOULD",
+      "expected": "Pin間Manhattan距離と推定経路長を別管理。高Fanout、負荷、Repeater、配線層、利用可能track、電源/Clock予約を考慮。技術情報なしの混雑値は仮定と明示。",
+      "source": "09-physical-layout-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PL-005",
+      "severity": "MUST",
+      "expected": "各候補について距離、周波数、幅、必要/実効帯域、片道/往復Latency、Pipeline候補、面積、電力推定、混雑を比較。未評価項目をゼロとしない。",
+      "source": "09-physical-layout-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PL-006",
+      "severity": "MUST",
+      "expected": "Pipeline候補は配置位置と対象Netを示し、データと付随情報の整合、Backpressure、CDC、Hold、プロトコルを別途検討。承認前は提案表示のみ。",
+      "source": "09-physical-layout-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "PL-007",
+      "severity": "MUST",
+      "expected": "技術DBのPVT、Metal、単位、出典、版を記録。初期線形推定はSTA代替ではない。配置変更時に関連推定を無効化し再計算。",
+      "source": "09-physical-layout-spec.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SYM-001",
+      "severity": "MUST",
+      "expected": "実在資源を形状で区別し、フローチャートの開始終了・条件菱形を使用しない。全資源を同一矩形にしない。",
+      "source": "10-symbol-library-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SYM-002",
+      "severity": "MUST",
+      "expected": "Symbol定義はID、viewBox、最小寸法、Port anchor、回転可否、ラベル領域、機能色、凡例を持つ。回転しても文字は正立。",
+      "source": "10-symbol-library-spec.md",
+      "line": 17,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SYM-003",
+      "severity": "MUST",
+      "expected": "記号とPortは論理モデルの型に一致。制御Port非表示でもデータPortを失わない。",
+      "source": "10-symbol-library-spec.md",
+      "line": 18,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SYM-004",
+      "severity": "SHOULD",
+      "expected": "12px基準、最小余白、装飾なし。白黒でも判別できる。内部Clock配線は標準図に描かない。",
+      "source": "10-symbol-library-spec.md",
+      "line": 19,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-001",
+      "severity": "MUST",
+      "expected": "四辺Port、直交経路、Portへの正しい終端。無関係な資源や文字を貫通しない。",
+      "source": "11-routing-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-002",
+      "severity": "MUST",
+      "expected": "Junctionは接続時のみ明示。非接続交差は点なし等の統一表現と凡例を使う。異なるNetの同一線分重複は禁止。",
+      "source": "11-routing-spec.md",
+      "line": 3,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-003",
+      "severity": "MUST",
+      "expected": "Busは論理幅に応じた線幅と実幅ラベルを持つ。異なるNetを一本に見せない。束ねる場合はbundle IDと各構成Net、展開対応を保持。",
+      "source": "11-routing-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-004",
+      "severity": "MUST",
+      "expected": "分岐は同一Netの複製、分配器、合流器を区別。双方向、Read/Write共有、独立方向を明示。",
+      "source": "11-routing-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-005",
+      "severity": "SHOULD",
+      "expected": "平行線の順序を維持し、不要な入替え、折返し、交差を減らす。長距離線は短い識別ラベルを両端に置けるが、原則として実線を省略しない。",
+      "source": "11-routing-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-006",
+      "severity": "MUST",
+      "expected": "ラベルは対応線の近傍で他線との誤対応を防ぐ。幅/帯域/Latencyの表示が衝突する場合は専用ビューへ分離し、値は保持。",
+      "source": "11-routing-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-007",
+      "severity": "SHOULD",
+      "expected": "障害物膨張（線幅半分＋clearance）を考慮した直交探索と経路再最適化を行う。配線チャネル不足時は配置へ戻す。",
+      "source": "11-routing-spec.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-008",
+      "severity": "MUST",
+      "expected": "描画経路を元Netの端点集合と照合。交差数だけを減らすためのNet削除は禁止。",
+      "source": "11-routing-spec.md",
+      "line": 9,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-009",
+      "severity": "MUST",
+      "expected": "配線の曲がりを極力抑えるため、配線だけでなくブロック位置・合法なPort側/順序を協調最適化する。直結可能な端子は同一XまたはY座標に揃え、直線接続を優先する。",
+      "source": "11-routing-spec.md",
+      "line": 13,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-010",
+      "severity": "SHOULD",
+      "expected": "直線（0曲がり）→L字（1）→Z/U字（2）→それ以上の順に合法候補を探索する。3曲がり以上は無条件には禁止しないが、ブロック位置・端子位置・配置方向の変更で削減できないかを評価する。Feedback、階層境界、固定Macro、障害物回避等の理由を記録するが、理由の記載だけでは合格としない。配線を長くして曲がりを減らすことは禁止し、配線長・曲がり・交差・面積・機能近接を同時に評価する。",
+      "source": "11-routing-spec.md",
+      "line": 14,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-011",
+      "severity": "MUST",
+      "expected": "初期配線後に曲がりの多いNetを抽出し、接続先の平行移動、Port整列、合法なPort側変更、隣接ブロックの入替え、Group内再配置を候補化し再配線する。固定座標、論理接続、規格記号形状、物理制約、FF段整列を破らない。",
+      "source": "11-routing-spec.md",
+      "line": 15,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-012",
+      "severity": "SHOULD",
+      "expected": "高帯域・主要データパス・Feedbackを優先して直線化し、分岐幹線を整列する。曲がり削減のために不要な長距離迂回、過大余白、交差増加を生じさせない。曲がり数、交差数、総配線長、面積、物理制約を候補間で比較する。",
+      "source": "11-routing-spec.md",
+      "line": 16,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-013",
+      "severity": "MUST",
+      "expected": "同一直線上の連続segmentを正規化して90度方向変化を数える。分岐Netは各source-sink経路の曲がり数と共有segmentを含む全体指標を区別。0/1/2/3以上の経路数、最大・平均曲がり数、改善前後の値、残存理由を報告する。",
+      "source": "11-routing-spec.md",
+      "line": 17,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "RT-014",
+      "severity": "MUST",
+      "expected": "基本図固定前に最適化する。動作Overlay生成時は基本図の位置・経路を変更しない。",
+      "source": "11-routing-spec.md",
+      "line": 18,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-001",
+      "severity": "MUST",
+      "expected": "基本図のCircuit revision、Layout hash、Symbol/style versionを固定。Overlayは別データと別SVG layerに保存。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-002",
+      "severity": "MUST",
+      "expected": "実Netを参照する動作矢印を実配線からずらす。opacity 初期0.82（許容0.65〜0.85）、offset 6〜12px、幅6〜10px。基本図は opacity 初期0.30（許容0.20〜0.45）に減光する。合成色で基本構造が判別でき、動作矢印が最も目立つことを確認する。曲がりや分岐でも追跡可能にする（2026-12 改訂: 旧値 opacity 0.35〜0.55 を廃止しOVL-002と統一）。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 3,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-003",
+      "severity": "MUST",
+      "expected": "矢印が文字・資源・他経路を隠さない。余地不足ならoffset変更、短い番号、別動作図を選ぶ。基本配置を動かさない。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-004",
+      "severity": "MUST",
+      "expected": "注釈は動作図だけに置く。初期padding左右3〜5px、上下2〜3px、原則1〜2行。長い説明は図外の番号対応表へ。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-005",
+      "severity": "MUST",
+      "expected": "並列stepは同一段番号や枝番号、反復は回数/条件、共有資源は同一IDで示す。存在しないNetを矢印で接続しない。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-006",
+      "severity": "MUST",
+      "expected": "基本図とOverlay図の資源座標、Port座標、基本経路、基本ラベル位置を比較し差分ゼロ。表示の強調/減光は許容。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-007",
+      "severity": "MUST",
+      "expected": "動作説明図では基本図の色を薄くし、説明矢印を最も目立たせる。通常の基本図は変更しない。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-008",
+      "severity": "MUST",
+      "expected": "減光は表示スタイルのみで実施し、資源・配線・文字・階層の位置や内容を変更しない。背景に向けた色の混合を用い、文字は読める濃度を維持する。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 12,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-009",
+      "severity": "SHOULD",
+      "expected": "基本図の塗り・枠・配線は opacity 0.30（許容0.20〜0.45）、基本図の文字は65〜80%で可読性を維持する。説明矢印は高彩度の色で opacity 0.82（許容0.65〜0.85）、動作番号・説明文字は1.0とする。OVL-002/OP-002と同じ値を使う。数値は実物評価で調整する。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 13,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-010",
+      "severity": "MUST",
+      "expected": "通常図と動作図の幾何差分ゼロ、基本図の情報欠落ゼロ、矢印の視認性と文字の可読性を検査する。減光なし・過度な減光・矢印が埋没する例を負例に追加する。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 14,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "OP-011",
+      "severity": "MUST",
+      "expected": "動作矢印が濃い基本配線に埋没しないことを画像レビューで確認。共有幹線と枝の経路追跡性、転送stepと演算stepの意味の区別を確認する（CX-006）。",
+      "source": "12-operation-overlay-spec.md",
+      "line": 17,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GOLD-001",
+      "severity": "MUST",
+      "expected": "同一Circuit IRから悪い配置と改善配置を作る。簡略化を比較する負例のみ意図的欠落を許し、差分を明記。",
+      "source": "13-golden-reference-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GOLD-002",
+      "severity": "MUST",
+      "expected": "各ケースにspec.md、circuit.json、bad/、good/、overlays/、expected-validation.json、review.md、provenance.mdを用意。SVGとPNGを保持。",
+      "source": "13-golden-reference-spec.md",
+      "line": 3,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GOLD-003",
+      "severity": "MUST",
+      "expected": "比較対象はフローチャート、横長、過大余白、単色、均一線幅、階層欠落、Group欠落、配線追跡困難、動作ごとの再配置、物理無視、過度な簡略化。",
+      "source": "13-golden-reference-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GOLD-004",
+      "severity": "MUST",
+      "expected": "改善前後で資源/Net/幅/階層の一致を検査し、面積、交差、曲げ、文字サイズ、追跡性を比較。視覚レビューは別途記録。",
+      "source": "13-golden-reference-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GOLD-005",
+      "severity": "MUST",
+      "expected": "最初の3件はCache/NoC/MAC。次にdocs/04の9件を揃え、100件程度は長期候補。小規模だけでなく100/300資源級を含める。",
+      "source": "13-golden-reference-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GOLD-006",
+      "severity": "MUST",
+      "expected": "人間が承認した図のみGoldenと呼ぶ。生成モデルの評価用holdoutを分離し、評価対象の正解を生成時に与えない。外部図はライセンス確認後に利用。",
+      "source": "13-golden-reference-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GOLD-007",
+      "severity": "MUST",
+      "expected": "docs/20の複雑回路suiteを追加する。単純なLane反復図は基礎fixtureとし、複雑回路の代替としない。",
+      "source": "13-golden-reference-spec.md",
+      "line": 10,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "QA-001",
+      "severity": "MUST",
+      "expected": "全仕様のルールID、重要度、適用条件、検査方法、担当、期待値を機械可読registryに登録。仕様変更時に同期検査。",
+      "source": "14-rule-compliance-spec.md",
+      "line": 2,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "QA-002",
+      "severity": "MUST",
+      "expected": "実行ごとに全適用ルールのPASS/FAIL/NOT_APPLICABLE/NOT_CHECKEDを記録。N/Aには根拠、PASSには証跡が必要。必須FAIL/NOT_CHECKEDで合格禁止。",
+      "source": "14-rule-compliance-spec.md",
+      "line": 3,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "QA-003",
+      "severity": "MUST",
+      "expected": "証跡はrule_id、artifact hash、validator version、対象ID、実測値、期待値、理由、修正指示を持つ。AI自己申告のみを機械検査としない。",
+      "source": "14-rule-compliance-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "QA-004",
+      "severity": "MUST",
+      "expected": "修正後は影響ルールと全Hard gateを再実行。最終成果物hashに紐付かない旧PASSは無効。",
+      "source": "14-rule-compliance-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "QA-005",
+      "severity": "MUST",
+      "expected": "意味レビューと幾何検査を分離。視覚レビューは独立担当/別コンテキストを使用し、入力仕様と画像を比較。判断不能はNOT_CHECKED。",
+      "source": "14-rule-compliance-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "QA-006",
+      "severity": "MUST",
+      "expected": "反復上限・時間・費用を超えたらFAIL/BLOCKED、未解決一覧と最良候補を保存。ルールの無断緩和は禁止。",
+      "source": "14-rule-compliance-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "QA-007",
+      "severity": "MUST",
+      "expected": "90点は初期候補閾値。Hard gate優先、SHOULD違反は理由付きで記録。設計上の帯域不足と図の誤りを区別。",
+      "source": "14-rule-compliance-spec.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "REF-001",
+      "severity": "MUST",
+      "expected": "採用前にURL、版/commit、ライセンス、対象図番号、適合ルール、欠点、再現試験を記録。未検証候補を採用済みとしない。",
+      "source": "15-external-references.md",
+      "line": 10,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "REF-002",
+      "severity": "SHOULD",
+      "expected": "Issue Queue、ROB、MSHR、LSQ、NoC、DMA、FMA、DDR、Systolic Array等のブロック単位で詳細図を探索。宣伝図だけを基準にしない。",
+      "source": "15-external-references.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "REF-003",
+      "severity": "MUST",
+      "expected": "外部図の転載と独自再作図を区別。機密資料を無断登録しない。",
+      "source": "15-external-references.md",
+      "line": 12,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SC-001",
+      "severity": "MUST",
+      "expected": "JSON Schemaで型/必須/enum/範囲を検査、semantic validatorで参照・幅・階層循環・方向・経路・hashを検査。",
+      "source": "16-data-schema-spec.md",
+      "line": 10,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SC-002",
+      "severity": "MUST",
+      "expected": "未知値を勝手に補完しない。Schema移行は版と変換ログを保持。既存Editorとの互換はAdapter試験後に確定。",
+      "source": "16-data-schema-spec.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "TEST-001",
+      "severity": "MUST",
+      "expected": "単体、統合、負例、画像レビューを分離。各テストをルールIDに紐付ける。期待値を実装出力から自動更新しない。",
+      "source": "17-implementation-test-spec.md",
+      "line": 17,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "TEST-002",
+      "severity": "MUST",
+      "expected": "ローカル実行手順、依存版、seed、フォントを記録。画像差分は環境差を考慮し幾何検査を併用。",
+      "source": "17-implementation-test-spec.md",
+      "line": 18,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "TEST-003",
+      "severity": "MUST",
+      "expected": "Phase完了は対象テストとHard gateの証跡を要求。未実装は未実施。性能閾値は初回測定後に確定。",
+      "source": "17-implementation-test-spec.md",
+      "line": 19,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "TEST-004",
+      "severity": "MUST",
+      "expected": "実装前に言語・ライブラリ候補を比較し、既存Editor再利用と独立実装の利点を記録。GitHub Actions追加は現段階では行わない。",
+      "source": "17-implementation-test-spec.md",
+      "line": 20,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GL-001",
+      "severity": "MUST",
+      "expected": "古典的 distinctive-shape 記号を採用する。MIL-STD-806B (1962-02-26) §5.1–5.8、§7の原図を基準に、輪郭、曲率、縦横比、端子位置、反転記号を忠実に再現する。AND/OR/XOR/NOT/NAND/NORをIEC式の矩形＋文字で代用しない。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 4,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GL-002",
+      "severity": "MUST",
+      "expected": "FFは規格原図を忠実に再現する。MIL-STD-806B §5.8のS/C/T型FFと現代のD型FFは区別し、D型はANSI/IEEE Std 91-1984等の該当原図を確認して採用する。S/C/T型をD型と偽らない。原図未確認の記号は規格準拠と称さない。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GL-003",
+      "severity": "MUST",
+      "expected": "規格版、節、図番号、基準SVG、原図との比較結果を記号ごとに保持。均等拡縮のみを基本とし、文字や配線都合で輪郭を横伸ばししない。通常のゲートレベル図では内部Clock配線を省略可能だが、Clock端子記号と極性は必要に応じて保持し、省略を凡例で明示する。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GL-004",
+      "severity": "MUST",
+      "expected": "2:1 SELは細身の台形、入力側が長辺、出力側が短辺。各入力の選択値0/1を対応端子近傍に必ず表示する。選択値はRTLの真理値と一致させ、上0下1を無条件に仮定しない。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GL-005",
+      "severity": "SHOULD",
+      "expected": "基準高さ32px、幅12〜16pxを初期候補とする。選択値は端子側の狭い領域に配置し、SEL名称は必要なら外側に置く。名称やバス幅で台形を太らせない。多入力は高さと端子間隔で調整。回転時も文字は正立。Select線は標準図では省略可能、選択値は残す。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 12,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "GL-006",
+      "severity": "MUST",
+      "expected": "SELの入力値、選択信号の意味、出力の対応を検査する。多入力は実際の符号化（00/01等、one-hot等）を明記。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 13,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FF-001",
+      "severity": "MUST",
+      "expected": "ゲートレベル図では直列FFを原則1段1記号で描き、FF1/FF2/FF3等の段番号を表示する。並列ビット幅と直列段数を混同しない。32bitのFFバンクは1段である。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 16,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FF-002",
+      "severity": "MUST",
+      "expected": "共通の起点と同期合流点を定義し、各データパスのFF通過数を数える。起点直後をStage 0とし、通過したFFで+1。比較対象パスは同じトランザクション・動作条件・Clock domainを前提とする。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 17,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FF-003",
+      "severity": "SHOULD",
+      "expected": "比較対象の同一段FFを共通の列または行に整列し、必要に応じて薄いStageガイドを表示。左→右を全図に強制しない。物理制約で整列不能なら段番号とパス集計を優先。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 18,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FF-004",
+      "severity": "MUST",
+      "expected": "合流点（MUX、演算器、Comparator等）で期待段数と実段数を比較し、不一致を警告する。例: A経路3段、B経路2段、差1段。意図的な差は根拠と動作条件を記録。勝手にFFを追加しない。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 19,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FF-005",
+      "severity": "MUST",
+      "expected": "Feedback、可変Latency、Enable/Stall、FIFO、CDC、異なるClock、マルチサイクル処理は単純FF数と実Latencyを区別する。循環を無限展開せず、比較不能はUNKNOWNとする。FF数一致だけで機能的同期を保証しない。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 20,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FF-006",
+      "severity": "MUST",
+      "expected": "折り畳み表示を許す場合は「×N stages」と明記し展開可能にする。段数比較用の標準ビューは展開表示とする。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 21,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FF-007",
+      "severity": "MUST",
+      "expected": "パス検査結果に起点、終点、通過FF ID列、段数、期待値、差分、Clock domain、動作条件、判定を保存する。",
+      "source": "19-gate-level-pipeline-spec.md",
+      "line": 22,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CX-001",
+      "severity": "MUST",
+      "expected": "単純な反復Lane/Arrayは基礎fixtureに分類し、複雑回路の合格証拠に代用しない。資源数だけでなく非同型機能数、共有資源、分岐/合流、Feedback、階層深さ、選択経路、異なる幅、FF段数比較を計測する。複製だけで規模条件を満たさない。",
+      "source": "20-complex-diagram-review.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CX-002",
+      "severity": "MUST",
+      "expected": "複雑回路fixtureは先に入力仕様・正解IRを定義する。元回路にない機能を見栄え目的で追加しない。必要な内部詳細は下位図で示し、親子Portを対応させる。",
+      "source": "20-complex-diagram-review.md",
+      "line": 12,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CX-003",
+      "severity": "MUST",
+      "expected": "初期受入suiteに以下を含める。資源数は展開後の初期目安であり実回路の必須構成ではない。",
+      "source": "20-complex-diagram-review.md",
+      "line": 13,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CX-004",
+      "severity": "MUST",
+      "expected": "各caseに基本図、下位階層図（該当時）、2種類以上の動作図（異なる動作が存在する場合）、検査証跡を保存。物理・帯域評価は該当caseで仮定と出典を明示。",
+      "source": "20-complex-diagram-review.md",
+      "line": 23,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CX-005",
+      "severity": "MUST",
+      "expected": "反復構造の直線性を維持しつつ、接続端子整列とチャネル縮小で空白を削減。タイトルは図外または小型テキストを既定とし、太い装飾帯を標準としない。凡例は必要項目だけ、説明欄は短くする。",
+      "source": "20-complex-diagram-review.md",
+      "line": 24,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CX-006",
+      "severity": "MUST",
+      "expected": "動作図はOP-007〜010の減光を適用し、基本配線より説明矢印が目立つことを画像で確認。並列で同じ番号は許容するが、stepが転送/演算/保持のどれか明記し、Net矢印と資源上の処理を混同しない。共有幹線を含む対象経路を追跡可能にする。",
+      "source": "20-complex-diagram-review.md",
+      "line": 25,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CX-007",
+      "severity": "MUST",
+      "expected": "画像だけのレビューでは規格準拠、接続完全性、FF段数、帯域、固定図差分をPASSにしない。元IR、SVG、基本図、検査結果を要求する。",
+      "source": "20-complex-diagram-review.md",
+      "line": 26,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "CX-008",
+      "severity": "MUST",
+      "expected": "基礎fixture合格と複雑回路suite合格を別報告。複雑suite未実施の段階では実務品質達成と称さない。",
+      "source": "20-complex-diagram-review.md",
+      "line": 27,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-001",
+      "severity": "MUST",
+      "expected": "Module定義と elaborated instance occurrence を分離。各occurrenceは安定ID、親ID、module定義ID、完全階層パス、generate index、解決済parameter、port bindingを保持。同一moduleの別instanceを混同しない。Net/Port/FF参照はoccurrenceで修飾する。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-002",
+      "severity": "MUST",
+      "expected": "parameter依存幅、generate、配列、slice/concat、signed属性、階層境界の接続を解決する。未解決は明示し、再帰的な不正階層を拒否。RTL elaboration結果を入力可能にする。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-003",
+      "severity": "MUST",
+      "expected": "階層境界を横断する経路を追跡し、親子portの幅・方向・bit mappingを照合。制御線の非表示はIR削除ではない。FF段数はoccurrenceごとに集計し、固定/可変Latency、CDC、Feedbackを区別する。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-004",
+      "severity": "MUST",
+      "expected": "同じIRから概要、個別module、選択instanceの部分展開、全展開を生成。部分展開では親側の接続と兄弟instanceを維持し、境界portを対応付ける。階層パス、展開状態、非展開内部資源数を明示。動作overlayは各固定layoutに紐付ける。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 9,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-005",
+      "severity": "MUST",
+      "expected": "実線階層と点線機能groupを区別。内部配線は可能な限り内部に収める。単なる入出力portは境界端子とし、独立資源箱にしない。演算記号、bit slice/concat、signed/unsigned、Latency要約を適切な詳細度で表示する。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 10,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-006",
+      "severity": "MUST",
+      "expected": "bottom-upで子の必要寸法とport候補を求め、top-downで親の接続・物理制約を反映し、境界port整列と局所再配置を反復。階層ごとに独立最適化して親側の曲がりを増やさない。固定制約、接続、規格記号を保持する。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-007",
+      "severity": "MUST",
+      "expected": "全展開図はSVGで拡大可能にし、読めない縮小や自動的な階層折り畳みを合格手段としない。表示対象資源数、非表示理由、最大階層深さ、交差、曲がり、面積、時間、メモリを報告する。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 12,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-008",
+      "severity": "MUST",
+      "expected": "H1の正解IR、部分展開、全展開、接続検査を最小実装段階から実施し、単純fixtureだけでPhase完了にしない。H2/H3は配置配線段階の必須評価。数値は初期提案であり実測後に承認を得て調整する。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 18,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "DH-009",
+      "severity": "MUST",
+      "expected": "同一module別instance混同、parameter幅不一致、階層port欠落、bit mapping誤り、階層横断FF不足、無断折り畳みを負例として検出。未実施はNOT_CHECKED。元RTL/IRなしの画像だけで合格としない。",
+      "source": "21-deep-instance-hierarchy-spec.md",
+      "line": 19,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ALG-001",
+      "severity": "MUST",
+      "expected": "各fixtureはアルゴリズム仕様、実装方式、parameter、正解elaborated IR、期待動作、基本図、部分/全展開図、動作overlay、検査結果を持つ。既知アルゴリズム名だけから回路を捏造しない。",
+      "source": "22-algorithm-benchmark-catalog.md",
+      "line": 22,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ALG-002",
+      "severity": "MUST",
+      "expected": "機能検証用reference model/test vectorを用意し、作図検査と機能検証を区別。規格準拠を主張する場合は対象版・範囲を記録。",
+      "source": "22-algorithm-benchmark-catalog.md",
+      "line": 23,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ALG-003",
+      "severity": "MUST",
+      "expected": "制御線は通常Datapath図で非表示とするが、handshakeの理解に必要な状態・条件は動作説明または専用viewで示す。元IRは保持する。",
+      "source": "22-algorithm-benchmark-catalog.md",
+      "line": 24,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ALG-004",
+      "severity": "MUST",
+      "expected": "正常動作だけでなくstall、full/empty、wrap、例外、可変長、反復、境界条件等の該当ケースを含む。動作図は固定基本図を減光し再利用。",
+      "source": "22-algorithm-benchmark-catalog.md",
+      "line": 25,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "ALG-005",
+      "severity": "MUST",
+      "expected": "docs/21の深階層suiteと並行して実施し、単純例の合格で代替しない。初期優先順は提案でありユーザー承認・実測で調整する。",
+      "source": "22-algorithm-benchmark-catalog.md",
+      "line": 26,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FC-001",
+      "severity": "MUST",
+      "expected": "基本datapath図は制御線非表示を維持し、専用flow-control viewでは必要なready/valid/credit/stop経路を表示する。実データ線と区別し、同じ固定layoutを再利用する。制御回路のIRは削除しない。",
+      "source": "23-flow-control-benchmark-spec.md",
+      "line": 12,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FC-002",
+      "severity": "MUST",
+      "expected": "forward/returnのFF段数、clock、伝搬latency、FIFO容量、最大転送率、in-flight数、credit単位を明記。固定/可変latencyとCDCを区別する。",
+      "source": "23-flow-control-benchmark-spec.md",
+      "line": 13,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FC-003",
+      "severity": "MUST",
+      "expected": "credit保存則を実装方式に合わせ検査する。単純な1 credit/entry方式では available credit + forward in-flight + occupied receiver entries + return in-flight = 初期総credit（予約や中間bufferがある場合は項を追加）。underflow/overflow、重複返却、reset整合を検査。",
+      "source": "23-flow-control-benchmark-spec.md",
+      "line": 14,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FC-004",
+      "severity": "MUST",
+      "expected": "停止通知から送信停止までに到着し得る最大データ量を算出し、almost-full余裕容量と比較する。既存in-flight、burst、同時read、通知遅延を明示し二重計上しない。",
+      "source": "23-flow-control-benchmark-spec.md",
+      "line": 15,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FC-005",
+      "severity": "MUST",
+      "expected": "理想的な定常credit linkでは throughput <= min(link rate, credit window / credit round-trip time)。受信消費率、arbitration、stall等も別途評価。数値は仮定と単位を明記。",
+      "source": "23-flow-control-benchmark-spec.md",
+      "line": 16,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FC-006",
+      "severity": "MUST",
+      "expected": "cycleごとの送信、受信、保持、消費、credit返却をreference modelと照合。stall中のvalid/data安定性（該当protocol）、順序、loss/duplication、full/empty境界、同時read/write、resetを検査。livenessは環境仮定を明示。",
+      "source": "23-flow-control-benchmark-spec.md",
+      "line": 17,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FC-007",
+      "severity": "MUST",
+      "expected": "基本図、詳細階層図、正常/停止/再開/枯渇の動作overlay、cycle表またはtiming chart、容量・帯域計算、検査証跡を保存。基本図減光、座標不変。データと制御の矢印を区別。",
+      "source": "23-flow-control-benchmark-spec.md",
+      "line": 18,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "FC-008",
+      "severity": "MUST",
+      "expected": "FC5は複数階層・共有資源・多対多接続を含む。単純FIFO反復だけで複雑回路合格としない。docs/21,22と併用する。",
+      "source": "23-flow-control-benchmark-spec.md",
+      "line": 19,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-001",
+      "severity": "MUST",
+      "expected": "配線曲がりゼロを単独の最適化目標にしない。接続完全性、機能近接、共有資源、feedback、面積、配線長、曲がり、交差、文字可読性を同時評価。長い直線で曲がりを回避する解を優遇しない。",
+      "source": "25-structural-layout-quality.md",
+      "line": 5,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-002",
+      "severity": "MUST",
+      "expected": "直列pipeline、分岐合流、共有bus、bank array、feedback、crossbarを識別し、構造ごとに配置候補を生成。全体一律の左→右、等間隔行配置を禁止。",
+      "source": "25-structural-layout-quality.md",
+      "line": 6,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-003",
+      "severity": "MUST",
+      "expected": "階層深さと表示枠数を分離。局所instance名を基本、完全pathはmetadata/別表示。親子境界を保持しながら詳細度に応じて枠の視覚強度を調整。全展開では省略しない。階層と点線機能groupを区別。",
+      "source": "25-structural-layout-quality.md",
+      "line": 7,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-004",
+      "severity": "MUST",
+      "expected": "折畳みinstanceは端子数、文字、必要配線間隔から最小寸法を算出。展開時の面積をそのまま保持しない。ただし同じ基本図の動作overlayでは座標固定。折畳み変更は別layout。",
+      "source": "25-structural-layout-quality.md",
+      "line": 8,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-005",
+      "severity": "MUST",
+      "expected": "Issue/Arbiter等の多数端子を持つ箱は実際の機能と端子群に従い配置。巨大な縦棒を標準表現にしない。機能不明ならIRを確認し勝手に分割しない。",
+      "source": "25-structural-layout-quality.md",
+      "line": 9,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-006",
+      "severity": "MUST",
+      "expected": "階層境界端子はjunctionと異なる記号。直線上の複数境界端子は接続を保持しつつ視覚的な密集を抑える。ラベル領域を障害物として扱う。",
+      "source": "25-structural-layout-quality.md",
+      "line": 10,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-007",
+      "severity": "MUST",
+      "expected": "MAC等の反復laneは同じ端子配置、共通幹線、整列したFF stage、局所feedbackを優先。RAM/SEL端子を揃え不要な折れを削減。規格ゲート/FF記号、細身SELと0/1を維持。",
+      "source": "25-structural-layout-quality.md",
+      "line": 11,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-008",
+      "severity": "MUST",
+      "expected": "動作overlayは動作対象のnet/segmentだけ強調。並列動作の番号は必要最小限、経路は連続性を保つ。非対象分岐を強調しない。説明欄をコンパクト化。",
+      "source": "25-structural-layout-quality.md",
+      "line": 12,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-009",
+      "severity": "MUST",
+      "expected": "L2 fixtureのTag/Data lookup、miss/MSHR、refill、writeback、transaction context、共有調停の実接続を元spec/IRと照合。独立pipelineの反復だけでは実用cacheの評価にしない。必要な接続がIRにない場合はfixture仕様を改訂し、描画側で架空netを追加しない。",
+      "source": "25-structural-layout-quality.md",
+      "line": 13,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "SQ-010",
+      "severity": "MUST",
+      "expected": "同じIRで複数配置候補を比較。図面積、総配線長、曲がり、交差、空白率、最小文字サイズ、折畳み面積、機能近接を報告。数値だけで合格せず全体画像と等倍cropを独立レビュー。既存図を保存して差分比較。",
+      "source": "25-structural-layout-quality.md",
+      "line": 14,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HG-001",
+      "severity": "MUST",
+      "expected": "IR の全回路資源と全接続（Net の全 Sink）を描く。IR にない資源・Net・Sink を描かない。同じ Sink への配線を重複させない。",
+      "source": "30-hard-gate.md",
+      "line": 22,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HG-002",
+      "severity": "MUST",
+      "expected": "配線は水平・垂直の線分だけで構成し、長さ 0 の線分や不正な点列を含めない。",
+      "source": "30-hard-gate.md",
+      "line": 23,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HG-003",
+      "severity": "MUST",
+      "expected": "配線は定義された Port に、記号の外側から接続する。Port は記号の外周上に置き、1 つの位置を複数の Port で共有しない。1 つの入力点に複数の Net を入れない。各 Net の最初の配線は Source Port から出し、それ以外の配線は同じ Net の既存配線上の分岐点から出す。",
+      "source": "30-hard-gate.md",
+      "line": 24,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HG-004",
+      "severity": "MUST",
+      "expected": "配線、接続点、矢印を記号の内部に入れない。",
+      "source": "30-hard-gate.md",
+      "line": 25,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HG-005",
+      "severity": "MUST",
+      "expected": "異なる Net の配線は接触させない。対象は、同一線分の完全・部分重複、端点や屈曲点の接触（T 字接続）、別 Net 上の接続ドット、別 Net の配線に触れる矢印、異なる Net の矢印同士の接触である。異なる Net の交差は、両方の線分の内部で直交し、点を描かない場合だけ許す。",
+      "source": "30-hard-gate.md",
+      "line": 26,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HG-006",
+      "severity": "MUST",
+      "expected": "描画から組み立て直した接続（Net ごとの連結成分と、その到達 Port の集合）が Circuit IR と一致する。複数の Net が 1 つの連結成分に見える場合は短絡として不合格にする。",
+      "source": "30-hard-gate.md",
+      "line": 27,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HG-007",
+      "severity": "MUST",
+      "expected": "実際に描画した SVG の配線、矢印、接続ドットが Layout と一致する。対象は、経路、線幅、矢印の位置と向き、分岐点ごとのドットである。",
+      "source": "30-hard-gate.md",
+      "line": 28,
+      "status": "NOT_CHECKED"
+    },
+    {
+      "rule_id": "HG-008",
+      "severity": "MUST",
+      "expected": "実際に描画した SVG の文字は、ほかの文字、配線、矢印、接続点、記号、機能グループ枠と重ならない。記号内文字はその記号の内側に収める。文字の範囲はフォントのグリフ外形と SVG の変換から求め、線は線幅、矢印は描画形状で判定する。",
+      "source": "30-hard-gate.md",
+      "line": 29,
+      "status": "NOT_CHECKED"
+    }
+  ]
+}

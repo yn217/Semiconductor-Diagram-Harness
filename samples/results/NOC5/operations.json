@@ -1,0 +1,90 @@
+{
+  "Transit": [
+    [
+      "rxW",
+      "Receive VC0"
+    ],
+    [
+      "headW",
+      "Win east"
+    ],
+    [
+      "outE",
+      "Cross W to E"
+    ],
+    [
+      "txE",
+      "Launch"
+    ]
+  ],
+  "Parallel": [
+    [
+      "headW headN",
+      "Disjoint requests"
+    ],
+    [
+      "outE outS",
+      "Two grants"
+    ],
+    [
+      "txE txS",
+      "Concurrent launch"
+    ]
+  ],
+  "Contest": [
+    [
+      "headW headL",
+      "Both want east"
+    ],
+    [
+      "outE",
+      "West wins, local waits"
+    ],
+    [
+      "txE",
+      "Send west flit"
+    ]
+  ],
+  "Resume": [
+    [
+      "headL",
+      "Held until credit returns"
+    ],
+    [
+      "outE",
+      "Grant local"
+    ],
+    [
+      "txE",
+      "Consume returned credit"
+    ]
+  ],
+  "Ingress/VC1": [
+    [
+      "rx",
+      "Capture"
+    ],
+    [
+      "push1",
+      "Enqueue VC1"
+    ],
+    [
+      "peek1",
+      "Decode XY"
+    ],
+    [
+      "head",
+      "Select VC1"
+    ]
+  ],
+  "Egress/Count": [
+    [
+      "count0",
+      "Sample available slots"
+    ],
+    [
+      "next0",
+      "Commit new capacity"
+    ]
+  ]
+}
