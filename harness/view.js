@@ -28,8 +28,11 @@ export function parseView(text) {
   const spec = { mode, expand: [] }
   for (const o of opts) {
     const [k, v] = o.split('=')
-    check(k === 'expand' && v, 'unknown view option ' + o)
-    spec.expand.push(...v.split(',').filter(Boolean))
+    check((k === 'expand' || k === 'color') && v, 'unknown view option ' + o)
+    if (k === 'color') {
+      check(['mono', 'family'].includes(v), 'unknown color option ' + v + ' (mono|family)')
+      spec.color = v
+    } else spec.expand.push(...v.split(',').filter(Boolean))
   }
   return spec
 }
@@ -222,7 +225,9 @@ function splitPorts(top) {
 // Build the View IR from the projected top module (model.project).
 export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
   const split = splitPorts(top0)
-  if (spec.mode === 'detail' && !Object.keys(split.instance_map).length) return top0
+  // color=mono: the renderer draws every wire in ink (families.js).
+  const style = spec.color ? { render: { color: spec.color } } : {}
+  if (spec.mode === 'detail' && !Object.keys(split.instance_map).length) return spec.color ? { ...top0, ...style } : top0
   const top = split.top
   const bundles = spec.mode === 'detail' ? [] : spec.mode === 'indexed' ? inferIndexed(top) : inferBundles(circuit, top, spec.mode)
   for (const id of spec.expand) check(bundles.some((b) => b.id === id), 'unknown bundle ' + id)
@@ -283,6 +288,7 @@ export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
     for (const e of [n.source, ...n.sinks]) portMap[key(e)] = key(e)
   return {
     ...top,
+    ...style,
     instances,
     nets: viewNets,
     view_ir: {
