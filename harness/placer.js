@@ -278,8 +278,10 @@ function assignPins(top, edges, feedback, place = null, header = new Set(), prev
   // Port alignment: a side whose pins reach 2+ different nodes takes the
   // heights of the pins at the other ends (min pitch 16), so the wires run
   // straight instead of fanning out from a dense pin column.
+  // An external port group (type 'interface') always aligns its pins with the
+  // data paths it feeds (v0.12 directive §10), whatever the spread option.
   const align = (n, keys, other) => {
-    if (!spread || !place || !prev || keys.length < 3) return null
+    if (!(spread || n.type === 'interface') || !place || !prev || keys.length < 3) return null
     const ends = keys.map((k) => other(k))
     if (new Set(ends.map((e) => e.id)).size < 2 || ends.some((e) => !prev[e.key] || !['left', 'right'].includes(prev[e.key].side))) return null
     const cy = place.get(n.id)
@@ -325,6 +327,67 @@ function assignPins(top, edges, feedback, place = null, header = new Set(), prev
     }
   }
   return pins
+}
+
+// Jog removal: rounding in legalise() can leave a sink pin a few pixels off
+// its driver (e.g. FF lanes on an odd pitch), a jog the router cannot draw.
+// Move one end of such a wire together with the chain it is already aligned
+// with (straight wires, at most `limit` boxes) when that increases the number
+// of straight wires overall and keeps a clearance from every other box.
+// Generic: no instance ids or coordinates.
+function straighten(top, centers, pins, edges, maxJog = 8, pad = 6, limit = 8) {
+  const inst = new Map(top.instances.map((n) => [n.id, n]))
+  const rect = (id, c = centers[id]) => {
+    const { w, h } = boxSize(inst.get(id), pins)
+    return { x: c[0] - w / 2, y: c[1] - h / 2, w, h }
+  }
+  const horiz = edges.filter((e) => e.from !== e.to && centers[e.from] && centers[e.to] && pins[e.fromKey]?.side === 'right' && pins[e.toKey]?.side === 'left')
+  const gap = (e, at = centers) => at[e.to][1] + pins[e.toKey].offset - (at[e.from][1] + pins[e.fromKey].offset)
+  const count = (at) => horiz.filter((e) => Math.abs(gap(e, at)) < 0.5).length
+  const chain = (start, skip) => {
+    const seen = new Set([start])
+    const todo = [start]
+    while (todo.length) {
+      const v = todo.pop()
+      for (const e of horiz) {
+        if (e === skip || Math.abs(gap(e)) >= 0.5) continue
+        const w = e.from === v ? e.to : e.to === v ? e.from : null
+        if (w && !seen.has(w)) {
+          seen.add(w)
+          todo.push(w)
+        }
+      }
+    }
+    return seen
+  }
+  const clear = (moved, at) =>
+    [...moved].every((id) => {
+      const r = rect(id, at[id])
+      return Object.keys(centers).every((o) => {
+        if (moved.has(o)) return true
+        const q = rect(o)
+        return r.x + r.w + pad <= q.x || q.x + q.w + pad <= r.x || r.y + r.h + pad <= q.y || q.y + q.h + pad <= r.y
+      })
+    })
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false
+    for (const e of horiz) {
+      const d = gap(e)
+      if (Math.abs(d) < 0.5 || Math.abs(d) > maxJog) continue
+      for (const [id, dy] of [[e.to, -d], [e.from, d]]) {
+        const group = chain(id, e)
+        if (group.size > limit || group.has(id === e.to ? e.from : e.to)) continue
+        const at = { ...centers }
+        for (const g of group) at[g] = [centers[g][0], centers[g][1] + dy]
+        if (count(at) > count(centers) && clear(group, at)) {
+          for (const g of group) centers[g] = at[g]
+          moved = true
+          break
+        }
+      }
+    }
+    if (!moved) break
+  }
 }
 
 export function structuredPlan(top, plan, opt = {}) {
@@ -506,6 +569,7 @@ export function structuredPlan(top, plan, opt = {}) {
     pins = next
   }
   const group_margin = Object.fromEntries(Object.entries(margins).filter(([, v]) => v.bottom || v.right))
+  if (!Object.keys(plan.centers ?? {}).length) straighten(top, centers, { ...pins, ...plan.pins }, edges)
   const round = (v) => Math.round(v)
   // LAY-007: user-fixed centres stay where they are. Translate the computed
   // placement onto the first fixed node, then pin every fixed node; any
