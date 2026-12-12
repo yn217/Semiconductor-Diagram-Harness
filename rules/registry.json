@@ -3046,6 +3046,183 @@
       },
       "fix": "See 25-structural-layout-quality.md",
       "revisions": []
+    },
+    {
+      "rule_id": "HG-001",
+      "source": "30-hard-gate.md:22",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "IR の全回路資源と全接続（Net の全 Sink）を描く。IR にない資源・Net・Sink を描かない。同じ Sink への配線を重複させない。",
+      "text_hash": "328dc3f48b6e6eab",
+      "tests": {
+        "positive": [
+          "hardgate.test.js: HG rules are judged by the rule engine (FAIL on the drawing, PASS on a legal one)",
+          "hardgate.test.js: HG-001 HG-002 HG-003 HG-004 HG-005 HG-006 HG-007 HG-008 positive: legal broadcast with a dot, legal crossings and labels pass every HG rule"
+        ],
+        "negative": [
+          "hardgate.test.js: HG-001 reject: missing adder input and missing resource"
+        ]
+      },
+      "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
+    },
+    {
+      "rule_id": "HG-002",
+      "source": "30-hard-gate.md:23",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "配線は水平・垂直の線分だけで構成し、長さ 0 の線分や不正な点列を含めない。",
+      "text_hash": "35dda8b394e83d77",
+      "tests": {
+        "positive": [
+          "hardgate.test.js: HG rules are judged by the rule engine (FAIL on the drawing, PASS on a legal one)",
+          "hardgate.test.js: HG-001 HG-002 HG-003 HG-004 HG-005 HG-006 HG-007 HG-008 positive: legal broadcast with a dot, legal crossings and labels pass every HG rule"
+        ],
+        "negative": [
+          "hardgate.test.js: HG-002 reject: diagonal wire"
+        ]
+      },
+      "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
+    },
+    {
+      "rule_id": "HG-003",
+      "source": "30-hard-gate.md:24",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "配線は定義された Port に、記号の外側から接続する。Port は記号の外周上に置き、1 つの位置を複数の Port で共有しない。1 つの入力点に複数の Net を入れない。各 Net の最初の配線は Source Port から出し、それ以外の配線は同じ Net の既存配線上の分岐点から出す。",
+      "text_hash": "346add277ced0b7c",
+      "tests": {
+        "positive": [
+          "hardgate.test.js: HG rules are judged by the rule engine (FAIL on the drawing, PASS on a legal one)",
+          "hardgate.test.js: HG-001 HG-002 HG-003 HG-004 HG-005 HG-006 HG-007 HG-008 positive: legal broadcast with a dot, legal crossings and labels pass every HG rule"
+        ],
+        "negative": [
+          "hardgate.test.js: HG-003/HG-005/HG-006 reject: illegal T connection and dot of one net on another net",
+          "hardgate.test.js: HG-004/HG-003 reject: wire through a symbol and into a port from inside"
+        ]
+      },
+      "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
+    },
+    {
+      "rule_id": "HG-004",
+      "source": "30-hard-gate.md:25",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "配線、接続点、矢印を記号の内部に入れない。",
+      "text_hash": "77040b4e00aa0e48",
+      "tests": {
+        "positive": [
+          "hardgate.test.js: HG rules are judged by the rule engine (FAIL on the drawing, PASS on a legal one)",
+          "hardgate.test.js: HG-001 HG-002 HG-003 HG-004 HG-005 HG-006 HG-007 HG-008 positive: legal broadcast with a dot, legal crossings and labels pass every HG rule"
+        ],
+        "negative": [
+          "hardgate.test.js: HG-004/HG-003 reject: wire through a symbol and into a port from inside"
+        ]
+      },
+      "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
+    },
+    {
+      "rule_id": "HG-005",
+      "source": "30-hard-gate.md:26",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "異なる Net の配線は接触させない。対象は、同一線分の完全・部分重複、端点や屈曲点の接触（T 字接続）、別 Net 上の接続ドット、別 Net の配線に触れる矢印、異なる Net の矢印同士の接触である。異なる Net の交差は、両方の線分の内部で直交し、点を描かない場合だけ許す。",
+      "text_hash": "2d8c9438e7a81462",
+      "tests": {
+        "positive": [
+          "cli.test.js: baseline: generated layout and its external re-check are BLOCKED (exit 2), not FAIL",
+          "hardgate.test.js: HG-001 HG-002 HG-003 HG-004 HG-005 HG-006 HG-007 HG-008 positive: legal broadcast with a dot, legal crossings and labels pass every HG rule"
+        ],
+        "negative": [
+          "hardgate.test.js: HG rules are judged by the rule engine (FAIL on the drawing, PASS on a legal one)",
+          "hardgate.test.js: HG-003/HG-005/HG-006 reject: illegal T connection and dot of one net on another net",
+          "hardgate.test.js: HG-005 reject: corner of one net touching another net (T without dot)",
+          "hardgate.test.js: HG-005/HG-006 reject: complete overlap of different nets (FF output short)",
+          "hardgate.test.js: HG-005/HG-006 reject: partial overlap of different nets"
+        ]
+      },
+      "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
+    },
+    {
+      "rule_id": "HG-006",
+      "source": "30-hard-gate.md:27",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "描画から組み立て直した接続（Net ごとの連結成分と、その到達 Port の集合）が Circuit IR と一致する。複数の Net が 1 つの連結成分に見える場合は短絡として不合格にする。",
+      "text_hash": "32bed11c0a3c8bc6",
+      "tests": {
+        "positive": [
+          "cli.test.js: baseline: generated layout and its external re-check are BLOCKED (exit 2), not FAIL",
+          "hardgate.test.js: HG-001 HG-002 HG-003 HG-004 HG-005 HG-006 HG-007 HG-008 positive: legal broadcast with a dot, legal crossings and labels pass every HG rule"
+        ],
+        "negative": [
+          "hardgate.test.js: HG rules are judged by the rule engine (FAIL on the drawing, PASS on a legal one)",
+          "hardgate.test.js: HG-003/HG-005/HG-006 reject: illegal T connection and dot of one net on another net",
+          "hardgate.test.js: HG-005/HG-006 reject: complete overlap of different nets (FF output short)",
+          "hardgate.test.js: HG-005/HG-006 reject: partial overlap of different nets"
+        ]
+      },
+      "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
+    },
+    {
+      "rule_id": "HG-007",
+      "source": "30-hard-gate.md:28",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "実際に描画した SVG の配線、矢印、接続ドットが Layout と一致する。対象は、経路、線幅、矢印の位置と向き、分岐点ごとのドットである。",
+      "text_hash": "0611f5e70fc40d34",
+      "tests": {
+        "positive": [
+          "hardgate.test.js: HG rules are judged by the rule engine (FAIL on the drawing, PASS on a legal one)",
+          "hardgate.test.js: HG-001 HG-002 HG-003 HG-004 HG-005 HG-006 HG-007 HG-008 positive: legal broadcast with a dot, legal crossings and labels pass every HG rule"
+        ],
+        "negative": [
+          "hardgate.test.js: HG-007 reject: SVG that differs from the layout (moved wire, extra dot)"
+        ]
+      },
+      "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
+    },
+    {
+      "rule_id": "HG-008",
+      "source": "30-hard-gate.md:29",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "実際に描画した SVG の文字は、ほかの文字、配線、矢印、接続点、記号、機能グループ枠と重ならない。記号内文字はその記号の内側に収める。文字の範囲はフォントのグリフ外形と SVG の変換から求め、線は線幅、矢印は描画形状で判定する。",
+      "text_hash": "4aafe395dd31978e",
+      "tests": {
+        "positive": [
+          "cli.test.js: baseline: generated layout and its external re-check are BLOCKED (exit 2), not FAIL",
+          "hardgate.test.js: HG rules are judged by the rule engine (FAIL on the drawing, PASS on a legal one)",
+          "hardgate.test.js: HG-001 HG-002 HG-003 HG-004 HG-005 HG-006 HG-007 HG-008 positive: legal broadcast with a dot, legal crossings and labels pass every HG rule"
+        ],
+        "negative": [
+          "hardgate.test.js: HG-008 reject: label/label, group name/symbol and bus label/symbol collisions"
+        ]
+      },
+      "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
+      "revisions": []
     }
   ]
 }

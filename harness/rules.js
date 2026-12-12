@@ -5,6 +5,7 @@ import { key, visible, json } from './model.js'
 import { segments, strip, overlaps } from './geometry.js'
 import { width as advance, bus, inkRect } from './layout.js'
 import { recognize } from './structure.js'
+import { drawingGate } from './hardgate.js'
 import { pipelines } from './pipeline.js'
 
 const round = (x) => Math.round(x * 100) / 100
@@ -66,6 +67,8 @@ function measure(id, { top, l, comparison }, reasons = {}) {
   const structure = recognize(top)
   const feedback = new Set(structure.feedback.nets)
   const out = { id, structure: structure.kinds }
+  // HG-001..HG-008 (docs/30): judged on the drawing, never on the IR alone.
+  out.hard = comparison?.report?.hard ?? drawingGate(top, l)
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const shown = top.nets.filter(visible)
 
@@ -529,6 +532,15 @@ export const VALIDATORS = {
     return verdict([...b, ...g, ...f], { penetrations: b, overlap_issues: g, frame_overlaps: f }, 'zero text/frame/wire overlap and zero resource penetration', 'quality.evaluate + RT-001 penetration')
   },
   'LAY-003': (ctx) => VALIDATORS.G04(ctx),
+  ...Object.fromEntries(
+    ['HG-001', 'HG-002', 'HG-003', 'HG-004', 'HG-005', 'HG-006', 'HG-007', 'HG-008'].map((id) => [
+      id,
+      (ctx) => {
+        const bad = all(ctx, (v) => v.hard.violations.filter((x) => x.rule === id).map((x) => x.id + ' ' + x.message))
+        return verdict(bad, { violations: bad.length }, 'no ' + id + ' violation on the rendered drawing', 'harness/hardgate.js: layout geometry and rendered SVG')
+      },
+    ]),
+  ),
   'RT-002': (ctx) => {
     const s = all(ctx, (v) => v.shared_segments)
     return verdict(s, { shared_segments: s }, 'no collinear overlap between different nets', 'normalized segments')

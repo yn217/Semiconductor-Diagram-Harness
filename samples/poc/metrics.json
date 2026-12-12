@@ -7,6 +7,9 @@
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -27,6 +30,7 @@
   "min_font_px": 10,
   "visible_nets": 34,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
@@ -37,6 +41,9 @@
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -57,18 +64,29 @@
   "min_font_px": 10,
   "visible_nets": 34,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
   "library": "elkjs 0.12.2",
   "variant": "elk base",
   "example": "detail",
-  "ms": 658,
+  "ms": 684,
   "crossings": 4,
   "missing_arrows": 4,
   "geometry_issues": 4,
   "issue_kinds": [
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-005": 4
+  },
+  "hard_examples": [
+   "HG-005 extended0/next0 矢印が別 Net の配線に接触",
+   "HG-005 extended1/next1 矢印が別 Net の配線に接触",
+   "HG-005 extended2/next2 矢印が別 Net の配線に接触",
+   "HG-005 extended3/next3 矢印が別 Net の配線に接触"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -90,8 +108,9 @@
   "min_font_px": 10,
   "visible_nets": 34,
   "legal": false,
+  "hard": "005:4",
   "illegal_reasons": [
-   "missing_arrows=4",
+   "HG-005=4",
    "geometry_issues=4"
   ]
  },
@@ -99,12 +118,27 @@
   "library": "elkjs 0.12.2",
   "variant": "elk tuned",
   "example": "detail",
-  "ms": 820,
+  "ms": 792,
   "crossings": 7,
   "missing_arrows": 4,
   "geometry_issues": 4,
   "issue_kinds": [
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-002": 4,
+   "HG-005": 4
+  },
+  "hard_examples": [
+   "HG-002 weight 斜め配線 (36,610)-(46,610.5)",
+   "HG-002 weight 斜め配線 (12,425)-(22,425.5)",
+   "HG-002 weight 斜め配線 (46,240)-(56,240.5)",
+   "HG-002 weight 斜め配線 (70,55)-(80,55.5)",
+   "HG-005 extended0/next0 矢印が別 Net の配線に接触",
+   "HG-005 extended1/next1 矢印が別 Net の配線に接触",
+   "HG-005 extended2/next2 矢印が別 Net の配線に接触",
+   "HG-005 extended3/next3 矢印が別 Net の配線に接触"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -118,7 +152,7 @@
   "width": 1212,
   "height": 760,
   "whitespace_ratio": 0.94,
-  "neighbour_gap_mean": 49.05,
+  "neighbour_gap_mean": 49.04,
   "feedback_length": 1822,
   "lane_gap_mean": 28,
   "lane_consistency": 1,
@@ -126,15 +160,17 @@
   "min_font_px": 10,
   "visible_nets": 34,
   "legal": false,
+  "hard": "002:4 005:4",
   "illegal_reasons": [
-   "missing_arrows=4",
+   "HG-002=4",
+   "HG-005=4",
    "geometry_issues=4"
   ]
  },
  {
   "library": "graphviz 14 (@hpcc-js/wasm-graphviz 1.32.1)",
   "example": "detail",
-  "ms": 115,
+  "ms": 116,
   "port_constraints": "ignored by splines=ortho",
   "nets_with_split_source": 5,
   "crossings": 2,
@@ -143,6 +179,21 @@
   "issue_kinds": [
    "LAY-003 文字と図形の重なり",
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-003": 157,
+   "HG-008": 33
+  },
+  "hard_examples": [
+   "HG-003 a0.qa0 Port が記号の外周上にない (71.5,97.5)",
+   "HG-003 sel0.a Port が記号の外周上にない (135,97.5)",
+   "HG-003 b0.qb0 Port が記号の外周上にない (71.5,54)",
+   "HG-003 sel0.b Port が記号の外周上にない (142,74.5)",
+   "HG-003 sel0.qoperand0 Port が記号の外周上にない (150,85.5)",
+   "HG-003 mul0.operand Port が記号の外周上にない (213.5,85.5)",
+   "HG-003 mul0.qproduct0 Port が記号の外周上にない (261,91)",
+   "HG-003 prod0.d Port が記号の外周上にない (303.5,91)"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -165,8 +216,10 @@
   "visible_nets": 34,
   "variant": "graphviz",
   "legal": false,
+  "hard": "003:157 008:33",
   "illegal_reasons": [
-   "missing_arrows=7",
+   "HG-003=157",
+   "HG-008=33",
    "geometry_issues=27",
    "misattributed_labels=7"
   ]
@@ -175,13 +228,30 @@
   "library": "libavoid-js 0.5.0",
   "placement": "own engine (auto)",
   "example": "detail",
-  "ms": 122,
+  "ms": 124,
   "crossings": 10,
   "missing_arrows": 0,
   "geometry_issues": 9,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり",
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-003": 3,
+   "HG-005": 6,
+   "HG-006": 1,
+   "HG-008": 5
+  },
+  "hard_examples": [
+   "HG-003 total2>pair1.a 矢印の終点が Sink Port にない (738.5,-482)",
+   "HG-003 total3>pair1.b 矢印の終点が Sink Port にない (738.5,-482)",
+   "HG-003 total2/total3 1 つの入力点に複数の Net 738.5,-482",
+   "HG-005 total2/total3 異なる Net の線分重複 (623.5,-471)",
+   "HG-005 total2/total3 別 Net 上の接続点 (623.5,-471)",
+   "HG-006 total2+total3 描画上 2 本の Net が 1 つに接続されて見える（短絡）",
+   "HG-005 total2/total3 矢印が別 Net の配線に接触",
+   "HG-005 total3/total2 矢印が別 Net の配線に接触"
   ],
   "shared_segments": 3,
   "frame_overlaps": 0,
@@ -204,7 +274,12 @@
   "visible_nets": 34,
   "variant": "own place + libavoid",
   "legal": false,
+  "hard": "003:3 005:6 006:1 008:5",
   "illegal_reasons": [
+   "HG-003=3",
+   "HG-005=6",
+   "HG-006=1",
+   "HG-008=5",
    "geometry_issues=9",
    "shared_segments=3",
    "misattributed_labels=6"
@@ -214,12 +289,23 @@
   "library": "webcola 3.4.0 (libvpsc) + libavoid",
   "placement": "own engine (auto)",
   "example": "detail",
-  "ms": 260,
+  "ms": 221,
   "crossings": 7,
   "missing_arrows": 7,
   "geometry_issues": 3,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-008": 5
+  },
+  "hard_examples": [
+   "HG-008 net:operand0 バス幅ラベル「16」と配線の衝突 weight.mul2.w",
+   "HG-008 net:extended1 バス幅ラベル「32」と配線の衝突 weight.mul3.w",
+   "HG-008 net:product2 バス幅ラベル「32」と配線の衝突 weight.mul3.w",
+   "HG-008 net:weight.mul3.w バス幅ラベル「16」と機能グループ枠の衝突",
+   "HG-008 net:total2.pair1.a バス幅ラベル「40」と機能グループ枠の衝突"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -241,19 +327,20 @@
   "min_font_px": 10,
   "visible_nets": 34,
   "variant": "vpsc compaction + libavoid",
-  "pass_ms": 15,
+  "pass_ms": 12,
   "pass": {
    "library": "webcola 3.4.0 (libvpsc)",
    "mode": "order",
    "example": "detail",
    "factor": 0.5,
-   "ms": 15,
+   "ms": 12,
    "blocks": 12,
    "order_flips_x": 8
   },
   "legal": false,
+  "hard": "008:5",
   "illegal_reasons": [
-   "missing_arrows=7",
+   "HG-008=5",
    "geometry_issues=3",
    "misattributed_labels=4"
   ]
@@ -262,12 +349,28 @@
   "library": "ortools CP-SAT + libavoid",
   "placement": "own engine (auto)",
   "example": "detail",
-  "ms": 118,
+  "ms": 114,
   "crossings": 9,
   "missing_arrows": 0,
   "geometry_issues": 9,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-005": 2,
+   "HG-006": 2,
+   "HG-008": 13
+  },
+  "hard_examples": [
+   "HG-005 total0/total1 異なる Net の線分重複 (623.5,-213)",
+   "HG-005 total2/total3 異なる Net の線分重複 (623.5,-29)",
+   "HG-006 total0+total1 描画上 2 本の Net が 1 つに接続されて見える（短絡）",
+   "HG-006 total2+total3 描画上 2 本の Net が 1 つに接続されて見える（短絡）",
+   "HG-008 net:operand0 バス幅ラベル「16」と配線の衝突 weight.mul0.w",
+   "HG-008 net:operand1 バス幅ラベル「16」と配線の衝突 weight.mul1.w",
+   "HG-008 net:operand2 バス幅ラベル「16」と配線の衝突 weight.mul2.w",
+   "HG-008 net:operand3 バス幅ラベル「16」と配線の衝突 weight.mul3.w"
   ],
   "shared_segments": 2,
   "frame_overlaps": 0,
@@ -289,12 +392,12 @@
   "min_font_px": 10,
   "visible_nets": 34,
   "variant": "cp-sat align + libavoid",
-  "pass_ms": 159,
+  "pass_ms": 157,
   "pass": {
    "library": "ortools CP-SAT",
    "example": "detail",
    "status": "OPTIMAL",
-   "ms": 159,
+   "ms": 157,
    "straight": 30,
    "candidate_edges": 33,
    "sel_pitch": [
@@ -305,7 +408,11 @@
    ]
   },
   "legal": false,
+  "hard": "005:2 006:2 008:13",
   "illegal_reasons": [
+   "HG-005=2",
+   "HG-006=2",
+   "HG-008=13",
    "geometry_issues=9",
    "shared_segments=2",
    "misattributed_labels=8"
@@ -319,6 +426,9 @@
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -339,6 +449,7 @@
   "min_font_px": 10,
   "visible_nets": 9,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
@@ -349,6 +460,9 @@
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -369,17 +483,21 @@
   "min_font_px": 10,
   "visible_nets": 9,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
   "library": "elkjs 0.12.2",
   "variant": "elk base",
   "example": "cache",
-  "ms": 417,
+  "ms": 459,
   "crossings": 0,
   "missing_arrows": 1,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -399,20 +517,27 @@
   "stage_alignment": null,
   "min_font_px": 10,
   "visible_nets": 9,
-  "legal": false,
-  "illegal_reasons": [
-   "missing_arrows=1"
-  ]
+  "legal": true,
+  "hard": "0",
+  "illegal_reasons": []
  },
  {
   "library": "elkjs 0.12.2",
   "variant": "elk tuned",
   "example": "cache",
-  "ms": 532,
+  "ms": 504,
   "crossings": 0,
   "missing_arrows": 1,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-002": 2
+  },
+  "hard_examples": [
+   "HG-002 setData 斜め配線 (12,139)-(22,139.5)",
+   "HG-002 refill 斜め配線 (12,151)-(22,150.5)"
+  ],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -425,7 +550,7 @@
   "width": 898,
   "height": 210,
   "whitespace_ratio": 0.87,
-  "neighbour_gap_mean": 59.68,
+  "neighbour_gap_mean": 59.7,
   "feedback_length": 0,
   "lane_gap_mean": null,
   "lane_consistency": null,
@@ -433,8 +558,9 @@
   "min_font_px": 10,
   "visible_nets": 9,
   "legal": false,
+  "hard": "002:2",
   "illegal_reasons": [
-   "missing_arrows=1"
+   "HG-002=2"
   ]
  },
  {
@@ -450,6 +576,21 @@
    "RT-001 矢印先端の長さ不足",
    "LAY-003 文字と図形の重なり",
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-003": 36,
+   "HG-007": 1
+  },
+  "hard_examples": [
+   "HG-003 req.out_pa Port が記号の外周上にない (27,79)",
+   "HG-003 idx.in_pa Port が記号の外周上にない (195,93.5)",
+   "HG-003 idx.out_setTag Port が記号の外周上にない (274.5,96.5)",
+   "HG-003 tag.in_setTag Port が記号の外周上にない (328.5,96.5)",
+   "HG-003 tag.out_stored Port が記号の外周上にない (400,91)",
+   "HG-003 match.in_stored Port が記号の外周上にない (455.5,91)",
+   "HG-003 idx.out_requested Port が記号の外周上にない (234,73.5)",
+   "HG-003 match.in_requested Port が記号の外周上にない (495,73.5)"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -473,9 +614,11 @@
   "render_error": "short arrow segment",
   "variant": "graphviz",
   "legal": false,
+  "hard": "003:36 007:1",
   "illegal_reasons": [
    "render: short arrow segment",
-   "missing_arrows=2",
+   "HG-003=36",
+   "HG-007=1",
    "geometry_issues=12",
    "misattributed_labels=1"
   ]
@@ -484,12 +627,20 @@
   "library": "libavoid-js 0.5.0",
   "placement": "own engine (auto)",
   "example": "cache",
-  "ms": 37,
+  "ms": 39,
   "crossings": 0,
   "missing_arrows": 0,
   "geometry_issues": 2,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-008": 2
+  },
+  "hard_examples": [
+   "HG-008 net:requested バス幅ラベル「24」と配線の衝突 setData",
+   "HG-008 net:requested バス幅ラベル「24」と配線の衝突 setData"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -512,7 +663,9 @@
   "visible_nets": 9,
   "variant": "own place + libavoid",
   "legal": false,
+  "hard": "008:2",
   "illegal_reasons": [
+   "HG-008=2",
    "geometry_issues=2",
    "misattributed_labels=1"
   ]
@@ -528,6 +681,20 @@
   "issue_kinds": [
    "LAY-003 文字と図形の重なり",
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-002": 1,
+   "HG-008": 6
+  },
+  "hard_examples": [
+   "HG-002 pa 斜め配線 (17,28)-(5,90)",
+   "HG-008 node:req 記号内文字「Request」と配線の衝突 pa",
+   "HG-008 node:req 記号内文字「PA [39:0]」と配線の衝突 pa",
+   "HG-008 node:idx 記号内文字「Address split」と配線の衝突 pa",
+   "HG-008 node:idx 記号内文字「Address split」と矢印の衝突 pa",
+   "HG-008 net:pa バス幅ラベル「40」と配線の衝突 pa",
+   "HG-008 net:requested バス幅ラベル「24」と配線の衝突 setData"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -560,8 +727,10 @@
    "order_flips_x": 0
   },
   "legal": false,
+  "hard": "002:1 008:6",
   "illegal_reasons": [
-   "missing_arrows=4",
+   "HG-002=1",
+   "HG-008=6",
    "geometry_issues=3",
    "misattributed_labels=1"
   ]
@@ -570,12 +739,23 @@
   "library": "ortools CP-SAT + libavoid",
   "placement": "own engine (auto)",
   "example": "cache",
-  "ms": 37,
+  "ms": 38,
   "crossings": 0,
   "missing_arrows": 3,
   "geometry_issues": 4,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-008": 5
+  },
+  "hard_examples": [
+   "HG-008 base 文字「Tag lookup」と配線の衝突 requested",
+   "HG-008 base 文字「Tag lookup」と配線の衝突 requested",
+   "HG-008 net:requested バス幅ラベル「24」と配線の衝突 setData",
+   "HG-008 net:requested バス幅ラベル「24」と配線の衝突 setData",
+   "HG-008 net:refill バス幅ラベル「512」と機能グループ枠の衝突"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -597,19 +777,20 @@
   "min_font_px": 10,
   "visible_nets": 9,
   "variant": "cp-sat align + libavoid",
-  "pass_ms": 17,
+  "pass_ms": 15,
   "pass": {
    "library": "ortools CP-SAT",
    "example": "cache",
    "status": "OPTIMAL",
-   "ms": 17,
+   "ms": 15,
    "straight": 3,
    "candidate_edges": 3,
    "sel_pitch": []
   },
   "legal": false,
+  "hard": "008:5",
   "illegal_reasons": [
-   "missing_arrows=3",
+   "HG-008=5",
    "geometry_issues=4",
    "misattributed_labels=1"
   ]
@@ -622,6 +803,9 @@
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -642,6 +826,7 @@
   "min_font_px": 10,
   "visible_nets": 56,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
@@ -652,6 +837,9 @@
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -672,17 +860,21 @@
   "min_font_px": 10,
   "visible_nets": 56,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
   "library": "elkjs 0.12.2",
   "variant": "elk base",
   "example": "h1",
-  "ms": 513,
+  "ms": 545,
   "crossings": 0,
   "missing_arrows": 3,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -702,20 +894,22 @@
   "stage_alignment": null,
   "min_font_px": 10,
   "visible_nets": 56,
-  "legal": false,
-  "illegal_reasons": [
-   "missing_arrows=3"
-  ]
+  "legal": true,
+  "hard": "0",
+  "illegal_reasons": []
  },
  {
   "library": "elkjs 0.12.2",
   "variant": "elk tuned",
   "example": "h1",
-  "ms": 855,
+  "ms": 843,
   "crossings": 0,
   "missing_arrows": 16,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -735,15 +929,14 @@
   "stage_alignment": null,
   "min_font_px": 10,
   "visible_nets": 56,
-  "legal": false,
-  "illegal_reasons": [
-   "missing_arrows=16"
-  ]
+  "legal": true,
+  "hard": "0",
+  "illegal_reasons": []
  },
  {
   "library": "graphviz 14 (@hpcc-js/wasm-graphviz 1.32.1)",
   "example": "h1",
-  "ms": 99,
+  "ms": 106,
   "port_constraints": "ignored by splines=ortho",
   "nets_with_split_source": 0,
   "crossings": 120,
@@ -753,6 +946,21 @@
    "RT-001 矢印先端の長さ不足",
    "LAY-003 文字と図形の重なり",
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-003": 224,
+   "HG-007": 1
+  },
+  "hard_examples": [
+   "HG-003 issue.bank0_tag Port が記号の外周上にない (13,65.5)",
+   "HG-003 bank0.intag Port が記号の外周上にない (81.5,12.5)",
+   "HG-003 bank0.outtag Port が記号の外周上にない (130.5,7.5)",
+   "HG-003 arb.bank0_tag Port が記号の外周上にない (210,65.5)",
+   "HG-003 issue.bank0_data Port が記号の外周上にない (10,65.5)",
+   "HG-003 bank0.indata Port が記号の外周上にない (81.5,10)",
+   "HG-003 bank0.outdata Port が記号の外周上にない (130.5,5)",
+   "HG-003 arb.bank0_data Port が記号の外周上にない (213,65.5)"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -776,9 +984,11 @@
   "render_error": "short arrow segment",
   "variant": "graphviz",
   "legal": false,
+  "hard": "003:224 007:1",
   "illegal_reasons": [
    "render: short arrow segment",
-   "missing_arrows=48",
+   "HG-003=224",
+   "HG-007=1",
    "geometry_issues=926",
    "misattributed_labels=50"
   ]
@@ -787,11 +997,14 @@
   "library": "libavoid-js 0.5.0",
   "placement": "own engine (auto)",
   "example": "h1",
-  "ms": 57,
+  "ms": 52,
   "crossings": 0,
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -813,18 +1026,33 @@
   "visible_nets": 56,
   "variant": "own place + libavoid",
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
   "library": "webcola 3.4.0 (libvpsc) + libavoid",
   "placement": "own engine (auto)",
   "example": "h1",
-  "ms": 89,
+  "ms": 71,
   "crossings": 0,
   "missing_arrows": 56,
   "geometry_issues": 71,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-008": 78
+  },
+  "hard_examples": [
+   "HG-008 net:issue_bank0_tag バス幅ラベル「tag 40」と記号 issue の衝突",
+   "HG-008 net:bank0_outtag バス幅ラベル「tag 8」と配線の衝突 bank0_outtag",
+   "HG-008 net:bank0_outtag バス幅ラベル「tag 8」と配線の衝突 bank0_outtag",
+   "HG-008 net:issue_bank0_data バス幅ラベル「data 12」と記号 issue の衝突",
+   "HG-008 net:bank0_outdata バス幅ラベル「data 512」と配線の衝突 bank0_outdata",
+   "HG-008 net:bank0_outdata バス幅ラベル「data 512」と配線の衝突 bank0_outdata",
+   "HG-008 net:bank0_outdata バス幅ラベル「data 512」と記号 bank0 の衝突",
+   "HG-008 net:issue_bank0_miss バス幅ラベル「miss 40」と記号 issue の衝突"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -857,8 +1085,9 @@
    "order_flips_x": 0
   },
   "legal": false,
+  "hard": "008:78",
   "illegal_reasons": [
-   "missing_arrows=56",
+   "HG-008=78",
    "geometry_issues=71"
   ]
  },
@@ -866,12 +1095,26 @@
   "library": "ortools CP-SAT + libavoid",
   "placement": "own engine (auto)",
   "example": "h1",
-  "ms": 73,
+  "ms": 70,
   "crossings": 0,
   "missing_arrows": 0,
   "geometry_issues": 8,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-008": 10
+  },
+  "hard_examples": [
+   "HG-008 net:bank0_outwriteback バス幅ラベル「writeback 512」と記号 bank0 の衝突",
+   "HG-008 net:issue_bank1_writeback バス幅ラベル「writeback 576」と記号 issue の衝突",
+   "HG-008 net:bank1_outwriteback バス幅ラベル「writeback 512」と記号 bank1 の衝突",
+   "HG-008 net:issue_bank2_writeback バス幅ラベル「writeback 576」と記号 issue の衝突",
+   "HG-008 net:issue_bank3_writeback バス幅ラベル「writeback 576」と記号 issue の衝突",
+   "HG-008 net:bank3_outwriteback バス幅ラベル「writeback 512」と配線の衝突 bank3_outwriteback",
+   "HG-008 net:bank3_outwriteback バス幅ラベル「writeback 512」と配線の衝突 bank3_outwriteback",
+   "HG-008 net:bank3_outwriteback バス幅ラベル「writeback 512」と記号 bank3 の衝突"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -893,18 +1136,20 @@
   "min_font_px": 10,
   "visible_nets": 56,
   "variant": "cp-sat align + libavoid",
-  "pass_ms": 28,
+  "pass_ms": 26,
   "pass": {
    "library": "ortools CP-SAT",
    "example": "h1",
    "status": "OPTIMAL",
-   "ms": 28,
+   "ms": 26,
    "straight": 14,
    "candidate_edges": 56,
    "sel_pitch": []
   },
   "legal": false,
+  "hard": "008:10",
   "illegal_reasons": [
+   "HG-008=10",
    "geometry_issues=8"
   ]
  },
@@ -916,6 +1161,9 @@
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -936,6 +1184,7 @@
   "min_font_px": 10,
   "visible_nets": 36,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
@@ -946,6 +1195,9 @@
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -966,17 +1218,21 @@
   "min_font_px": 10,
   "visible_nets": 36,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
   "library": "elkjs 0.12.2",
   "variant": "elk base",
   "example": "gates",
-  "ms": 499,
+  "ms": 490,
   "crossings": 0,
   "missing_arrows": 0,
   "geometry_issues": 0,
   "issue_kinds": [],
+  "hard_gate": "LEGAL",
+  "hard_counts": {},
+  "hard_examples": [],
   "shared_segments": 0,
   "frame_overlaps": 0,
   "misattributed_labels": 0,
@@ -997,18 +1253,28 @@
   "min_font_px": 10,
   "visible_nets": 36,
   "legal": true,
+  "hard": "0",
   "illegal_reasons": []
  },
  {
   "library": "elkjs 0.12.2",
   "variant": "elk tuned",
   "example": "gates",
-  "ms": 721,
+  "ms": 732,
   "crossings": 37,
   "missing_arrows": 3,
   "geometry_issues": 3,
   "issue_kinds": [
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-005": 3
+  },
+  "hard_examples": [
+   "HG-005 inv2a_term2/inv2b_term2 矢印が別 Net の配線に接触",
+   "HG-005 inv3a_term3/inv3b_term3 矢印が別 Net の配線に接触",
+   "HG-005 pairA_choose/pairB_choose 矢印が別 Net の配線に接触"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -1030,15 +1296,16 @@
   "min_font_px": 10,
   "visible_nets": 36,
   "legal": false,
+  "hard": "005:3",
   "illegal_reasons": [
-   "missing_arrows=3",
+   "HG-005=3",
    "geometry_issues=3"
   ]
  },
  {
   "library": "graphviz 14 (@hpcc-js/wasm-graphviz 1.32.1)",
   "example": "gates",
-  "ms": 113,
+  "ms": 109,
   "port_constraints": "ignored by splines=ortho",
   "nets_with_split_source": 0,
   "crossings": 0,
@@ -1047,6 +1314,21 @@
   "issue_kinds": [
    "RT-001 矢印先端の長さ不足",
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-003": 144,
+   "HG-007": 1
+  },
+  "hard_examples": [
+   "HG-003 Launch.q0 Port が記号の外周上にない (12,201.5)",
+   "HG-003 inv0a.d Port が記号の外周上にない (93,16)",
+   "HG-003 inv0a.q1 Port が記号の外周上にない (127,16)",
+   "HG-003 term0.a Port が記号の外周上にない (193,55.5)",
+   "HG-003 Launch.q1 Port が記号の外周上にない (25,202)",
+   "HG-003 inv0b.d Port が記号の外周上にない (93,72)",
+   "HG-003 inv0b.q1 Port が記号の外周上にない (127,72)",
+   "HG-003 term0.b Port が記号の外周上にない (172.5,72)"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -1070,9 +1352,11 @@
   "render_error": "short arrow segment",
   "variant": "graphviz",
   "legal": false,
+  "hard": "003:144 007:1",
   "illegal_reasons": [
    "render: short arrow segment",
-   "missing_arrows=2",
+   "HG-003=144",
+   "HG-007=1",
    "geometry_issues=13",
    "misattributed_labels=6"
   ]
@@ -1081,12 +1365,22 @@
   "library": "libavoid-js 0.5.0",
   "placement": "own engine (auto)",
   "example": "gates",
-  "ms": 57,
+  "ms": 52,
   "crossings": 0,
   "missing_arrows": 0,
   "geometry_issues": 4,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-008": 4
+  },
+  "hard_examples": [
+   "HG-008 net:inv0b_term0 バス幅ラベル「32」と配線の衝突 inv0a_term0",
+   "HG-008 net:inv0b_term0 バス幅ラベル「32」と配線の衝突 inv0a_term0",
+   "HG-008 net:p1r3_pairA バス幅ラベル「32」と配線の衝突 p0r3_pairA",
+   "HG-008 net:p1r3_pairA バス幅ラベル「32」と配線の衝突 p0r3_pairA"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -1109,7 +1403,9 @@
   "visible_nets": 36,
   "variant": "own place + libavoid",
   "legal": false,
+  "hard": "008:4",
   "illegal_reasons": [
+   "HG-008=4",
    "geometry_issues=4",
    "misattributed_labels=2"
   ]
@@ -1118,13 +1414,31 @@
   "library": "webcola 3.4.0 (libvpsc) + libavoid",
   "placement": "own engine (auto)",
   "example": "gates",
-  "ms": 194,
+  "ms": 207,
   "crossings": 30,
   "missing_arrows": 15,
   "geometry_issues": 17,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり",
    "RT-001 矢印先端の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-003": 6,
+   "HG-004": 8,
+   "HG-005": 2,
+   "HG-006": 8,
+   "HG-008": 13
+  },
+  "hard_examples": [
+   "HG-003 inv0a_term0>term0.a 矢印の終点が Sink Port にない (243,-702)",
+   "HG-003 inv0b_term0>term0.b 矢印の終点が Sink Port にない (243,-672)",
+   "HG-003 Launch_inv1a>inv1a.d 矢印の終点が Sink Port にない (206,-692)",
+   "HG-003 Launch_inv2b>inv2b.d 矢印の終点が Sink Port にない (206,-504)",
+   "HG-003 inv3a_term3>term3.a 矢印の終点が Sink Port にない (243,-524)",
+   "HG-003 inv3b_term3>term3.b 矢印の終点が Sink Port にない (243,-494)",
+   "HG-004 inv0a_term0 配線が記号内部を通過 inv1a",
+   "HG-004 inv0a_term0 矢印が記号に食い込む inv1a"
   ],
   "shared_segments": 4,
   "frame_overlaps": 0,
@@ -1157,8 +1471,13 @@
    "order_flips_x": 8
   },
   "legal": false,
+  "hard": "003:6 004:8 005:2 006:8 008:13",
   "illegal_reasons": [
-   "missing_arrows=15",
+   "HG-003=6",
+   "HG-004=8",
+   "HG-005=2",
+   "HG-006=8",
+   "HG-008=13",
    "geometry_issues=17",
    "shared_segments=4",
    "misattributed_labels=9"
@@ -1168,12 +1487,26 @@
   "library": "ortools CP-SAT + libavoid",
   "placement": "own engine (auto)",
   "example": "gates",
-  "ms": 63,
+  "ms": 64,
   "crossings": 0,
   "missing_arrows": 4,
   "geometry_issues": 11,
   "issue_kinds": [
    "LAY-003 文字と図形の重なり"
+  ],
+  "hard_gate": "ILLEGAL",
+  "hard_counts": {
+   "HG-008": 11
+  },
+  "hard_examples": [
+   "HG-008 net:Launch_inv1a バス幅ラベル「32」と配線の衝突 Launch_inv0b",
+   "HG-008 net:inv1b_term1 バス幅ラベル「32」と配線の衝突 inv1a_term1",
+   "HG-008 net:inv1b_term1 バス幅ラベル「32」と配線の衝突 inv1a_term1",
+   "HG-008 net:inv2b_term2 バス幅ラベル「32」と配線の衝突 inv2a_term2",
+   "HG-008 net:inv2b_term2 バス幅ラベル「32」と配線の衝突 inv2a_term2",
+   "HG-008 net:inv3b_term3 バス幅ラベル「32」と配線の衝突 inv3a_term3",
+   "HG-008 net:inv3b_term3 バス幅ラベル「32」と配線の衝突 inv3a_term3",
+   "HG-008 net:p1r3_pairA バス幅ラベル「32」と配線の衝突 p0r3_pairA"
   ],
   "shared_segments": 0,
   "frame_overlaps": 0,
@@ -1195,12 +1528,12 @@
   "min_font_px": 10,
   "visible_nets": 36,
   "variant": "cp-sat align + libavoid",
-  "pass_ms": 94,
+  "pass_ms": 84,
   "pass": {
    "library": "ortools CP-SAT",
    "example": "gates",
    "status": "OPTIMAL",
-   "ms": 94,
+   "ms": 84,
    "straight": 22,
    "candidate_edges": 36,
    "sel_pitch": [
@@ -1208,8 +1541,9 @@
    ]
   },
   "legal": false,
+  "hard": "008:11",
   "illegal_reasons": [
-   "missing_arrows=4",
+   "HG-008=11",
    "geometry_issues=11",
    "misattributed_labels=8"
   ]

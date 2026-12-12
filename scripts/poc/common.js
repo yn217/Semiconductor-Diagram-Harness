@@ -12,6 +12,7 @@ import { render, svg, png } from '../../harness/render.js'
 import { segments } from '../../harness/geometry.js'
 import { recognize } from '../../harness/structure.js'
 import { measureAll } from '../../harness/rules.js'
+import { drawingGate } from '../../harness/hardgate.js'
 
 export function load(ex) {
   const circuit = JSON.parse(readFileSync(join('examples', ex, 'circuit.json')))
@@ -95,6 +96,11 @@ export function measure(top, l) {
   } catch (e) {
     out.topology_error = e.message
   }
+  // Hard gate (docs/30) on the same layout and its rendered SVG.
+  const g = drawingGate(top, l)
+  out.hard_gate = g.legal ? 'LEGAL' : 'ILLEGAL'
+  out.hard_counts = g.counts
+  out.hard_examples = g.violations.slice(0, 8).map((x) => x.rule + ' ' + x.id + ' ' + x.message)
   // Same per-view facts the rule engine uses (RT-002 shared segments etc.).
   try {
     const [v] = measureAll([['poc', { top, l }]])

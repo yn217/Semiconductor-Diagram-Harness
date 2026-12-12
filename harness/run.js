@@ -410,6 +410,16 @@ export function generate(dir, out, operationFile, placement) {
     )
     throw error
   }
+  // Hard gate (docs/30): a drawing whose rendering misstates the circuit is
+  // not a deliverable. Keep the evidence under rejected/ and fail.
+  const verdicts = JSON.parse(files['validation.json']).rule_results ?? []
+  const hard = verdicts.filter((r) => r.rule_id.startsWith('HG-') && r.status === 'FAIL')
+  if (hard.length) {
+    mkdirSync(join(out, 'rejected'), { recursive: true })
+    for (const name of ['validation.json', 'review.md', 'layout.json', 'diagram.svg'])
+      if (files[name]) writeFileSync(join(out, 'rejected', name), files[name], { flag: 'wx' })
+    throw new Error('hard gate: ' + hard.map((r) => r.rule_id + ' ' + r.affected_ids.slice(0, 3).join('; ')).join(' | '))
+  }
   mkdirSync(out, { recursive: true })
   mkdirSync(join(out, 'overlays'))
   mkdirSync(join(out, 'modules'))

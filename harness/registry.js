@@ -17,6 +17,7 @@ const textHash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16
 const PARTIAL = new Set(['SQ-002', 'RT-010'])
 
 const FIX = [
+  [/^HG-/, 'Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks'],
   [/^(LAY|CMP)-/, 'Adjust placement, pin side or box size; regenerate into a new run directory'],
   [/^RT-/, 'Move blocks or pins, or re-route; never delete nets to reduce crossings'],
   [/^(OVL|OP|SQ-008)/, 'Change overlay style or step net references; never move the base layout'],

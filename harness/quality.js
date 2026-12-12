@@ -2,6 +2,7 @@ import { bounds, segments, strip, overlaps } from './geometry.js'
 import { bus, inkRect } from './layout.js'
 import { reserveAll, tipBounds } from './arrows.js'
 import { check, visible, key, json, hash } from './model.js'
+import { drawingGate } from './hardgate.js'
 
 const area = (r) => r.w * r.h
 const edges = (inner, outer) => [
@@ -242,8 +243,11 @@ export function evaluate(top, l) {
     100 * metrics.aspectPenalty +
     400 * missing.length +
     120 * closeGroups.length
+  // Hard gate (docs/30): connectivity rebuilt from the drawing, rendered SVG.
+  const hard = drawingGate(top, l)
   return {
     topology,
+    hard,
     metrics,
     points,
     nodes,
@@ -257,5 +261,6 @@ export function evaluate(top, l) {
 }
 export function acceptGeometry(report) {
   check(!report.issues.length, 'geometry ' + JSON.stringify(report.issues))
+  check(!report.hard || report.hard.legal, 'hard gate ' + JSON.stringify(report.hard?.violations.slice(0, 5)))
   return report
 }

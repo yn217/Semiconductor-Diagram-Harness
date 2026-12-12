@@ -2,12 +2,23 @@
  "library": "libavoid-js 0.5.0",
  "placement": "own engine (auto)",
  "example": "detail",
- "ms": 260,
+ "ms": 221,
  "crossings": 7,
  "missing_arrows": 7,
  "geometry_issues": 3,
  "issue_kinds": [
   "LAY-003 文字と図形の重なり"
+ ],
+ "hard_gate": "ILLEGAL",
+ "hard_counts": {
+  "HG-008": 5
+ },
+ "hard_examples": [
+  "HG-008 net:operand0 バス幅ラベル「16」と配線の衝突 weight.mul2.w",
+  "HG-008 net:extended1 バス幅ラベル「32」と配線の衝突 weight.mul3.w",
+  "HG-008 net:product2 バス幅ラベル「32」と配線の衝突 weight.mul3.w",
+  "HG-008 net:weight.mul3.w バス幅ラベル「16」と機能グループ枠の衝突",
+  "HG-008 net:total2.pair1.a バス幅ラベル「40」と機能グループ枠の衝突"
  ],
  "shared_segments": 0,
  "frame_overlaps": 0,

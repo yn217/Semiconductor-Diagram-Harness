@@ -1,7 +1,7 @@
 {
  "library": "graphviz 14 (@hpcc-js/wasm-graphviz 1.32.1)",
  "example": "detail",
- "ms": 115,
+ "ms": 116,
  "port_constraints": "ignored by splines=ortho",
  "nets_with_split_source": 5,
  "crossings": 2,
@@ -10,6 +10,21 @@
  "issue_kinds": [
   "LAY-003 文字と図形の重なり",
   "RT-001 矢印先端の重なり"
+ ],
+ "hard_gate": "ILLEGAL",
+ "hard_counts": {
+  "HG-003": 157,
+  "HG-008": 33
+ },
+ "hard_examples": [
+  "HG-003 a0.qa0 Port が記号の外周上にない (71.5,97.5)",
+  "HG-003 sel0.a Port が記号の外周上にない (135,97.5)",
+  "HG-003 b0.qb0 Port が記号の外周上にない (71.5,54)",
+  "HG-003 sel0.b Port が記号の外周上にない (142,74.5)",
+  "HG-003 sel0.qoperand0 Port が記号の外周上にない (150,85.5)",
+  "HG-003 mul0.operand Port が記号の外周上にない (213.5,85.5)",
+  "HG-003 mul0.qproduct0 Port が記号の外周上にない (261,91)",
+  "HG-003 prod0.d Port が記号の外周上にない (303.5,91)"
  ],
  "shared_segments": 0,
  "frame_overlaps": 0,

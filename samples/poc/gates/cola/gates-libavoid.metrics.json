@@ -2,13 +2,31 @@
  "library": "libavoid-js 0.5.0",
  "placement": "own engine (auto)",
  "example": "gates",
- "ms": 194,
+ "ms": 207,
  "crossings": 30,
  "missing_arrows": 15,
  "geometry_issues": 17,
  "issue_kinds": [
   "LAY-003 文字と図形の重なり",
   "RT-001 矢印先端の重なり"
+ ],
+ "hard_gate": "ILLEGAL",
+ "hard_counts": {
+  "HG-003": 6,
+  "HG-004": 8,
+  "HG-005": 2,
+  "HG-006": 8,
+  "HG-008": 13
+ },
+ "hard_examples": [
+  "HG-003 inv0a_term0>term0.a 矢印の終点が Sink Port にない (243,-702)",
+  "HG-003 inv0b_term0>term0.b 矢印の終点が Sink Port にない (243,-672)",
+  "HG-003 Launch_inv1a>inv1a.d 矢印の終点が Sink Port にない (206,-692)",
+  "HG-003 Launch_inv2b>inv2b.d 矢印の終点が Sink Port にない (206,-504)",
+  "HG-003 inv3a_term3>term3.a 矢印の終点が Sink Port にない (243,-524)",
+  "HG-003 inv3b_term3>term3.b 矢印の終点が Sink Port にない (243,-494)",
+  "HG-004 inv0a_term0 配線が記号内部を通過 inv1a",
+  "HG-004 inv0a_term0 矢印が記号に食い込む inv1a"
  ],
  "shared_segments": 4,
  "frame_overlaps": 0,

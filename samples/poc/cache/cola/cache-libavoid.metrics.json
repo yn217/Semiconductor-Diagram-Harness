@@ -10,6 +10,20 @@
   "LAY-003 文字と図形の重なり",
   "RT-001 矢印先端の重なり"
  ],
+ "hard_gate": "ILLEGAL",
+ "hard_counts": {
+  "HG-002": 1,
+  "HG-008": 6
+ },
+ "hard_examples": [
+  "HG-002 pa 斜め配線 (17,28)-(5,90)",
+  "HG-008 node:req 記号内文字「Request」と配線の衝突 pa",
+  "HG-008 node:req 記号内文字「PA [39:0]」と配線の衝突 pa",
+  "HG-008 node:idx 記号内文字「Address split」と配線の衝突 pa",
+  "HG-008 node:idx 記号内文字「Address split」と矢印の衝突 pa",
+  "HG-008 net:pa バス幅ラベル「40」と配線の衝突 pa",
+  "HG-008 net:requested バス幅ラベル「24」と配線の衝突 setData"
+ ],
  "shared_segments": 0,
  "frame_overlaps": 0,
  "misattributed_labels": 1,

@@ -84,6 +84,18 @@ const cases = [
     l.port_positions['sel0.a'] = b
     l.port_positions['sel0.b'] = a
   }],
+  // v0.11 image review: two accumulator outputs drawn on one wire.
+  ['FF出力同士の短絡 (two FF outputs on one wire)', ['HG-005', 'HG-006'], (l) => {
+    const two = route(l, 'total2', 'pair1'),
+      three = route(l, 'total3', 'pair1')
+    const s = three.points[0],
+      e = three.points.at(-1)
+    three.points = [s, [two.points[1][0], s[1]], ...two.points.slice(1, -1), [two.points.at(-2)[0], e[1]], e]
+  }],
+  ['バス幅ラベル同士の衝突 (bus label on bus label)', ['HG-008'], (l) => {
+    const a = route(l, 'a0').label
+    Object.assign(route(l, 'b0').label, { x: a.x + 1, y: a.y + 1 })
+  }],
 ]
 for (const [name, rules, mutate] of cases)
   test('CLI check-layout detects ' + name, () => {

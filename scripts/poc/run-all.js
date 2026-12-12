@@ -56,7 +56,7 @@ for (const ex of examples) {
   }
 }
 // Hard gate (directive: illegal candidates are never compared on quality):
-// any topology error, missing arrow, geometry issue (RT-001 arrow heads,
+// any HG-001..HG-008 violation (docs/30), topology error, geometry issue (RT-001 arrow heads,
 // LAY-003 text collisions, ...), different-net shared segment (RT-002),
 // frame overlap, misattributed label or render failure -> ILLEGAL.
 for (const r of rows) {
@@ -64,12 +64,16 @@ for (const r of rows) {
   if (r.failed) why.push('run failed')
   if (r.topology_error) why.push('topology: ' + r.topology_error)
   if (r.render_error) why.push('render: ' + r.render_error)
-  for (const k of ['missing_arrows', 'geometry_issues', 'shared_segments', 'frame_overlaps', 'misattributed_labels']) if (r[k]) why.push(k + '=' + r[k])
+  if (r.hard_gate !== 'LEGAL') for (const [k, n] of Object.entries(r.hard_counts ?? { 'HG-?': 1 })) why.push(k + '=' + n)
+  // missing_arrows is the overlay-arrow clearance metric (OP-003 warning), not
+  // a drawing defect, so it is reported but does not decide legality.
+  for (const k of ['geometry_issues', 'shared_segments', 'frame_overlaps', 'misattributed_labels']) if (r[k]) why.push(k + '=' + r[k])
   r.legal = why.length === 0
+  r.hard = Object.entries(r.hard_counts ?? {}).map(([k, n]) => k.slice(3) + ':' + n).join(' ') || (r.hard_gate === 'LEGAL' ? '0' : '-')
   r.illegal_reasons = why
 }
 writeFileSync(join(out, 'metrics.json'), JSON.stringify(rows, null, 1))
-const cols = ['example', 'variant', 'legal', 'area', 'total_length', 'total_bends', 'max_bends', 'crossings', 'missing_arrows', 'geometry_issues', 'shared_segments', 'lane_consistency', 'ms']
+const cols = ['example', 'variant', 'legal', 'hard', 'area', 'total_length', 'total_bends', 'max_bends', 'crossings', 'missing_arrows', 'geometry_issues', 'shared_segments', 'lane_consistency', 'ms']
 const fmt = (v) => (v === undefined || v === null ? '-' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v))
 const table = ['| ' + cols.join(' | ') + ' |', '|' + cols.map(() => '---').join('|') + '|', ...rows.map((r) => '| ' + cols.map((c) => (r.failed && c === 'area' ? 'FAILED: ' + r.failed : fmt(r[c]))).join(' | ') + ' |')]
 writeFileSync(join(out, 'table.md'), table.join('\n') + '\n')

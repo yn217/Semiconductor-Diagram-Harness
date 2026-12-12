@@ -110,6 +110,10 @@ function walk(n, ox, oy) {
   }
 }
 walk(res, 0, 0)
+// Same 0.5 px grid as the routes (clean() in common.js).
+const half = (v) => Math.round(v * 2) / 2
+for (const r of [...Object.values(node_rects), ...Object.values(group_rects)]) for (const k of ['x', 'y', 'w', 'h']) r[k] = half(r[k])
+for (const k of Object.keys(port_positions)) port_positions[k] = port_positions[k].map(half)
 const perSink = []
 function edgesOf(n, ox, oy) {
   for (const e of n.edges ?? []) {

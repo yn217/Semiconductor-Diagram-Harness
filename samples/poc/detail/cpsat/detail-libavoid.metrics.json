@@ -2,12 +2,28 @@
  "library": "libavoid-js 0.5.0",
  "placement": "own engine (auto)",
  "example": "detail",
- "ms": 118,
+ "ms": 114,
  "crossings": 9,
  "missing_arrows": 0,
  "geometry_issues": 9,
  "issue_kinds": [
   "LAY-003 文字と図形の重なり"
+ ],
+ "hard_gate": "ILLEGAL",
+ "hard_counts": {
+  "HG-005": 2,
+  "HG-006": 2,
+  "HG-008": 13
+ },
+ "hard_examples": [
+  "HG-005 total0/total1 異なる Net の線分重複 (623.5,-213)",
+  "HG-005 total2/total3 異なる Net の線分重複 (623.5,-29)",
+  "HG-006 total0+total1 描画上 2 本の Net が 1 つに接続されて見える（短絡）",
+  "HG-006 total2+total3 描画上 2 本の Net が 1 つに接続されて見える（短絡）",
+  "HG-008 net:operand0 バス幅ラベル「16」と配線の衝突 weight.mul0.w",
+  "HG-008 net:operand1 バス幅ラベル「16」と配線の衝突 weight.mul1.w",
+  "HG-008 net:operand2 バス幅ラベル「16」と配線の衝突 weight.mul2.w",
+  "HG-008 net:operand3 バス幅ラベル「16」と配線の衝突 weight.mul3.w"
  ],
  "shared_segments": 2,
  "frame_overlaps": 0,

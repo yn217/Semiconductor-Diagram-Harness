@@ -2,12 +2,27 @@
  "library": "elkjs 0.12.2",
  "variant": "tuned",
  "example": "detail",
- "ms": 820,
+ "ms": 792,
  "crossings": 7,
  "missing_arrows": 4,
  "geometry_issues": 4,
  "issue_kinds": [
   "RT-001 矢印先端の重なり"
+ ],
+ "hard_gate": "ILLEGAL",
+ "hard_counts": {
+  "HG-002": 4,
+  "HG-005": 4
+ },
+ "hard_examples": [
+  "HG-002 weight 斜め配線 (36,610)-(46,610.5)",
+  "HG-002 weight 斜め配線 (12,425)-(22,425.5)",
+  "HG-002 weight 斜め配線 (46,240)-(56,240.5)",
+  "HG-002 weight 斜め配線 (70,55)-(80,55.5)",
+  "HG-005 extended0/next0 矢印が別 Net の配線に接触",
+  "HG-005 extended1/next1 矢印が別 Net の配線に接触",
+  "HG-005 extended2/next2 矢印が別 Net の配線に接触",
+  "HG-005 extended3/next3 矢印が別 Net の配線に接触"
  ],
  "shared_segments": 0,
  "frame_overlaps": 0,
@@ -21,7 +36,7 @@
  "width": 1212,
  "height": 760,
  "whitespace_ratio": 0.94,
- "neighbour_gap_mean": 49.05,
+ "neighbour_gap_mean": 49.04,
  "feedback_length": 1822,
  "lane_gap_mean": 28,
  "lane_consistency": 1,
