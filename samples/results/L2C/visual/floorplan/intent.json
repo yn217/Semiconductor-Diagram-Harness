@@ -1,0 +1,92 @@
+{
+  "scope": "L2C",
+  "focus": {
+    "members": [
+      "b0",
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "order": "row-major",
+    "equalSize": true,
+    "equalSpacing": true
+  },
+  "shapes": [
+    {
+      "rows": 4,
+      "columns": 1
+    },
+    {
+      "rows": 1,
+      "columns": 4
+    },
+    {
+      "rows": 2,
+      "columns": 2
+    }
+  ],
+  "families": [
+    {
+      "prefix": "req",
+      "width": 200,
+      "hub": "issue",
+      "bankSide": "W",
+      "hubSide": "E"
+    },
+    {
+      "prefix": "fill",
+      "width": 520,
+      "hub": "fill",
+      "bankSide": "N",
+      "hubSide": "S"
+    },
+    {
+      "prefix": "cmd",
+      "width": 560,
+      "hub": "mem",
+      "bankSide": "E",
+      "hubSide": "W"
+    },
+    {
+      "prefix": "rsp",
+      "width": 144,
+      "hub": "reply",
+      "bankSide": "S",
+      "hubSide": "N"
+    }
+  ],
+  "priorities": [
+    "floorplan",
+    "pin assignment",
+    "global channels",
+    "placement refinement",
+    "detailed routing"
+  ],
+  "adjacentQueues": {
+    "issue": [
+      "req0",
+      "req1"
+    ],
+    "fill": [
+      "ret"
+    ],
+    "mem": [
+      "cmd"
+    ],
+    "reply": [
+      "out0",
+      "out1"
+    ]
+  },
+  "weights": {
+    "crossings": 20,
+    "bends": 20,
+    "outer": 15,
+    "proximity": 10,
+    "alignment": 10,
+    "regularity": 10,
+    "length": 5,
+    "area": 5,
+    "congestion": 5
+  }
+}

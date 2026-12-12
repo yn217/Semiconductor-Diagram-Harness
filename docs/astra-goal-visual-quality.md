@@ -8,3 +8,5 @@
 - 完了には3回路の目標図、同一IRのまま資源と接続が保存された証拠、Claude改善後の再生成と同条件比較が必要。回路固有の座標指定は参考作例に限る。
 
 [最初の比較と再開手順](astra-visual-quality-review.md)
+
+[L2の主要資源中心フロアプランと4辺の端子割当](astra-l2-floorplanning.md)

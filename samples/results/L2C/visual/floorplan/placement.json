@@ -1,0 +1,887 @@
+{
+  "scope": "L2C-floorplan",
+  "title": "L2 cache controller   /   4 banks",
+  "caption": "4 × 32 KiB    |    2 client ports × 16 GB/s    |    memory line port 64 GB/s peak",
+  "W": 1674,
+  "H": 609,
+  "nodes": {
+    "ret": {
+      "x": 245,
+      "y": 101,
+      "w": 94,
+      "h": 54,
+      "label": "Return Q",
+      "sub": "4 × 520",
+      "type": "fifo"
+    },
+    "fill": {
+      "x": 430,
+      "y": 101,
+      "w": 840,
+      "h": 54,
+      "label": "Fill demux",
+      "sub": "1 : 4",
+      "type": "switch"
+    },
+    "mem": {
+      "x": 1355,
+      "y": 238,
+      "w": 106,
+      "h": 72,
+      "label": "Memory arb",
+      "sub": "4 : 1",
+      "type": "switch"
+    },
+    "cmd": {
+      "x": 1541,
+      "y": 247,
+      "w": 99,
+      "h": 54,
+      "label": "Mem Q",
+      "sub": "4 × 560",
+      "type": "fifo"
+    },
+    "issue": {
+      "x": 212,
+      "y": 202,
+      "w": 106,
+      "h": 144,
+      "label": "Dispatch",
+      "sub": "2 × 4 RR",
+      "type": "switch"
+    },
+    "reply": {
+      "x": 430,
+      "y": 413,
+      "w": 840,
+      "h": 54,
+      "label": "Response",
+      "sub": "4 × 2 RR",
+      "type": "switch"
+    },
+    "req0": {
+      "x": 20,
+      "y": 228,
+      "w": 85,
+      "h": 44,
+      "label": "Req 0",
+      "sub": "4 × 200",
+      "type": "fifo"
+    },
+    "out0": {
+      "x": 616,
+      "y": 533,
+      "w": 82,
+      "h": 44,
+      "label": "Rsp 0",
+      "sub": "4 × 144",
+      "type": "fifo"
+    },
+    "req1": {
+      "x": 20,
+      "y": 276,
+      "w": 85,
+      "h": 44,
+      "label": "Req 1",
+      "sub": "4 × 200",
+      "type": "fifo"
+    },
+    "out1": {
+      "x": 1002,
+      "y": 533,
+      "w": 82,
+      "h": 44,
+      "label": "Rsp 1",
+      "sub": "4 × 144",
+      "type": "fifo"
+    },
+    "b0": {
+      "x": 430,
+      "y": 238,
+      "w": 135,
+      "h": 72,
+      "label": "Bank 0",
+      "sub": "32 KiB  /  8 MSHR",
+      "type": "module"
+    },
+    "b1": {
+      "x": 665,
+      "y": 238,
+      "w": 135,
+      "h": 72,
+      "label": "Bank 1",
+      "sub": "32 KiB  /  8 MSHR",
+      "type": "module"
+    },
+    "b2": {
+      "x": 900,
+      "y": 238,
+      "w": 135,
+      "h": 72,
+      "label": "Bank 2",
+      "sub": "32 KiB  /  8 MSHR",
+      "type": "module"
+    },
+    "b3": {
+      "x": 1135,
+      "y": 238,
+      "w": 135,
+      "h": 72,
+      "label": "Bank 3",
+      "sub": "32 KiB  /  8 MSHR",
+      "type": "module"
+    }
+  },
+  "groups": [
+    {
+      "label": "BANK ARRAY",
+      "x": 412,
+      "y": 198,
+      "w": 876,
+      "h": 136,
+      "heading": [
+        520,
+        217
+      ]
+    },
+    {
+      "label": "ADMISSION",
+      "x": 10,
+      "y": 171,
+      "w": 355,
+      "h": 199,
+      "heading": [
+        22,
+        190
+      ]
+    },
+    {
+      "label": "MEMORY COMMAND",
+      "x": 1340,
+      "y": 197,
+      "w": 313,
+      "h": 142,
+      "heading": [
+        1352,
+        216
+      ]
+    },
+    {
+      "label": "MEMORY REFILL",
+      "x": 233,
+      "y": 68,
+      "w": 1047,
+      "h": 97,
+      "heading": [
+        245,
+        87
+      ]
+    },
+    {
+      "label": "COMPLETION",
+      "x": 408,
+      "y": 376,
+      "w": 884,
+      "h": 218,
+      "heading": [
+        504,
+        395
+      ]
+    }
+  ],
+  "dots": [],
+  "monochrome": true,
+  "busCap": 2.55,
+  "routes": [
+    {
+      "k": "response",
+      "color": 1,
+      "pts": [
+        [
+          339,
+          128
+        ],
+        [
+          430,
+          128
+        ]
+      ],
+      "bits": 520,
+      "src": {
+        "instance_id": "ret",
+        "port_id": "response"
+      },
+      "dst": {
+        "instance_id": "fill",
+        "port_id": "response"
+      },
+      "badge": [
+        384.5,
+        112
+      ]
+    },
+    {
+      "k": "memory",
+      "color": 2,
+      "pts": [
+        [
+          1461,
+          274
+        ],
+        [
+          1541,
+          274
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "mem",
+        "port_id": "memory"
+      },
+      "dst": {
+        "instance_id": "cmd",
+        "port_id": "memory"
+      },
+      "badge": [
+        1501,
+        258
+      ]
+    },
+    {
+      "k": "in0",
+      "color": 0,
+      "pts": [
+        [
+          105,
+          250
+        ],
+        [
+          212,
+          250
+        ]
+      ],
+      "bits": 200,
+      "src": {
+        "instance_id": "req0",
+        "port_id": "in0"
+      },
+      "dst": {
+        "instance_id": "issue",
+        "port_id": "in0"
+      },
+      "badge": [
+        158.5,
+        234
+      ]
+    },
+    {
+      "k": "out0",
+      "color": 3,
+      "pts": [
+        [
+          657,
+          467
+        ],
+        [
+          657,
+          533
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "reply",
+        "port_id": "out0"
+      },
+      "dst": {
+        "instance_id": "out0",
+        "port_id": "out0"
+      },
+      "badge": [
+        617,
+        500
+      ]
+    },
+    {
+      "k": "in1",
+      "color": 0,
+      "pts": [
+        [
+          105,
+          298
+        ],
+        [
+          212,
+          298
+        ]
+      ],
+      "bits": 200,
+      "src": {
+        "instance_id": "req1",
+        "port_id": "in1"
+      },
+      "dst": {
+        "instance_id": "issue",
+        "port_id": "in1"
+      },
+      "badge": [
+        158.5,
+        282
+      ]
+    },
+    {
+      "k": "out1",
+      "color": 3,
+      "pts": [
+        [
+          1043,
+          467
+        ],
+        [
+          1043,
+          533
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "reply",
+        "port_id": "out1"
+      },
+      "dst": {
+        "instance_id": "out1",
+        "port_id": "out1"
+      },
+      "badge": [
+        1003,
+        500
+      ]
+    },
+    {
+      "k": "req0",
+      "color": 0,
+      "pts": [
+        [
+          318,
+          262
+        ],
+        [
+          430,
+          262
+        ]
+      ],
+      "bits": 200,
+      "src": {
+        "instance_id": "issue",
+        "port_id": "req0"
+      },
+      "dst": {
+        "instance_id": "b0",
+        "port_id": "req"
+      },
+      "badge": [
+        374,
+        246
+      ]
+    },
+    {
+      "k": "rsp0",
+      "color": 3,
+      "pts": [
+        [
+          488,
+          310
+        ],
+        [
+          488,
+          413
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "b0",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "rsp0"
+      },
+      "badge": [
+        448,
+        376.95
+      ]
+    },
+    {
+      "k": "fill0",
+      "color": 1,
+      "pts": [
+        [
+          508,
+          155
+        ],
+        [
+          508,
+          238
+        ]
+      ],
+      "bits": 520,
+      "src": {
+        "instance_id": "fill",
+        "port_id": "fill0"
+      },
+      "dst": {
+        "instance_id": "b0",
+        "port_id": "fill"
+      },
+      "badge": [
+        468,
+        196.5
+      ]
+    },
+    {
+      "k": "cmd0",
+      "color": 2,
+      "pts": [
+        [
+          565,
+          242
+        ],
+        [
+          615,
+          242
+        ],
+        [
+          615,
+          200
+        ],
+        [
+          1322.5,
+          200
+        ],
+        [
+          1322.5,
+          242
+        ],
+        [
+          1355,
+          242
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "b0",
+        "port_id": "cmd"
+      },
+      "dst": {
+        "instance_id": "mem",
+        "port_id": "cmd0"
+      },
+      "badge": [
+        862.625,
+        184
+      ]
+    },
+    {
+      "k": "req1",
+      "color": 0,
+      "pts": [
+        [
+          318,
+          277
+        ],
+        [
+          384,
+          277
+        ],
+        [
+          384,
+          328
+        ],
+        [
+          615,
+          328
+        ],
+        [
+          615,
+          277
+        ],
+        [
+          665,
+          277
+        ]
+      ],
+      "bits": 200,
+      "src": {
+        "instance_id": "issue",
+        "port_id": "req1"
+      },
+      "dst": {
+        "instance_id": "b1",
+        "port_id": "req"
+      },
+      "badge": [
+        626.5,
+        261
+      ]
+    },
+    {
+      "k": "rsp1",
+      "color": 3,
+      "pts": [
+        [
+          723,
+          310
+        ],
+        [
+          723,
+          413
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "b1",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "rsp1"
+      },
+      "badge": [
+        683,
+        376.95
+      ]
+    },
+    {
+      "k": "fill1",
+      "color": 1,
+      "pts": [
+        [
+          743,
+          155
+        ],
+        [
+          743,
+          238
+        ]
+      ],
+      "bits": 520,
+      "src": {
+        "instance_id": "fill",
+        "port_id": "fill1"
+      },
+      "dst": {
+        "instance_id": "b1",
+        "port_id": "fill"
+      },
+      "badge": [
+        703,
+        184.05
+      ]
+    },
+    {
+      "k": "cmd1",
+      "color": 2,
+      "pts": [
+        [
+          800,
+          257
+        ],
+        [
+          850,
+          257
+        ],
+        [
+          850,
+          210
+        ],
+        [
+          1312.5,
+          210
+        ],
+        [
+          1312.5,
+          257
+        ],
+        [
+          1355,
+          257
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "b1",
+        "port_id": "cmd"
+      },
+      "dst": {
+        "instance_id": "mem",
+        "port_id": "cmd1"
+      },
+      "badge": [
+        914.75,
+        226
+      ]
+    },
+    {
+      "k": "req2",
+      "color": 0,
+      "pts": [
+        [
+          318,
+          292
+        ],
+        [
+          374,
+          292
+        ],
+        [
+          374,
+          338
+        ],
+        [
+          850,
+          338
+        ],
+        [
+          850,
+          292
+        ],
+        [
+          900,
+          292
+        ]
+      ],
+      "bits": 200,
+      "src": {
+        "instance_id": "issue",
+        "port_id": "req2"
+      },
+      "dst": {
+        "instance_id": "b2",
+        "port_id": "req"
+      },
+      "badge": [
+        683.4000000000001,
+        322
+      ]
+    },
+    {
+      "k": "rsp2",
+      "color": 3,
+      "pts": [
+        [
+          958,
+          310
+        ],
+        [
+          958,
+          413
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "b2",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "rsp2"
+      },
+      "badge": [
+        918,
+        376.95
+      ]
+    },
+    {
+      "k": "fill2",
+      "color": 1,
+      "pts": [
+        [
+          978,
+          155
+        ],
+        [
+          978,
+          238
+        ]
+      ],
+      "bits": 520,
+      "src": {
+        "instance_id": "fill",
+        "port_id": "fill2"
+      },
+      "dst": {
+        "instance_id": "b2",
+        "port_id": "fill"
+      },
+      "badge": [
+        938,
+        184.05
+      ]
+    },
+    {
+      "k": "cmd2",
+      "color": 2,
+      "pts": [
+        [
+          1035,
+          272
+        ],
+        [
+          1085,
+          272
+        ],
+        [
+          1085,
+          220
+        ],
+        [
+          1302.5,
+          220
+        ],
+        [
+          1302.5,
+          272
+        ],
+        [
+          1355,
+          272
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "b2",
+        "port_id": "cmd"
+      },
+      "dst": {
+        "instance_id": "mem",
+        "port_id": "cmd2"
+      },
+      "badge": [
+        1073.5,
+        288
+      ]
+    },
+    {
+      "k": "req3",
+      "color": 0,
+      "pts": [
+        [
+          318,
+          307
+        ],
+        [
+          364,
+          307
+        ],
+        [
+          364,
+          348
+        ],
+        [
+          1085,
+          348
+        ],
+        [
+          1085,
+          307
+        ],
+        [
+          1135,
+          307
+        ]
+      ],
+      "bits": 200,
+      "src": {
+        "instance_id": "issue",
+        "port_id": "req3"
+      },
+      "dst": {
+        "instance_id": "b3",
+        "port_id": "req"
+      },
+      "badge": [
+        919.17,
+        332
+      ]
+    },
+    {
+      "k": "rsp3",
+      "color": 3,
+      "pts": [
+        [
+          1193,
+          310
+        ],
+        [
+          1193,
+          413
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "b3",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "rsp3"
+      },
+      "badge": [
+        1153,
+        361.5
+      ]
+    },
+    {
+      "k": "fill3",
+      "color": 1,
+      "pts": [
+        [
+          1213,
+          155
+        ],
+        [
+          1213,
+          238
+        ]
+      ],
+      "bits": 520,
+      "src": {
+        "instance_id": "fill",
+        "port_id": "fill3"
+      },
+      "dst": {
+        "instance_id": "b3",
+        "port_id": "fill"
+      },
+      "badge": [
+        1173,
+        184.05
+      ]
+    },
+    {
+      "k": "cmd3",
+      "color": 2,
+      "pts": [
+        [
+          1270,
+          287
+        ],
+        [
+          1355,
+          287
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "b3",
+        "port_id": "cmd"
+      },
+      "dst": {
+        "instance_id": "mem",
+        "port_id": "cmd3"
+      },
+      "badge": [
+        1312.5,
+        303
+      ]
+    }
+  ]
+}

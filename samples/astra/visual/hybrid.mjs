@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { AvoidLib } from 'libavoid-js'
 import { metrics, render, save } from './draw.mjs'
 
@@ -26,7 +27,7 @@ function transform(layout, scaleX, scaleY) {
   for (const route of layout.routes) route.pts = route.pts.map(point)
 }
 
-function routeWithFixedPins(layout, clearance) {
+export function routeWithFixedPins(layout, clearance) {
   const router = new A.Router(A.RouterFlag.OrthogonalRouting)
   router.setRoutingParameter(A.RoutingParameter.shapeBufferDistance, clearance)
   router.setRoutingParameter(A.RoutingParameter.idealNudgingDistance, 10)
@@ -135,68 +136,71 @@ function occupancy(layout) {
       (Math.max(...boxes.map((b) => b.y + b.h)) - y),
   )
 }
-for (const id of ['DMA2', 'NOC5']) {
-  const dir = 'samples/results/' + id + '/visual/' + id + '/'
-  const base = JSON.parse(fs.readFileSync(dir + 'pins.json'))
-  const operations = JSON.parse(
-    fs.readFileSync('samples/results/' + id + '/operations.json'),
-  )
-  const candidates = {}
-  const scores = { target: { ...metrics(base), nodeEnvelope: occupancy(base) } }
-  for (const [name, sx, sy] of [
-    ['original', 1, 1],
-    ['short-wide', 1, 0.87],
-    ['narrow', 0.85, 1],
-    ['compact', 0.85, 0.87],
-  ]) {
-    for (const clearance of [8, 14, 20]) {
-      const tag = name + '-' + clearance
-      const layout = structuredClone(base)
-      transform(layout, sx, sy)
-      const endpointErrors = routeWithFixedPins(layout, clearance)
-      const result = metrics(layout)
-      const valid =
-        !endpointErrors &&
-        !result.through &&
-        !result.overlap &&
-        !result.diagonals
-      scores[tag] = {
-        ...result,
-        endpointErrors,
-        valid,
-        nodeEnvelope: occupancy(layout),
-      }
-      candidates[tag] = layout
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  for (const id of ['DMA2', 'NOC5']) {
+    const dir = 'samples/results/' + id + '/visual/' + id + '/'
+    const base = JSON.parse(fs.readFileSync(dir + 'pins.json'))
+    const operations = JSON.parse(
+      fs.readFileSync('samples/results/' + id + '/operations.json'),
+    )
+    const candidates = {}
+    const scores = {
+      target: { ...metrics(base), nodeEnvelope: occupancy(base) },
     }
+    for (const [name, sx, sy] of [
+      ['original', 1, 1],
+      ['short-wide', 1, 0.87],
+      ['narrow', 0.85, 1],
+      ['compact', 0.85, 0.87],
+    ]) {
+      for (const clearance of [8, 14, 20]) {
+        const tag = name + '-' + clearance
+        const layout = structuredClone(base)
+        transform(layout, sx, sy)
+        const endpointErrors = routeWithFixedPins(layout, clearance)
+        const result = metrics(layout)
+        const valid =
+          !endpointErrors &&
+          !result.through &&
+          !result.overlap &&
+          !result.diagonals
+        scores[tag] = {
+          ...result,
+          endpointErrors,
+          valid,
+          nodeEnvelope: occupancy(layout),
+        }
+        candidates[tag] = layout
+      }
+    }
+    // Reject invalid paths first. Then favor fewer crossings and shorter paths.
+    const legal = Object.keys(candidates).filter((key) => scores[key].valid)
+    const score = (key) =>
+      scores[key].length +
+      80 * scores[key].crossings +
+      20 * scores[key].bends +
+      3 * scores[key].outer
+    const ranking = legal.sort(
+      (a, b) =>
+        score(a) - score(b) || scores[a].nodeEnvelope - scores[b].nodeEnvelope,
+    )
+    const selected = ranking[0] ?? 'original-14'
+    const layout = candidates[selected]
+    layout.scope = id === 'NOC5' ? id : id + '-hybrid'
+    layout.title += '   /   libavoid'
+    layout.caption =
+      selected +
+      '  ·  ' +
+      (scores[selected].valid
+        ? 'geometry check passed'
+        : 'rejected by geometry check')
+    render(layout, dir + 'hybrid')
+    for (const op of id === 'DMA2'
+      ? ['Copy', 'Contest']
+      : ['Contest', 'Resume']) {
+      render(layout, dir + 'hybrid-' + op, op, operations[op])
+    }
+    save(dir + 'hybrid-paths.json', layout)
+    save(dir + 'hybrid-comparison.json', { selected, ranking, scores })
+    console.log(id, selected, legal.length, '/ 12', scores[selected])
   }
-  // Reject invalid paths first. Then favor fewer crossings and shorter paths.
-  const legal = Object.keys(candidates).filter((key) => scores[key].valid)
-  const score = (key) =>
-    scores[key].length +
-    80 * scores[key].crossings +
-    20 * scores[key].bends +
-    3 * scores[key].outer
-  const ranking = legal.sort(
-    (a, b) =>
-      score(a) - score(b) || scores[a].nodeEnvelope - scores[b].nodeEnvelope,
-  )
-  const selected = ranking[0] ?? 'original-14'
-  const layout = candidates[selected]
-  layout.scope = id === 'NOC5' ? id : id + '-hybrid'
-  layout.title += '   /   libavoid'
-  layout.caption =
-    selected +
-    '  ·  ' +
-    (scores[selected].valid
-      ? 'geometry check passed'
-      : 'rejected by geometry check')
-  render(layout, dir + 'hybrid')
-  for (const op of id === 'DMA2'
-    ? ['Copy', 'Contest']
-    : ['Contest', 'Resume']) {
-    render(layout, dir + 'hybrid-' + op, op, operations[op])
-  }
-  save(dir + 'hybrid-paths.json', layout)
-  save(dir + 'hybrid-comparison.json', { selected, ranking, scores })
-  console.log(id, selected, legal.length, '/ 12', scores[selected])
-}

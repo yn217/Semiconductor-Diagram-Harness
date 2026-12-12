@@ -16,7 +16,9 @@ export const save = (p, d) =>
 export function draw(scope, title, caption, W, H) {
   if (process.argv.length > 2 && !process.argv.includes(scope))
     return { box() {}, wire() {}, frame() {}, finish() {}, dot() {} }
-  const id = { Bank: 'L2C', Ingress: 'NOC5', Stream:'DMA2', Egress:'NOC5' }[scope] || scope,
+  const id =
+      { Bank: 'L2C', Ingress: 'NOC5', Stream: 'DMA2', Egress: 'NOC5' }[scope] ||
+      scope,
     src = base + id + '/',
     dir = src + 'visual/' + scope + '/'
   fs.mkdirSync(dir, { recursive: true })
@@ -266,9 +268,17 @@ export function render(data, file, op = '', steps = []) {
       ),
     )
   }
-  for (const { label, x, y, w, h } of groups) {
+  for (const { label, x, y, w, h, heading } of groups) {
     rect(x, y, w, h, '#fafcfe', '#849bb2', 'rx="9" stroke-dasharray="4 4"')
-    text(x + 12, y + 19, label, 13, '#506882', 700, 'start')
+    text(
+      heading?.[0] ?? x + 12,
+      heading?.[1] ?? y + 19,
+      label,
+      13,
+      '#506882',
+      700,
+      'start',
+    )
   }
   for (const [k, { x, y, w, h, label, sub, type }] of Object.entries(nodes)) {
     const X = x + w / 2,
@@ -348,7 +358,7 @@ export function render(data, file, op = '', steps = []) {
     svg += '</g>'
   }
   const badges = []
-  for (const { k, pts, bits, color } of routes) {
+  for (const { k, pts, bits, color, badge } of routes) {
     const idx = steps.findIndex(([ids]) => ids.split(' ').includes(k))
     const wait =
       idx >= 0 &&
@@ -361,8 +371,14 @@ export function render(data, file, op = '', steps = []) {
         : '#00766a'
       : op
         ? '#bbc6d2'
-        : colors[color]
-    const width = active ? 4 : Math.min(3.3, 1 + Math.log2(bits) / 5)
+        : data.monochrome
+          ? ink
+          : colors[color]
+    const width = active
+      ? data.busCap
+        ? 3.5
+        : 4
+      : Math.min(data.busCap ?? 3.3, 1 + Math.log2(bits) / 5)
     svg +=
       '<g data-net="' +
       k +
@@ -418,6 +434,7 @@ export function render(data, file, op = '', steps = []) {
       X = 426
       Y = 338
     }
+    if (badge) [X, Y] = badge
     badges.push([
       X,
       Y,
