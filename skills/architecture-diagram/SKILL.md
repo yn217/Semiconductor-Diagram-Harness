@@ -37,3 +37,6 @@ description: 半導体設計用の階層型データパス図を、物理配置�
 
 
 FIFO、Handshake、JPEG、FFT等の実用回路評価はdocs/22を参照。実装方式と正解IRを先に定義する。
+
+
+フロー制御回路はdocs/23を参照。通常図と専用flow-control viewを区別し、往復Latency、容量、credit保存則、停止時の保持を検査する。
