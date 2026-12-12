@@ -110,8 +110,10 @@ test('T14 FF-004 GL-004: negative fixture keeps all resources and draws selected
   assert.equal(r.spread, 1)
   assert.ok(r.paths.filter((p) => p.port === 'b').every((p) => p.delta === -1))
   assert.match(files['quality/path-2.svg'], /MISMATCH.*2 FF/)
+  // The negative fixture's stage mismatch is now a rule FAIL (FF-004).
   const v = JSON.parse(files['validation.json'])
-  assert.equal(v.status, 'BLOCKED')
+  assert.equal(v.status, 'FAIL')
+  assert.ok(v.unresolved.includes('FF-004'))
   assert.equal(v.metrics.design_warnings.length, 4)
   assert.ok(v.metrics.design_warnings.every((w) => w.kind === 'pipeline'))
 })

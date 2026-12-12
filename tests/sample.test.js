@@ -65,9 +65,12 @@ test('T07 BW-001 independent channel', () => {
 })
 test('T06 T09 G06 OP-006 QA-004', () => {
   const dir = join(mkdtempSync(join(tmpdir(), 'diagram-')), 'review')
-  generate('examples/cache', dir)
+  // The cache fixture forces two long detours with manual via points
+  // (requested, allocate). LAY-002 reports them; artifacts are still written.
+  assert.equal(generate('examples/cache', dir), 'FAIL')
   const report = read(join(dir, 'validation.json'))
-  assert.equal(report.status, 'BLOCKED')
+  assert.equal(report.status, 'FAIL')
+  assert.ok(report.unresolved.includes('LAY-002'))
   assert.ok(report.unresolved.includes('G08'))
   const base = readFileSync(join(dir, 'diagram.svg'), 'utf8')
   const group = base.slice(base.indexOf('<g id="base">'), -6)

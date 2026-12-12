@@ -3,14 +3,16 @@
 // PASS requires a measured value compared with an expected value.
 import { key, visible, json } from './model.js'
 import { segments, strip, overlaps } from './geometry.js'
-import { width as advance, bus } from './layout.js'
+import { width as advance, bus, inkRect } from './layout.js'
+import { recognize } from './structure.js'
+import { pipelines } from './pipeline.js'
 
 const round = (x) => Math.round(x * 100) / 100
 const STATUSES = ['PASS', 'FAIL', 'NOT_APPLICABLE', 'NOT_CHECKED']
 
 // Rules that need semantic or visual judgement by an independent reviewer
 // (QA-005). The harness never marks them PASS.
-const MANUAL = [
+export const MANUAL = [
   /^G08$/,
   /^QA-005$/,
   /^OP-011$/,
@@ -60,8 +62,10 @@ function routeEnds(top, r) {
   return { net, sink: r.sink ?? net.sinks[0] }
 }
 
-function measure(id, { top, l, comparison }) {
-  const out = { id }
+function measure(id, { top, l, comparison }, reasons = {}) {
+  const structure = recognize(top)
+  const feedback = new Set(structure.feedback.nets)
+  const out = { id, structure: structure.kinds }
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const shown = top.nets.filter(visible)
 
@@ -89,6 +93,17 @@ function measure(id, { top, l, comparison }) {
     if (!r.junction && (!srcPos || !pt(r.points[0], srcPos)))
       out.bad_terminal.push(tag + ' source')
     if (r.junction && !pt(r.points[0], r.junction)) out.bad_terminal.push(tag + ' junction')
+    // G03 / RT-002: a junction must sit on another drawn segment of the same net.
+    if (
+      r.junction &&
+      !l.routes.some(
+        (o) =>
+          o !== r &&
+          o.net_id === r.net_id &&
+          segments(o.points).some((sg) => segDistance(r.junction, sg) < 0.6),
+      )
+    )
+      out.bad_terminal.push(tag + ' junction off-net')
     for (const [[x, y], [u, v]] of segments(r.points))
       if (Math.abs(x - u) > 0.51 && Math.abs(y - v) > 0.51) out.non_orthogonal.push(tag)
     // RT-001 / G04: a wire may only touch the rectangles of its own endpoints.
@@ -99,9 +114,25 @@ function measure(id, { top, l, comparison }) {
         if (!own.has(nid) && overlaps(s, shrink(rect, 1)))
           out.penetrations.push(tag + ' x ' + nid)
     }
-    out.bends.push({ route: tag, bends: bendsOf(r.points) })
+    const len = segments(r.points).reduce((a, [[x, y], [u, v]]) => a + Math.abs(x - u) + Math.abs(y - v), 0)
+    const [s0, e0] = [r.points[0], r.points.at(-1)]
+    const direct = Math.abs(s0[0] - e0[0]) + Math.abs(s0[1] - e0[1])
+    out.bends.push({
+      route: tag,
+      bends: bendsOf(r.points),
+      length: round(len),
+      direct: round(direct),
+      feedback: feedback.has(tag),
+      reason: reasons[tag] ?? null,
+    })
   }
   out.penetrations = [...new Set(out.penetrations)]
+  // G04 / LAY-003: resource frames must not overlap each other.
+  out.frame_overlaps = []
+  const rects = Object.entries(l.node_rects)
+  for (const [i, [a, ra]] of rects.entries())
+    for (const [b, rb] of rects.slice(i + 1))
+      if (overlaps(shrink(ra, 0.5), shrink(rb, 0.5))) out.frame_overlaps.push(a + '/' + b)
 
   // RT-002: different nets must not share a collinear segment.
   const segs = l.routes.flatMap((r) =>
@@ -220,6 +251,19 @@ function measure(id, { top, l, comparison }) {
         else lr = Math.max(lr, 2 * (Math.abs(y - cy) + 8))
       }
       const text = Math.max(advance(inst.label), advance(inst.detail || '', 11))
+      const cxx = rect.x + rect.w / 2,
+        cyy = rect.y + rect.h / 2
+      const inks = [inkRect(inst.label, cxx, cyy - (inst.detail ? 7 : 0))]
+      if (inst.detail) inks.push(inkRect(inst.detail, cxx, cyy + 7, 11))
+      const clip = inks.some((k) => !inside(k, rect, 0))
+      const rowsOverlap = inks.length === 2 && overlaps(inks[0], inks[1])
+      // Symbol parts drawn by render.js: register clock mark, memory/fifo/module inner frame.
+      let symbolClash = false
+      if (inst.type === 'register')
+        symbolClash = inks.some((k) => overlaps(k, { x: rect.x, y: rect.y + rect.h - 9, w: 4.5, h: 8 }))
+      const inset = { memory: 2.5, fifo: 2.5, module: 2 }[inst.type]
+      if (inset)
+        symbolClash ||= inks.some((k) => !inside(k, shrink(rect, inset + 0.5), 0))
       return {
         id: n.id,
         padding_px: n.padding_px,
@@ -232,6 +276,9 @@ function measure(id, { top, l, comparison }) {
         h_max: Math.max(lines * 14.4 + 2 * 3, lr),
         pin_width: tb > text + 10,
         pin_height: lr > lines * 14.4 + 6,
+        ink_clipped: clip,
+        rows_overlap: rowsOverlap,
+        symbol_clash: symbolClash,
         gate: inst?.gate ?? null,
       }
     })
@@ -259,6 +306,26 @@ function measure(id, { top, l, comparison }) {
       if (overlaps(ra, rb) && !inside(ra, rb) && !inside(rb, ra))
         out.group_crossing.push(a.id + '/' + b.id)
     }
+  // GL-004 / GL-005: SEL value labels must sit beside the pin they name.
+  // render (gates.js) draws input i's label at y + 8 + 16 i.
+  out.sel = []
+  for (const n of top.instances.filter((n) => n.gate === 'SEL')) {
+    const r = l.node_rects[n.id]
+    const inputs = n.ports.filter((p) => p.kind === 'data' && p.direction === 'in')
+    const rows = inputs.map((p, i) => ({
+      port: p.id,
+      value: p.id === n.select.zero ? '0' : '1',
+      label_y: r.y + 8 + i * 16,
+      pin_y: l.port_positions[n.id + '.' + p.id]?.[1] ?? null,
+    }))
+    out.sel.push({
+      id: n.id,
+      w: r.w,
+      h: r.h,
+      mismatched: rows.filter((x) => x.pin_y == null || Math.abs(x.pin_y - x.label_y) > 4).map((x) => x.port + '=' + x.value),
+      rows,
+    })
+  }
   out.groups = gs.length
   out.routes = l.routes.length
   out.hidden_control = top.nets.filter((n) => !visible(n)).length
@@ -295,7 +362,116 @@ const na = (reason) => ({
 })
 const all = (ctx, f) => ctx.views.flatMap((v) => f(v).map((x) => v.id + ': ' + (typeof x === 'string' ? x : JSON.stringify(x))))
 
-const VALIDATORS = {
+// --- overlay measurement (OVL-002 / OP-002 / OP-007 / OP-009 / SQ-008) ---
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+const lum = (rgb) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])
+const over = (fg, a, bg = [1, 1, 1]) => fg.map((c, i) => c * a + bg[i] * (1 - a))
+const contrast = (a, b) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
+  return round((x + 0.05) / (y + 0.05))
+}
+export function overlayMeasure(o) {
+  const base = Number(o.svg.match(/#base rect,#base polyline,#base path,#base circle\{opacity:([\d.]+)\}/)?.[1])
+  const baseText = Number(o.svg.match(/#base text\{opacity:([\d.]+)\}/)?.[1])
+  const arrows = [...o.svg.matchAll(/<g class="op-arrow" data-net="([^"]+)" data-off="(-?[\d.]+)" opacity="([\d.]+)">.*?stroke-width="([\d.]+)"/g)].map((m) => ({ net: m[1], off: Number(m[2]), opacity: Number(m[3]), width: Number(m[4]) }))
+  const targets = new Set(o.op.steps.flatMap((s) => s.net_refs.map((r) => r.split('@')[0])))
+  const ink = hex(o.ink), accent = hex(o.accent)
+  return {
+    scope: o.scope,
+    id: o.id,
+    base_opacity: base,
+    base_text_opacity: baseText,
+    arrows: arrows.length,
+    arrow_opacity: [...new Set(arrows.map((a) => a.opacity))],
+    arrow_offset_px: [...new Set(arrows.map((a) => Math.abs(a.off)))],
+    arrow_width_px: [...new Set(arrows.map((a) => a.width))],
+    base_contrast: contrast(over(ink, base || 0), [1, 1, 1]),
+    arrow_contrast: arrows.length ? contrast(over(accent, arrows[0].opacity), [1, 1, 1]) : null,
+    off_target: [...new Set(arrows.filter((a) => !targets.has(a.net)).map((a) => a.net))],
+    untargeted_steps: [...targets].filter((t) => !arrows.some((a) => a.net === t)),
+  }
+}
+function overlayVerdict(ctx, part) {
+  if (!ctx.overlays?.length) return na('no operation overlay is produced for this input')
+  const ms = ctx.overlays.map(overlayMeasure)
+  const bad = []
+  for (const m of ms) {
+    const t = m.scope + '/' + m.id
+    if (part === 'all') {
+      if (!(m.base_opacity >= 0.2 && m.base_opacity <= 0.45)) bad.push(t + ' base opacity ' + m.base_opacity)
+      if (!(m.base_text_opacity >= 0.65 && m.base_text_opacity <= 0.8)) bad.push(t + ' base text ' + m.base_text_opacity)
+      for (const a of m.arrow_opacity) if (a < 0.65 || a > 0.85) bad.push(t + ' arrow opacity ' + a)
+      for (const d of m.arrow_offset_px) if (d < 6 || d > 12) bad.push(t + ' arrow offset ' + d)
+      for (const w of m.arrow_width_px) if (w < 6 || w > 10) bad.push(t + ' arrow width ' + w)
+    }
+    if (part === 'all' || part === 'contrast') {
+      // Base structure still discernible, operation arrows clearly dominant.
+      if (m.base_contrast < 1.4) bad.push(t + ' base contrast ' + m.base_contrast)
+      if (m.arrow_contrast == null || m.arrow_contrast < 1.5 * m.base_contrast)
+        bad.push(t + ' arrow contrast ' + m.arrow_contrast + ' vs base ' + m.base_contrast)
+    }
+    if (part === 'targets' || part === 'all') {
+      for (const n of m.off_target) bad.push(t + ' highlights non-target net ' + n)
+      for (const n of m.untargeted_steps) bad.push(t + ' step net without arrow ' + n)
+    }
+  }
+  return verdict(
+    bad,
+    ms,
+    {
+      base_opacity: '0.20–0.45 (default 0.30)',
+      base_text_opacity: '0.65–0.80',
+      arrow_opacity: '0.65–0.85 (default 0.82)',
+      arrow_offset_px: '6–12',
+      arrow_width_px: '6–10',
+      composite: 'base contrast ≥ 1.4:1 on white, arrow contrast ≥ 1.5 × base',
+      targets: 'arrows only on nets referenced by steps',
+    },
+    'parsed from overlay SVG; visual check remains OP-011',
+  )
+}
+
+function pipelineResults(ctx) {
+  return ctx.circuit.modules.filter((m) => m.pipelines?.length).flatMap((m) => pipelines(m))
+}
+export const VALIDATORS = {
+  'GL-004': (ctx) => {
+    const bad = ctx.views.flatMap((v) => v.sel.filter((s) => s.mismatched.length).map((s) => v.id + ': ' + s.id + ' ' + s.mismatched.join(',')))
+    return verdict(bad, ctx.views.flatMap((v) => v.sel), 'each SEL input pin beside its drawn 0/1 value', 'pin y vs drawn label row')
+  },
+  'GL-005': (ctx) => {
+    const bad = ctx.views.flatMap((v) => v.sel.filter((s) => s.w < 12 || s.w > 16 || s.h !== 32).map((s) => v.id + ': ' + s.id + ' ' + s.w + 'x' + s.h))
+    return verdict(bad, ctx.views.flatMap((v) => v.sel.map((s) => [s.id, s.w, s.h])), 'SEL 12–16 px wide, 32 px high', 'node_rects')
+  },
+  'GL-006': (ctx) => {
+    const sels = ctx.circuit.modules.flatMap((m) => m.instances.filter((n) => n.gate === 'SEL').map((n) => ({ id: m.id + '/' + n.id, ...n.select })))
+    const bad = sels.filter((s) => !s.meaning?.trim() || s.zero === s.one).map((s) => s.id)
+    return verdict(bad, sels, 'select signal, meaning and distinct 0/1 inputs recorded', 'gates.js truth-table check')
+  },
+  'FF-002': (ctx) => {
+    const r = pipelineResults(ctx)
+    if (!r.length) return { status: 'NOT_CHECKED', measured: null, expected: 'pipeline comparisons defined', affected_ids: [], reason: 'no pipelines section in circuit.json' }
+    const bad = r.filter((p) => !p.start || !p.end || !p.paths.length).map((p) => p.id)
+    return verdict(bad, r.map((p) => ({ id: p.id, start: p.start, end: p.end, paths: p.paths.length })), 'common start and join defined, FF count per path', 'pipeline.js')
+  },
+  'FF-004': (ctx) => {
+    const r = pipelineResults(ctx)
+    if (!r.length) return { status: 'NOT_CHECKED', measured: null, expected: 'pipeline comparisons defined', affected_ids: [], reason: 'no pipelines section in circuit.json' }
+    const mismatch = r.filter((p) => p.status === 'MISMATCH').map((p) => p.module_id + '/' + p.id + ' spread ' + p.spread)
+    const unknown = r.filter((p) => p.status === 'UNKNOWN').map((p) => p.module_id + '/' + p.id)
+    const measured = r.map((p) => ({ id: p.id, status: p.status, spread: p.spread }))
+    if (mismatch.length) return fail(measured, 'stages equal at each join or a recorded exception', mismatch, 'FF stage mismatch at join')
+    if (unknown.length) return { status: 'NOT_CHECKED', measured, expected: 'comparable paths', affected_ids: unknown, reason: 'UNKNOWN paths (feedback/CDC/variable latency) need review' }
+    return pass(measured, 'stages equal at each join or a recorded exception', 'pipeline.js')
+  },
+  'FF-007': (ctx) => {
+    const r = pipelineResults(ctx)
+    if (!r.length) return { status: 'NOT_CHECKED', measured: null, expected: 'pipeline records', affected_ids: [], reason: 'no pipelines section in circuit.json' }
+    const keys = ['start', 'end', 'expected', 'clock_domain', 'condition', 'status']
+    const bad = r.filter((p) => keys.some((k) => !(k in p)) || p.paths.some((x) => !('ff' in x) || !('delta' in x))).map((p) => p.id)
+    return verdict(bad, r.map((p) => p.id), 'start, end, FF IDs, stages, expected, delta, clock, condition, verdict stored', 'pipeline.js result fields')
+  },
   G01: (ctx) =>
     pass(
       { schemas: ['circuit', 'placement', 'layout'], definitions: ctx.views.length },
@@ -317,7 +493,7 @@ const VALIDATORS = {
             bad.push(m.id + '/' + n.id + ' ' + key(e) + ' ' + port.width_bits + '≠' + n.physical_width_bits)
         }
       }
-    const junk = all(ctx, (v) => v.bad_terminal.filter((t) => t.endsWith('junction')))
+    const junk = all(ctx, (v) => v.bad_terminal.filter((t) => t.includes(' junction')))
     return verdict([...bad, ...junk], { width_mismatch: bad, junction_errors: junk }, 'port width equals net width at every endpoint; junctions on their own net', 'circuit + layout')
   },
   'ARCH-003': (ctx) => {
@@ -340,14 +516,15 @@ const VALIDATORS = {
   'RT-001': (ctx) => {
     const a = all(ctx, (v) => v.non_orthogonal),
       b = all(ctx, (v) => v.penetrations),
-      c = all(ctx, (v) => v.bad_terminal.filter((t) => !t.endsWith('junction'))),
+      c = all(ctx, (v) => v.bad_terminal.filter((t) => !t.includes(' junction'))),
       d = all(ctx, (v) => v.geometry_issues.filter((i) => i.rule === 'RT-001').map((i) => i.text))
     return verdict([...a, ...b, ...c, ...d], { non_orthogonal: a, penetrations: b, bad_terminals: c, arrow_tips: d }, 'orthogonal, terminates on ports, crosses no foreign resource', 'layout geometry')
   },
   'G04': (ctx) => {
     const b = all(ctx, (v) => v.penetrations),
-      g = all(ctx, (v) => v.geometry_issues.filter((i) => i.rule === 'LAY-003').map((i) => i.text))
-    return verdict([...b, ...g], { penetrations: b, overlap_issues: g }, 'zero text/frame/wire overlap and zero resource penetration', 'quality.evaluate + RT-001 penetration')
+      g = all(ctx, (v) => v.geometry_issues.filter((i) => i.rule === 'LAY-003').map((i) => i.text)),
+      f = all(ctx, (v) => v.frame_overlaps)
+    return verdict([...b, ...g, ...f], { penetrations: b, overlap_issues: g, frame_overlaps: f }, 'zero text/frame/wire overlap and zero resource penetration', 'quality.evaluate + RT-001 penetration')
   },
   'LAY-003': (ctx) => VALIDATORS.G04(ctx),
   'RT-002': (ctx) => {
@@ -380,32 +557,78 @@ const VALIDATORS = {
       'histogram recorded per source-sink route',
     )
   },
-  'RT-010': (ctx) => {
-    const many = ctx.views.flatMap((v) => v.bends.filter((x) => x.bends >= 3).map((x) => v.id + ': ' + x.route + ' (' + x.bends + ')'))
-    return verdict(many, { routes_3plus_bends: many }, '0/1/2-bend routes; 3+ needs a recorded reason', 'no reason field exists for 3+ bends')
-  },
+  // CMP-001 (2026-12): five separate measurements, docs/06.
   'CMP-001': (ctx) => {
-    const bad = []
+    const m = { layout_width: [], layout_height: [], ink_clipped: [], rows_overlap: [], symbol_clash: [] }
     for (const v of ctx.views)
       for (const n of v.padding) {
         if (n.gate) continue
-        const [l, t, r, b] = n.padding_px
-        // Width: font advance + 2 x 5 px (fifo +8), or the pin span if larger.
-        if (n.w > n.w_max + 0.5)
-          bad.push(v.id + ': ' + n.id + ' w ' + n.w + ' > ' + round(n.w_max))
-        // Height: 12 px font box (line 14.4 px) + 2 x 3 px, or the pin span.
-        if (n.h > n.h_max + 0.5)
-          bad.push(v.id + ': ' + n.id + ' h ' + n.h + ' > ' + round(n.h_max))
-        if (Math.min(l, t, r, b) < 0) bad.push(v.id + ': ' + n.id + ' clipped')
+        const t = v.id + ': ' + n.id
+        if (n.w > n.w_max + 0.5) m.layout_width.push(t + ' w ' + n.w + ' > ' + round(n.w_max))
+        if (n.h > n.h_max + 0.5) m.layout_height.push(t + ' h ' + n.h + ' > ' + round(n.h_max))
+        if (n.ink_clipped || Math.min(...n.padding_px) < 0) m.ink_clipped.push(t)
+        if (n.rows_overlap) m.rows_overlap.push(t)
+        if (n.symbol_clash) m.symbol_clash.push(t)
       }
-    return verdict(bad, {
-        violations: bad.length,
+    const bad = Object.values(m).flat()
+    return verdict(
+      bad,
+      {
+        ...Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.length])),
         checked: ctx.views.reduce((s, v) => s + v.padding.length, 0),
         pin_sized: all(ctx, (v) => v.padding.filter((n) => n.pin_width || n.pin_height).map((n) => n.id)),
       },
-      { width_px: 'text advance + 2×5 (fifo +8)', height_px: 'lines × 14.4 + 2×3', exception: 'pin span 2×(|offset|+8) when larger' },
-      'box size vs font metrics; ink overflow is checked as clipped')
+      {
+        layout_width: 'font advance + 2×5 px (fifo +8), or pin span 2×(|offset|+8)',
+        layout_height: 'lines × 14.4 + 2×3 px, or pin span',
+        ink: 'glyph ink inside the box, rows not overlapping',
+        symbols: 'no ink on register clock mark or inside memory/fifo/module inner frame',
+      },
+      'layout region and drawn glyphs measured separately',
+    )
   },
+  // LAY-002: no unnecessary detour. Feedback loops are exempt here because a
+  // loop must return against the flow; their bends are still counted.
+  'LAY-002': (ctx) => {
+    const bad = ctx.views.flatMap((v) =>
+      v.bends
+        .filter((b) => !b.feedback && b.length - b.direct > Math.max(24, 0.25 * b.direct))
+        .map((b) => v.id + ': ' + b.route + ' length ' + b.length + ' vs direct ' + b.direct),
+    )
+    return verdict(
+      bad,
+      { detours: bad, feedback_routes: ctx.views.flatMap((v) => v.bends.filter((b) => b.feedback).map((b) => b.route)) },
+      'non-feedback route length ≤ Manhattan distance + max(24 px, 25 %)',
+      'detour vs Manhattan distance; feedback from SCC (structure.js)',
+    )
+  },
+  // RT-010 (2026-12): 3+ bends are not forbidden, but a recorded reason alone
+  // never passes. Without reason -> FAIL; with reason -> review required.
+  'RT-010': (ctx) => {
+    const many = ctx.views.flatMap((v) => v.bends.filter((x) => x.bends >= 3).map((x) => ({ ...x, view: v.id })))
+    const noReason = many.filter((x) => !x.reason).map((x) => x.view + ': ' + x.route + ' (' + x.bends + ')')
+    const withReason = many.filter((x) => x.reason).map((x) => x.view + ': ' + x.route + ' — ' + x.reason)
+    const measured = { without_reason: noReason, with_reason: withReason }
+    if (noReason.length) return fail(measured, '3+ bends need a reason and an evaluated alternative', noReason, 'placement.bend_reasons missing')
+    if (withReason.length)
+      return { status: 'NOT_CHECKED', measured, expected: 'alternatives (block/pin/orientation) evaluated', affected_ids: withReason, reason: 'reason recorded; relocation alternatives need review' }
+    return pass(measured, 'no route with 3+ bends', 'bend histogram')
+  },
+  'OVL-002': (ctx) => overlayVerdict(ctx, 'all'),
+  'OP-002': (ctx) => overlayVerdict(ctx, 'all'),
+  'OP-007': (ctx) => overlayVerdict(ctx, 'contrast'),
+  'OP-009': (ctx) => overlayVerdict(ctx, 'all'),
+  'SQ-008': (ctx) => overlayVerdict(ctx, 'targets'),
+  // SQ-002: structures were recognised from the IR (placement use is not
+  // implemented yet, so this records recognition only and never passes the
+  // placement half of the rule).
+  'SQ-002': (ctx) => ({
+    status: 'NOT_CHECKED',
+    measured: ctx.views.map((v) => [v.id, v.structure]),
+    expected: 'structure-specific placement candidates',
+    affected_ids: [],
+    reason: 'structures recognised (structure.json); structure-specific placement not implemented',
+  }),
   'HIER-003': (ctx) => {
     const o = all(ctx, (v) => v.group_member_outside),
       c = all(ctx, (v) => v.group_crossing)
@@ -417,9 +640,22 @@ const VALIDATORS = {
     return verdict(t, { trivial_groups: t }, 'no single-member or all-resource dashed group', 'groups')
   },
   'RT-008': (ctx) =>
-    pass(ctx.evidence['RT-008'].length, 'every drawn route maps to a source-sink of the model and vice versa', 'quality.signature() enforces equality'),
+    ctx.topologyError
+      ? fail({ error: ctx.topologyError }, 'drawn routes = model source-sink set', ['layout'], 'quality.signature() mismatch')
+      : pass(ctx.evidence['RT-008'].length, 'every drawn route maps to a source-sink of the model and vice versa', 'quality.signature() enforces equality'),
   'CMP-007': (ctx) =>
-    pass(ctx.evidence['CMP-007'] ?? ctx.views.map((v) => v.id), 'resource/net/port sets identical before and after compaction', 'quality.signature() checked per definition'),
+    ctx.topologyError
+      ? fail({ error: ctx.topologyError }, 'resource/net/port sets identical to the model', ['layout'], 'quality.signature() mismatch')
+      : pass(ctx.evidence['CMP-007'] ?? ctx.views.map((v) => v.id), 'resource/net/port sets identical before and after compaction', 'quality.signature() checked per definition'),
+  // G02: no unintended loss of resources or data connections.
+  G02: (ctx) =>
+    ctx.topologyError
+      ? fail({ error: ctx.topologyError }, 'all model resources and visible data connections drawn', ['layout'], 'resource/net/port set mismatch')
+      : pass(
+          ctx.views.map((v) => ({ id: v.id, routes: v.routes })),
+          'all model resources and visible data connections drawn',
+          'quality.signature() equality per definition',
+        ),
   'GRP-005': (ctx) =>
     ctx.evidence['GRP-005']
       ? pass(ctx.evidence['GRP-005'].links.length, 'parent ports map to child boundary ports by ID, width, direction', 'hierarchy.js checks each link')
@@ -431,23 +667,46 @@ const VALIDATORS = {
   'OP-006': (ctx) => VALIDATORS.G06(ctx),
 }
 
-// Applicability (QA-002: N/A requires a reason).
-function applicability(rule, ctx) {
+// Applicability (QA-002, instruction §4.2). NOT_APPLICABLE only when the
+// input proves the rule has no target. Missing input is NOT_CHECKED.
+export function applicability(rule, ctx) {
   const id = rule.rule_id
-  if (/^(OVL|OP)-/.test(id) && !ctx.operations) return 'no operations given'
-  if (/^(GL|FF)-/.test(id) && !ctx.gates) return 'no gate-level instances'
-  if (/^DH-/.test(id) && !ctx.expansion) return 'circuit has no expansion section'
-  if (/^(BW|PHY|PL)-/.test(id) && !ctx.analysis) return 'no analysis.json: bandwidth/physical review not requested'
-  if (id === 'G07' && !ctx.analysis) return 'no analysis.json: no bandwidth figures to check'
-  if (id === 'HIER-005' && !ctx.macros) return 'no hard macro in the circuit'
+  const na = (reason) => ({ na: reason })
+  const missing = (reason) => ({ missing: reason })
+  if (/^(OVL|OP)-/.test(id) && !ctx.operations)
+    return na('no operation overlay is produced for this input')
+  if (/^(GL|FF)-/.test(id) && !ctx.gates)
+    return na('circuit contains no gate-level instance')
+  if (/^DH-/.test(id) && !ctx.expansion)
+    return ctx.hierarchy
+      ? missing('hierarchical circuit without expansion section')
+      : na('single-level circuit: no instance hierarchy')
+  if (/^(BW|PHY|PL)-/.test(id) && !ctx.analysis)
+    return missing('analysis.json not provided: bandwidth/physical inputs missing')
+  if (id === 'G07' && !ctx.analysis) return missing('analysis.json not provided')
+  if (id === 'HIER-005' && !ctx.macros)
+    return ctx.analysis
+      ? na('analysis.json declares no hard macro')
+      : missing('no physical data to confirm absence of hard macros')
   return null
 }
 
 export function judge(rules, ctx) {
   const results = rules.map((rule) => {
     const base = { ...rule, artifact_hash: ctx.artifact_hash, validator_version: ctx.version }
-    const reasonNA = applicability(rule, ctx)
-    if (reasonNA) return { ...base, method: 'auto', ...na(reasonNA), action: null }
+    const app = applicability(rule, ctx)
+    if (app?.na) return { ...base, method: 'auto', ...na(app.na), action: null }
+    if (app?.missing)
+      return {
+        ...base,
+        method: 'input_missing',
+        status: 'NOT_CHECKED',
+        measured: null,
+        expected: rule.expected,
+        affected_ids: [],
+        reason: app.missing,
+        action: 'Provide the missing input and regenerate',
+      }
     if (MANUAL.some((re) => re.test(rule.rule_id)))
       return {
         ...base,
@@ -471,10 +730,28 @@ export function judge(rules, ctx) {
         reason: 'validator not implemented',
         action: 'Implement or review ' + rule.source,
       }
-    const r = v(ctx)
+    let r
+    try {
+      r = v(ctx)
+      if (!r || !['PASS', 'FAIL', 'NOT_CHECKED', 'NOT_APPLICABLE'].includes(r.status))
+        throw new Error('validator returned no verdict')
+    } catch (error) {
+      // An internal error is never a PASS (instruction §4.2).
+      return {
+        ...base,
+        method: 'error',
+        status: 'NOT_CHECKED',
+        measured: null,
+        expected: rule.expected,
+        affected_ids: [],
+        reason: 'validator error: ' + error.message,
+        action: 'Fix the validator',
+      }
+    }
     return {
       ...base,
-      method: 'auto',
+      // A validator that measured only part of the rule reports NOT_CHECKED.
+      method: r.status === 'NOT_CHECKED' ? 'partial' : 'auto',
       ...r,
       action: r.status === 'FAIL' ? 'Fix ' + r.affected_ids.slice(0, 5).join(', ') : null,
     }
@@ -530,7 +807,11 @@ export function summary(results) {
     not_applicable: count((r) => r.status === 'NOT_APPLICABLE'),
     manual: count((r) => r.method === 'manual'),
     unimplemented: count((r) => r.method === 'unimplemented'),
+    input_missing: count((r) => r.method === 'input_missing'),
+    validator_error: count((r) => r.method === 'error'),
+    partial: count((r) => r.method === 'partial'),
   }
 }
 
-export const measureAll = (drawings) => [...drawings].map(([id, d]) => measure(id, d))
+export const measureAll = (drawings, reasons = {}) =>
+  [...drawings].map(([id, d]) => measure(id, d, reasons[id] ?? {}))

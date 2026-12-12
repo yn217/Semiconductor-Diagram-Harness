@@ -153,6 +153,8 @@ const planFields = {
     obj({ side: { enum: ['left', 'right', 'top', 'bottom'] }, offset: num }),
   ),
   via: map(list(point)),
+  // RT-010: reason per route "net>instance.port" with 3+ bends.
+  bend_reasons: map(str),
 }
 const positive = { type: 'number', exclusiveMinimum: 0 }
 const nonnegative = { type: 'number', minimum: 0 }
@@ -251,9 +253,9 @@ const schemas = {
   placement: obj(
     {
       ...planFields,
-      modules: map(obj(planFields, ['auto', 'pins'])),
+      modules: map(obj(planFields, ['auto', 'pins', 'bend_reasons'])),
     },
-    ['auto', 'pins', 'modules'],
+    ['auto', 'pins', 'modules', 'bend_reasons'],
   ),
   layout: obj({
     ...version,

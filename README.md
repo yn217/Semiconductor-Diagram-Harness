@@ -25,8 +25,12 @@ npm ci
 node harness/cli.js generate examples/vector runs/vector-01
 node harness/cli.js generate examples/cache runs/cache-01
 node harness/cli.js validate runs/cache-01
-npm run check:sample
+node harness/cli.js check-layout examples/cache runs/cache-01/layout.json runs/check-01
+node harness/cli.js registry --check
+node --test tests/*.test.js
 ```
+
+`check-layout` は外部の layout.json をレイアウトエンジンを通さずに判定する。`registry --check` は仕様書と Rule Registry（`rules/registry.json`）の差分（規則の追加・削除・重複・無届けの本文変更・数値範囲の矛盾）を検出する。
 
 `runs/cache-01/index.html` を開くと、同じ図の上で基本図・Read・Write・Retry を切り替えられる。出力先は毎回新しい名前にする。**判定は3段階:** 必須規則の FAIL・入力異常・成果物の不一致は FAIL（終了コード1）。FAIL はないが未検査の必須規則が残る場合は BLOCKED（2）。必須規則がすべて PASS か対象外なら PASS（0）。FAIL の場合も成果物は出力し、`review.md` に不合格の規則と対象 ID を一覧で出す。規則ごとの判定方法と未実装の検査器は [検査エンジンの実装状況](docs/27-validator-status.md) を参照。
 

@@ -33,7 +33,7 @@ test('T03 CMP-007 T10: dense candidate with identical topology and four parallel
   assert.equal(q.nodes.length, 20)
   assert.equal(q.groups.length, 4)
   assert.equal(
-    files['overlays/op-Compute.svg'].match(/opacity="\.82"/g).length,
+    files['overlays/op-Compute.svg'].match(/class="op-arrow"[^>]*opacity="0\.82"/g).length,
     16,
   )
   assert.equal(JSON.parse(files['validation.json']).score, null)

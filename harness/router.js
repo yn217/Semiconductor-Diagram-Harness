@@ -114,6 +114,13 @@ export function branchRoute(end, dst, obstacles, wires, stroke, id) {
     const projection = vertical ? end[1] - y : end[0] - x
     for (const d of new Set([
       projection,
+      // RT-010 / LAY-002: a sink port on the top or bottom edge cannot be
+      // entered from a junction at its own height without a U-turn. Branch
+      // before or after the projection so an L-shape is available.
+      projection - 30,
+      projection + 30,
+      projection - 40,
+      projection + 40,
       length / 2,
       length / 4,
       (3 * length) / 4,

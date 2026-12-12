@@ -34,14 +34,14 @@ function run(d, extra = {}) {
   return { results, get: (id) => results.find((r) => r.rule_id === id) }
 }
 
-test('QA-002 baseline cache: four statuses only, N/A has reasons, no MUST FAIL', () => {
-  const { results, get } = run(drawing('cache'))
+test('QA-002 baseline mac: four statuses only, N/A has reasons, no MUST FAIL', () => {
+  const { results, get } = run(drawing('mac'))
   for (const r of results) {
     assert.ok(['PASS', 'FAIL', 'NOT_APPLICABLE', 'NOT_CHECKED'].includes(r.status))
     if (r.status === 'NOT_APPLICABLE') assert.ok(r.reason)
     if (r.status === 'PASS') assert.notEqual(r.measured, null)
     if (r.status === 'NOT_CHECKED')
-      assert.ok(['manual', 'unimplemented'].includes(r.method))
+      assert.ok(['manual', 'unimplemented', 'input_missing', 'error', 'partial'].includes(r.method))
   }
   assert.deepEqual(
     results.filter((r) => r.status === 'FAIL' && r.severity === 'MUST'),
@@ -166,7 +166,7 @@ test('QA-001 every MUST rule in docs is classified', () => {
   const ids = registry().map((r) => r.rule_id)
   assert.deepEqual(results.map((r) => r.rule_id), ids)
   for (const r of results.filter((r) => r.status === 'NOT_CHECKED'))
-    assert.match(r.reason, /manual review|not implemented/)
+    assert.match(r.reason, /manual review|not implemented|not provided|missing|confirm|recognised|alternatives/)
 })
 
 test('LAY-003 / G04 / RT-001: quality.js issues reach rule results instead of aborting', () => {

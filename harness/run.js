@@ -13,9 +13,19 @@ import {
   existsSync,
 } from 'node:fs'
 import { join } from 'node:path'
-import { inspect, hash, json, check, visible, performance } from './model.js'
+import {
+  inspect,
+  hash,
+  json,
+  check,
+  visible,
+  performance,
+  validate,
+} from './model.js'
+import { evaluate } from './quality.js'
 import { font, segments } from './layout.js'
-import { svg, png, overlay } from './render.js'
+import { svg, png, overlay, ink, accent } from './render.js'
+import { recognize } from './structure.js'
 import { judge, overall, summary, measureAll } from './rules.js'
 
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name)))
@@ -29,9 +39,9 @@ export function registry() {
     rules = []
   for (const file of readdirSync(dir).sort()) {
     if (!file.endsWith('.md')) continue
-    for (const line of readFileSync(new URL(file, dir), 'utf8').split(
-      /\r?\n/,
-    )) {
+    for (const [n, line] of readFileSync(new URL(file, dir), 'utf8')
+      .split(/\r?\n/)
+      .entries()) {
       const m = line.match(
         /^(?:- )?([A-Z]+-\d{3}|G0[1-8])(?: (MUST|SHOULD))?:? (.+)$/,
       )
@@ -41,6 +51,7 @@ export function registry() {
           severity: m[2] || 'MUST',
           expected: m[3],
           source: file,
+          line: n + 1,
         })
     }
   }
@@ -111,7 +122,8 @@ export function build(dir, operationFile) {
   files['operations.json'] = json(operations)
   const names = new Set(),
     comparisons = [],
-    layers = []
+    layers = [],
+    overlayRecords = []
   for (const [name, rows] of Object.entries(operations)) {
     const parts = name.split('/')
     const id = parts.pop(),
@@ -163,7 +175,11 @@ export function build(dir, operationFile) {
       base_sha256: hash(view.base),
     })
     layers.push({ scope, id, svg: prefix + '.svg' })
+    overlayRecords.push({ scope, id, svg: files[prefix + '.svg'], op, ink, accent })
   }
+  files['structure.json'] = json(
+    [...drawings].map(([, { top }]) => recognize(top)),
+  )
   files['index.html'] = viewer(files, layers, tree)
   const hashes = Object.fromEntries(
     Object.entries(files).map(([name, body]) => [name, hash(body)]),
@@ -222,7 +238,17 @@ export function build(dir, operationFile) {
     version,
     circuit,
     evidence,
-    views: measureAll(drawings),
+    views: measureAll(drawings, {
+      ...Object.fromEntries(
+        Object.entries(plan.modules ?? {}).map(([k, v]) => [
+          k,
+          v.bend_reasons ?? {},
+        ]),
+      ),
+      [top.id]: plan.bend_reasons ?? {},
+    }),
+    overlays: overlayRecords,
+    hierarchy: circuit.modules.length > 1,
     operations: names.size > 0,
     gates: circuit.modules.some((m) => m.instances.some((n) => n.gate)),
     expansion: !!circuit.expansion,
@@ -413,3 +439,90 @@ export function verify(dir) {
   )
   return status
 }
+
+// External layout check (instruction §4.3): judge a layout.json that did not
+// come from the layout engine, so defects the engine would reject can still
+// be detected. Single-level (top module) only.
+export function judgeLayout(dir, layoutFile, out) {
+  check(!existsSync(out), 'output exists: ' + out)
+  const circuit = read(dir, 'circuit.json')
+  const plan = existsSync(join(dir, 'placement.json'))
+    ? read(dir, 'placement.json')
+    : automatic(circuit.revision)
+  const top = inspect(circuit, plan)
+  const l = JSON.parse(readFileSync(layoutFile))
+  validate('layout', l)
+  let report = null,
+    topologyError = null
+  try {
+    report = evaluate(top, l)
+  } catch (error) {
+    topologyError = error.message
+  }
+  const body = json(l)
+  const artifact_hash = hash(body)
+  const rule_results = judge(registry(), {
+    artifact_hash,
+    version,
+    circuit,
+    evidence: { 'RT-008': l.routes },
+    topologyError,
+    views: measureAll(
+      new Map([[top.id, { top, l, comparison: { report } }]]),
+      { [top.id]: plan.bend_reasons ?? {} },
+    ),
+    overlays: [],
+    hierarchy: circuit.modules.length > 1,
+    operations: false,
+    gates: circuit.modules.some((m) => m.instances.some((n) => n.gate)),
+    expansion: !!circuit.expansion,
+    analysis: existsSync(join(dir, 'analysis.json')),
+    macros: false,
+  })
+  const status = overall(rule_results)
+  const failed = rule_results.filter((r) => r.status === 'FAIL')
+  mkdirSync(out, { recursive: true })
+  writeFileSync(join(out, 'layout.json'), body, { flag: 'wx' })
+  writeFileSync(
+    join(out, 'validation.json'),
+    json({
+      schema_version: '0.1',
+      mode: 'external-layout',
+      artifact_hash,
+      status,
+      topology_error: topologyError,
+      summary: summary(rule_results),
+      unresolved: rule_results
+        .filter(
+          (r) =>
+            r.severity === 'MUST' && ['FAIL', 'NOT_CHECKED'].includes(r.status),
+        )
+        .map((r) => r.rule_id),
+      rule_results,
+    }),
+    { flag: 'wx' },
+  )
+  writeFileSync(
+    join(out, 'review.md'),
+    '# ' +
+      top.id +
+      ' (external layout) / ' +
+      status +
+      '\n\n' +
+      failed
+        .map(
+          (r) =>
+            '- ' +
+            r.rule_id +
+            ' (' +
+            r.severity +
+            ') ' +
+            r.affected_ids.slice(0, 6).join('; '),
+        )
+        .join('\n') +
+      '\n',
+    { flag: 'wx' },
+  )
+  return status
+}
+

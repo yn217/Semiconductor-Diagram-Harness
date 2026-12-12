@@ -4,7 +4,7 @@ import { gateSymbol } from './gates.js'
 import { bounds, font, width, segments, strip, bus } from './layout.js'
 import { check, validate } from './model.js'
 
-const ink = '#20344a',
+export const ink = '#20344a',
   accent = '#c54b09'
 const palette = {
   memory: '#e6ddfa',
@@ -152,6 +152,8 @@ export function png(source) {
     .render()
     .asPng()
 }
+// OVL-002 / OP-002 / OP-009 (2026-12 revision).
+export const OVERLAY = { base: 0.3, baseText: 0.78, arrow: 0.82, text: 1 }
 export function overlay(view, l, op, digest, top) {
   validate('overlay', op)
   check(op.base_layout_hash === digest, 'stale layout hash')
@@ -206,12 +208,13 @@ export function overlay(view, l, op, digest, top) {
             ? reserved.get(route)
             : reserveArrow(route, blocked)
         check(arrow, 'no overlay clearance ' + ref)
+        const tag = `class="op-arrow" data-net="${net}" data-off="${arrow.off}" opacity="${OVERLAY.arrow}"`
         if (arrow.trunk)
-          layer += `<g opacity=".82">${line([arrow.trunk.start, arrow.trunk.end], 6, accent)}</g>`
+          layer += `<g ${tag.replace(arrow.off, arrow.trunk.off)}>${line([arrow.trunk.start, arrow.trunk.end], 6, accent)}</g>`
         const { start, end } = arrow,
           [u, v] = start
         layer +=
-          `<g opacity=".82">${line([start, end], 6, accent)}</g>` +
+          `<g ${tag}>${line([start, end], 6, accent)}</g>` +
           `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
           text(u, v, i + 1, 10, 'middle', 'white')
       }
@@ -230,7 +233,7 @@ export function overlay(view, l, op, digest, top) {
     })
     .join('')
   const style =
-    '<style>#base rect,#base polyline,#base path,#base circle{opacity:0.4}#base text{opacity:0.78}' +
+    `<style>#base rect,#base polyline,#base path,#base circle{opacity:${OVERLAY.base}}#base text{opacity:${OVERLAY.baseText}}` +
     traces +
     '</style>'
   return svg(
