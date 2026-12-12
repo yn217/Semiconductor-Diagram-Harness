@@ -33,3 +33,6 @@ D15: 深いinstance階層と複雑な回路を早期から評価する。docs/21
 
 
 D16: FIFOの種類、Handshake、JPEG等の一定の複雑さを持つアルゴリズムを評価対象とする。docs/22 ALG-001〜005、T18。
+
+
+D17: FIFO、Credit、Backpressure重点評価。docs/23 FC-001〜008、T19。
