@@ -1,6 +1,12 @@
 import { layout, width } from './layout.js'
 import { evaluate, acceptGeometry } from './quality.js'
-import { visible, check } from './model.js'
+import { visible, check, json, hash } from './model.js'
+import { structuredPlan } from './placer.js'
+import { layoutMetrics } from './metrics.js'
+import { readFileSync } from 'node:fs'
+
+// Objective weights and search budget (directive v0.10 §9, §12).
+const CONFIG = JSON.parse(readFileSync(new URL('../config/placement.json', import.meta.url)))
 
 // Functional groups are indivisible placement units. Follow the strongest
 // links first, keeping feedback cycles and disconnected islands deterministic.
@@ -203,6 +209,92 @@ function place(top, plan, rows, variant, pattern) {
   }
   return { ...plan, centers }
 }
+// Placement objective (directive §5). Lower is better. Overlay arrow room
+// (OP-003) dominates, then wire length, bends, crossings and area.
+export function placementCost(top, l, report) {
+  const m = report.metrics
+  const x = layoutMetrics(top, l)
+  const w = CONFIG.weights
+  return (
+    w.missing_arrow * m.missingArrows +
+    m.cost +
+    x.area / w.area_divisor +
+    w.excess_bend * Math.max(0, x.max_bends - 2) +
+    // RT-005: crossings cost more than the 160 in quality.cost alone.
+    w.crossing * m.crossings +
+    x.weighted_length / w.weighted_length_divisor
+  )
+}
+// Search space, most influential first. trunkGap follows trunkOffset.
+const SPACE = {
+  spread: [false, true],
+  pitch: [32, 48],
+  fold: [false, true],
+  gapX: [44, 52, 60],
+  multiGap: [90, 110],
+  trunkOffset: [90, 100, 112],
+  fbReserve: [34, 40, 46],
+  gapY: [20, 24, 28],
+  blockGap: [20, 26, 34],
+}
+const START = {
+  spread: false,
+  pitch: 32,
+  fold: false,
+  gapX: 44,
+  multiGap: 96,
+  trunkOffset: 100,
+  fbReserve: 40,
+  gapY: 24,
+  blockGap: 26,
+}
+// Program-only optimisation loop: structure-aware placement, routing and
+// evaluation, coordinate descent over the placement parameters until no
+// move improves the objective or the budget runs out. No AI in the loop.
+function optimise(top, plan, attempts, budget = { evals: CONFIG.budget.evaluations, ms: CONFIG.budget.milliseconds }) {
+  const t0 = Date.now()
+  const seen = new Map()
+  let evals = 0
+  function run(params) {
+    const k = json(params)
+    if (seen.has(k)) return seen.get(k)
+    evals++
+    let result
+    try {
+      const candidate = structuredPlan(top, plan, { ...params, trunkGap: params.trunkOffset + 50 })
+      const l = layout(top, candidate)
+      const report = acceptGeometry(evaluate(top, l))
+      const cost = placementCost(top, l, report)
+      result = { l, report, cost, params }
+      attempts.push({ variant: 'structured', params, cost: Math.round(cost), ...report.metrics })
+    } catch (e) {
+      result = { cost: Infinity, params }
+      attempts.push({ variant: 'structured', params, error: e.message.slice(0, 120) })
+    }
+    seen.set(k, result)
+    return result
+  }
+  let best = run(START)
+  for (let round = 0; round < 4; round++) {
+    let improved = false
+    for (const [name, values] of Object.entries(SPACE))
+      for (const v of values) {
+        if (evals >= budget.evals || Date.now() - t0 > budget.ms) break
+        if (best.params[name] === v) continue
+        const r = run({ ...best.params, [name]: v })
+        if (r.cost < best.cost - 1e-6) {
+          best = r
+          improved = true
+        }
+      }
+    if (!improved) break
+  }
+  const ranked = [...seen.values()].filter((r) => r.l).sort((a, b) => a.cost - b.cost)
+  const distinct = []
+  for (const r of ranked)
+    if (!distinct.some((d) => hash(json(d.l)) === hash(json(r.l)))) distinct.push(r)
+  return { best: ranked[0], top3: distinct.slice(0, 3), evals, ms: Date.now() - t0 }
+}
 export function choose(top, plan, attempts, comparison = {}) {
   const rows = chains(top),
     radial = star(top, rows),
@@ -231,11 +323,29 @@ export function choose(top, plan, attempts, comparison = {}) {
       attempts.push({ variant, error: e.message })
     }
   }
+  // Structure-aware candidates from the optimisation loop.
+  let structured = null
+  if (variants[0] !== 'fixed') {
+    structured = optimise(top, plan, attempts)
+    comparison.search = {
+      evaluations: structured.evals,
+      ms: structured.ms,
+      top3: structured.top3.map((r) => ({ params: r.params, cost: Math.round(r.cost), layout: r.l })),
+    }
+    if (structured.best) {
+      const entry = { variant: 'structured', params: structured.best.params, ...structured.best.report.metrics, centers: Object.fromEntries(Object.entries(structured.best.l.node_rects).map(([id, r]) => [id, [r.x + r.w / 2, r.y + r.h / 2]])) }
+      attempts.push(entry)
+      solutions.push({ l: structured.best.l, entry, report: structured.best.report })
+    }
+  }
   check(solutions.length, 'no feasible placement ' + JSON.stringify(attempts))
+  for (const s of solutions) s.entry.objective = placementCost(top, s.l, s.report)
   // Refinement uses the selected structural layout as the baseline. Hold
   // physical hints and explicit routes fixed; never resize labels or symbols.
-  const rank = (a, b) =>
-    a.entry.missingArrows - b.entry.missingArrows || a.entry.cost - b.entry.cost
+  // LAY-001: a star whose arms follow the declared groups conveys direction
+  // (e.g. N/S/W/E ports); keep it whenever it is clean.
+  const clean = (e) => e.variant === 'radial' && !e.bends && !e.crossings && !e.missingArrows
+  const rank = (a, b) => Number(clean(b.entry)) - Number(clean(a.entry)) || a.entry.objective - b.entry.objective
   const initial = solutions.sort(rank)[0]
   initial.entry.baseline = true
   comparison.before = initial.l
@@ -254,7 +364,9 @@ export function choose(top, plan, attempts, comparison = {}) {
         [0.86, 1],
         [1, 0.86],
       ]
-  if (variants[0] !== 'fixed')
+  // Uniform rescaling only refines the legacy variants; structured plans
+  // carry pins and frame reserves that a rescale would not preserve.
+  if (variants[0] !== 'fixed' && base.variant !== 'structured')
     for (const [sx, sy] of trials) {
       const variant = base.variant,
         scale = [sx, sy]
@@ -299,6 +411,7 @@ export function choose(top, plan, attempts, comparison = {}) {
           if (m.length > base.length) rejected.push('wire length')
           if (m.subtotal < base.subtotal) rejected.push('readability')
         }
+        entry.objective = placementCost(top, l, report)
         if (rejected.length) entry.rejected = rejected
         else solutions.push({ l, entry, report })
       } catch (e) {
@@ -322,6 +435,7 @@ export function choose(top, plan, attempts, comparison = {}) {
     )
   const best = solutions.sort(rank)[0]
   best.entry.selected = true
+  comparison.selected = best.entry
   comparison.report = best.report
   comparison.baseline = initial.report
   return best.l

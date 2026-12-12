@@ -17,19 +17,20 @@ function sample(id, manual = false) {
 test('T03 CMP-007 T10: dense candidate with identical topology and four parallel arrows', () => {
   const files = build('examples/vector')
   const q = JSON.parse(files['quality.json']).definitions[0]
-  assert.ok(q.changed)
+  // v0.10: the structure-aware optimisation loop replaced uniform rescaling
+  // for this sample. The selected plan must beat every legacy candidate on
+  // the placement objective with the same topology (CMP-007).
   assert.equal(q.layout_hash, hash(files['layout.json']))
-  assert.equal(q.initial_hash, hash(files[q.before_layout]))
-  assert.ok(q.after.area < q.before.area)
+  const selected = q.attempts.find((a) => a.selected)
+  assert.equal(selected.variant, 'structured')
+  const legacy = q.attempts.filter((a) => a.variant !== 'structured' && a.objective != null)
+  assert.ok(legacy.length >= 4)
+  assert.ok(legacy.every((a) => a.objective > selected.objective))
+  assert.ok(q.attempts.filter((a) => a.variant === 'structured' && a.params).length >= 10)
   assert.equal(q.after.missingArrows, 0)
   assert.equal(q.after.crossings, 0)
   assert.equal(q.after.bends, 0)
   assert.equal(q.after.closeGroups, 0)
-  assert.ok(
-    q.attempts.some(
-      (a) => a.missingArrows > 0 && a.rejected?.includes('arrow clearance'),
-    ),
-  )
   assert.equal(q.nodes.length, 20)
   assert.equal(q.groups.length, 4)
   assert.equal(

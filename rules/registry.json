@@ -303,6 +303,7 @@
       "text_hash": "fb3b3b91ea9b839d",
       "tests": {
         "positive": [
+          "placer.test.js: LAY-007: user-fixed centres survive the structured placer",
           "quality.test.js: T03 LAY-007: fixed centers and explicit routes remain unchanged"
         ],
         "negative": [
@@ -868,10 +869,12 @@
       "expected": "コンパクト化前後の資源/Net集合が一致すること。縮小で文字を読めなくしない。横長の許容はArray等の根拠を記録。",
       "text_hash": "4fffbd895882fa7b",
       "tests": {
-        "positive": [],
-        "negative": [
-          "auto.test.js: T03 CMP-007 LAY-007: preserve partial lock and endpoints",
+        "positive": [
+          "placer.test.js: Vector MAC: automatic placement beats the hand placement on area, length, bends and lane gap",
           "quality.test.js: T03 CMP-007 T10: dense candidate with identical topology and four parallel arrows"
+        ],
+        "negative": [
+          "auto.test.js: T03 CMP-007 LAY-007: preserve partial lock and endpoints"
         ]
       },
       "fix": "Adjust placement, pin side or box size; regenerate into a new run directory",

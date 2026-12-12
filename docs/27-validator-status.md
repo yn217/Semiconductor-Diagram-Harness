@@ -1,4 +1,4 @@
-# 規則判定エンジンと Rule Registry の実装状況（v0.9）
+# 規則判定エンジンと Rule Registry の実装状況（v0.9、v0.10 で一部更新）
 
 `harness/rules.js` が docs 内の全規則（現在178件）を判定し、`validation.json` の `rule_results` に記録する。規則の一覧と検査方法は `rules/registry.json`（Rule Registry）で一元管理する。要件は [14-rule-compliance-spec](14-rule-compliance-spec.md) の QA-001〜QA-004 と、開発継続指示 §4。
 
@@ -117,11 +117,11 @@ Circuit IR から構造を認識し、生成先の `structure.json` に出力す
 
 ## 未解決事項
 
-- **配置エンジン（指示 §5〜7 の大半が未着手）:**
+- **配置エンジン:** v0.10 で構造認識に基づく自動配置と最適化ループを追加した。詳細と残りの課題は [28-placement-engine](28-placement-engine.md) を参照。以下は v0.9 時点の記述:
   - 構造別の配置方式、階層間の協調配置、端子位置の最適化、Graph Compaction、非展開インスタンスの小型化、Issue/Arbiter の巨大な縦長箱の解消（SQ-005）は未実装
   - ELK / libavoid / OR-Tools / Graphviz の比較評価も未実施
 - **cache 作例が FAIL（LAY-002）:** requested と allocate の配線が、placement.json の手置きビアで迂回させられている。ビアを外すとルーターが `wire collision` で失敗するため、ルーターの能力不足として残っている。
-- **RT-010:** detail の係数幹線（weight→mul3、3曲がり）と cache の allocate に理由の記録がない。
+- **RT-010:** v0.10 から、認識した Feedback ループには理由を自動で付ける（判定は NOT_CHECKED のまま）。v0.9 時点では、detail の係数幹線（weight→mul3、3曲がり）と cache の allocate に理由の記録がない。
 - **検査器が未実装の規則（112件）:** LAY-001/004〜008、CMP-002〜006/008/009、FLOW-002〜006、SYM-*、RT-004/005/007/009/011/012/014、OVL-001/003/004、OP-001/003〜005/008/010、GL-001〜003、FF-001/003/005/006、SC-*、QA-006/007、SQ-001/003〜007/009/010、上流で追加された FC-*、ほか。
 - **目視レビューが必要な規則（30件）:** G08、QA-005、OP-011、GOLD-*、REF-*、CX-*、TEST-*、ALG-*。独立レビューは未実施。
 - **数値範囲の矛盾検出:** 対象は opacity と offset だけ。他のパラメーターには未対応。

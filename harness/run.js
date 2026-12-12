@@ -61,11 +61,19 @@ export function registry() {
   )
   return rules
 }
-export function build(dir, operationFile) {
+// Placement mode: 'file' uses INPUT/placement.json when present, 'auto'
+// ignores it and runs the structure-aware optimiser. A run directory keeps
+// its mode in manifest.json so that validate/overlay rebuild identically.
+const modeOf = (dir) =>
+  existsSync(join(dir, 'manifest.json'))
+    ? (read(dir, 'manifest.json').placement ?? 'file')
+    : 'file'
+export function build(dir, operationFile, placement = modeOf(dir)) {
   const circuit = read(dir, 'circuit.json'),
-    plan = existsSync(join(dir, 'placement.json'))
-      ? read(dir, 'placement.json')
-      : automatic(circuit.revision)
+    plan =
+      placement !== 'auto' && existsSync(join(dir, 'placement.json'))
+        ? read(dir, 'placement.json')
+        : automatic(circuit.revision)
   const top = inspect(circuit, plan)
   const current = makeView(top, plan)
   const { l, view, attempts } = current
@@ -299,6 +307,7 @@ export function build(dir, operationFile) {
   })
   files['manifest.json'] = json({
     version,
+    placement,
     node: process.version,
     font,
     seed: null,
@@ -380,12 +389,12 @@ function controlOnly(results) {
         '。ARCH-003 では残してよいが、図で役割が伝わるか目視で確認する。'
     : ''
 }
-export function generate(dir, out, operationFile) {
+export function generate(dir, out, operationFile, placement) {
   check(!existsSync(out), 'output exists: ' + out)
   let files
   try {
     if (operationFile) verify(dir)
-    files = build(dir, operationFile)
+    files = build(dir, operationFile, placement ?? modeOf(dir))
   } catch (error) {
     mkdirSync(out, { recursive: true })
     writeFileSync(

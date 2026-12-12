@@ -55,6 +55,26 @@ function segDistance(p, [[x, y], [u, v]]) {
   const cy = Math.max(Math.min(y, v), Math.min(p[1], Math.max(y, v)))
   return Math.hypot(p[0] - cx, p[1] - cy)
 }
+// Box size from text and pin offsets; shared with the placer so that the
+// placement and the drawn geometry agree exactly.
+export function boxSize(n, pins) {
+  if (n.gate) return gateSize(n)
+  let w =
+    Math.max(width(n.label), width(n.detail || '', 11)) +
+    // CMP-001 / LAY-005: 5 px each side (upper end of 3-5 px). The register
+    // clock mark (4 px) and memory inner frame (2.5 px) fit inside it.
+    10 +
+    (n.type === 'fifo' ? 8 : 0)
+  let h = n.detail ? 34 : 20
+  for (const port of n.ports) {
+    const pin = pins?.[n.id + '.' + port.id]
+    if (!pin) continue
+    const size = 2 * (Math.abs(pin.offset) + 8)
+    if (['left', 'right'].includes(pin.side)) h = Math.max(h, size)
+    else w = Math.max(w, size)
+  }
+  return { w, h }
+}
 export function layout(top, plan, spacing = 0) {
   plan = symbolPlan(top, plan)
   const nodes = Object.create(null),
@@ -66,21 +86,7 @@ export function layout(top, plan, spacing = 0) {
     headings = []
   for (const n of top.instances) {
     const [x, y] = plan.centers[n.id]
-    let w =
-      Math.max(width(n.label), width(n.detail || '', 11)) +
-      // CMP-001 / LAY-005: 5 px each side (upper end of 3-5 px). The register
-      // clock mark (4 px) and memory inner frame (2.5 px) fit inside it.
-      10 +
-      (n.type === 'fifo' ? 8 : 0)
-    let h = n.detail ? 34 : 20
-    for (const port of n.ports) {
-      const pin = plan.pins?.[n.id + '.' + port.id]
-      if (!pin) continue
-      const size = 2 * (Math.abs(pin.offset) + 8)
-      if (['left', 'right'].includes(pin.side)) h = Math.max(h, size)
-      else w = Math.max(w, size)
-    }
-    if (n.gate) ({ w, h } = gateSize(n))
+    const { w, h } = boxSize(n, plan.pins)
     const rect = (nodes[n.id] = { x: x - w / 2, y: y - h / 2, w, h })
     for (const o of obstacles)
       check(!overlaps(o, rect), 'node overlap ' + n.id + ' ' + o.id)
@@ -92,7 +98,10 @@ export function layout(top, plan, spacing = 0) {
       7,
     )
     r.y -= 15
-    r.h += 15
+    // Reserved room inside the frame (feedback return tracks and junctions).
+    const margin = plan.group_margin?.[g.id] ?? {}
+    r.h += 15 + (margin.bottom ?? 0)
+    r.w += margin.right ?? 0
     r.w = Math.max(r.w, width(g.label, 11) + 14)
     for (const o of obstacles)
       check(
@@ -166,18 +175,22 @@ export function layout(top, plan, spacing = 0) {
       )
     if (plan.auto && !locked(net))
       targets.sort((a, b) => distance(b) - distance(a))
+    // A planner may name the sink routed first (e.g. a feedback loop, so the
+    // loop stays local and forward sinks branch off its first segment).
+    const first = plan.primary?.[id]
+    if (first) targets.sort((a, b) => Number(key(b) === first) - Number(key(a) === first))
     const stroke = pen(net.physical_width_bits)
     for (const [i, b] of targets.entries()) {
       const [end, dst] = terminal(b)
       const branch = i
-        ? branchRoute(end, dst, obstacles, wires, stroke, id)
+        ? branchRoute(end, dst, obstacles, wires, stroke, id, !!plan.auto)
         : null
       const via = branch
         ? branch.via
         : locked(net)
           ? plan.via[id]
           : plan.auto
-            ? findRoute(start, end, src, dst, obstacles, wires, stroke, id)
+            ? findRoute(start, end, src, dst, obstacles, wires, stroke, id, undefined, true)
             : []
       const p = branch
         ? branch.start
@@ -234,8 +247,13 @@ export function layout(top, plan, spacing = 0) {
     const candidates = []
     for (const pair of segments(points).sort((a, b) => length(b) - length(a))) {
       const [[x, y], [u, v]] = pair
-      for (const sign of [-1, 1])
-        for (const f of [0.5, 0.35, 0.65]) {
+      // Automatic plans pair both sides of each position (see clearance
+      // below); fixed plans keep the original order so that hand-made
+      // layouts are reproduced unchanged.
+      const order = plan.auto
+        ? [0.5, 0.35, 0.65].flatMap((f) => [[-1, f], [1, f]])
+        : [-1, 1].flatMap((sign) => [0.5, 0.35, 0.65].map((f) => [sign, f]))
+      for (const [sign, f] of order) {
           const cx = x + (u - x) * f,
             cy = y + (v - y) * f
           candidates.push({
@@ -268,6 +286,17 @@ export function layout(top, plan, spacing = 0) {
               r.x + w < g.x + g.w &&
               r.y + h < g.y + g.h),
         )
+    // Of the two sides of a segment, prefer the one with more room to other
+    // nets' wires; the other side then keeps space for operation arrows.
+    const clearance = (r) => {
+      const c = [r.x + r.w / 2, r.y + r.h / 2]
+      return Math.min(60, ...others.map((s) => segDistance(c, s)))
+    }
+    if (plan.auto) for (let i = 0; i + 1 < candidates.length; i += 2) {
+      const a = candidates[i],
+        b = candidates[i + 1]
+      if (clearance(b) > clearance(a) + 4) [candidates[i], candidates[i + 1]] = [b, a]
+    }
     route.label =
       candidates.find((r) => free(r) && unambiguous(r)) ?? candidates.find(free)
     check(route.label, 'no bus label space ' + id)

@@ -48,14 +48,29 @@ export function recognize(top) {
   for (const v of ids) if (!idx.has(v)) strong(v)
   const comp = new Map()
   sccs.forEach((c, i) => c.forEach((v) => comp.set(v, i)))
+  // Feedback edges: back edges of a DFS inside each SCC, started from the
+  // members entered from outside the loop (e.g. ADD before its accumulator
+  // register), so that only the returning edge is feedback.
+  const back = new Set()
+  for (const c of sccs) {
+    const members = new Set(c)
+    const entries = c.filter((v) => [...inn.get(v)].some((u) => !members.has(u)))
+    const state = new Map()
+    const dfs = (v) => {
+      state.set(v, 1)
+      for (const w of out.get(v)) {
+        if (!members.has(w)) continue
+        if (state.get(w) === 1) back.add(v + '>' + w)
+        else if (!state.get(w)) dfs(w)
+      }
+      state.set(v, 2)
+    }
+    for (const v of [...entries, ...c]) if (!state.get(v)) dfs(v)
+  }
   const feedbackNets = nets
     .flatMap((n) =>
       n.sinks
-        .filter(
-          (s) =>
-            comp.has(n.source.instance_id) &&
-            comp.get(n.source.instance_id) === comp.get(s.instance_id),
-        )
+        .filter((s) => back.has(n.source.instance_id + '>' + s.instance_id))
         .map((s) => n.id + '>' + s.instance_id + '.' + s.port_id),
     )
     .sort()

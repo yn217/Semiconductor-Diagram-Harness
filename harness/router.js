@@ -13,11 +13,15 @@ export function findRoute(
   stroke,
   id,
   parent,
+  extended = false,
 ) {
   const [x, y] = start,
     [u, v] = end
   let best,
-    cost = Infinity
+    cost = Infinity,
+    // Interior segments shorter than this are rejected; relaxed once, below,
+    // for an unavoidable small jog between misaligned pins.
+    minInterior = 14
   function consider(via) {
     const path = [start, ...via, end]
     if (segments(path).some(([[a, b], [c, d]]) => (a === c) === (b === d)))
@@ -25,10 +29,11 @@ export function findRoute(
     const p = anchor(start, path[1], src, id),
       q = anchor(end, path.at(-2), dst, id)
     let score = via.length * 32
-    for (const pair of segments([p, ...via, q])) {
+    const all = segments([p, ...via, q])
+    for (const [k, pair] of all.entries()) {
       const [[a, b], [c, d]] = pair
       const length = Math.abs(c - a) + Math.abs(d - b)
-      if (length < 14) return
+      if (length < (k && k < all.length - 1 ? minInterior : 14)) return
       score += length
       if (score >= cost) return
       const band = strip(pair, stroke / 2 + 4)
@@ -67,6 +72,18 @@ export function findRoute(
   consider([[u, y]])
   const xs = new Set([(x + u) / 2]),
     ys = new Set([(y + v) / 2])
+  // Parallel tracks beside the midpoint, so that several wires can share a
+  // channel between two columns or rows without overlapping.
+  // Automatic plans only (fixed plans reproduce their reviewed geometry).
+  if (extended) for (const step of [10, -10, 20, -20, 30, -30, 40, -40]) {
+    xs.add((x + u) / 2 + step)
+    ys.add((y + v) / 2 + step)
+  }
+  // Tight detours next to either terminal (local feedback loops).
+  if (extended) for (const step of [16, -16, 24, -24]) {
+    xs.add(x + step).add(u + step)
+    ys.add(y + step).add(v + step)
+  }
   for (const o of obstacles) {
     xs.add(o.x - 32).add(o.x + o.w + 32)
     ys.add(o.y - 40).add(o.y + o.h + 30)
@@ -99,6 +116,14 @@ export function findRoute(
         ])
       }
   }
+  if (!best && !parent && extended) {
+    minInterior = 4
+    for (const a of [...xs].sort((p, q) => Math.abs(p - (x + u) / 2) - Math.abs(q - (x + u) / 2)).slice(0, 12))
+      consider([
+        [a, y],
+        [a, v],
+      ])
+  }
   if (parent) return best && { via: best, cost }
   check(best, 'no automatic route ' + id)
   return best
@@ -106,13 +131,17 @@ export function findRoute(
 
 // A branch starts strictly inside an earlier segment of this same net.
 // The projected sink and a few interior tracks bound the search.
-export function branchRoute(end, dst, obstacles, wires, stroke, id) {
+export function branchRoute(end, dst, obstacles, wires, stroke, id, extended = false) {
   let best
+  const search = (dense) => {
   for (const parent of wires.filter((w) => w.id === id)) {
     const { x, y, w, h, vertical } = parent
     const length = vertical ? h : w
     const projection = vertical ? end[1] - y : end[0] - x
+    // Dense samples along the parent segment only as a fallback.
+    const extra = dense ? Array.from({ length: Math.min(24, Math.floor(length / 12)) }, (_, i) => 16 + i * 12) : []
     for (const d of new Set([
+      ...extra,
       projection,
       // RT-010 / LAY-002: a sink port on the top or bottom edge cannot be
       // entered from a junction at its own height without a U-turn. Branch
@@ -142,11 +171,15 @@ export function branchRoute(end, dst, obstacles, wires, stroke, id) {
         stroke,
         id,
         parent,
+        extended,
       )
       if (candidate && (!best || candidate.cost < best.cost))
         best = { ...candidate, start }
     }
   }
+  }
+  search(false)
+  if (!best && extended) search(true)
   check(best, 'no junction for ' + id)
   return best
 }

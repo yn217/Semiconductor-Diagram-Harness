@@ -123,7 +123,9 @@ function measure(id, { top, l, comparison }, reasons = {}) {
       length: round(len),
       direct: round(direct),
       feedback: feedback.has(tag),
-      reason: reasons[tag] ?? null,
+      // A recognised feedback loop (exit, return track, entry) is its own
+      // documented reason; RT-010 still leaves it NOT_CHECKED, never PASS.
+      reason: reasons[tag] ?? (feedback.has(tag) ? 'feedback return loop (structure.js SCC)' : null),
     })
   }
   out.penetrations = [...new Set(out.penetrations)]
