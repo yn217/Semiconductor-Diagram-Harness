@@ -18,3 +18,18 @@
 
 ## 状態
 初期仕様策定段階。実装・検証済みの機能はまだない。数値閾値や技術選定は初期案であり、標準図による評価後に確定する。
+
+## 詳細仕様（第2回レビュー追記）
+- [06-compact-layout-spec](docs/06-compact-layout-spec.md)
+- [07-datapath-flow-spec](docs/07-datapath-flow-spec.md)
+- [08-hierarchy-grouping-spec](docs/08-hierarchy-grouping-spec.md)
+- [09-physical-layout-spec](docs/09-physical-layout-spec.md)
+- [10-symbol-library-spec](docs/10-symbol-library-spec.md)
+- [11-routing-spec](docs/11-routing-spec.md)
+- [12-operation-overlay-spec](docs/12-operation-overlay-spec.md)
+- [13-golden-reference-spec](docs/13-golden-reference-spec.md)
+- [14-rule-compliance-spec](docs/14-rule-compliance-spec.md)
+- [15-external-references](docs/15-external-references.md)
+- [16-data-schema-spec](docs/16-data-schema-spec.md)
+- [17-implementation-test-spec](docs/17-implementation-test-spec.md)
+- [18-requirements-traceability](docs/18-requirements-traceability.md)
