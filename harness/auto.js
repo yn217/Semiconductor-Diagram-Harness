@@ -4,6 +4,7 @@ import { visible, check, json, hash, key } from './model.js'
 import { structuredPlan } from './placer.js'
 import { combPlan, arrayOf } from './comb.js'
 import { treePlan } from './tree.js'
+import { parallelPlan } from './parallel.js'
 import { xbarPlan } from './xbar.js'
 import { labelReport } from './labels.js'
 import { layoutMetrics } from './metrics.js'
@@ -463,6 +464,23 @@ export function choose(top, plan, attempts, comparison = {}) {
           }
         }
   }
+  // Parallel lane candidates (parallel.js): split -> lanes -> merge.
+  if (variants[0] !== 'fixed')
+    for (const laneGap of [26, 40])
+      for (const colGap of [56, 72]) {
+        const params = { laneGap, colGap }
+        try {
+          const candidate = parallelPlan(top, plan, params)
+          if (!candidate) break
+          const l = layout(top, candidate)
+          const report = acceptGeometry(evaluate(top, l))
+          const entry = { variant: 'lanes', params, ...report.metrics, centers: candidate.centers }
+          attempts.push(entry)
+          solutions.push({ l, entry, report })
+        } catch (e) {
+          attempts.push({ variant: 'lanes', params, error: e.message.slice(0, 120) })
+        }
+      }
   // Reduction tree candidates (tree.js): column gaps only.
   if (variants[0] !== 'fixed')
     for (const colGap of [56, 72])
@@ -602,6 +620,7 @@ export function choose(top, plan, attempts, comparison = {}) {
     'ambiguousLabels',
     'detours',
     'ink',
+    'repeatMismatch',
   ]
   for (const { entry } of solutions)
     entry.pareto = !solutions.some(
@@ -614,7 +633,7 @@ export function choose(top, plan, attempts, comparison = {}) {
   // over the one that dominates it; the weighted cost breaks ties on the
   // front. The clean radial star (LAY-001) keeps its priority.
   const front = (s) => (s.entry.pareto ? 0 : 1)
-  const best = solutions.sort((a, b) => Number(clean(b.entry)) - Number(clean(a.entry)) || front(a) - front(b) || a.entry.detours - b.entry.detours || a.entry.objective - b.entry.objective)[0]
+  const best = solutions.sort((a, b) => Number(clean(b.entry)) - Number(clean(a.entry)) || front(a) - front(b) || a.entry.detours - b.entry.detours || a.entry.repeatMismatch - b.entry.repeatMismatch || a.entry.objective - b.entry.objective)[0]
   best.entry.selected = true
   comparison.selected = best.entry
   comparison.report = best.report

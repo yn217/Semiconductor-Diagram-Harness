@@ -239,7 +239,7 @@ export function evaluate(top, l) {
     fill: round(fill),
     subtotal,
     maximum: (paths ? 35 : 20) - (labeled.length ? 0 : 5),
-    ...visualMetrics(l),
+    ...visualMetrics(l, top),
   }
   metrics.cost =
     length +

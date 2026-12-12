@@ -197,6 +197,13 @@ Bank ごとに 7 本の配線が列の間の通路を通るが、ルーターが
 - **結果（`examples/noc5`、Astra の NOC5、2026-12-13）:** 修正前は上位図の配置で失敗していた。Switch テンプレートの候補は交差 0、曲がり 0、面積 190,629（`samples/noc5/after-xbar.png`）。その後、制御専用のグループ Member をグループの枠内に置く修正（`harness/placer.js`）で汎用の `structured` 候補も成功し、交差 0・曲がり 0・面積 157,815 と全軸で上回ったため、Pareto 選択（docs/33）でそちらが選ばれる（`samples/noc5/after-selected.png`）。
 - **残る課題:** Output RR は制御線を通常図で省くため、配線のない箱に見える。Crossbar の箱は 5 本の行に合わせて縦長である（VIEW-004、SHOULD）。Ingress の下位図に LAY-002 と動作矢印の FAIL がある。
 
+#### 並列レーン テンプレート
+
+分岐器（例: VC demux）が 2 つ以上の IR グループ（レーン）へ 1 本ずつ Net を出し、各レーンが 1 つの合流器（例: VC MUX）へ戻る構造に使う（`harness/parallel.js`）。
+- **配置:** 分岐器を左、レーンを上下に同じ間隔で並べ、合流器を右に置く。分岐器より前の鎖と合流器より後の鎖は同じ高さに並べる。
+- **レーン内:** 各レーンの入口を同じ x に置く。レーンの出力 Net を読むだけの Instance（例: XY compare）は、駆動元の右下に置き、レーンの配線が合流器へ直進するようにする。全レーンで相対位置が一致する。
+- **結果（NOC5 の Ingress、2026-12-13）:** この候補は交差 0、迂回 0、曲がり 8、面積 233,730 で、2 本の VC レーンが同じ形に揃う（`samples/noc5/ingress-lanes-candidate.png`）。最初は Pareto 選択で、より小さい汎用の候補（面積 178,640、曲がり 4）が選ばれた。その候補では、レーンへの入り方が VC 0 と VC 1 で異なっていた。繰り返し構造の一致度 `repeatMismatch`（docs/33）を評価軸に加えた後は、レーンの揃った候補が選ばれる（面積 215,514、曲がり 8、`samples/noc5/ingress-auto.png`）。
+
 ## 現時点の範囲と未対応
 
 - 外部 Port 群の分割（VIEW-006）は Detail 表示でも行う。分割すると手置き配置（Circuit IR の Port を参照）が使えないため、自動配置で生成し、manifest.json に記録する。Mask combine では Launch の縦長の箱が 8 個の入力 Port 記号になり、Result も出力 Port 記号になった。Port 群の点線枠は付けていない。枠の見出しが先頭の Port を経路からずらす配置上の制約があるため、Port 名に群の名前を含めている（例: Launch q0）。

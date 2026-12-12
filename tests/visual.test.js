@@ -25,3 +25,18 @@ test('visual metrics: a detour and a doubled stroke are measured', () => {
   assert.equal(visualMetrics(thick).ink, 2 * visualMetrics(straight).ink)
   assert.equal(visualMetrics(straight).straight, 1)
 })
+
+test('visual metrics: repeated groups that differ are counted (repeatMismatch)', async () => {
+  const { project } = await import('../harness/model.js')
+  const { automatic } = await import('../harness/hierarchy.js')
+  const { parallelPlan } = await import('../harness/parallel.js')
+  const { layout } = await import('../harness/layout.js')
+  const c = JSON.parse(readFileSync('examples/noc5/circuit.json'))
+  const top = project(c.modules.find((m) => m.id === 'Ingress'))
+  const l = layout(top, parallelPlan(top, automatic(c.revision)))
+  assert.equal(visualMetrics(l, top).repeatMismatch, 0)
+  // Move one lane's tap: the two Queue groups no longer match.
+  const moved = structuredClone(l)
+  moved.node_rects.xy1.x += 8
+  assert.equal(visualMetrics(moved, top).repeatMismatch, 1)
+})

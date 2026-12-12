@@ -6,7 +6,7 @@ import { labelReport } from './labels.js'
 const len = ([[a, b], [c, d]]) => Math.abs(c - a) + Math.abs(d - b)
 const round = (x) => Math.round(x * 100) / 100
 
-export function visualMetrics(l) {
+export function visualMetrics(l, top) {
   const routes = l.routes
   // Visual Ink: drawn wire area (stroke × length); a double line or a
   // detour costs ink, a bundle trunk saves it.
@@ -36,5 +36,38 @@ export function visualMetrics(l) {
   }).length
   // Port alignment: share of routes drawn as one straight segment.
   const straight = routes.length ? round(routes.filter((r) => r.points.length === 2).length / routes.length) : 1
-  return { ink: Math.round(ink), ambiguousLabels: ambiguous, peakDensity, detours, straight }
+  return { ink: Math.round(ink), ambiguousLabels: ambiguous, peakDensity, detours, straight, repeatMismatch: top ? repeatMismatch(l, top) : 0 }
+}
+
+// Repetition consistency: groups with the same member types (in declaration
+// order) are repeats of one structure. Each must place its members at the
+// same offsets from its frame, and its wires must enter and leave each member
+// from the same directions. Returns the number of repeat groups that differ
+// from the first one of their kind.
+function repeatMismatch(l, top) {
+  const inst = new Map(top.instances.map((n) => [n.id, n]))
+  const dir = ([[a, b], [c, d]]) => (c > a ? 'R' : c < a ? 'L' : d > b ? 'D' : 'U')
+  const sig = (g) => {
+    const fr = l.group_rects[g.id]
+    if (!fr) return null
+    return g.member_ids.map((id) => {
+      const r = l.node_rects[id]
+      if (!r) return 'missing'
+      const ins = l.routes.filter((x) => (x.sink?.instance_id ?? top.nets.find((n) => n.id === x.net_id)?.sinks[0]?.instance_id) === id).map((x) => dir(segments(x.points).at(-1))).sort().join('')
+      const outs = l.routes.filter((x) => !x.junction && top.nets.find((n) => n.id === x.net_id)?.source.instance_id === id).map((x) => dir(segments(x.points)[0])).sort().join('')
+      return [inst.get(id)?.type, Math.round(r.x - fr.x), Math.round(r.y - fr.y), ins, outs].join(':')
+    }).join('|')
+  }
+  const kinds = new Map()
+  for (const g of top.groups) {
+    const k = g.member_ids.map((id) => inst.get(id)?.type).join(',')
+    kinds.set(k, [...(kinds.get(k) ?? []), g])
+  }
+  let bad = 0
+  for (const gs of kinds.values()) {
+    if (gs.length < 2) continue
+    const first = sig(gs[0])
+    for (const g of gs.slice(1)) if (sig(g) !== first) bad++
+  }
+  return bad
 }
