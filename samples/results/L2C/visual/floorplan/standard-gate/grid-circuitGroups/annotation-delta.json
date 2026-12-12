@@ -1,0 +1,67 @@
+{
+  "before": {
+    "legal": false,
+    "counts": {
+      "HG-008": 5
+    },
+    "violations": [
+      {
+        "rule": "HG-008",
+        "id": "node:issue",
+        "message": "記号内文字「Bank dispatch」と機能グループ枠の衝突"
+      },
+      {
+        "rule": "HG-008",
+        "id": "net:req0",
+        "message": "バス幅ラベル「200」と機能グループ枠の衝突"
+      },
+      {
+        "rule": "HG-008",
+        "id": "net:req2",
+        "message": "バス幅ラベル「200」と機能グループ枠の衝突"
+      },
+      {
+        "rule": "HG-008",
+        "id": "net:fill2",
+        "message": "バス幅ラベル「520」と機能グループ枠の衝突"
+      },
+      {
+        "rule": "HG-008",
+        "id": "net:rsp3",
+        "message": "バス幅ラベル「144」と機能グループ枠の衝突"
+      }
+    ]
+  },
+  "after": {
+    "legal": true,
+    "counts": {},
+    "violations": []
+  },
+  "changes": [
+    {
+      "group": "lower",
+      "from": 233,
+      "to": 198
+    },
+    {
+      "net": "req0",
+      "dx": -3,
+      "dy": 0
+    },
+    {
+      "net": "req2",
+      "dx": 3,
+      "dy": 0
+    },
+    {
+      "net": "fill2",
+      "dx": 9,
+      "dy": 0
+    },
+    {
+      "net": "rsp3",
+      "dx": 0,
+      "dy": 6
+    }
+  ]
+}

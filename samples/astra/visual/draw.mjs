@@ -241,6 +241,21 @@ export function render(data, file, op = '', steps = []) {
   text(24, 49, caption, 14, '#405674', 400, 'start')
   text(W - 22, 30, op || 'BASE', 18, ink, 700, 'end')
   text(W - 22, 49, '1 GHz   /   widths in bits', 13, ink, 400, 'end')
+  if (data.legend) {
+    const item = (W - 48) / data.legend.length
+    for (const [i, { name, width, color, stroke }] of data.legend.entries()) {
+      const x = 24 + i * item
+      path(
+        [
+          [x, 82],
+          [x + 28, 82],
+        ],
+        data.monochrome ? ink : color,
+        stroke,
+      )
+      text(x + 36, 86, name + '  ' + width + ' bit', 13, ink, 400, 'start')
+    }
+  }
   const explanations = steps.map(([_, s], i) => i + 1 + ' ' + s)
   if (explanations.length) {
     const rows = Math.ceil(explanations.length / 3),
@@ -280,7 +295,10 @@ export function render(data, file, op = '', steps = []) {
       'start',
     )
   }
-  for (const [k, { x, y, w, h, label, sub, type }] of Object.entries(nodes)) {
+  for (const [
+    k,
+    { x, y, w, h, label, sub, type, symbolType, longSide },
+  ] of Object.entries(nodes)) {
     const X = x + w / 2,
       Y = y + h / 2
     svg += '<g id="node-' + k + '">'
@@ -294,7 +312,69 @@ export function render(data, file, op = '', steps = []) {
         compute: '#fff1de',
         port: '#f1f5f9',
       }[type] || '#eef4fa'
-    rect(x, y, w, h, fill, ink, 'stroke-width="1.6"')
+    if (symbolType === 'selector' || symbolType === 'distributor') {
+      const inset = 9
+      const side = longSide ?? (symbolType === 'selector' ? 'W' : 'E')
+      const bevel = {
+        W: [
+          [x, y],
+          [x + w, y + inset],
+          [x + w, y + h - inset],
+          [x, y + h],
+        ],
+        E: [
+          [x, y + inset],
+          [x + w, y],
+          [x + w, y + h],
+          [x, y + h - inset],
+        ],
+        N: [
+          [x, y],
+          [x + w, y],
+          [x + w - inset, y + h],
+          [x + inset, y + h],
+        ],
+        S: [
+          [x + inset, y],
+          [x + w - inset, y],
+          [x + w, y + h],
+          [x, y + h],
+        ],
+      }[side]
+      for (const route of routes) {
+        const p =
+          route.src?.instance_id === k
+            ? route.pts[0]
+            : route.dst?.instance_id === k
+              ? route.pts.at(-1)
+              : null
+        if (!p) continue
+        const [px, py] = p
+        const vertical = px === x || px === x + w
+        const intersections = bevel.flatMap(([a, b], i) => {
+          const [u, v] = bevel[(i + 1) % bevel.length]
+          const t = vertical ? (py - b) / (v - b) : (px - a) / (u - a)
+          return Number.isFinite(t) && t >= 0 && t <= 1
+            ? [[a + (u - a) * t, b + (v - b) * t]]
+            : []
+        })
+        intersections.sort(
+          (a, b) =>
+            Math.hypot(a[0] - px, a[1] - py) - Math.hypot(b[0] - px, b[1] - py),
+        )
+        const edge = intersections[0]
+        if (edge && Math.hypot(edge[0] - px, edge[1] - py) > 0.05)
+          path([p, edge], ink, 1.25)
+      }
+      svg +=
+        '<polygon points="' +
+        bevel.join(' ') +
+        '" fill="' +
+        fill +
+        '" stroke="' +
+        ink +
+        '" stroke-width="1.6"/>'
+    } else rect(x, y, w, h, fill, ink, 'stroke-width="1.6"')
     if (type === 'fifo')
       for (let j of [5, 10])
         path(
@@ -324,7 +404,7 @@ export function render(data, file, op = '', steps = []) {
         '#178177',
         3,
       )
-    if (type === 'switch' || type === 'control') {
+    if (!symbolType && (type === 'switch' || type === 'control')) {
       let t = label.includes('demux') || label.includes('ID')
       const p = [
         [-10, -6],
@@ -350,7 +430,7 @@ export function render(data, file, op = '', steps = []) {
       X +
       (type === 'fifo'
         ? 5
-        : (type === 'switch' || type === 'control') && h <= 76
+        : !symbolType && (type === 'switch' || type === 'control') && h <= 76
           ? 11
           : 0)
     text(cx, Y + (sub ? -2 : 5), label, 15, ink, 700)
@@ -358,7 +438,7 @@ export function render(data, file, op = '', steps = []) {
     svg += '</g>'
   }
   const badges = []
-  for (const { k, pts, bits, color, badge } of routes) {
+  for (const { k, pts, bits, color, badge, stroke } of routes) {
     const idx = steps.findIndex(([ids]) => ids.split(' ').includes(k))
     const wait =
       idx >= 0 &&
@@ -373,12 +453,12 @@ export function render(data, file, op = '', steps = []) {
         ? '#bbc6d2'
         : data.monochrome
           ? ink
-          : colors[color]
+          : (data.palette ?? colors)[color]
     const width = active
       ? data.busCap
         ? 3.5
         : 4
-      : Math.min(data.busCap ?? 3.3, 1 + Math.log2(bits) / 5)
+      : (stroke ?? Math.min(data.busCap ?? 3.3, 1 + Math.log2(bits) / 5))
     svg +=
       '<g data-net="' +
       k +
@@ -390,7 +470,13 @@ export function render(data, file, op = '', steps = []) {
       bits +
       ' bit</title>'
     path(pts, 'white', width + 3)
-    path(pts, c, width, wait ? 'stroke-dasharray="6 4"' : '')
+    path(
+      pts,
+      c,
+      width,
+      (wait ? 'stroke-dasharray="6 4" ' : '') +
+        (active && data.operationNumberOnly ? 'stroke-opacity=".82"' : ''),
+    )
     const [x, y] = pts.at(-1),
       [u, v] = pts.at(-2),
       dx = Math.sign(x - u),
@@ -438,7 +524,13 @@ export function render(data, file, op = '', steps = []) {
     badges.push([
       X,
       Y,
-      active ? (wait ? 'HOLD' : String(idx + 1) + ' · ' + bits) : String(bits),
+      active
+        ? wait
+          ? 'HOLD'
+          : data.operationNumberOnly
+            ? String(idx + 1)
+            : String(idx + 1) + ' · ' + bits
+        : String(bits),
       c,
       active,
     ])

@@ -446,12 +446,11 @@ for (const a of valid) a.penalty = +penalty(a).toFixed(3)
 const order = (a, b) => a.penalty - b.penalty || a.length - b.length
 for (const columns of [1, 4, 2]) {
   const best = valid.filter((a) => a.columns === columns).sort(order)[0]
-  if (best)
-    render(
-      best.layout,
-      dir + { 1: 'vertical', 4: 'horizontal', 2: 'grid' }[columns],
-    )
-  else {
+  if (best) {
+    const tag = { 1: 'vertical', 4: 'horizontal', 2: 'grid' }[columns]
+    render(best.layout, dir + tag)
+    if (columns === 2) save(dir + 'grid-placement.json', best.layout)
+  } else {
     const near = attempts
       .filter((a) => a.columns === columns)
       .sort((a, b) => failure(a) - failure(b))[0]

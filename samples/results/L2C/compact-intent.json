@@ -1,0 +1,195 @@
+{
+  "scope": "L2C",
+  "title": "L2 cache controller",
+  "caption": "4 banks × 32 KiB   ·   1 GHz   ·   Clients 2 × 16 GB/s payload   ·   Line port 64 GB/s peak",
+  "arrayLabel": "BANK ARRAY",
+  "array": [
+    "b0",
+    "b1",
+    "b2",
+    "b3"
+  ],
+  "symbols": {
+    "issue": "distributor",
+    "fill": "distributor",
+    "mem": "selector",
+    "reply": "selector"
+  },
+  "transfers": {
+    "request": {
+      "side": "W",
+      "hub": "issue",
+      "queues": [
+        "req0",
+        "req1"
+      ],
+      "color": "#315D91",
+      "stroke": 2.1,
+      "nets": [
+        "in0",
+        "in1",
+        "req0",
+        "req1",
+        "req2",
+        "req3"
+      ],
+      "label": "Request",
+      "width": 200
+    },
+    "refill": {
+      "side": "N",
+      "hub": "fill",
+      "queues": [
+        "ret"
+      ],
+      "color": "#367B65",
+      "stroke": 3.25,
+      "nets": [
+        "response",
+        "fill0",
+        "fill1",
+        "fill2",
+        "fill3"
+      ],
+      "label": "Refill",
+      "width": 520
+    },
+    "command": {
+      "side": "E",
+      "hub": "mem",
+      "queues": [
+        "cmd"
+      ],
+      "color": "#795A91",
+      "stroke": 3.55,
+      "nets": [
+        "memory",
+        "cmd0",
+        "cmd1",
+        "cmd2",
+        "cmd3"
+      ],
+      "label": "Memory command",
+      "width": 560
+    },
+    "response": {
+      "side": "S",
+      "hub": "reply",
+      "queues": [
+        "out0",
+        "out1"
+      ],
+      "color": "#98633A",
+      "stroke": 1.65,
+      "nets": [
+        "out0",
+        "out1",
+        "rsp0",
+        "rsp1",
+        "rsp2",
+        "rsp3"
+      ],
+      "label": "Response",
+      "width": 144
+    }
+  },
+  "physical": {
+    "status": "not provided",
+    "symbolScale": "schematic"
+  },
+  "plans": [
+    {
+      "id": "row",
+      "label": "Horizontal",
+      "columns": 4
+    },
+    {
+      "id": "column",
+      "label": "Vertical",
+      "columns": 1
+    },
+    {
+      "id": "grid",
+      "label": "2 × 2",
+      "columns": 2
+    },
+    {
+      "id": "central",
+      "label": "Central arbiter",
+      "columns": 2,
+      "inside": [
+        "command"
+      ],
+      "channelX": 172,
+      "channelY": 160
+    },
+    {
+      "id": "peripheral",
+      "label": "Peripheral ports",
+      "columns": 2,
+      "adjacentQueues": true,
+      "shift": {
+        "refill": -0.45,
+        "command": -0.2,
+        "response": 0.45,
+        "request": 0.2
+      }
+    },
+    {
+      "id": "channels",
+      "label": "Separated corridors",
+      "columns": 2,
+      "corridor": 1.14,
+      "channelX": 143,
+      "channelY": 148,
+      "shift": {
+        "refill": -0.55,
+        "response": 0.55
+      }
+    },
+    {
+      "id": "rotated-pins",
+      "label": "Alternate pin sides",
+      "columns": 2,
+      "sides": {
+        "request": "N",
+        "refill": "E",
+        "command": "S",
+        "response": "W"
+      }
+    },
+    {
+      "id": "near-face",
+      "label": "Local pin sides",
+      "columns": 2,
+      "localSides": 1.1
+    },
+    {
+      "id": "near-face-vertical",
+      "label": "Vertical pin preference",
+      "columns": 2,
+      "localSides": 1.45
+    }
+  ],
+  "machineWeights": {
+    "crossings": 12,
+    "bends": 3,
+    "length": 0.016,
+    "area": 0.00005,
+    "peakDensity": 10,
+    "hubArea": 8,
+    "shapeVariation": 3
+  },
+  "reviewRubric": {
+    "structure": 20,
+    "pathTracing": 15,
+    "crossingCongestion": 15,
+    "grouping": 10,
+    "symbolSize": 10,
+    "repetition": 10,
+    "compactness": 10,
+    "physicalCorrespondence": 5,
+    "labels": 5
+  },
+  "reviewSelection": "grid"
+}

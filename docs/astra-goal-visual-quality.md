@@ -10,3 +10,5 @@
 [最初の比較と再開手順](astra-visual-quality-review.md)
 
 [L2の主要資源中心フロアプランと4辺の端子割当](astra-l2-floorplanning.md)
+
+[共有器の記号寸法と可読性を分けた比較](astra-compact-readability.md)

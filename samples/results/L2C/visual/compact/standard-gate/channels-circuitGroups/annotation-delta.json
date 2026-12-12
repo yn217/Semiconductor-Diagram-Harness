@@ -1,0 +1,45 @@
+{
+  "before": {
+    "legal": false,
+    "counts": {
+      "HG-008": 3
+    },
+    "violations": [
+      {
+        "rule": "HG-008",
+        "id": "base",
+        "message": "文字「Completion」と配線の衝突 rsp0"
+      },
+      {
+        "rule": "HG-008",
+        "id": "node:b0",
+        "message": "記号内文字「Bank 0」と機能グループ枠の衝突"
+      },
+      {
+        "rule": "HG-008",
+        "id": "node:b0",
+        "message": "記号内文字「32 KiB」と機能グループ枠の衝突"
+      }
+    ]
+  },
+  "after": {
+    "legal": false,
+    "counts": {
+      "HG-008": 1
+    },
+    "violations": [
+      {
+        "rule": "HG-008",
+        "id": "base",
+        "message": "文字「Completion」と配線の衝突 rsp0"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "group": "lower",
+      "from": 400,
+      "to": 142
+    }
+  ]
+}

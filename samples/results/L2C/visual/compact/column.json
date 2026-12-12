@@ -1,0 +1,1211 @@
+{
+  "scope": "compact-floorplan",
+  "title": "L2 cache controller   /   Vertical",
+  "caption": "4 banks × 32 KiB   ·   1 GHz   ·   Clients 2 × 16 GB/s payload   ·   Line port 64 GB/s peak    |    diagnostics",
+  "W": 878,
+  "H": 1295,
+  "nodes": {
+    "issue": {
+      "label": "Bank dispatch",
+      "sub": "2 x 4 RR",
+      "type": "switch",
+      "symbolType": "distributor",
+      "w": 115,
+      "h": 84,
+      "x": 156,
+      "y": 647,
+      "longSide": "N"
+    },
+    "reply": {
+      "label": "Response",
+      "sub": "4 x 2 RR",
+      "type": "switch",
+      "symbolType": "selector",
+      "w": 88,
+      "h": 44,
+      "x": 398,
+      "y": 1122,
+      "longSide": "N"
+    },
+    "mem": {
+      "label": "Memory arb",
+      "sub": "4 to 1",
+      "type": "switch",
+      "symbolType": "selector",
+      "w": 101,
+      "h": 84,
+      "x": 614,
+      "y": 647,
+      "longSide": "N"
+    },
+    "fill": {
+      "label": "Fill demux",
+      "sub": "1 to 4",
+      "type": "switch",
+      "symbolType": "distributor",
+      "w": 89,
+      "h": 44,
+      "x": 398,
+      "y": 212,
+      "longSide": "N"
+    },
+    "cmd": {
+      "label": "Mem Q",
+      "sub": "4 x 560",
+      "type": "fifo",
+      "w": 74,
+      "h": 44,
+      "x": 768,
+      "y": 667
+    },
+    "ret": {
+      "label": "Return Q",
+      "sub": "4 x 520",
+      "type": "fifo",
+      "w": 85,
+      "h": 44,
+      "x": 400,
+      "y": 115
+    },
+    "req0": {
+      "label": "Req 0",
+      "sub": "4 x 200",
+      "type": "fifo",
+      "w": 67,
+      "h": 44,
+      "x": 36,
+      "y": 634
+    },
+    "out0": {
+      "label": "Rsp 0",
+      "sub": "4 x 144",
+      "type": "fifo",
+      "w": 67,
+      "h": 44,
+      "x": 364,
+      "y": 1219
+    },
+    "req1": {
+      "label": "Req 1",
+      "sub": "4 x 200",
+      "type": "fifo",
+      "w": 67,
+      "h": 44,
+      "x": 36,
+      "y": 700
+    },
+    "out1": {
+      "label": "Rsp 1",
+      "sub": "4 x 144",
+      "type": "fifo",
+      "w": 67,
+      "h": 44,
+      "x": 453,
+      "y": 1219
+    },
+    "b0": {
+      "label": "Bank 0",
+      "sub": "32 KiB",
+      "type": "module",
+      "w": 67,
+      "h": 44,
+      "x": 409,
+      "y": 394
+    },
+    "b1": {
+      "label": "Bank 1",
+      "sub": "32 KiB",
+      "type": "module",
+      "w": 67,
+      "h": 44,
+      "x": 409,
+      "y": 576
+    },
+    "b2": {
+      "label": "Bank 2",
+      "sub": "32 KiB",
+      "type": "module",
+      "w": 67,
+      "h": 44,
+      "x": 409,
+      "y": 758
+    },
+    "b3": {
+      "label": "Bank 3",
+      "sub": "32 KiB",
+      "type": "module",
+      "w": 67,
+      "h": 44,
+      "x": 409,
+      "y": 940
+    }
+  },
+  "groups": [
+    {
+      "label": "BANK ARRAY",
+      "x": 397,
+      "y": 366,
+      "w": 91,
+      "h": 87
+    },
+    {
+      "label": "",
+      "x": 397,
+      "y": 548,
+      "w": 91,
+      "h": 87
+    },
+    {
+      "label": "",
+      "x": 397,
+      "y": 730,
+      "w": 91,
+      "h": 87
+    },
+    {
+      "label": "",
+      "x": 397,
+      "y": 912,
+      "w": 91,
+      "h": 87
+    }
+  ],
+  "routes": [
+    {
+      "k": "memory",
+      "color": 2,
+      "bits": 560,
+      "stroke": 3.55,
+      "src": {
+        "instance_id": "mem",
+        "port_id": "memory"
+      },
+      "dst": {
+        "instance_id": "cmd",
+        "port_id": "memory"
+      },
+      "pts": [
+        [
+          715,
+          689
+        ],
+        [
+          768,
+          689
+        ]
+      ],
+      "badge": [
+        742,
+        703
+      ]
+    },
+    {
+      "k": "response",
+      "color": 1,
+      "bits": 520,
+      "stroke": 3.25,
+      "src": {
+        "instance_id": "ret",
+        "port_id": "response"
+      },
+      "dst": {
+        "instance_id": "fill",
+        "port_id": "response"
+      },
+      "pts": [
+        [
+          443,
+          159
+        ],
+        [
+          443,
+          212
+        ]
+      ],
+      "badge": [
+        463,
+        186
+      ]
+    },
+    {
+      "k": "in0",
+      "color": 0,
+      "bits": 200,
+      "stroke": 2.1,
+      "src": {
+        "instance_id": "req0",
+        "port_id": "in0"
+      },
+      "dst": {
+        "instance_id": "issue",
+        "port_id": "in0"
+      },
+      "pts": [
+        [
+          103,
+          656
+        ],
+        [
+          129.5,
+          656
+        ],
+        [
+          129.5,
+          682
+        ],
+        [
+          156,
+          682
+        ]
+      ],
+      "badge": [
+        121,
+        642
+      ]
+    },
+    {
+      "k": "out0",
+      "color": 3,
+      "bits": 144,
+      "stroke": 1.65,
+      "src": {
+        "instance_id": "reply",
+        "port_id": "out0"
+      },
+      "dst": {
+        "instance_id": "out0",
+        "port_id": "out0"
+      },
+      "pts": [
+        [
+          435,
+          1166
+        ],
+        [
+          435,
+          1192.5
+        ],
+        [
+          398,
+          1192.5
+        ],
+        [
+          398,
+          1219
+        ]
+      ],
+      "badge": [
+        417,
+        1205
+      ]
+    },
+    {
+      "k": "in1",
+      "color": 0,
+      "bits": 200,
+      "stroke": 2.1,
+      "src": {
+        "instance_id": "req1",
+        "port_id": "in1"
+      },
+      "dst": {
+        "instance_id": "issue",
+        "port_id": "in1"
+      },
+      "pts": [
+        [
+          103,
+          722
+        ],
+        [
+          129.5,
+          722
+        ],
+        [
+          129.5,
+          697
+        ],
+        [
+          156,
+          697
+        ]
+      ],
+      "badge": [
+        124,
+        736
+      ]
+    },
+    {
+      "k": "out1",
+      "color": 3,
+      "bits": 144,
+      "stroke": 1.65,
+      "src": {
+        "instance_id": "reply",
+        "port_id": "out1"
+      },
+      "dst": {
+        "instance_id": "out1",
+        "port_id": "out1"
+      },
+      "pts": [
+        [
+          450,
+          1166
+        ],
+        [
+          450,
+          1192.5
+        ],
+        [
+          487,
+          1192.5
+        ],
+        [
+          487,
+          1219
+        ]
+      ],
+      "badge": [
+        462,
+        1205
+      ]
+    },
+    {
+      "k": "req0",
+      "color": 0,
+      "bits": 200,
+      "stroke": 2.1,
+      "src": {
+        "instance_id": "issue",
+        "port_id": "req0"
+      },
+      "dst": {
+        "instance_id": "b0",
+        "port_id": "req"
+      },
+      "pts": [
+        [
+          271,
+          667
+        ],
+        [
+          335,
+          667
+        ],
+        [
+          335,
+          416
+        ],
+        [
+          409,
+          416
+        ]
+      ],
+      "badge": [
+        303,
+        653
+      ]
+    },
+    {
+      "k": "rsp0",
+      "color": 3,
+      "bits": 144,
+      "stroke": 1.65,
+      "src": {
+        "instance_id": "b0",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "rsp0"
+      },
+      "pts": [
+        [
+          443,
+          438
+        ],
+        [
+          443,
+          507
+        ],
+        [
+          390,
+          507
+        ],
+        [
+          390,
+          1058
+        ],
+        [
+          420,
+          1058
+        ],
+        [
+          420,
+          1122
+        ]
+      ],
+      "badge": [
+        417,
+        519
+      ]
+    },
+    {
+      "k": "cmd0",
+      "color": 2,
+      "bits": 560,
+      "stroke": 3.55,
+      "src": {
+        "instance_id": "b0",
+        "port_id": "cmd"
+      },
+      "dst": {
+        "instance_id": "mem",
+        "port_id": "cmd0"
+      },
+      "pts": [
+        [
+          476,
+          416
+        ],
+        [
+          550,
+          416
+        ],
+        [
+          550,
+          667
+        ],
+        [
+          614,
+          667
+        ]
+      ],
+      "badge": [
+        526,
+        430
+      ]
+    },
+    {
+      "k": "fill0",
+      "color": 1,
+      "bits": 520,
+      "stroke": 3.25,
+      "src": {
+        "instance_id": "fill",
+        "port_id": "fill0"
+      },
+      "dst": {
+        "instance_id": "b0",
+        "port_id": "fill"
+      },
+      "pts": [
+        [
+          420,
+          256
+        ],
+        [
+          420,
+          340
+        ],
+        [
+          443,
+          340
+        ],
+        [
+          443,
+          394
+        ]
+      ],
+      "badge": [
+        423,
+        354
+      ]
+    },
+    {
+      "k": "req1",
+      "color": 0,
+      "bits": 200,
+      "stroke": 2.1,
+      "src": {
+        "instance_id": "issue",
+        "port_id": "req1"
+      },
+      "dst": {
+        "instance_id": "b1",
+        "port_id": "req"
+      },
+      "pts": [
+        [
+          271,
+          682
+        ],
+        [
+          345,
+          682
+        ],
+        [
+          345,
+          598
+        ],
+        [
+          409,
+          598
+        ]
+      ],
+      "badge": [
+        366,
+        612
+      ]
+    },
+    {
+      "k": "rsp1",
+      "color": 3,
+      "bits": 144,
+      "stroke": 1.65,
+      "src": {
+        "instance_id": "b1",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "rsp1"
+      },
+      "pts": [
+        [
+          443,
+          620
+        ],
+        [
+          443,
+          689
+        ],
+        [
+          400,
+          689
+        ],
+        [
+          400,
+          1048
+        ],
+        [
+          435,
+          1048
+        ],
+        [
+          435,
+          1122
+        ]
+      ],
+      "badge": [
+        422,
+        701
+      ]
+    },
+    {
+      "k": "cmd1",
+      "color": 2,
+      "bits": 560,
+      "stroke": 3.55,
+      "src": {
+        "instance_id": "b1",
+        "port_id": "cmd"
+      },
+      "dst": {
+        "instance_id": "mem",
+        "port_id": "cmd1"
+      },
+      "pts": [
+        [
+          476,
+          598
+        ],
+        [
+          540,
+          598
+        ],
+        [
+          540,
+          682
+        ],
+        [
+          614,
+          682
+        ]
+      ],
+      "badge": [
+        527,
+        584
+      ]
+    },
+    {
+      "k": "fill1",
+      "color": 1,
+      "bits": 520,
+      "stroke": 3.25,
+      "src": {
+        "instance_id": "fill",
+        "port_id": "fill1"
+      },
+      "dst": {
+        "instance_id": "b1",
+        "port_id": "fill"
+      },
+      "pts": [
+        [
+          435,
+          256
+        ],
+        [
+          435,
+          330
+        ],
+        [
+          485,
+          330
+        ],
+        [
+          485,
+          507
+        ],
+        [
+          443,
+          507
+        ],
+        [
+          443,
+          576
+        ]
+      ],
+      "badge": [
+        464,
+        521
+      ]
+    },
+    {
+      "k": "req2",
+      "color": 0,
+      "bits": 200,
+      "stroke": 2.1,
+      "src": {
+        "instance_id": "issue",
+        "port_id": "req2"
+      },
+      "dst": {
+        "instance_id": "b2",
+        "port_id": "req"
+      },
+      "pts": [
+        [
+          271,
+          697
+        ],
+        [
+          345,
+          697
+        ],
+        [
+          345,
+          780
+        ],
+        [
+          409,
+          780
+        ]
+      ],
+      "badge": [
+        366,
+        794
+      ]
+    },
+    {
+      "k": "rsp2",
+      "color": 3,
+      "bits": 144,
+      "stroke": 1.65,
+      "src": {
+        "instance_id": "b2",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "rsp2"
+      },
+      "pts": [
+        [
+          443,
+          802
+        ],
+        [
+          443,
+          866
+        ],
+        [
+          485,
+          866
+        ],
+        [
+          485,
+          1048
+        ],
+        [
+          450,
+          1048
+        ],
+        [
+          450,
+          1122
+        ]
+      ],
+      "badge": [
+        464,
+        854
+      ]
+    },
+    {
+      "k": "cmd2",
+      "color": 2,
+      "bits": 560,
+      "stroke": 3.55,
+      "src": {
+        "instance_id": "b2",
+        "port_id": "cmd"
+      },
+      "dst": {
+        "instance_id": "mem",
+        "port_id": "cmd2"
+      },
+      "pts": [
+        [
+          476,
+          780
+        ],
+        [
+          540,
+          780
+        ],
+        [
+          540,
+          697
+        ],
+        [
+          614,
+          697
+        ]
+      ],
+      "badge": [
+        527,
+        794
+      ]
+    },
+    {
+      "k": "fill2",
+      "color": 1,
+      "bits": 520,
+      "stroke": 3.25,
+      "src": {
+        "instance_id": "fill",
+        "port_id": "fill2"
+      },
+      "dst": {
+        "instance_id": "b2",
+        "port_id": "fill"
+      },
+      "pts": [
+        [
+          450,
+          256
+        ],
+        [
+          450,
+          320
+        ],
+        [
+          495,
+          320
+        ],
+        [
+          495,
+          689
+        ],
+        [
+          443,
+          689
+        ],
+        [
+          443,
+          758
+        ]
+      ],
+      "badge": [
+        469,
+        703
+      ]
+    },
+    {
+      "k": "req3",
+      "color": 0,
+      "bits": 200,
+      "stroke": 2.1,
+      "src": {
+        "instance_id": "issue",
+        "port_id": "req3"
+      },
+      "dst": {
+        "instance_id": "b3",
+        "port_id": "req"
+      },
+      "pts": [
+        [
+          271,
+          712
+        ],
+        [
+          335,
+          712
+        ],
+        [
+          335,
+          962
+        ],
+        [
+          409,
+          962
+        ]
+      ],
+      "badge": [
+        303,
+        726
+      ]
+    },
+    {
+      "k": "rsp3",
+      "color": 3,
+      "bits": 144,
+      "stroke": 1.65,
+      "src": {
+        "instance_id": "b3",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "rsp3"
+      },
+      "pts": [
+        [
+          443,
+          984
+        ],
+        [
+          443,
+          1058
+        ],
+        [
+          465,
+          1058
+        ],
+        [
+          465,
+          1122
+        ]
+      ],
+      "badge": [
+        462,
+        1026
+      ]
+    },
+    {
+      "k": "cmd3",
+      "color": 2,
+      "bits": 560,
+      "stroke": 3.55,
+      "src": {
+        "instance_id": "b3",
+        "port_id": "cmd"
+      },
+      "dst": {
+        "instance_id": "mem",
+        "port_id": "cmd3"
+      },
+      "pts": [
+        [
+          476,
+          962
+        ],
+        [
+          550,
+          962
+        ],
+        [
+          550,
+          712
+        ],
+        [
+          614,
+          712
+        ]
+      ],
+      "badge": [
+        513,
+        976
+      ]
+    },
+    {
+      "k": "fill3",
+      "color": 1,
+      "bits": 520,
+      "stroke": 3.25,
+      "src": {
+        "instance_id": "fill",
+        "port_id": "fill3"
+      },
+      "dst": {
+        "instance_id": "b3",
+        "port_id": "fill"
+      },
+      "pts": [
+        [
+          465,
+          256
+        ],
+        [
+          465,
+          310
+        ],
+        [
+          505,
+          310
+        ],
+        [
+          505,
+          876
+        ],
+        [
+          443,
+          876
+        ],
+        [
+          443,
+          940
+        ]
+      ],
+      "badge": [
+        463,
+        889
+      ]
+    }
+  ],
+  "dots": [],
+  "palette": [
+    "#315D91",
+    "#367B65",
+    "#795A91",
+    "#98633A"
+  ],
+  "legend": [
+    {
+      "name": "Request",
+      "width": 200,
+      "color": "#315D91",
+      "stroke": 2.1
+    },
+    {
+      "name": "Refill",
+      "width": 520,
+      "color": "#367B65",
+      "stroke": 3.25
+    },
+    {
+      "name": "Memory command",
+      "width": 560,
+      "color": "#795A91",
+      "stroke": 3.55
+    },
+    {
+      "name": "Response",
+      "width": 144,
+      "color": "#98633A",
+      "stroke": 1.65
+    }
+  ],
+  "operationNumberOnly": true,
+  "portPositions": {
+    "issue.in0": [
+      156,
+      682
+    ],
+    "issue.in1": [
+      156,
+      697
+    ],
+    "issue.req0": [
+      271,
+      667
+    ],
+    "issue.req1": [
+      271,
+      682
+    ],
+    "issue.req2": [
+      271,
+      697
+    ],
+    "issue.req3": [
+      271,
+      712
+    ],
+    "reply.rsp0": [
+      420,
+      1122
+    ],
+    "reply.rsp1": [
+      435,
+      1122
+    ],
+    "reply.rsp2": [
+      450,
+      1122
+    ],
+    "reply.rsp3": [
+      465,
+      1122
+    ],
+    "reply.out0": [
+      435,
+      1166
+    ],
+    "reply.out1": [
+      450,
+      1166
+    ],
+    "mem.cmd0": [
+      614,
+      667
+    ],
+    "mem.cmd1": [
+      614,
+      682
+    ],
+    "mem.cmd2": [
+      614,
+      697
+    ],
+    "mem.cmd3": [
+      614,
+      712
+    ],
+    "mem.memory": [
+      715,
+      689
+    ],
+    "fill.response": [
+      443,
+      212
+    ],
+    "fill.fill0": [
+      420,
+      256
+    ],
+    "fill.fill1": [
+      435,
+      256
+    ],
+    "fill.fill2": [
+      450,
+      256
+    ],
+    "fill.fill3": [
+      465,
+      256
+    ],
+    "cmd.memory": [
+      768,
+      689
+    ],
+    "ret.response": [
+      443,
+      159
+    ],
+    "req0.in0": [
+      103,
+      656
+    ],
+    "out0.out0": [
+      398,
+      1219
+    ],
+    "req1.in1": [
+      103,
+      722
+    ],
+    "out1.out1": [
+      487,
+      1219
+    ],
+    "b0.req": [
+      409,
+      416
+    ],
+    "b0.fill": [
+      443,
+      394
+    ],
+    "b0.cmd": [
+      476,
+      416
+    ],
+    "b0.rsp": [
+      443,
+      438
+    ],
+    "b1.req": [
+      409,
+      598
+    ],
+    "b1.fill": [
+      443,
+      576
+    ],
+    "b1.cmd": [
+      476,
+      598
+    ],
+    "b1.rsp": [
+      443,
+      620
+    ],
+    "b2.req": [
+      409,
+      780
+    ],
+    "b2.fill": [
+      443,
+      758
+    ],
+    "b2.cmd": [
+      476,
+      780
+    ],
+    "b2.rsp": [
+      443,
+      802
+    ],
+    "b3.req": [
+      409,
+      962
+    ],
+    "b3.fill": [
+      443,
+      940
+    ],
+    "b3.cmd": [
+      476,
+      962
+    ],
+    "b3.rsp": [
+      443,
+      984
+    ]
+  }
+}
