@@ -439,7 +439,9 @@ export function structuredPlan(top, plan, opt = {}) {
     const blocks = []
     margins = {}
     for (const g of top.groups) {
-      const members = g.member_ids.filter((id) => owner.get(id) === g.id && !isolated.includes(id))
+      // Control-only members (no visible wire) stay inside their group's
+      // frame; only ungrouped ones go to the header row.
+      const members = g.member_ids.filter((id) => owner.get(id) === g.id)
       if (!members.length) continue
       const items = members.map(atom)
       const inner = edges.filter((e) => owner.get(e.from) === g.id && owner.get(e.to) === g.id)
@@ -555,7 +557,7 @@ export function structuredPlan(top, plan, opt = {}) {
       taken.push([trunk - w / 2, trunk + w / 2])
     }
     let cursor = leftX
-    for (const id of isolated) {
+    for (const id of isolated.filter((id) => !owner.has(id))) {
       const { w, h } = size(id)
       while (taken.some(([a, b]) => cursor < b + 16 && cursor + w > a - 16)) cursor += 8
       centers[id] = [cursor + w / 2, rowY(h)]

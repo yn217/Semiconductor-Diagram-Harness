@@ -32,11 +32,13 @@ test('XBAR-001 NOC5 top: switch template places inputs left, outputs right, data
   assert.deepEqual([...rows].sort((a, b) => a - b), rows)
 })
 
-test('XBAR-002 NOC5 top: the selected candidate is the switch template, passes the drawing gate and LBL-001', () => {
+test('XBAR-002 NOC5 top: the switch template is a feasible candidate; the Pareto choice is straight and legal', () => {
   const { top: t, plan } = top('noc5')
   const r = makeView(t, plan)
-  assert.equal(r.comparison.selected.variant, 'xbar')
-  assert.equal(r.comparison.selected.crossings, 0)
+  // The xbar candidates are feasible (the structured placer may dominate
+  // them once it succeeds too; docs/33 Pareto selection then picks it).
+  assert.ok(r.attempts.some((a) => a.variant === 'xbar' && !a.error))
+  for (const k of ['crossings', 'bends', 'detours']) assert.equal(r.comparison.selected[k], 0, k)
   assert.equal(drawingGate(t, r.l).legal, true, 'hard gate on the rendered drawing')
   assert.ok(labelReport(r.l.routes).every((x) => x.issues.length === 0), 'LBL-001 holds for every label')
 })
