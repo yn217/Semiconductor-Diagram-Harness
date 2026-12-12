@@ -114,3 +114,6 @@ node --test tests/*.test.js
 
 
 - [25-structural-layout-quality](docs/25-structural-layout-quality.md) — MAC/L2画像レビューに基づく構造認識・配置改善（優先）
+
+## 現在のClaude開発Goal
+- [複雑な半導体回路図生成ハーネスの構築](docs/claude-goal-complex-diagrams.md) — View Planning、Interface Bundle、階層・配置配線・FF段数・品質検査の継続開発指示。
