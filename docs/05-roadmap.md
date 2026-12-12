@@ -21,3 +21,6 @@ Claude Code/Codex用Skill、モデルAdapter、検査・修正ループ、独立
 ## ディレクトリ予定
 skills/, rules/, schemas/, harness/, validators/, layout/, renderers/, symbols/, styles/, references/, golden-examples/, benchmarks/, tests/, docs/。空ディレクトリは実装時に作成。
 実装言語・依存ライブラリはPhase 0で決定。現時点でGitHub Actions等のCIは追加しない。ローカル検査を優先する初期案。
+
+## 詳細仕様との対応
+Phase 0: 08/10/13/15/18。Phase 1: 07/08/10/16。Phase 2: 06/11/12。Phase 3: 09。Phase 4: 14。全Phaseで17の受入テストと14の検査証跡を適用する。
