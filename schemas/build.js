@@ -53,9 +53,13 @@ const instance = obj(
     module_ref: id,
     generate_index: { type: 'integer', minimum: 0 },
     parameters: map({ type: 'integer' }),
+    // VIEW-006: this interface instance is a set of external ports, not a
+    // resource (declared in the IR, never inferred from names or types).
+    external_ports: { type: 'boolean' },
     ports: list(port),
   },
   [
+    'external_ports',
     'detail',
     'module_ref',
     'gate',

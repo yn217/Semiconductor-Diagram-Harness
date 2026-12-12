@@ -17,6 +17,7 @@ const palette = {
   control: '#d9ebff',
   module: '#eff3f7',
   boundary: '#e1f2f3',
+  port: '#e1f2f3',
 }
 const esc = (s) =>
   String(s)
@@ -56,6 +57,14 @@ function symbol(n, r) {
   const { x, y, w, h } = r,
     c = x + w / 2,
     m = y + h / 2
+  // VIEW-006: an external port is a pentagon pointing along the data flow,
+  // not a resource box.
+  if (n.type === 'port') {
+    // Points along the flow: an input port toward the circuit, an output port
+    // away from it (both rightward in a left-to-right drawing).
+    const d = `M${x} ${y}H${x + w - 8}L${x + w} ${m}L${x + w - 8} ${y + h}H${x}Z`
+    return `<g id="node-${n.id}"><path d="${d}" fill="${palette.boundary}" stroke="${ink}"/>${text(c - 4, m, n.label)}</g>`
+  }
   let s = box(r, palette[n.type], `stroke="${ink}"`)
   if (n.type === 'module')
     s += box(

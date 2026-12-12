@@ -37,6 +37,8 @@ export function fixture(short = false) {
           ? 'register'
           : 'compute'
     const n = { id, type, label: id, ports: [] }
+    // Launch and Result are the circuit's external inputs and output.
+    if (!gate) n.external_ports = true
     if (gate) n.gate = gate
     if (type === 'register') n.clock_domain = 'core'
     m.instances.push(n)

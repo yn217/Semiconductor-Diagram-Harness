@@ -12,7 +12,7 @@ export const MODES = ['detail', 'interface', 'functional']
 // An explicit top.arrow_policy ('sink' | 'none') overrides the default.
 export function arrowPolicy(top) {
   if (top.arrow_policy) return top.arrow_policy
-  const core = top.instances.filter((n) => !['boundary', 'interface'].includes(n.type))
+  const core = top.instances.filter((n) => !['boundary', 'interface', 'port'].includes(n.type))
   return core.length && core.every((n) => n.gate) ? 'none' : 'sink'
 }
 export const BUNDLE_STROKE = 6
@@ -106,8 +106,56 @@ export function inferBundles(circuit, top, mode) {
     })
 }
 
+// VIEW-006: an external port group is an interface instance that the IR
+// declares `external_ports: true`, with no hierarchy and data ports all
+// pointing one way. It is a set of ports, not a resource: the view draws one
+// port symbol per port. Never inferred from names or the type alone (an RX
+// interface may be real receive logic).
+export function portGroups(top) {
+  return top.instances.filter((n) => {
+    if (n.type !== 'interface' || n.module_ref || n.external_ports !== true) return false
+    const data = n.ports.filter(visible)
+    return data.length >= 1 && new Set(data.map((p) => p.direction)).size === 1
+  })
+}
+function splitPorts(top) {
+  const groups = portGroups(top)
+  if (!groups.length) return { top, instance_map: {}, omitted: [] }
+  const map = {} // view instance -> { instance, port }
+  const omitted = []
+  const ids = new Set(groups.map((g) => g.id))
+  const instances = top.instances.flatMap((n) => {
+    if (!ids.has(n.id)) return [n]
+    return n.ports.filter(visible).map((p) => {
+      const id = n.id + '__' + p.id
+      map[id] = { instance: n.id, port: p.id }
+      return { id, type: 'port', label: n.ports.filter(visible).length > 1 ? n.label + ' ' + p.id : n.label, direction: p.direction, port_group: n.id, ports: [p] }
+    })
+  })
+  const viewId = (e) => (ids.has(e.instance_id) ? n2(e) : e)
+  const n2 = (e) => ({ ...e, instance_id: e.instance_id + '__' + e.port_id })
+  const nets = []
+  for (const n of top.nets) {
+    const ends = [n.source, ...n.sinks]
+    if (!visible(n) && ends.some((e) => ids.has(e.instance_id))) {
+      // Hidden control net of a split group (e.g. a SEL select): kept as in
+      // the Circuit IR so control semantics stay checkable; never drawn.
+      omitted.push(n.id)
+      nets.push(n)
+      continue
+    }
+    nets.push({ ...n, source: viewId(n.source), sinks: n.sinks.map(viewId) })
+  }
+  // No dashed frame: a group heading offsets the first port from its path
+  // (placer limitation). Each port label carries the group name instead.
+  return { top: { ...top, instances, nets }, instance_map: map, omitted }
+}
+
 // Build the View IR from the projected top module (model.project).
-export function planView(circuit, top, spec = { mode: 'detail', expand: [] }) {
+export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
+  const split = splitPorts(top0)
+  if (spec.mode === 'detail' && !Object.keys(split.instance_map).length) return top0
+  const top = split.top
   const bundles = spec.mode === 'detail' ? [] : inferBundles(circuit, top, spec.mode)
   for (const id of spec.expand) check(bundles.some((b) => b.id === id), 'unknown bundle ' + id)
   for (const b of bundles) b.expanded = spec.expand.includes(b.id)
@@ -170,7 +218,16 @@ export function planView(circuit, top, spec = { mode: 'detail', expand: [] }) {
         ...collapsed.map((b) => [b.id, b.members.map((m) => m.net_id)]),
         ...top.nets.filter((n) => visible(n) && !members.has(n.id)).map((n) => [n.id, [n.id]]),
       ]),
-      port_map: portMap,
+      port_map: Object.fromEntries(
+        Object.entries(portMap).map(([k, v]) => {
+          // Port-map keys are Circuit IR ports: undo the port-group split.
+          const [inst, ...rest] = k.split('.')
+          const m = split.instance_map[inst]
+          return [m ? m.instance + '.' + rest.join('.') : k, v]
+        }),
+      ),
+      instance_map: split.instance_map,
+      omitted_hidden_nets: split.omitted,
     },
   }
 }
@@ -178,11 +235,19 @@ export function planView(circuit, top, spec = { mode: 'detail', expand: [] }) {
 const REQUIRED = ['id', 'name', 'source', 'destination', 'members', 'function', 'protocol', 'clock_domain', 'bandwidth', 'latency', 'expanded']
 
 // IFB-001..IFB-005: the View IR against the Circuit IR (projected top).
-export function viewCheck(top, view) {
+export function viewCheck(top, view0) {
   const v = []
   const add = (rule, id, message) => v.push({ rule, id, message })
-  const ir = view.view_ir
+  const ir = view0.view_ir
   if (!ir) return { legal: true, violations: [] }
+  // Compare in Circuit IR terms: a split port symbol stands for its group.
+  const im = ir.instance_map ?? {}
+  const back = (e) => (im[e.instance_id] ? { ...e, instance_id: im[e.instance_id].instance } : e)
+  const view = {
+    ...view0,
+    instances: view0.instances,
+    nets: view0.nets.map((n) => ({ ...n, source: back(n.source), sinks: n.sinks.map(back) })),
+  }
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const viewNets = new Map(view.nets.map((n) => [n.id, n]))
   const bundles = new Map(ir.bundles.map((b) => [b.id, b]))
@@ -252,11 +317,15 @@ export function viewCheck(top, view) {
     if (c && pairs([c]).join() !== pairs([n]).join()) add('IFB-005', n.id, '個別 Net の端点が Circuit IR と異なる')
   }
   const viewPorts = new Set(view.instances.flatMap((n) => n.ports.map((p) => n.id + '.' + p.id)))
+  const ownerOf = (to) => {
+    const inst = to.split('.')[0]
+    return im[inst]?.instance ?? inst
+  }
   for (const n of top.nets.filter(visible))
     for (const e of [n.source, ...n.sinks]) {
       const to = ir.port_map[key(e)]
       if (!to) add('IFB-005', key(e), 'Circuit IR の Port が View Port に対応付けられていない')
-      else if (!viewPorts.has(to) || to.split('.')[0] !== e.instance_id) add('IFB-005', key(e), '対応先の View Port ' + to + ' が同じ Instance にない')
+      else if (!viewPorts.has(to) || ownerOf(to) !== e.instance_id) add('IFB-005', key(e), '対応先の View Port ' + to + ' が同じ Instance にない')
     }
   return { legal: v.length === 0, violations: v }
 }

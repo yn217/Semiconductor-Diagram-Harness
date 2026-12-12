@@ -68,7 +68,7 @@ export function boxSize(n, pins) {
     // CMP-001 / LAY-005: 5 px each side (upper end of 3-5 px). The register
     // clock mark (4 px) and memory inner frame (2.5 px) fit inside it.
     10 +
-    (n.type === 'fifo' ? 8 : 0)
+    (n.type === 'fifo' || n.type === 'port' ? 8 : 0)
   let h = n.detail ? 34 : 20
   for (const port of n.ports) {
     const pin = pins?.[n.id + '.' + port.id]

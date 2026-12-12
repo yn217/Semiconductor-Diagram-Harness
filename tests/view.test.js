@@ -148,3 +148,29 @@ test('VIEW-004 flags the detail L2 drawing, where port count alone stretches iss
   assert.ok(s.filter((x) => ['arb', 'issue'].includes(x.id)).every((x) => x.ratio > 10))
   assert.equal(top.nets.filter(visible).length, 56)
 })
+
+const gates = JSON.parse(readFileSync('examples/gates/circuit.json'))
+test('VIEW-006 IFB-005: declared external port groups become port symbols, mapped back to the Circuit IR', () => {
+  const top = inspect(gates, automatic(gates.revision))
+  const v = planView(gates, top, parseView())
+  assert.ok(!v.instances.some((n) => n.id === 'Launch' || n.id === 'Result'))
+  const ports = v.instances.filter((n) => n.type === 'port')
+  assert.equal(ports.length, 9)
+  assert.equal(v.view_ir.instance_map.Launch__q0.instance, 'Launch')
+  assert.equal(v.view_ir.port_map['Launch.q0'], 'Launch__q0.q0')
+  // The hidden mode select stays in the IR form and is not drawn.
+  assert.ok(v.view_ir.omitted_hidden_nets.length >= 1)
+  assert.deepEqual(viewCheck(top, v).violations, [])
+  // Negative: a port symbol mapped to the wrong group breaks the round trip.
+  const bad = clone(v)
+  bad.view_ir.instance_map.Launch__q0.instance = 'Result'
+  assert.ok(viewCheck(top, bad).violations.some((x) => x.rule === 'IFB-005'))
+})
+
+test('VIEW-006 is never inferred: undeclared interface instances stay resources', () => {
+  for (const ex of ['cache', 'noc', 'memory']) {
+    const c = JSON.parse(readFileSync('examples/' + ex + '/circuit.json'))
+    const top = inspect(c, automatic(c.revision))
+    assert.equal(planView(c, top, parseView()), top, ex)
+  }
+})

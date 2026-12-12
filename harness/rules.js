@@ -320,7 +320,7 @@ function measure(id, { top, l, comparison, source, view }, reasons = {}) {
         w: rect.w,
         h: rect.h,
         text_advance: text,
-        w_max: Math.max(text + 10 + (inst.type === 'fifo' ? 8 : 0), tb),
+        w_max: Math.max(text + 10 + (['fifo', 'port'].includes(inst.type) ? 8 : 0), tb),
         h_max: Math.max(lines * 14.4 + 2 * 3, lr),
         pin_width: tb > text + 10,
         pin_height: lr > lines * 14.4 + 6,
@@ -608,7 +608,7 @@ export const VALIDATORS = {
     ['IFB-001', 'IFB-002', 'IFB-003', 'IFB-004', 'IFB-005', 'IFB-006'].map((id) => [
       id,
       (ctx) => {
-        if (!ctx.views.some((v) => v.view?.collapsed)) return na('Detail view: no interface bundle drawn')
+        if (!ctx.views.some((v) => v.view)) return na('no View IR transformation (drawing is the projected Circuit IR)')
         const bad = all(ctx, (v) => (v.view?.violations ?? []).filter((x) => x.rule === id).map((x) => x.id + ' ' + x.message))
         return verdict(bad, { violations: bad.length, bundles: ctx.views.map((v) => [v.id, v.view?.bundles ?? 0]) }, 'no ' + id + ' violation between View IR and Circuit IR', 'harness/view.js: View IR map, expansion round trip, rendered SVG')
       },
@@ -690,7 +690,7 @@ export const VALIDATORS = {
         pin_sized: all(ctx, (v) => v.padding.filter((n) => n.pin_width || n.pin_height).map((n) => n.id)),
       },
       {
-        layout_width: 'font advance + 2×5 px (fifo +8), or pin span 2×(|offset|+8)',
+        layout_width: 'font advance + 2×5 px (fifo and port symbol +8), or pin span 2×(|offset|+8)',
         layout_height: 'lines × 14.4 + 2×3 px, or pin span',
         ink: 'glyph ink inside the box, rows not overlapping',
         symbols: 'no ink on register clock mark or inside memory/fifo/module inner frame',

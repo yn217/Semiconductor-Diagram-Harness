@@ -74,17 +74,23 @@ const viewOf = (dir) =>
   existsSync(join(dir, 'manifest.json')) ? (read(dir, 'manifest.json').view ?? null) : null
 export function build(dir, operationFile, placement = modeOf(dir), viewText = viewOf(dir)) {
   const spec = parseView(viewText)
-  // A view other than Detail replaces ports with bundle ports, which a hand
-  // placement (pins on Circuit IR ports) cannot refer to: place automatically.
-  if (spec.mode !== 'detail') placement = 'auto'
-  const circuit = read(dir, 'circuit.json'),
-    plan =
+  const circuit = read(dir, 'circuit.json')
+  let plan =
       placement !== 'auto' && existsSync(join(dir, 'placement.json'))
         ? read(dir, 'placement.json')
         : automatic(circuit.revision)
   const circuitHash = hash(json(circuit))
-  const source = inspect(circuit, plan)
-  const top = spec.mode === 'detail' ? source : planView(circuit, source, spec)
+  let source = inspect(circuit, plan)
+  let top = planView(circuit, source, spec)
+  // A View IR that differs from the Circuit IR (bundle ports, split port
+  // groups) cannot use a hand placement written for Circuit IR ports: place
+  // it automatically and record that in manifest.json.
+  if (top.view_ir && placement !== 'auto') {
+    placement = 'auto'
+    plan = automatic(circuit.revision)
+    source = inspect(circuit, plan)
+    top = planView(circuit, source, spec)
+  }
   const current = makeView(top, plan)
   current.top = top
   current.source = source

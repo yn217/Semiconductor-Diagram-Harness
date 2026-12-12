@@ -8,6 +8,7 @@ import { inspect } from '../harness/model.js'
 import { makeView, automatic } from '../harness/hierarchy.js'
 import { layoutMetrics } from '../harness/metrics.js'
 import { svg, png, render } from '../harness/render.js'
+import { planView, parseView } from '../harness/view.js'
 
 const [out = 'runs/placement-compare', ...only] = process.argv.slice(2)
 const all = ['detail', 'cache', 'vector', 'noc', 'mac', 'broadcast', 'reduction', 'memory', 'gates', 'gates-short', 'h1', 'tile']
@@ -22,7 +23,9 @@ for (const ex of examples) {
   for (const [mode, plan] of Object.entries(modes)) {
     const t0 = performance.now()
     const row = { example: ex, mode }
-    const top = inspect(circuit, plan)
+    // Automatic placement draws the default View IR (docs/32, e.g. external
+    // port groups as port symbols); a hand placement refers to Circuit IR ports.
+    const top = mode === 'auto' ? planView(circuit, inspect(circuit, plan), parseView()) : inspect(circuit, plan)
     try {
       const { l, view, attempts, comparison } = makeView(top, structuredClone(plan))
       const chosen = comparison.selected

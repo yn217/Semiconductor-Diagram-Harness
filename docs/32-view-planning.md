@@ -22,6 +22,7 @@ VIEW-001 MUST: View Planning は Circuit IR を変更しない。View IR は別�
 VIEW-002 MUST: 表示モードを View IR に記録する。少なくとも Detail（全 Net 個別）、Interface（接続先ごとの Bundle）、Functional（機能分類ごとの Bundle）、Partial Interface Expansion（指定 Bundle だけ個別表示）を同じ Circuit IR から生成する。
 VIEW-003 MUST: 上位階層図の標準表示では Interface 単位の集約を優先し、全 Net の個別表示は詳細確認用として残す。View Planning は元の IR にない資源（Arbiter、MUX、Crossbar、Demux など）を追加しない。
 VIEW-004 SHOULD: 論理階層図の Instance 寸法は表示内容（文字、表示 Port 数）から決める。Port 数だけを理由に極端な縦長・横長にしない。物理 Macro 寸法を表す図は別扱いとし、その旨を記録する。縦横比は表示モードを考慮した品質評価とし、Hard Gate にしない（Detail 表示は詳細確認用として残す）。
+VIEW-006 MUST: 外部 Port 群を実在の回路ブロックのように描かない。IR が `external_ports: true` と宣言した interface Instance（階層を持たず、データ Port がすべて同じ方向）は外部 Port の集合として、View IR で Port ごとに五角形の Port 記号へ分ける。各 Port は接続先のデータ経路の高さに整列させる。元の Instance と Port への対応は `instance_map` に保持し、IFB-005 の往復検査は Circuit IR の Instance に戻して行う。隠れた制御 Net（SEL の選択信号など）は Circuit IR のまま保持し、描かない。宣言のない interface Instance は、名前や型から推測せず回路資源として描く（RX Interface などは実在の受信回路でありうる）。
 VIEW-005 MUST: 動作 Overlay は View IR 上の基本図を変更しない。Overlay の参照先が Bundle の Member Net である場合は、その Bundle を強調し、元の Net ID を記録する。
 
 IFB-001 MUST: Interface Bundle は Stable ID、名称、Source Instance、Destination Instance、Member Net（ID、名称、幅、方向）、機能分類、Protocol、Clock Domain、Bandwidth、Latency、展開状態を持つ。不明な属性は TBD または Unknown とし、推測で埋めない。
@@ -90,6 +91,7 @@ Port をすべて 1 辺に並べ、Bank を縦一列に置いているためで�
 
 ## 現時点の範囲と未対応
 
+- 外部 Port 群の分割（VIEW-006）は Detail 表示でも行う。分割すると手置き配置（Circuit IR の Port を参照）が使えないため、自動配置で生成し、manifest.json に記録する。Mask combine では Launch の縦長の箱が 8 個の入力 Port 記号になり、Result も出力 Port 記号になった。Port 群の点線枠は付けていない。枠の見出しが先頭の Port を経路からずらす配置上の制約があるため、Port 名に群の名前を含めている（例: Launch q0）。
 - 集約の対象はトップモジュールの図だけである。下位定義の図は従来どおり Detail で描く。
 - 既定の生成（`--view` なし）は Detail のままである。L2 の既定を Interface に切り替えるかどうかは未決定である。
 - `VIEW-004`（SHOULD）は Detail の L2（Issue、Arbiter、Bank）と Mask combine の Launch（7.7:1）を FAIL として記録する。どちらもレビューで指摘された欠陥と一致する。SHOULD なので全体判定は止めない。

@@ -3373,8 +3373,27 @@
       "revisions": []
     },
     {
-      "rule_id": "VIEW-005",
+      "rule_id": "VIEW-006",
       "source": "32-view-planning.md:25",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "unimplemented",
+      "implemented": false,
+      "expected": "外部 Port 群を実在の回路ブロックのように描かない。IR が `external_ports: true` と宣言した interface Instance（階層を持たず、データ Port がすべて同じ方向）は外部 Port の集合として、View IR で Port ごとに五角形の Port 記号へ分ける。各 Port は接続先のデータ経路の高さに整列させる。元の Instance と Port への対応は `instance_map` に保持し、IFB-005 の往復検査は Circuit IR の Instance に戻して行う。隠れた制御 Net（SEL の選択信号など）は Circuit IR のまま保持し、描かない。宣言のない interface Instance は、名前や型から推測せず回路資源として描く（RX Interface などは実在の受信回路でありうる）。",
+      "text_hash": "5fa937bd5cb762ba",
+      "tests": {
+        "positive": [
+          "view.test.js: VIEW-006 IFB-005: declared external port groups become port symbols, mapped back to the Circuit IR",
+          "view.test.js: VIEW-006 is never inferred: undeclared interface instances stay resources"
+        ],
+        "negative": []
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "VIEW-005",
+      "source": "32-view-planning.md:26",
       "severity": "MUST",
       "applicability": "always",
       "method": "unimplemented",
@@ -3390,7 +3409,7 @@
     },
     {
       "rule_id": "IFB-001",
-      "source": "32-view-planning.md:27",
+      "source": "32-view-planning.md:28",
       "severity": "MUST",
       "applicability": "always",
       "method": "auto",
@@ -3411,7 +3430,7 @@
     },
     {
       "rule_id": "IFB-002",
-      "source": "32-view-planning.md:28",
+      "source": "32-view-planning.md:29",
       "severity": "MUST",
       "applicability": "always",
       "method": "auto",
@@ -3432,7 +3451,7 @@
     },
     {
       "rule_id": "IFB-003",
-      "source": "32-view-planning.md:29",
+      "source": "32-view-planning.md:30",
       "severity": "MUST",
       "applicability": "always",
       "method": "auto",
@@ -3453,7 +3472,7 @@
     },
     {
       "rule_id": "IFB-004",
-      "source": "32-view-planning.md:30",
+      "source": "32-view-planning.md:31",
       "severity": "MUST",
       "applicability": "always",
       "method": "auto",
@@ -3473,7 +3492,7 @@
     },
     {
       "rule_id": "IFB-005",
-      "source": "32-view-planning.md:31",
+      "source": "32-view-planning.md:32",
       "severity": "MUST",
       "applicability": "always",
       "method": "auto",
@@ -3482,7 +3501,8 @@
       "text_hash": "eb2d4be2880f09fd",
       "tests": {
         "positive": [
-          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR"
+          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR",
+          "view.test.js: VIEW-006 IFB-005: declared external port groups become port symbols, mapped back to the Circuit IR"
         ],
         "negative": [
           "view.test.js: IFB-002 rejects a member missing from the drawing",
@@ -3494,7 +3514,7 @@
     },
     {
       "rule_id": "IFB-006",
-      "source": "32-view-planning.md:32",
+      "source": "32-view-planning.md:33",
       "severity": "MUST",
       "applicability": "always",
       "method": "auto",

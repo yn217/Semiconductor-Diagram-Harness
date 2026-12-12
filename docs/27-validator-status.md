@@ -1,6 +1,6 @@
 # 規則判定エンジンと Rule Registry の実装状況（v0.9、v0.10〜v0.12 で一部更新）
 
-`harness/rules.js` が docs 内の全規則（現在200件）を判定し、`validation.json` の `rule_results` に記録する。規則の一覧と検査方法は `rules/registry.json`（Rule Registry）で一元管理する。要件は [14-rule-compliance-spec](14-rule-compliance-spec.md) の QA-001〜QA-004 と、開発継続指示 §4。
+`harness/rules.js` が docs 内の全規則（現在201件）を判定し、`validation.json` の `rule_results` に記録する。規則の一覧と検査方法は `rules/registry.json`（Rule Registry）で一元管理する。要件は [14-rule-compliance-spec](14-rule-compliance-spec.md) の QA-001〜QA-004 と、開発継続指示 §4。
 
 v0.11 で描画結果の Hard Gate（HG-001〜HG-008、[30-hard-gate](30-hard-gate.md)）を追加した。
 HG 規則は、Layout の座標と実際に描画した SVG から判定する。IR の正しさだけでは PASS にしない。
