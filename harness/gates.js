@@ -4,7 +4,13 @@ const kinds = { DFF: 'register', SEL: 'switch' }
 // project readability rule, not a value required by IEEE 91 / IEC 60617).
 // D and Q at mid-height, clock wedge at the lower left, name at top centre.
 export const DFF = { w: 40, h: 46, name_y: 9, dq_inset: 8, clock: 11 }
+// SYM-006: every gate outline comes from this one table (docs/10). Height
+// 32 for combinational gates and SEL; the extra 6 px of NAND/NOR/XOR is the
+// bubble or the second input curve.
 const widths = { SEL: 14, DFF: DFF.w, NOT: 34, NAND: 46, NOR: 46, XOR: 46 }
+export const GATE_SIZES = Object.fromEntries(
+  ['AND', 'OR', 'NAND', 'NOR', 'XOR', 'NOT', 'SEL', 'DFF'].map((g) => [g, gateSize({ gate: g })]),
+)
 export function gateSize(n) {
   return { w: widths[n.gate] ?? 40, h: n.gate === 'DFF' ? DFF.h : 32 }
 }

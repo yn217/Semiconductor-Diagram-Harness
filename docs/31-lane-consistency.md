@@ -112,9 +112,13 @@ Lane 3 の MUL 3 の上には「16」がなく、Lane 0 と Lane 1 の間の幹�
 - そのため、Lane 3 の枝にはラベルが残らない。
 
 記号の位置を動かしても直らない。
-直すべきは Broadcast の根元配線のラベル配置で、汎用の処理として扱う（方法は未定）。
-個別座標の指定や、検査項目の除外では直さない。
-`tests/placer.test.js` の「visually identical lanes」は、それまで todo として残す。
+直すべきは Broadcast の根元配線のラベル配置で、汎用の処理として扱う。
+
+v0.12 で解消した（`harness/layout.js`）。
+自動配置では、枝（junction から始まる配線）を持つ Net の根元配線は、枝と同じく Sink に入る最後の区間にラベルを置く。
+最後の区間に置けない場合は、従来どおり長い区間から選ぶ。
+手置き配置のラベルは変えない。
+Vector MAC の自動配置は新定義で 1.0 になり、「visually identical lanes」は todo から通常のテストに戻した。
 旧定義での 1.0 は `lane_offset_consistency` で引き続き検査する。
 
 他の作例の自動配置で見つかった不一致は次のとおりである（`node scripts/lane-check.js EXAMPLE samples/placement/EXAMPLE-auto.layout.json`）。

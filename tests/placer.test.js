@@ -45,11 +45,9 @@ test('Vector MAC: automatic placement beats the hand placement on area, length, 
   assert.equal(a.l.routes.length, top.nets.filter(visible).flatMap((n) => n.sinks).length)
 })
 
-// docs/31-lane-consistency.md: every compared attribute must match. Open
-// (§5 finding): lane 3's coefficient wire is the broadcast root route, whose
-// single label is placed on the trunk (RT-006), so lane 3's stub has none.
-// The fix is generic label placement for broadcast roots, not this assertion.
-test('Vector MAC: automatic placement gives visually identical lanes', { todo: 'lane 3 coefficient label (docs/31)' }, () => {
+// docs/31-lane-consistency.md: every compared attribute must match. The
+// broadcast root route labels its last segment like its branches (layout.js).
+test('Vector MAC: automatic placement gives visually identical lanes', () => {
   const { ma } = both('detail')
   assert.equal(ma.lane_consistency, 1, JSON.stringify(ma.repeated_structure.flatMap((x) => x.mismatches)))
 })

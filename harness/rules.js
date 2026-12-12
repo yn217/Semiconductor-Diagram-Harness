@@ -10,6 +10,7 @@ import { viewCheck, bundleDrawingCheck, portDrivenShapes, arrowPolicy } from './
 import { boxSize } from './layout.js'
 import { render } from './render.js'
 import { laneConsistency } from './lanes.js'
+import { gateSize } from './gates.js'
 import { pipelines } from './pipeline.js'
 
 const round = (x) => Math.round(x * 100) / 100
@@ -107,6 +108,13 @@ function measure(id, { top, l, comparison, source, view }, reasons = {}) {
       const r = l.node_rects[n.id]
       const ports = n.ports.filter((p) => p.kind === 'data').map((p) => l.port_positions[n.id + '.' + p.id])
       return { id: n.id, w: r.w, h: r.h, ratio: Math.round((r.h / r.w) * 1000) / 1000, dq_level: ports.every((p) => p && Math.abs(p[1] - (r.y + r.h / 2)) < 0.01) }
+    })
+  // SYM-006: gate outlines equal the Symbol Library size of their kind.
+  out.gate_sizes = top.instances
+    .filter((n) => n.gate)
+    .map((n) => {
+      const r = l.node_rects[n.id], s = gateSize(n)
+      return { id: n.id, gate: n.gate, w: r.w, h: r.h, ok: r.w === s.w && r.h === s.h, expected: s.w + 'x' + s.h }
     })
   // VIEW-004: boxes stretched by port pitch rather than by their text.
   out.port_shapes = portDrivenShapes(top, l, (n) => boxSize(n, null))
@@ -572,6 +580,12 @@ export const VALIDATORS = {
       ...ctx.views.filter((v) => new Set(v.dff.map((d) => d.w + 'x' + d.h)).size > 1).map((v) => v.id + ': DFF sizes differ'),
     ]
     return verdict(bad, { dff: all_.length, sizes: [...new Set(all_.map((d) => d.w + 'x' + d.h))] }, 'DFF height:width 1.10-1.20 (standard 1.15), D/Q level, one size per drawing', 'layout node_rects and port_positions')
+  },
+  'SYM-006': (ctx) => {
+    const all_ = ctx.views.flatMap((v) => (v.gate_sizes ?? []).map((g) => ({ ...g, view: v.id })))
+    if (!all_.length) return na('no gate symbol in this circuit')
+    const bad = all_.filter((g) => !g.ok).map((g) => g.view + ': ' + g.id + ' ' + g.gate + ' ' + g.w + 'x' + g.h + ' (library ' + g.expected + ')')
+    return verdict(bad, { gates: all_.length, kinds: [...new Set(all_.map((g) => g.gate + ' ' + g.w + 'x' + g.h))] }, 'each gate outline equals the Symbol Library size of its kind (harness/gates.js)', 'layout node_rects')
   },
   'GL-007': (ctx) => {
     const gate = ctx.views.filter((v) => v.gate_level)

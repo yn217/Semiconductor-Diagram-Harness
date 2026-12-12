@@ -140,10 +140,10 @@ test('LC-001 lane consistency rejects: a missing intra-lane net is a structural 
   assert.deepEqual(m.structural.map((x) => x.missing), [['lane2']])
 })
 
-test('LC-001 lane consistency: committed Vector MAC auto layout, §5 finding (lane 3 coefficient label)', () => {
+test('LC-001 lane consistency: committed Vector MAC auto layout (§5 finding resolved in v0.12)', () => {
   const m = measure(committed)
-  // Earlier definition reported 1.0. Lane 3's 16-bit coefficient label sits
-  // on the shared trunk outside its frame; every other attribute matches.
-  assert.equal(m.consistency, 0.75)
-  assert.deepEqual(m.mismatches.map((x) => [x.lane, x.attribute]), [['lane3', 'label_position']])
+  // Lane 3's coefficient label was on the shared trunk (0.75). The broadcast
+  // root now labels its last segment like the branches (layout.js).
+  assert.equal(m.consistency, 1)
+  assert.deepEqual(m.mismatches, [])
 })

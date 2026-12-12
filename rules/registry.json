@@ -1353,6 +1353,22 @@
       "revisions": []
     },
     {
+      "rule_id": "SYM-006",
+      "source": "10-symbol-library-spec.md:23",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "ゲート記号の外形寸法は Symbol Library の寸法表（harness/gates.js の `widths` と `DFF`、公開名 `GATE_SIZES`）だけから決める。同じ種類のゲートは図によらず同寸法とし、Port の間隔、バス幅、配置の都合で伸縮しない。寸法を変えるときは寸法表と本節の表を同時に更新する。",
+      "text_hash": "c78e6734ef9b56e6",
+      "tests": {
+        "positive": [],
+        "negative": []
+      },
+      "fix": "See 10-symbol-library-spec.md",
+      "revisions": []
+    },
+    {
       "rule_id": "RT-001",
       "source": "11-routing-spec.md:2",
       "severity": "MUST",
@@ -1457,7 +1473,6 @@
       "text_hash": "ec70f0f33c03c6c0",
       "tests": {
         "positive": [
-          "placer.test.js: Vector MAC: automatic placement beats the hand placement on area, length, bends and lane gap",
           "rules.test.js: FLOW-007 / RT-006 parallel buses with width-only labels"
         ],
         "negative": [
@@ -3383,6 +3398,7 @@
       "text_hash": "5fa937bd5cb762ba",
       "tests": {
         "positive": [
+          "hardgate.test.js: HG on the committed v0.10 layouts: every hand and auto Vector MAC/H1/gates/cache drawing is legal",
           "view.test.js: VIEW-006 IFB-005: declared external port groups become port symbols, mapped back to the Circuit IR",
           "view.test.js: VIEW-006 is never inferred: undeclared interface instances stay resources"
         ],

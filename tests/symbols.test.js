@@ -68,3 +68,22 @@ test('SYM-005 rejects the old landscape FF, mixed sizes and D/Q off mid-height',
   assert.match(text, /D\/Q not at mid-height/)
   assert.match(text, /DFF sizes differ/)
 })
+
+test('SYM-006: gate outlines come from the library table; a stretched gate fails', async () => {
+  const { GATE_SIZES } = await import('../harness/gates.js')
+  assert.deepEqual(GATE_SIZES.AND, { w: 40, h: 32 })
+  assert.deepEqual(GATE_SIZES.DFF, { w: 40, h: 46 })
+  const g = load('gates')
+  assert.equal(VALIDATORS['SYM-006'](ctxOf(g.top, g.l)).status, 'PASS')
+  const l = structuredClone(g.l)
+  const and = g.top.instances.find((n) => n.gate === 'AND')
+  l.node_rects[and.id] = { ...l.node_rects[and.id], h: 48 }
+  const v = VALIDATORS['SYM-006'](ctxOf(g.top, l))
+  assert.equal(v.status, 'FAIL')
+  assert.match(v.affected_ids[0], /AND 40x48 \(library 40x32\)/)
+  // Vector MAC's 2:1 selectors are library SEL symbols too.
+  const d = load('detail')
+  assert.equal(VALIDATORS['SYM-006'](ctxOf(d.top, d.l)).status, 'PASS')
+  const c = load('cache')
+  assert.equal(VALIDATORS['SYM-006'](ctxOf(c.top, c.l)).status, 'NOT_APPLICABLE')
+})

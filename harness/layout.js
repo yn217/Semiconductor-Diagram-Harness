@@ -249,7 +249,20 @@ export function layout(top, plan, spacing = 0) {
       h = 14
     const length = ([a, b]) => Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])
     const candidates = []
-    for (const pair of segments(points).sort((a, b) => length(b) - length(a))) {
+    // LC-001: in an automatic plan, the root route of a broadcast net (its
+    // siblings start at junctions) labels its last segment into the sink, as
+    // every branch does, so repeated lanes carry the label at the same place.
+    // Longer segments remain the fallback.
+    const branched =
+      plan.auto && !route.junction && routes.some((o) => o !== route && o.net_id === id && o.junction)
+    const all = segments(points)
+    const last = all.at(-1)
+    const ordered = [...all].sort((a, b) => length(b) - length(a))
+    if (branched && ordered.length > 1) {
+      ordered.splice(ordered.indexOf(last), 1)
+      ordered.unshift(last)
+    }
+    for (const pair of ordered) {
       const [[x, y], [u, v]] = pair
       // Automatic plans pair both sides of each position (see clearance
       // below); fixed plans keep the original order so that hand-made
