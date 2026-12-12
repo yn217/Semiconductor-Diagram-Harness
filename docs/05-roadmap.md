@@ -24,3 +24,7 @@ skills/, rules/, schemas/, harness/, validators/, layout/, renderers/, symbols/,
 
 ## 詳細仕様との対応
 Phase 0: 08/10/13/15/18。Phase 1: 07/08/10/16。Phase 2: 06/11/12。Phase 3: 09。Phase 4: 14。全Phaseで17の受入テストと14の検査証跡を適用する。
+
+
+## 優先順位改訂
+Phase 0からH1〜H3の仕様・正解IRを設計し、Phase 1完了にはH1の部分/全展開と接続検査を必須とする。Phase 2完了にはH2/H3の配置配線評価を追加する。単純図のみの合格は禁止（docs/21）。
