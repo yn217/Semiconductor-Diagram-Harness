@@ -1,0 +1,437 @@
+{
+  "schema_version": "0.1",
+  "id": "automatic",
+  "circuit_revision": "L2C-1",
+  "units": "px",
+  "view_kind": "datapath",
+  "node_rects": {
+    "buffer": {
+      "x": 111.5,
+      "y": -17,
+      "w": 71,
+      "h": 34
+    },
+    "split": {
+      "x": 260.5,
+      "y": -17,
+      "w": 67,
+      "h": 34
+    },
+    "merge": {
+      "x": 402.5,
+      "y": -17,
+      "w": 77,
+      "h": 34
+    },
+    "replay": {
+      "x": 992,
+      "y": -17,
+      "w": 74,
+      "h": 34
+    },
+    "word": {
+      "x": 1143.5,
+      "y": -17,
+      "w": 65,
+      "h": 34
+    },
+    "reply": {
+      "x": 1301,
+      "y": -17,
+      "w": 44,
+      "h": 34
+    },
+    "boundary_line": {
+      "x": -32,
+      "y": -17,
+      "w": 64,
+      "h": 34
+    },
+    "boundary_slot": {
+      "x": 703,
+      "y": -17,
+      "w": 64,
+      "h": 34
+    },
+    "boundary_pending": {
+      "x": 850,
+      "y": -17,
+      "w": 64,
+      "h": 34
+    },
+    "boundary_write": {
+      "x": 550,
+      "y": -17,
+      "w": 76,
+      "h": 34
+    },
+    "boundary_rsp": {
+      "x": 1432,
+      "y": -17,
+      "w": 76,
+      "h": 34
+    }
+  },
+  "group_rects": {},
+  "heading_rects": {},
+  "port_positions": {
+    "merge.update": [
+      441,
+      17
+    ],
+    "word.update": [
+      1176,
+      17
+    ],
+    "boundary_write.write": [
+      588,
+      17
+    ],
+    "boundary_line.line": [
+      32,
+      0
+    ],
+    "buffer.line": [
+      111.5,
+      0
+    ],
+    "buffer.head": [
+      182.5,
+      0
+    ],
+    "split.head": [
+      260.5,
+      0
+    ],
+    "split.data": [
+      327.5,
+      0
+    ],
+    "merge.data": [
+      402.5,
+      0
+    ],
+    "boundary_pending.pending": [
+      914,
+      0
+    ],
+    "replay.pending": [
+      992,
+      0
+    ],
+    "replay.saved": [
+      1029,
+      -17
+    ],
+    "merge.saved": [
+      441,
+      -17
+    ],
+    "word.saved": [
+      1176,
+      -17
+    ],
+    "word.response": [
+      1208.5,
+      0
+    ],
+    "reply.response": [
+      1301,
+      0
+    ],
+    "reply.reply": [
+      1345,
+      0
+    ],
+    "boundary_rsp.rsp": [
+      1432,
+      0
+    ],
+    "split.slot": [
+      294,
+      -17
+    ],
+    "boundary_slot.slot": [
+      735,
+      -17
+    ]
+  },
+  "routes": [
+    {
+      "net_id": "update",
+      "points": [
+        [
+          441,
+          17
+        ],
+        [
+          441,
+          40
+        ],
+        [
+          1176,
+          40
+        ],
+        [
+          1176,
+          17
+        ]
+      ],
+      "stroke": 6,
+      "sink": {
+        "instance_id": "word",
+        "port_id": "update"
+      },
+      "label": {
+        "x": 798,
+        "y": 21,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "update",
+      "points": [
+        [
+          588,
+          40
+        ],
+        [
+          588,
+          17
+        ]
+      ],
+      "stroke": 6,
+      "sink": {
+        "instance_id": "boundary_write",
+        "port_id": "write"
+      },
+      "junction": [
+        588,
+        40
+      ],
+      "label": {
+        "x": 561,
+        "y": 21.5,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "line",
+      "points": [
+        [
+          32,
+          0
+        ],
+        [
+          111.5,
+          0
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 61.25,
+        "y": -19,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "head",
+      "points": [
+        [
+          182.5,
+          0
+        ],
+        [
+          260.5,
+          0
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 211,
+        "y": -19,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "data",
+      "points": [
+        [
+          327.5,
+          0
+        ],
+        [
+          402.5,
+          0
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 354.5,
+        "y": 5,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "pending",
+      "points": [
+        [
+          914,
+          0
+        ],
+        [
+          992,
+          0
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 942.5,
+        "y": -19,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "saved",
+      "points": [
+        [
+          1029,
+          -17
+        ],
+        [
+          1029,
+          -40
+        ],
+        [
+          441,
+          -40
+        ],
+        [
+          441,
+          -17
+        ]
+      ],
+      "stroke": 6,
+      "sink": {
+        "instance_id": "merge",
+        "port_id": "saved"
+      },
+      "label": {
+        "x": 812.7,
+        "y": -59,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "saved",
+      "points": [
+        [
+          1005,
+          -40
+        ],
+        [
+          1005,
+          -56
+        ],
+        [
+          1176,
+          -56
+        ],
+        [
+          1176,
+          -17
+        ]
+      ],
+      "stroke": 6,
+      "sink": {
+        "instance_id": "word",
+        "port_id": "saved"
+      },
+      "junction": [
+        1005,
+        -40
+      ],
+      "label": {
+        "x": 1080,
+        "y": -75,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "response",
+      "points": [
+        [
+          1208.5,
+          0
+        ],
+        [
+          1301,
+          0
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 1244.25,
+        "y": -19,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "reply",
+      "points": [
+        [
+          1345,
+          0
+        ],
+        [
+          1432,
+          0
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 1378,
+        "y": -19,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "slot",
+      "points": [
+        [
+          294,
+          -17
+        ],
+        [
+          294,
+          -57
+        ],
+        [
+          735,
+          -57
+        ],
+        [
+          735,
+          -17
+        ]
+      ],
+      "stroke": 1.7,
+      "label": {
+        "x": 510,
+        "y": -76,
+        "w": 9,
+        "h": 14
+      }
+    }
+  ]
+}
