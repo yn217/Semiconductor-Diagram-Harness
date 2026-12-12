@@ -28,3 +28,6 @@ T16: docs/20の複雑回路suite、減光、余白、動作step対応、共有�
 
 
 T17: H1/H2/H3深階層fixtureとDH-009負例を検査。Phase完了条件はdocs/21に従う。
+
+
+T18: docs/22の実用アルゴリズムsuite。機能検証と作図検査を分離し、異常・境界動作overlayも検査する。
