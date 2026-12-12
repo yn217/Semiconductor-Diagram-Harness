@@ -50,7 +50,27 @@ export function combPlan(top, plan, opt = {}) {
   for (const h of hubs) clusters.set(owner.get(h) ?? h, [...(clusters.get(owner.get(h) ?? h) ?? []), h])
   const ranked = [...clusters.values()].sort((a, b) => b.length - a.length)
   const side = new Map()
-  ranked.forEach((c, i) => c.forEach((h) => side.set(h, i === 0 && ranked.length > 1 ? 'top' : 'bottom')))
+  const flowSides = ranked.every((c) => c.length === 1)
+  if (flowSides)
+    // No group decides the sides: the flow does, drivers above the array and
+    // receivers below it (writes enter from the top, reads leave at the
+    // bottom; no hub's pins share a member side with the other kind).
+    for (const h of hubs) side.set(h, arr.drivers.includes(h) ? 'top' : 'bottom')
+  else ranked.forEach((c, i) => c.forEach((h) => side.set(h, i === 0 && ranked.length > 1 ? 'top' : 'bottom')))
+  // Bridges: a chain instance whose fanout (or fanin) reaches both sides
+  // (e.g. an input feeding a driver above and a chain below; an instance's
+  // side is its hub's) sits level with the array beside it, left when it
+  // drives, right when it receives, so its wires reach both sides without
+  // crossing the array.
+  const bridge = new Map()
+  const sideOf = (o) => side.get(isHub.has(o) ? o : home.get(o)?.hub)
+  for (const n of top.instances) {
+    if (isMember.has(n.id) || isHub.has(n.id)) continue
+    for (const [dir, place] of [['down', 'left'], ['up', 'right']]) {
+      const near = adj.get(n.id).filter(([o, d]) => d === dir && !isMember.has(o))
+      if (new Set(near.map(([o]) => sideOf(o))).size === 2) bridge.set(n.id, place)
+    }
+  }
   // Within a side: drivers left of receivers, then declaration order.
   const order = (s) => hubs.filter((h) => side.get(h) === s).sort((a, b) => Number(arr.receivers.includes(a)) - Number(arr.receivers.includes(b)))
   const rows = { top: order('top'), bottom: order('bottom') }
@@ -119,7 +139,7 @@ export function combPlan(top, plan, opt = {}) {
   const unitsOf = (s) =>
     rows[s].map((h) => {
       const cols = new Map()
-      for (const [id, v] of home) if (v.hub === h) {
+      for (const [id, v] of home) if (v.hub === h && !bridge.has(id)) {
         const c = v.dir === 'up' ? -v.depth : v.depth
         cols.set(c, [...(cols.get(c) ?? []), id])
       }
@@ -141,6 +161,32 @@ export function combPlan(top, plan, opt = {}) {
     for (const u of [...left, ...right]) {
       u.x0 = x
       x += u.w + hubGap
+    }
+    if (flowSides) {
+      // Flow sides: the hub with the most member nets sits over the array
+      // centre (its fan is symmetric); the other units pack outward from it,
+      // drivers to its left, receivers to its right.
+      const links = (h) => nets.filter((n) => (n.source.instance_id === h && n.sinks.some((t) => isMember.has(t.instance_id))) || (isMember.has(n.source.instance_id) && n.sinks.some((t) => t.instance_id === h))).length
+      const main = [...units].sort((a, b) => links(b.h) - links(a.h))[0]
+      const i0 = main.keys.indexOf(0)
+      const before = main.widths.slice(0, i0).reduce((t, w) => t + w + chainGap, 0)
+      main.x0 = rowCenter - before - main.widths[i0] / 2
+      let l = main.x0, r = main.x0 + main.w
+      for (const u of units) {
+        if (u === main) continue
+        if (isDrv(u)) (u.x0 = l - hubGap - u.w), (l = u.x0)
+        else (u.x0 = r + hubGap), (r = u.x0 + u.w)
+      }
+    }
+  }
+  for (const s of ['left', 'right']) {
+    const ids = [...bridge].filter(([, b]) => b === s).map(([id]) => id)
+    let y = -(ids.reduce((t, id) => t + size(id).h, 0) + (ids.length - 1) * 16) / 2
+    for (const id of ids) {
+      const { w, h } = size(id)
+      const x = s === 'left' ? -mw / 2 - gap - w / 2 : (members.length - 1) * pitch + mw / 2 + gap + w / 2
+      centers[id] = [x, y + h / 2]
+      y += h + 16
     }
   }
   // Explicit channel assignment (before detailed routing): every hub-member
@@ -186,7 +232,11 @@ export function combPlan(top, plan, opt = {}) {
   for (const s of ['top', 'bottom']) {
     const list = tracked[s].map((t) => {
       const hx = pinXY(t.hubKey)[0]
-      if (!t.net.indexed) return { ...t, hx, mx: pinXY(t.memberKey)[0] }
+      // A hub net to several members is a broadcast (e.g. a set address):
+      // like an indexed bundle it gets one trunk and straight drops, but
+      // its branches are real junctions (drawn with dots).
+      const broadcast = t.toMember && t.net.sinks.length > 1 && t.net.sinks.every((e) => isMember.has(e.instance_id))
+      if (!t.net.indexed && !broadcast) return { ...t, hx, mx: pinXY(t.memberKey)[0] }
       // Indexed bundle: one trunk to the farthest tap; the other taps branch
       // straight off it (layout.js branchRoute).
       const taps = t.net.sinks.map((e) => ({ k: key(e), x: pinXY(key(e))[0] }))

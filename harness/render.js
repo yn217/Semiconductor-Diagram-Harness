@@ -344,18 +344,22 @@ export function overlay(view, l, op, digest, top) {
         'unknown, hidden or repeated net ' + ref,
       )
       used.add(net)
+      let badged = false
       for (const route of paths) {
+        // A short branch of a net whose other route already carries the
+        // step badge is highlighted without a second badge.
         const arrow =
           (reserved.size === l.routes.length
             ? reserved.get(route)
-            : reserveArrow(route, blocked)) ?? wireHighlight(route, blocked)
-        check(arrow, 'no overlay clearance ' + ref)
+            : reserveArrow(route, blocked)) ?? wireHighlight(route, blocked) ?? (badged ? { wire: true, badge: null } : null)
+        check(arrow, 'no overlay clearance ' + ref + ' (' + op.operation + ')')
+        badged = true
         if (arrow.wire) {
-          const [u, v] = arrow.badge
-          layer +=
-            `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${line(route.points, route.stroke + 4, accent, false)}</g>` +
-            `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
-            text(u, v, i + 1, 10, 'middle', 'white')
+          layer += `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${line(route.points, route.stroke + 4, accent, false)}</g>`
+          if (arrow.badge) {
+            const [u, v] = arrow.badge
+            layer += `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` + text(u, v, i + 1, 10, 'middle', 'white')
+          }
           continue
         }
         const tag = `class="op-arrow" data-net="${net}" data-off="${arrow.off}" opacity="${OVERLAY.arrow}"`

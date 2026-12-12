@@ -78,7 +78,9 @@ export function reserveAll(l) {
 // badge hides no text, resource or other wire.
 export function wireHighlight(route, blocked) {
   const own = segments(route.points).map((p) => strip(p, route.stroke / 2))
-  const same = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h
+  // The route's own wire strips (overlayObstacles may build them with a
+  // different half-width): any obstacle lying within one of its segments.
+  const same = (a, b) => b.x >= a.x - 2 && b.y >= a.y - 2 && b.x + b.w <= a.x + a.w + 2 && b.y + b.h <= a.y + a.h + 2
   const others = blocked.filter((o) => !own.some((s) => same(s, o)))
   const length = ([[a, b], [c, d]]) => Math.abs(c - a) + Math.abs(d - b)
   for (const [[a, b], [c, d]] of segments(route.points).sort((p, q) => length(q) - length(p)))

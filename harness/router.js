@@ -136,6 +136,20 @@ export function findRoute(
           consider([[x, b], [a, b], [a, b2], [u, b2]])
         }
   }
+  // Terminal-relative tier: the first turn is taken from the tracks nearest
+  // the start (a feedback wire leaving a block's side must go beside that
+  // block before turning), the last from the tracks nearest the end. The
+  // middle track comes from every horizontal/vertical track. Automatic plans
+  // only, after every simpler shape failed; the midpoint-based tiers above
+  // cannot reach tracks that hug one terminal on a wide plan.
+  if (!best && extended) {
+    const near = (tracks, c, n) =>
+      [...tracks].sort((a, b) => Math.abs(a - c) - Math.abs(b - c)).slice(0, n)
+    for (const a of near(xs, x, 12)) for (const b of ys) consider([[a, y], [a, b], [u, b]])
+    for (const b of near(ys, y, 12)) for (const a of xs) consider([[x, b], [a, b], [a, v]])
+    for (const a of near(xs, u, 12)) for (const b of ys) consider([[x, b], [a, b], [a, v]])
+    for (const b of near(ys, v, 12)) for (const a of xs) consider([[a, y], [a, b], [u, b]])
+  }
   if (!best && !parent && extended) {
     minInterior = 4
     for (const a of [...xs].sort((p, q) => Math.abs(p - (x + u) / 2) - Math.abs(q - (x + u) / 2)).slice(0, 12))

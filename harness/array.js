@@ -1,5 +1,8 @@
 // Regular arrays (docs/32 D): instances of one module_ref, 3 or more, with
-// identical external driver and receiver sets. Shared by the comb template
+// identical external driver and receiver sets. Leaf instances without a
+// module_ref form an array the same way when they share one primitive type
+// (e.g. the tag and data RAMs of a set-associative way array): the identical
+// driver and receiver sets, not the name, make them one array. Shared by the comb template
 // and the indexed-bundle view planner.
 import { visible } from './model.js'
 
@@ -7,6 +10,7 @@ export function arrayOf(top, min = 3) {
   const nets = top.nets.filter(visible)
   const byRef = new Map()
   for (const n of top.instances) if (n.module_ref) byRef.set(n.module_ref, [...(byRef.get(n.module_ref) ?? []), n.id])
+  for (const n of top.instances) if (!n.module_ref && n.type) byRef.set('type:' + n.type, [...(byRef.get('type:' + n.type) ?? []), n.id])
   for (const ids of byRef.values()) {
     if (ids.length < min) continue
     const set = new Set(ids)

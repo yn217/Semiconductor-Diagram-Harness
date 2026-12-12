@@ -286,7 +286,8 @@ export function layout(top, plan, spacing = 0) {
   // View-level frame around a regular array (comb.js): not an IR group, so it
   // never changes membership; only drawn. Heading slides right past wires.
   const array_rects = Object.create(null)
-  if (plan.comb) {
+  // Declared IR groups over the members take precedence: no extra frame.
+  if (plan.comb && !top.groups.some((g) => g.member_ids.some((id) => plan.comb.members.includes(id)))) {
     const ms = plan.comb.members.map((m) => nodes[m])
     let x0 = Math.min(...ms.map((r) => r.x)) - 12
     const x1 = Math.max(...ms.map((r) => r.x + r.w)) + 12,
