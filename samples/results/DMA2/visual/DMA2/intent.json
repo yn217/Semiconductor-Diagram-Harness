@@ -1,0 +1,95 @@
+{
+  "scope": "DMA2",
+  "groups": [
+    {
+      "id": "reader",
+      "parent_module_id": "DMA2",
+      "label": "Read port",
+      "member_ids": [
+        "ar",
+        "rq"
+      ],
+      "reason": "Read port"
+    },
+    {
+      "id": "writer",
+      "parent_module_id": "DMA2",
+      "label": "Write port",
+      "member_ids": [
+        "wa",
+        "wq"
+      ],
+      "reason": "Write port"
+    }
+  ],
+  "children": [
+    [
+      "a0",
+      "Issue"
+    ],
+    [
+      "s0",
+      "Stream"
+    ],
+    [
+      "c0",
+      "Retire"
+    ],
+    [
+      "a1",
+      "Issue"
+    ],
+    [
+      "s1",
+      "Stream"
+    ],
+    [
+      "c1",
+      "Retire"
+    ]
+  ],
+  "hiddenControl": [
+    "release0",
+    "release1"
+  ],
+  "fixedReference": {
+    "clockMHz": 1000,
+    "baseView": "datapath"
+  },
+  "array": {
+    "members": [
+      [
+        "desc0",
+        "a0",
+        "s0",
+        "c0",
+        "done0"
+      ],
+      [
+        "desc1",
+        "a1",
+        "s1",
+        "c1",
+        "done1"
+      ]
+    ],
+    "axis": "y",
+    "uniform": true
+  },
+  "between": [
+    "read ports",
+    "write ports"
+  ],
+  "channels": [
+    "read",
+    "ticket",
+    "data",
+    "beat",
+    "ack"
+  ],
+  "symmetry": "reflect shared pins",
+  "feedback": [
+    "release0",
+    "release1"
+  ]
+}

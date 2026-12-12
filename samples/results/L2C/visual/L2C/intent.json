@@ -1,0 +1,110 @@
+{
+  "scope": "L2C",
+  "groups": [
+    {
+      "id": "front",
+      "parent_module_id": "L2C",
+      "label": "Admission",
+      "member_ids": [
+        "req0",
+        "req1",
+        "issue"
+      ],
+      "reason": "Admission"
+    },
+    {
+      "id": "egress",
+      "parent_module_id": "L2C",
+      "label": "Completion",
+      "member_ids": [
+        "reply",
+        "out0",
+        "out1"
+      ],
+      "reason": "Completion"
+    },
+    {
+      "id": "lower",
+      "parent_module_id": "L2C",
+      "label": "Memory interface",
+      "member_ids": [
+        "mem",
+        "cmd",
+        "ret",
+        "fill"
+      ],
+      "reason": "Memory interface"
+    }
+  ],
+  "children": [
+    [
+      "b0",
+      "Bank"
+    ],
+    [
+      "b1",
+      "Bank"
+    ],
+    [
+      "b2",
+      "Bank"
+    ],
+    [
+      "b3",
+      "Bank"
+    ]
+  ],
+  "hiddenControl": [],
+  "fixedReference": {
+    "clockMHz": 1000,
+    "baseView": "datapath"
+  },
+  "array": {
+    "members": [
+      "b0",
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "axis": "y",
+    "uniform": true,
+    "pitch": 108
+  },
+  "relative": {
+    "issue": "W",
+    "reply": "E",
+    "fill": "NW",
+    "mem": "SE"
+  },
+  "ports": {
+    "W": [
+      "fill",
+      "req"
+    ],
+    "E": [
+      "rsp",
+      "cmd"
+    ]
+  },
+  "channels": [
+    "req",
+    "rsp",
+    "fill",
+    "cmd"
+  ],
+  "order": [
+    "issue",
+    "b*",
+    "reply"
+  ],
+  "feedback": [
+    "mem",
+    "fill"
+  ],
+  "priority": [
+    "connectivity",
+    "alignment",
+    "short perimeter",
+    "crossings"
+  ]
+}

@@ -1,0 +1,572 @@
+{
+  "scope": "Bank",
+  "title": "L2   /   bank datapath",
+  "caption": "2 ways × 256 sets     |     8 MSHRs   ·   2 readers per line     |     Dirty victims before line reads",
+  "W": 1300,
+  "H": 593,
+  "nodes": {
+    "@req": {
+      "x": 20,
+      "y": 152,
+      "w": 90,
+      "h": 48,
+      "label": "REQ",
+      "sub": "",
+      "type": "port"
+    },
+    "@rsp": {
+      "x": 1190,
+      "y": 152,
+      "w": 90,
+      "h": 48,
+      "label": "RSP",
+      "sub": "",
+      "type": "port"
+    },
+    "@cmd": {
+      "x": 1190,
+      "y": 350,
+      "w": 90,
+      "h": 48,
+      "label": "CMD",
+      "sub": "",
+      "type": "port"
+    },
+    "@fill": {
+      "x": 778,
+      "y": 518,
+      "w": 90,
+      "h": 48,
+      "label": "FILL",
+      "sub": "",
+      "type": "port"
+    },
+    "launch": {
+      "x": 170,
+      "y": 146,
+      "w": 90,
+      "h": 60,
+      "label": "Req FF",
+      "sub": "200 bit",
+      "type": "register"
+    },
+    "array": {
+      "x": 326,
+      "y": 146,
+      "w": 134,
+      "h": 60,
+      "label": "Tag + data",
+      "sub": "2 ways",
+      "type": "module"
+    },
+    "probe": {
+      "x": 540,
+      "y": 146,
+      "w": 140,
+      "h": 60,
+      "label": "Lookup",
+      "sub": "hit / victim",
+      "type": "module"
+    },
+    "reply": {
+      "x": 976,
+      "y": 146,
+      "w": 145,
+      "h": 60,
+      "label": "Reply arb",
+      "sub": "144 bit",
+      "type": "switch"
+    },
+    "miss": {
+      "x": 540,
+      "y": 344,
+      "w": 140,
+      "h": 60,
+      "label": "Miss unit",
+      "sub": "8 slots",
+      "type": "module"
+    },
+    "victim": {
+      "x": 750,
+      "y": 294,
+      "w": 130,
+      "h": 60,
+      "label": "Eviction",
+      "sub": "dirty only",
+      "type": "module"
+    },
+    "lower": {
+      "x": 976,
+      "y": 344,
+      "w": 145,
+      "h": 60,
+      "label": "WB priority",
+      "sub": "560 bit",
+      "type": "switch"
+    },
+    "install": {
+      "x": 540,
+      "y": 492,
+      "w": 140,
+      "h": 60,
+      "label": "Refill",
+      "sub": "line + ID",
+      "type": "module"
+    },
+    "update": {
+      "x": 320,
+      "y": 492,
+      "w": 145,
+      "h": 60,
+      "label": "Write arb",
+      "sub": "560 bit",
+      "type": "switch"
+    }
+  },
+  "routes": [
+    {
+      "k": "input",
+      "color": 0,
+      "pts": [
+        [
+          110,
+          176
+        ],
+        [
+          170,
+          176
+        ]
+      ],
+      "bits": 200,
+      "src": {
+        "instance_id": null,
+        "port_id": "req"
+      },
+      "dst": {
+        "instance_id": "launch",
+        "port_id": "input"
+      }
+    },
+    {
+      "k": "query",
+      "color": 0,
+      "pts": [
+        [
+          260,
+          176
+        ],
+        [
+          326,
+          176
+        ]
+      ],
+      "bits": 200,
+      "src": {
+        "instance_id": "launch",
+        "port_id": "query"
+      },
+      "dst": {
+        "instance_id": "array",
+        "port_id": "query"
+      }
+    },
+    {
+      "k": "ways",
+      "color": 0,
+      "pts": [
+        [
+          460,
+          176
+        ],
+        [
+          540,
+          176
+        ]
+      ],
+      "bits": 1276,
+      "src": {
+        "instance_id": "array",
+        "port_id": "ways"
+      },
+      "dst": {
+        "instance_id": "probe",
+        "port_id": "record"
+      }
+    },
+    {
+      "k": "hit",
+      "color": 3,
+      "pts": [
+        [
+          680,
+          176
+        ],
+        [
+          976,
+          176
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "probe",
+        "port_id": "hit"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "hit"
+      }
+    },
+    {
+      "k": "return",
+      "color": 3,
+      "pts": [
+        [
+          1121,
+          176
+        ],
+        [
+          1190,
+          176
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "reply",
+        "port_id": "return"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "rsp"
+      }
+    },
+    {
+      "k": "evict",
+      "color": 2,
+      "pts": [
+        [
+          658,
+          206
+        ],
+        [
+          658,
+          229
+        ],
+        [
+          815,
+          229
+        ],
+        [
+          815,
+          294
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "probe",
+        "port_id": "victim"
+      },
+      "dst": {
+        "instance_id": "victim",
+        "port_id": "take"
+      }
+    },
+    {
+      "k": "allocate",
+      "color": 0,
+      "pts": [
+        [
+          591,
+          206
+        ],
+        [
+          591,
+          344
+        ]
+      ],
+      "bits": 208,
+      "src": {
+        "instance_id": "probe",
+        "port_id": "miss"
+      },
+      "dst": {
+        "instance_id": "miss",
+        "port_id": "alloc"
+      }
+    },
+    {
+      "k": "writeback",
+      "color": 2,
+      "pts": [
+        [
+          880,
+          324
+        ],
+        [
+          1060,
+          324
+        ],
+        [
+          1060,
+          344
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "victim",
+        "port_id": "wb"
+      },
+      "dst": {
+        "instance_id": "lower",
+        "port_id": "writeback"
+      }
+    },
+    {
+      "k": "read",
+      "color": 2,
+      "pts": [
+        [
+          680,
+          382
+        ],
+        [
+          976,
+          382
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "miss",
+        "port_id": "read"
+      },
+      "dst": {
+        "instance_id": "lower",
+        "port_id": "read"
+      }
+    },
+    {
+      "k": "command",
+      "color": 2,
+      "pts": [
+        [
+          1121,
+          374
+        ],
+        [
+          1190,
+          374
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "lower",
+        "port_id": "command"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "cmd"
+      }
+    },
+    {
+      "k": "line",
+      "color": 1,
+      "pts": [
+        [
+          778,
+          542
+        ],
+        [
+          680,
+          542
+        ]
+      ],
+      "bits": 520,
+      "src": {
+        "instance_id": null,
+        "port_id": "fill"
+      },
+      "dst": {
+        "instance_id": "install",
+        "port_id": "line"
+      }
+    },
+    {
+      "k": "slot",
+      "color": 0,
+      "pts": [
+        [
+          578,
+          492
+        ],
+        [
+          578,
+          404
+        ]
+      ],
+      "bits": 3,
+      "src": {
+        "instance_id": "install",
+        "port_id": "slot"
+      },
+      "dst": {
+        "instance_id": "miss",
+        "port_id": "slot"
+      }
+    },
+    {
+      "k": "pending",
+      "color": 1,
+      "pts": [
+        [
+          645,
+          404
+        ],
+        [
+          645,
+          492
+        ]
+      ],
+      "bits": 416,
+      "src": {
+        "instance_id": "miss",
+        "port_id": "pending"
+      },
+      "dst": {
+        "instance_id": "install",
+        "port_id": "pending"
+      }
+    },
+    {
+      "k": "refilled",
+      "color": 3,
+      "pts": [
+        [
+          680,
+          503
+        ],
+        [
+          922,
+          503
+        ],
+        [
+          922,
+          199
+        ],
+        [
+          976,
+          199
+        ]
+      ],
+      "bits": 144,
+      "src": {
+        "instance_id": "install",
+        "port_id": "rsp"
+      },
+      "dst": {
+        "instance_id": "reply",
+        "port_id": "refilled"
+      }
+    },
+    {
+      "k": "store",
+      "color": 0,
+      "pts": [
+        [
+          551,
+          206
+        ],
+        [
+          551,
+          222
+        ],
+        [
+          493,
+          222
+        ],
+        [
+          493,
+          460
+        ],
+        [
+          431,
+          460
+        ],
+        [
+          431,
+          492
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "probe",
+        "port_id": "store"
+      },
+      "dst": {
+        "instance_id": "update",
+        "port_id": "store"
+      }
+    },
+    {
+      "k": "refill",
+      "color": 1,
+      "pts": [
+        [
+          540,
+          522
+        ],
+        [
+          465,
+          522
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "install",
+        "port_id": "write"
+      },
+      "dst": {
+        "instance_id": "update",
+        "port_id": "refill"
+      }
+    },
+    {
+      "k": "commit",
+      "color": 1,
+      "pts": [
+        [
+          373,
+          492
+        ],
+        [
+          373,
+          206
+        ]
+      ],
+      "bits": 560,
+      "src": {
+        "instance_id": "update",
+        "port_id": "commit"
+      },
+      "dst": {
+        "instance_id": "array",
+        "port_id": "write"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "label": "PROBE",
+      "x": 135,
+      "y": 94,
+      "w": 566,
+      "h": 154
+    },
+    {
+      "label": "MISS TRAFFIC",
+      "x": 517,
+      "y": 262,
+      "w": 631,
+      "h": 172
+    }
+  ],
+  "dots": []
+}

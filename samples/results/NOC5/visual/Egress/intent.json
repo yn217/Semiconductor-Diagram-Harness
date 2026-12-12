@@ -1,0 +1,73 @@
+{
+  "scope": "Egress",
+  "groups": [
+    {
+      "id": "vc0",
+      "parent_module_id": "Egress",
+      "label": "VC 0",
+      "member_ids": [
+        "add0",
+        "cnt0",
+        "nz0"
+      ],
+      "reason": "VC 0"
+    },
+    {
+      "id": "vc1",
+      "parent_module_id": "Egress",
+      "label": "VC 1",
+      "member_ids": [
+        "add1",
+        "cnt1",
+        "nz1"
+      ],
+      "reason": "VC 1"
+    }
+  ],
+  "children": [],
+  "hiddenControl": [
+    "credit",
+    "grant",
+    "delta0",
+    "ok0",
+    "delta1",
+    "ok1",
+    "permit"
+  ],
+  "fixedReference": {
+    "clockMHz": 1000,
+    "baseView": "datapath"
+  },
+  "array": {
+    "members": [
+      [
+        "add0",
+        "cnt0",
+        "nz0"
+      ],
+      [
+        "add1",
+        "cnt1",
+        "nz1"
+      ]
+    ],
+    "axis": "y",
+    "uniform": true
+  },
+  "feedback": [
+    "count0",
+    "count1"
+  ],
+  "proximity": [
+    [
+      "split",
+      "add0",
+      "add1"
+    ],
+    [
+      "nz0",
+      "nz1",
+      "ready"
+    ]
+  ]
+}

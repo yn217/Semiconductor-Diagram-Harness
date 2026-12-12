@@ -1,0 +1,714 @@
+{
+  "scope": "NOC5",
+  "title": "Mesh router   /   5 ports",
+  "caption": "2 VCs × 4 flits per input     |     6 GB/s payload per output     |     30 GB/s across disjoint outputs",
+  "W": 1110,
+  "H": 812,
+  "nodes": {
+    "x": {
+      "x": 421,
+      "y": 320,
+      "w": 335,
+      "h": 146,
+      "label": "Crossbar",
+      "sub": "5 × 5  /  64 bit",
+      "type": "switch"
+    },
+    "sa": {
+      "x": 373,
+      "y": 269,
+      "w": 130,
+      "h": 42,
+      "label": "Output RR",
+      "sub": "",
+      "type": "control"
+    },
+    "iN": {
+      "x": 469,
+      "y": 177,
+      "w": 80,
+      "h": 48,
+      "label": "N input",
+      "sub": "2 VC × 4",
+      "type": "module"
+    },
+    "oN": {
+      "x": 569,
+      "y": 177,
+      "w": 80,
+      "h": 48,
+      "label": "N output",
+      "sub": "2 credits",
+      "type": "module"
+    },
+    "@rxN": {
+      "x": 476,
+      "y": 115,
+      "w": 66,
+      "h": 36,
+      "label": "RX N",
+      "sub": "",
+      "type": "port"
+    },
+    "@txN": {
+      "x": 576,
+      "y": 115,
+      "w": 66,
+      "h": 36,
+      "label": "TX N",
+      "sub": "",
+      "type": "port"
+    },
+    "iS": {
+      "x": 420,
+      "y": 594,
+      "w": 80,
+      "h": 48,
+      "label": "S input",
+      "sub": "2 VC × 4",
+      "type": "module"
+    },
+    "oS": {
+      "x": 520,
+      "y": 594,
+      "w": 80,
+      "h": 48,
+      "label": "S output",
+      "sub": "2 credits",
+      "type": "module"
+    },
+    "@rxS": {
+      "x": 421,
+      "y": 730,
+      "w": 66,
+      "h": 36,
+      "label": "RX S",
+      "sub": "",
+      "type": "port"
+    },
+    "@txS": {
+      "x": 501,
+      "y": 730,
+      "w": 66,
+      "h": 36,
+      "label": "TX S",
+      "sub": "",
+      "type": "port"
+    },
+    "iL": {
+      "x": 620,
+      "y": 594,
+      "w": 80,
+      "h": 48,
+      "label": "L input",
+      "sub": "2 VC × 4",
+      "type": "module"
+    },
+    "oL": {
+      "x": 720,
+      "y": 594,
+      "w": 80,
+      "h": 48,
+      "label": "L output",
+      "sub": "2 credits",
+      "type": "module"
+    },
+    "@rxL": {
+      "x": 621,
+      "y": 730,
+      "w": 66,
+      "h": 36,
+      "label": "RX L",
+      "sub": "",
+      "type": "port"
+    },
+    "@txL": {
+      "x": 712,
+      "y": 730,
+      "w": 66,
+      "h": 36,
+      "label": "TX L",
+      "sub": "",
+      "type": "port"
+    },
+    "iW": {
+      "x": 149,
+      "y": 339,
+      "w": 122,
+      "h": 46,
+      "label": "W input",
+      "sub": "2 VC × 4",
+      "type": "module"
+    },
+    "oW": {
+      "x": 149,
+      "y": 400,
+      "w": 122,
+      "h": 46,
+      "label": "W output",
+      "sub": "2 credits",
+      "type": "module"
+    },
+    "@rxW": {
+      "x": 28,
+      "y": 344,
+      "w": 80,
+      "h": 36,
+      "label": "RX W",
+      "sub": "",
+      "type": "port"
+    },
+    "@txW": {
+      "x": 28,
+      "y": 405,
+      "w": 80,
+      "h": 36,
+      "label": "TX W",
+      "sub": "",
+      "type": "port"
+    },
+    "iE": {
+      "x": 836,
+      "y": 339,
+      "w": 122,
+      "h": 46,
+      "label": "E input",
+      "sub": "2 VC × 4",
+      "type": "module"
+    },
+    "oE": {
+      "x": 836,
+      "y": 400,
+      "w": 122,
+      "h": 46,
+      "label": "E output",
+      "sub": "2 credits",
+      "type": "module"
+    },
+    "@rxE": {
+      "x": 1000,
+      "y": 344,
+      "w": 80,
+      "h": 36,
+      "label": "RX E",
+      "sub": "",
+      "type": "port"
+    },
+    "@txE": {
+      "x": 1000,
+      "y": 405,
+      "w": 80,
+      "h": 36,
+      "label": "TX E",
+      "sub": "",
+      "type": "port"
+    }
+  },
+  "routes": [
+    {
+      "k": "rxN",
+      "color": 0,
+      "pts": [
+        [
+          509,
+          151
+        ],
+        [
+          509,
+          177
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": null,
+        "port_id": "rxN"
+      },
+      "dst": {
+        "instance_id": "iN",
+        "port_id": "rx"
+      }
+    },
+    {
+      "k": "headN",
+      "color": 0,
+      "pts": [
+        [
+          509,
+          225
+        ],
+        [
+          509,
+          320
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "iN",
+        "port_id": "head"
+      },
+      "dst": {
+        "instance_id": "x",
+        "port_id": "headN"
+      }
+    },
+    {
+      "k": "outN",
+      "color": 1,
+      "pts": [
+        [
+          609,
+          320
+        ],
+        [
+          609,
+          225
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "x",
+        "port_id": "outN"
+      },
+      "dst": {
+        "instance_id": "oN",
+        "port_id": "out"
+      }
+    },
+    {
+      "k": "txN",
+      "color": 1,
+      "pts": [
+        [
+          609,
+          177
+        ],
+        [
+          609,
+          151
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "oN",
+        "port_id": "tx"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "txN"
+      }
+    },
+    {
+      "k": "rxS",
+      "color": 0,
+      "pts": [
+        [
+          454,
+          730
+        ],
+        [
+          454,
+          642
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": null,
+        "port_id": "rxS"
+      },
+      "dst": {
+        "instance_id": "iS",
+        "port_id": "rx"
+      }
+    },
+    {
+      "k": "headS",
+      "color": 0,
+      "pts": [
+        [
+          454,
+          594
+        ],
+        [
+          454,
+          466
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "iS",
+        "port_id": "head"
+      },
+      "dst": {
+        "instance_id": "x",
+        "port_id": "headS"
+      }
+    },
+    {
+      "k": "outS",
+      "color": 1,
+      "pts": [
+        [
+          534,
+          466
+        ],
+        [
+          534,
+          594
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "x",
+        "port_id": "outS"
+      },
+      "dst": {
+        "instance_id": "oS",
+        "port_id": "out"
+      }
+    },
+    {
+      "k": "txS",
+      "color": 1,
+      "pts": [
+        [
+          534,
+          642
+        ],
+        [
+          534,
+          730
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "oS",
+        "port_id": "tx"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "txS"
+      }
+    },
+    {
+      "k": "rxL",
+      "color": 0,
+      "pts": [
+        [
+          654,
+          730
+        ],
+        [
+          654,
+          642
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": null,
+        "port_id": "rxL"
+      },
+      "dst": {
+        "instance_id": "iL",
+        "port_id": "rx"
+      }
+    },
+    {
+      "k": "headL",
+      "color": 0,
+      "pts": [
+        [
+          654,
+          594
+        ],
+        [
+          654,
+          466
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "iL",
+        "port_id": "head"
+      },
+      "dst": {
+        "instance_id": "x",
+        "port_id": "headL"
+      }
+    },
+    {
+      "k": "outL",
+      "color": 1,
+      "pts": [
+        [
+          745,
+          466
+        ],
+        [
+          745,
+          594
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "x",
+        "port_id": "outL"
+      },
+      "dst": {
+        "instance_id": "oL",
+        "port_id": "out"
+      }
+    },
+    {
+      "k": "txL",
+      "color": 1,
+      "pts": [
+        [
+          745,
+          642
+        ],
+        [
+          745,
+          730
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "oL",
+        "port_id": "tx"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "txL"
+      }
+    },
+    {
+      "k": "rxW",
+      "color": 0,
+      "pts": [
+        [
+          108,
+          362
+        ],
+        [
+          149,
+          362
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": null,
+        "port_id": "rxW"
+      },
+      "dst": {
+        "instance_id": "iW",
+        "port_id": "rx"
+      }
+    },
+    {
+      "k": "headW",
+      "color": 0,
+      "pts": [
+        [
+          271,
+          362
+        ],
+        [
+          421,
+          362
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "iW",
+        "port_id": "head"
+      },
+      "dst": {
+        "instance_id": "x",
+        "port_id": "headW"
+      }
+    },
+    {
+      "k": "outW",
+      "color": 1,
+      "pts": [
+        [
+          421,
+          423
+        ],
+        [
+          271,
+          423
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "x",
+        "port_id": "outW"
+      },
+      "dst": {
+        "instance_id": "oW",
+        "port_id": "out"
+      }
+    },
+    {
+      "k": "txW",
+      "color": 1,
+      "pts": [
+        [
+          149,
+          423
+        ],
+        [
+          108,
+          423
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "oW",
+        "port_id": "tx"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "txW"
+      }
+    },
+    {
+      "k": "rxE",
+      "color": 0,
+      "pts": [
+        [
+          1000,
+          362
+        ],
+        [
+          958,
+          362
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": null,
+        "port_id": "rxE"
+      },
+      "dst": {
+        "instance_id": "iE",
+        "port_id": "rx"
+      }
+    },
+    {
+      "k": "headE",
+      "color": 0,
+      "pts": [
+        [
+          836,
+          362
+        ],
+        [
+          756,
+          362
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "iE",
+        "port_id": "head"
+      },
+      "dst": {
+        "instance_id": "x",
+        "port_id": "headE"
+      }
+    },
+    {
+      "k": "outE",
+      "color": 1,
+      "pts": [
+        [
+          756,
+          423
+        ],
+        [
+          836,
+          423
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "x",
+        "port_id": "outE"
+      },
+      "dst": {
+        "instance_id": "oE",
+        "port_id": "out"
+      }
+    },
+    {
+      "k": "txE",
+      "color": 1,
+      "pts": [
+        [
+          958,
+          423
+        ],
+        [
+          1000,
+          423
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "oE",
+        "port_id": "tx"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "txE"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "label": "SWITCH FABRIC",
+      "x": 359,
+      "y": 240,
+      "w": 418,
+      "h": 310
+    },
+    {
+      "label": "N",
+      "x": 451,
+      "y": 85,
+      "w": 208,
+      "h": 151
+    },
+    {
+      "label": "S",
+      "x": 402,
+      "y": 567,
+      "w": 208,
+      "h": 218
+    },
+    {
+      "label": "L",
+      "x": 602,
+      "y": 567,
+      "w": 208,
+      "h": 218
+    },
+    {
+      "label": "W",
+      "x": 20,
+      "y": 300,
+      "w": 264,
+      "h": 169
+    },
+    {
+      "label": "E",
+      "x": 824,
+      "y": 300,
+      "w": 266,
+      "h": 169
+    }
+  ],
+  "dots": []
+}
