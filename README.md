@@ -41,3 +41,6 @@
 
 
 - [21-deep-instance-hierarchy-spec](docs/21-deep-instance-hierarchy-spec.md) — 深い階層の早期必須評価
+
+
+- [22-algorithm-benchmark-catalog](docs/22-algorithm-benchmark-catalog.md) — FIFO・Handshake・JPEG等の実用回路評価
