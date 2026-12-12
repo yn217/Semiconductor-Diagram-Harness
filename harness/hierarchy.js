@@ -77,7 +77,8 @@ export function hierarchy(circuit, plan, root, files, drawings) {
     }
     records.set(id, record)
     if (m.black_box) return
-    const top = project(m)
+    // The root may be a View IR (docs/32); its Circuit IR is root.source.
+    const top = id === circuit.top_module_id && root.top ? root.top : project(m)
     let current = root
     if (id !== circuit.top_module_id) {
       const sub =
@@ -108,7 +109,7 @@ export function hierarchy(circuit, plan, root, files, drawings) {
       record.preview = 'preview.png'
     }
     const { l, view } = current
-    drawings.set(id, { ...current, top })
+    drawings.set(id, { ...current, top, source: current.source ?? top })
     const renderedNodes = [...view.base.matchAll(/<g id="node-([^"]+)"/g)].map(
       (match) => match[1],
     )
@@ -126,7 +127,7 @@ export function hierarchy(circuit, plan, root, files, drawings) {
     check(
       same(
         renderedNets,
-        m.nets.filter(visible).flatMap((n) => n.sinks.map(() => n.id)),
+        top.nets.filter(visible).flatMap((n) => n.sinks.map(() => n.id)),
       ),
       'rendered net mismatch ' + id,
     )
@@ -145,11 +146,11 @@ export function hierarchy(circuit, plan, root, files, drawings) {
       const links = n.ports.map((p) => {
         const parentNet = connection(m, n.id, p.id)
         const childNet = child.black_box ? null : connection(child, null, p.id)
+        // A port aggregated into a bundle is drawn as the bundle port.
+        const k = key({ instance_id: n.id, port_id: p.id })
+        const viewPort = top.view_ir?.port_map[k] ?? k
         if (visible(p)) {
-          check(
-            l.port_positions[key({ instance_id: n.id, port_id: p.id })],
-            'parent pin ' + p.id,
-          )
+          check(l.port_positions[viewPort], 'parent pin ' + p.id)
           if (!child.black_box)
             check(
               records
@@ -165,6 +166,7 @@ export function hierarchy(circuit, plan, root, files, drawings) {
           parent_net: parentNet,
           child_net: childNet,
           visible: visible(p),
+          ...(viewPort !== k ? { view_port: viewPort } : {}),
         }
       })
       record.children.push({

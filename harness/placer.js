@@ -28,7 +28,7 @@ function edgesOf(top) {
       fromKey: key(n.source),
       to: s.instance_id,
       toKey: key(s),
-      w: Math.max(1, Math.log2(n.physical_width_bits + 1)),
+      w: Math.max(1, Math.log2((n.weight_bits ?? n.physical_width_bits) + 1)),
     })),
   )
 }

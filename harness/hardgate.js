@@ -303,6 +303,8 @@ export function parseSvg(src) {
     if (close || tag === 'title' || tag === 'style' || tag === 'svg') continue
     const sw = Number(attr(attrs, 'stroke-width') ?? (attr(attrs, 'stroke') && attr(attrs, 'stroke') !== 'none' ? 1 : 0))
     if (tag === 'polyline') {
+      // The white core of a hollow bundle line lies inside its outer stroke.
+      if (attr(attrs, 'data-inner')) continue
       const nums = (attr(attrs, 'points') ?? '').split(/[ ,]+/).filter(Boolean).map(Number)
       const pts = []
       for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i] + top.dx, nums[i + 1] + top.dy])

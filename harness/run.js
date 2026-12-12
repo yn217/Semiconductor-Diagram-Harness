@@ -27,6 +27,7 @@ import { font, segments } from './layout.js'
 import { svg, png, overlay, ink, accent } from './render.js'
 import { recognize } from './structure.js'
 import { judge, overall, summary, measureAll } from './rules.js'
+import { planView, parseView } from './view.js'
 
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name)))
 const version = JSON.parse(
@@ -68,14 +69,25 @@ const modeOf = (dir) =>
   existsSync(join(dir, 'manifest.json'))
     ? (read(dir, 'manifest.json').placement ?? 'file')
     : 'file'
-export function build(dir, operationFile, placement = modeOf(dir)) {
+// View mode (docs/32), kept in manifest.json like the placement mode.
+const viewOf = (dir) =>
+  existsSync(join(dir, 'manifest.json')) ? (read(dir, 'manifest.json').view ?? null) : null
+export function build(dir, operationFile, placement = modeOf(dir), viewText = viewOf(dir)) {
+  const spec = parseView(viewText)
+  // A view other than Detail replaces ports with bundle ports, which a hand
+  // placement (pins on Circuit IR ports) cannot refer to: place automatically.
+  if (spec.mode !== 'detail') placement = 'auto'
   const circuit = read(dir, 'circuit.json'),
     plan =
       placement !== 'auto' && existsSync(join(dir, 'placement.json'))
         ? read(dir, 'placement.json')
         : automatic(circuit.revision)
-  const top = inspect(circuit, plan)
+  const circuitHash = hash(json(circuit))
+  const source = inspect(circuit, plan)
+  const top = spec.mode === 'detail' ? source : planView(circuit, source, spec)
   const current = makeView(top, plan)
+  current.top = top
+  current.source = source
   const { l, view, attempts } = current
   const files = {
     'circuit.json': json(circuit),
@@ -87,6 +99,9 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
   files['preview.png'] = png(files['diagram.svg'])
   const drawings = new Map()
   const tree = hierarchy(circuit, plan, current, files, drawings)
+  if (top.view_ir)
+    // VIEW-001: planning, placement and rendering left the Circuit IR intact.
+    top.view_ir.circuit_hash_unchanged = hash(json(circuit)) === circuitHash
   const hierarchyWarnings = expandedFiles(circuit, files)
   const quality = comparisonReport(drawings, files)
   const input = existsSync(join(dir, 'analysis.json'))
@@ -163,7 +178,9 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
         )
         return {
           id: 's' + (i + 1),
-          net_refs: row[0].split(' '),
+          // VIEW-005: a member of a collapsed bundle is shown on its bundle.
+          net_refs: [...new Set(row[0].split(' ').map((ref) => bundleOf(top, ref)))],
+
           text: row[1],
           predecessors: i ? ['s' + i] : [],
         }
@@ -173,6 +190,9 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
       scope === tree.root
         ? 'overlays/op-' + id
         : 'overlays/m-' + Buffer.from(scope).toString('hex') + '-op-' + id
+    // The overlay schema has no member field: keep the Circuit IR refs here.
+    if (top.view_ir)
+      (top.view_ir.overlay_refs ??= {})[name] = rows.map((row) => row[0].split(' '))
     files[prefix + '.json'] = json(op)
     files[prefix + '.svg'] = overlay(view, l, op, digest, top)
     check(files[prefix + '.svg'].includes(view.base), 'base mismatch ' + id)
@@ -185,6 +205,7 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
     layers.push({ scope, id, svg: prefix + '.svg' })
     overlayRecords.push({ scope, id, svg: files[prefix + '.svg'], op, ink, accent })
   }
+  if (top.view_ir) files['view.json'] = json(top.view_ir)
   files['structure.json'] = json(
     [...drawings].map(([, { top }]) => recognize(top)),
   )
@@ -308,6 +329,7 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
   files['manifest.json'] = json({
     version,
     placement,
+    ...(viewText ? { view: viewText } : {}),
     node: process.version,
     font,
     seed: null,
@@ -395,7 +417,7 @@ function controlOnly(results) {
 // layout engine itself refuses most such drawings before this point.
 export function writeRun(out, files) {
   const verdicts = JSON.parse(files['validation.json']).rule_results ?? []
-  const hard = verdicts.filter((r) => r.rule_id.startsWith('HG-') && r.status === 'FAIL')
+  const hard = verdicts.filter((r) => /^(HG|IFB)-/.test(r.rule_id) && r.status === 'FAIL')
   if (hard.length) {
     mkdirSync(join(out, 'rejected'), { recursive: true })
     for (const name of ['validation.json', 'review.md', 'layout.json', 'diagram.svg'])
@@ -410,12 +432,17 @@ export function writeRun(out, files) {
   for (const [name, body] of Object.entries(files))
     writeFileSync(join(out, name), body, { flag: 'wx' })
 }
-export function generate(dir, out, operationFile, placement) {
+const bundleOf = (top, ref) => {
+  const net = ref.split('@')[0]
+  const b = top.view_ir?.bundles.find((b) => !b.expanded && b.members.some((m) => m.net_id === net))
+  return b ? b.id : ref
+}
+export function generate(dir, out, operationFile, placement, viewText) {
   check(!existsSync(out), 'output exists: ' + out)
   let files
   try {
     if (operationFile) verify(dir)
-    files = build(dir, operationFile, placement ?? modeOf(dir))
+    files = build(dir, operationFile, placement ?? modeOf(dir), viewText ?? viewOf(dir))
   } catch (error) {
     mkdirSync(out, { recursive: true })
     writeFileSync(

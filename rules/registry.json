@@ -3225,6 +3225,217 @@
       },
       "fix": "Re-place or re-route until the rebuilt drawing matches the IR; never hide a defect by removing text, nets or checks",
       "revisions": []
+    },
+    {
+      "rule_id": "VIEW-001",
+      "source": "32-view-planning.md:21",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "View Planning は Circuit IR を変更しない。View IR は別データとして保存し、各 View Net・View Port から Circuit IR の Net・Port への対応表を持つ。",
+      "text_hash": "210db2a250760342",
+      "tests": {
+        "positive": [
+          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR"
+        ],
+        "negative": []
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "VIEW-002",
+      "source": "32-view-planning.md:22",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "unimplemented",
+      "implemented": false,
+      "expected": "表示モードを View IR に記録する。少なくとも Detail（全 Net 個別）、Interface（接続先ごとの Bundle）、Functional（機能分類ごとの Bundle）、Partial Interface Expansion（指定 Bundle だけ個別表示）を同じ Circuit IR から生成する。",
+      "text_hash": "99d7f927692704de",
+      "tests": {
+        "positive": [
+          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR"
+        ],
+        "negative": [
+          "view.test.js: VIEW-002 partial interface expansion keeps the selected bundle as individual nets"
+        ]
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "VIEW-003",
+      "source": "32-view-planning.md:23",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "unimplemented",
+      "implemented": false,
+      "expected": "上位階層図の標準表示では Interface 単位の集約を優先し、全 Net の個別表示は詳細確認用として残す。View Planning は元の IR にない資源（Arbiter、MUX、Crossbar、Demux など）を追加しない。",
+      "text_hash": "bb3f44cf4822301d",
+      "tests": {
+        "positive": [],
+        "negative": []
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "VIEW-004",
+      "source": "32-view-planning.md:24",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "論理階層図の Instance 寸法は表示内容（文字、表示 Port 数）から決める。Port 数だけを理由に極端な縦長・横長にしない。物理 Macro 寸法を表す図は別扱いとし、その旨を記録する。",
+      "text_hash": "95ec4c0a2ce25f9e",
+      "tests": {
+        "positive": [
+          "view.test.js: IFB-006 VIEW-004: drawn bundles are hollow and labelled by net count; issue and arbiter are no longer stretched",
+          "view.test.js: VIEW-004 flags the detail L2 drawing, where port count alone stretches issue, arbiter and the banks"
+        ],
+        "negative": []
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "VIEW-005",
+      "source": "32-view-planning.md:25",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "unimplemented",
+      "implemented": false,
+      "expected": "動作 Overlay は View IR 上の基本図を変更しない。Overlay の参照先が Bundle の Member Net である場合は、その Bundle を強調し、元の Net ID を記録する。",
+      "text_hash": "4b91b5ee29900eaf",
+      "tests": {
+        "positive": [],
+        "negative": []
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "IFB-001",
+      "source": "32-view-planning.md:27",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "Interface Bundle は Stable ID、名称、Source Instance、Destination Instance、Member Net（ID、名称、幅、方向）、機能分類、Protocol、Clock Domain、Bandwidth、Latency、展開状態を持つ。不明な属性は TBD または Unknown とし、推測で埋めない。",
+      "text_hash": "c88a4c8fcdef6f65",
+      "tests": {
+        "positive": [
+          "view.test.js: IFB-001 functional view: classes come from the bank hierarchy, not from port names",
+          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR"
+        ],
+        "negative": [
+          "view.test.js: IFB-001 rejects a bundle without its attributes"
+        ]
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "IFB-002",
+      "source": "32-view-planning.md:28",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "Bundle は表示上の集約であり、Circuit IR の Net を結合しない。表示対象の各 Net は、個別の View Net として描くか、ちょうど 1 つの Bundle の Member にする。欠落と重複登録を禁止する。",
+      "text_hash": "81dbd8baf873e3a0",
+      "tests": {
+        "positive": [
+          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR"
+        ],
+        "negative": [
+          "view.test.js: IFB-002 rejects a member missing from the drawing",
+          "view.test.js: IFB-002 rejects a net registered twice"
+        ]
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "IFB-003",
+      "source": "32-view-planning.md:29",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "Member Net は全員が Bundle の Source Instance から出て、Destination Instance だけに入る。端点の異なる Net を 1 つの Bundle に入れること（誤結合）を禁止する。",
+      "text_hash": "9b6256385f603e41",
+      "tests": {
+        "positive": [
+          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR"
+        ],
+        "negative": [
+          "view.test.js: IFB-002 rejects a net registered twice",
+          "view.test.js: IFB-003 rejects a member whose endpoints differ from the bundle"
+        ]
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "IFB-004",
+      "source": "32-view-planning.md:30",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "逆方向の信号を同じ Bundle に入れない。逆方向を含む場合は方向別の Bundle にするか、双方向 Interface として明示する。",
+      "text_hash": "2666e3c41da4a0cb",
+      "tests": {
+        "positive": [
+          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR"
+        ],
+        "negative": [
+          "view.test.js: IFB-004 rejects a reverse-direction member unless declared bidirectional"
+        ]
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "IFB-005",
+      "source": "32-view-planning.md:31",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "すべての Bundle を展開した結果は、Circuit IR の表示対象 Net の集合（Source Port と Sink Port の組）と一致する。View Port は Circuit IR の Port にちょうど 1 対 1 または多対 1（Bundle Port）で対応する。",
+      "text_hash": "eb2d4be2880f09fd",
+      "tests": {
+        "positive": [
+          "view.test.js: VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR"
+        ],
+        "negative": [
+          "view.test.js: IFB-002 rejects a member missing from the drawing",
+          "view.test.js: IFB-005 rejects an expansion that does not reproduce the Circuit IR"
+        ]
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
+    },
+    {
+      "rule_id": "IFB-006",
+      "source": "32-view-planning.md:32",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "Bundle の線は通常のデータバスと異なる線種（中抜きの二重線）で描き、ラベルは構成 Net 数を示す。合計ビット幅を物理バス幅や帯域として表示しない。線幅は上限を持ち、線幅からビット幅を読ませない。",
+      "text_hash": "8344c823189b667b",
+      "tests": {
+        "positive": [
+          "view.test.js: IFB-006 VIEW-004: drawn bundles are hollow and labelled by net count; issue and arbiter are no longer stretched"
+        ],
+        "negative": []
+      },
+      "fix": "See 32-view-planning.md",
+      "revisions": []
     }
   ]
 }

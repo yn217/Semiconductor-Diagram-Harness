@@ -1,0 +1,150 @@
+// View Planning and Interface Bundles (docs/32). Positive cases on the L2
+// (H1) fixture; negative cases corrupt one aspect of the View IR each.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { inspect, hash, json, visible } from '../harness/model.js'
+import { automatic, makeView } from '../harness/hierarchy.js'
+import { layout, boxSize } from '../harness/layout.js'
+import { render } from '../harness/render.js'
+import { planView, viewCheck, bundleDrawingCheck, portDrivenShapes, parseView } from '../harness/view.js'
+
+const circuit = JSON.parse(readFileSync('examples/h1/circuit.json'))
+const source = () => inspect(circuit, automatic(circuit.revision))
+const clone = (x) => JSON.parse(JSON.stringify(x))
+const rules = (r) => [...new Set(r.violations.map((v) => v.rule))].sort()
+
+test('VIEW-001 VIEW-002 IFB-001 IFB-002 IFB-003 IFB-004 IFB-005: L2 interface view is a legal aggregate of the Circuit IR', () => {
+  const before = hash(json(circuit))
+  const top = source()
+  const v = planView(circuit, top, parseView('interface'))
+  assert.equal(hash(json(circuit)), before, 'Circuit IR unchanged')
+  assert.equal(v.view_ir.mode, 'interface')
+  // issue -> bank_i and bank_i -> arb, 7 member nets each, no resource added.
+  assert.equal(v.view_ir.bundles.length, 8)
+  assert.ok(v.view_ir.bundles.every((b) => b.members.length === 7))
+  assert.deepEqual(v.instances.map((n) => n.id).sort(), top.instances.map((n) => n.id).sort())
+  assert.equal(v.instances.find((n) => n.id === 'issue').ports.length, 4)
+  for (const b of v.view_ir.bundles) {
+    assert.equal(b.protocol, 'TBD')
+    assert.equal(b.bandwidth, 'TBD')
+    assert.equal(b.function, 'Unknown')
+  }
+  assert.deepEqual(viewCheck(top, v), { legal: true, violations: [] })
+})
+
+test('IFB-001 functional view: classes come from the bank hierarchy, not from port names', () => {
+  const top = source()
+  const v = planView(circuit, top, parseView('functional'))
+  const b0 = v.view_ir.bundles.filter((b) => b.destination === 'bank0')
+  const byClass = Object.fromEntries(b0.map((b) => [b.function_source, b.members.map((m) => m.net_id).sort()]))
+  assert.deepEqual(byClass, {
+    'hierarchy:bank/lookup': ['issue_bank0_data', 'issue_bank0_miss', 'issue_bank0_tag'],
+    'hierarchy:bank/service': ['issue_bank0_refill', 'issue_bank0_writeback'],
+    'hierarchy:bank/context': ['issue_bank0_address', 'issue_bank0_ticket'],
+  })
+  assert.equal(v.view_ir.bundles.length, 24)
+  assert.deepEqual(viewCheck(top, v).violations, [])
+})
+
+test('VIEW-002 partial interface expansion keeps the selected bundle as individual nets', () => {
+  const top = source()
+  const v = planView(circuit, top, parseView('interface:expand=ifb_issue_bank0'))
+  assert.ok(v.view_ir.bundles.find((b) => b.id === 'ifb_issue_bank0').expanded)
+  assert.ok(!v.nets.some((n) => n.id === 'ifb_issue_bank0'))
+  assert.ok(v.nets.some((n) => n.id === 'issue_bank0_tag'))
+  assert.deepEqual(viewCheck(top, v).violations, [])
+  assert.throws(() => planView(circuit, top, parseView('interface:expand=nope')), /unknown bundle/)
+  assert.throws(() => parseView('bogus'), /unknown view mode/)
+})
+
+function corrupt(f) {
+  const top = source()
+  const v = clone(planView(circuit, top, parseView('interface')))
+  f(v, top)
+  return viewCheck(top, v)
+}
+
+test('IFB-002 rejects a member missing from the drawing', () => {
+  const r = corrupt((v) => {
+    const n = v.nets.find((n) => n.id === 'ifb_issue_bank0')
+    n.members = n.members.filter((id) => id !== 'issue_bank0_tag')
+    v.view_ir.bundles.find((b) => b.id === 'ifb_issue_bank0').members.shift()
+  })
+  assert.ok(rules(r).includes('IFB-002'))
+  assert.ok(r.violations.some((x) => x.id === 'issue_bank0_tag' && /欠落/.test(x.message)))
+  assert.ok(rules(r).includes('IFB-005'))
+})
+
+test('IFB-002 rejects a net registered twice', () => {
+  const r = corrupt((v) => {
+    v.nets.find((n) => n.id === 'ifb_issue_bank1').members.push('issue_bank0_tag')
+    v.view_ir.bundles.find((b) => b.id === 'ifb_issue_bank1').members.push({ net_id: 'issue_bank0_tag', name: 'tag', width_bits: 40, direction: 'forward' })
+  })
+  assert.ok(r.violations.some((x) => x.rule === 'IFB-002' && /複数回/.test(x.message)))
+  // The member goes to bank0, not bank1: also a mis-merge.
+  assert.ok(r.violations.some((x) => x.rule === 'IFB-003' && /誤結合/.test(x.message)))
+})
+
+test('IFB-003 rejects a member whose endpoints differ from the bundle', () => {
+  const r = corrupt((v) => {
+    const b = v.view_ir.bundles.find((b) => b.id === 'ifb_issue_bank0')
+    b.members[0].net_id = 'bank0_outtag'
+  })
+  assert.ok(r.violations.some((x) => x.rule === 'IFB-003'))
+})
+
+test('IFB-004 rejects a reverse-direction member unless declared bidirectional', () => {
+  const r = corrupt((v) => {
+    // bank0 -> arb nets put into a bundle declared arb -> bank0.
+    const b = v.view_ir.bundles.find((b) => b.id === 'ifb_bank0_arb')
+    ;[b.source, b.destination] = [b.destination, b.source]
+  })
+  assert.ok(r.violations.some((x) => x.rule === 'IFB-004' && /逆方向/.test(x.message)))
+})
+
+test('IFB-005 rejects an expansion that does not reproduce the Circuit IR', () => {
+  const r = corrupt((v) => {
+    const n = v.nets.find((n) => n.id === 'ifb_issue_bank0')
+    n.members = n.members.filter((id) => id !== 'issue_bank0_data')
+    v.view_ir.bundles.find((b) => b.id === 'ifb_issue_bank0').members.splice(1, 1)
+    v.view_ir.port_map['issue.bank0_data'] = 'issue.nowhere'
+  })
+  assert.ok(r.violations.some((x) => x.rule === 'IFB-005' && /欠ける/.test(x.message)))
+  assert.ok(r.violations.some((x) => x.rule === 'IFB-005' && /View Port/.test(x.message)))
+})
+
+test('IFB-001 rejects a bundle without its attributes', () => {
+  const r = corrupt((v) => {
+    delete v.view_ir.bundles[0].protocol
+  })
+  assert.deepEqual(rules(r), ['IFB-001'])
+})
+
+test('IFB-006 VIEW-004: drawn bundles are hollow and labelled by net count; issue and arbiter are no longer stretched', () => {
+  const top = source()
+  const v = planView(circuit, top, parseView('interface'))
+  const { l, view } = makeView(v, automatic(circuit.revision))
+  assert.deepEqual(bundleDrawingCheck(v, l, view.base), [])
+  assert.deepEqual(portDrivenShapes(v, l, (n) => boxSize(n, null)), [])
+  // Negative: the same view drawn with bundles as ordinary buses.
+  const plain = clone(v)
+  for (const n of plain.nets) if (n.kind === 'bundle') n.kind = 'data'
+  const bad = bundleDrawingCheck(v, l, render(plain, l).base)
+  assert.ok(bad.some((x) => /二重線/.test(x.message)))
+  assert.ok(bad.some((x) => /Net 数/.test(x.message)))
+  const wide = clone(l)
+  wide.routes.find((r) => r.net_id === 'ifb_issue_bank0').stroke = 9
+  assert.ok(bundleDrawingCheck(v, wide, view.base).some((x) => /線幅/.test(x.message)))
+})
+
+test('VIEW-004 flags the detail L2 drawing, where port count alone stretches issue, arbiter and the banks', () => {
+  const top = source()
+  const plan = JSON.parse(readFileSync('examples/h1/placement.json'))
+  const l = layout(inspect(circuit, plan), plan)
+  const s = portDrivenShapes(top, l, (n) => boxSize(n, null))
+  // Issue and Arbiter (28 ports) and each bank (14 ports) are port-driven.
+  assert.deepEqual(s.map((x) => x.id).sort(), ['arb', 'bank0', 'bank1', 'bank2', 'bank3', 'issue'])
+  assert.ok(s.filter((x) => ['arb', 'issue'].includes(x.id)).every((x) => x.ratio > 10))
+  assert.equal(top.nets.filter(visible).length, 56)
+})

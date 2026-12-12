@@ -1,0 +1,98 @@
+# View Planning と Interface Bundle
+
+Circuit IR から直接配置配線する構成では、上位階層の情報量を制御できない。
+L2 の上位図では、4 Bank への 56 本の Net を個別に描くため、Issue と Arbiter が Port 数だけで縦長になり、図の大部分を配線が占めた。
+そこで、回路構造の認識と配置の間に View Planning を置き、何をどの粒度で描くかを View IR として確定する。
+
+```text
+Circuit IR → 回路構造認識 → View Planning → View IR → 配置 → 配線 → 描画 → 接続・規則・視覚品質検査
+```
+
+| 層 | 役割 |
+|---|---|
+| Circuit IR | 実際の回路構造。View Planning は変更しない |
+| View Planning | 表示モード、Interface Bundle、展開状態を決める（[harness/view.js](../harness/view.js)） |
+| View IR | 図面上の表現。Circuit IR と同じ形のモジュールに、対応表（`view_ir`）を付けたもの |
+| 配置・配線・描画 | View IR だけを入力にする。既存のエンジンをそのまま使う |
+| 検査 | View IR と Circuit IR の対応（IFB 規則）と、描画結果の Hard Gate（[30-hard-gate](30-hard-gate.md)）の両方 |
+
+## 規則
+
+VIEW-001 MUST: View Planning は Circuit IR を変更しない。View IR は別データとして保存し、各 View Net・View Port から Circuit IR の Net・Port への対応表を持つ。
+VIEW-002 MUST: 表示モードを View IR に記録する。少なくとも Detail（全 Net 個別）、Interface（接続先ごとの Bundle）、Functional（機能分類ごとの Bundle）、Partial Interface Expansion（指定 Bundle だけ個別表示）を同じ Circuit IR から生成する。
+VIEW-003 MUST: 上位階層図の標準表示では Interface 単位の集約を優先し、全 Net の個別表示は詳細確認用として残す。View Planning は元の IR にない資源（Arbiter、MUX、Crossbar、Demux など）を追加しない。
+VIEW-004 MUST: 論理階層図の Instance 寸法は表示内容（文字、表示 Port 数）から決める。Port 数だけを理由に極端な縦長・横長にしない。物理 Macro 寸法を表す図は別扱いとし、その旨を記録する。
+VIEW-005 MUST: 動作 Overlay は View IR 上の基本図を変更しない。Overlay の参照先が Bundle の Member Net である場合は、その Bundle を強調し、元の Net ID を記録する。
+
+IFB-001 MUST: Interface Bundle は Stable ID、名称、Source Instance、Destination Instance、Member Net（ID、名称、幅、方向）、機能分類、Protocol、Clock Domain、Bandwidth、Latency、展開状態を持つ。不明な属性は TBD または Unknown とし、推測で埋めない。
+IFB-002 MUST: Bundle は表示上の集約であり、Circuit IR の Net を結合しない。表示対象の各 Net は、個別の View Net として描くか、ちょうど 1 つの Bundle の Member にする。欠落と重複登録を禁止する。
+IFB-003 MUST: Member Net は全員が Bundle の Source Instance から出て、Destination Instance だけに入る。端点の異なる Net を 1 つの Bundle に入れること（誤結合）を禁止する。
+IFB-004 MUST: 逆方向の信号を同じ Bundle に入れない。逆方向を含む場合は方向別の Bundle にするか、双方向 Interface として明示する。
+IFB-005 MUST: すべての Bundle を展開した結果は、Circuit IR の表示対象 Net の集合（Source Port と Sink Port の組）と一致する。View Port は Circuit IR の Port にちょうど 1 対 1 または多対 1（Bundle Port）で対応する。
+IFB-006 MUST: Bundle の線は通常のデータバスと異なる線種（中抜きの二重線）で描き、ラベルは構成 Net 数を示す。合計ビット幅を物理バス幅や帯域として表示しない。線幅は上限を持ち、線幅からビット幅を読ませない。
+
+## 機能分類の根拠
+
+Functional モードの分類は Circuit IR の階層から求める。
+Bundle の端点が下位モジュールの Instance である場合、その Port から下位定義の内部へ接続をたどり、最初に到達する子 Instance を分類とする。
+L2 では、Bank 入力の tag・data・miss が lookup、refill・writeback が service、ticket・address が context に分類される。
+Port 名からの推測は行わない。
+分類できない Net は Unknown とする。
+
+Request・Response・Refill のような設計者の命名は IR に含まれないので、自動では付けない。
+付ける場合は入力の `interfaces.json` で Bundle を明示的に宣言する（同じ IFB 規則で検査する）。
+
+## 既存規則との関係
+
+| 既存規則 | 関係 |
+|---|---|
+| RT-003（異なる Net を一本に見せない。束ねる場合は bundle ID と構成 Net、展開対応を保持） | IFB-002・IFB-005・IFB-006 はこの規則の「束ねる場合」の具体化。Bundle は二重線と Net 数ラベルで単一バスと区別する。RT-003 の線幅単調性の検査は Bundle を対象外とし、別に IFB-006 で検査する |
+| GRP-005・HIER-001（親子 Port の対応） | 集約した Port は、View IR の対応表を通じて子定義の境界 Port に対応付ける |
+| DH-004（概要、部分展開、全展開を同じ IR から生成） | Instance の展開状態と Interface の展開状態は独立。VIEW-002 は Interface 側 |
+| LAY-004（文字実測と Port 数から最小枠） | VIEW-004 は Port 数を減らす手段（集約）を View Planning 側に置く。寸法の計算式は変えない |
+| OP-001・OP-006（基本図の固定） | VIEW-005 は Bundle の Member を参照する Overlay の扱いを追加する |
+
+## 使い方
+
+```text
+node harness/cli.js generate examples/h1 runs/h1-interface --view interface
+node harness/cli.js generate examples/h1 runs/h1-functional --view functional
+node harness/cli.js generate examples/h1 runs/h1-partial --view interface:expand=ifb_issue_bank0
+```
+
+`--view` を付けない場合は従来どおり Detail（全 Net 個別、配置は placement.json）で生成する。
+`--view` を付けた場合は自動配置を使う。
+手置き配置の端子指定は Circuit IR の Port を参照しており、集約後の View Port には対応しないためである。
+View IR は `view.json` に保存する。
+
+## L2 上位図の候補比較
+
+`node scripts/view-compare.js h1 samples/view/h1` で再生成する。
+結果は [samples/view/h1/table.md](../samples/view/h1/table.md) にあり、各候補の SVG、PNG、layout.json、view.json も同じ場所に保存している。
+全候補で Hard Gate は LEGAL、IFB 違反は 0 件である。
+
+| 候補 | 描いた配線 | 面積 | VIEW-004（Port 数で伸びた箱） |
+|---|---:|---:|---|
+| A 個別 Net（手置き） | 56 | 587,798 | issue 33:1、arb 28:1、各 bank 5.8:1 |
+| A 個別 Net（自動配置） | 56 | 443,555 | issue 33.6:1、arb 28.5:1、各 bank 6.3:1 |
+| B Bank ごとの Bundle | 8 | 47,479 | なし |
+| C 機能別 Bundle（lookup・service・context） | 24 | 192,723 | issue 13.9:1、arb 11.8:1 |
+| B に bank0 の展開を加えたもの | 20 | 156,275 | issue 11.5:1、arb 9.7:1、bank0 6.3:1 |
+
+B で Issue と Arbiter が縮んだのは、表示 Port が 28 から 4 に減り、寸法の計算式（`boxSize`）がそのまま小さな値を返したためである。
+文字サイズと Port 間隔は変えていない。
+
+C と部分展開では、Issue と Arbiter がまだ縦長である。
+Port をすべて 1 辺に並べ、Bank を縦一列に置いているためである。
+これを解消するには、Port Group、四辺 Port、Bank の二次元配置（D）が必要であり、どれも未実装である。
+
+画像は生成担当が確認しただけで、独立した画像レビューは実施していない。
+
+## 現時点の範囲と未対応
+
+- 集約の対象はトップモジュールの図だけである。下位定義の図は従来どおり Detail で描く。
+- 既定の生成（`--view` なし）は Detail のままである。L2 の既定を Interface に切り替えるかどうかは未決定である。
+- `VIEW-004` は Detail の L2（Issue、Arbiter、Bank）と Mask combine の Launch（7.7:1）を FAIL にする。どちらもレビューで指摘された欠陥と一致する。
+- VIEW-002・VIEW-003・VIEW-005 の検査器は未実装である。動作 Overlay は Member Net の参照を Bundle に置き換えて描き、元の参照は view.json の `overlay_refs` に記録する。
+- 2×2 などの Bank Array の二次元配置、選択 Bank の内部展開と Bundle の組み合わせ、物理配置制約を考慮した配置は未実装である。
+- Protocol、Bandwidth、Latency は IR にないので TBD とする。

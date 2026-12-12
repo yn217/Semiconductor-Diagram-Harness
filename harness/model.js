@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto'
 export const hash = (data) => createHash('sha256').update(data).digest('hex')
 export const json = (value) => JSON.stringify(value, null, 2) + '\n'
 export const key = (p) => (p.instance_id ?? '@') + '.' + p.port_id
-export const visible = (net) => ['data', 'address'].includes(net.kind)
+// 'bundle' exists only in a View IR (docs/32): a display aggregate of nets.
+export const visible = (net) => ['data', 'address', 'bundle'].includes(net.kind)
 export function check(ok, message) {
   if (!ok) throw new Error(message)
 }

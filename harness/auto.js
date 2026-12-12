@@ -28,7 +28,7 @@ function chains(top) {
         n.sinks.map((sink) => [
           unitOf(n.source.instance_id),
           unitOf(sink.instance_id),
-          n.physical_width_bits,
+          n.weight_bits ?? n.physical_width_bits,
         ]),
       )
       .filter(([a, b]) => a !== b && items.includes(a) && items.includes(b))

@@ -1,0 +1,611 @@
+{
+  "schema_version": "0.1",
+  "id": "automatic",
+  "circuit_revision": "h1-v1",
+  "units": "px",
+  "view_kind": "datapath",
+  "node_rects": {
+    "issue": {
+      "x": 0.5,
+      "y": 0,
+      "w": 39,
+      "h": 448
+    },
+    "arb": {
+      "x": 287,
+      "y": 0,
+      "w": 46,
+      "h": 448
+    },
+    "bank0": {
+      "x": 139,
+      "y": 0,
+      "w": 48,
+      "h": 304
+    },
+    "bank1": {
+      "x": 139,
+      "y": 334,
+      "w": 48,
+      "h": 20
+    },
+    "bank2": {
+      "x": 139,
+      "y": 382,
+      "w": 48,
+      "h": 20
+    },
+    "bank3": {
+      "x": 139,
+      "y": 430,
+      "w": 48,
+      "h": 20
+    }
+  },
+  "group_rects": {},
+  "heading_rects": {},
+  "port_positions": {
+    "bank0.outrefill": [
+      187,
+      152
+    ],
+    "arb.bank0_refill": [
+      287,
+      152
+    ],
+    "issue.bank0_writeback": [
+      39.5,
+      200
+    ],
+    "bank0.inwriteback": [
+      139,
+      200
+    ],
+    "bank0.outdata": [
+      187,
+      56
+    ],
+    "arb.bank0_data": [
+      287,
+      56
+    ],
+    "issue.bank0_refill": [
+      39.5,
+      152
+    ],
+    "bank0.inrefill": [
+      139,
+      152
+    ],
+    "bank0.outwriteback": [
+      187,
+      200
+    ],
+    "arb.bank0_writeback": [
+      287,
+      200
+    ],
+    "bank0.outmiss": [
+      187,
+      104
+    ],
+    "arb.bank0_miss": [
+      287,
+      104
+    ],
+    "issue.bank0_tag": [
+      39.5,
+      8
+    ],
+    "bank0.intag": [
+      139,
+      8
+    ],
+    "issue.bank0_miss": [
+      39.5,
+      104
+    ],
+    "bank0.inmiss": [
+      139,
+      104
+    ],
+    "issue.bank0_address": [
+      39.5,
+      296
+    ],
+    "bank0.inaddress": [
+      139,
+      296
+    ],
+    "bank0.outaddress": [
+      187,
+      296
+    ],
+    "arb.bank0_address": [
+      287,
+      296
+    ],
+    "issue.bank0_ticket": [
+      39.5,
+      248
+    ],
+    "bank0.inticket": [
+      139,
+      248
+    ],
+    "bank0.outticket": [
+      187,
+      248
+    ],
+    "arb.bank0_ticket": [
+      287,
+      248
+    ],
+    "issue.bank0_data": [
+      39.5,
+      56
+    ],
+    "bank0.indata": [
+      139,
+      56
+    ],
+    "bank0.outtag": [
+      187,
+      8
+    ],
+    "arb.bank0_tag": [
+      287,
+      8
+    ],
+    "issue.if_bank1": [
+      39.5,
+      344
+    ],
+    "bank1.if_issue": [
+      139,
+      344
+    ],
+    "bank1.if_arb": [
+      187,
+      344
+    ],
+    "arb.if_bank1": [
+      287,
+      344
+    ],
+    "issue.if_bank2": [
+      39.5,
+      392
+    ],
+    "bank2.if_issue": [
+      139,
+      392
+    ],
+    "bank2.if_arb": [
+      187,
+      392
+    ],
+    "arb.if_bank2": [
+      287,
+      392
+    ],
+    "issue.if_bank3": [
+      39.5,
+      440
+    ],
+    "bank3.if_issue": [
+      139,
+      440
+    ],
+    "bank3.if_arb": [
+      187,
+      440
+    ],
+    "arb.if_bank3": [
+      287,
+      440
+    ]
+  },
+  "routes": [
+    {
+      "net_id": "bank0_outrefill",
+      "points": [
+        [
+          187,
+          152
+        ],
+        [
+          287,
+          152
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 215,
+        "y": 133,
+        "w": 44,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "issue_bank0_writeback",
+      "points": [
+        [
+          39.5,
+          200
+        ],
+        [
+          139,
+          200
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 54.25,
+        "y": 181,
+        "w": 70,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "bank0_outdata",
+      "points": [
+        [
+          187,
+          56
+        ],
+        [
+          287,
+          56
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 214.5,
+        "y": 37,
+        "w": 45,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "issue_bank0_refill",
+      "points": [
+        [
+          39.5,
+          152
+        ],
+        [
+          139,
+          152
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 67.25,
+        "y": 133,
+        "w": 44,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "bank0_outwriteback",
+      "points": [
+        [
+          187,
+          200
+        ],
+        [
+          287,
+          200
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 202,
+        "y": 181,
+        "w": 70,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "bank0_outmiss",
+      "points": [
+        [
+          187,
+          104
+        ],
+        [
+          287,
+          104
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 217,
+        "y": 85,
+        "w": 40,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "issue_bank0_tag",
+      "points": [
+        [
+          39.5,
+          8
+        ],
+        [
+          139,
+          8
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 72.75,
+        "y": -11,
+        "w": 33,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "issue_bank0_miss",
+      "points": [
+        [
+          39.5,
+          104
+        ],
+        [
+          139,
+          104
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 69.25,
+        "y": 85,
+        "w": 40,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "issue_bank0_address",
+      "points": [
+        [
+          39.5,
+          296
+        ],
+        [
+          139,
+          296
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 60.75,
+        "y": 277,
+        "w": 57,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "bank0_outaddress",
+      "points": [
+        [
+          187,
+          296
+        ],
+        [
+          287,
+          296
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 208.5,
+        "y": 277,
+        "w": 57,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "issue_bank0_ticket",
+      "points": [
+        [
+          39.5,
+          248
+        ],
+        [
+          139,
+          248
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 67.75,
+        "y": 229,
+        "w": 43,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "bank0_outticket",
+      "points": [
+        [
+          187,
+          248
+        ],
+        [
+          287,
+          248
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 215.5,
+        "y": 229,
+        "w": 43,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "issue_bank0_data",
+      "points": [
+        [
+          39.5,
+          56
+        ],
+        [
+          139,
+          56
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 69.75,
+        "y": 37,
+        "w": 39,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "bank0_outtag",
+      "points": [
+        [
+          187,
+          8
+        ],
+        [
+          287,
+          8
+        ]
+      ],
+      "stroke": 1.7,
+      "label": {
+        "x": 223.5,
+        "y": -11,
+        "w": 27,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "ifb_issue_bank1",
+      "points": [
+        [
+          39.5,
+          344
+        ],
+        [
+          139,
+          344
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 65.25,
+        "y": 325,
+        "w": 48,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "ifb_bank1_arb",
+      "points": [
+        [
+          187,
+          344
+        ],
+        [
+          287,
+          344
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 213,
+        "y": 325,
+        "w": 48,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "ifb_issue_bank2",
+      "points": [
+        [
+          39.5,
+          392
+        ],
+        [
+          139,
+          392
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 65.25,
+        "y": 373,
+        "w": 48,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "ifb_bank2_arb",
+      "points": [
+        [
+          187,
+          392
+        ],
+        [
+          287,
+          392
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 213,
+        "y": 373,
+        "w": 48,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "ifb_issue_bank3",
+      "points": [
+        [
+          39.5,
+          440
+        ],
+        [
+          139,
+          440
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 65.25,
+        "y": 445,
+        "w": 48,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "ifb_bank3_arb",
+      "points": [
+        [
+          187,
+          440
+        ],
+        [
+          287,
+          440
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 213,
+        "y": 445,
+        "w": 48,
+        "h": 14
+      }
+    }
+  ]
+}

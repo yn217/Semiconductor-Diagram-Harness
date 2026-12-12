@@ -1,3 +1,4 @@
+import { BUNDLE_STROKE } from './view.js'
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
 import { check, key, visible, validate } from './model.js'
 import { findRoute, branchRoute } from './router.js'
@@ -48,8 +49,11 @@ import {
   pinPoint,
 } from './geometry.js'
 export { overlaps, bounds, segments, strip }
+// IFB-006: a bundle label gives the member count, never a summed width.
 export const bus = (n) =>
-  (n.label_name ? n.label_name + ' ' : '') + String(n.physical_width_bits)
+  n.kind === 'bundle'
+    ? (n.label_name ? n.label_name + ': ' : '') + n.members.length + ' nets'
+    : (n.label_name ? n.label_name + ' ' : '') + String(n.physical_width_bits)
 function segDistance(p, [[x, y], [u, v]]) {
   const cx = Math.max(Math.min(x, u), Math.min(p[0], Math.max(x, u)))
   const cy = Math.max(Math.min(y, v), Math.min(p[1], Math.max(y, v)))
@@ -179,7 +183,7 @@ export function layout(top, plan, spacing = 0) {
     // loop stays local and forward sinks branch off its first segment).
     const first = plan.primary?.[id]
     if (first) targets.sort((a, b) => Number(key(b) === first) - Number(key(a) === first))
-    const stroke = pen(net.physical_width_bits)
+    const stroke = net.kind === 'bundle' ? BUNDLE_STROKE : pen(net.physical_width_bits)
     for (const [i, b] of targets.entries()) {
       const [end, dst] = terminal(b)
       const branch = i

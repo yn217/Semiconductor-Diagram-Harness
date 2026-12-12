@@ -1,10 +1,15 @@
-# 規則判定エンジンと Rule Registry の実装状況（v0.9、v0.10・v0.11 で一部更新）
+# 規則判定エンジンと Rule Registry の実装状況（v0.9、v0.10〜v0.12 で一部更新）
 
-`harness/rules.js` が docs 内の全規則（現在186件）を判定し、`validation.json` の `rule_results` に記録する。規則の一覧と検査方法は `rules/registry.json`（Rule Registry）で一元管理する。要件は [14-rule-compliance-spec](14-rule-compliance-spec.md) の QA-001〜QA-004 と、開発継続指示 §4。
+`harness/rules.js` が docs 内の全規則（現在197件）を判定し、`validation.json` の `rule_results` に記録する。規則の一覧と検査方法は `rules/registry.json`（Rule Registry）で一元管理する。要件は [14-rule-compliance-spec](14-rule-compliance-spec.md) の QA-001〜QA-004 と、開発継続指示 §4。
 
 v0.11 で描画結果の Hard Gate（HG-001〜HG-008、[30-hard-gate](30-hard-gate.md)）を追加した。
 HG 規則は、Layout の座標と実際に描画した SVG から判定する。IR の正しさだけでは PASS にしない。
 HG の FAIL がある候補は自動配置の比較から除外する。正式生成でも成果物を出力しない。
+
+v0.12 で View Planning と Interface Bundle の規則（VIEW-001〜VIEW-005、IFB-001〜IFB-006、[32-view-planning](32-view-planning.md)）を追加した。
+- IFB-001〜IFB-006 は View IR と Circuit IR の対応、および描画上の Bundle 表現を判定する。HG と同じく、FAIL なら成果物を出力しない。Detail 表示では NOT_APPLICABLE。
+- VIEW-001（Circuit IR の不変）と VIEW-004（Port 数だけで伸びた箱）は自動判定する。
+- VIEW-002・VIEW-003・VIEW-005 の検査器は未実装（NOT_CHECKED）。
 
 ## 判定の種類
 

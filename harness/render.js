@@ -28,7 +28,7 @@ function box({ x, y, w, h }, fill, attrs = '') {
 function text(x, y, s, size = 12, anchor = 'middle', color = ink) {
   return `<text x="${x}" y="${y + size * 0.34}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${esc(s)}</text>`
 }
-function line(points, w, color = ink, end = true) {
+function line(points, w, color = ink, end = true, hollow = false) {
   const [x, y] = points.at(-1),
     [u, v] = points.at(-2)
   const d = (Math.atan2(y - v, x - u) * 180) / Math.PI
@@ -41,6 +41,10 @@ function line(points, w, color = ink, end = true) {
   }
   return (
     `<polyline points="${points.join(' ')}" fill="none" stroke="${color}" stroke-width="${w}"/>` +
+    // IFB-006: a bundle is a hollow double line, distinct from any bus.
+    (hollow
+      ? `<polyline data-inner="1" points="${points.join(' ')}" fill="none" stroke="white" stroke-width="${w - 3}"/>`
+      : '') +
     (end
       ? `<path transform="translate(${x} ${y}) rotate(${d})" d="M0 0L-9 -5V5Z" fill="${color}"/>`
       : '')
@@ -98,6 +102,9 @@ export function render(top, l) {
     legend =
       'Bus labels in bits    /    Dashed: function    /    Crossing: no join' +
       (l.routes.some((r) => r.junction) ? '    /    Dot: junction' : '') +
+      (top.nets.some((n) => n.kind === 'bundle')
+        ? '    /    Double line: interface bundle (net count, not a bus width)'
+        : '') +
       (top.instances.some((n) => n.gate)
         ? '    /    Clock and control wires omitted'
         : '')
@@ -127,7 +134,7 @@ export function render(top, l) {
       n = top.nets.find((n) => n.id === r.net_id)
     s +=
       `<g id="net-${r.net_id}${r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : ''}" class="trace-${r.net_id}"><title>${r.net_id}</title>` +
-      line(r.points, r.stroke)
+      line(r.points, r.stroke, ink, true, n.kind === 'bundle')
     if (r.junction)
       s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${ink}"/>`
     s += text(b.x + b.w / 2, b.y + b.h / 2, bus(n), 11) + '</g>'

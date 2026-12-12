@@ -6,6 +6,9 @@ import { segments, strip, overlaps } from './geometry.js'
 import { width as advance, bus, inkRect } from './layout.js'
 import { recognize } from './structure.js'
 import { drawingGate } from './hardgate.js'
+import { viewCheck, bundleDrawingCheck, portDrivenShapes } from './view.js'
+import { boxSize } from './layout.js'
+import { render } from './render.js'
 import { pipelines } from './pipeline.js'
 
 const round = (x) => Math.round(x * 100) / 100
@@ -63,12 +66,27 @@ function routeEnds(top, r) {
   return { net, sink: r.sink ?? net.sinks[0] }
 }
 
-function measure(id, { top, l, comparison }, reasons = {}) {
+function measure(id, { top, l, comparison, source, view }, reasons = {}) {
   const structure = recognize(top)
   const feedback = new Set(structure.feedback.nets)
   const out = { id, structure: structure.kinds }
   // HG-001..HG-008 (docs/30): judged on the drawing, never on the IR alone.
   out.hard = comparison?.report?.hard ?? drawingGate(top, l)
+  // IFB-001..IFB-006 / VIEW-001 (docs/32): the View IR against the Circuit IR.
+  out.view_mode = top.view_ir?.mode ?? 'detail'
+  out.view = top.view_ir
+    ? {
+        violations: [
+          ...(source ? viewCheck(source, top).violations : [{ rule: 'IFB-005', id: top.id, message: 'Circuit IR がなく照合できない' }]),
+          ...bundleDrawingCheck(top, l, (view ?? render(top, l)).base),
+        ],
+        bundles: top.view_ir.bundles.length,
+        collapsed: top.view_ir.bundles.filter((b) => !b.expanded).length,
+        circuit_hash_unchanged: top.view_ir.circuit_hash_unchanged,
+      }
+    : null
+  // VIEW-004: boxes stretched by port pitch rather than by their text.
+  out.port_shapes = portDrivenShapes(top, l, (n) => boxSize(n, null))
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const shown = top.nets.filter(visible)
 
@@ -164,7 +182,7 @@ function measure(id, { top, l, comparison }, reasons = {}) {
 
   // RT-003: stroke grows with physical width; every route carries a label.
   const byWidth = new Map()
-  for (const r of l.routes) {
+  for (const r of l.routes.filter((r) => nets.get(r.net_id).kind !== 'bundle')) {
     const w = nets.get(r.net_id).physical_width_bits
     if (!byWidth.has(w)) byWidth.set(w, new Set())
     byWidth.get(w).add(r.stroke)
@@ -541,6 +559,26 @@ export const VALIDATORS = {
       },
     ]),
   ),
+  ...Object.fromEntries(
+    ['IFB-001', 'IFB-002', 'IFB-003', 'IFB-004', 'IFB-005', 'IFB-006'].map((id) => [
+      id,
+      (ctx) => {
+        if (!ctx.views.some((v) => v.view?.collapsed)) return na('Detail view: no interface bundle drawn')
+        const bad = all(ctx, (v) => (v.view?.violations ?? []).filter((x) => x.rule === id).map((x) => x.id + ' ' + x.message))
+        return verdict(bad, { violations: bad.length, bundles: ctx.views.map((v) => [v.id, v.view?.bundles ?? 0]) }, 'no ' + id + ' violation between View IR and Circuit IR', 'harness/view.js: View IR map, expansion round trip, rendered SVG')
+      },
+    ]),
+  ),
+  'VIEW-001': (ctx) => {
+    const views = ctx.views.filter((v) => v.view)
+    if (!views.length) return na('Detail view: the drawing is the projected Circuit IR')
+    const bad = views.filter((v) => v.view.circuit_hash_unchanged !== true).map((v) => v.id + ': Circuit IR changed or not checked')
+    return verdict(bad, { views: views.map((v) => v.id) }, 'Circuit IR hash identical before and after view planning', 'hash comparison in run.js')
+  },
+  'VIEW-004': (ctx) => {
+    const bad = all(ctx, (v) => v.port_shapes)
+    return verdict(bad, { stretched: bad.length, modes: ctx.views.map((v) => [v.id, v.view_mode]) }, 'no box stretched beyond 4:1 by port pitch alone (logical views)', 'layout node_rects against text-only boxSize')
+  },
   'RT-002': (ctx) => {
     const s = all(ctx, (v) => v.shared_segments)
     return verdict(s, { shared_segments: s }, 'no collinear overlap between different nets', 'normalized segments')
