@@ -38,3 +38,6 @@
 
 
 - [20-complex-diagram-review](docs/20-complex-diagram-review.md) — 実画像レビュー・複雑回路受入仕様
+
+
+- [21-deep-instance-hierarchy-spec](docs/21-deep-instance-hierarchy-spec.md) — 深い階層の早期必須評価
