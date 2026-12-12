@@ -16,19 +16,22 @@
           "net_id": "issue_bank0_tag",
           "name": "tag",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "issue_bank0_data",
           "name": "data",
           "width_bits": 12,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "issue_bank0_miss",
           "name": "miss",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         }
       ],
       "function": "lookup",
@@ -53,19 +56,22 @@
           "net_id": "bank0_outtag",
           "name": "tag",
           "width_bits": 8,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "bank0_outdata",
           "name": "data",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "bank0_outmiss",
           "name": "miss",
           "width_bits": 48,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         }
       ],
       "function": "lookup",
@@ -90,13 +96,15 @@
           "net_id": "issue_bank0_refill",
           "name": "refill",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         },
         {
           "net_id": "issue_bank0_writeback",
           "name": "writeback",
           "width_bits": 576,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         }
       ],
       "function": "service",
@@ -121,13 +129,15 @@
           "net_id": "bank0_outrefill",
           "name": "refill",
           "width_bits": 576,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         },
         {
           "net_id": "bank0_outwriteback",
           "name": "writeback",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         }
       ],
       "function": "service",
@@ -152,13 +162,15 @@
           "net_id": "issue_bank0_ticket",
           "name": "ticket",
           "width_bits": 16,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         },
         {
           "net_id": "issue_bank0_address",
           "name": "address",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         }
       ],
       "function": "context",
@@ -183,13 +195,15 @@
           "net_id": "bank0_outticket",
           "name": "ticket",
           "width_bits": 16,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         },
         {
           "net_id": "bank0_outaddress",
           "name": "address",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         }
       ],
       "function": "context",
@@ -214,19 +228,22 @@
           "net_id": "issue_bank1_tag",
           "name": "tag",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "issue_bank1_data",
           "name": "data",
           "width_bits": 12,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "issue_bank1_miss",
           "name": "miss",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         }
       ],
       "function": "lookup",
@@ -251,19 +268,22 @@
           "net_id": "bank1_outtag",
           "name": "tag",
           "width_bits": 8,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "bank1_outdata",
           "name": "data",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "bank1_outmiss",
           "name": "miss",
           "width_bits": 48,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         }
       ],
       "function": "lookup",
@@ -288,13 +308,15 @@
           "net_id": "issue_bank1_refill",
           "name": "refill",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         },
         {
           "net_id": "issue_bank1_writeback",
           "name": "writeback",
           "width_bits": 576,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         }
       ],
       "function": "service",
@@ -319,13 +341,15 @@
           "net_id": "bank1_outrefill",
           "name": "refill",
           "width_bits": 576,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         },
         {
           "net_id": "bank1_outwriteback",
           "name": "writeback",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         }
       ],
       "function": "service",
@@ -350,13 +374,15 @@
           "net_id": "issue_bank1_ticket",
           "name": "ticket",
           "width_bits": 16,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         },
         {
           "net_id": "issue_bank1_address",
           "name": "address",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         }
       ],
       "function": "context",
@@ -381,13 +407,15 @@
           "net_id": "bank1_outticket",
           "name": "ticket",
           "width_bits": 16,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         },
         {
           "net_id": "bank1_outaddress",
           "name": "address",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         }
       ],
       "function": "context",
@@ -412,19 +440,22 @@
           "net_id": "issue_bank2_tag",
           "name": "tag",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "issue_bank2_data",
           "name": "data",
           "width_bits": 12,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "issue_bank2_miss",
           "name": "miss",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         }
       ],
       "function": "lookup",
@@ -449,19 +480,22 @@
           "net_id": "bank2_outtag",
           "name": "tag",
           "width_bits": 8,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "bank2_outdata",
           "name": "data",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "bank2_outmiss",
           "name": "miss",
           "width_bits": 48,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         }
       ],
       "function": "lookup",
@@ -486,13 +520,15 @@
           "net_id": "issue_bank2_refill",
           "name": "refill",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         },
         {
           "net_id": "issue_bank2_writeback",
           "name": "writeback",
           "width_bits": 576,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         }
       ],
       "function": "service",
@@ -517,13 +553,15 @@
           "net_id": "bank2_outrefill",
           "name": "refill",
           "width_bits": 576,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         },
         {
           "net_id": "bank2_outwriteback",
           "name": "writeback",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         }
       ],
       "function": "service",
@@ -548,13 +586,15 @@
           "net_id": "issue_bank2_ticket",
           "name": "ticket",
           "width_bits": 16,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         },
         {
           "net_id": "issue_bank2_address",
           "name": "address",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         }
       ],
       "function": "context",
@@ -579,13 +619,15 @@
           "net_id": "bank2_outticket",
           "name": "ticket",
           "width_bits": 16,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         },
         {
           "net_id": "bank2_outaddress",
           "name": "address",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         }
       ],
       "function": "context",
@@ -610,19 +652,22 @@
           "net_id": "issue_bank3_tag",
           "name": "tag",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "issue_bank3_data",
           "name": "data",
           "width_bits": 12,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "issue_bank3_miss",
           "name": "miss",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         }
       ],
       "function": "lookup",
@@ -647,19 +692,22 @@
           "net_id": "bank3_outtag",
           "name": "tag",
           "width_bits": 8,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "bank3_outdata",
           "name": "data",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         },
         {
           "net_id": "bank3_outmiss",
           "name": "miss",
           "width_bits": 48,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "lookup"
         }
       ],
       "function": "lookup",
@@ -684,13 +732,15 @@
           "net_id": "issue_bank3_refill",
           "name": "refill",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         },
         {
           "net_id": "issue_bank3_writeback",
           "name": "writeback",
           "width_bits": 576,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         }
       ],
       "function": "service",
@@ -715,13 +765,15 @@
           "net_id": "bank3_outrefill",
           "name": "refill",
           "width_bits": 576,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         },
         {
           "net_id": "bank3_outwriteback",
           "name": "writeback",
           "width_bits": 512,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "service"
         }
       ],
       "function": "service",
@@ -746,13 +798,15 @@
           "net_id": "issue_bank3_ticket",
           "name": "ticket",
           "width_bits": 16,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         },
         {
           "net_id": "issue_bank3_address",
           "name": "address",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         }
       ],
       "function": "context",
@@ -777,13 +831,15 @@
           "net_id": "bank3_outticket",
           "name": "ticket",
           "width_bits": 16,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         },
         {
           "net_id": "bank3_outaddress",
           "name": "address",
           "width_bits": 40,
-          "direction": "forward"
+          "direction": "forward",
+          "function": "context"
         }
       ],
       "function": "context",

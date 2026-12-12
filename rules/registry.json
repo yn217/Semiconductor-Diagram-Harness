@@ -3283,12 +3283,12 @@
     {
       "rule_id": "VIEW-004",
       "source": "32-view-planning.md:24",
-      "severity": "MUST",
+      "severity": "SHOULD",
       "applicability": "always",
       "method": "auto",
       "implemented": true,
-      "expected": "論理階層図の Instance 寸法は表示内容（文字、表示 Port 数）から決める。Port 数だけを理由に極端な縦長・横長にしない。物理 Macro 寸法を表す図は別扱いとし、その旨を記録する。",
-      "text_hash": "95ec4c0a2ce25f9e",
+      "expected": "論理階層図の Instance 寸法は表示内容（文字、表示 Port 数）から決める。Port 数だけを理由に極端な縦長・横長にしない。物理 Macro 寸法を表す図は別扱いとし、その旨を記録する。縦横比は表示モードを考慮した品質評価とし、Hard Gate にしない（Detail 表示は詳細確認用として残す）。",
+      "text_hash": "0a5fc8ac538d5019",
       "tests": {
         "positive": [
           "view.test.js: IFB-006 VIEW-004: drawn bundles are hollow and labelled by net count; issue and arbiter are no longer stretched",

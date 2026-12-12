@@ -72,12 +72,17 @@ export function inferBundles(circuit, top, mode) {
         destination: g.destination,
         source_port: 'if_' + safe(g.destination) + suffix,
         destination_port: 'if_' + safe(g.source) + suffix,
-        members: g.nets.map((n) => ({
-          net_id: n.id,
-          name: n.label_name ?? n.id,
-          width_bits: n.physical_width_bits,
-          direction: 'forward',
-        })),
+        members: g.nets.map((n) => {
+          // Per-signal class from the hierarchy, recorded in every mode.
+          const c = classOf(circuit, top, n.sinks[0], true) ?? classOf(circuit, top, n.source, false)
+          return {
+            net_id: n.id,
+            name: n.label_name ?? n.id,
+            width_bits: n.physical_width_bits,
+            direction: 'forward',
+            function: c ? c.label : UNKNOWN,
+          }
+        }),
         function: g.cls ? g.cls.label : UNKNOWN,
         function_source: g.cls ? 'hierarchy:' + g.cls.via : null,
         protocol: TBD,

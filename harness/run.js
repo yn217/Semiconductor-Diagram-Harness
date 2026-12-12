@@ -190,9 +190,14 @@ export function build(dir, operationFile, placement = modeOf(dir), viewText = vi
       scope === tree.root
         ? 'overlays/op-' + id
         : 'overlays/m-' + Buffer.from(scope).toString('hex') + '-op-' + id
-    // The overlay schema has no member field: keep the Circuit IR refs here.
+    // The overlay schema has no member field: keep the Circuit IR refs in a
+    // sidecar so the base view.json does not depend on operations (OP-001).
     if (top.view_ir)
-      (top.view_ir.overlay_refs ??= {})[name] = rows.map((row) => row[0].split(' '))
+      files[prefix + '.members.json'] = json({
+        operation: id,
+        mode: top.view_ir.mode,
+        steps: op.steps.map((s, i) => ({ id: s.id, drawn: s.net_refs, circuit_nets: rows[i][0].split(' ') })),
+      })
     files[prefix + '.json'] = json(op)
     files[prefix + '.svg'] = overlay(view, l, op, digest, top)
     check(files[prefix + '.svg'].includes(view.base), 'base mismatch ' + id)

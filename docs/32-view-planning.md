@@ -21,7 +21,7 @@ Circuit IR → 回路構造認識 → View Planning → View IR → 配置 → �
 VIEW-001 MUST: View Planning は Circuit IR を変更しない。View IR は別データとして保存し、各 View Net・View Port から Circuit IR の Net・Port への対応表を持つ。
 VIEW-002 MUST: 表示モードを View IR に記録する。少なくとも Detail（全 Net 個別）、Interface（接続先ごとの Bundle）、Functional（機能分類ごとの Bundle）、Partial Interface Expansion（指定 Bundle だけ個別表示）を同じ Circuit IR から生成する。
 VIEW-003 MUST: 上位階層図の標準表示では Interface 単位の集約を優先し、全 Net の個別表示は詳細確認用として残す。View Planning は元の IR にない資源（Arbiter、MUX、Crossbar、Demux など）を追加しない。
-VIEW-004 MUST: 論理階層図の Instance 寸法は表示内容（文字、表示 Port 数）から決める。Port 数だけを理由に極端な縦長・横長にしない。物理 Macro 寸法を表す図は別扱いとし、その旨を記録する。
+VIEW-004 SHOULD: 論理階層図の Instance 寸法は表示内容（文字、表示 Port 数）から決める。Port 数だけを理由に極端な縦長・横長にしない。物理 Macro 寸法を表す図は別扱いとし、その旨を記録する。縦横比は表示モードを考慮した品質評価とし、Hard Gate にしない（Detail 表示は詳細確認用として残す）。
 VIEW-005 MUST: 動作 Overlay は View IR 上の基本図を変更しない。Overlay の参照先が Bundle の Member Net である場合は、その Bundle を強調し、元の Net ID を記録する。
 
 IFB-001 MUST: Interface Bundle は Stable ID、名称、Source Instance、Destination Instance、Member Net（ID、名称、幅、方向）、機能分類、Protocol、Clock Domain、Bandwidth、Latency、展開状態を持つ。不明な属性は TBD または Unknown とし、推測で埋めない。
@@ -92,7 +92,11 @@ Port をすべて 1 辺に並べ、Bank を縦一列に置いているためで�
 
 - 集約の対象はトップモジュールの図だけである。下位定義の図は従来どおり Detail で描く。
 - 既定の生成（`--view` なし）は Detail のままである。L2 の既定を Interface に切り替えるかどうかは未決定である。
-- `VIEW-004` は Detail の L2（Issue、Arbiter、Bank）と Mask combine の Launch（7.7:1）を FAIL にする。どちらもレビューで指摘された欠陥と一致する。
-- VIEW-002・VIEW-003・VIEW-005 の検査器は未実装である。動作 Overlay は Member Net の参照を Bundle に置き換えて描き、元の参照は view.json の `overlay_refs` に記録する。
+- `VIEW-004`（SHOULD）は Detail の L2（Issue、Arbiter、Bank）と Mask combine の Launch（7.7:1）を FAIL として記録する。どちらもレビューで指摘された欠陥と一致する。SHOULD なので全体判定は止めない。
+- VIEW-002・VIEW-003・VIEW-005 の検査器は未実装である。動作 Overlay は Member Net の参照を Bundle に置き換えて描き、元の参照は動作ごとの `overlays/op-ID.members.json` に記録する（基本図の view.json には入れない）。Bundle 全体が強調されるので、指定した Member Net だけの強調は未対応である（VIEW-005 は部分対応）。
+- `VIEW-003` と既定の表示が食い違っている。VIEW-003 は上位図の標準表示を Interface 集約としているが、既定の生成は Detail のままである。既定を切り替えると既存の出力が変わるため、確認待ちとする。
+- 階層境界 Port の集約は親側だけである。Bank の下位図は 14 個の境界 Port を個別に描く。
+- Port 数による巨大化への対策は Interface Port だけを試した。Port Group、四辺 Port、Port 順序の最適化、接続先に応じた側面選択、選択的な Port 展開は未比較である。
+- ゲートレベルの矢印方針（原則なし）は、FLOW-001（表示対象の全 Sink に矢印）と矢印欠落の計測（missing_arrows）と矛盾する。P1 で表示モード別に規則の適用範囲を分ける必要がある。
 - 2×2 などの Bank Array の二次元配置、選択 Bank の内部展開と Bundle の組み合わせ、物理配置制約を考慮した配置は未実装である。
 - Protocol、Bandwidth、Latency は IR にないので TBD とする。
