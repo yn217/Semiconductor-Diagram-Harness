@@ -25,3 +25,6 @@ T15: 配置・配線協調最適化。RT-009〜014のfixtureで曲がり削減�
 
 
 T16: docs/20の複雑回路suite、減光、余白、動作step対応、共有幹線の追跡性を検査。基礎fixtureと複雑suiteの結果を分離する。
+
+
+T17: H1/H2/H3深階層fixtureとDH-009負例を検査。Phase完了条件はdocs/21に従う。
