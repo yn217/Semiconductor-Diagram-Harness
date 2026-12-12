@@ -31,3 +31,6 @@ T17: H1/H2/H3深階層fixtureとDH-009負例を検査。Phase完了条件はdocs
 
 
 T18: docs/22の実用アルゴリズムsuite。機能検証と作図検査を分離し、異常・境界動作overlayも検査する。
+
+
+T19: docs/23 FC1〜FC6、credit保存則、停止余裕容量、cycle検証、専用flow-control view。
