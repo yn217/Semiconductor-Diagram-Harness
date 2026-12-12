@@ -10,3 +10,5 @@ Report: run_id,artifact_hash,rule_results[],metrics,score,status,unresolved[]。
 SC-001 MUST: JSON Schemaで型/必須/enum/範囲を検査、semantic validatorで参照・幅・階層循環・方向・経路・hashを検査。
 SC-002 MUST: 未知値を勝手に補完しない。Schema移行は版と変換ログを保持。既存Editorとの互換はAdapter試験後に確定。
 受入: 正常fixtureと不正型、重複ID、参照欠落、階層循環、幅不整合、未知値、版不一致の負例。実JSON Schemaは未実装。
+
+Module定義とelaborated occurrenceを分離し、occurrence修飾参照・parameter・generate・port bindingを保持する。詳細はdocs/21 DH-001〜003。
