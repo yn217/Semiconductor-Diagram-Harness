@@ -1332,6 +1332,22 @@
       "revisions": []
     },
     {
+      "rule_id": "SYM-005",
+      "source": "10-symbol-library-spec.md:20",
+      "severity": "MUST",
+      "applicability": "always",
+      "method": "auto",
+      "implemented": true,
+      "expected": "D型FFの標準記号は長方形とし、幅:高さ=1:1.15（許容1:1.10〜1:1.20）とする。D端子は左辺中央、Q端子は右辺中央で同じ高さ、クロックの三角記号は左辺下部、FF名は上部中央に置く。クロック配線は標準表示で省略する。同一図内の同種FFは同寸法とし、バス幅で外形を変えない。文字縮小で寸法を合わせない。この比率は IEEE Std 91・IEC 60617 の要求値ではなく、本プロジェクト独自の視認性規則である（IEC 60617 の一般規則では記号の意味は形状と内容で決まり、寸法は意味を持たない）。寸法は Symbol Library（harness/gates.js の DFF）で一元管理する。",
+      "text_hash": "524bd5cb2d3871a3",
+      "tests": {
+        "positive": [],
+        "negative": []
+      },
+      "fix": "See 10-symbol-library-spec.md",
+      "revisions": []
+    },
+    {
       "rule_id": "RT-001",
       "source": "11-routing-spec.md:2",
       "severity": "MUST",
@@ -2274,8 +2290,24 @@
       "revisions": []
     },
     {
+      "rule_id": "GL-007",
+      "source": "19-gate-level-pipeline-spec.md:14",
+      "severity": "MUST",
+      "applicability": "N/A when: circuit contains no gate-level instance",
+      "method": "auto",
+      "implemented": true,
+      "expected": "Gate-level View（外部 Port を除く全資源が論理ゲート、FF、SEL の図）では、ゲート間配線に矢印を付けない。方向は記号の入力側と出力側で示す。アーキテクチャ図・Datapath 図は Sink 側の矢印（FLOW-001）、動作説明図は強調色の矢印、双方向 Interface は方向の明示を用いる。図ごとの方針は `arrow_policy`（sink / none）で上書きできる。",
+      "text_hash": "a7613c21190d744e",
+      "tests": {
+        "positive": [],
+        "negative": []
+      },
+      "fix": "Fix gate symbols, SEL values or FF stages in circuit.json",
+      "revisions": []
+    },
+    {
       "rule_id": "FF-001",
-      "source": "19-gate-level-pipeline-spec.md:16",
+      "source": "19-gate-level-pipeline-spec.md:17",
       "severity": "MUST",
       "applicability": "N/A when: circuit contains no gate-level instance",
       "method": "unimplemented",
@@ -2293,7 +2325,7 @@
     },
     {
       "rule_id": "FF-002",
-      "source": "19-gate-level-pipeline-spec.md:17",
+      "source": "19-gate-level-pipeline-spec.md:18",
       "severity": "MUST",
       "applicability": "N/A when: circuit contains no gate-level instance",
       "method": "auto",
@@ -2309,7 +2341,7 @@
     },
     {
       "rule_id": "FF-003",
-      "source": "19-gate-level-pipeline-spec.md:18",
+      "source": "19-gate-level-pipeline-spec.md:19",
       "severity": "SHOULD",
       "applicability": "N/A when: circuit contains no gate-level instance",
       "method": "unimplemented",
@@ -2325,7 +2357,7 @@
     },
     {
       "rule_id": "FF-004",
-      "source": "19-gate-level-pipeline-spec.md:19",
+      "source": "19-gate-level-pipeline-spec.md:20",
       "severity": "MUST",
       "applicability": "N/A when: circuit contains no gate-level instance",
       "method": "auto",
@@ -2346,7 +2378,7 @@
     },
     {
       "rule_id": "FF-005",
-      "source": "19-gate-level-pipeline-spec.md:20",
+      "source": "19-gate-level-pipeline-spec.md:21",
       "severity": "MUST",
       "applicability": "N/A when: circuit contains no gate-level instance",
       "method": "unimplemented",
@@ -2365,7 +2397,7 @@
     },
     {
       "rule_id": "FF-006",
-      "source": "19-gate-level-pipeline-spec.md:21",
+      "source": "19-gate-level-pipeline-spec.md:22",
       "severity": "MUST",
       "applicability": "N/A when: circuit contains no gate-level instance",
       "method": "unimplemented",
@@ -2381,7 +2413,7 @@
     },
     {
       "rule_id": "FF-007",
-      "source": "19-gate-level-pipeline-spec.md:22",
+      "source": "19-gate-level-pipeline-spec.md:23",
       "severity": "MUST",
       "applicability": "N/A when: circuit contains no gate-level instance",
       "method": "auto",

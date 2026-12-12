@@ -5,6 +5,16 @@
 import { check, key, visible } from './model.js'
 
 export const MODES = ['detail', 'interface', 'functional']
+
+// GL-007: a gate-level drawing (every resource is a gate, FF or SEL apart from
+// external ports) shows direction by the symbols' input and output sides and
+// draws no arrow heads. Other drawings end every sink in an arrow (FLOW-001).
+// An explicit top.arrow_policy ('sink' | 'none') overrides the default.
+export function arrowPolicy(top) {
+  if (top.arrow_policy) return top.arrow_policy
+  const core = top.instances.filter((n) => !['boundary', 'interface'].includes(n.type))
+  return core.length && core.every((n) => n.gate) ? 'none' : 'sink'
+}
 export const BUNDLE_STROKE = 6
 const TBD = 'TBD'
 const UNKNOWN = 'Unknown'

@@ -1,3 +1,4 @@
+import { DFF } from './gates.js'
 import { bounds, segments, strip, overlaps } from './geometry.js'
 import { bus, inkRect } from './layout.js'
 import { reserveAll, tipBounds } from './arrows.js'
@@ -80,9 +81,9 @@ export function evaluate(top, l) {
           ]
         : n.gate === 'DFF'
           ? [
-              inkRect('FF' + n.stage, cx, cy - 11, 11),
-              inkRect('D', cx - 14, cy, 10),
-              inkRect('Q', cx + 14, cy, 10),
+              inkRect('FF' + n.stage, cx, cy - (DFF.h / 2 - DFF.name_y), 11),
+              inkRect('D', cx - (DFF.w / 2 - DFF.dq_inset), cy, 10),
+              inkRect('Q', cx + (DFF.w / 2 - DFF.dq_inset), cy, 10),
             ]
           : [inkRect(n.label, cx, cy - (n.detail ? 7 : 0))]
     if (n.detail) texts.push(inkRect(n.detail, cx, cy + 7, 11))

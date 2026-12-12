@@ -1,8 +1,12 @@
 import { check } from './model.js'
 const kinds = { DFF: 'register', SEL: 'switch' }
-const widths = { SEL: 14, DFF: 44, NOT: 34, NAND: 46, NOR: 46, XOR: 46 }
+// SYM-005: D flip-flop of the symbol library. Width:height = 1:1.15 (a
+// project readability rule, not a value required by IEEE 91 / IEC 60617).
+// D and Q at mid-height, clock wedge at the lower left, name at top centre.
+export const DFF = { w: 40, h: 46, name_y: 9, dq_inset: 8, clock: 11 }
+const widths = { SEL: 14, DFF: DFF.w, NOT: 34, NAND: 46, NOR: 46, XOR: 46 }
 export function gateSize(n) {
-  return { w: widths[n.gate] ?? 40, h: n.gate === 'DFF' ? 40 : 32 }
+  return { w: widths[n.gate] ?? 40, h: n.gate === 'DFF' ? DFF.h : 32 }
 }
 
 export function gatePins(n, nets) {
@@ -82,11 +86,12 @@ export function gateSymbol(n, r, ink, text, esc) {
     '" stroke-width="1.35"/>'
   let body = ''
   if (k === 'DFF') {
+    const { w, h, name_y, dq_inset, clock } = DFF
     body =
-      path('M0 0H44V40H0Z M0 29L6 33L0 37') +
-      text(22, 9, 'FF' + (n.stage ?? '?'), 11) +
-      text(8, 20, 'D', 10) +
-      text(36, 20, 'Q', 10)
+      path(`M0 0H${w}V${h}H0Z M0 ${h - clock}L6 ${h - clock + 4}L0 ${h - clock + 8}`) +
+      text(w / 2, name_y, 'FF' + (n.stage ?? '?'), 11) +
+      text(dq_inset, h / 2, 'D', 10) +
+      text(w - dq_inset, h / 2, 'Q', 10)
   } else if (k === 'SEL') {
     body = path('M0 0L14 6V26L0 32Z')
     for (const [i, p] of n.ports

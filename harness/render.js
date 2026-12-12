@@ -3,6 +3,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
 import { bounds, font, width, segments, strip, bus } from './layout.js'
 import { check, validate } from './model.js'
+import { arrowPolicy } from './view.js'
 
 export const ink = '#20344a',
   accent = '#c54b09'
@@ -129,12 +130,13 @@ export function render(top, l) {
     )
   }
   for (const n of top.instances) s += symbol(n, l.node_rects[n.id])
+  const arrows = arrowPolicy(top) !== 'none'
   for (const r of l.routes) {
     const b = r.label,
       n = top.nets.find((n) => n.id === r.net_id)
     s +=
       `<g id="net-${r.net_id}${r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : ''}" class="trace-${r.net_id}"><title>${r.net_id}</title>` +
-      line(r.points, r.stroke, ink, true, n.kind === 'bundle')
+      line(r.points, r.stroke, ink, arrows, n.kind === 'bundle')
     if (r.junction)
       s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${ink}"/>`
     s += text(b.x + b.w / 2, b.y + b.h / 2, bus(n), 11) + '</g>'

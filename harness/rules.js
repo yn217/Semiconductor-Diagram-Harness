@@ -6,7 +6,7 @@ import { segments, strip, overlaps } from './geometry.js'
 import { width as advance, bus, inkRect } from './layout.js'
 import { recognize } from './structure.js'
 import { drawingGate } from './hardgate.js'
-import { viewCheck, bundleDrawingCheck, portDrivenShapes } from './view.js'
+import { viewCheck, bundleDrawingCheck, portDrivenShapes, arrowPolicy } from './view.js'
 import { boxSize } from './layout.js'
 import { render } from './render.js'
 import { pipelines } from './pipeline.js'
@@ -74,17 +74,39 @@ function measure(id, { top, l, comparison, source, view }, reasons = {}) {
   out.hard = comparison?.report?.hard ?? drawingGate(top, l)
   // IFB-001..IFB-006 / VIEW-001 (docs/32): the View IR against the Circuit IR.
   out.view_mode = top.view_ir?.mode ?? 'detail'
+  // One rendering for the drawing-level checks below; a drawing that cannot be
+  // rendered is already an HG-007 violation, so these checks then skip.
+  let base = view?.base ?? null
+  if (base === null)
+    try {
+      base = render(top, l).base
+    } catch {
+      base = null
+    }
   out.view = top.view_ir
     ? {
         violations: [
           ...(source ? viewCheck(source, top).violations : [{ rule: 'IFB-005', id: top.id, message: 'Circuit IR がなく照合できない' }]),
-          ...bundleDrawingCheck(top, l, (view ?? render(top, l)).base),
+          ...(base === null ? [] : bundleDrawingCheck(top, l, base)),
         ],
         bundles: top.view_ir.bundles.length,
         collapsed: top.view_ir.bundles.filter((b) => !b.expanded).length,
         circuit_hash_unchanged: top.view_ir.circuit_hash_unchanged,
       }
     : null
+  // GL-007 / FLOW-001: arrow policy of this drawing and the heads drawn.
+  out.arrow_policy = arrowPolicy(top)
+  out.arrow_heads = base === null ? null : ((base).match(/<g id="net-[^>]*>.*?<\/g>/g) ?? []).filter((g) => /<path [^>]*rotate\(/.test(g)).length
+  out.gate_level = top.instances.some((n) => n.gate)
+  out.routes_drawn = l.routes.length
+  // SYM-005: DFF outline ratio, uniform size, D and Q at the same height.
+  out.dff = top.instances
+    .filter((n) => n.gate === 'DFF')
+    .map((n) => {
+      const r = l.node_rects[n.id]
+      const ports = n.ports.filter((p) => p.kind === 'data').map((p) => l.port_positions[n.id + '.' + p.id])
+      return { id: n.id, w: r.w, h: r.h, ratio: Math.round((r.h / r.w) * 1000) / 1000, dq_level: ports.every((p) => p && Math.abs(p[1] - (r.y + r.h / 2)) < 0.01) }
+    })
   // VIEW-004: boxes stretched by port pitch rather than by their text.
   out.port_shapes = portDrivenShapes(top, l, (n) => boxSize(n, null))
   const nets = new Map(top.nets.map((n) => [n.id, n]))
@@ -534,7 +556,27 @@ export const VALIDATORS = {
   'FLOW-001': (ctx) => {
     const isolated = all(ctx, (v) => v.isolated_data)
     const term = all(ctx, (v) => v.bad_terminal.filter((t) => t.endsWith('sink')))
-    return verdict([...isolated, ...term], { isolated_data_resources: isolated, sink_without_arrow: term }, 'every visible sink ends in an arrow; no data resource without a drawn net', 'layout routes')
+    // Direction: sink arrows, or (GL-007) the gate symbols' input/output sides.
+    const heads = ctx.views.filter((v) => v.arrow_policy === 'sink' && v.arrow_heads !== null && v.arrow_heads !== v.routes_drawn).map((v) => v.id + ': ' + v.arrow_heads + ' arrows for ' + v.routes_drawn + ' sinks')
+    return verdict([...isolated, ...term, ...heads], { isolated_data_resources: isolated, sink_off_port: term, missing_heads: heads, policies: ctx.views.map((v) => [v.id, v.arrow_policy]) }, 'every visible sink ends on its port with an arrow (or, in a gate-level view, at the symbol input side); no data resource without a drawn net', 'layout routes + rendered SVG')
+  },
+  'SYM-005': (ctx) => {
+    const all_ = ctx.views.flatMap((v) => v.dff.map((d) => ({ ...d, view: v.id })))
+    if (!all_.length) return na('no D flip-flop symbol in this circuit')
+    const bad = [
+      ...all_.filter((d) => d.ratio < 1.1 || d.ratio > 1.2).map((d) => d.view + ': ' + d.id + ' ratio ' + d.ratio),
+      ...all_.filter((d) => !d.dq_level).map((d) => d.view + ': ' + d.id + ' D/Q not at mid-height'),
+      ...ctx.views.filter((v) => new Set(v.dff.map((d) => d.w + 'x' + d.h)).size > 1).map((v) => v.id + ': DFF sizes differ'),
+    ]
+    return verdict(bad, { dff: all_.length, sizes: [...new Set(all_.map((d) => d.w + 'x' + d.h))] }, 'DFF height:width 1.10-1.20 (standard 1.15), D/Q level, one size per drawing', 'layout node_rects and port_positions')
+  },
+  'GL-007': (ctx) => {
+    const gate = ctx.views.filter((v) => v.gate_level)
+    const bad = [
+      ...gate.filter((v) => v.arrow_policy === 'none' && v.arrow_heads).map((v) => v.id + ': ' + v.arrow_heads + ' arrow heads in a gate-level view'),
+      ...ctx.views.filter((v) => v.arrow_policy === 'sink' && v.arrow_heads !== null && v.arrow_heads !== v.routes_drawn).map((v) => v.id + ': ' + v.arrow_heads + '/' + v.routes_drawn + ' sink arrows'),
+    ]
+    return verdict(bad, { policies: ctx.views.map((v) => [v.id, v.arrow_policy, v.arrow_heads]) }, 'no arrow heads between gates in gate-level views; sink arrows elsewhere', 'rendered SVG arrow paths')
   },
   'RT-001': (ctx) => {
     const a = all(ctx, (v) => v.non_orthogonal),
