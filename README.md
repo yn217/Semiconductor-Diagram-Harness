@@ -56,3 +56,6 @@
 - [CPU/gate/DSP 14件](samples/specs/cpu-gate-dsp.md)
 - [Peripheral/system 10件](samples/specs/peripheral-system.md)
 全件PLANNED。docs/24に従い登録・独立レビューする。
+
+
+- [25-structural-layout-quality](docs/25-structural-layout-quality.md) — MAC/L2画像レビューに基づく構造認識・配置改善（優先）
