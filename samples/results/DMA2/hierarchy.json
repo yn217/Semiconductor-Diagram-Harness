@@ -1,0 +1,284 @@
+{
+  "modules": [
+    {
+      "path": "DMA2",
+      "parent": null,
+      "depth": 0,
+      "definition": "DMA2",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [],
+      "count": 62
+    },
+    {
+      "path": "DMA2/a0",
+      "parent": "DMA2",
+      "depth": 1,
+      "definition": "Issue",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "desc",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 128
+        },
+        {
+          "id": "release",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 3
+        },
+        {
+          "id": "read",
+          "direction": "out",
+          "kind": "address",
+          "width_bits": 48
+        },
+        {
+          "id": "ticket",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "count": 8
+    },
+    {
+      "path": "DMA2/s0",
+      "parent": "DMA2",
+      "depth": 1,
+      "definition": "Stream",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "ticket",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "data",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 264
+        },
+        {
+          "id": "beat",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 176
+        }
+      ],
+      "count": 10
+    },
+    {
+      "path": "DMA2/c0",
+      "parent": "DMA2",
+      "depth": 1,
+      "definition": "Retire",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "ticket",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "ack",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 8
+        },
+        {
+          "id": "release",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 3
+        },
+        {
+          "id": "done",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 16
+        }
+      ],
+      "count": 7
+    },
+    {
+      "path": "DMA2/a1",
+      "parent": "DMA2",
+      "depth": 1,
+      "definition": "Issue",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "desc",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 128
+        },
+        {
+          "id": "release",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 3
+        },
+        {
+          "id": "read",
+          "direction": "out",
+          "kind": "address",
+          "width_bits": 48
+        },
+        {
+          "id": "ticket",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "count": 8
+    },
+    {
+      "path": "DMA2/s1",
+      "parent": "DMA2",
+      "depth": 1,
+      "definition": "Stream",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "ticket",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "data",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 264
+        },
+        {
+          "id": "beat",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 176
+        }
+      ],
+      "count": 10
+    },
+    {
+      "path": "DMA2/c1",
+      "parent": "DMA2",
+      "depth": 1,
+      "definition": "Retire",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "ticket",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "ack",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 8
+        },
+        {
+          "id": "release",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 3
+        },
+        {
+          "id": "done",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 16
+        }
+      ],
+      "count": 7
+    }
+  ],
+  "leaves": [
+    "DMA2/ar",
+    "DMA2/rq",
+    "DMA2/r",
+    "DMA2/rd",
+    "DMA2/wa",
+    "DMA2/wq",
+    "DMA2/b",
+    "DMA2/bd",
+    "DMA2/desc0",
+    "DMA2/a0/ctx",
+    "DMA2/a0/inc",
+    "DMA2/a0/left",
+    "DMA2/a0/free",
+    "DMA2/a0/pick",
+    "DMA2/a0/join",
+    "DMA2/a0/ar",
+    "DMA2/a0/meta",
+    "DMA2/s0/order",
+    "DMA2/s0/rob",
+    "DMA2/s0/valid",
+    "DMA2/s0/pair",
+    "DMA2/s0/sel",
+    "DMA2/s0/phase",
+    "DMA2/s0/add",
+    "DMA2/s0/pack",
+    "DMA2/s0/skid",
+    "DMA2/s0/ready",
+    "DMA2/c0/meta",
+    "DMA2/c0/decode",
+    "DMA2/c0/seen",
+    "DMA2/c0/both",
+    "DMA2/c0/order",
+    "DMA2/c0/head",
+    "DMA2/c0/end",
+    "DMA2/done0",
+    "DMA2/desc1",
+    "DMA2/a1/ctx",
+    "DMA2/a1/inc",
+    "DMA2/a1/left",
+    "DMA2/a1/free",
+    "DMA2/a1/pick",
+    "DMA2/a1/join",
+    "DMA2/a1/ar",
+    "DMA2/a1/meta",
+    "DMA2/s1/order",
+    "DMA2/s1/rob",
+    "DMA2/s1/valid",
+    "DMA2/s1/pair",
+    "DMA2/s1/sel",
+    "DMA2/s1/phase",
+    "DMA2/s1/add",
+    "DMA2/s1/pack",
+    "DMA2/s1/skid",
+    "DMA2/s1/ready",
+    "DMA2/c1/meta",
+    "DMA2/c1/decode",
+    "DMA2/c1/seen",
+    "DMA2/c1/both",
+    "DMA2/c1/order",
+    "DMA2/c1/head",
+    "DMA2/c1/end",
+    "DMA2/done1"
+  ],
+  "max_depth": 2
+}
