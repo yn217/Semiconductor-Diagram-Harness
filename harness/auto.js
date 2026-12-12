@@ -2,6 +2,7 @@ import { layout, width } from './layout.js'
 import { evaluate, acceptGeometry } from './quality.js'
 import { visible, check, json, hash, key } from './model.js'
 import { structuredPlan } from './placer.js'
+import { combPlan, arrayOf } from './comb.js'
 import { layoutMetrics } from './metrics.js'
 import { readFileSync } from 'node:fs'
 
@@ -440,6 +441,25 @@ export function choose(top, plan, attempts, comparison = {}) {
       attempts.push({ variant, error: e.message })
     }
   }
+  // Bank Array comb candidates (comb.js): a small grid over channel sizes.
+  if (variants[0] !== 'fixed' && arrayOf(top)) {
+    for (const gap of [40, 56])
+      for (const track of [10, 14])
+        for (const rowGap of [36, 48])
+          for (const flip of [{}, { top: true }, { bottom: true }, { top: true, bottom: true }]) {
+          const params = { gap, track, rowGap, flip }
+          try {
+            const candidate = combPlan(top, plan, params)
+            const l = layout(top, candidate)
+            const report = acceptGeometry(evaluate(top, l))
+            const entry = { variant: 'comb', params, ...report.metrics, centers: candidate.centers }
+            attempts.push(entry)
+            solutions.push({ l, entry, report })
+          } catch (e) {
+            attempts.push({ variant: 'comb', params, error: e.message.slice(0, 120) })
+          }
+        }
+  }
   // Structure-aware candidates from the optimisation loop.
   let structured = null
   if (variants[0] !== 'fixed') {
@@ -468,19 +488,15 @@ export function choose(top, plan, attempts, comparison = {}) {
   comparison.before = initial.l
   const base = initial.entry
   const origin = Object.values(plan.centers)[0] ?? [0, 0]
-  const trials = base.missingArrows
-    ? [
-        [1.1, 1.1],
-        [1.25, 1.25],
-        [1.25, 1],
-        [1, 1.25],
-      ]
-    : [
-        [0.9, 0.9],
-        [0.8, 0.8],
-        [0.86, 1],
-        [1, 0.86],
-      ]
+  // The base drawing is never enlarged for operation arrows (OP-003, review
+  // 2026-12-13): refinement only tries to compact. Overlays adapt instead
+  // (offset arrow, else a highlight along the wire: arrows.wireHighlight).
+  const trials = [
+    [0.9, 0.9],
+    [0.8, 0.8],
+    [0.86, 1],
+    [1, 0.86],
+  ]
   // Uniform rescaling only refines the legacy variants; structured plans
   // carry pins and frame reserves that a rescale would not preserve.
   if (variants[0] !== 'fixed' && base.variant !== 'structured')
@@ -521,13 +537,9 @@ export function choose(top, plan, attempts, comparison = {}) {
           )
         )
           rejected.push('group spacing')
-        if (report.missing.some((id) => !initial.report.missing.includes(id)))
-          rejected.push('arrow clearance')
-        if (!base.missingArrows) {
-          if (m.area > base.area) rejected.push('area')
-          if (m.length > base.length) rejected.push('wire length')
-          if (m.subtotal < base.subtotal) rejected.push('readability')
-        }
+        if (m.area > base.area) rejected.push('area')
+        if (m.length > base.length) rejected.push('wire length')
+        if (m.subtotal < base.subtotal) rejected.push('readability')
         entry.objective = placementCost(top, l, report)
         if (rejected.length) entry.rejected = rejected
         else solutions.push({ l, entry, report })

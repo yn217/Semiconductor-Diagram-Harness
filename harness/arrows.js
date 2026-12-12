@@ -72,3 +72,21 @@ export function reserveAll(l) {
   }
   return arrows
 }
+// OP-003 fallback (2026-12-13 review: the base drawing is never enlarged for
+// overlay arrows): when no offset arrow fits, highlight the wire itself with
+// a semi-transparent band and put the step number on the wire where the
+// badge hides no text, resource or other wire.
+export function wireHighlight(route, blocked) {
+  const own = segments(route.points).map((p) => strip(p, route.stroke / 2))
+  const same = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h
+  const others = blocked.filter((o) => !own.some((s) => same(s, o)))
+  const length = ([[a, b], [c, d]]) => Math.abs(c - a) + Math.abs(d - b)
+  for (const [[a, b], [c, d]] of segments(route.points).sort((p, q) => length(q) - length(p)))
+    for (const t of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+      const u = a + (c - a) * t, v = b + (d - b) * t
+      const badge = { x: u - 7, y: v - 7, w: 14, h: 14 }
+      if (others.some((o) => overlaps(o, badge))) continue
+      blocked.push(badge)
+      return { wire: true, off: 0, badge: [u, v] }
+    }
+}

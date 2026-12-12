@@ -35,11 +35,11 @@ export const pen = (w) =>
       ? 1.7
       : w <= 32
         ? 2.5
-        : w <= 64
-          ? 3.5
-          : w <= 128
-            ? 4.5
-            : 6
+        : w <= 128
+          ? 3
+          : w <= 256
+            ? 3.5
+            : 4.5 // 2026-12-13 review: thinner wide buses, 129-256 vs 257+ distinct
 import {
   anchor,
   overlaps,
@@ -265,6 +265,14 @@ export function layout(top, plan, spacing = 0) {
     if (branched && ordered.length > 1) {
       ordered.splice(ordered.indexOf(last), 1)
       ordered.unshift(last)
+    }
+    // A planner may name the segment for the label (e.g. comb.js: the short
+    // vertical next to each array member, the same place on every member).
+    const pref = plan.label_segment?.[id]
+    if (pref && ordered.length > 1) {
+      const seg = pref === 'first' ? all[0] : last
+      ordered.splice(ordered.indexOf(seg), 1)
+      ordered.unshift(seg)
     }
     for (const pair of ordered) {
       const [[x, y], [u, v]] = pair

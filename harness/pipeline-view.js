@@ -35,7 +35,7 @@ export function pathView({ view }, report) {
     style +=
       '.trace-' +
       id +
-      ' polyline{stroke:' +
+      ' polyline:not(.halo){stroke:' +
       c +
       '}.trace-' +
       id +

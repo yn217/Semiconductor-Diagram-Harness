@@ -1,4 +1,5 @@
-import { overlayObstacles, reserveArrow, reserveAll } from './arrows.js'
+import { netFamilies } from './families.js'
+import { overlayObstacles, reserveArrow, reserveAll, wireHighlight } from './arrows.js'
 import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
 import { bounds, font, width, segments, strip, bus } from './layout.js'
@@ -29,6 +30,21 @@ function box({ x, y, w, h }, fill, attrs = '') {
 }
 function text(x, y, s, size = 12, anchor = 'middle', color = ink) {
   return `<text x="${x}" y="${y + size * 0.34}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${esc(s)}</text>`
+}
+// RT-005: a white band under each wire, drawn in route order, so a wire that
+// crosses an earlier one visibly interrupts it (no join). Ends are trimmed
+// so box borders and pins stay intact; junction dots are drawn on top.
+function halo(points, w) {
+  if (points.length < 2) return ''
+  const trim = (a, b, d) => {
+    const len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])
+    if (len <= 2 * d) return a
+    return [a[0] + Math.sign(b[0] - a[0]) * d, a[1] + Math.sign(b[1] - a[1]) * d]
+  }
+  const p = points.map((q) => [...q])
+  p[0] = trim(p[0], p[1], 6)
+  p[p.length - 1] = trim(p.at(-1), p.at(-2), 12)
+  return `<polyline data-halo="1" class="halo" points="${p.join(' ')}" fill="none" stroke="white" stroke-width="${w + 4}"/>`
 }
 function line(points, w, color = ink, end = true, hollow = false) {
   const [x, y] = points.at(-1),
@@ -118,14 +134,39 @@ export function render(top, l) {
       (top.instances.some((n) => n.gate)
         ? '    /    Clock and control wires omitted'
         : '')
+  const fam = netFamilies(top)
+  // Colour legend rows wrap at the drawing width (never widen the frame).
+  const famRows = [[]]
+  {
+    let used = 0
+    for (const e of fam.legend) {
+      const w = 30 + width(e.text, 11) + 24
+      if (used && used + w > frame.w - 24) {
+        famRows.push([])
+        used = 0
+      }
+      famRows.at(-1).push(e)
+      used += w
+    }
+  }
+  const famLines = fam.legend.length ? famRows.length : 0
   frame.w = Math.max(frame.w, width(title, 16) + 28, width(legend, 11) + 28)
   frame.y -= 34
-  frame.h += 60
+  frame.h += 60 + famLines * 20
   const { x, y, w, h } = frame
   let s =
     '<g id="base">' + box(frame, 'white', `stroke="${ink}" stroke-width="1.5"`)
   s += text(x + 12, y + 16, title, 16, 'start')
   s += text(x + 12, y + h - 14, legend, 11, 'start', '#495f77')
+  // Colour legend for net families (families.js), one row above.
+  famRows.forEach((row, r) => {
+    let lx = x + 12
+    const ly = y + h - 34 - (famLines - 1 - r) * 20
+    for (const e of row) {
+      s += `<g class="family-legend"><polyline points="${lx},${ly} ${lx + 22},${ly}" fill="none" stroke="${e.color}" stroke-width="3" data-legend="1"/>` + text(lx + 28, ly, e.text, 11, 'start', '#495f77') + '</g>'
+      lx += 30 + width(e.text, 11) + 24
+    }
+  })
   for (const g of top.groups) {
     const r = l.group_rects[g.id]
     s += box(r, '#f6f9fc', 'stroke="#66829c" stroke-dasharray="3 3"')
@@ -145,9 +186,10 @@ export function render(top, l) {
       n = top.nets.find((n) => n.id === r.net_id)
     s +=
       `<g id="net-${r.net_id}${r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : ''}" class="trace-${r.net_id}"><title>${r.net_id}</title>` +
-      line(r.points, r.stroke, ink, arrows, n.kind === 'bundle')
+      halo(r.points, r.stroke) +
+      line(r.points, r.stroke, fam.colors.get(r.net_id) ?? ink, arrows, n.kind === 'bundle')
     if (r.junction)
-      s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${ink}"/>`
+      s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${fam.colors.get(r.net_id) ?? ink}"/>`
     s += text(b.x + b.w / 2, b.y + b.h / 2, bus(n), 11) + '</g>'
   }
   return { base: s + '</g>', frame }
@@ -171,7 +213,7 @@ export function png(source) {
     .asPng()
 }
 // OVL-002 / OP-002 / OP-009 (2026-12 revision).
-export const OVERLAY = { base: 0.3, baseText: 0.78, arrow: 0.82, text: 1 }
+export const OVERLAY = { base: 0.3, baseText: 0.78, arrow: 0.82, wire: 0.45, text: 1 }
 export function overlay(view, l, op, digest, top) {
   validate('overlay', op)
   check(op.base_layout_hash === digest, 'stale layout hash')
@@ -222,10 +264,18 @@ export function overlay(view, l, op, digest, top) {
       used.add(net)
       for (const route of paths) {
         const arrow =
-          reserved.size === l.routes.length
+          (reserved.size === l.routes.length
             ? reserved.get(route)
-            : reserveArrow(route, blocked)
+            : reserveArrow(route, blocked)) ?? wireHighlight(route, blocked)
         check(arrow, 'no overlay clearance ' + ref)
+        if (arrow.wire) {
+          const [u, v] = arrow.badge
+          layer +=
+            `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${line(route.points, route.stroke + 4, accent, false)}</g>` +
+            `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
+            text(u, v, i + 1, 10, 'middle', 'white')
+          continue
+        }
         const tag = `class="op-arrow" data-net="${net}" data-off="${arrow.off}" opacity="${OVERLAY.arrow}"`
         if (arrow.trunk)
           layer += `<g ${tag.replace(arrow.off, arrow.trunk.off)}>${line([arrow.trunk.start, arrow.trunk.end], 6, accent)}</g>`
@@ -245,7 +295,7 @@ export function overlay(view, l, op, digest, top) {
       return selectors
         .map(
           (s) =>
-            `${s} polyline{stroke:${accent}}${s} path,${s} circle{fill:${accent}}`,
+            `${s} polyline:not(.halo){stroke:${accent}}${s} path,${s} circle{fill:${accent}}`,
         )
         .join('')
     })

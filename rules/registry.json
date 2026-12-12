@@ -330,8 +330,24 @@
       "revisions": []
     },
     {
+      "rule_id": "COL-001",
+      "source": "01-diagram-spec.md:33",
+      "severity": "SHOULD",
+      "applicability": "always",
+      "method": "unimplemented",
+      "implemented": false,
+      "expected": "配列 Instance（同じ定義の Instance が 2 個以上）につながる Net は、Net の系統ごとに色を分けてよい。系統は「駆動元の分類 → 受け手の分類」で決め、配列の Instance はその定義、ほかは Instance そのものを分類とする（例: Fill demux → Bank の 4 本）。2 本以上の系統が 2 つ以上あるときだけ色を使い、本数の多い系統から最大 6 色を割り当てる。色だけに意味を持たせず、凡例に系統名とビット幅を書き、各配線のビット幅ラベルも残す。動作説明の強調色（橙）と墨色は使わない（2026-12-13 のユーザー判断、設計判断 D06 の実装。`harness/families.js`）。",
+      "text_hash": "1cbf584e39451dfa",
+      "tests": {
+        "positive": [],
+        "negative": []
+      },
+      "fix": "See 01-diagram-spec.md",
+      "revisions": []
+    },
+    {
       "rule_id": "OVL-001",
-      "source": "01-diagram-spec.md:37",
+      "source": "01-diagram-spec.md:39",
       "severity": "MUST",
       "applicability": "N/A when: no operation overlay is produced for this input",
       "method": "unimplemented",
@@ -347,7 +363,7 @@
     },
     {
       "rule_id": "OVL-002",
-      "source": "01-diagram-spec.md:38",
+      "source": "01-diagram-spec.md:40",
       "severity": "MUST",
       "applicability": "N/A when: no operation overlay is produced for this input",
       "method": "auto",
@@ -373,7 +389,7 @@
     },
     {
       "rule_id": "OVL-003",
-      "source": "01-diagram-spec.md:39",
+      "source": "01-diagram-spec.md:41",
       "severity": "MUST",
       "applicability": "N/A when: no operation overlay is produced for this input",
       "method": "unimplemented",
@@ -389,7 +405,7 @@
     },
     {
       "rule_id": "OVL-004",
-      "source": "01-diagram-spec.md:40",
+      "source": "01-diagram-spec.md:42",
       "severity": "MUST",
       "applicability": "N/A when: no operation overlay is produced for this input",
       "method": "unimplemented",
@@ -1362,7 +1378,9 @@
       "expected": "ゲート記号の外形寸法は Symbol Library の寸法表（harness/gates.js の `widths` と `DFF`、公開名 `GATE_SIZES`）だけから決める。同じ種類のゲートは図によらず同寸法とし、Port の間隔、バス幅、配置の都合で伸縮しない。寸法を変えるときは寸法表と本節の表を同時に更新する。",
       "text_hash": "c78e6734ef9b56e6",
       "tests": {
-        "positive": [],
+        "positive": [
+          "symbols.test.js: SYM-006: gate outlines come from the library table; a stretched gate fails"
+        ],
         "negative": []
       },
       "fix": "See 10-symbol-library-spec.md",
@@ -1670,8 +1688,8 @@
       "applicability": "N/A when: no operation overlay is produced for this input",
       "method": "unimplemented",
       "implemented": false,
-      "expected": "矢印が文字・資源・他経路を隠さない。余地不足ならoffset変更、短い番号、別動作図を選ぶ。基本配置を動かさない。",
-      "text_hash": "8591b464f3caebd6",
+      "expected": "矢印が文字・資源・他経路を隠さない。余地不足ならoffset変更、短い番号、別動作図を選ぶ。基本配置を動かさない。基本図の配置候補の選択と間隔調整に、動作矢印の余地を使わない（2026-12-13 のレビュー。配置コストの重み missing_arrow は 0）。ずらした矢印が置けない配線は、配線に沿った半透明の帯（opacity 0.45）と、文字・資源・他の配線を隠さない位置の番号で示す（`arrows.wireHighlight`）。",
+      "text_hash": "0c99b4a6f9682020",
       "tests": {
         "positive": [],
         "negative": []
@@ -3295,7 +3313,7 @@
       "text_hash": "52ad820440e7032a",
       "tests": {
         "positive": [
-          "lanes.test.js: LC-001 lane consistency: committed Vector MAC auto layout, §5 finding (lane 3 coefficient label)",
+          "lanes.test.js: LC-001 lane consistency: committed Vector MAC auto layout (§5 finding resolved in v0.12)",
           "lanes.test.js: LC-001 lane consistency: identical lanes score 1.0, also after translating the whole drawing",
           "lanes.test.js: LC-001 lane consistency: wiring outside the lane frame is not part of the lane"
         ],
