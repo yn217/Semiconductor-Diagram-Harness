@@ -49,3 +49,5 @@
 node samples/astra/visual/plates.mjs
 node samples/astra/visual/compare.mjs
 ```
+
+[開発ブランチの再評価と追加の配置・配線実験](astra-visual-quality-recheck.md)
