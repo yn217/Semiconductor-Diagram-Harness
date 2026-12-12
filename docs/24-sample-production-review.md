@@ -16,3 +16,6 @@ PLANNED→SPEC_READY→GENERATED→REVIEW_REQUIRED→CHANGES_REQUIREDまたはAC
 
 ## 追加62件の作業順
 samples/specs/flow-control-extended.md、memory-interconnect.md、clock-power-cdc.md、cpu-gate-dsp.md、peripheral-system.md を対象に追加。FC10/13/14/15、MI01/05/07、CG01/06/09、CP03/07、PS08/10を優先し、H1〜H3とJPEG等の既存優先ケースを並行する。各IDを独立成果物として登録し、同型反復や概要図のみで完了しない。作図機能の不足はハーネス側の修正課題とする。参考資料: https://opentitan.org/book/hw/ip/index.html , https://opentitan.org/book/hw/ip/dma/doc/theory_of_operation.html , https://opentitan.org/book/hw/ip/i3c/doc/programmers_guide.html 。追加ケースは独自評価用構成でありOpenTitan RTLの忠実な再現を主張しない。
+
+
+既存Vector MACとL2 partialの再レビューを優先。docs/25に従い元spec/IRと画像を照合し、回路仕様の欠落と描画不良を区別する。修正前後の画像・指標を登録し、未確認はNOT_CHECKEDとする。
