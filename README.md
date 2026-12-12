@@ -44,3 +44,6 @@
 
 
 - [22-algorithm-benchmark-catalog](docs/22-algorithm-benchmark-catalog.md) — FIFO・Handshake・JPEG等の実用回路評価
+
+
+- [23-flow-control-benchmark-spec](docs/23-flow-control-benchmark-spec.md) — FIFO・Credit・Backpressure重点評価
