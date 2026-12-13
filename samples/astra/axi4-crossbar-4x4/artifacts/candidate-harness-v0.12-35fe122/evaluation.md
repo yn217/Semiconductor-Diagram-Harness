@@ -25,6 +25,16 @@ The topology/reference-model checker passes only its stated synthetic checks (fo
 - **Wiring analysis CLI:** completed successfully, emitted 181 individual wire units as 181 interface units and **0 indexed interface candidates**, despite the five explicit 4×4 AW/AR/W/B/R matrices represented by the direct architecture view. It did detect the repeated manager/target resources. The report explains its current candidate rule: nets are grouped only between the same exact two instances; boundary ports remain separate. This means the new analysis tool does not infer crossbar matrix interface families from this complex input.
 - `analysis.md` and `analysis.json` preserve the analyzer result; `validation.json` is the exact candidate generation output. None is a visual review because the engine did not emit an image.
 
+## Current-main CLI availability recheck (2026-12-14)
+
+After fetching `origin/main` at `8a59010b66d24c9a681e4c7a4c39b48729492add`, attempted the same AXI analyzer command against the unchanged fixture:
+
+```powershell
+node harness/cli.js analyze samples/astra/axi4-crossbar-4x4 samples/astra/axi4-crossbar-4x4/artifacts/analyze-current-main-8a59010-r1
+```
+
+Current main exits with usage error; its CLI exposes `generate`, `validate`, `overlay`, `check-layout`, and `registry`, but not `analyze`. The 0-indexed-bundle result above is therefore evidence for PR #15 candidate `35fe122` only and must not be attributed to current main. The production generator still fails pre-render on the unchanged 4×4 fixture, so no image or interface-bundle visual review can be produced from current main.
+
 ## Interpretation
 
 This same-IR candidate run is a bounded post-change evaluation of PR #15, not a main result. It confirms a remaining placement failure for 4×4 W routing and a gap between repeated-resource detection and many-to-many interface detection. The 2D bundle contract request is tracked in [Issue #46](https://github.com/yn217/Semiconductor-Diagram-Harness/issues/46). Acceptance still requires an unchanged IR to render its base and operation views, preserve exact Net/member mapping, and pass independent image readback; the direct Plan overview is a separate architecture-view experiment.
