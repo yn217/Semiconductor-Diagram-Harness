@@ -323,3 +323,21 @@ Production Engineの座標・Routerを使用せず、既存の相対Diagram Plan
 
 この検出器は折点・マンハッタン長も計算するが、blocks/text/pin clearanceは計測せず、network-wide品質の単一合否には使えない。今回の独立Netに対して14交差は未許容のためv2詳細図は不採用。Acceptance要求は、endpoint ID bijection/orthogonalnessに加えて意図しないcross-Net centerline intersectionをゼロとし、線幅clearanceを確保、また同じIRのPlan-driven renderingで画像再レビューすること。接続品質・図の読みやすさ・回路/RTL正確性は別判定に保つ。
 
+
+## 16. VMAC8でのPlan横断適用とendpoint index transformの欠落（2026-12-13）
+
+Coordinate-free Diagram PlanをL2/DMA/NoCに続き、異なる構造のVMAC8へ適用した。`vmac8-v1` synthetic fixtureは67 instances/70 Nets。Planは9 repeated arrays（8本のlane arraysに加え、4-entry/2-entry reduction levels）、6 indexed familyで48 Net、19 singleton、3 hidden control Netを宣言。4 fixtureのPlanを一括検査した結果は`PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY`で、全 fixtureの全Netを一度ずつsource endpoint/widthと照合した。Plan、生成手順、VMAC-only validation、全fixture validationは[`diagram-planning-contract`](../../samples/astra/diagram-planning-contract/README.md)配下にある。
+
+### 実験で確認した現在のSchema制約
+
+VMACの`acc_feedback_i`はlane iのAccumulator Qから、同一laneの`accaddi.feedback`と、隣接pair reducerの`reduce_l0_floor(i/2).a|b`の2 sinkへfanoutする。`i=1`の場合、lane/accumulator array endpointsはindex 1だがreducer array endpointはindex 0/port bである。これを8-member `indexed_bundle`としてmember index=iで宣言した初回検証は`accumulator_feedback/acc_feedback1 index does not match every indexed endpoint`で拒否された。Plan contractのfamily indexは、memberが参照する全repeated-array endpoint indexと同じであることを暗黙前提にしており、正当な`floor(i/2)`と`i mod 2`のmappingを保持できない。
+
+回路のNet接続を変えずにfeedback familyだけsingletonへ展開すると70/70検査を通過する。従って現在確認できる問題はfixtureのトポロジー欠損ではなく、**Plan schema/validatorのendpoint-index表現不足**である。cross-index fanoutを1本のNetとして抽象表示する場合は、endpointごとのmember mapping、または宣言的なindex transformとsink-port mappingが必要。誤ったbundle表示を強いるのではなく、現行Planでは8 Netを個別保持する。これは図面の近接性、表示品質、readabilityが改善することをまだ示していない。
+
+### 判定範囲
+
+- 4種類の合成回路に対する座標なしPlanのsource mapping/array/interface契約は再利用できる証拠を得た。
+- VMAC8のfeedback fanoutと階層reductionに対するindex-transform表現は未対応で、Planが個別線へ劣化する箇所が特定できた。
+- production CLI/EngineはPlanを読み込まず、配置・配線・Rendererへ実行していない。VMAC8のPlan画像、detail view、AI-directとの同条件比較、独立視覚評価は未実施。
+- AXI fixtureへの適用は未実施。よってハーネスの汎用性や利用可能品質の結論ではない。
+

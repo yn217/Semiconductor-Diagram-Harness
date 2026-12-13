@@ -1,12 +1,13 @@
 # Relative Diagram Planning contract experiment
 
-This experiment checks whether the same **coordinate-free declarative Plan shape** can describe three structurally different circuits and preserve exact source-Net identity before placement:
+This experiment checks whether one **coordinate-free declarative Plan shape** can describe structurally different circuits and preserve source-Net identity before placement:
 
-- L2C top overview: repeated four-Bank array, four indexed interface families, shared memory/response resources.
-- DMA2 top overview: two parallel channels, repeated resource arrays, shared read/write fabrics, independent channel links, and hidden-but-retained release control Nets.
-- NoC5 top overview: five directional input/output units, shared VA/SA/crossbar core, external boundary-port groups, four indexed flit families, and hidden-but-retained control Nets.
+- L2C: repeated four-Bank array and four indexed interface families.
+- DMA2: parallel channels, repeated arrays, shared fabrics, and hidden control Nets.
+- NoC5: five directional units, shared crossbar core, boundary groups, and compass-indexed flit families.
+- VMAC8: eight parallel MAC lanes, local feedback, shared coefficient fanout, and a balanced width-changing reduction tree.
 
-Both sources are synthetic fixtures. This is not an RTL-verified circuit model, a production Diagram Planner, or an image-quality result.
+All inputs are synthetic fixtures, not RTL-verified Golden designs. This experiment validates Plans only; it is not a production Diagram Planner or an image-quality result.
 
 ## Reproduce
 
@@ -16,30 +17,29 @@ From repository root:
 node samples/astra/diagram-planning-contract/validate-plans.mjs
 ```
 
-Pass optional Plan paths to evaluate selected cases. Without arguments, the script evaluates every Plan JSON beside the schema.
+Pass optional Plan paths to validate selected cases. Without arguments, the script evaluates each Plan JSON beside the schema.
 
-The validator checks the common schema, source hash/revision/module, resource/group/boundary/array references, repeated-array type/index consistency, relative-relation and route-zone references, exact all-Net coverage with no duplicates, each planned interface's source/sink endpoint mapping, consistent widths within each family, and matching member indices at **every** repeated-array or grouped-boundary endpoint. It also checks all external endpoints—including hidden control Nets—against module-port direction, kind, and width. It rejects absolute geometry fields.
+The validator checks schema, source hash/revision/module, resource/group/boundary/array references, repeated-array type/index consistency, relative-relation and route-zone references, exact once-only coverage of all source Nets, endpoint and width mappings, member indexes at every repeated-array or grouped-boundary endpoint, and external port direction/kind/width. It also rejects absolute coordinates.
 
-Captured output: `artifacts/relative-plan-validation.json`.
+## Results
 
-## Result
+`PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY` for all four fixtures:
 
-`PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY` for all three fixtures:
-
-| Plan | Resources | Source Nets | Interface families | Indexed arrays |
+| Plan | Resources | Source Nets | Indexed Net families | Repeated arrays |
 |---|---:|---:|---:|---|
-| L2C | 14 | 22/22 | 4 indexed bundles | 4-bank array |
-| DMA2 | 18 | 20/20, including two hidden semantic control Nets | 7 independent channel families | descriptor, issue, stream, retire, completion |
-| NoC5 | 14 | 92/92 (20 data Nets + 72 hidden control Nets) | 4 indexed five-port families | InputUnit and OutputUnit arrays, N/E/S/W/Local order |
+| L2C | 14 | 22/22 | 4 | Bank array |
+| DMA2 | 18 | 20/20 | 7 | descriptor, issue, stream, retire, completion |
+| NoC5 | 14 | 92/92 (20 data + 72 hidden control) | 4 | InputUnit, OutputUnit |
+| VMAC8 | 67 | 70/70 (3 hidden control) | 6 | seven eight-lane arrays + two reduction levels |
 
-The L2 family members remain separate Net IDs. DMA ticket Nets preserve their two sinks. NoC boundary ports and compass/local member mapping are retained; control Nets remain in the semantic input while hidden from the planned datapath view. The sidecar resolves each member against the exact Circuit IR endpoints and widths.
+VMAC8 preserves its eight multi-sink `acc_feedback` Nets individually because their sink indices map from lane `i` to reduction pair `floor(i/2)` and port `i mod 2`. The existing bundle member contract cannot express this transform without a misleading same-index assumption. The rejected proposal and its exact validator error are documented in [vmac8-plan-evaluation.md](vmac8-plan-evaluation.md).
 
 ## Limits
 
-- The schema intentionally expresses audience, view scope, abstraction, resource roles, arrays, relative spatial relationships, boundary-port groups, interfaces, hidden semantic Net classes, and route-zone intent without x/y coordinates.
-- `layout_intent` and relationship reasons remain declarative claims; the validator does not prove that a relationship is optimal or even visually feasible.
-- No placement, pin assignment, routing, SVG/PNG rendering, or image-only review runs. The current production CLI does not accept this Plan format.
-- Symbol choice is not yet portable in this contract; adding a symbol semantic requires evidence that distinguishes arbiter, mux/demux, switch, and queue instead of inferring internals from appearance.
-- The role labels are grounded in fixture IR labels and port structures, not RTL or protocol verification.
+- Relative placement intent is declarative; validation does not prove optimality or feasibility.
+- No placement, pin assignment, routing, SVG/PNG rendering, or image-only review runs. Production CLI does not accept Diagram Plans.
+- Symbol choice is not portable in this contract; symbol meaning must distinguish Arbiter, MUX/DEMUX, Switch, and Queue based on evidence.
+- The repeated fanout index transform described above requires richer per-endpoint member mapping before safe bundle display.
+- Resource roles are grounded in fixture spec/labels, not independent RTL or protocol verification.
 
-This experiment shows that a no-coordinate Plan can retain traceable view/array/interface intent across L2, DMA, and NoC fixture shapes without sample coordinates. It does **not** show that the production Engine can consume it, that it improves a drawing, or that the schema is sufficient for AXI or vector MAC. The next acceptance step is to implement or prototype a Plan executor that produces the same declared views without per-circuit coordinates, then independently review the resulting images and compare against the current Engine where it renders successfully.
+This shows a shared coordinate-free contract can preserve traceable view/array/interface intent across four unlike synthetic fixtures. It does not show production Engine integration, visual improvement, sufficiency for AXI, or genericity of execution. Next acceptance requires Plan-driven rendering of overview and expanded detail views from the same source, exact endpoint preservation, and independent image review.
