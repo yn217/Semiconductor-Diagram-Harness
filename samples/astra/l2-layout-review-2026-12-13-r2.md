@@ -22,15 +22,31 @@
 
 The pasted analysis reports a crossing increase from 12 to 20, standard CLI failures, and only one of six operation views generated. I did not independently reproduce those measurements for this screenshot; they remain user-reported claims until tied to its exact run artifacts.
 
-## Topology implication
+## Topology implication and IR-backed matrix
 
-The visible connectivity has four shared resources (Dispatch, Fill demux, Memory arb, Response) each connected to all four Banks. If the exact Circuit IR confirms these 16 hub-to-Bank links, the contracted graph is (K_{4,4}), which is non-planar. Repositioning the same eight vertices cannot yield a zero-crossing single-layer drawing with all 16 independent connections retained. The layout system must handle unavoidable crossings explicitly or select a different representation; simply generating more coordinates is insufficient.
+The visible connectivity has four shared resources (Dispatch, Fill demux, Memory arb, Response) each connected to all four Banks. The exact PR #15 `L2C-1` input at commit `060b361` confirms the 16 hub-to-Bank links below; its Git blob is `bcb66ba86bde661789b9bd42ab57e2ce83349885`. That contracted graph is K4,4, which is non-planar. Repositioning the same eight vertices cannot yield a zero-crossing single-layer drawing with all 16 independent connections retained. The layout system must handle unavoidable crossings explicitly or select a different representation; simply generating more coordinates is insufficient. This IR is not proven to be the source for the user-provided screenshot above.
+
+The independent matrix audit passed: all 16 cell Net IDs are unique, with the expected direction and physical width. Reproduce from the Astra evaluation checkout, with a clean PR #15 checkout in `$source`:
+
+```powershell
+$source = 'C:\path\to\harness-v0.12-view'
+node samples/astra/visual/audit-l2-hub-bank-matrix.mjs "$source\examples\l2c\circuit.json"
+```
+
+| Transfer family | Direction | Bank 0 | Bank 1 | Bank 2 | Bank 3 |
+|---|---|---|---|---|---|
+| Request | Dispatch → Bank | `req0` · 200 bit | `req1` · 200 bit | `req2` · 200 bit | `req3` · 200 bit |
+| Refill | Fill demux → Bank | `fill0` · 520 bit | `fill1` · 520 bit | `fill2` · 520 bit | `fill3` · 520 bit |
+| Memory command | Bank → Memory arb | `cmd0` · 560 bit | `cmd1` · 560 bit | `cmd2` · 560 bit | `cmd3` · 560 bit |
+| Response | Bank → Response arb | `rsp0` · 144 bit | `rsp1` · 144 bit | `rsp2` · 144 bit | `rsp3` · 144 bit |
+
+The other six L2C top-level Nets are `memory`, `response`, `in0`, `out0`, `in1`, and `out1`. This 4×4 mapping is an evaluation table only, not a rendered matrix candidate and not a replacement for the individual routes.
 
 Compare these renderings on the same full L2 IR:
 
 1. Individual Nets with reserved corridors and deliberate crossing placement.
 2. Indexed bundles that retain every member Net, Bank index, direction, and width.
-3. A connection-matrix or channel view that makes the 4×4 mapping explicit while retaining drill-down to individual Net routes.
+3. A rendered connection-matrix or channel view that makes the 4×4 mapping explicit while retaining drill-down to individual Net routes.
 
 Each representation must decode bijectively to the same IR connections. No common trunk may imply an electrical join. Keep crossing distribution and local density, largest empty region, group continuity, label association, and readability in the comparison; total crossings or aspect ratio alone cannot select a winner.
 
