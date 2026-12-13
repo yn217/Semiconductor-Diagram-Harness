@@ -84,3 +84,64 @@ test('a diagnostic drawing is labelled DIAGNOSTIC', () => {
   assert.match(svg, /DIAGNOSTIC/)
   assert.match(svg, /n1/)
 })
+
+// per-module plans (docs/35 section 1): examples/dma2 has sub-modules.
+function dma2Plan() {
+  const gen = join(tmp, 'gen-dma2')
+  spawnSync(process.execPath, ['harness/cli.js', 'generate', 'examples/dma2', gen, '--auto'], { encoding: 'utf8' })
+  const centers = (file) => {
+    const rects = JSON.parse(readFileSync(file)).node_rects
+    return Object.fromEntries(Object.entries(rects).map(([id, r]) => [id, { x: r.x + r.w / 2, y: r.y + r.h / 2 }]))
+  }
+  const hex = Buffer.from('Retire').toString('hex')
+  return () => ({
+    schema: 'layout-plan/0.1',
+    circuit_revision: JSON.parse(readFileSync('examples/dma2/circuit.json')).revision,
+    module: 'DMA2',
+    candidate_id: 'sub',
+    blocks: centers(join(gen, 'layout.json')),
+    modules: { Retire: { blocks: centers(join(gen, 'modules', 'm-' + hex + '.layout.json')) } },
+  })
+}
+function applyTo(dir, plan) {
+  const file = join(tmp, 'plan-' + n + '.json')
+  const out = join(tmp, 'out-' + n++)
+  writeFileSync(file, JSON.stringify(plan))
+  spawnSync(process.execPath, ['harness/cli.js', 'plan-apply', dir, file, out], { encoding: 'utf8' })
+  return { out, result: JSON.parse(readFileSync(join(out, 'plan-result.json'))) }
+}
+
+test('a modules entry fixes the sub-module placement', () => {
+  const p = dma2Plan()()
+  const given = p.modules.Retire.blocks.head
+  const { out, result } = applyTo('examples/dma2', p)
+  assert.equal(result.status, 'RENDERED', JSON.stringify(result.errors))
+  const layout = JSON.parse(readFileSync(join(out, 'modules', 'm-' + Buffer.from('Retire').toString('hex') + '.layout.json')))
+  const r = layout.node_rects.head
+  assert.deepEqual([r.x + r.w / 2, r.y + r.h / 2], [given.x, given.y])
+})
+
+test('an unknown module id, unknown instance or logical field in modules is REJECTED', () => {
+  const plan = dma2Plan()
+  let p = plan()
+  p.modules.Nope = { blocks: {} }
+  assert.ok(applyTo('examples/dma2', p).result.errors.some((e) => e.id === 'modules.Nope'))
+  p = plan()
+  p.modules.Retire.blocks.ghost = { x: 1, y: 1 }
+  const bad = applyTo('examples/dma2', p).result
+  assert.equal(bad.status, 'REJECTED')
+  assert.ok(bad.errors.some((e) => e.id === 'modules.Retire.ghost'))
+  p = plan()
+  p.modules.Retire.nets = []
+  assert.ok(applyTo('examples/dma2', p).result.errors.some((e) => /logical/.test(e.message)))
+  p = plan()
+  p.modules.DMA2 = { blocks: {} }
+  assert.equal(applyTo('examples/dma2', p).result.status, 'REJECTED')
+})
+
+test('modules without an entry keep automatic placement', () => {
+  const p = dma2Plan()()
+  delete p.modules
+  const { result } = applyTo('examples/dma2', p)
+  assert.equal(result.status, 'RENDERED', JSON.stringify(result.errors))
+})

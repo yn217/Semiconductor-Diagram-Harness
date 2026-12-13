@@ -38,11 +38,13 @@ PR #17（ARP-001〜010）と PR #27（AFH-001〜007）の要求を実装する�
   "groups": { "<group id>": { "dx": 0, "dy": 0 } },
   "ports": { "<instance id>.<port id>": { "side": "left|right|top|bottom", "order": 0 } },
   "channels": [ { "x": 0, "y": 0, "w": 0, "h": 0, "for": ["<net id>"] } ],
-  "view": { "mode": "detail | functional | interface", "expand": ["<id>"] }
+  "view": { "mode": "detail | functional | interface", "expand": ["<id>"] },
+  "modules": { "<module id>": { "blocks": {}, "relative": [], "groups": {}, "ports": {} } }
 }
 ```
 - `blocks` は中心座標（px）。全インスタンスを含むか、`relative` で決まるものを除いて含む。座標は候補の成果物であり、回路専用のコードではない（AFH-002）。
-- `relative` は `blocks` に座標のないものを決める制約。矛盾した場合は Executor が対象 ID 付きで拒否する。
+- `relative` は `blocks` に座標のないものを決める制約。矛盾した場合は Executor が対象 ID 付きで拒否する。`gap` は 2 つの箱の辺と辺の最小距離（既定 40 px。これより離れてよい、近づけない）。`left_of` / `right_of` は x 軸、`above` / `below` は y 軸だけを決め、`aligned_x` / `aligned_y` は中心の x / y を揃える。もう一方の軸は `blocks` か別の `relative` が与える。
+- `modules` はトップ以外のモジュールの配置。値は `blocks` / `relative` / `groups` / `ports` だけを持ち、意味と検証はトップレベルの同名項目と同じ。エントリのあるモジュールはその配置で固定され（自動配置しない）、エントリのないモジュールは従来どおり自動配置になる。未知のモジュール ID、トップ、ブラックボックス、未知の ID・ポート、論理項目は REJECTED。サブモジュール内の経路失敗は UNROUTABLE となり、`diagnostic.svg` にモジュール名が入る。
 - `ports` の `order` は同じ辺の中の並び順（0 が上または左）。offset は Executor が 16 px 間隔で決める。
 - 論理を変える項目（Net、幅、階層所属、方向）は持たない。持っていれば拒否する（ARP-001）。
 

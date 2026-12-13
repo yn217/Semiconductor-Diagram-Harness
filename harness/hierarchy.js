@@ -105,7 +105,7 @@ export function hierarchy(circuit, plan, root, files, drawings, opNets = new Map
         current = makeView(top, sub)
         timing[id] = current.ms
       } catch (e) {
-        throw new Error('module ' + id + ': ' + e.message)
+        throw Object.assign(new Error('module ' + id + ': ' + e.message), e.diag ? { diag: e.diag } : {})
       }
       const prefix = 'modules/m-' + Buffer.from(id).toString('hex')
       record.svg = prefix + '.svg'

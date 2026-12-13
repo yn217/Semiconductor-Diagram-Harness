@@ -11,7 +11,8 @@ import { boxSize, bounds, overlaps, width } from './layout.js'
 import { build, writeRun } from './run.js'
 
 const SCHEMA = 'layout-plan/0.1'
-const TOP = ['schema', 'circuit_revision', 'module', 'candidate_id', 'parent', 'restart', 'strategy', 'intent', 'risk', 'blocks', 'relative', 'groups', 'ports', 'channels', 'view']
+const MODULE_KEYS = ['blocks', 'relative', 'groups', 'ports']
+const TOP = ['schema', 'circuit_revision', 'module', 'candidate_id', 'parent', 'restart', 'strategy', 'intent', 'risk', 'blocks', 'relative', 'groups', 'ports', 'channels', 'view', 'modules']
 const RELS = ['left_of', 'right_of', 'above', 'below', 'aligned_x', 'aligned_y']
 const SIDES = ['left', 'right', 'top', 'bottom']
 const PITCH = 16
@@ -21,24 +22,16 @@ const LOGICAL = ['nets', 'net', 'width', 'widths', 'width_bits', 'physical_width
 const num = (v) => typeof v === 'number' && Number.isFinite(v)
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
-// Returns { errors, engine } where engine is the engine placement or null.
-export function validatePlan(plan, circuit) {
-  const errors = []
-  const err = (id, message) => errors.push({ id: String(id), message })
-  if (!obj(plan)) return { errors: [{ id: 'plan', message: 'plan is not an object' }], engine: null }
+// Validates one module's blocks/relative/groups/ports (the same semantics for the
+// top module and for entries of plan.modules). Returns { centers, pins } or null.
+function validateModule(plan, module, label, errors) {
+  const before = errors.length
+  const err = (id, message) => errors.push({ id: label + String(id), message: label ? label.replace(/\.$/, '') + ': ' + message : message })
   const unknownKeys = (o, allowed, id) => {
     for (const k of Object.keys(o))
       if (!allowed.includes(k))
         err(id + '.' + k, LOGICAL.includes(k) ? 'logical field "' + k + '" is not allowed in a Layout Plan (nets, widths, membership and direction belong to the Circuit IR)' : 'unknown field "' + k + '"')
   }
-  unknownKeys(plan, TOP, 'plan')
-  if (plan.schema !== SCHEMA) err('schema', 'schema must be "' + SCHEMA + '"')
-  if (plan.circuit_revision !== circuit.revision) err('circuit_revision', 'circuit_revision "' + plan.circuit_revision + '" does not match the IR revision "' + circuit.revision + '"')
-  if (plan.module !== circuit.top_module_id) err('module', 'module must be the top module "' + circuit.top_module_id + '"')
-  if (typeof plan.candidate_id !== 'string' || !plan.candidate_id) err('candidate_id', 'candidate_id is required')
-  if (plan.restart !== undefined && !['cold', 'warm'].includes(plan.restart)) err('restart', 'restart must be cold or warm')
-  const module = circuit.modules.find((m) => m.id === circuit.top_module_id)
-  if (!module) return { errors: [...errors, { id: 'module', message: 'top module missing' }], engine: null }
   const top = project(module)
   const inst = new Map(top.instances.map((n) => [n.id, n]))
   const groups = new Map(top.groups.map((g) => [g.id, g]))
@@ -181,21 +174,7 @@ export function validatePlan(plan, circuit) {
     }
   }
 
-  // channels and view are validated but only advisory for this Executor
-  if (plan.channels !== undefined) {
-    if (!Array.isArray(plan.channels)) err('channels', 'channels must be an array')
-    else
-      plan.channels.forEach((c, i) => {
-        const nets = new Set(top.nets.map((n) => n.id))
-        if (!obj(c) || !['x', 'y', 'w', 'h'].every((k) => num(c[k]))) err('channels[' + i + ']', 'channel needs numeric x, y, w, h')
-        else for (const n of c.for ?? []) if (!nets.has(n)) err(n, 'channels[' + i + '] names an unknown net')
-      })
-  }
-  if (plan.view !== undefined) {
-    if (!obj(plan.view) || !['detail', 'functional', 'interface'].includes(plan.view.mode)) err('view', 'view.mode must be detail, functional or interface')
-    else for (const id of plan.view.expand ?? []) if (!inst.has(id)) err(id, 'view.expand names an unknown instance')
-  }
-  if (errors.length) return { errors, engine: null }
+  if (errors.length > before) return null
 
   const centers = {}
   for (const id of inst.keys()) {
@@ -223,7 +202,68 @@ export function validatePlan(plan, circuit) {
     for (const [o, other] of frames) if (overlaps(r, other)) err(g.id + ',' + o, 'group frames ' + g.id + ' and ' + o + ' intersect')
     frames.push([g.id, r])
   }
-  if (errors.length) return { errors, engine: null }
+  if (errors.length > before) return null
+
+  return { centers, pins }
+}
+
+// Returns { errors, engine } where engine is the engine placement or null.
+export function validatePlan(plan, circuit) {
+  const errors = []
+  const err = (id, message) => errors.push({ id: String(id), message })
+  if (!obj(plan)) return { errors: [{ id: 'plan', message: 'plan is not an object' }], engine: null }
+  const unknownKeys = (o, allowed, id) => {
+    for (const k of Object.keys(o))
+      if (!allowed.includes(k))
+        err(id + '.' + k, LOGICAL.includes(k) ? 'logical field "' + k + '" is not allowed in a Layout Plan (nets, widths, membership and direction belong to the Circuit IR)' : 'unknown field "' + k + '"')
+  }
+  unknownKeys(plan, TOP, 'plan')
+  if (plan.schema !== SCHEMA) err('schema', 'schema must be "' + SCHEMA + '"')
+  if (plan.circuit_revision !== circuit.revision) err('circuit_revision', 'circuit_revision "' + plan.circuit_revision + '" does not match the IR revision "' + circuit.revision + '"')
+  if (plan.module !== circuit.top_module_id) err('module', 'module must be the top module "' + circuit.top_module_id + '"')
+  if (typeof plan.candidate_id !== 'string' || !plan.candidate_id) err('candidate_id', 'candidate_id is required')
+  if (plan.restart !== undefined && !['cold', 'warm'].includes(plan.restart)) err('restart', 'restart must be cold or warm')
+  const module = circuit.modules.find((m) => m.id === circuit.top_module_id)
+  if (!module) return { errors: [...errors, { id: 'module', message: 'top module missing' }], engine: null }
+  const top = project(module)
+  const inst = new Map(top.instances.map((n) => [n.id, n]))
+  const placed = validateModule(plan, module, '', errors)
+
+  // per-module plans (docs/35 section 1): same fields and checks as the top
+  const subs = {}
+  if (plan.modules !== undefined && !obj(plan.modules)) err('modules', 'modules must be an object')
+  for (const [mid, part] of Object.entries(obj(plan.modules) ? plan.modules : {})) {
+    const m = circuit.modules.find((x) => x.id === mid)
+    if (!m || mid === circuit.top_module_id || m.black_box) {
+      err('modules.' + mid, !m ? 'unknown module id in modules' : mid === circuit.top_module_id ? 'the top module is planned by the top-level fields, not by modules' : 'black box module cannot be planned')
+      continue
+    }
+    if (!obj(part)) {
+      err('modules.' + mid, 'module plan must be an object')
+      continue
+    }
+    const label = 'modules.' + mid + '.'
+    for (const k of Object.keys(part))
+      if (!MODULE_KEYS.includes(k)) err(label + k, LOGICAL.includes(k) ? 'logical field "' + k + '" is not allowed in a Layout Plan (nets, widths, membership and direction belong to the Circuit IR)' : 'unknown field "' + k + '"')
+    const r = validateModule(part, m, label, errors)
+    if (r) subs[mid] = { ...automatic(circuit.revision), id: 'plan-' + mid, fixed: true, centers: r.centers, pins: r.pins }
+  }
+
+  // channels and view are validated but only advisory for this Executor
+  if (plan.channels !== undefined) {
+    if (!Array.isArray(plan.channels)) err('channels', 'channels must be an array')
+    else
+      plan.channels.forEach((c, i) => {
+        const nets = new Set(top.nets.map((n) => n.id))
+        if (!obj(c) || !['x', 'y', 'w', 'h'].every((k) => num(c[k]))) err('channels[' + i + ']', 'channel needs numeric x, y, w, h')
+        else for (const n of c.for ?? []) if (!nets.has(n)) err(n, 'channels[' + i + '] names an unknown net')
+      })
+  }
+  if (plan.view !== undefined) {
+    if (!obj(plan.view) || !['detail', 'functional', 'interface'].includes(plan.view.mode)) err('view', 'view.mode must be detail, functional or interface')
+    else for (const id of plan.view.expand ?? []) if (!inst.has(id)) err(id, 'view.expand names an unknown instance')
+  }
+  if (errors.length || !placed) return { errors, engine: null }
 
   return {
     errors,
@@ -231,8 +271,9 @@ export function validatePlan(plan, circuit) {
       ...automatic(circuit.revision),
       id: 'plan-' + String(plan.candidate_id).replace(/[^A-Za-z0-9_-]/g, '_'),
       fixed: true,
-      centers,
-      pins,
+      centers: placed.centers,
+      pins: placed.pins,
+      ...(Object.keys(subs).length ? { modules: subs } : {}),
     },
   }
 }
