@@ -576,3 +576,20 @@ R2 replaced repeated width text with a legend, separated six transfer colors, ma
 An independent reviewer received only the PNG and rejected it. It recognized the diagram as a hardware architecture overview, but dispatch and refill routes terminate at the Bank Array boundary without showing which Bank receives each member. Read/ack lines similarly start at the array boundary without visibly identifying source Banks. Admission branches around select/dispatch remain difficult to trace, and the shared response route does not show a clear requester-specific member mapping. No text overlap was reported in this later pass. The reviewer also noted a clipped admission subtitle and misleading `Bank2` sublabels; those were corrected, and the final image-only review was repeated, retaining the routing/index criticisms.
 
 This R1→R2 sequence separates two issues: R1 annotation clutter was partially improved by the legend and spacing changes, but R2 still fails because an overview macro boundary hides the very index-to-instance relationships the reader needs. The next view should use a coordinated paired representation from one source IR: (1) a compact architecture overview that explicitly declares array-level abstraction, and (2) an expanded bank-interface detail that routes each index to a named bank with its own port anchor. Reusing the overview macro as if it were the detailed schematic is insufficient. The direct authoring experiment is not complete until both views pass endpoint checks and independent readback.
+
+## 29. Focused Bank Request detail view: endpoint-aware routing passes one family (2026-12-13)
+
+Following the R2 failure at the Bank Array abstraction boundary, a detail sheet was created for all four `bank_requests` Nets using the same accepted r4 source. The renderer is `samples/astra/l2c-v2-r4/render-bank-request-detail.mjs`; output and reproduction are in [bank-request-detail-r1](../../samples/astra/l2c-v2-r4/artifacts/bank-request-detail-r1/README.md).
+
+### Source and geometry evidence
+
+- Four named Nets: `t_b0req..t_b3req`, `issue.req0..req3` → `b0..b3.req`, each 200-bit data with exactly one sink.
+- The renderer checks each source Net endpoint, verifies declared source/output and sink/input data ports and widths, confirms each route starts/ends at its declared coordinates, checks pairwise orthogonal segment crossings, and checks resource-box overlap.
+- Targeted execution: `node samples/astra/l2c-v2-r4/render-bank-request-detail.mjs` → `PASS_ENDPOINTS_PORT_CONTRACTS_WIDTHS_AND_ROUTE_CROSSINGS`; four Nets, zero route crossings, zero box overlaps.
+- Blind image-only review passed: all four lines were traced to the matching Bank indices; no visible crossings or ambiguity. The open dispatcher-region area was judged useful routing space. Review record includes the PNG SHA-256.
+
+### What this does and does not show
+
+This is concrete evidence that manually planned, endpoint-aware orthogonal routing for one indexed interface can be both machine-checked and visually readable without the production placement Engine. It does not yet prove a reusable planner can derive those routes, does not cover the other five bank-facing interface families, does not validate full requester control fanout, and does not repair/reject the array-boundary architecture overview. The accepted flowchart-root-cause report should now treat representation scope as an explicit view contract: macro overview plus same-IR detailed interface sheets, with exact member-to-port mapping in each detailed view.
+
+Next, preserve this exact Bank row geometry and generate independent Refill, Ack, Memory Read, Writeback, and Bank Response views. A family view is only accepted if its source/sink port semantics, width, member index, endpoint anchors, route crossings, and blind image readback all pass. Then evaluate whether this multi-view pattern generalizes to DMA/NoC or parallel datapaths; the L2 fixture alone is not proof of harness generality.

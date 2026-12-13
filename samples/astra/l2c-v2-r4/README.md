@@ -63,6 +63,10 @@ The script represents 24/24 top-level resources and partitions 110/110 source Ne
 - Compare representation variants (Bank Array macro, four Bank cards with indexed bundles, expanded per-Net detail) separately from geometry variants. Keep overview and implementation detail as a complementary view set, not a single ranking.
 - For any next candidate, require exact source endpoint geometry checks and blind readback. Net partition coverage alone must not be reported as connectivity correctness.
 
+## Focused detail view — Bank Request family
+
+[`bank-request-detail-r1`](artifacts/bank-request-detail-r1/README.md) expands all four `issue.req[i] → b[i].req` Nets from this same IR. Targeted validation checks source/sink port definitions and directions, data kind, 200-bit width, exact endpoint anchors, resource-box overlap and orthogonal wire crossings. An independent blind image review passed the four matching Bank connections with no visible crossings. This is one focused family detail view; it does not make the overview or the other families pass. The current plan is to add similarly focused Refill, Ack, Memory read, Writeback, and Response details with a shared Bank geometry, then review the combined view set.
+
 The reproducible `plan-apply` path also requires staging the candidate file into the development worktree input directory:
 
 ```powershell
