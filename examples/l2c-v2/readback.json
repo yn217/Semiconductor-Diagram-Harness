@@ -1,0 +1,62 @@
+{
+  "circuit": "l2c-v2",
+  "note": "Answers are derived from circuit.json. A reviewer must answer each question from the picture alone. 'from'/'to' are instance.port (or the boundary port).",
+  "questions": [
+    {
+      "q": "What signal tells the upstream client 0 that it may send, and which block drives it?",
+      "net": "t_rdy0",
+      "from": "rq0.full",
+      "to": "req0_rdy (boundary)",
+      "width": 1
+    },
+    {
+      "q": "What does the bank-select compute for client 1 feed, and how many bits is it?",
+      "net": "t_sel1",
+      "from": "bs1.sel",
+      "to": "issue.sel1",
+      "width": 2
+    },
+    {
+      "q": "Which wire tells the dispatch switch that bank 2 is full?",
+      "net": "t_b2full",
+      "from": "b2.full",
+      "to": "issue.busy2",
+      "width": 1
+    },
+    {
+      "q": "Where does the fill demux send a line destined to bank 3?",
+      "net": "t_b3fill",
+      "from": "fdemux.o3",
+      "to": "b3.fill",
+      "width": 520
+    },
+    {
+      "q": "What does the write-back buffer address-check output stop?",
+      "net": "bk_wbhit",
+      "from": "wbuf.hit",
+      "to": "miss.wbhit",
+      "width": 1
+    },
+    {
+      "q": "What does the MSHR allocator full signal feed inside a bank?",
+      "net": "bk_mfull",
+      "from": "miss.full",
+      "to": "stall.mfull",
+      "width": 1
+    },
+    {
+      "q": "Which wire carries the valid/dirty state read from the arrays into the read bundle?",
+      "net": "ar_vd",
+      "from": "vd.rd",
+      "to": "join.vd",
+      "width": 4
+    },
+    {
+      "q": "Where does the Lookup victim line go, and how wide is it?",
+      "net": "bk_victim",
+      "from": "probe.victim",
+      "to": "wbuf.victim",
+      "width": 552
+    }
+  ]
+}
