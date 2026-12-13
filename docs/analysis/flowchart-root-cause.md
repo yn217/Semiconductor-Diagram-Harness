@@ -729,3 +729,18 @@ The R4–R7 sequence suggests the following candidate rules for a reusable Diagr
 ### Proposed cross-fixture acceptance gate
 
 Before claiming these as general harness rules, execute the same Plan-to-view contract without fixture-specific connectivity rewrites on one additional repeated-array design (DMA or NoC), and one non-array parallel design (Vector MAC or Gate-SIMD8). For each, require exact once-only Net classification, endpoint/index/width checks, geometry anchors for displayed paths, no misleading visible dead ends, and a blind image-only review bound to the PNG hash. A failure should identify whether the missing general mechanism is representation planning, route geometry, resource symbol semantics, or view-set validation. Until that experiment passes, the rules above remain learning candidates rather than a validated shared skill.
+
+## 38. Cross-fixture R2 semantic relation review (2026-12-14)
+
+Two fresh image-only reviews were run against new direct-authored overview variants, leaving prior R1 images untouched:
+
+| Fixture | Source-mapped R2 change | Targeted checks | Independent image review |
+|---|---|---|---|
+| DMA2 | Draw `release0/1` as separate dashed Retire-i → AGU-i semantic links, labeled 3-bit and explicitly “not physical routes” | Renderer classifies 20/20 Nets; checks both release endpoint pairs, control kind, width, and pin directions | CONDITIONAL: relation is clear; long read-return/write-beat routes, row crossings, and small labels still impair tracing |
+| Vector MAC | Draw external 16-bit `weight_input` entering Weight FF; add per-lane ACC FF→ACC ADD feedback glyphs | Renderer classifies 70/70 Nets; checks weight boundary endpoint/width and all eight 40-bit feedback Net endpoints; `check.mjs` passes for 67 instances/70 Nets | CONDITIONAL: weight input and feedback are visible; loop is a symbolic summary; detailed circuitry/control remains abstracted |
+
+Reproduce with `node samples/astra/dma2-7db6dc7/render-direct-plan-overview-r2.mjs` and `node samples/astra/complex-vector-mac/render-direct-plan-overview-r2.mjs`; targeted VMAC topology check: `node samples/astra/complex-vector-mac/check.mjs`. The PNG hashes, mappings, and blind-review records are in each `artifacts/direct-plan-overview-r2/` folder. No full test suite was run, and no production source was changed.
+
+### Cross-fixture implication
+
+The R2 observations are consistent with the L2 R7 finding (§36): a diagram can be geometrically clean yet semantically misleading when a required control, boundary, or feedback relation is absent or shown as a loose annotation. This supports the candidate planning rule that every visible resource relation needed to interpret the declared view must either be drawn as a checked relation or be explicitly declared outside scope. The evidence is still bounded: DMA2 controls are schematic relation glyphs, VMAC feedback is symbolic, and both drawings are hand-authored overview SVGs outside the production Executor. Blind review supports visual interpretation only; source checks support the listed topology claims. Neither demonstrates generic automatic Diagram Planning.

@@ -1,0 +1,334 @@
+{
+  "diagram_id": "dma2-parallel-channels-shared-fabrics-direct",
+  "plan_id": "dma2-shared-read-write-overview",
+  "plan_sha256": "00d22ef2e36194ed3129e3c1ba1369052d5daf2c3b3b5cfdaf963d468caaea0a",
+  "source_revision": "DMA2-1",
+  "source_sha256": "394fdb406f494544b141b6b61cc7569213799e023f36bfcfe5c5b6fe94015a9e",
+  "source_origin": "fixture",
+  "source_assumptions": [
+    "Dual scatter/gather DMA",
+    "Synthetic design, constraints in spec.md. Peak widths include packet metadata."
+  ],
+  "view_purpose": "Show two independent DMA channels and the shared read/write port fabrics",
+  "view_scope": "DMA2 top module; Issue, Stream, and Retire internals are child views",
+  "instance_count": 18,
+  "net_count": 20,
+  "indexed_families": [
+    {
+      "id": "descriptor",
+      "display": "individual_nets",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "desc0",
+          "index": 0,
+          "width_bits": 128,
+          "source": "desc0.desc0",
+          "sinks": [
+            "a0.desc"
+          ]
+        },
+        {
+          "net_id": "desc1",
+          "index": 1,
+          "width_bits": 128,
+          "source": "desc1.desc1",
+          "sinks": [
+            "a1.desc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read_address",
+      "display": "individual_nets",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "read0",
+          "index": 0,
+          "width_bits": 48,
+          "source": "a0.read",
+          "sinks": [
+            "ar.read0"
+          ]
+        },
+        {
+          "net_id": "read1",
+          "index": 1,
+          "width_bits": 48,
+          "source": "a1.read",
+          "sinks": [
+            "ar.read1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ticket",
+      "display": "individual_nets",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "ticket0",
+          "index": 0,
+          "width_bits": 64,
+          "source": "a0.ticket",
+          "sinks": [
+            "s0.ticket",
+            "c0.ticket"
+          ]
+        },
+        {
+          "net_id": "ticket1",
+          "index": 1,
+          "width_bits": 64,
+          "source": "a1.ticket",
+          "sinks": [
+            "s1.ticket",
+            "c1.ticket"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read_data",
+      "display": "individual_nets",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "data0",
+          "index": 0,
+          "width_bits": 264,
+          "source": "rd.data0",
+          "sinks": [
+            "s0.data"
+          ]
+        },
+        {
+          "net_id": "data1",
+          "index": 1,
+          "width_bits": 264,
+          "source": "rd.data1",
+          "sinks": [
+            "s1.data"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "write_beats",
+      "display": "individual_nets",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "beat0",
+          "index": 0,
+          "width_bits": 176,
+          "source": "s0.beat",
+          "sinks": [
+            "wa.beat0"
+          ]
+        },
+        {
+          "net_id": "beat1",
+          "index": 1,
+          "width_bits": 176,
+          "source": "s1.beat",
+          "sinks": [
+            "wa.beat1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "write_ack",
+      "display": "individual_nets",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "ack0",
+          "index": 0,
+          "width_bits": 8,
+          "source": "bd.ack0",
+          "sinks": [
+            "c0.ack"
+          ]
+        },
+        {
+          "net_id": "ack1",
+          "index": 1,
+          "width_bits": 8,
+          "source": "bd.ack1",
+          "sinks": [
+            "c1.ack"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "completion",
+      "display": "individual_nets",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "done0",
+          "index": 0,
+          "width_bits": 16,
+          "source": "c0.done",
+          "sinks": [
+            "done0.done0"
+          ]
+        },
+        {
+          "net_id": "done1",
+          "index": 1,
+          "width_bits": 16,
+          "source": "c1.done",
+          "sinks": [
+            "done1.done1"
+          ]
+        }
+      ]
+    }
+  ],
+  "singleton_nets": [
+    {
+      "net_id": "issue",
+      "width_bits": 48,
+      "source": "ar.issue",
+      "sinks": [
+        "rq.issue"
+      ]
+    },
+    {
+      "net_id": "returned",
+      "width_bits": 264,
+      "source": "r.returned",
+      "sinks": [
+        "rd.returned"
+      ]
+    },
+    {
+      "net_id": "send",
+      "width_bits": 176,
+      "source": "wa.send",
+      "sinks": [
+        "wq.send"
+      ]
+    },
+    {
+      "net_id": "status",
+      "width_bits": 8,
+      "source": "b.status",
+      "sinks": [
+        "bd.status"
+      ]
+    }
+  ],
+  "hidden_control_nets": [
+    {
+      "net_id": "release0",
+      "width_bits": 3,
+      "source": "c0.release",
+      "sinks": [
+        "a0.release"
+      ]
+    },
+    {
+      "net_id": "release1",
+      "width_bits": 3,
+      "source": "c1.release",
+      "sinks": [
+        "a1.release"
+      ]
+    }
+  ],
+  "visible_control_relations": [
+    {
+      "net_id": "release0",
+      "source": "c0.release",
+      "sink": "a0.release",
+      "width_bits": 3,
+      "glyph_type": "semantic_relation_not_physical_route"
+    },
+    {
+      "net_id": "release1",
+      "source": "c1.release",
+      "sink": "a1.release",
+      "width_bits": 3,
+      "glyph_type": "semantic_relation_not_physical_route"
+    }
+  ],
+  "drawing_semantics": {
+    "channel_rows_preserve_index_and_are_not_electrically_joined": true,
+    "read_and_write_fabrics_are_distinct_shared_resources": true,
+    "round_robin_and_id_steering_are_labeled_by_ir_role_not_assumed_mux_symbols": true,
+    "ticket_fanout_to_stream_and_retire_is_summarized_as_an_indexed_relation_annotation": true,
+    "release_controls_are_drawn_as_indexed_semantic_relations_not_physical_routes": true
+  },
+  "limits": [
+    "Synthetic DMA2 top-level fixture; not RTL/protocol sign-off.",
+    "View shows the saved top Circuit IR only; child Issue, Stream, and Retire internals are not expanded.",
+    "AXI boundary pins are absent from this source top module; this drawing does not invent them.",
+    "Release controls are shown as source-mapped semantic relation glyphs; the glyphs are not pin-level physical routes."
+  ],
+  "visible_control_relation_geometry": [
+    {
+      "net_id": "release0",
+      "source_box": {
+        "x": 260,
+        "y": 1072,
+        "w": 112,
+        "h": 34
+      },
+      "sink_box": {
+        "x": 440,
+        "y": 1072,
+        "w": 96,
+        "h": 34
+      },
+      "route": [
+        [
+          372,
+          1089
+        ],
+        [
+          440,
+          1089
+        ]
+      ],
+      "physical_route": false
+    },
+    {
+      "net_id": "release1",
+      "source_box": {
+        "x": 620,
+        "y": 1072,
+        "w": 112,
+        "h": 34
+      },
+      "sink_box": {
+        "x": 800,
+        "y": 1072,
+        "w": 96,
+        "h": 34
+      },
+      "route": [
+        [
+          732,
+          1089
+        ],
+        [
+          800,
+          1089
+        ]
+      ],
+      "physical_route": false
+    }
+  ],
+  "diagram_artifacts": {
+    "svg_sha256": "320e1e6c29a1ad7e33f29a0d38af1845c06e0748900933cd489647cf0d358413",
+    "png_sha256": "b788ff1b57336947d78293d3584b2545dda2bdc16a6e13152560efe18b9b1d9e"
+  }
+}
