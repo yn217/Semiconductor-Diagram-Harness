@@ -60,3 +60,6 @@ FIFO、Handshake、JPEG、FFT等の実用回路評価はdocs/22を参照。実�
 
 
 配置時はdocs/25を必読。直列一律配置を避け、共有資源・bank・feedback・分岐合流に応じた候補を比較。局所階層名、コンパクトな折畳み、規則的な幹線、動作対象のみ強調を徹底する。
+
+## Agent Core拡張提案
+`docs/semiconductor-agent-core.md`（SAC-001〜008）参照。回路理解Gateを作図前に置き、Agent Loop、独立レビュー、自律再計画、検証付きSkill改善を既存機能に統合する。仕様提案を実装済みと扱わない。
