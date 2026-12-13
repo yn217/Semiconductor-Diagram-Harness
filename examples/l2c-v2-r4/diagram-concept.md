@@ -34,3 +34,10 @@ Name, function, key parameter only (e.g. "Bank 0 / 32 KiB, 2-way / MSHR 8, WB 4"
 
 ## 5. Choice
 Draw C2 first: bank k stays one connected column (what the reader asks about) and the front/response sides are clean. Expected failure: the memory-side crossbar. If C2 fails the absolute bar there, move to C5 or use C1 for the memory side, not more wire tweaks.
+
+## 6. Revision after review (C5 chosen)
+The reviewer saw that C2 on one sheet fails the bar on the memory side (wires over the banks, along the demux edge). Choice among C5, C1 and new ideas, decided at view level first:
+- C1 (indexed bundle) rejected for now: it hides per-bank nets, which the reviewer requires to stay identifiable, and needs a bundle-to-net checker before it can be trusted.
+- C5 chosen: sheet 1 (front.svg) keeps what worked (requesters, dispatch, response path, banks with front pins). Sheet 2 (mem.svg) holds only the memory side: banks as a column showing memory pins in the order read / write-back / fill / ack, shared blocks as a column in the same order, block terminals grouped by bank, so most of each bank's group runs to one block. Each sheet states what the other holds. Every IR net is on at least one sheet (direct/union-check.mjs: 110/110, negative test fails as expected).
+- No bundle is drawn in the new sheets (so no bundle-to-net claim exists); the old shaded bundle bands are gone.
+- Bank view: Admission kept as one block; routing bounded to the content area so status wires no longer circle the sheet.

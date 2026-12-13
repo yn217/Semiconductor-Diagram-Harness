@@ -25,3 +25,18 @@ Boxes enlarged so vertical pin labels miss the name text; hazard boxes enlarged;
 4. Hand placement + routing tool: ports on a common grid and all port stubs reserved before routing -> otherwise later nets block earlier ports.
 5. A checker requiring a width label on every net (1-bit too) creates clutter; put the label next to the source pin so parallel wires have labels in a row.
 6. A control hub (Admission, 14 pins fed from five sub-blocks) is its own drawing problem; consider an admission sub-view or credits as a bundle.
+
+# Round log after review (finding / level / change)
+Before-evidence: `rounds/r0-top.*`, `rounds/r0-bank.*` (single-sheet top and old bank).
+## Round A (view level): single-sheet top -> two sheets (C5)
+- Finding (view): memory side untraceable on one sheet (wires over banks, along the demux edge). Change: split into front.svg and mem.svg; banks on both with their own pins; each sheet says what the other holds. Level: view/grouping.
+- mem.svg v1 (banks column left, blocks column right, router): wires wandered left of the banks and block pins were packed; still dense.
+## Round B (pins and routing)
+- mem.svg: bank pin order = block order (read, write-back, fill, ack); block terminals grouped by bank with gaps; router bounded to the channel (minX), slim demux pin labels moved outside. Result (rounds/r2-mem.png): bank 0 read and write groups trace almost straight; middle channel still crosses (4x4), but each net can be followed by colour plus its straight runs. Bar for memory side: partly met, not fully (see below).
+- front.svg: inverter port fixed (wire now ends on the symbol base: the flipped inverter input was 9 px off), top-level names moved clear of width labels, Response egress title moved right, banks reduced to front pins.
+## Round C (bank)
+- bank.svg: top-level ports now have inward stubs (earlier wires doubled back through the port); router bounds stop wires circling the sheet; name/pin collisions reduced by resizing Request FF, In-flight sets, Arrays, Lookup, Response Q, Array write arb and shortening titles. Remaining: Admission is still a 14-pin hub with long grey wires (inside the Hazard control group and across the pipeline), MSHR/Response Q pin labels still touch titles at two places.
+## Checker results
+check-direct-svg.mjs on front.svg and mem.svg: the only errors are `missing net` / `neither drawn` for the nets that live on the other sheet (60 and 70 lines, 0 of any other kind); bank.svg: ERRORS 0 (64/64 nets). union-check.mjs (mine, generic, sheet coverage): 110/110 nets, negative test (front.svg alone) exits 1 with 54 problems. No bundle is drawn, so no bundle check was needed.
+## Honest status
+Not self-approved. Front sheet: meets the bar for request and response tracing. Memory sheet: per-bank groups are traceable only with effort in the middle (banks 1 and 2 cross the most); I judge it as improved, not as meeting the bar. Bank view: the data and miss/refill paths are traceable; Admission/hazard control is not.

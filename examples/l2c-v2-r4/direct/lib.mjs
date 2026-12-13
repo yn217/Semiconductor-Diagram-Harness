@@ -15,8 +15,8 @@ export class Scene {
     const tr = rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''
     this.body.push(`<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}" fill="${fill}"${tr}${cls ? ` class="${cls}"` : ''}>${this.esc(s)}</text>`)
   }
-  group(label, x, y, w, h, members) {
-    this.under.push(`<g data-group="${label}" data-members="${members.join(',')}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="${C.grp}" stroke-width="1.4" stroke-dasharray="7 5"/><text x="${x + 10}" y="${y + h - 8}" font-size="14" fill="#6b7686" font-weight="bold">${this.esc(label)}</text></g>`)
+  group(label, x, y, w, h, members, right = false) {
+    this.under.push(`<g data-group="${label}" data-members="${members.join(',')}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="${C.grp}" stroke-width="1.4" stroke-dasharray="7 5"/><text x="${right ? x + w - 10 : x + 10}" y="${y + h - 8}" text-anchor="${right ? 'end' : 'start'}" font-size="14" fill="#6b7686" font-weight="bold">${this.esc(label)}</text></g>`)
   }
   // inst: id, type (IR type), symbol, rect, lines[], fill
   inst(id, type, symbol, x, y, w, h, lines = [], o = {}) {
@@ -38,7 +38,7 @@ export class Scene {
     } else if (symbol === 'inv') {
       const f = o.flip
       const tip = f ? x : x + w - 9, base = f ? x + w - 9 : x
-      const pts = f ? `${x + 9} ${y + h / 2} ${x + w - 9} ${y} ${x + w - 9} ${y + h}` : `${x} ${y} ${x} ${y + h} ${x + w - 9} ${y + h / 2}`
+      const pts = f ? `${x + 9} ${y + h / 2} ${x + w} ${y} ${x + w} ${y + h}` : `${x} ${y} ${x} ${y + h} ${x + w - 9} ${y + h / 2}`
       g += `<polygon points="${pts}" fill="${fill}" stroke="${C.box}" stroke-width="${sw}"/>`
       const bx = f ? x + 4.5 : x + w - 4.5
       g += `<circle cx="${bx}" cy="${y + h / 2}" r="4.5" fill="#fff" stroke="${C.box}" stroke-width="${sw}"/>`
@@ -230,6 +230,8 @@ export class Router {
           if (d !== 4 && ((d ^ 1) === nd)) continue
           const nx = x + dirs[nd][0], ny = y + dirs[nd][1]
           if (nx < 0 || ny < 0 || nx >= this.W || ny >= this.H) continue
+          if (this.minX && nx * g < this.minX && !(nx === ts[0] && ny === ts[1])) continue
+          if (this.bnd && !(nx === ts[0] && ny === ts[1]) && (ny * g < this.bnd.y0 || ny * g > this.bnd.y1 || nx * g < this.bnd.x0 || nx * g > this.bnd.x1)) continue
           const isGoal = nx === ts[0] && ny === ts[1]
           if (!isGoal && this.blocked(nx, ny, new Set())) continue
           const curN = this.node.get(x + ',' + y); if (curN && curN.net !== net && d !== 4 && nd !== d) continue

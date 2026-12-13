@@ -25,30 +25,30 @@ function side(id, sd, ids, from, to) {
   })
 }
 const tport = (p, x, y, sd, dir, ctl, lab) => {
-  S.port('TOP.' + p, x, y, sd, dir, false, { ctl })
+  S.port('TOP.' + p, x, y, { L: 'R', R: 'L', T: 'B', B: 'T' }[sd], dir, false, { ctl })
   const [tx, ty, an] = sd === 'L' ? [x - 8, y - 8, 'start'] : sd === 'R' ? [x + 8, y + 4, 'start'] : sd === 'T' ? [x, y - 10, 'middle'] : [x, y + 20, 'middle']
   S.text(sd === 'L' ? 8 : tx, ty, lab ?? p, { size: 13, weight: 'bold', anchor: an })
 }
 
 // ---------- boxes (text: name, function, key parameter) ----------
-box('s0', 'register', 96, 432, 96, 90, ['Request FF', 'S0'], { ty: 486 })
-box('array', 'box', 324, 390, 204, 192, ['Arrays', 'tag, data, V/D, LRU, pending', '2 way, S1'], { fill: C.bank, ty: 494 })
-box('probe', 'box', 642, 390, 192, 192, ['Lookup', 'tag compare, way select', 'S2, S3'], { fill: C.bank, ty: 494 })
+box('s0', 'register', 96, 432, 120, 120, ['Request FF', 'S0'], { ty: 516 })
+box('array', 'box', 324, 390, 204, 192, ['Arrays', 'tag, data, V/D', 'LRU, pending, S1'], { fill: C.bank, ty: 486 })
+box('probe', 'box', 642, 390, 192, 192, ['Lookup', 'tag compare', 'way select, S2-S3'], { fill: C.bank, ty: 486 })
 box('reply', 'arb', 960, 390, 138, 150, ['Reply arb', 'hit first'], { ty: 450 })
-box('rsq', 'fifo', 1212, 438, 132, 72, ['Response Q', '8 x 144'], { ty: 474 })
-box('adm', 'box', 702, 90, 198, 198, ['Admission', 'the only stall point (S0)', 'credits over S1..S3'], { ty: 236 })
-box('ifs', 'ram', 342, 90, 150, 78, ['In-flight sets', '4 x 9'], { ty: 126 })
+box('rsq', 'fifo', 1212, 438, 168, 102, ['Response Q', '8 x 144'], { ty: 486 })
+box('adm', 'box', 702, 90, 198, 198, ['Admission', 'stall at S0 only'], { ty: 236 })
+box('ifs', 'ram', 342, 90, 186, 78, ['In-flight sets', '4 x 9'], { ty: 126 })
 box('sscmp', 'cmp', 342, 228, 120, 48, ['Same-set'], { size: 13 })
 box('rbcmp', 'cmp', 1014, 228, 138, 84, ['Refill block'], { size: 13 })
 box('rcmp', 'cmp', 1170, 228, 138, 84, ['Refill vs S0'], { size: 13 })
 box('rage', 'box', 1212, 90, 150, 96, ['Refill age', '4-bit counter'], { ty: 126 })
-box('update', 'arb', 330, 654, 168, 96, ['Array write arb', 'store hit first'], { ty: 716 })
-box('install', 'box', 642, 846, 228, 174, ['Refill', 'fill queue, ordered replay', 'S4'], { fill: C.bank, ty: 926 })
-box('miss', 'box', 960, 654, 198, 168, ['MSHR file', '8 entries, 2 waiters'], { fill: C.bank, ty: 740 })
-box('wbuf', 'box', 1260, 654, 192, 150, ['Write-back buffer', '4 entries'], { fill: C.bank, ty: 740 })
+box('update', 'arb', 330, 654, 240, 96, ['Array write arb', 'store hit first'], { ty: 716 })
+box('install', 'box', 642, 846, 228, 174, ['Refill', 'fill queue, replay', 'S4'], { fill: C.bank, ty: 926 })
+box('miss', 'box', 960, 654, 198, 168, ['MSHR file', '8 entries'], { fill: C.bank, ty: 740 })
+box('wbuf', 'box', 1260, 654, 192, 150, ['WB buffer', '4 entries'], { fill: C.bank, ty: 740 })
 
 // ---------- ports ----------
-S.port('s0.input', 96, 468, 'L', 'in', 'input', { size: 11 }); S.port('s0.query', 192, 468, 'R', 'out', 'query', { size: 11 })
+S.port('s0.input', 96, 468, 'L', 'in', 'input', { size: 11 }); S.port('s0.query', 216, 468, 'R', 'out', 'query', { size: 11 })
 S.port('s0.hold', 144, 432, 'T', 'in', false, { ctl: true }); S.vlab(148, 452, 'hold', 11)
 side('adm', 'L', ['go', 'stall', 'npend', 'lqf', 'infl', 'sset', 'rcf'], 114, 270)
 side('adm', 'R', ['mfree', 'mfull', 'wfree', 'wfull', 'wcf', 'rfull', 'rstv'], 114, 270)
@@ -90,7 +90,7 @@ const colOf = id => {
   if (/^(lruupd|rsv|tchv)$/.test(n)) return '#8a6d3b'
   return '#666666'
 }
-const R = new Router(S, 6)
+const R = new Router(S, 6); R.bnd = { x0: 30, y0: 84, x1: 1450, y1: 1110 }
 // route order: short nets first
 const order = ir.nets.map(n => {
   const s = S.ports[key(n.source)]; const d = Math.max(...n.sinks.map(k => { const t = S.ports[key(k)]; return Math.abs(t.x - s.x) + Math.abs(t.y - s.y) }))
@@ -108,7 +108,7 @@ for (const { n } of order) {
 // groups
 S.group('Hazard control', 320, 66, 1060, 270, ['ifs', 'sscmp', 'adm', 'rbcmp', 'rcmp', 'rage'])
 S.group('Lookup pipeline', 80, 366, 1290, 250, ['s0', 'array', 'probe', 'reply', 'rsq'])
-S.group('Miss path and write-back', 940, 630, 530, 220, ['miss', 'wbuf'])
+S.group('Miss path and write-back', 940, 630, 530, 220, ['miss', 'wbuf'], true)
 S.group('Refill', 300, 630, 600, 420, ['update', 'install'])
 S.text(900, 36, 'Bank2 internal view (one of 4 identical banks)', { size: 22, weight: 'bold' })
 S.text(60, 1160, 'Colors = path: blue lookup, green response, purple miss (MSHR), red write-back, teal refill, brown LRU/pending update, grey admission and hazard control.', { size: 13, anchor: 'start', fill: '#333' })
