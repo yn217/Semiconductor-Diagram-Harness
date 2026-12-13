@@ -1,0 +1,203 @@
+{
+ "schema": "layout-plan/0.1",
+ "circuit_revision": "dma2v2-1",
+ "module": "DMA2V2",
+ "candidate_id": "c3",
+ "parent": null,
+ "restart": "cold",
+ "strategy": "lanes",
+ "intent": "Request/response lanes: CSR left, the two identical channels stacked in the middle (understanding 4: repetition), and the shared AXI master on the right split into a request half on top (AR arbiter, AW arbiter, W mux with its W order queue, so W follows AW grant is adjacent) and a response half below (R demux, B demux). Channel pin order ar, aw, w, r, b matches the right-column order, giving five separate bus lanes.",
+ "risk": "Channel 0 request buses must cross channel 1 response buses between the channels and the column; the response half far from ch0 may force long returns.",
+ "blocks": {
+  "csr": {
+   "x": 100,
+   "y": 300
+  },
+  "ch0": {
+   "x": 450,
+   "y": 150
+  },
+  "ch1": {
+   "x": 450,
+   "y": 550
+  },
+  "ar_arb": {
+   "x": 800,
+   "y": 40
+  },
+  "aw_arb": {
+   "x": 800,
+   "y": 160
+  },
+  "w_mux": {
+   "x": 800,
+   "y": 280
+  },
+  "w_ord": {
+   "x": 800,
+   "y": 380
+  },
+  "r_dmx": {
+   "x": 800,
+   "y": 500
+  },
+  "b_dmx": {
+   "x": 800,
+   "y": 640
+  },
+  "boundary_csr_req": {
+   "x": 0,
+   "y": 220
+  },
+  "boundary_csr_rsp": {
+   "x": 0,
+   "y": 380
+  },
+  "boundary_m_ar": {
+   "x": 1060,
+   "y": 40
+  },
+  "boundary_m_aw": {
+   "x": 1060,
+   "y": 160
+  },
+  "boundary_m_w": {
+   "x": 1060,
+   "y": 280
+  },
+  "boundary_m_r": {
+   "x": 1060,
+   "y": 500
+  },
+  "boundary_m_b": {
+   "x": 1060,
+   "y": 640
+  }
+ },
+ "ports": {
+  "csr.req": {
+   "side": "left",
+   "order": 0
+  },
+  "csr.rsp": {
+   "side": "left",
+   "order": 1
+  },
+  "csr.hd0": {
+   "side": "right",
+   "order": 0
+  },
+  "csr.hd1": {
+   "side": "right",
+   "order": 1
+  },
+  "ch0.head": {
+   "side": "left",
+   "order": 0
+  },
+  "ch0.ar": {
+   "side": "right",
+   "order": 0
+  },
+  "ch0.aw": {
+   "side": "right",
+   "order": 1
+  },
+  "ch0.w": {
+   "side": "right",
+   "order": 2
+  },
+  "ch0.r": {
+   "side": "right",
+   "order": 3
+  },
+  "ch0.b": {
+   "side": "right",
+   "order": 4
+  },
+  "ch1.head": {
+   "side": "left",
+   "order": 0
+  },
+  "ch1.ar": {
+   "side": "right",
+   "order": 0
+  },
+  "ch1.aw": {
+   "side": "right",
+   "order": 1
+  },
+  "ch1.w": {
+   "side": "right",
+   "order": 2
+  },
+  "ch1.r": {
+   "side": "right",
+   "order": 3
+  },
+  "ch1.b": {
+   "side": "right",
+   "order": 4
+  },
+  "ar_arb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "ar_arb.i1": {
+   "side": "left",
+   "order": 1
+  },
+  "ar_arb.o": {
+   "side": "right",
+   "order": 0
+  },
+  "aw_arb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "aw_arb.i1": {
+   "side": "left",
+   "order": 1
+  },
+  "aw_arb.o": {
+   "side": "right",
+   "order": 0
+  },
+  "w_mux.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "w_mux.i1": {
+   "side": "left",
+   "order": 1
+  },
+  "w_mux.o": {
+   "side": "right",
+   "order": 0
+  },
+  "r_dmx.r": {
+   "side": "right",
+   "order": 0
+  },
+  "r_dmx.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "r_dmx.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "b_dmx.b": {
+   "side": "right",
+   "order": 0
+  },
+  "b_dmx.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "b_dmx.o1": {
+   "side": "left",
+   "order": 1
+  }
+ }
+}
