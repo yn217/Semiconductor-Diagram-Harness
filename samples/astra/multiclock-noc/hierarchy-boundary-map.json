@@ -1,0 +1,1614 @@
+{
+  "schema_version": "proposal-0.1",
+  "status": "PARENT_BOUNDARIES_AUDITED_CHILD_INTERNAL_NETS_PENDING",
+  "contract": "contract-v0.2.md",
+  "source_revision": "f898baba2794fb5aff498bb7ef9ce8213b02aae7",
+  "scope_note": "This map proves only the MCS1 parent-to-child and external interface boundaries. Child module instances/internal Nets are not defined and must not be represented as complete Circuit IR.",
+  "modules": [
+    {
+      "id": "MCS1",
+      "name": "MCS1 dual-clock NoC subsystem",
+      "ports": [],
+      "instances": [
+        {
+          "id": "host_if",
+          "type": "interface",
+          "module_ref": null,
+          "ports": [
+            {
+              "id": "tx_flit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "tx_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "tx_ready",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "rx_data",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "rx_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "rx_vc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "rx_ready_by_vc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "host_reset_req",
+              "direction": "out",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "host_clk",
+              "direction": "out",
+              "kind": "clock",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "north_if",
+          "type": "interface",
+          "module_ref": null,
+          "ports": [
+            {
+              "id": "tx_flit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "tx_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "ingress_credit_return_by_vc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "rx_flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "rx_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "tx_credit_return_by_vc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "east_if",
+          "type": "interface",
+          "module_ref": null,
+          "ports": [
+            {
+              "id": "tx_flit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "tx_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "ingress_credit_return_by_vc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "rx_flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "rx_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "tx_credit_return_by_vc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "clock_reset_if",
+          "type": "interface",
+          "module_ref": null,
+          "ports": [
+            {
+              "id": "router_clk",
+              "direction": "out",
+              "kind": "clock",
+              "width_bits": 1
+            },
+            {
+              "id": "router_reset_req",
+              "direction": "out",
+              "kind": "reset",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "HostBridge",
+          "type": "module",
+          "module_ref": "HostBridge",
+          "ports": [
+            {
+              "id": "host_tx_flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "host_tx_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "host_tx_ready",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "host_rx_data",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "host_rx_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "host_rx_vc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "host_rx_ready_by_vc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "host_clk",
+              "direction": "in",
+              "kind": "clock",
+              "width_bits": 1
+            },
+            {
+              "id": "router_clk",
+              "direction": "in",
+              "kind": "clock",
+              "width_bits": 1
+            },
+            {
+              "id": "common_reset_n",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "host_reset_n",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "router_reset_n",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "host_reset_busy",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "router_reset_busy",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_in_vc0_data",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "local_in_vc0_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_in_vc0_ready",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_in_vc1_data",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "local_in_vc1_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_in_vc1_ready",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_out_vc0_data",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "local_out_vc0_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_out_vc0_ready",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_out_vc1_data",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "local_out_vc1_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_out_vc1_ready",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "NOC3",
+          "type": "module",
+          "module_ref": "NOC3",
+          "ports": [
+            {
+              "id": "north_rx_flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "north_rx_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "north_ingress_credit_return_by_vc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "north_tx_flit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "north_tx_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "north_egress_credit_return_by_vc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "east_rx_flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "east_rx_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "east_ingress_credit_return_by_vc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "east_tx_flit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "east_tx_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "east_egress_credit_return_by_vc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "local_in_vc0_data",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "local_in_vc0_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_in_vc0_ready",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_in_vc1_data",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "local_in_vc1_valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_in_vc1_ready",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_out_vc0_data",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "local_out_vc0_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_out_vc0_ready",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_out_vc1_data",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "local_out_vc1_valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "local_out_vc1_ready",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "router_clk",
+              "direction": "in",
+              "kind": "clock",
+              "width_bits": 1
+            },
+            {
+              "id": "common_reset_n",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "router_reset_n",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "router_reset_busy",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "ResetController",
+          "type": "module",
+          "module_ref": "ResetController",
+          "ports": [
+            {
+              "id": "host_reset_req",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "router_reset_req",
+              "direction": "in",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "host_clk",
+              "direction": "in",
+              "kind": "clock",
+              "width_bits": 1
+            },
+            {
+              "id": "router_clk",
+              "direction": "in",
+              "kind": "clock",
+              "width_bits": 1
+            },
+            {
+              "id": "common_reset_n",
+              "direction": "out",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "host_reset_n",
+              "direction": "out",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "router_reset_n",
+              "direction": "out",
+              "kind": "reset",
+              "width_bits": 1
+            },
+            {
+              "id": "host_reset_busy",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "router_reset_busy",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HostBridge",
+      "name": "HostBridge / independent VC queues and CDC",
+      "ports": [
+        {
+          "id": "host_tx_flit",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "host_tx_valid",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "host_tx_ready",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "host_rx_data",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "host_rx_valid",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "host_rx_vc",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "host_rx_ready_by_vc",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "host_clk",
+          "direction": "in",
+          "kind": "clock",
+          "width_bits": 1
+        },
+        {
+          "id": "router_clk",
+          "direction": "in",
+          "kind": "clock",
+          "width_bits": 1
+        },
+        {
+          "id": "common_reset_n",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "host_reset_n",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_n",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "host_reset_busy",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_busy",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_in_vc0_data",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "local_in_vc0_valid",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_in_vc0_ready",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_in_vc1_data",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "local_in_vc1_valid",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_in_vc1_ready",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_out_vc0_data",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "local_out_vc0_valid",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_out_vc0_ready",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_out_vc1_data",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "local_out_vc1_valid",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_out_vc1_ready",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "instances": []
+    },
+    {
+      "id": "NOC3",
+      "name": "NOC3 / N, E and Local corner router",
+      "ports": [
+        {
+          "id": "north_rx_flit",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "north_rx_valid",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "north_ingress_credit_return_by_vc",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "north_tx_flit",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "north_tx_valid",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "north_egress_credit_return_by_vc",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "east_rx_flit",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "east_rx_valid",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "east_ingress_credit_return_by_vc",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "east_tx_flit",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "east_tx_valid",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "east_egress_credit_return_by_vc",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "local_in_vc0_data",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "local_in_vc0_valid",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_in_vc0_ready",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_in_vc1_data",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "local_in_vc1_valid",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_in_vc1_ready",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_out_vc0_data",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "local_out_vc0_valid",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_out_vc0_ready",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_out_vc1_data",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "local_out_vc1_valid",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "local_out_vc1_ready",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "router_clk",
+          "direction": "in",
+          "kind": "clock",
+          "width_bits": 1
+        },
+        {
+          "id": "common_reset_n",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_n",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_busy",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "instances": []
+    },
+    {
+      "id": "ResetController",
+      "name": "Common assertion / domain-synchronous reset release",
+      "ports": [
+        {
+          "id": "host_reset_req",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_req",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "host_clk",
+          "direction": "in",
+          "kind": "clock",
+          "width_bits": 1
+        },
+        {
+          "id": "router_clk",
+          "direction": "in",
+          "kind": "clock",
+          "width_bits": 1
+        },
+        {
+          "id": "common_reset_n",
+          "direction": "out",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "host_reset_n",
+          "direction": "out",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_n",
+          "direction": "out",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "host_reset_busy",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_busy",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "instances": []
+    }
+  ],
+  "top_connections": [
+    {
+      "id": "host_tx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "host_if",
+        "port_id": "tx_flit"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "host_tx_flit"
+        }
+      ]
+    },
+    {
+      "id": "host_tx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "host_if",
+        "port_id": "tx_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "host_tx_valid"
+        }
+      ]
+    },
+    {
+      "id": "host_tx_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "host_tx_ready"
+      },
+      "sinks": [
+        {
+          "instance_id": "host_if",
+          "port_id": "tx_ready"
+        }
+      ]
+    },
+    {
+      "id": "host_rx_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "host_rx_data"
+      },
+      "sinks": [
+        {
+          "instance_id": "host_if",
+          "port_id": "rx_data"
+        }
+      ]
+    },
+    {
+      "id": "host_rx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "host_rx_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "host_if",
+          "port_id": "rx_valid"
+        }
+      ]
+    },
+    {
+      "id": "host_rx_vc",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "host_rx_vc"
+      },
+      "sinks": [
+        {
+          "instance_id": "host_if",
+          "port_id": "rx_vc"
+        }
+      ]
+    },
+    {
+      "id": "host_rx_ready_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "host_if",
+        "port_id": "rx_ready_by_vc"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "host_rx_ready_by_vc"
+        }
+      ]
+    },
+    {
+      "id": "host_clk",
+      "kind": "clock",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "host_if",
+        "port_id": "host_clk"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "host_clk"
+        },
+        {
+          "instance_id": "ResetController",
+          "port_id": "host_clk"
+        }
+      ]
+    },
+    {
+      "id": "host_reset_req",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "host_if",
+        "port_id": "host_reset_req"
+      },
+      "sinks": [
+        {
+          "instance_id": "ResetController",
+          "port_id": "host_reset_req"
+        }
+      ]
+    },
+    {
+      "id": "router_clk",
+      "kind": "clock",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "clock_reset_if",
+        "port_id": "router_clk"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "router_clk"
+        },
+        {
+          "instance_id": "NOC3",
+          "port_id": "router_clk"
+        },
+        {
+          "instance_id": "ResetController",
+          "port_id": "router_clk"
+        }
+      ]
+    },
+    {
+      "id": "router_reset_req",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "clock_reset_if",
+        "port_id": "router_reset_req"
+      },
+      "sinks": [
+        {
+          "instance_id": "ResetController",
+          "port_id": "router_reset_req"
+        }
+      ]
+    },
+    {
+      "id": "common_reset_n",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ResetController",
+        "port_id": "common_reset_n"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "common_reset_n"
+        },
+        {
+          "instance_id": "NOC3",
+          "port_id": "common_reset_n"
+        }
+      ]
+    },
+    {
+      "id": "host_reset_n",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ResetController",
+        "port_id": "host_reset_n"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "host_reset_n"
+        }
+      ]
+    },
+    {
+      "id": "router_reset_n",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ResetController",
+        "port_id": "router_reset_n"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "router_reset_n"
+        },
+        {
+          "instance_id": "NOC3",
+          "port_id": "router_reset_n"
+        }
+      ]
+    },
+    {
+      "id": "host_reset_busy",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ResetController",
+        "port_id": "host_reset_busy"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "host_reset_busy"
+        }
+      ]
+    },
+    {
+      "id": "router_reset_busy",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ResetController",
+        "port_id": "router_reset_busy"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "router_reset_busy"
+        },
+        {
+          "instance_id": "NOC3",
+          "port_id": "router_reset_busy"
+        }
+      ]
+    },
+    {
+      "id": "local_in_vc0_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "local_in_vc0_data"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "local_in_vc0_data"
+        }
+      ]
+    },
+    {
+      "id": "local_in_vc0_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "local_in_vc0_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "local_in_vc0_valid"
+        }
+      ]
+    },
+    {
+      "id": "local_in_vc0_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "local_in_vc0_ready"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "local_in_vc0_ready"
+        }
+      ]
+    },
+    {
+      "id": "local_out_vc0_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "local_out_vc0_data"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "local_out_vc0_data"
+        }
+      ]
+    },
+    {
+      "id": "local_out_vc0_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "local_out_vc0_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "local_out_vc0_valid"
+        }
+      ]
+    },
+    {
+      "id": "local_out_vc0_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "local_out_vc0_ready"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "local_out_vc0_ready"
+        }
+      ]
+    },
+    {
+      "id": "local_in_vc1_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "local_in_vc1_data"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "local_in_vc1_data"
+        }
+      ]
+    },
+    {
+      "id": "local_in_vc1_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "local_in_vc1_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "local_in_vc1_valid"
+        }
+      ]
+    },
+    {
+      "id": "local_in_vc1_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "local_in_vc1_ready"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "local_in_vc1_ready"
+        }
+      ]
+    },
+    {
+      "id": "local_out_vc1_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "local_out_vc1_data"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "local_out_vc1_data"
+        }
+      ]
+    },
+    {
+      "id": "local_out_vc1_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "local_out_vc1_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "HostBridge",
+          "port_id": "local_out_vc1_valid"
+        }
+      ]
+    },
+    {
+      "id": "local_out_vc1_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "HostBridge",
+        "port_id": "local_out_vc1_ready"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "local_out_vc1_ready"
+        }
+      ]
+    },
+    {
+      "id": "north_rx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "north_if",
+        "port_id": "tx_flit"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "north_rx_flit"
+        }
+      ]
+    },
+    {
+      "id": "north_rx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "north_if",
+        "port_id": "tx_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "north_rx_valid"
+        }
+      ]
+    },
+    {
+      "id": "north_ingress_credit_return_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "north_ingress_credit_return_by_vc"
+      },
+      "sinks": [
+        {
+          "instance_id": "north_if",
+          "port_id": "ingress_credit_return_by_vc"
+        }
+      ]
+    },
+    {
+      "id": "north_tx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "north_tx_flit"
+      },
+      "sinks": [
+        {
+          "instance_id": "north_if",
+          "port_id": "rx_flit"
+        }
+      ]
+    },
+    {
+      "id": "north_tx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "north_tx_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "north_if",
+          "port_id": "rx_valid"
+        }
+      ]
+    },
+    {
+      "id": "north_egress_credit_return_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "north_if",
+        "port_id": "tx_credit_return_by_vc"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "north_egress_credit_return_by_vc"
+        }
+      ]
+    },
+    {
+      "id": "east_rx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "east_if",
+        "port_id": "tx_flit"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "east_rx_flit"
+        }
+      ]
+    },
+    {
+      "id": "east_rx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "east_if",
+        "port_id": "tx_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "east_rx_valid"
+        }
+      ]
+    },
+    {
+      "id": "east_ingress_credit_return_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "east_ingress_credit_return_by_vc"
+      },
+      "sinks": [
+        {
+          "instance_id": "east_if",
+          "port_id": "ingress_credit_return_by_vc"
+        }
+      ]
+    },
+    {
+      "id": "east_tx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "east_tx_flit"
+      },
+      "sinks": [
+        {
+          "instance_id": "east_if",
+          "port_id": "rx_flit"
+        }
+      ]
+    },
+    {
+      "id": "east_tx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "NOC3",
+        "port_id": "east_tx_valid"
+      },
+      "sinks": [
+        {
+          "instance_id": "east_if",
+          "port_id": "rx_valid"
+        }
+      ]
+    },
+    {
+      "id": "east_egress_credit_return_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "east_if",
+        "port_id": "tx_credit_return_by_vc"
+      },
+      "sinks": [
+        {
+          "instance_id": "NOC3",
+          "port_id": "east_egress_credit_return_by_vc"
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "module_definitions": 4,
+    "parent_instances": 7,
+    "parent_nets": 40,
+    "mapped_parent_ports": 86,
+    "unmapped_parent_ports": [],
+    "internal_net_inventory": "NOT_PRESENT"
+  }
+}

@@ -22,6 +22,8 @@ The candidate is informed by the repository's synthetic NOC5 design and the AFIF
 - [`contract-v0.2.md`](contract-v0.2.md): selected synthetic interfaces, FIFO, reset and routing assumptions.
 - [`resource-table.json`](resource-table.json): planned inventory and unverified counts.
 - [`connectivity.json`](connectivity.json): interface-level nets; full internal hierarchy is still pending.
+- [`hierarchy-boundary-map.json`](hierarchy-boundary-map.json): audited MCS1 external/child boundary map. It covers 40 parent nets and all 86 parent instance ports; it explicitly does not contain child-internal Nets.
+- [`build-boundary-map.mjs`](build-boundary-map.mjs): regenerate and check the parent boundary map with `node samples/astra/multiclock-noc/build-boundary-map.mjs`.
 - [`operation-scenarios.md`](operation-scenarios.md): required combined traffic and backpressure cases.
 - [`event-model.mjs`](event-model.mjs): executable reference model for the selected logical FIFO/CDC contract, a composed Local loopback with VC backpressure, and limited router-credit vectors.
 - [`model-results.md`](model-results.md): scope, reproduction command, observed results, and coverage gaps.
@@ -31,4 +33,4 @@ The candidate is informed by the repository's synthetic NOC5 design and the AFIF
 
 ## Reproduction state
 
-There is no generation command yet because there is no `circuit.json`. Re-run the scoped reference model with `node samples/astra/multiclock-noc/event-model.mjs --log-dir=samples/astra/multiclock-noc/model-logs`; results are summarized in `model-results.md`. The model covers FIFO/CDC transactions, a Local-origin route/credit path, an abstract three-input crossbar vector, and a separate N/E ingress-credit case. The router and ingress-credit abstractions are not yet integrated with each other or the async FIFO clock model. Independent protocol review and full hierarchical Net mapping remain pending before Circuit IR. Any later generated artifact must record the then-current harness commit, exact input hash, and separate correctness, rule-coverage and visual judgments.
+There is no generation command yet because there is no `circuit.json`. Regenerate the boundary-map audit with `node samples/astra/multiclock-noc/build-boundary-map.mjs`. Re-run the scoped reference model with `node samples/astra/multiclock-noc/event-model.mjs --log-dir=samples/astra/multiclock-noc/model-logs`; results are summarized in `model-results.md`. The model covers FIFO/CDC transactions, a Local-origin route/credit path, an abstract three-input crossbar vector, and a separate N/E ingress-credit case. The router and ingress-credit abstractions are not yet integrated with each other or the async FIFO clock model. Independent protocol review and child-internal Net mapping remain pending before final Circuit IR. Any later generated artifact must record the then-current harness commit, exact input hash, and separate correctness, rule-coverage and visual judgments.

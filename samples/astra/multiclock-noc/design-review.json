@@ -48,10 +48,10 @@
     },
     {
       "id": "MCS-D07",
-      "severity": "BLOCKER",
-      "finding": "The proposed hierarchy does not yet have complete Circuit IR port bindings or internal Net endpoints.",
-      "evidence": "connectivity.json is a top-interface map only; no samples/astra/multiclock-noc/circuit.json exists.",
-      "required": "Create and structurally audit the complete hierarchical Circuit IR, preserving every queue, per-VC path, clock/reset and crossbar connection."
+      "severity": "PARTIALLY_RESOLVED",
+      "finding": "MCS1 now has an audited parent boundary map, but the child modules still have no internal Net endpoints or Circuit IR.",
+      "evidence": "hierarchy-boundary-map.json and build-boundary-map.mjs map 40 parent Nets and all 86 parent instance ports; connectivity.json separates eight pointer-Net candidates and one derived VC field. No samples/astra/multiclock-noc/circuit.json exists.",
+      "required": "Define and structurally audit the child module internals and reconcile every boundary port, repeated FIFO, per-VC path, clock/reset and crossbar connection in complete Circuit IR."
     },
     {
       "id": "MCS-D08",

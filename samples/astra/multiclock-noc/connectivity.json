@@ -1,58 +1,531 @@
 {
-  "schema_version": "proposal-0.3",
-  "status": "TOP_INTERFACE_MAP_HIERARCHY_INTERNAL_NETS_PENDING",
+  "schema_version": "proposal-0.4",
+  "status": "PARENT_BOUNDARIES_AUDITED_CHILD_INTERNAL_NETS_PENDING",
   "contract": "contract-v0.2.md",
   "clock_domains": [
-    {"id":"host","frequency_mhz":500,"relationship":"asynchronous to router; phase/jitter unconstrained"},
-    {"id":"router","frequency_mhz":1000,"relationship":"asynchronous to host; N/E links synchronous within this domain"}
+    {
+      "id": "host",
+      "frequency_mhz": 500,
+      "relationship": "asynchronous to router; phase/jitter unconstrained"
+    },
+    {
+      "id": "router",
+      "frequency_mhz": 1000,
+      "relationship": "asynchronous to host; N/E links synchronous within this domain"
+    }
   ],
   "queues": [
-    {"id":"h2r_vc0","write_domain":"host","read_domain":"router","depth":16,"width_bits":64},
-    {"id":"h2r_vc1","write_domain":"host","read_domain":"router","depth":16,"width_bits":64},
-    {"id":"r2h_vc0","write_domain":"router","read_domain":"host","depth":16,"width_bits":64},
-    {"id":"r2h_vc1","write_domain":"router","read_domain":"host","depth":16,"width_bits":64}
+    {
+      "id": "h2r_vc0",
+      "write_domain": "host",
+      "read_domain": "router",
+      "depth": 16,
+      "width_bits": 64
+    },
+    {
+      "id": "h2r_vc1",
+      "write_domain": "host",
+      "read_domain": "router",
+      "depth": 16,
+      "width_bits": 64
+    },
+    {
+      "id": "r2h_vc0",
+      "write_domain": "router",
+      "read_domain": "host",
+      "depth": 16,
+      "width_bits": 64
+    },
+    {
+      "id": "r2h_vc1",
+      "write_domain": "router",
+      "read_domain": "host",
+      "depth": 16,
+      "width_bits": 64
+    }
   ],
   "interfaces": [
-    {"id":"host_tx_flit","kind":"data","width_bits":64,"source":"host.tx_flit","sink":"HostBridge.vc_decode.flit","domain":"host"},
-    {"id":"host_tx_valid","kind":"control","width_bits":1,"source":"host.tx_valid","sink":"HostBridge.vc_decode.valid","domain":"host"},
-    {"id":"host_tx_vc","kind":"control","width_bits":1,"source":"host_tx_flit[63]","sink":"HostBridge.vc_decode.vc","domain":"host","consistency":"must equal selected queue index"},
-    {"id":"host_tx_ready","kind":"control","width_bits":1,"source":"HostBridge.selected_h2r_wready","sink":"host.tx_ready","domain":"host"},
-    {"id":"host_rx_data","kind":"data","width_bits":64,"source":"HostBridge.r2h_output_mux.data","sink":"host.rx_data","domain":"host"},
-    {"id":"host_rx_valid","kind":"control","width_bits":1,"source":"HostBridge.r2h_output_mux.valid","sink":"host.rx_valid","domain":"host"},
-    {"id":"host_rx_vc","kind":"control","width_bits":1,"source":"HostBridge.r2h_output_mux.vc","sink":"host.rx_vc","domain":"host"},
-    {"id":"host_rx_ready","kind":"control","width_bits":2,"source":"host.rx_ready_by_vc","sink":"HostBridge.r2h_output_mux.ready_by_vc","domain":"host","qualification":"host.rx_valid && host.rx_ready_by_vc[host.rx_vc] accepts exactly one selected queue"},
-    {"id":"h2r_vc0_data","kind":"data","width_bits":64,"source":"h2r_vc0.r_data","sink":"NOC3.local_in_vc0.data","domain":"router","crossing":"dual-clock storage; host write / router read"},
-    {"id":"h2r_vc0_valid","kind":"control","width_bits":1,"source":"h2r_vc0.r_valid","sink":"NOC3.local_in_vc0.valid","domain":"router"},
-    {"id":"h2r_vc0_ready","kind":"control","width_bits":1,"source":"NOC3.local_in_vc0.ready","sink":"h2r_vc0.r_ready","domain":"router"},
-    {"id":"h2r_vc1_data","kind":"data","width_bits":64,"source":"h2r_vc1.r_data","sink":"NOC3.local_in_vc1.data","domain":"router","crossing":"dual-clock storage; host write / router read"},
-    {"id":"h2r_vc1_valid","kind":"control","width_bits":1,"source":"h2r_vc1.r_valid","sink":"NOC3.local_in_vc1.valid","domain":"router"},
-    {"id":"h2r_vc1_ready","kind":"control","width_bits":1,"source":"NOC3.local_in_vc1.ready","sink":"h2r_vc1.r_ready","domain":"router"},
-    {"id":"local_out_vc0","kind":"data","width_bits":64,"source":"NOC3.local_out_vc0.data","sink":"r2h_vc0.w_data","domain":"router"},
-    {"id":"local_out_vc0_valid","kind":"control","width_bits":1,"source":"NOC3.local_out_vc0.valid","sink":"r2h_vc0.w_valid","domain":"router"},
-    {"id":"r2h_vc0_ready","kind":"control","width_bits":1,"source":"r2h_vc0.w_ready","sink":"NOC3.local_out_vc0.ready","domain":"router"},
-    {"id":"local_out_vc1","kind":"data","width_bits":64,"source":"NOC3.local_out_vc1.data","sink":"r2h_vc1.w_data","domain":"router"},
-    {"id":"local_out_vc1_valid","kind":"control","width_bits":1,"source":"NOC3.local_out_vc1.valid","sink":"r2h_vc1.w_valid","domain":"router"},
-    {"id":"r2h_vc1_ready","kind":"control","width_bits":1,"source":"r2h_vc1.w_ready","sink":"NOC3.local_out_vc1.ready","domain":"router"},
-    {"id":"h2r_vc0_wgray","kind":"CDC pointer","width_bits":5,"source":"h2r_vc0.wgray","sink":"h2r_vc0.wgray_sync_router[0]","domain":"host-to-router","encoding":"registered Gray, 2 destination stages"},
-    {"id":"h2r_vc0_rgray","kind":"CDC pointer","width_bits":5,"source":"h2r_vc0.rgray","sink":"h2r_vc0.rgray_sync_host[0]","domain":"router-to-host","encoding":"registered Gray, 2 destination stages"},
-    {"id":"h2r_vc1_wgray","kind":"CDC pointer","width_bits":5,"source":"h2r_vc1.wgray","sink":"h2r_vc1.wgray_sync_router[0]","domain":"host-to-router","encoding":"registered Gray, 2 destination stages"},
-    {"id":"h2r_vc1_rgray","kind":"CDC pointer","width_bits":5,"source":"h2r_vc1.rgray","sink":"h2r_vc1.rgray_sync_host[0]","domain":"router-to-host","encoding":"registered Gray, 2 destination stages"},
-    {"id":"r2h_vc0_wgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc0.wgray","sink":"r2h_vc0.wgray_sync_host[0]","domain":"router-to-host","encoding":"registered Gray, 2 destination stages"},
-    {"id":"r2h_vc0_rgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc0.rgray","sink":"r2h_vc0.rgray_sync_router[0]","domain":"host-to-router","encoding":"registered Gray, 2 destination stages"},
-    {"id":"r2h_vc1_wgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc1.wgray","sink":"r2h_vc1.wgray_sync_host[0]","domain":"router-to-host","encoding":"registered Gray, 2 destination stages"},
-    {"id":"r2h_vc1_rgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc1.rgray","sink":"r2h_vc1.rgray_sync_router[0]","domain":"host-to-router","encoding":"registered Gray, 2 destination stages"},
-    {"id":"north_rx_flit","kind":"data","width_bits":64,"source":"north_neighbor.tx_flit","sink":"NOC3.N_ingress.rx_flit","domain":"router","crossing":"none; explicit MCS1 rx_valid qualifies transfer"},
-    {"id":"north_rx_valid","kind":"control","width_bits":1,"source":"north_neighbor.tx_valid","sink":"NOC3.N_ingress.rx_valid","domain":"router","crossing":"none"},
-    {"id":"north_ingress_credit_return","kind":"control","width_bits":2,"source":"NOC3.N_ingress.credit_return","sink":"north_neighbor.rx_credit_return_by_vc","domain":"router","crossing":"none; one-stage register after per-VC FIFO pop"},
-    {"id":"north_tx_flit","kind":"data","width_bits":64,"source":"NOC3.N_egress.tx_flit","sink":"north_neighbor.rx_flit","domain":"router","crossing":"none"},
-    {"id":"north_tx_valid","kind":"control","width_bits":1,"source":"NOC3.N_egress.tx_valid","sink":"north_neighbor.rx_valid","domain":"router","crossing":"none"},
-    {"id":"north_egress_credit_return","kind":"control","width_bits":2,"source":"north_neighbor.tx_credit_return_by_vc","sink":"NOC3.N_egress.credit_return_by_vc","domain":"router","crossing":"none"},
-    {"id":"east_rx_flit","kind":"data","width_bits":64,"source":"east_neighbor.tx_flit","sink":"NOC3.E_ingress.rx_flit","domain":"router","crossing":"none; explicit MCS1 rx_valid qualifies transfer"},
-    {"id":"east_rx_valid","kind":"control","width_bits":1,"source":"east_neighbor.tx_valid","sink":"NOC3.E_ingress.rx_valid","domain":"router","crossing":"none"},
-    {"id":"east_ingress_credit_return","kind":"control","width_bits":2,"source":"NOC3.E_ingress.credit_return","sink":"east_neighbor.rx_credit_return_by_vc","domain":"router","crossing":"none; one-stage register after per-VC FIFO pop"},
-    {"id":"east_tx_flit","kind":"data","width_bits":64,"source":"NOC3.E_egress.tx_flit","sink":"east_neighbor.rx_flit","domain":"router","crossing":"none"},
-    {"id":"east_tx_valid","kind":"control","width_bits":1,"source":"NOC3.E_egress.tx_valid","sink":"east_neighbor.rx_valid","domain":"router","crossing":"none"},
-    {"id":"east_egress_credit_return","kind":"control","width_bits":2,"source":"east_neighbor.tx_credit_return_by_vc","sink":"NOC3.E_egress.credit_return_by_vc","domain":"router","crossing":"none"}
+    {
+      "id": "host_tx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "host_if.tx_flit",
+      "sink": "HostBridge.host_tx_flit",
+      "sinks": [
+        "HostBridge.host_tx_flit"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_tx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "host_if.tx_valid",
+      "sink": "HostBridge.host_tx_valid",
+      "sinks": [
+        "HostBridge.host_tx_valid"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_tx_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "HostBridge.host_tx_ready",
+      "sink": "host_if.tx_ready",
+      "sinks": [
+        "host_if.tx_ready"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_rx_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "HostBridge.host_rx_data",
+      "sink": "host_if.rx_data",
+      "sinks": [
+        "host_if.rx_data"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_rx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "HostBridge.host_rx_valid",
+      "sink": "host_if.rx_valid",
+      "sinks": [
+        "host_if.rx_valid"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_rx_vc",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "HostBridge.host_rx_vc",
+      "sink": "host_if.rx_vc",
+      "sinks": [
+        "host_if.rx_vc"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_rx_ready_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": "host_if.rx_ready_by_vc",
+      "sink": "HostBridge.host_rx_ready_by_vc",
+      "sinks": [
+        "HostBridge.host_rx_ready_by_vc"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_clk",
+      "kind": "clock",
+      "width_bits": 1,
+      "source": "host_if.host_clk",
+      "sinks": [
+        "HostBridge.host_clk",
+        "ResetController.host_clk"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_reset_req",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": "host_if.host_reset_req",
+      "sink": "ResetController.host_reset_req",
+      "sinks": [
+        "ResetController.host_reset_req"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "router_clk",
+      "kind": "clock",
+      "width_bits": 1,
+      "source": "clock_reset_if.router_clk",
+      "sinks": [
+        "HostBridge.router_clk",
+        "NOC3.router_clk",
+        "ResetController.router_clk"
+      ],
+      "domain": "reset/clock",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "router_reset_req",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": "clock_reset_if.router_reset_req",
+      "sink": "ResetController.router_reset_req",
+      "sinks": [
+        "ResetController.router_reset_req"
+      ],
+      "domain": "reset/clock",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "common_reset_n",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": "ResetController.common_reset_n",
+      "sinks": [
+        "HostBridge.common_reset_n",
+        "NOC3.common_reset_n"
+      ],
+      "domain": "reset/clock",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_reset_n",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": "ResetController.host_reset_n",
+      "sink": "HostBridge.host_reset_n",
+      "sinks": [
+        "HostBridge.host_reset_n"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "router_reset_n",
+      "kind": "reset",
+      "width_bits": 1,
+      "source": "ResetController.router_reset_n",
+      "sinks": [
+        "HostBridge.router_reset_n",
+        "NOC3.router_reset_n"
+      ],
+      "domain": "reset/clock",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "host_reset_busy",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "ResetController.host_reset_busy",
+      "sink": "HostBridge.host_reset_busy",
+      "sinks": [
+        "HostBridge.host_reset_busy"
+      ],
+      "domain": "host",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "router_reset_busy",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "ResetController.router_reset_busy",
+      "sinks": [
+        "HostBridge.router_reset_busy",
+        "NOC3.router_reset_busy"
+      ],
+      "domain": "reset/clock",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_in_vc0_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "HostBridge.local_in_vc0_data",
+      "sink": "NOC3.local_in_vc0_data",
+      "sinks": [
+        "NOC3.local_in_vc0_data"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_in_vc0_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "HostBridge.local_in_vc0_valid",
+      "sink": "NOC3.local_in_vc0_valid",
+      "sinks": [
+        "NOC3.local_in_vc0_valid"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_in_vc0_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "NOC3.local_in_vc0_ready",
+      "sink": "HostBridge.local_in_vc0_ready",
+      "sinks": [
+        "HostBridge.local_in_vc0_ready"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_out_vc0_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "NOC3.local_out_vc0_data",
+      "sink": "HostBridge.local_out_vc0_data",
+      "sinks": [
+        "HostBridge.local_out_vc0_data"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_out_vc0_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "NOC3.local_out_vc0_valid",
+      "sink": "HostBridge.local_out_vc0_valid",
+      "sinks": [
+        "HostBridge.local_out_vc0_valid"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_out_vc0_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "HostBridge.local_out_vc0_ready",
+      "sink": "NOC3.local_out_vc0_ready",
+      "sinks": [
+        "NOC3.local_out_vc0_ready"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_in_vc1_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "HostBridge.local_in_vc1_data",
+      "sink": "NOC3.local_in_vc1_data",
+      "sinks": [
+        "NOC3.local_in_vc1_data"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_in_vc1_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "HostBridge.local_in_vc1_valid",
+      "sink": "NOC3.local_in_vc1_valid",
+      "sinks": [
+        "NOC3.local_in_vc1_valid"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_in_vc1_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "NOC3.local_in_vc1_ready",
+      "sink": "HostBridge.local_in_vc1_ready",
+      "sinks": [
+        "HostBridge.local_in_vc1_ready"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_out_vc1_data",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "NOC3.local_out_vc1_data",
+      "sink": "HostBridge.local_out_vc1_data",
+      "sinks": [
+        "HostBridge.local_out_vc1_data"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_out_vc1_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "NOC3.local_out_vc1_valid",
+      "sink": "HostBridge.local_out_vc1_valid",
+      "sinks": [
+        "HostBridge.local_out_vc1_valid"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "local_out_vc1_ready",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "HostBridge.local_out_vc1_ready",
+      "sink": "NOC3.local_out_vc1_ready",
+      "sinks": [
+        "NOC3.local_out_vc1_ready"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "north_rx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "north_if.tx_flit",
+      "sink": "NOC3.north_rx_flit",
+      "sinks": [
+        "NOC3.north_rx_flit"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "north_rx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "north_if.tx_valid",
+      "sink": "NOC3.north_rx_valid",
+      "sinks": [
+        "NOC3.north_rx_valid"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "north_ingress_credit_return_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": "NOC3.north_ingress_credit_return_by_vc",
+      "sink": "north_if.ingress_credit_return_by_vc",
+      "sinks": [
+        "north_if.ingress_credit_return_by_vc"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "north_tx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "NOC3.north_tx_flit",
+      "sink": "north_if.rx_flit",
+      "sinks": [
+        "north_if.rx_flit"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "north_tx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "NOC3.north_tx_valid",
+      "sink": "north_if.rx_valid",
+      "sinks": [
+        "north_if.rx_valid"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "north_egress_credit_return_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": "north_if.tx_credit_return_by_vc",
+      "sink": "NOC3.north_egress_credit_return_by_vc",
+      "sinks": [
+        "NOC3.north_egress_credit_return_by_vc"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "east_rx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "east_if.tx_flit",
+      "sink": "NOC3.east_rx_flit",
+      "sinks": [
+        "NOC3.east_rx_flit"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "east_rx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "east_if.tx_valid",
+      "sink": "NOC3.east_rx_valid",
+      "sinks": [
+        "NOC3.east_rx_valid"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "east_ingress_credit_return_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": "NOC3.east_ingress_credit_return_by_vc",
+      "sink": "east_if.ingress_credit_return_by_vc",
+      "sinks": [
+        "east_if.ingress_credit_return_by_vc"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "east_tx_flit",
+      "kind": "data",
+      "width_bits": 64,
+      "source": "NOC3.east_tx_flit",
+      "sink": "east_if.rx_flit",
+      "sinks": [
+        "east_if.rx_flit"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "east_tx_valid",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "NOC3.east_tx_valid",
+      "sink": "east_if.rx_valid",
+      "sinks": [
+        "east_if.rx_valid"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    },
+    {
+      "id": "east_egress_credit_return_by_vc",
+      "kind": "control",
+      "width_bits": 2,
+      "source": "east_if.tx_credit_return_by_vc",
+      "sink": "NOC3.east_egress_credit_return_by_vc",
+      "sinks": [
+        "NOC3.east_egress_credit_return_by_vc"
+      ],
+      "domain": "router",
+      "scope": "MCS1 parent boundary"
+    }
   ],
   "invariants": [
     "For each FIFO: accepted_writes - accepted_reads = occupancy and 0 <= occupancy <= 16.",
@@ -65,5 +538,175 @@
     "N/E ingress per-VC upstream credit returns occur only on FIFO pop and pass through one router-clock register.",
     "N/E input source starts with four credits per VC after reset-busy clears; an rx_valid arrival requires a source credit, and no-credit arrival is a protocol violation.",
     "N/E rx_valid is explicit for this synthetic MCS1 subsystem boundary; this differs from NOC5's implicit-valid interface."
-  ]
+  ],
+  "hierarchy_boundary_map": "hierarchy-boundary-map.json",
+  "internal_pointer_net_candidates": [
+    {
+      "id": "h2r_vc0_wgray",
+      "kind": "CDC pointer",
+      "width_bits": 5,
+      "source": "h2r_vc0.wgray",
+      "sink": "h2r_vc0.wgray_sync_router[0]",
+      "domain": "host-to-router",
+      "encoding": "registered Gray, 2 destination stages",
+      "scope": "inside repeated async_fifo16x64 definition; not yet checked against internal module ports"
+    },
+    {
+      "id": "h2r_vc0_rgray",
+      "kind": "CDC pointer",
+      "width_bits": 5,
+      "source": "h2r_vc0.rgray",
+      "sink": "h2r_vc0.rgray_sync_host[0]",
+      "domain": "router-to-host",
+      "encoding": "registered Gray, 2 destination stages",
+      "scope": "inside repeated async_fifo16x64 definition; not yet checked against internal module ports"
+    },
+    {
+      "id": "h2r_vc1_wgray",
+      "kind": "CDC pointer",
+      "width_bits": 5,
+      "source": "h2r_vc1.wgray",
+      "sink": "h2r_vc1.wgray_sync_router[0]",
+      "domain": "host-to-router",
+      "encoding": "registered Gray, 2 destination stages",
+      "scope": "inside repeated async_fifo16x64 definition; not yet checked against internal module ports"
+    },
+    {
+      "id": "h2r_vc1_rgray",
+      "kind": "CDC pointer",
+      "width_bits": 5,
+      "source": "h2r_vc1.rgray",
+      "sink": "h2r_vc1.rgray_sync_host[0]",
+      "domain": "router-to-host",
+      "encoding": "registered Gray, 2 destination stages",
+      "scope": "inside repeated async_fifo16x64 definition; not yet checked against internal module ports"
+    },
+    {
+      "id": "r2h_vc0_wgray",
+      "kind": "CDC pointer",
+      "width_bits": 5,
+      "source": "r2h_vc0.wgray",
+      "sink": "r2h_vc0.wgray_sync_host[0]",
+      "domain": "router-to-host",
+      "encoding": "registered Gray, 2 destination stages",
+      "scope": "inside repeated async_fifo16x64 definition; not yet checked against internal module ports"
+    },
+    {
+      "id": "r2h_vc0_rgray",
+      "kind": "CDC pointer",
+      "width_bits": 5,
+      "source": "r2h_vc0.rgray",
+      "sink": "r2h_vc0.rgray_sync_router[0]",
+      "domain": "host-to-router",
+      "encoding": "registered Gray, 2 destination stages",
+      "scope": "inside repeated async_fifo16x64 definition; not yet checked against internal module ports"
+    },
+    {
+      "id": "r2h_vc1_wgray",
+      "kind": "CDC pointer",
+      "width_bits": 5,
+      "source": "r2h_vc1.wgray",
+      "sink": "r2h_vc1.wgray_sync_host[0]",
+      "domain": "router-to-host",
+      "encoding": "registered Gray, 2 destination stages",
+      "scope": "inside repeated async_fifo16x64 definition; not yet checked against internal module ports"
+    },
+    {
+      "id": "r2h_vc1_rgray",
+      "kind": "CDC pointer",
+      "width_bits": 5,
+      "source": "r2h_vc1.rgray",
+      "sink": "r2h_vc1.rgray_sync_router[0]",
+      "domain": "host-to-router",
+      "encoding": "registered Gray, 2 destination stages",
+      "scope": "inside repeated async_fifo16x64 definition; not yet checked against internal module ports"
+    }
+  ],
+  "derived_fields": [
+    {
+      "id": "host_tx_vc",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "host_tx_flit[63]",
+      "sink": "HostBridge.vc_decode.vc",
+      "domain": "host",
+      "consistency": "must equal selected queue index",
+      "status": "derived from packed flit bit; not a separate parent net"
+    }
+  ],
+  "parent_boundary_audit": {
+    "source_revision": "f898baba2794fb5aff498bb7ef9ce8213b02aae7",
+    "nets": 40,
+    "endpoints": 86,
+    "unmapped_endpoints": [],
+    "prior_interface_reconciliation": {
+      "parent_boundary_nets": 40,
+      "internal_pointer_candidates": 8,
+      "derived_fields": 1,
+      "renamed_interfaces": [
+        {
+          "old_id": "host_rx_ready",
+          "new_id": "host_rx_ready_by_vc"
+        },
+        {
+          "old_id": "h2r_vc0_data",
+          "new_id": "local_in_vc0_data"
+        },
+        {
+          "old_id": "h2r_vc0_valid",
+          "new_id": "local_in_vc0_valid"
+        },
+        {
+          "old_id": "h2r_vc0_ready",
+          "new_id": "local_in_vc0_ready"
+        },
+        {
+          "old_id": "h2r_vc1_data",
+          "new_id": "local_in_vc1_data"
+        },
+        {
+          "old_id": "h2r_vc1_valid",
+          "new_id": "local_in_vc1_valid"
+        },
+        {
+          "old_id": "h2r_vc1_ready",
+          "new_id": "local_in_vc1_ready"
+        },
+        {
+          "old_id": "local_out_vc0",
+          "new_id": "local_out_vc0_data"
+        },
+        {
+          "old_id": "local_out_vc1",
+          "new_id": "local_out_vc1_data"
+        },
+        {
+          "old_id": "r2h_vc0_ready",
+          "new_id": "local_out_vc0_ready"
+        },
+        {
+          "old_id": "r2h_vc1_ready",
+          "new_id": "local_out_vc1_ready"
+        },
+        {
+          "old_id": "north_ingress_credit_return",
+          "new_id": "north_ingress_credit_return_by_vc"
+        },
+        {
+          "old_id": "north_egress_credit_return",
+          "new_id": "north_egress_credit_return_by_vc"
+        },
+        {
+          "old_id": "east_ingress_credit_return",
+          "new_id": "east_ingress_credit_return_by_vc"
+        },
+        {
+          "old_id": "east_egress_credit_return",
+          "new_id": "east_egress_credit_return_by_vc"
+        }
+      ],
+      "unclassified": []
+    },
+    "child_internal_net_inventory": "NOT_PRESENT"
+  }
 }
