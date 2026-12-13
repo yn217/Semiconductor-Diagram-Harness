@@ -312,3 +312,14 @@ Production Engineの座標・Routerを使用せず、既存の相対Diagram Plan
 - 同一Circuit IR・同一scopeでEngine直出力、直接作図、Plan-guided Engineを比較し、endpoint一致と視覚評価を別々に実施する。
 
 この実験ではproduction Engine、Issue #32の完了条件、またはハーネス全体の目的は完了していない。特にAI direct drawingとproduction outputの同等条件比較、NoC/DMA/AXI/Vector MACへの共通方式適用、L2の詳細図評価は残る。
+
+## 15. Bank detail v2: endpoint visibility improved; remaining crossings are missed visually（2026-12-13）
+
+直接作図のBank詳細図v1で指摘された`@fill`の中央交差と外部端点不明を対象にv2を作成した。同じBank Circuit IR（9 instances/19 Nets）から、全19 Netのendpoint IDと端点座標の一致を保ち、`@req`/`@fill`/`@rsp`/`@cmd`の可視terminal glyphを追加した。`@fill` routeは右側専用channelを経由する。Independent image-only reviewerは、外部端点とfill/return trunkの分離を確認し、Conditional PASSと判定した。ただしMiss/Refill/Eviction近傍の混雑は残る。画像hashとレビュー本文は[`direct-bank-detail-v2/image-only-review.md`](../../samples/astra/l2-diagram-planning/artifacts/direct-bank-detail-v2/image-only-review.md)。
+
+続けてsource-auditのroute pointから中心線交差を独立に数えたところ、38 segmentに**14箇所のcross-Net intersection**が残った。`evict`と`dirty`はそれぞれ`read`、`line`、`slot`、`pending`、`release`、`refilled`と交差し、さらに`line × read`と`read × refilled`があった。v1の15箇所に対する低下は1箇所のみ。これは人手座標調整の前後差で、良い設計品質の証拠ではない。交差点とNet pairは[`geometry-audit.json`](../../samples/astra/l2-diagram-planning/artifacts/direct-bank-detail-v2/geometry-audit.json)、再現できる測定器は[`audit-direct-routes.mjs`](../../samples/astra/l2-diagram-planning/audit-direct-routes.mjs)。
+
+この差は独立image-only reviewerを否定するものではない。reviewerは画面で主要経路の読める印象を正しく報告したが、個々の線中心交差を14件として列挙しなかった。従って目視レビューと機械判定は両方必要であり、image-only Conditional PASSだけでdiagram acceptanceを確定してはならない。今回の直接作図にも現行Engineにも、productionの交差/clearance feedbackを配置へ戻し、交差座標・Net pair・severityを報告する汎用機能が不足している。
+
+この検出器は折点・マンハッタン長も計算するが、blocks/text/pin clearanceは計測せず、network-wide品質の単一合否には使えない。今回の独立Netに対して14交差は未許容のためv2詳細図は不採用。Acceptance要求は、endpoint ID bijection/orthogonalnessに加えて意図しないcross-Net centerline intersectionをゼロとし、線幅clearanceを確保、また同じIRのPlan-driven renderingで画像再レビューすること。接続品質・図の読みやすさ・回路/RTL正確性は別判定に保つ。
+
