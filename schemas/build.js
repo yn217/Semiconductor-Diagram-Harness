@@ -287,7 +287,8 @@ const schemas = {
         ['sink', 'junction', 'bundle_label'],
       ),
     ),
-  }, ['array_rects']),
+    control_routes: list(obj({ net_id: id, points: list(point, 2), stroke: num, sink: end }), 0),
+  }, ['array_rects', 'control_routes']),
   overlay: obj({
     ...version,
     id,

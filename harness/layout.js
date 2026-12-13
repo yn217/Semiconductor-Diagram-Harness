@@ -313,6 +313,20 @@ export function layout(top, plan, spacing = 0) {
       routes.push(route)
     }
   }
+  // Preserve hidden control/clock/reset geometry for optional Operation Views.
+  // It is kept out of the base drawing and does not participate in placement.
+  const control_routes = []
+  for (const net of top.nets.filter((n) => !visible(n) && ['control', 'clock', 'reset'].includes(n.kind))) {
+    const stroke = 1.5
+    for (const sink of net.sinks) {
+      const [start, src] = terminal(net.source), [end, dst] = terminal(sink)
+      try {
+        const via = findRoute(start, end, src, dst, obstacles, wires, stroke, net.id, undefined, true)
+        const points = [anchor(start, via[0] ?? end, src, net.id), ...via, anchor(end, via.at(-1) ?? start, dst, net.id)]
+        control_routes.push({ net_id: net.id, points, stroke, sink })
+      } catch { /* Unroutable hidden controls remain explicitly unavailable. */ }
+    }
+  }
   const heading_rects = Object.create(null)
   for (const { id, ...rect } of headings) {
     const g = groups[id]
@@ -509,6 +523,7 @@ export function layout(top, plan, spacing = 0) {
     ...(plan.comb ? { array_rects } : {}),
     port_positions: ports,
     routes,
+    control_routes,
   }
   validate('layout', result)
   verifyRoutes(top, result, plan.pins)

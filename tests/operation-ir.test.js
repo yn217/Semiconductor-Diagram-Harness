@@ -19,11 +19,11 @@ test('compile generic trace and render over immutable saved layout', () => {
     id: 'mac-step', timebase: 'cycle', events: [
       { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true, fifo_level: 2 }, label: 'Product held' },
       { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
-      { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], states: { credit: 0 }, label: 'Credit wait' },
+      { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode'], states: { credit: 0 }, label: 'Credit wait' },
     ],
   }))
   writeFileSync(bindings, JSON.stringify({
-    module_id: 'dot', instances: { mul: 'mul0' }, nets: { product: 'product0' }, ports: { mulOut: 'mul0.qproduct0' },
+    module_id: 'dot', instances: { mul: 'mul0' }, nets: { product: 'product0', mode: 'mode' }, ports: { mulOut: 'mul0.qproduct0' },
   }))
   const compiled = cli('operation-ir', base, trace, bindings, irFile)
   assert.equal(compiled.status, 0, compiled.stderr)
@@ -31,6 +31,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.equal(ir.schema_version, '0.2')
   assert.equal(ir.events.length, 3)
   assert.equal(ir.events[0].states.stall, true)
+  assert.deepEqual(ir.events[2].control_net_refs, ['mode'])
   assert.equal(Object.hasOwn(ir, 'base_layout_hash'), false)
   const overlayDir = join(root, 'overlay')
   const result = cli('overlay', base, overlayDir, irFile)
@@ -41,6 +42,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /@ 3/)
   assert.match(svg, /stall=true/)
   assert.match(svg, /Credit wait/)
+  assert.match(svg, /data-net="mode"/)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
 })
 

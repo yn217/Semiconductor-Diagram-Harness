@@ -515,7 +515,7 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
   const drawn = render(top, layout)
   const reconstructed = svg(drawn)
   check(reconstructed === diagram, 'saved base cannot be replayed exactly; regenerate base with this renderer')
-  const available = new Set(layout.routes.map((r) => r.net_id))
+  const available = new Set([...layout.routes, ...(layout.control_routes ?? [])].map((r) => r.net_id))
   const unavailableControl = [...new Set(opIr.events.flatMap((e) => e.control_net_refs))].filter((n) => !available.has(n))
   check(!unavailableControl.length, 'control route is not stored in frozen layout: ' + unavailableControl.join(', '))
   const overlayOp = {

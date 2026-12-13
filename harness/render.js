@@ -344,6 +344,7 @@ export function overlay(view, l, op, digest, top) {
     steps = new Set()
   const blocked = overlayObstacles(l)
   const reserved = reserveAll(l)
+  const allRoutes = [...l.routes, ...(l.control_routes ?? [])]
   const { x, y, w, h } = view.frame
   let layer =
     '<g id="operation">' +
@@ -376,7 +377,7 @@ export function overlay(view, l, op, digest, top) {
     layer += text(x + 15, y + h + 41 + i * 25, caption, 12, 'start', accent)
     for (const ref of step.net_refs) {
       const [net, sink] = ref.split('@')
-      const paths = l.routes.filter(
+      const paths = allRoutes.filter(
         (r) =>
           r.net_id === net &&
           (!sink ||
