@@ -540,10 +540,24 @@ export function routeControlOverlay(top, l, plan, requested) {
   const result = []
   for (const net of top.nets.filter((n) => wanted.has(n.id))) {
     check(['control', 'clock', 'reset'].includes(net.kind), 'not a control net: ' + net.id)
-    for (const sink of net.sinks) {
-      const [start, src] = terminal(net.source), [end, dst] = terminal(sink), stroke = 1.5
-      const via = findRoute(start, end, src, dst, obstacles, wires, stroke, net.id, undefined, true)
-      result.push({ net_id: net.id, points: [anchor(start, via[0] ?? end, src, net.id), ...via, anchor(end, via.at(-1) ?? start, dst, net.id)], stroke, sink })
+    const stroke = 1.5
+    const [start, src] = terminal(net.source)
+    const distance = (sink) => plan.centers[sink.instance_id].reduce((d, v, i) => d + Math.abs(v - start[i]), 0)
+    const targets = [...net.sinks].sort((a, b) => distance(b) - distance(a))
+    for (const [i, sink] of targets.entries()) {
+      const [end, dst] = terminal(sink)
+      const branch = i ? branchRoute(end, dst, obstacles, wires, stroke, net.id, true) : null
+      const via = branch ? branch.via : findRoute(start, end, src, dst, obstacles, wires, stroke, net.id, undefined, true)
+      const points = branch
+        ? [branch.start, ...via, anchor(end, via.at(-1) ?? branch.start, dst, net.id)]
+        : [anchor(start, via[0] ?? end, src, net.id), ...via, anchor(end, via.at(-1) ?? start, dst, net.id)]
+      const route = { net_id: net.id, points, stroke, sink }
+      if (branch) route.junction = branch.start
+      result.push(route)
+      for (const seg of segments(points)) {
+        const box = strip(seg, stroke / 2 + 1)
+        wires.push({ ...box, vertical: seg[0][0] === seg[1][0], id: net.id })
+      }
     }
   }
   return result
