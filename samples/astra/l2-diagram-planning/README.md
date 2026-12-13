@@ -1,0 +1,29 @@
+# L2 Diagram Planning experiment
+
+This is a direct, engine-free **architecture overview** experiment, not a replacement L2 renderer or a candidate-specific placement patch. It tests whether making view purpose, Bank-array abstraction, interface bundles, and symbol semantics explicit before drawing changes what the reader sees.
+
+## Reproduce
+
+From the repository root:
+
+```powershell
+node samples/astra/l2-diagram-planning/render-overview.mjs
+```
+
+The script reads `samples/results/L2C/circuit.json`, verifies every top-level Net appears exactly once in either a four-member indexed bundle or one of six singleton links, and writes `artifacts/direct-overview-v1/diagram.svg`, `diagram.png`, `view-map.json`, and `validation.json`.
+
+## Scope and limits
+
+- The diagram shows an architecture-level Bank Array and its interfaces. It does not show the 150-leaf, depth-3 detailed hierarchy or claim that abstraction replaces the detail view.
+- The four interface families aggregate 16 independently checked Nets. The member table maps every Net ID to its bank and the sidecar includes endpoint ports and widths. A bundle edge is not an electrical join.
+- The source IR explicitly marks `b0..b3` as generated instances of the same `Bank` module, with `generate_index` 0 through 3. The overview uses that existing repeated structure.
+- `Fill DEMUX` follows the documented one-input/four-bank mapping. Dispatch and Response are labeled round-robin arbiters from their stated contracts. Memory arbitration policy and selector internals are unspecified; the diagram does not draw a MUX implementation that the IR cannot prove.
+- This manual plan is a one-off experiment. It is not evidence that a generic Diagram Architect, Visual Planner, or automatic renderer has been implemented.
+
+## Current comparisons
+
+The four fixed-port/libavoid sketches in `samples/results/L2C/visual/L2C/` are exploratory illustrations, not outputs from the production CLI. Their own geometry gate checks the same 22 top-level Nets. The horizontal and peripheral proposals have large route lengths; the horizontal proposal has seven overlaps and is marked unusable. The vertical layout has the shortest measured length (4,646.72 px) but 24 crossings and 32 bends. The grid has 18 crossings and 50 bends. None includes indexed interface bundles or a complete same-view hierarchy.
+
+The PR #15 Indexed Bundle result is a separate same-Circuit-IR comparison with an endpoint/member bijection audit: 16 crossings and 40 bends for individual Nets versus 8 crossings and 20 bends for Indexed Bundles in the reported comb layout. That is a real reduction in route clutter, but the reviewed overview still needs route-index and label-association work and does not complete the full L2 hierarchy.
+
+The engine-free overview here changes the representation level. Compare it with the engine detail image and the indexed rendering as **different view purposes**, not as geometry-only candidates. Do not call it a design-ready detailed schematic until an independent reader can recover its scope, four transfer families, member mapping, shared-resource roles, and singleton links, and can open the Bank detail view for internal logic.

@@ -1,0 +1,296 @@
+{
+  "schema_version": "0.1",
+  "source_circuit_sha256": "74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3",
+  "source_module": "L2C",
+  "source_revision": "L2C-1",
+  "representation": "architecture overview with four indexed bundle edges; no electrical merging",
+  "bundle_families": [
+    {
+      "id": "request",
+      "net_ids": [
+        "req0",
+        "req1",
+        "req2",
+        "req3"
+      ],
+      "source": "issue",
+      "target": "Bank Array",
+      "direction": "into array",
+      "width_bits_each": 200,
+      "count": 4,
+      "symbol": "indexed_bundle",
+      "members": [
+        {
+          "family": "request",
+          "index": 0,
+          "net_id": "req0",
+          "width_bits": 200,
+          "source": "issue.req0",
+          "sinks": [
+            "b0.req"
+          ]
+        },
+        {
+          "family": "request",
+          "index": 1,
+          "net_id": "req1",
+          "width_bits": 200,
+          "source": "issue.req1",
+          "sinks": [
+            "b1.req"
+          ]
+        },
+        {
+          "family": "request",
+          "index": 2,
+          "net_id": "req2",
+          "width_bits": 200,
+          "source": "issue.req2",
+          "sinks": [
+            "b2.req"
+          ]
+        },
+        {
+          "family": "request",
+          "index": 3,
+          "net_id": "req3",
+          "width_bits": 200,
+          "source": "issue.req3",
+          "sinks": [
+            "b3.req"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refill",
+      "net_ids": [
+        "fill0",
+        "fill1",
+        "fill2",
+        "fill3"
+      ],
+      "source": "fill",
+      "target": "Bank Array",
+      "direction": "into array",
+      "width_bits_each": 520,
+      "count": 4,
+      "symbol": "indexed_bundle",
+      "members": [
+        {
+          "family": "refill",
+          "index": 0,
+          "net_id": "fill0",
+          "width_bits": 520,
+          "source": "fill.fill0",
+          "sinks": [
+            "b0.fill"
+          ]
+        },
+        {
+          "family": "refill",
+          "index": 1,
+          "net_id": "fill1",
+          "width_bits": 520,
+          "source": "fill.fill1",
+          "sinks": [
+            "b1.fill"
+          ]
+        },
+        {
+          "family": "refill",
+          "index": 2,
+          "net_id": "fill2",
+          "width_bits": 520,
+          "source": "fill.fill2",
+          "sinks": [
+            "b2.fill"
+          ]
+        },
+        {
+          "family": "refill",
+          "index": 3,
+          "net_id": "fill3",
+          "width_bits": 520,
+          "source": "fill.fill3",
+          "sinks": [
+            "b3.fill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory_command",
+      "net_ids": [
+        "cmd0",
+        "cmd1",
+        "cmd2",
+        "cmd3"
+      ],
+      "source": "Bank Array",
+      "target": "mem",
+      "direction": "out of array",
+      "width_bits_each": 560,
+      "count": 4,
+      "symbol": "indexed_bundle",
+      "members": [
+        {
+          "family": "memory_command",
+          "index": 0,
+          "net_id": "cmd0",
+          "width_bits": 560,
+          "source": "b0.cmd",
+          "sinks": [
+            "mem.cmd0"
+          ]
+        },
+        {
+          "family": "memory_command",
+          "index": 1,
+          "net_id": "cmd1",
+          "width_bits": 560,
+          "source": "b1.cmd",
+          "sinks": [
+            "mem.cmd1"
+          ]
+        },
+        {
+          "family": "memory_command",
+          "index": 2,
+          "net_id": "cmd2",
+          "width_bits": 560,
+          "source": "b2.cmd",
+          "sinks": [
+            "mem.cmd2"
+          ]
+        },
+        {
+          "family": "memory_command",
+          "index": 3,
+          "net_id": "cmd3",
+          "width_bits": 560,
+          "source": "b3.cmd",
+          "sinks": [
+            "mem.cmd3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "response",
+      "net_ids": [
+        "rsp0",
+        "rsp1",
+        "rsp2",
+        "rsp3"
+      ],
+      "source": "Bank Array",
+      "target": "reply",
+      "direction": "out of array",
+      "width_bits_each": 144,
+      "count": 4,
+      "symbol": "indexed_bundle",
+      "members": [
+        {
+          "family": "response",
+          "index": 0,
+          "net_id": "rsp0",
+          "width_bits": 144,
+          "source": "b0.rsp",
+          "sinks": [
+            "reply.rsp0"
+          ]
+        },
+        {
+          "family": "response",
+          "index": 1,
+          "net_id": "rsp1",
+          "width_bits": 144,
+          "source": "b1.rsp",
+          "sinks": [
+            "reply.rsp1"
+          ]
+        },
+        {
+          "family": "response",
+          "index": 2,
+          "net_id": "rsp2",
+          "width_bits": 144,
+          "source": "b2.rsp",
+          "sinks": [
+            "reply.rsp2"
+          ]
+        },
+        {
+          "family": "response",
+          "index": 3,
+          "net_id": "rsp3",
+          "width_bits": 144,
+          "source": "b3.rsp",
+          "sinks": [
+            "reply.rsp3"
+          ]
+        }
+      ]
+    }
+  ],
+  "singleton_nets": [
+    {
+      "net_id": "response",
+      "width_bits": 520,
+      "source": "ret.response",
+      "sinks": [
+        "fill.response"
+      ]
+    },
+    {
+      "net_id": "memory",
+      "width_bits": 560,
+      "source": "mem.memory",
+      "sinks": [
+        "cmd.memory"
+      ]
+    },
+    {
+      "net_id": "in0",
+      "width_bits": 200,
+      "source": "req0.in0",
+      "sinks": [
+        "issue.in0"
+      ]
+    },
+    {
+      "net_id": "in1",
+      "width_bits": 200,
+      "source": "req1.in1",
+      "sinks": [
+        "issue.in1"
+      ]
+    },
+    {
+      "net_id": "out0",
+      "width_bits": 144,
+      "source": "reply.out0",
+      "sinks": [
+        "out0.out0"
+      ]
+    },
+    {
+      "net_id": "out1",
+      "width_bits": 144,
+      "source": "reply.out1",
+      "sinks": [
+        "out1.out1"
+      ]
+    }
+  ],
+  "mapped_net_count": 22,
+  "source_net_count": 22,
+  "bijection": true,
+  "limits": [
+    "Architecture overview only; Bank internal logic is not expanded.",
+    "Bundle edges are visual grouping and are not electrical joins.",
+    "The top-level Circuit IR does not describe the internal selector/arbitration implementation of Memory arbiter.",
+    "No timing, protocol or RTL-equivalence proof is claimed."
+  ]
+}

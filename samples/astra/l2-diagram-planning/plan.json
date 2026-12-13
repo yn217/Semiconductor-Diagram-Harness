@@ -1,0 +1,30 @@
+{
+  "revision": "l2c-overview-plan-v1",
+  "source": "samples/results/L2C/circuit.json",
+  "purpose": "Architecture overview for review of bank interfaces and shared resources",
+  "scope": "L2C top-level; Bank module internals are omitted and must be available in a linked detail view",
+  "abstraction": "Four generated Bank instances grouped as one Bank Array; four indexed interface families shown as bundles; six remaining top-level Nets shown as singleton links",
+  "bank_array": {
+    "members": ["b0", "b1", "b2", "b3"],
+    "module_ref": "Bank",
+    "member_order": "generate_index ascending",
+    "capacity_per_bank": "32 KiB",
+    "mshr_per_bank": 8,
+    "arrangement": "2x2 symbolic instance array"
+  },
+  "bundle_families": [
+    { "id": "request", "net_ids": ["req0", "req1", "req2", "req3"], "source": "issue", "target": "Bank Array", "direction": "into array", "width_bits_each": 200, "count": 4, "symbol": "indexed_bundle" },
+    { "id": "refill", "net_ids": ["fill0", "fill1", "fill2", "fill3"], "source": "fill", "target": "Bank Array", "direction": "into array", "width_bits_each": 520, "count": 4, "symbol": "indexed_bundle" },
+    { "id": "memory_command", "net_ids": ["cmd0", "cmd1", "cmd2", "cmd3"], "source": "Bank Array", "target": "mem", "direction": "out of array", "width_bits_each": 560, "count": 4, "symbol": "indexed_bundle" },
+    { "id": "response", "net_ids": ["rsp0", "rsp1", "rsp2", "rsp3"], "source": "Bank Array", "target": "reply", "direction": "out of array", "width_bits_each": 144, "count": 4, "symbol": "indexed_bundle" }
+  ],
+  "singleton_nets": ["response", "memory", "in0", "in1", "out0", "out1"],
+  "semantics": {
+    "fill": "One return line is decoded to exactly one Bank; labelled 1-to-4 DEMUX because the specification and ports define this mapping.",
+    "issue": "Round-robin 2-to-4 request arbitration; show as an arbiter resource, not a bare data MUX.",
+    "reply": "Round-robin 4-to-2 response arbitration; show as an arbiter resource, not a bare data MUX.",
+    "mem": "Four Bank requests share one memory-command output. The arbitration policy/internal selector is unspecified in the Circuit IR; show a named shared arbiter abstraction and do not claim a particular MUX implementation."
+  },
+  "electrical_policy": "A bundle edge is a view abstraction only. It never joins member Nets electrically. The member mapping table and view-map.json carry the exact Net IDs, endpoints, directions, widths, and Bank indices.",
+  "required_companion_view": "Detailed Bank internals and per-Net expansion"
+}
