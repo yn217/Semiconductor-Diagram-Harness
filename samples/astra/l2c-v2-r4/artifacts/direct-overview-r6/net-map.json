@@ -1,0 +1,280 @@
+{
+  "source_revision": "l2cv2-r4",
+  "source_sha256": "851fb76bc62ca87e485888ff67c3c8222b8df1bd928403b991883b361944a28a",
+  "plan_path": "samples/astra/l2c-v2-r4/overview-plan.json",
+  "plan_sha256": "6817da6532fbd88800b050928716f94859a6782901f1b30745f43554732919c3",
+  "image_sha256": "335485f3c96380834ae854e192ebe83ed79dbd84819458255997d5302b32ae89",
+  "abstraction": "four-Bank macro; six indexed interface families expanded by D1-D6",
+  "bundles": [
+    {
+      "family": "request",
+      "label": "Bank request",
+      "detail_view": "D1",
+      "width_bits_per_member": 200,
+      "member_count": 4,
+      "members": [
+        {
+          "family": "request",
+          "index": 0,
+          "detail_view": "D1",
+          "net_id": "t_b0req",
+          "width_bits": 200,
+          "source": "issue.req0",
+          "sink": "b0.req"
+        },
+        {
+          "family": "request",
+          "index": 1,
+          "detail_view": "D1",
+          "net_id": "t_b1req",
+          "width_bits": 200,
+          "source": "issue.req1",
+          "sink": "b1.req"
+        },
+        {
+          "family": "request",
+          "index": 2,
+          "detail_view": "D1",
+          "net_id": "t_b2req",
+          "width_bits": 200,
+          "source": "issue.req2",
+          "sink": "b2.req"
+        },
+        {
+          "family": "request",
+          "index": 3,
+          "detail_view": "D1",
+          "net_id": "t_b3req",
+          "width_bits": 200,
+          "source": "issue.req3",
+          "sink": "b3.req"
+        }
+      ]
+    },
+    {
+      "family": "refill",
+      "label": "Refill data",
+      "detail_view": "D2",
+      "width_bits_per_member": 520,
+      "member_count": 4,
+      "members": [
+        {
+          "family": "refill",
+          "index": 0,
+          "detail_view": "D2",
+          "net_id": "t_b0fill",
+          "width_bits": 520,
+          "source": "fdemux.o0",
+          "sink": "b0.fill"
+        },
+        {
+          "family": "refill",
+          "index": 1,
+          "detail_view": "D2",
+          "net_id": "t_b1fill",
+          "width_bits": 520,
+          "source": "fdemux.o1",
+          "sink": "b1.fill"
+        },
+        {
+          "family": "refill",
+          "index": 2,
+          "detail_view": "D2",
+          "net_id": "t_b2fill",
+          "width_bits": 520,
+          "source": "fdemux.o2",
+          "sink": "b2.fill"
+        },
+        {
+          "family": "refill",
+          "index": 3,
+          "detail_view": "D2",
+          "net_id": "t_b3fill",
+          "width_bits": 520,
+          "source": "fdemux.o3",
+          "sink": "b3.fill"
+        }
+      ]
+    },
+    {
+      "family": "ack",
+      "label": "Writeback ack",
+      "detail_view": "D3",
+      "width_bits_per_member": 8,
+      "member_count": 4,
+      "members": [
+        {
+          "family": "ack",
+          "index": 0,
+          "detail_view": "D3",
+          "net_id": "t_b0ack",
+          "width_bits": 8,
+          "source": "akdemux.o0",
+          "sink": "b0.ack"
+        },
+        {
+          "family": "ack",
+          "index": 1,
+          "detail_view": "D3",
+          "net_id": "t_b1ack",
+          "width_bits": 8,
+          "source": "akdemux.o1",
+          "sink": "b1.ack"
+        },
+        {
+          "family": "ack",
+          "index": 2,
+          "detail_view": "D3",
+          "net_id": "t_b2ack",
+          "width_bits": 8,
+          "source": "akdemux.o2",
+          "sink": "b2.ack"
+        },
+        {
+          "family": "ack",
+          "index": 3,
+          "detail_view": "D3",
+          "net_id": "t_b3ack",
+          "width_bits": 8,
+          "source": "akdemux.o3",
+          "sink": "b3.ack"
+        }
+      ]
+    },
+    {
+      "family": "read",
+      "label": "Memory read",
+      "detail_view": "D4",
+      "width_bits_per_member": 48,
+      "member_count": 4,
+      "members": [
+        {
+          "family": "read",
+          "index": 0,
+          "detail_view": "D4",
+          "net_id": "t_b0mrq",
+          "width_bits": 48,
+          "source": "b0.mrq",
+          "sink": "mrd.i0"
+        },
+        {
+          "family": "read",
+          "index": 1,
+          "detail_view": "D4",
+          "net_id": "t_b1mrq",
+          "width_bits": 48,
+          "source": "b1.mrq",
+          "sink": "mrd.i1"
+        },
+        {
+          "family": "read",
+          "index": 2,
+          "detail_view": "D4",
+          "net_id": "t_b2mrq",
+          "width_bits": 48,
+          "source": "b2.mrq",
+          "sink": "mrd.i2"
+        },
+        {
+          "family": "read",
+          "index": 3,
+          "detail_view": "D4",
+          "net_id": "t_b3mrq",
+          "width_bits": 48,
+          "source": "b3.mrq",
+          "sink": "mrd.i3"
+        }
+      ]
+    },
+    {
+      "family": "write",
+      "label": "Writeback data",
+      "detail_view": "D5",
+      "width_bits_per_member": 560,
+      "member_count": 4,
+      "members": [
+        {
+          "family": "write",
+          "index": 0,
+          "detail_view": "D5",
+          "net_id": "t_b0mwb",
+          "width_bits": 560,
+          "source": "b0.mwb",
+          "sink": "mwr.i0"
+        },
+        {
+          "family": "write",
+          "index": 1,
+          "detail_view": "D5",
+          "net_id": "t_b1mwb",
+          "width_bits": 560,
+          "source": "b1.mwb",
+          "sink": "mwr.i1"
+        },
+        {
+          "family": "write",
+          "index": 2,
+          "detail_view": "D5",
+          "net_id": "t_b2mwb",
+          "width_bits": 560,
+          "source": "b2.mwb",
+          "sink": "mwr.i2"
+        },
+        {
+          "family": "write",
+          "index": 3,
+          "detail_view": "D5",
+          "net_id": "t_b3mwb",
+          "width_bits": 560,
+          "source": "b3.mwb",
+          "sink": "mwr.i3"
+        }
+      ]
+    },
+    {
+      "family": "response",
+      "label": "Bank response",
+      "detail_view": "D6",
+      "width_bits_per_member": 144,
+      "member_count": 4,
+      "members": [
+        {
+          "family": "response",
+          "index": 0,
+          "detail_view": "D6",
+          "net_id": "t_b0rsp",
+          "width_bits": 144,
+          "source": "b0.rsp",
+          "sink": "reply.rsp0"
+        },
+        {
+          "family": "response",
+          "index": 1,
+          "detail_view": "D6",
+          "net_id": "t_b1rsp",
+          "width_bits": 144,
+          "source": "b1.rsp",
+          "sink": "reply.rsp1"
+        },
+        {
+          "family": "response",
+          "index": 2,
+          "detail_view": "D6",
+          "net_id": "t_b2rsp",
+          "width_bits": 144,
+          "source": "b2.rsp",
+          "sink": "reply.rsp2"
+        },
+        {
+          "family": "response",
+          "index": 3,
+          "detail_view": "D6",
+          "net_id": "t_b3rsp",
+          "width_bits": 144,
+          "source": "b3.rsp",
+          "sink": "reply.rsp3"
+        }
+      ]
+    }
+  ]
+}
