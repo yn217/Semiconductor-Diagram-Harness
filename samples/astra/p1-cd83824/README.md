@@ -4,6 +4,8 @@
 
 ![銀行別の束表示](preview.png)
 
+Rendered-image findings for the base and operation overlays are in [visual-review.md](visual-review.md).
+
 ## A04 の再評価
 
 [旧版の上位図](../p0-66970c4/h1/preview.png) と同一入力。実線の二重線8本、各7ネットで、56本のID、物理幅、方向、112端子の対応を照合。発行と応答を分離できている。4バンクの折り畳み時の巨大化は改善した。機能別・一部展開の数値は [Claude の比較表](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/cd83824/samples/view/h1/table.md) による。部分図は同ブランチの [PNG](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/ecb7bf4/samples/view/h1/B-partial-bank0.png) を目視した。個別配線への展開とバンク内部の階層展開は別。後者と束表示の併用は未検査。
