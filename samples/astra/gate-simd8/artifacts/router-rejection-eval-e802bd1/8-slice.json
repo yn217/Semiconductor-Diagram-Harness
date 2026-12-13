@@ -1,0 +1,591 @@
+{
+  "input": "samples/astra/gate-simd8/artifacts/slice-scale-probe-final-994c93f/8-slice/input",
+  "work": "samples/astra/gate-simd8/artifacts/router-diagnostic-8slice-994c93f",
+  "instrumented_source_revision": "e802bd146c3c9f42f04b52c09c14bdc632bd18d0",
+  "diagnostic_net_ids": [
+    "a_q0",
+    "b_in0",
+    "b_in1",
+    "b_q0"
+  ],
+  "exit_code": 1,
+  "stderr_without_diagnostics": "FAIL: no feasible placement [{\"variant\":\"center\",\"error\":\"no automatic route a_q0\"},{\"variant\":\"right\",\"error\":\"no automatic route b_in0\"},{\"variant\":\"fold\",\"error\":\"no automatic route b_in0\"},{\"variant\":\"grid\",\"error\":\"no automatic route a_q0\"},{\"variant\":\"columns\",\"error\":\"no automatic route a_q0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":true,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no bus label space b_q0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":48,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":true,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":52,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":60,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":90,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":110,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":90,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":112,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":34,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":46,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":20,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":28,\"blockGap\":26},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":20},\"error\":\"no automatic route b_in0\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":34},\"error\":\"no automatic route b_in0\"}]",
+  "diagnostics": [
+    {
+      "id": "a_q0",
+      "start": [
+        22,
+        104
+      ],
+      "end": [
+        2533,
+        96
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 39,
+      "attempts": 913,
+      "rejected": {
+        "non_orthogonal": 1,
+        "short_segment": 68,
+        "obstacle": 844
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        2769,
+        0
+      ],
+      "end": [
+        1256,
+        104
+      ],
+      "source": {
+        "x": 2697.5,
+        "y": -10,
+        "w": 143,
+        "h": 20
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 917,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 356,
+        "parallel_wire_overlap": 474,
+        "short_segment": 86
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        1469,
+        104
+      ],
+      "source": {
+        "x": -71.5,
+        "y": -10,
+        "w": 143,
+        "h": 20
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 933,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 356,
+        "parallel_wire_overlap": 490,
+        "short_segment": 86
+      }
+    },
+    {
+      "id": "a_q0",
+      "start": [
+        1726,
+        104
+      ],
+      "end": [
+        193,
+        96
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 39,
+      "attempts": 961,
+      "rejected": {
+        "non_orthogonal": 1,
+        "short_segment": 69,
+        "obstacle": 891
+      }
+    },
+    {
+      "id": "a_q0",
+      "start": [
+        235,
+        0
+      ],
+      "end": [
+        190,
+        1240
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 962,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 895,
+        "short_segment": 66
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1288
+      ],
+      "end": [
+        194,
+        -2056
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1074,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1024
+      ],
+      "end": [
+        194,
+        -1712
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1072,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 45
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1288
+      ],
+      "end": [
+        194,
+        -2056
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1074,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in1",
+      "start": [
+        143.5,
+        -1224
+      ],
+      "end": [
+        202,
+        -1768
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 80,
+      "attempts": 1073,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 784,
+        "crossing_clearance": 176,
+        "parallel_wire_overlap": 45,
+        "short_segment": 67
+      }
+    },
+    {
+      "id": "b_in1",
+      "start": [
+        143.5,
+        -1224
+      ],
+      "end": [
+        210,
+        -1768
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 80,
+      "attempts": 1073,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 803,
+        "crossing_clearance": 180,
+        "short_segment": 87,
+        "parallel_wire_overlap": 2
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1288
+      ],
+      "end": [
+        194,
+        -2056
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1074,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1288
+      ],
+      "end": [
+        194,
+        -2056
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1074,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1288
+      ],
+      "end": [
+        194,
+        -2056
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1074,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1288
+      ],
+      "end": [
+        194,
+        -2056
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1074,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1288
+      ],
+      "end": [
+        194,
+        -2056
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1074,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1288
+      ],
+      "end": [
+        194,
+        -2056
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1074,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 866,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1100
+      ],
+      "end": [
+        194,
+        -1828
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1078,
+      "rejected": {
+        "non_orthogonal": 3,
+        "obstacle": 868,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1220
+      ],
+      "end": [
+        194,
+        -2028
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1069,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 740,
+        "parallel_wire_overlap": 145,
+        "crossing_clearance": 138,
+        "short_segment": 45
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1130
+      ],
+      "end": [
+        194,
+        -1880
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1077,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 869,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    },
+    {
+      "id": "b_in0",
+      "start": [
+        143.5,
+        -1200
+      ],
+      "end": [
+        194,
+        -1992
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 114,
+      "wires": 35,
+      "attempts": 1075,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 867,
+        "crossing_clearance": 138,
+        "parallel_wire_overlap": 22,
+        "short_segment": 47
+      }
+    }
+  ]
+}

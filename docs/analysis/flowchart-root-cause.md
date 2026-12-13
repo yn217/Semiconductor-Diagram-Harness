@@ -261,3 +261,16 @@ P0のgate-level評価について、既存のpruned-slice診断を新しい出�
 - 旧2/4-sliceの`missing or reused port`はpruner起因。ハーネスの性能評価には利用しない。
 - 修正後の2/4/8-slice route failureは現在の自動配置・配線経路の限界を示す。ただし、その原因がnetlistの交差構造、pin assignment、placement、routerのどれかはこのdiagnosticだけでは切り分けていない。
 - 1-sliceのみ視覚レビュー可能だが、8-bit全体の図品質は未評価。P0のGate評価は未完了であり、このprobeを合格サンプル、RTL正確性、実用ALU図として扱わない。
+
+### Router失敗の隔離計測
+
+配置とRouterの失敗を分けるため、`samples/astra/gate-simd8/diagnose-router-rejections.mjs`でEngine一式を別ディレクトリへコピーし、コピー内の`findRoute()`だけに候補棄却カウンタを挿入して2-slice/8-sliceを再実行した。production sourceへの変更はない。詳細ログ・再現コマンドは [`router-rejection-eval-e802bd1/`](../../samples/astra/gate-simd8/artifacts/router-rejection-eval-e802bd1/) に保存した。
+
+| bit-slice | 検査対象failed route calls | route候補 | obstacle棄却 | crossing余裕棄却 | 同方向wire重複 | 短segment |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 18 | 16,400 | 11,286 (68.8%) | 2,469 (15.1%) | 1,405 (8.6%) | 1,099 (6.7%) |
+| 8 | 20 | 20,795 | 16,067 (77.3%) | 2,150 (10.3%) | 1,420 (6.8%) | 1,136 (5.5%) |
+
+対象routeは`a_q0`、`b_in0`、`b_in1`。自動配置candidate summaryは`a_q0`/`b_in0`/`b_in1`のroute失敗と`b_q0`のlabel-space失敗を報告する。各candidate routeの棄却は上記のいずれかに分類され、obstacle collisionが最大要因だった。2-sliceで最大53件、8-sliceで最大80件のoccupancy wire entry（group境界予約を含む）がroute searchに存在し、obstacle数はそれぞれ30、114だった。
+
+コードでは`structuredPlan()`がgroup・layer・pin alignmentを含む配置を作った後、`layout()`が逐次`findRoute()`を呼び、Routerはlimited elbow/track candidatesを障害物と既存wireのclearanceに照らして探索する。よって今回のsynthetic gate fixtureでは、**配置で利用可能な通路を残せていない状態と、有限候補だけを探索するRouterの協調不足**がroute failureに直結する、という因果証拠を得た。配置単独またはRouter単独が根因だとまでは分離していない。L2/VMACやRTL由来回路でも同様にinstrumentして汎用性を確認する必要がある。
