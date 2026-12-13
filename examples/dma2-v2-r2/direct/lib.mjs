@@ -94,7 +94,7 @@ export function canvas(W, H) {
         const lab = Array.isArray(label) ? label : [label]
         const text = `${lab[0] || net} · ${width}`
         const id = api.pend.length
-        api.pend.push({ id, net, text, tcol, forced: lab[4] ? { x: lab[4][0], y: lab[4][1], anchor: lab[3] || (vert ? 'start' : 'middle') } : null })
+        api.pend.push({ id, net, text, tcol, forced: (lab[4] && (!api.autoLabels || lab[5])) ? { x: lab[4][0], y: lab[4][1], anchor: lab[3] || (vert ? 'start' : 'middle') } : null })
         o.push(`@@LABEL${id}@@`)
       }
       // junction dots at real branches (not at the source pin)
