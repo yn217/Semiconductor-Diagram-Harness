@@ -1,0 +1,721 @@
+{
+  "schema_version": "0.1",
+  "revision": "afifo1",
+  "source": "Synthetic FC4 smoke fixture (docs/23-flow-control-benchmark-spec.md) / Claude",
+  "assumptions": [
+    "Illustrative: 16 entries x 64 bit, 5-bit pointers (one wrap bit). wclk 800 MHz, rclk 500 MHz are placeholders, not measured.",
+    "Two-flop synchronisers in each direction; CDC MTBF, reset and clock relationship are not specified.",
+    "Read and write increments are gated by push/pop and full/empty (control, not drawn)."
+  ],
+  "top_module_id": "afifo",
+  "modules": [
+    {
+      "id": "afifo",
+      "name": "Async FIFO   /   16 x 64, Gray pointers",
+      "instances": [
+        {
+          "id": "wptr",
+          "type": "register",
+          "label": "Write ptr",
+          "detail": "5 bit bin",
+          "ports": [
+            {
+              "id": "next",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "bin",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "addr",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 4
+            }
+          ]
+        },
+        {
+          "id": "winc",
+          "type": "compute",
+          "label": "Increment",
+          "detail": "+1",
+          "ports": [
+            {
+              "id": "bin",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "next",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "wgray",
+          "type": "compute",
+          "label": "Bin to Gray",
+          "ports": [
+            {
+              "id": "bin",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "gray",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "wgff",
+          "type": "register",
+          "label": "Gray FF W",
+          "detail": "5 bit",
+          "ports": [
+            {
+              "id": "gray",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "ram",
+          "type": "memory",
+          "label": "FIFO RAM",
+          "detail": "16 x 64  1W1R",
+          "ports": [
+            {
+              "id": "wdata",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "waddr",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 4
+            },
+            {
+              "id": "raddr",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 4
+            },
+            {
+              "id": "rdata",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        },
+        {
+          "id": "rs1",
+          "type": "register",
+          "label": "Sync FF 1",
+          "detail": "rclk",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "rs2",
+          "type": "register",
+          "label": "Sync FF 2",
+          "detail": "rclk",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "empty",
+          "type": "compute",
+          "label": "Empty compare",
+          "ports": [
+            {
+              "id": "wsync",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "rgray",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "empty",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "rptr",
+          "type": "register",
+          "label": "Read ptr",
+          "detail": "5 bit bin",
+          "ports": [
+            {
+              "id": "next",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "bin",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "addr",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 4
+            }
+          ]
+        },
+        {
+          "id": "rinc",
+          "type": "compute",
+          "label": "Increment",
+          "detail": "+1",
+          "ports": [
+            {
+              "id": "bin",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "next",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "rgray",
+          "type": "compute",
+          "label": "Bin to Gray",
+          "ports": [
+            {
+              "id": "bin",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "gray",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "rgff",
+          "type": "register",
+          "label": "Gray FF R",
+          "detail": "5 bit",
+          "ports": [
+            {
+              "id": "gray",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "ws1",
+          "type": "register",
+          "label": "Sync FF 1",
+          "detail": "wclk",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "ws2",
+          "type": "register",
+          "label": "Sync FF 2",
+          "detail": "wclk",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "full",
+          "type": "compute",
+          "label": "Full compare",
+          "ports": [
+            {
+              "id": "rsync",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "wgray",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "full",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "id": "wdata",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "rdata",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "empty",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "full",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "nets": [
+        {
+          "id": "wdata",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "wdata"
+          },
+          "sinks": [
+            {
+              "instance_id": "ram",
+              "port_id": "wdata"
+            }
+          ],
+          "clock_frequency_mhz": 800,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "wbin",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "wptr",
+            "port_id": "bin"
+          },
+          "sinks": [
+            {
+              "instance_id": "winc",
+              "port_id": "bin"
+            },
+            {
+              "instance_id": "wgray",
+              "port_id": "bin"
+            }
+          ]
+        },
+        {
+          "id": "wnext",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "winc",
+            "port_id": "next"
+          },
+          "sinks": [
+            {
+              "instance_id": "wptr",
+              "port_id": "next"
+            }
+          ]
+        },
+        {
+          "id": "wgr",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "wgray",
+            "port_id": "gray"
+          },
+          "sinks": [
+            {
+              "instance_id": "wgff",
+              "port_id": "gray"
+            }
+          ]
+        },
+        {
+          "id": "wg",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "wgff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "rs1",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "full",
+              "port_id": "wgray"
+            }
+          ]
+        },
+        {
+          "id": "wsa",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "rs1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "rs2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "wsync",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "rs2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "empty",
+              "port_id": "wsync"
+            }
+          ]
+        },
+        {
+          "id": "rbin",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "rptr",
+            "port_id": "bin"
+          },
+          "sinks": [
+            {
+              "instance_id": "rinc",
+              "port_id": "bin"
+            },
+            {
+              "instance_id": "rgray",
+              "port_id": "bin"
+            }
+          ]
+        },
+        {
+          "id": "rnext",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "rinc",
+            "port_id": "next"
+          },
+          "sinks": [
+            {
+              "instance_id": "rptr",
+              "port_id": "next"
+            }
+          ]
+        },
+        {
+          "id": "rgr",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "rgray",
+            "port_id": "gray"
+          },
+          "sinks": [
+            {
+              "instance_id": "rgff",
+              "port_id": "gray"
+            }
+          ]
+        },
+        {
+          "id": "rg",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "rgff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ws1",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "empty",
+              "port_id": "rgray"
+            }
+          ]
+        },
+        {
+          "id": "rsa",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ws1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ws2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "rsync",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ws2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "full",
+              "port_id": "rsync"
+            }
+          ]
+        },
+        {
+          "id": "rdata",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "ram",
+            "port_id": "rdata"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "rdata"
+            }
+          ],
+          "clock_frequency_mhz": 500,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "empty",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "empty",
+            "port_id": "empty"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "empty"
+            }
+          ]
+        },
+        {
+          "id": "full",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "full",
+            "port_id": "full"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "full"
+            }
+          ]
+        },
+        {
+          "id": "waddr",
+          "kind": "address",
+          "payload_width_bits": 4,
+          "physical_width_bits": 4,
+          "source": {
+            "instance_id": "wptr",
+            "port_id": "addr"
+          },
+          "sinks": [
+            {
+              "instance_id": "ram",
+              "port_id": "waddr"
+            }
+          ]
+        },
+        {
+          "id": "raddr",
+          "kind": "address",
+          "payload_width_bits": 4,
+          "physical_width_bits": 4,
+          "source": {
+            "instance_id": "rptr",
+            "port_id": "addr"
+          },
+          "sinks": [
+            {
+              "instance_id": "ram",
+              "port_id": "raddr"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "wdom",
+          "label": "Write clock domain (wclk)",
+          "reason": "Registers clocked by wclk",
+          "member_ids": [
+            "wptr",
+            "winc",
+            "wgray",
+            "wgff",
+            "ws1",
+            "ws2",
+            "full"
+          ],
+          "parent_module_id": "afifo"
+        },
+        {
+          "id": "rdom",
+          "label": "Read clock domain (rclk)",
+          "reason": "Registers clocked by rclk",
+          "member_ids": [
+            "rptr",
+            "rinc",
+            "rgray",
+            "rgff",
+            "rs1",
+            "rs2",
+            "empty"
+          ],
+          "parent_module_id": "afifo"
+        }
+      ]
+    }
+  ]
+}
