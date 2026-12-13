@@ -5,15 +5,16 @@
   "resources": [
     {"id":"NOC3","count":1,"kind":"hierarchical router","basis":"N/E/Local, two VCs; reduced from repository NOC5 topology; not yet built or checked"},
     {"id":"NOC3_ingress","count":3,"kind":"hierarchical module","basis":"N, E, Local; each has two VC queues, route decode and input selection"},
-    {"id":"NOC3_egress","count":3,"kind":"hierarchical module","basis":"N, E, Local; each has per-VC credit state and registered output"},
+    {"id":"NOC3_egress","count":3,"kind":"hierarchical module","basis":"N/E use per-VC credit state; Local uses independent per-VC ready/valid queue readiness"},
     {"id":"NOC3_crossbar","count":1,"kind":"switch","detail":"3 x 3 64-bit"},
-    {"id":"NOC3_output_rr","count":1,"kind":"control","detail":"one grant per physical output, VC-specific credit eligibility"},
+    {"id":"NOC3_output_rr","count":1,"kind":"control","detail":"one grant per physical output; N/E grants require VC-specific credit, Local grants require selected r2h FIFO ready"},
     {"id":"async_fifo","count":4,"kind":"hierarchical dual-clock queue","detail":"16 x 64 bits each; one per direction and VC"},
-    {"id":"gray_pointer_synchronizers","count":8,"kind":"register chains","detail":"read pointer into write domain and write pointer into read domain for each of four FIFOs; stage count TBD"},
-    {"id":"host_vc_decode","count":1,"kind":"compute","detail":"decode/validate VC identity from approved flit contract"},
-    {"id":"local_input_select","count":1,"kind":"arbiter","detail":"choose eligible non-empty VC without consuming a blocked VC"},
-    {"id":"local_output_select","count":1,"kind":"arbiter","detail":"merge per-VC host queues with stable per-VC ordering"},
-    {"id":"reset_release_sync","count":2,"kind":"synchronizer","detail":"one per clock domain; release contract TBD"}
+    {"id":"gray_pointer_synchronizers","count":8,"kind":"register chains","detail":"two 5-bit Gray-pointer chains per FIFO, each with two destination-clock stages; expanded register count and placement pending IR"},
+    {"id":"host_vc_decode","count":1,"kind":"compute","detail":"decode and validate VC identity per contract-v0.2; reject queue-index/flit-VC mismatch"},
+    {"id":"local_input_select","count":1,"kind":"arbiter","detail":"router-clock ready/valid selection; at most one eligible non-empty VC pop per cycle"},
+    {"id":"local_output_select","count":1,"kind":"arbiter","detail":"router-clock Local output selection; one flit maximum and per-VC r2h FIFO ready gating"},
+    {"id":"host_output_select","count":1,"kind":"arbiter","detail":"host-clock merge of r2h queues using host_rx_ready[vc]; at most one accepted flit per cycle"},
+    {"id":"reset_release_sync","count":2,"kind":"synchronizer","detail":"two-stage release synchronizer, one per host/router clock domain; common asynchronous assertion"}
   ],
   "estimated_expanded_leaf_resources": {
     "router": 62,
@@ -25,8 +26,8 @@
   "memory_bits": {"fifo_data_storage": 4096,"calculation":"4 queues x 16 entries x 64 bits"},
   "open_checks": [
     "Reconcile all expanded submodule instances and helper resources with Circuit IR.",
-    "Confirm whether RAM macro ports include synchronous read latency or FWFT behavior.",
-    "Add all reset synchronizers, valid/ready, VC and credit conversion resources before accepting the count.",
+    "Confirm the proposed logical dual-clock storage and fall-through read semantics against the chosen circuit-IR memory representation.",
+    "Expand all Local ready/valid adapters, host output selection, reset synchronizers, N/E credit state and protocol resources before accepting the count.",
     "Do not interpret the 129-resource estimate as a verified count or standard-cell area."
   ]
 }

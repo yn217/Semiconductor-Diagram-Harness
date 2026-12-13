@@ -1,21 +1,24 @@
 {
-  "schema_version": "proposal-1",
-  "status": "OPEN_ASSUMPTIONS",
+  "schema_version": "proposal-0.2",
+  "status": "SYNTHETIC_CONTRACT_PROPOSED",
+  "independent_review": "PENDING",
   "assumptions": [
-    {"id":"MCS-A01","value":"Synthetic 3-port N/E/Local corner router, 2 VCs, 64-bit flits, single-flit packets","basis":"NOC5 repository example narrowed only for a focused CDC integration case","approval":"not approved"},
-    {"id":"MCS-A02","value":"Host nominal 500 MHz; router nominal 1 GHz; independent phase","basis":"evaluation point, not measured requirements","approval":"not approved"},
-    {"id":"MCS-A03","value":"Four independent depth-16 x 64-bit async FIFO queues, one per direction and VC","basis":"supports exact per-VC credit capacity; area/latency tradeoff not reviewed","approval":"not approved"},
-    {"id":"MCS-A04","value":"Registered Gray pointers and two synchronization stages","basis":"common baseline from cited asynchronous FIFO design material; exact implementation/MTBF target unresolved","approval":"not approved"},
-    {"id":"MCS-A05","value":"Per-VC ordering is required; global order across VCs is not required","basis":"two independent virtual channels","approval":"not approved"},
-    {"id":"MCS-A06","value":"Host interface uses valid/ready; router credit/valid conversion is explicit in HostBridge","basis":"required integration contract; not present in current source IR","approval":"blocked"},
-    {"id":"MCS-A07","value":"No physical macro dimensions, placement coordinates, wire delay or MTBF are claimed","basis":"no process/PVT/CDC constraints provided","approval":"fixed evaluation limitation"}
+    {"id":"MCS-A01","value":"Synthetic 3-port N/E/Local corner router, 2 VCs, 64-bit single-flit packets; field positions and XY routing are defined in contract-v0.2.md","basis":"Focused subsystem derived from the repository's synthetic NOC5; not production RTL","status":"proposed"},
+    {"id":"MCS-A02","value":"Host nominal 500 MHz and router nominal 1 GHz, independent phase/jitter","basis":"Evaluation point only; not a measured requirement","status":"proposed"},
+    {"id":"MCS-A03","value":"Four independent 16-entry × 64-bit dual-clock queues, one per direction and VC","basis":"Enables exact per-VC occupancy and ordering","status":"proposed"},
+    {"id":"MCS-A04","value":"Five-bit local binary pointers, registered Gray pointers, two destination-domain synchronizer stages; local-domain full/empty","basis":"Classic asynchronous FIFO method; exact implementation still needs event-model checking","status":"proposed"},
+    {"id":"MCS-A05","value":"Logical dual-clock memory with one synchronous write port and a fall-through head read","basis":"Selected transaction contract for the synthetic model; physical SRAM mapping and timing are not claimed","status":"proposed"},
+    {"id":"MCS-A06","value":"FIFO write and read acceptance are w_valid && w_ready and r_valid && r_ready at their local clock edges","basis":"Explicit transaction boundary for rejected operations and occupancy accounting","status":"proposed"},
+    {"id":"MCS-A07","value":"Router Local uses per-VC ready/valid adapters; N/E retain the source NOC5 credit-event protocol","basis":"Avoids ambiguous local credit pulse CDC; changed Local port is a new synthetic interface","status":"proposed"},
+    {"id":"MCS-A08","value":"Common subsystem reset assertion; independent host/router two-stage synchronous release; either domain reset request asserts the common reset","basis":"Avoids unilateral live-FIFO pointer reset; queued flits are flushed and replayed after reset","status":"proposed"},
+    {"id":"MCS-A09","value":"Per-VC ordering is required; global order across VCs is not guaranteed","basis":"Independent virtual channels and queues","status":"proposed"},
+    {"id":"MCS-A10","value":"No CDC MTBF, physical macro, wire-delay, area, or timing-closure claim","basis":"No cell library, process, voltage, temperature, clock uncertainty, or macro specification supplied","status":"fixed evaluation limit"}
   ],
-  "unresolved": [
-    "Exact 64-bit flit field positions and whether the repository NoC input implicitly encodes valid.",
-    "Router Local credit vs backpressure polarity, width semantics, update edge and grant-to-data qualification.",
-    "FIFO memory implementation, standard/FWFT read mode, latency and simultaneous read/write behavior.",
-    "Reset assertion/deassertion and recovery when domains restart independently.",
-    "Clock jitter/phase envelope and required CDC MTBF target.",
-    "Whether four independent FIFOs are acceptable for area, latency and physical boundary placement."
+  "remaining_evidence": [
+    "Independently review the changed Local ready/valid adapter and route/grant mapping.",
+    "Build an event-level two-clock model and verify all operation scenarios, occupancy, Gray-pointer visibility, reset release, and sequence preservation.",
+    "Expand the complete hierarchy, then recount resources and enumerate every Net/port/domain/crossing.",
+    "Generate standard CLI views and report hard-gate coverage and visual review separately.",
+    "Confirm the async memory representation is acceptable as a logical schematic; physical macro realization is outside this proposal."
   ]
 }

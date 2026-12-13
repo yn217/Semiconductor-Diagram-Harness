@@ -1,38 +1,43 @@
 # MCS1 combined operation scenarios
 
-These are acceptance scenarios for the proposed integrated system, not simulation results. Exact cycle numbers remain blocked until FIFO read mode, synchronizer stages, edge phase, and router Local valid/credit semantics are approved.
+These are expected-behavior vectors for the synthetic integration contract in [contract-v0.2.md](contract-v0.2.md), not simulation or RTL results. Exact edge counts remain pending an event-level model.
 
 ## MCS-OP01 — interleaved VC ingress and independent routing
 
 1. Host submits VC0 flits A0, A1, A2 and VC1 flits B0, B1, B2 in alternating order at the 500 MHz interface.
-2. The HostBridge writes each flit only to its selected VC queue. The router-clock selector reads only a non-empty VC permitted by the corresponding Local input condition.
-3. Route A0/A1/A2 to E and B0/B1/B2 to N. N and E are distinct outputs, so grants may proceed in parallel once each head is available.
-4. Expected: each VC's accepted/emitted sequence is preserved; no flit is duplicated or lost; one VC's full/blocked status does not alter the other VC's occupancy or credit.
+2. The HostBridge writes each flit only to its selected VC queue. The router-clock selector reads only a nonempty VC permitted by the Local input ready/valid contract.
+3. Route A0/A1/A2 to E and B0/B1/B2 to N. N and E are distinct outputs, so grants may proceed in parallel when each head is available and its output VC has credit.
+4. Expected: each VC's accepted/emitted sequence is preserved; no flit is duplicated or lost; one VC's full/blocked state does not alter the other VC's occupancy or credit.
 
-## MCS-OP02 — VC0 egress blocked while VC1 progresses
+## MCS-OP02 — VC0 host egress blocked while VC1 progresses
 
-1. Make the host stop accepting VC0 output while keeping VC1 ready.
-2. Fill `r2h_vc0` to its 16-entry boundary; keep `r2h_vc1` below capacity.
-3. Expected: VC0 credit reaches zero before any write can exceed depth. VC0 remains queued at the router; VC1 may still be granted and written if the router's output arbitration permits. No VC1 credit return makes VC0 eligible.
-4. Resume host VC0 reads. Only the resulting VC0 capacity return may re-enable VC0; ordering within VC0 remains stable.
+1. Host deasserts `host_rx_ready[0]` and keeps `host_rx_ready[1]` asserted.
+2. Fill `r2h_vc0` to its 16-entry boundary while keeping `r2h_vc1` below capacity.
+3. Expected: the router never writes a 17th VC0 flit; the VC0 head remains pending. VC1 may be selected and accepted independently, with at most one host output flit per host cycle. The router-domain VC0 write-ready state changes only after the synchronized VC0 read pointer reflects host consumption.
+4. Reassert `host_rx_ready[0]`. VC0 resumes in order; no VC1 activity changes VC0's FIFO state.
 
 ## MCS-OP03 — independent clocks and pointer visibility
 
-1. Run host and router domains at nominal 500 MHz and 1 GHz with an unconstrained phase offset; include a slower/paused host interval.
-2. Write several entries, then stop host writes while router reads. Separately, stop router reads while host writes.
-3. Expected: each local full/empty decision is conservative under synchronized remote-pointer visibility. Stalls change occupancy/latency but not sequence correctness. Do not assert a fixed number of cycles from the frequency ratio alone.
+1. Run host and router domains at nominal 500 MHz and 1 GHz with several unconstrained phase offsets; include intervals where either clock starts late.
+2. Write entries, then stop host writes while router reads. Separately, stop router reads while host writes.
+3. Expected: local full/empty status remains conservative while remote Gray pointers synchronize. Stalls change occupancy and latency, but not per-VC sequence. Do not infer a fixed latency from the frequency ratio.
 
-## MCS-OP04 — simultaneous read/write, wrap and reset skew
+## MCS-OP04 — pointer wrap and common reset with release skew
 
-1. Exercise same-FIFO read and write acceptance on concurrent edges near pointer wrap.
-2. Assert host reset while router is active, then reverse the reset order; also reset both together.
-3. Expected: no ghost transfer, overflow, underflow, or pointer disagreement. No transfer is accepted while the approved reset contract says either endpoint is unavailable. Recovery behavior and first-valid cycle must match the chosen RAM/FIFO implementation.
+1. Exercise same-FIFO read and write acceptance on concurrent clock edges near pointer wrap.
+2. Assert the common subsystem reset from a host reset request while both clocks continue; repeat with a router reset request. Start/release host and router clocks in either order after reset assertion.
+3. Expected: all four FIFOs and the router reset as one subsystem. No transaction is accepted until both sides of the relevant FIFO and the router leave reset-busy. Queued pre-reset flits are flushed; only explicitly replayed post-reset traffic may appear. Independent unilateral reset with the other side retaining FIFO state is unsupported.
 
-## MCS-OP05 — local backpressure does not stop unrelated outputs
+## MCS-OP05 — local egress backpressure does not stop unrelated outputs
 
-1. Block both HostBridge egress VCs while sending N→E and E→N traffic.
-2. Expected: Local output credit reaches zero and only Local-bound traffic stalls. Independent N/E output grants continue when their own VCs have capacity and do not contend for the same router resources.
+1. Block both HostBridge egress VCs while sending N→E and E→N traffic with sufficient N/E credits.
+2. Expected: Local-bound traffic stalls at the Local output adapter. Independent N/E grants continue if they do not contend for the same router resources; Local full state does not consume N/E credits or pop unrelated inputs.
 
-## Required cycle-level model
+## MCS-OP06 — same-output conflict and N/E credit isolation
 
-Bind the above transactions to a two-clock event model with declared edge times, synchronizer stages, RAM read behavior, full/empty equations, reset release, arbitration priority, and grant/credit update ordering. Record every accepted write/read, occupancy, Gray pointer, synchronized pointer, per-VC credit, route, grant, and emitted flit. Current source fixtures are insufficient to produce a trustworthy cycle trace; inventing an exact timing table would falsely certify a protocol that is not specified.
+1. Use the NOC5 contract vector: W/VC0 and Local/VC0 request E; E/VC0 has one credit and E/VC1 has four; W has priority.
+2. Expected: one launch/pop, E/VC0 decrements once, the losing Local request holds, and E/VC1 state is unchanged. A VC1 return cannot re-enable VC0.
+
+## Required event-model log
+
+Bind these scenarios to two declared edge schedules, with 5-bit binary/Gray pointers, two synchronizer stages, explicit full/empty updates, fall-through memory reads, arbiter priority, and common-reset release. Record each accepted read/write, occupancy, binary/Gray and synchronized pointers, full/empty/busy, per-VC credit, route, grant, and emitted flit. The model must include positive and negative cases for simultaneous edges, wrap, full/empty stalls, reset release skew, VC isolation, and N/E parallelism. Until this model and its invariants are checked, this document remains expected behavior, not a result.
