@@ -714,3 +714,18 @@ A new independent reviewer given only the R7 PNG returned **PASS** for a data-pa
 
 This is direct AI-authored SVG composition outside the production placer/router. It demonstrates that a representational omission (control dependency) can make a clean overview misleading, and that the correction requires diagram semantics plus endpoint checking, not just placement. It is still an L2-specific composition: Bank members remain abstracted; D1–D6 carry indexed endpoints; 64 of 66 control Nets are not drawn; external request boundary arrows and Bank internals are not shown. Geometry-overlap automation and cross-fixture execution are missing, so this does not yet prove a reusable Diagram Architect or complete controller drawing.
 The R7 renderer also serializes the two select-route waypoints and checks that each route is orthogonal and begins/ends on the visible source/destination block boundaries. This strengthens the specific geometric evidence for the added control edges; it is not a general pixel-to-Net geometry verifier.
+
+## 37. Generic diagram-planning rules proposed from the L2 review loop
+
+The R4–R7 sequence suggests the following candidate rules for a reusable Diagram Architect / Visual Planner skill. These are proposals derived from three independent circuits' earlier overview experiments and the L2 R7 blind review; they are not yet validated as production behavior.
+
+1. **Declare the view contract before drawing.** State whether the artifact is a data-path overview, controller architecture, expanded schematic, or operation overlay; identify represented hierarchy, abstraction boundaries, and intentionally omitted controls.
+2. **Do not leave visible decision resources semantically dangling.** If a selector, arbiter, or scheduler is shown, display the control dependency needed to understand its effect on the visible datapath, or explicitly absorb it into a labeled macro. A port/box that appears to be a functional resource must not visually terminate without a reason.
+3. **Preserve indexed identity when abstracting repeated links.** Declare each independent member Net, index, exact source/destination ports, direction, width, and detail view. A bundle is a visual grouping, never an electrical join. Draw true fanout junctions distinctly from crossings.
+4. **Disambiguate units and containment.** For queues, specify depth and payload bits per entry; keep requester outputs inside their declared egress group or draw the boundary explicitly.
+5. **Check the visible geometry as well as the source mapping.** Every explicitly drawn path should be tied to its declared endpoint anchors. Source-Net coverage can pass while the image remains unreadable or misleading; an independent image-only review is still required.
+6. **Keep overview and detail acceptance separate.** A macro overview can be accepted only with an explicit scope and linked endpoint-expanded detail views; do not call it a complete design schematic.
+
+### Proposed cross-fixture acceptance gate
+
+Before claiming these as general harness rules, execute the same Plan-to-view contract without fixture-specific connectivity rewrites on one additional repeated-array design (DMA or NoC), and one non-array parallel design (Vector MAC or Gate-SIMD8). For each, require exact once-only Net classification, endpoint/index/width checks, geometry anchors for displayed paths, no misleading visible dead ends, and a blind image-only review bound to the PNG hash. A failure should identify whether the missing general mechanism is representation planning, route geometry, resource symbol semantics, or view-set validation. Until that experiment passes, the rules above remain learning candidates rather than a validated shared skill.
