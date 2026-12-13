@@ -130,22 +130,55 @@ for (const planPath of planPaths) {
         source: endpoint(net.source),
         sinks: net.sinks.map(endpoint),
         boundary_ports: [net.source, ...net.sinks].filter((terminal) => terminal.instance_id === null).map((terminal) => terminal.port_id),
+        ...(member.endpoint_array_index_map ? { endpoint_array_index_map: member.endpoint_array_index_map, member_index_endpoint: member.member_index_endpoint } : {}),
       }
     })
     const widths = new Set(members.map((member) => member.width_bits))
     assert(widths.size === 1, `${filename}: ${family.id} mixes bus widths; split into separate families`)
     assert(new Set(members.map((member) => member.index)).size === members.length, `${filename}: ${family.id} has duplicate member index`)
     if (members.every((member) => member.index >= 0)) {
-      for (const member of members) {
+      for (let memberPosition = 0; memberPosition < members.length; memberPosition++) {
+        const member = members[memberPosition]
+        const declaredMember = family.members[memberPosition]
         const net = nets.get(member.net_id)
-        const indexedRefs = [net.source, ...net.sinks].flatMap((terminal) => {
+        const terminals = [net.source, ...net.sinks]
+        const indexedRefs = terminals.flatMap((terminal) => {
           if (terminal.instance_id === null) {
             const boundary = boundaryIndex.get(terminal.port_id)
-            return boundary ? [{ id: `@.${terminal.port_id}`, indices: [boundary.index] }] : []
+            return boundary ? [{ id: `@.${terminal.port_id}`, indices: [boundary.index], terminal }] : []
           }
-          return arrayIndex.has(terminal.instance_id) ? [{ id: terminal.instance_id, indices: arrayIndex.get(terminal.instance_id) }] : []
+          return arrayIndex.has(terminal.instance_id) ? [{ id: terminal.instance_id, indices: arrayIndex.get(terminal.instance_id), terminal }] : []
         })
-        if (indexedRefs.length) assert(indexedRefs.every((entry) => entry.indices.includes(member.index)), `${filename}: ${family.id}/${member.net_id} index does not match every indexed endpoint: ${JSON.stringify(indexedRefs)}`)
+        if (declaredMember.endpoint_array_index_map) {
+          assert(declaredMember.member_index_endpoint, `${filename}: ${family.id}/${member.net_id} endpoint map requires member_index_endpoint`)
+          const endpointIds = terminals.map(endpoint)
+          const mapEntries = declaredMember.endpoint_array_index_map
+          const byEndpoint = new Map(mapEntries.map((entry) => [entry.endpoint, entry]))
+          assert(byEndpoint.size === mapEntries.length, `${filename}: ${family.id}/${member.net_id} endpoint map has duplicate endpoints`)
+          for (const ref of indexedRefs.filter((entry) => entry.terminal.instance_id !== null)) {
+            const endpointId = endpoint(ref.terminal)
+            const mapping = byEndpoint.get(endpointId)
+            assert(mapping, `${filename}: ${family.id}/${member.net_id} missing endpoint index map for ${endpointId}`)
+            const targetArray = arrays.get(mapping.array_id)
+            assert(targetArray, `${filename}: ${family.id}/${member.net_id} map references unknown array ${mapping.array_id}`)
+            const target = targetArray.members.find((item) => item.instance_id === ref.terminal.instance_id)
+            assert(target, `${filename}: ${family.id}/${member.net_id} ${endpointId} is not in mapped array ${mapping.array_id}`)
+            assert(target.index === mapping.array_index, `${filename}: ${family.id}/${member.net_id} ${endpointId} index ${target.index} != mapped index ${mapping.array_index}`)
+          }
+          for (const mapping of mapEntries) {
+            assert(endpointIds.includes(mapping.endpoint), `${filename}: ${family.id}/${member.net_id} maps non-endpoint ${mapping.endpoint}`)
+            assert(indexedRefs.some((entry) => endpoint(entry.terminal) === mapping.endpoint && entry.terminal.instance_id !== null), `${filename}: ${family.id}/${member.net_id} map endpoint ${mapping.endpoint} is not a repeated-array endpoint`)
+          }
+          const owner = byEndpoint.get(declaredMember.member_index_endpoint)
+          assert(owner, `${filename}: ${family.id}/${member.net_id} member_index_endpoint has no endpoint index map`)
+          assert(endpointIds.includes(declaredMember.member_index_endpoint), `${filename}: ${family.id}/${member.net_id} member_index_endpoint is not a Net endpoint`)
+          assert(owner.array_index === member.index, `${filename}: ${family.id}/${member.net_id} member index ${member.index} != owner endpoint index ${owner.array_index}`)
+          for (const ref of indexedRefs.filter((entry) => entry.terminal.instance_id === null)) {
+            assert(ref.indices.includes(member.index), `${filename}: ${family.id}/${member.net_id} boundary index mismatch at ${ref.id}`)
+          }
+        } else if (indexedRefs.length) {
+          assert(indexedRefs.every((entry) => entry.indices.includes(member.index)), `${filename}: ${family.id}/${member.net_id} index does not match every indexed endpoint: ${JSON.stringify(indexedRefs.map(({ id, indices }) => ({ id, indices })))}`)
+        }
       }
     }
     assigned.push(...members.map((member) => member.net_id))

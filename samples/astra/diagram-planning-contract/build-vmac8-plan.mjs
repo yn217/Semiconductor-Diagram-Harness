@@ -34,6 +34,22 @@ const interfaces = [
   family('product_pipeline','Each product register output into its matching accumulator adder','product_q'),
   family('accumulator_updates','Each accumulator adder writes its matching lane register','acc_next'),
 ]
+interfaces.push({
+  id:'accumulator_feedback',
+  purpose:'Each accumulator Q fans out to same-lane adder feedback and its adjacent pair reducer input',
+  display:'indexed_bundle',
+  electrical_join:false,
+  members:Array.from({length:8},(_,i)=>({
+    net_id:`acc_feedback${i}`,
+    index:i,
+    member_index_endpoint:`acc${i}.q`,
+    endpoint_array_index_map:[
+      {endpoint:`acc${i}.q`,array_id:'accumulator_register_array',array_index:i,mapping_note:'Feedback member index equals the accumulator lane index.'},
+      {endpoint:`accadd${i}.feedback`,array_id:'accumulator_adder_array',array_index:i,mapping_note:'Local adder feedback uses the same lane index.'},
+      {endpoint:`reduce_l0_${Math.floor(i/2)}.${i%2?'b':'a'}`,array_id:'reduction_pair_array',array_index:Math.floor(i/2),mapping_note:'Pair index is floor(lane index / 2); even lanes use a, odd lanes use b.'}
+    ]
+  }))
+})
 const covered = new Set(interfaces.flatMap(f=>f.members.map(m=>m.net_id)))
 const controls = ['lane_enable','bank_select','acc_clear']
 const hidden = new Set(controls)
@@ -60,7 +76,7 @@ const plan = {
     purpose:'Show the eight parallel MAC lanes, shared coefficient/control resources, accumulator feedback, and balanced reduction tree.',
     audience:'Datapath designers and RTL reviewers',
     scope:'VMAC8 top module; each lane-local resource is visible as a repeated array member; SRAM internals and cycle-level protocol are outside this view.',
-    abstraction:'Retain lane indices and feedback fanout while bundling only same-width one-to-one lane links. Keep the coefficient broadcast as one shared multi-sink Net, control Nets hidden but semantically retained, and each width-changing reduction edge individually named.'
+    abstraction:'Retain lane indices and feedback fanout while bundling same-width lane links. The feedback family uses endpoint-specific index mapping from lane i to pair floor(i/2), with even/odd reducer port identity explicit. Keep the coefficient broadcast as one shared multi-sink Net, control Nets hidden but semantically retained, and each width-changing reduction edge individually named.'
   },
   resource_roles:roles,
   functional_groups:groups,
@@ -87,7 +103,8 @@ const plan = {
     {interface_id:'selected_operands',between:['operand_mux_array','multiplier_array'],intent:'Preserve lane-local selected data paths.'},
     {interface_id:'lane_products',between:['multiplier_array','product_register_array'],intent:'Keep the pipelined product path local to each lane.'},
     {interface_id:'product_pipeline',between:['product_register_array','accumulator_adder_array'],intent:'Preserve per-lane product-to-accumulator relation.'},
-    {interface_id:'accumulator_updates',between:['accumulator_adder_array','accumulator_register_array'],intent:'Keep accumulator state update paths local.'}
+    {interface_id:'accumulator_updates',between:['accumulator_adder_array','accumulator_register_array'],intent:'Keep accumulator state update paths local.'},
+    {interface_id:'accumulator_feedback',between:['accumulator_register_array','reduction'],intent:'Map each local feedback branch and adjacent-pair reduction sink independently; do not electrically join the indexed members.'}
   ]
 }
 for(const role of roles) if(!allIds.has(role.instance_id)) throw new Error(`unknown role ${role.instance_id}`)

@@ -82,7 +82,22 @@
             "type": "object", "additionalProperties": false,
             "required": ["net_id", "index"],
             "properties": {
-              "net_id": { "type": "string" }, "index": { "type": "integer", "minimum": 0 }
+              "net_id": { "type": "string" },
+              "index": { "type": "integer", "minimum": 0 },
+              "member_index_endpoint": { "type": "string", "minLength": 1 },
+              "endpoint_array_index_map": {
+                "type": "array", "minItems": 2,
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["endpoint", "array_id", "array_index", "mapping_note"],
+                  "properties": {
+                    "endpoint": { "type": "string", "minLength": 3 },
+                    "array_id": { "type": "string", "minLength": 1 },
+                    "array_index": { "type": "integer", "minimum": 0 },
+                    "mapping_note": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
             }
           }, "minItems": 2 }
         }

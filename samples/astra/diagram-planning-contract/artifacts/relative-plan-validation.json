@@ -1955,7 +1955,7 @@
     {
       "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
       "plan_id": "vmac8-lane-array-reduction-overview",
-      "plan_sha256": "d56ef6a33e3688bb4eafbb017c322c78cc5a92b71cc37b451ff389cd3848e744",
+      "plan_sha256": "86a665207f93ae081aee88803eef2a929fdd942964872236f441ee4098c89f5a",
       "source_path": "samples/astra/complex-vector-mac/circuit.json",
       "source_sha256": "a4443b2bd7cf829560026d65842ccd1eeb5774fffdf005723c3e4d2d939b236e",
       "module": "vmac8",
@@ -2781,97 +2781,272 @@
               "boundary_ports": []
             }
           ]
+        },
+        {
+          "id": "accumulator_feedback",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "acc_feedback0",
+              "index": 0,
+              "width_bits": 40,
+              "source": "acc0.q",
+              "sinks": [
+                "accadd0.feedback",
+                "reduce_l0_0.a"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc0.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 0,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd0.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 0,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_0.a",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 0,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc0.q"
+            },
+            {
+              "net_id": "acc_feedback1",
+              "index": 1,
+              "width_bits": 40,
+              "source": "acc1.q",
+              "sinks": [
+                "accadd1.feedback",
+                "reduce_l0_0.b"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc1.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 1,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd1.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 1,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_0.b",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 0,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc1.q"
+            },
+            {
+              "net_id": "acc_feedback2",
+              "index": 2,
+              "width_bits": 40,
+              "source": "acc2.q",
+              "sinks": [
+                "accadd2.feedback",
+                "reduce_l0_1.a"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc2.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 2,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd2.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 2,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_1.a",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 1,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc2.q"
+            },
+            {
+              "net_id": "acc_feedback3",
+              "index": 3,
+              "width_bits": 40,
+              "source": "acc3.q",
+              "sinks": [
+                "accadd3.feedback",
+                "reduce_l0_1.b"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc3.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 3,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd3.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 3,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_1.b",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 1,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc3.q"
+            },
+            {
+              "net_id": "acc_feedback4",
+              "index": 4,
+              "width_bits": 40,
+              "source": "acc4.q",
+              "sinks": [
+                "accadd4.feedback",
+                "reduce_l0_2.a"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc4.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 4,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd4.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 4,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_2.a",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 2,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc4.q"
+            },
+            {
+              "net_id": "acc_feedback5",
+              "index": 5,
+              "width_bits": 40,
+              "source": "acc5.q",
+              "sinks": [
+                "accadd5.feedback",
+                "reduce_l0_2.b"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc5.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 5,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd5.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 5,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_2.b",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 2,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc5.q"
+            },
+            {
+              "net_id": "acc_feedback6",
+              "index": 6,
+              "width_bits": 40,
+              "source": "acc6.q",
+              "sinks": [
+                "accadd6.feedback",
+                "reduce_l0_3.a"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc6.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 6,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd6.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 6,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_3.a",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 3,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc6.q"
+            },
+            {
+              "net_id": "acc_feedback7",
+              "index": 7,
+              "width_bits": 40,
+              "source": "acc7.q",
+              "sinks": [
+                "accadd7.feedback",
+                "reduce_l0_3.b"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc7.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 7,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd7.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 7,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_3.b",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 3,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc7.q"
+            }
+          ]
         }
       ],
       "singleton_or_hidden_nets": [
-        {
-          "class": "singleton",
-          "net_id": "acc_feedback0",
-          "kind": "data",
-          "width_bits": 40,
-          "source": "acc0.q",
-          "sinks": [
-            "accadd0.feedback",
-            "reduce_l0_0.a"
-          ]
-        },
-        {
-          "class": "singleton",
-          "net_id": "acc_feedback1",
-          "kind": "data",
-          "width_bits": 40,
-          "source": "acc1.q",
-          "sinks": [
-            "accadd1.feedback",
-            "reduce_l0_0.b"
-          ]
-        },
-        {
-          "class": "singleton",
-          "net_id": "acc_feedback2",
-          "kind": "data",
-          "width_bits": 40,
-          "source": "acc2.q",
-          "sinks": [
-            "accadd2.feedback",
-            "reduce_l0_1.a"
-          ]
-        },
-        {
-          "class": "singleton",
-          "net_id": "acc_feedback3",
-          "kind": "data",
-          "width_bits": 40,
-          "source": "acc3.q",
-          "sinks": [
-            "accadd3.feedback",
-            "reduce_l0_1.b"
-          ]
-        },
-        {
-          "class": "singleton",
-          "net_id": "acc_feedback4",
-          "kind": "data",
-          "width_bits": 40,
-          "source": "acc4.q",
-          "sinks": [
-            "accadd4.feedback",
-            "reduce_l0_2.a"
-          ]
-        },
-        {
-          "class": "singleton",
-          "net_id": "acc_feedback5",
-          "kind": "data",
-          "width_bits": 40,
-          "source": "acc5.q",
-          "sinks": [
-            "accadd5.feedback",
-            "reduce_l0_2.b"
-          ]
-        },
-        {
-          "class": "singleton",
-          "net_id": "acc_feedback6",
-          "kind": "data",
-          "width_bits": 40,
-          "source": "acc6.q",
-          "sinks": [
-            "accadd6.feedback",
-            "reduce_l0_3.a"
-          ]
-        },
-        {
-          "class": "singleton",
-          "net_id": "acc_feedback7",
-          "kind": "data",
-          "width_bits": 40,
-          "source": "acc7.q",
-          "sinks": [
-            "accadd7.feedback",
-            "reduce_l0_3.b"
-          ]
-        },
         {
           "class": "singleton",
           "net_id": "weight_broadcast",
@@ -3151,6 +3326,14 @@
             "accumulator_register_array"
           ],
           "intent": "Keep accumulator state update paths local."
+        },
+        {
+          "interface_id": "accumulator_feedback",
+          "between": [
+            "accumulator_register_array",
+            "reduction"
+          ],
+          "intent": "Map each local feedback branch and adjacent-pair reduction sink independently; do not electrically join the indexed members."
         }
       ],
       "absolute_coordinates": "none",

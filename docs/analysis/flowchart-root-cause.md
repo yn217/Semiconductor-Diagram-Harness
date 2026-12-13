@@ -341,3 +341,11 @@ VMACの`acc_feedback_i`はlane iのAccumulator Qから、同一laneの`accaddi.f
 - production CLI/EngineはPlanを読み込まず、配置・配線・Rendererへ実行していない。VMAC8のPlan画像、detail view、AI-directとの同条件比較、独立視覚評価は未実施。
 - AXI fixtureへの適用は未実施。よってハーネスの汎用性や利用可能品質の結論ではない。
 
+
+### Endpoint-specific index mapを用いた契約拡張（2026-12-13）
+
+同一family memberの全array endpointに同じindexを要求していたvalidatorへ、任意の`member_index_endpoint`と`endpoint_array_index_map`を追加し、VMAC8 accumulator feedbackのfanoutを実際にindexed familyとして表現できるようにした。各Net memberはlane indexの所有endpointを明示し、すべてのrepeated endpointについてarray id/indexを列挙する。validatorは端点がそのNetのsource/sinkに実在すること、array参照が有効であること、Circuit IRに記録されたarray indexとdeclared indexが一致することを検査する。従来Planではこの追加情報を必須にしないため、L2/DMA/NoCは変更せず通過した。
+
+VMAC8の8 feedback Netは`acc_feedback_i`ごとに`acc_i.q`と`accadd_i.feedback`を同一lane indexへ、`reduce_l0_floor(i/2).a|b`をpair indexと該当portへ個別に対応づけた。Plan内の`mapping_note`は説明文であり、式自体をvalidatorが解釈するわけではない。`check.mjs`がfixture固有の隣接lane/reduction期待値を独立に確認し、Plan validatorは宣言値と実Net/array endpointを照合する、という責務分離である。4 fixtureの全matrix validationとVMAC8 topological checkerはpassした。再現・成果は[`diagram-planning-contract`](../../samples/astra/diagram-planning-contract/README.md)。
+
+この拡張はcoordinate-free contractとendpoint mapの検査能力を広げるが、production layoutへPlanを渡していない。したがって、feedback bundleを正しく理解して表示できること、図面が読みやすくなること、index formulaの意味が任意設計でも正しいことまでは証明しない。production Plan executor、同じmapからのoverview/expanded detail生成、独立画像レビュー、AXI適用は残る。

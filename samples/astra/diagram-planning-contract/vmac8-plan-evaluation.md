@@ -1,38 +1,33 @@
-# VMAC8 relative Plan extension: fanout/index limitation
+# VMAC8 relative Plan extension: endpoint-specific array mappings
 
-Input: `samples/astra/complex-vector-mac/circuit.json`, revision `vmac8-v1`, SHA-256 `a4443b2bd7cf829560026d65842ccd1eeb5774fffdf005723c3e4d2d939b236e`. The fixture is synthetic, not RTL-verified. Plan: `vmac8-overview.json`; generated from the source by `build-vmac8-plan.mjs`.
+Input: `samples/astra/complex-vector-mac/circuit.json`, revision `vmac8-v1`, SHA-256 `a4443b2bd7cf829560026d65842ccd1eeb5774fffdf005723c3e4d2d939b236e`. This is a synthetic fixture, not RTL-verified. Plan: `vmac8-overview.json`; generation: `build-vmac8-plan.mjs`.
 
-## Plan coverage
+## Plan coverage and checks
 
-The coordinate-free L2/DMA/NoC contract also describes a structurally different 8-lane Vector MAC:
-
-- 67 resource roles; all top-level instances resolved.
-- 9 repeated arrays: activation SRAMs, residual SRAMs, operand MUXes, multipliers, product FFs, accumulator adders, accumulator FFs, level-0 reduction adders, and level-1 reduction adders.
-- 48 Net IDs in six eight-lane, same-width indexed families.
-- 19 individual singleton Nets and 3 hidden-but-retained control Nets; exact coverage 70/70.
-- Accumulator feedback remains explicit as eight multi-sink Nets. Each Net preserves its local same-lane feedback sink and its cross-index reduction sink in the validation output.
+- 67 resource roles; every source instance resolves.
+- 9 repeated arrays: seven eight-lane arrays plus the four-member and two-member reduction levels.
+- 7 indexed families with 56 Net IDs: six regular one-to-one lane families plus eight accumulator feedback fanouts.
+- 11 singleton Nets and 3 hidden-but-retained control Nets. Total coverage is 70/70.
+- Each `acc_feedback_i` retains all three endpoints: `acc_i.q`, `accadd_i.feedback`, and `reduce_l0_floor(i/2).a|b`.
+- `member_index_endpoint` identifies the lane index carried by a feedback family member. `endpoint_array_index_map` explicitly maps every repeated endpoint to its array and actual member index, including pair index `floor(i/2)`; exact terminal IDs retain the even/odd reducer port (`a`/`b`).
+- The VMAC8 topology check passes 67 instances/70 Nets, including feedback/reduction membership. The four-fixture Plan matrix passes the schema/source mapping validator.
 
 Reproduce:
 
 ```powershell
 node samples/astra/diagram-planning-contract/build-vmac8-plan.mjs
-node samples/astra/diagram-planning-contract/validate-plans.mjs samples/astra/diagram-planning-contract/vmac8-overview.json
-```
-
-Full four-fixture regression:
-
-```powershell
+node samples/astra/complex-vector-mac/check.mjs
 node samples/astra/diagram-planning-contract/validate-plans.mjs
 ```
 
-Captured VMAC-only result: `artifacts/vmac8-plan-validation.json`. Captured full matrix: `artifacts/relative-plan-validation.json`.
+VMAC-only captured result: `artifacts/vmac8-plan-validation.json`. Four-fixture result: `artifacts/relative-plan-validation.json`.
 
-## Rejected bundle proposal exposed a schema limitation
+## Why the endpoint map was added
 
-The initial Plan grouped `acc_feedback0..7` as one eight-member indexed family with member index equal to lane index. Validator rejected it at `acc_feedback1` because `acc1` and `accadd1` have index 1, while the other sink is `reduce_l0_0` (pair index 0). For general lane `i`, the reducer index is `floor(i/2)` and reducer port is `a` for even `i`, `b` for odd `i`. The current contract's one integer member index implicitly requires every repeated-array endpoint of that Net to have the same index. It cannot express this valid many-to-many index transform in the bundle declaration.
+The first Plan attempted to give each `acc_feedback_i` only a single family index. Validation correctly rejected `acc_feedback1`: its lane arrays use index 1, but its reduction sink is `reduce_l0_0.b` (pair index 0). The old invariant that every repeated endpoint shares one member index could not represent this legal fanout. The optional endpoint-specific map now retains that strict same-index validation for existing families while allowing explicit per-endpoint mappings for cross-index fanout. All previous L2/DMA/NoC plans still pass unchanged.
 
-The accepted Plan therefore keeps all eight accumulator feedback Nets as individual singleton Net records rather than inventing a misleading bundle. Their exact endpoints and width remain validated, but the family-level index transform is not declaratively modeled. This is evidence of a plan-schema/validator gap, not a Circuit IR failure. A future plan contract needs endpoint-specific mappings (or an explicit index transform such as lane `i` → reducer `floor(i/2)`, reducer port `i mod 2`) before these fanout Nets can be safely abstracted.
+The validator verifies each mapped endpoint is an actual source/sink of that Net and that its declared array/index matches the source Circuit IR. It does **not** infer or prove the textual `mapping_note`; the fixture-specific topology checker verifies the accumulator fanout and reduction contract. The Net remains one independent fanout Net and does not electrically join unrelated family members.
 
 ## Limits
 
-This is a schema and endpoint-mapping result only. No view was rendered, no layout feasibility was tested, and no visual review was performed. It does not show that the production Engine accepts Diagram Plans, that these relationships produce a better diagram, or that the synthetic architecture is RTL-correct.
+This remains a coordinate-free schema and endpoint-mapping experiment. No Diagram Plan was executed through placement, pin assignment, routing, SVG/PNG rendering, or image-only review. It does not prove a more readable view, production Engine integration, RTL correctness, or plan genericity for arbitrary fanout transforms. The next evidence step is a Plan-consuming renderer with expanded/overview views derived from the same endpoint mapping, followed by independent review. AXI remains unevaluated in this contract.
