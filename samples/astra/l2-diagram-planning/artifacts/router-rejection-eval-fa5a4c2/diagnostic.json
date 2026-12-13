@@ -1,0 +1,585 @@
+{
+  "input": "samples/results/L2C",
+  "work": "samples/astra/l2-diagram-planning/artifacts/router-diagnostic-L2C-fa5a4c2",
+  "instrumented_source_revision": "fa5a4c2c66ce0dba5701c02dd0073ba5f41fac3c",
+  "diagnostic_net_ids": [
+    "cmd1",
+    "cmd3",
+    "req1",
+    "fill1"
+  ],
+  "exit_code": 1,
+  "stderr_without_diagnostics": "FAIL: no feasible placement [{\"variant\":\"center\",\"error\":\"no automatic route cmd3\"},{\"variant\":\"right\",\"error\":\"no automatic route cmd3\"},{\"variant\":\"fold\",\"error\":\"no automatic route cmd3\"},{\"variant\":\"grid\",\"error\":\"no automatic route cmd3\"},{\"variant\":\"columns\",\"error\":\"no automatic route cmd3\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":true,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"node overlap ret mem\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":48,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":true,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":52,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":60,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":90,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":110,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":90,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":112,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":34,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":46,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":20,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":28,\"blockGap\":26},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":20},\"error\":\"no automatic route cmd1\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":34},\"error\":\"no automatic route cmd1\"}]",
+  "diagnostics": [
+    {
+      "id": "cmd3",
+      "start": [
+        234,
+        624
+      ],
+      "end": [
+        0,
+        208
+      ],
+      "source": {
+        "x": 210,
+        "y": 607,
+        "w": 48,
+        "h": 34
+      },
+      "destination": {
+        "x": -37.5,
+        "y": 191,
+        "w": 75,
+        "h": 34
+      },
+      "obstacles": 14,
+      "wires": 20,
+      "attempts": 877,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 533,
+        "crossing_clearance": 177,
+        "short_segment": 130,
+        "parallel_wire_overlap": 36
+      }
+    },
+    {
+      "id": "cmd3",
+      "start": [
+        468,
+        624
+      ],
+      "end": [
+        0,
+        208
+      ],
+      "source": {
+        "x": 444,
+        "y": 607,
+        "w": 48,
+        "h": 34
+      },
+      "destination": {
+        "x": -37.5,
+        "y": 191,
+        "w": 75,
+        "h": 34
+      },
+      "obstacles": 14,
+      "wires": 20,
+      "attempts": 877,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 507,
+        "crossing_clearance": 229,
+        "short_segment": 88,
+        "parallel_wire_overlap": 52
+      }
+    },
+    {
+      "id": "cmd3",
+      "start": [
+        0,
+        624
+      ],
+      "end": [
+        0,
+        208
+      ],
+      "source": {
+        "x": -24,
+        "y": 607,
+        "w": 48,
+        "h": 34
+      },
+      "destination": {
+        "x": -37.5,
+        "y": 191,
+        "w": 75,
+        "h": 34
+      },
+      "obstacles": 14,
+      "wires": 20,
+      "attempts": 875,
+      "rejected": {
+        "obstacle": 409,
+        "non_orthogonal": 69,
+        "short_segment": 262,
+        "crossing_clearance": 75,
+        "parallel_wire_overlap": 60
+      }
+    },
+    {
+      "id": "cmd3",
+      "start": [
+        312,
+        312
+      ],
+      "end": [
+        468,
+        104
+      ],
+      "source": {
+        "x": 288,
+        "y": 295,
+        "w": 48,
+        "h": 34
+      },
+      "destination": {
+        "x": 430.5,
+        "y": 87,
+        "w": 75,
+        "h": 34
+      },
+      "obstacles": 14,
+      "wires": 20,
+      "attempts": 878,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 569,
+        "crossing_clearance": 114,
+        "short_segment": 128,
+        "parallel_wire_overlap": 66
+      }
+    },
+    {
+      "id": "cmd3",
+      "start": [
+        936,
+        0
+      ],
+      "end": [
+        312,
+        0
+      ],
+      "source": {
+        "x": 912,
+        "y": -17,
+        "w": 48,
+        "h": 34
+      },
+      "destination": {
+        "x": 274.5,
+        "y": -17,
+        "w": 75,
+        "h": 34
+      },
+      "obstacles": 14,
+      "wires": 18,
+      "attempts": 794,
+      "rejected": {
+        "obstacle": 409,
+        "non_orthogonal": 96,
+        "short_segment": 212,
+        "crossing_clearance": 49,
+        "parallel_wire_overlap": 28
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        277
+      ],
+      "end": [
+        453.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        589
+      ],
+      "end": [
+        453.5,
+        488
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 825,
+        "short_segment": 65
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        277
+      ],
+      "end": [
+        453.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        797,
+        277
+      ],
+      "end": [
+        454.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        813,
+        277
+      ],
+      "end": [
+        462.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 890,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 779,
+        "short_segment": 110
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        777,
+        277
+      ],
+      "end": [
+        441.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        837,
+        277
+      ],
+      "end": [
+        481.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        277
+      ],
+      "end": [
+        453.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        277
+      ],
+      "end": [
+        453.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        277
+      ],
+      "end": [
+        453.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        277
+      ],
+      "end": [
+        453.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        301
+      ],
+      "end": [
+        453.5,
+        252
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 890,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 784,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        253
+      ],
+      "end": [
+        453.5,
+        212
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 890,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 805,
+        "short_segment": 84
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        277
+      ],
+      "end": [
+        453.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    },
+    {
+      "id": "cmd1",
+      "start": [
+        795,
+        277
+      ],
+      "end": [
+        453.5,
+        232
+      ],
+      "source": {
+        "w": 0,
+        "h": 0
+      },
+      "destination": {
+        "w": 0,
+        "h": 0
+      },
+      "obstacles": 14,
+      "wires": 16,
+      "attempts": 891,
+      "rejected": {
+        "non_orthogonal": 1,
+        "obstacle": 785,
+        "short_segment": 105
+      }
+    }
+  ]
+}

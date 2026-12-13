@@ -274,3 +274,19 @@ P0のgate-level評価について、既存のpruned-slice診断を新しい出�
 対象routeは`a_q0`、`b_in0`、`b_in1`。自動配置candidate summaryは`a_q0`/`b_in0`/`b_in1`のroute失敗と`b_q0`のlabel-space失敗を報告する。各candidate routeの棄却は上記のいずれかに分類され、obstacle collisionが最大要因だった。2-sliceで最大53件、8-sliceで最大80件のoccupancy wire entry（group境界予約を含む）がroute searchに存在し、obstacle数はそれぞれ30、114だった。
 
 コードでは`structuredPlan()`がgroup・layer・pin alignmentを含む配置を作った後、`layout()`が逐次`findRoute()`を呼び、Routerはlimited elbow/track candidatesを障害物と既存wireのclearanceに照らして探索する。よって今回のsynthetic gate fixtureでは、**配置で利用可能な通路を残せていない状態と、有限候補だけを探索するRouterの協調不足**がroute failureに直結する、という因果証拠を得た。配置単独またはRouter単独が根因だとまでは分離していない。L2/VMACやRTL由来回路でも同様にinstrumentして汎用性を確認する必要がある。
+
+### L2CでのRouter棄却要因の隔離計測（2026-12-13）
+
+Gate SIMDの計測スクリプトをL2C fixtureにも適用し、使い捨てコピー内の`findRoute()`にのみ棄却カウンタを追加した。fixtureは14 instances/22 Nets、入力`circuit.json`のSHA-256は`74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3`。計測元Engineは`fa5a4c2c66ce0dba5701c02dd0073ba5f41fac3c`。生成コマンドと全ログは[`router-rejection-eval-fa5a4c2/`](../../samples/astra/l2-diagram-planning/artifacts/router-rejection-eval-fa5a4c2/)に保存した。
+
+| 棄却理由 | 候補数 | 割合 |
+|---|---:|---:|
+| obstacle collision | 14,255 | 80.7% |
+| crossing clearance | 644 | 3.6% |
+| short segment | 2,339 | 13.2% |
+| parallel wire overlap | 242 | 1.4% |
+| non-orthogonal | 183 | 1.0% |
+| **合計** | **17,663** | **100%** |
+
+失敗route searchは`cmd3`が5回、`cmd1`が15回。全placement candidateが失敗し、画像は生成されなかった。spread structured案の一つでは別途`node overlap ret mem`も起きた。Gate SIMDでもobstacle collisionが最大要因だったため、異なる合成fixtureで「配置後にRouterが利用可能な経路候補を見つけられない」現象は再現した。一方、これはplacementとfinite-candidate routerの協調状態を計測したもので、placement単独またはrouter単独の根因を証明しない。Group境界の占有予約や既存wireも障害物側の条件に含まれる。RTL由来の回路への一般化、画像品質の評価、候補経路数と品質の関係は未確認である。したがって視覚品質の結論には使わず、現行実装では作図まで到達できない再現可能な失敗として扱う。
+
