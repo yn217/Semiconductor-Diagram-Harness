@@ -1,6 +1,6 @@
 {
   "status": "PASS_SYNTHETIC_CONTRACT_VECTORS_ONLY",
-  "fixture_revision": "hbm4pc-eval-v1",
+  "fixture_revision": "hbm4pc-eval-v2",
   "assumptions": {
     "pseudoChannels": 4,
     "banksPerPc": 16,
@@ -13,6 +13,7 @@
     "row-conflict write explicitly orders close, activate, write",
     "two PCs in one pair contend for one CAC grant while another pair proceeds",
     "tagged read response returns to the requester and tag that issued it",
+    "out-of-order tagged responses retire only the matching client tag on delivery",
     "duplicate outstanding tag is rejected",
     "reserved opcode is rejected",
     "misaligned line address is rejected",
@@ -22,7 +23,7 @@
     "refresh-due PC is held while eligible peer can receive the pair grant",
     "partial line mask and nonzero reserved field are rejected"
   ],
-  "count": 12,
+  "count": 13,
   "limitations": [
     "Reference model only; not RTL, JEDEC timing verification, or vendor-controller behavior.",
     "Command sequencing is symbolic; all cycle timings, turnarounds, refresh interval and bank timing values are unspecified.",

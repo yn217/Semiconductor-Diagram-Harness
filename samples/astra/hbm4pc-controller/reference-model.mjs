@@ -72,6 +72,13 @@ function accept(queueState, txn) {
   return { accepted: true, pc }
 }
 
+function deliverResponse(queueState, response) {
+  const outstanding = queueState.outstanding.get(response.client)
+  if (!outstanding?.has(response.tag)) return { accepted: false, reason: 'unknown_response_tag' }
+  outstanding.delete(response.tag)
+  return { accepted: true, response: { ...response } }
+}
+
 const vectorResults = []
 function vector(name, fn) {
   fn()
@@ -105,6 +112,17 @@ vector('tagged read response returns to the requester and tag that issued it', (
   assert.equal(response.client, 1)
   assert.equal(response.tag, 0x35)
   assert.equal(response.dataBits, 256)
+})
+vector('out-of-order tagged responses retire only the matching client tag on delivery', () => {
+  const state = { outstanding: new Map(), reqCount: [0, 0, 0, 0], writeCount: [0, 0, 0, 0] }
+  for (const request of [txn({ client: 0, pc: 0, tag: 10 }), txn({ client: 0, pc: 3, tag: 11 }), txn({ client: 1, pc: 2, tag: 10 })])
+    assert.equal(accept(state, request).accepted, true)
+  const laterAccepted = deliverResponse(state, { client: 0, tag: 11, kind: 'read', dataBits: 256 })
+  assert.deepEqual(laterAccepted, { accepted: true, response: { client: 0, tag: 11, kind: 'read', dataBits: 256 } })
+  assert.equal(state.outstanding.get(0).has(10), true)
+  assert.equal(state.outstanding.get(1).has(10), true)
+  assert.equal(accept(state, txn({ client: 0, pc: 1, tag: 11 })).accepted, true, 'a delivered tag can be reused')
+  assert.deepEqual(deliverResponse(state, { client: 0, tag: 0xff }), { accepted: false, reason: 'unknown_response_tag' })
 })
 vector('duplicate outstanding tag is rejected', () => {
   const state = { outstanding: new Map([[0, new Set([9])]]), reqCount: [0, 0, 0, 0], writeCount: [0, 0, 0, 0] }
@@ -142,7 +160,7 @@ vector('partial line mask and nonzero reserved field are rejected', () => {
 
 const report = {
   status: 'PASS_SYNTHETIC_CONTRACT_VECTORS_ONLY',
-  fixture_revision: 'hbm4pc-eval-v1',
+  fixture_revision: 'hbm4pc-eval-v2',
   assumptions: CONFIG,
   vectors: vectorResults,
   count: vectorResults.length,

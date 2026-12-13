@@ -66,6 +66,27 @@ function checkModule(m) {
 for (const m of circuit.modules) checkModule(m)
 
 const top = modules.get(circuit.top_module_id)
+const topInstances = new Map(top.instances.map((i) => [i.id, i]))
+const topNet = (id, source, ...sinks) => {
+  const n = top.nets.find((x) => x.id === id)
+  assert.ok(n, `hbm4pc: missing Net ${id}`)
+  assert.deepEqual(n.source, source, `${id}: unexpected source`)
+  for (const sink of sinks) assert.ok(n.sinks.some((x) => endpointKey(x) === endpointKey(sink)), `${id}: missing sink ${endpointKey(sink)}`)
+  return n
+}
+assert.ok(topInstances.has('request_tag_key'))
+assert.ok(topInstances.has('outstanding_tag_table'))
+assert.ok(topInstances.has('request_accept_handshake'))
+assert.ok(topInstances.has('client0_response_tag_key') && topInstances.has('client1_response_tag_key'))
+assert.ok(topInstances.get('issue_accept').ports.some((p) => p.id === 'tag_available' && p.direction === 'in'))
+topNet('request_tag_key_to_table', { instance_id: 'request_tag_key', port_id: 'key' }, { instance_id: 'outstanding_tag_table', port_id: 'lookup_key' }, { instance_id: 'outstanding_tag_table', port_id: 'allocate_key' })
+topNet('tag_available_for_issue', { instance_id: 'outstanding_tag_table', port_id: 'can_allocate' }, { instance_id: 'issue_accept', port_id: 'tag_available' })
+topNet('request_accept_pulse', { instance_id: 'request_accept_handshake', port_id: 'accepted' }, { instance_id: 'outstanding_tag_table', port_id: 'allocate' })
+for (const c of [0, 1]) {
+  topNet(`client${c}_response_tag_for_retire`, { instance_id: `client${c}_response_tag_key`, port_id: 'key' }, { instance_id: 'outstanding_tag_table', port_id: `retire${c}_key` })
+  topNet(`client${c}_response_valid`, { instance_id: `client${c}_response_q`, port_id: 'valid' }, { instance_id: 'outstanding_tag_table', port_id: `retire${c}_valid` })
+  topNet(`client${c}_response_ready`, { instance_id: null, port_id: `client${c}_response_ready` }, { instance_id: 'outstanding_tag_table', port_id: `retire${c}_ready` })
+}
 const pairs = top.instances.filter((i) => i.module_ref === 'controller_pair')
 assert.equal(pairs.length, 2, 'expected two 2-PC controller pairs')
 for (const [pairNo, pairInst] of pairs.entries()) {
@@ -98,7 +119,7 @@ assert.ok(pc.nets.some((n) => n.id === 'refresh_due_signal' && n.sinks.some((e) 
 
 const leaves = top.instances.filter((i) => i.type !== 'module').length +
   pairs.length * (modules.get('controller_pair').instances.filter((i) => i.type !== 'module').length + 2 * pc.instances.length)
-assert.equal(leaves, 108, `elaborated leaf count ${leaves}, expected 108`) 
+assert.equal(leaves, 113, `elaborated leaf count ${leaves}, expected 113`)
 assert.ok(leaves >= 80 && leaves <= 150, 'resource inventory outside target range')
 assert.equal(pairs.length * 2, 4, 'expected four pseudo-channels')
 

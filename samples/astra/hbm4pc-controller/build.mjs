@@ -260,6 +260,13 @@ function buildTop(pairPorts) {
     data('request', 'out', 96), ctrl('client', 'out'), ctrl('is_write', 'out'), ctrl('valid', 'out'), ctrl('grant0', 'out'), ctrl('grant1', 'out'),
   ], 'per-client queue ordering; round-robin on eligible requests')
   addResource(m, 'append_client_tag', 'compute', 'Append requester identity', [data('request', 'in', 96), ctrl('client', 'in'), data('tagged_request', 'out', 97)])
+  addResource(m, 'request_tag_key', 'compute', 'Form requester plus transaction-tag key', [data('request', 'in', 96), ctrl('client', 'in'), data('key', 'out', 9)], 'key = {client_id, request.tag[7:0]}')
+  addResource(m, 'outstanding_tag_table', 'memory', 'Outstanding tag scoreboard', [
+    clock, reset, data('lookup_key', 'in', 9), ctrl('query_valid', 'in'), ctrl('can_allocate', 'out'),
+    data('allocate_key', 'in', 9), ctrl('allocate', 'in'),
+    data('retire0_key', 'in', 9), ctrl('retire0_valid', 'in'), ctrl('retire0_ready', 'in'),
+    data('retire1_key', 'in', 9), ctrl('retire1_valid', 'in'), ctrl('retire1_ready', 'in'),
+  ], '512-bit {client,tag} bitmap; two per-client outstanding counters capped at 16; allocate on accepted request, retire on client response handshake')
   addResource(m, 'pc_address_router', 'switch', 'Address decode / 1-to-4 PC router', [
     data('request', 'in', 97), ctrl('valid', 'in'),
     ...[0, 1, 2, 3].flatMap((n) => [ctrl(`ready${n}`, 'in'), data(`req${n}`, 'out', 97), ctrl(`valid${n}`, 'out')]),
@@ -274,13 +281,16 @@ function buildTop(pairPorts) {
     ...[0, 1, 2, 3].flatMap((n) => [ctrl(`ready${n}`, 'in'), data(`data${n}`, 'out', 256), ctrl(`valid${n}`, 'out')]),
     ctrl('ready', 'out'),
   ], 'keeps write line paired with its routed command')
-  addResource(m, 'issue_accept', 'control', 'Request and write-data acceptance gate', [ctrl('request_ready', 'in'), ctrl('is_write', 'in'), ctrl('write_ready', 'in'), ctrl('ready', 'out')], 'read needs request space; write also needs matched data')
+  addResource(m, 'issue_accept', 'control', 'Request and write-data acceptance gate', [ctrl('request_ready', 'in'), ctrl('is_write', 'in'), ctrl('write_ready', 'in'), ctrl('tag_available', 'in'), ctrl('ready', 'out')], 'requires request space, unique outstanding tag/capacity, and matched write data')
+  addResource(m, 'request_accept_handshake', 'control', 'Accepted request pulse', [ctrl('valid', 'in'), ctrl('ready', 'in'), ctrl('accepted', 'out')], 'accepted = valid && ready; scoreboard allocates only on this pulse')
   addResource(m, 'response_router', 'switch', 'Four-PC response collection / client demux', [
     ...[0, 1, 2, 3].flatMap((n) => [data(`response${n}`, 'in', 272), ctrl(`valid${n}`, 'in'), ctrl(`ready${n}`, 'out')]),
     data('client0', 'out', 272), ctrl('client0_valid', 'out'), data('client1', 'out', 272), ctrl('client1_valid', 'out'),
   ], 'routes using the requester bit carried with the tag')
   addResource(m, 'client0_response_q', 'fifo', 'Client 0 response queue', [clock, reset, data('din', 'in', 272), ctrl('push', 'in'), data('dout', 'out', 272), ctrl('valid', 'out'), ctrl('ready', 'in')])
   addResource(m, 'client1_response_q', 'fifo', 'Client 1 response queue', [clock, reset, data('din', 'in', 272), ctrl('push', 'in'), data('dout', 'out', 272), ctrl('valid', 'out'), ctrl('ready', 'in')])
+  addResource(m, 'client0_response_tag_key', 'compute', 'Extract Client 0 response tag key', [data('response', 'in', 272), data('key', 'out', 9)], 'client_id is fixed to 0; extracts response tag[7:0]')
+  addResource(m, 'client1_response_tag_key', 'compute', 'Extract Client 1 response tag key', [data('response', 'in', 272), data('key', 'out', 9)], 'client_id is fixed to 1; extracts response tag[7:0]')
   addResource(m, 'reset_qualifier', 'control', 'Common reset qualification', [p('reset_in', 'in', 1, 'reset'), p('reset_out', 'out', 1, 'reset')], 'selected evaluation reset abstraction')
   addModuleInstance(m, 'controller_pair0', 'Controller pair 0 / PC0 + PC1', 'controller_pair', pairPorts)
   addModuleInstance(m, 'controller_pair1', 'Controller pair 1 / PC2 + PC3', 'controller_pair', pairPorts)
@@ -299,14 +309,16 @@ function buildTop(pairPorts) {
     W(`client${c}_write_data`, `client${c}_write_q.dout`, `write_client_select.data${c}`)
     W(`client${c}_write_valid`, `client${c}_write_q.valid`, `write_client_select.valid${c}`)
     W(`client${c}_write_pop`, `write_client_select.ready${c}`, `client${c}_write_q.pop`)
-    W(`client${c}_response_data`, `client${c}_response_q.dout`, `@.client${c}_response`)
-    W(`client${c}_response_valid`, `client${c}_response_q.valid`, `@.client${c}_response_valid`)
-    W(`client${c}_response_ready`, `@.client${c}_response_ready`, `client${c}_response_q.ready`)
+    W(`client${c}_response_data`, `client${c}_response_q.dout`, `@.client${c}_response`, `client${c}_response_tag_key.response`)
+    W(`client${c}_response_tag_for_retire`, `client${c}_response_tag_key.key`, `outstanding_tag_table.retire${c}_key`)
+    W(`client${c}_response_valid`, `client${c}_response_q.valid`, `@.client${c}_response_valid`, `outstanding_tag_table.retire${c}_valid`)
+    W(`client${c}_response_ready`, `@.client${c}_response_ready`, `client${c}_response_q.ready`, `outstanding_tag_table.retire${c}_ready`)
   }
-  W('master_selected_request', 'master_rr.request', 'append_client_tag.request')
-  W('master_selected_client', 'master_rr.client', 'append_client_tag.client', 'write_client_select.client')
+  W('master_selected_request', 'master_rr.request', 'append_client_tag.request', 'request_tag_key.request')
+  W('master_selected_client', 'master_rr.client', 'append_client_tag.client', 'request_tag_key.client', 'write_client_select.client')
+  W('request_tag_key_to_table', 'request_tag_key.key', 'outstanding_tag_table.lookup_key', 'outstanding_tag_table.allocate_key')
   W('master_selected_write', 'master_rr.is_write', 'write_client_select.is_write', 'issue_accept.is_write')
-  W('master_request_valid', 'master_rr.valid', 'pc_address_router.valid')
+  W('master_request_valid', 'master_rr.valid', 'pc_address_router.valid', 'outstanding_tag_table.query_valid', 'request_accept_handshake.valid')
   W('tagged_request', 'append_client_tag.tagged_request', 'pc_address_router.request')
   for (const n of [0, 1, 2, 3]) {
     const pair = n < 2 ? 0 : 1
@@ -333,7 +345,9 @@ function buildTop(pairPorts) {
   W('selected_write_data', 'write_client_select.data', 'write_pc_router.data')
   W('selected_write_valid', 'write_client_select.valid', 'write_pc_router.valid')
   W('write_data_ready', 'write_pc_router.ready', 'issue_accept.write_ready', 'write_client_select.ready')
-  W('request_acceptance', 'issue_accept.ready', 'master_rr.ready')
+  W('tag_available_for_issue', 'outstanding_tag_table.can_allocate', 'issue_accept.tag_available')
+  W('request_acceptance', 'issue_accept.ready', 'master_rr.ready', 'request_accept_handshake.ready')
+  W('request_accept_pulse', 'request_accept_handshake.accepted', 'outstanding_tag_table.allocate')
   W('client0_response_route', 'response_router.client0', 'client0_response_q.din')
   W('client0_response_route_valid', 'response_router.client0_valid', 'client0_response_q.push')
   W('client1_response_route', 'response_router.client1', 'client1_response_q.din')
@@ -344,13 +358,14 @@ function buildTop(pairPorts) {
   W('controller_pair1_cac_valid', 'controller_pair1.cac_valid', '@.pair1_cac_valid')
   W('controller_pair0_cac_ready', '@.pair0_cac_ready', 'controller_pair0.cac_ready')
   W('controller_pair1_cac_ready', '@.pair1_cac_ready', 'controller_pair1.cac_ready')
-  W('clock_fanout', '@.clk', 'client0_req_q.clk', 'client1_req_q.clk', 'client0_write_q.clk', 'client1_write_q.clk', 'client0_response_q.clk', 'client1_response_q.clk', 'master_rr.clk', 'controller_pair0.clk', 'controller_pair1.clk')
+  W('clock_fanout', '@.clk', 'client0_req_q.clk', 'client1_req_q.clk', 'client0_write_q.clk', 'client1_write_q.clk', 'client0_response_q.clk', 'client1_response_q.clk', 'outstanding_tag_table.clk', 'master_rr.clk', 'controller_pair0.clk', 'controller_pair1.clk')
   W('reset_input', '@.rst', 'reset_qualifier.reset_in')
-  W('qualified_reset', 'reset_qualifier.reset_out', 'client0_req_q.rst', 'client1_req_q.rst', 'client0_write_q.rst', 'client1_write_q.rst', 'client0_response_q.rst', 'client1_response_q.rst', 'master_rr.rst', 'controller_pair0.rst', 'controller_pair1.rst')
+  W('qualified_reset', 'reset_qualifier.reset_out', 'client0_req_q.rst', 'client1_req_q.rst', 'client0_write_q.rst', 'client1_write_q.rst', 'client0_response_q.rst', 'client1_response_q.rst', 'outstanding_tag_table.rst', 'master_rr.rst', 'controller_pair0.rst', 'controller_pair1.rst')
   addGroup(m, 'requestFrontEnd', 'Requester queues and arbitration', ['client0_req_q', 'client1_req_q', 'client0_write_q', 'client1_write_q', 'master_rr', 'append_client_tag'], 'Preserves client identity and request/write-data ownership')
+  addGroup(m, 'tagLifecycle', 'Outstanding tag allocation and retirement', ['request_tag_key', 'outstanding_tag_table', 'request_accept_handshake', 'client0_response_tag_key', 'client1_response_tag_key'], 'Owns per-client uniqueness from accepted request through delivered response')
   addGroup(m, 'pcRouting', 'Address and write-data distribution', ['pc_address_router', 'write_client_select', 'write_pc_router', 'issue_accept'], 'Maps command and its optional write line to the same PC')
   addGroup(m, 'controllers', 'Two shared-CAC controller pairs', ['controller_pair0', 'controller_pair1'], 'Each pair arbitrates CAC while retaining two independent DQ interfaces')
-  addGroup(m, 'responsePath', 'Tagged response collection and reset', ['response_router', 'client0_response_q', 'client1_response_q', 'reset_qualifier'], 'Routes return to the recorded requester')
+  addGroup(m, 'responsePath', 'Tagged response collection and reset', ['response_router', 'client0_response_q', 'client1_response_q', 'reset_qualifier'], 'Routes return to the recorded requester; tag lifecycle is tracked in its own shared function group')
   return m
 }
 
@@ -359,7 +374,7 @@ const pair = buildPairModule(pc.ports)
 const top = buildTop(pair.ports)
 const circuit = {
   schema_version: '0.1',
-  revision: 'hbm4pc-eval-v1',
+  revision: 'hbm4pc-eval-v2',
   source: 'Synthetic HBM2 multi-pseudo-channel evaluation proposal; see spec.md and references.md',
   assumptions: [
     'Four 64-bit pseudo-channels are modeled as two controller pairs with pair-shared CAC and independent per-PC DQ.',

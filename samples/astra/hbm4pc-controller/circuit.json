@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1",
-  "revision": "hbm4pc-eval-v1",
+  "revision": "hbm4pc-eval-v2",
   "source": "Synthetic HBM2 multi-pseudo-channel evaluation proposal; see spec.md and references.md",
   "assumptions": [
     "Four 64-bit pseudo-channels are modeled as two controller pairs with pair-shared CAC and independent per-PC DQ.",
@@ -628,6 +628,118 @@
           ]
         },
         {
+          "id": "request_tag_key",
+          "type": "compute",
+          "label": "Form requester plus transaction-tag key",
+          "ports": [
+            {
+              "id": "request",
+              "direction": "in",
+              "width_bits": 96,
+              "kind": "data"
+            },
+            {
+              "id": "client",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "key",
+              "direction": "out",
+              "width_bits": 9,
+              "kind": "data"
+            }
+          ],
+          "detail": "key = {client_id, request.tag[7:0]}"
+        },
+        {
+          "id": "outstanding_tag_table",
+          "type": "memory",
+          "label": "Outstanding tag scoreboard",
+          "ports": [
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "rst",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "lookup_key",
+              "direction": "in",
+              "width_bits": 9,
+              "kind": "data"
+            },
+            {
+              "id": "query_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "can_allocate",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "allocate_key",
+              "direction": "in",
+              "width_bits": 9,
+              "kind": "data"
+            },
+            {
+              "id": "allocate",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "retire0_key",
+              "direction": "in",
+              "width_bits": 9,
+              "kind": "data"
+            },
+            {
+              "id": "retire0_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "retire0_ready",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "retire1_key",
+              "direction": "in",
+              "width_bits": 9,
+              "kind": "data"
+            },
+            {
+              "id": "retire1_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "retire1_ready",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "512-bit {client,tag} bitmap; two per-client outstanding counters capped at 16; allocate on accepted request, retire on client response handshake"
+        },
+        {
           "id": "pc_address_router",
           "type": "switch",
           "label": "Address decode / 1-to-4 PC router",
@@ -933,13 +1045,45 @@
               "kind": "control"
             },
             {
+              "id": "tag_available",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
               "id": "ready",
               "direction": "out",
               "width_bits": 1,
               "kind": "control"
             }
           ],
-          "detail": "read needs request space; write also needs matched data"
+          "detail": "requires request space, unique outstanding tag/capacity, and matched write data"
+        },
+        {
+          "id": "request_accept_handshake",
+          "type": "control",
+          "label": "Accepted request pulse",
+          "ports": [
+            {
+              "id": "valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "ready",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "accepted",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "accepted = valid && ready; scoreboard allocates only on this pulse"
         },
         {
           "id": "response_router",
@@ -1142,6 +1286,46 @@
               "kind": "control"
             }
           ]
+        },
+        {
+          "id": "client0_response_tag_key",
+          "type": "compute",
+          "label": "Extract Client 0 response tag key",
+          "ports": [
+            {
+              "id": "response",
+              "direction": "in",
+              "width_bits": 272,
+              "kind": "data"
+            },
+            {
+              "id": "key",
+              "direction": "out",
+              "width_bits": 9,
+              "kind": "data"
+            }
+          ],
+          "detail": "client_id is fixed to 0; extracts response tag[7:0]"
+        },
+        {
+          "id": "client1_response_tag_key",
+          "type": "compute",
+          "label": "Extract Client 1 response tag key",
+          "ports": [
+            {
+              "id": "response",
+              "direction": "in",
+              "width_bits": 272,
+              "kind": "data"
+            },
+            {
+              "id": "key",
+              "direction": "out",
+              "width_bits": 9,
+              "kind": "data"
+            }
+          ],
+          "detail": "client_id is fixed to 1; extracts response tag[7:0]"
         },
         {
           "id": "reset_qualifier",
@@ -1780,10 +1964,30 @@
             {
               "instance_id": null,
               "port_id": "client0_response"
+            },
+            {
+              "instance_id": "client0_response_tag_key",
+              "port_id": "response"
             }
           ],
           "payload_width_bits": 272,
           "physical_width_bits": 272
+        },
+        {
+          "id": "client0_response_tag_for_retire",
+          "kind": "data",
+          "source": {
+            "instance_id": "client0_response_tag_key",
+            "port_id": "key"
+          },
+          "sinks": [
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "retire0_key"
+            }
+          ],
+          "payload_width_bits": 9,
+          "physical_width_bits": 9
         },
         {
           "id": "client0_response_valid",
@@ -1796,6 +2000,10 @@
             {
               "instance_id": null,
               "port_id": "client0_response_valid"
+            },
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "retire0_valid"
             }
           ],
           "payload_width_bits": 1,
@@ -1812,6 +2020,10 @@
             {
               "instance_id": "client0_response_q",
               "port_id": "ready"
+            },
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "retire0_ready"
             }
           ],
           "payload_width_bits": 1,
@@ -2020,10 +2232,30 @@
             {
               "instance_id": null,
               "port_id": "client1_response"
+            },
+            {
+              "instance_id": "client1_response_tag_key",
+              "port_id": "response"
             }
           ],
           "payload_width_bits": 272,
           "physical_width_bits": 272
+        },
+        {
+          "id": "client1_response_tag_for_retire",
+          "kind": "data",
+          "source": {
+            "instance_id": "client1_response_tag_key",
+            "port_id": "key"
+          },
+          "sinks": [
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "retire1_key"
+            }
+          ],
+          "payload_width_bits": 9,
+          "physical_width_bits": 9
         },
         {
           "id": "client1_response_valid",
@@ -2036,6 +2268,10 @@
             {
               "instance_id": null,
               "port_id": "client1_response_valid"
+            },
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "retire1_valid"
             }
           ],
           "payload_width_bits": 1,
@@ -2052,6 +2288,10 @@
             {
               "instance_id": "client1_response_q",
               "port_id": "ready"
+            },
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "retire1_ready"
             }
           ],
           "payload_width_bits": 1,
@@ -2067,6 +2307,10 @@
           "sinks": [
             {
               "instance_id": "append_client_tag",
+              "port_id": "request"
+            },
+            {
+              "instance_id": "request_tag_key",
               "port_id": "request"
             }
           ],
@@ -2086,12 +2330,36 @@
               "port_id": "client"
             },
             {
+              "instance_id": "request_tag_key",
+              "port_id": "client"
+            },
+            {
               "instance_id": "write_client_select",
               "port_id": "client"
             }
           ],
           "payload_width_bits": 1,
           "physical_width_bits": 1
+        },
+        {
+          "id": "request_tag_key_to_table",
+          "kind": "data",
+          "source": {
+            "instance_id": "request_tag_key",
+            "port_id": "key"
+          },
+          "sinks": [
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "lookup_key"
+            },
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "allocate_key"
+            }
+          ],
+          "payload_width_bits": 9,
+          "physical_width_bits": 9
         },
         {
           "id": "master_selected_write",
@@ -2123,6 +2391,14 @@
           "sinks": [
             {
               "instance_id": "pc_address_router",
+              "port_id": "valid"
+            },
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "query_valid"
+            },
+            {
+              "instance_id": "request_accept_handshake",
               "port_id": "valid"
             }
           ],
@@ -3126,6 +3402,22 @@
           "physical_width_bits": 1
         },
         {
+          "id": "tag_available_for_issue",
+          "kind": "control",
+          "source": {
+            "instance_id": "outstanding_tag_table",
+            "port_id": "can_allocate"
+          },
+          "sinks": [
+            {
+              "instance_id": "issue_accept",
+              "port_id": "tag_available"
+            }
+          ],
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
           "id": "request_acceptance",
           "kind": "control",
           "source": {
@@ -3136,6 +3428,26 @@
             {
               "instance_id": "master_rr",
               "port_id": "ready"
+            },
+            {
+              "instance_id": "request_accept_handshake",
+              "port_id": "ready"
+            }
+          ],
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "request_accept_pulse",
+          "kind": "control",
+          "source": {
+            "instance_id": "request_accept_handshake",
+            "port_id": "accepted"
+          },
+          "sinks": [
+            {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "allocate"
             }
           ],
           "payload_width_bits": 1,
@@ -3334,6 +3646,10 @@
               "port_id": "clk"
             },
             {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "clk"
+            },
+            {
               "instance_id": "master_rr",
               "port_id": "clk"
             },
@@ -3398,6 +3714,10 @@
               "port_id": "rst"
             },
             {
+              "instance_id": "outstanding_tag_table",
+              "port_id": "rst"
+            },
+            {
               "instance_id": "master_rr",
               "port_id": "rst"
             },
@@ -3431,6 +3751,19 @@
         },
         {
           "parent_module_id": "hbm4pc",
+          "id": "tagLifecycle",
+          "label": "Outstanding tag allocation and retirement",
+          "member_ids": [
+            "request_tag_key",
+            "outstanding_tag_table",
+            "request_accept_handshake",
+            "client0_response_tag_key",
+            "client1_response_tag_key"
+          ],
+          "reason": "Owns per-client uniqueness from accepted request through delivered response"
+        },
+        {
+          "parent_module_id": "hbm4pc",
           "id": "pcRouting",
           "label": "Address and write-data distribution",
           "member_ids": [
@@ -3461,7 +3794,7 @@
             "client1_response_q",
             "reset_qualifier"
           ],
-          "reason": "Routes return to the recorded requester"
+          "reason": "Routes return to the recorded requester; tag lifecycle is tracked in its own shared function group"
         }
       ]
     },

@@ -44,6 +44,8 @@ Each client has an independent request input and write-data input:
 
 Each accepted write request consumes exactly one 256-bit write line from the same requester in request order. Reads do not consume a write line. The adapter must preserve this association under backpressure. Response returns the tag and one 256-bit data line for reads, or a 2-bit completion status for writes. A client may have up to 16 outstanding tags. The evaluation does not define AXI channels or AXI ID semantics.
 
+Responses are tagged and may complete in a different order from request acceptance. The client ID plus 8-bit tag identifies the outstanding request. No internal reorder-to-acceptance-order guarantee is assumed; clients that need in-order retirement must provide/use their own tag reorder policy. The controller tracks tag uniqueness and the 16-entry per-client limit, allocates only on request valid/ready, and frees a tag only when that client's response valid/ready handshake completes.
+
 For deterministic model vectors only, the synthetic address map is: `addr[4:0]=0` (32-byte alignment), `addr[6:5]=PC index`, `addr[10:7]=bank slot` (16 slots in this evaluation only), `addr[22:11]=column`, `addr[38:23]=row`, `addr[47:39]=0` (single-stack restricted range). These field positions and the 16-slot table are evaluation choices, not HBM2 address-map requirements. A future vendor/device case must replace them with its selected configuration.
 
 The internal response envelope is 272 bits: `{reserved[3:0], status[1:0], kind, requester_id, tag[7:0], read_line[255:0]}`. `kind=read` carries `read_line`; `kind=write-completion` carries status and leaves the line field zero. The reserved field is zero. The one-bit requester identity is appended to each queued request internally, making the per-PC request envelope 97 bits. These packed widths are evaluation-IR conventions, not external interface standards.
@@ -63,7 +65,7 @@ The final Circuit IR must include the following resources as real blocks or expl
 - Command/write-line association and tag ownership tracking.
 - Address decode and 1-to-4 pseudo-channel distribution.
 - Four independent per-PC request paths and four independent write-line paths.
-- Response collection, per-client tag/reorder tracking, and two requester response outputs.
+- Response collection, per-client outstanding-tag scoreboard (including the 16-tag limit and response-handshake retirement), and two requester response outputs.
 - Common reset qualification and controller clock/reset distribution (fanout may be summarized but not omitted from Circuit IR).
 
 ### Per pseudo-channel resources (four replicated instances)
@@ -95,7 +97,7 @@ The exact `Net ID` list will be generated with the Circuit IR. At minimum, the s
 2. Each write payload remains associated with its accepted write command and tag; a read cannot consume or reorder a write payload.
 3. Each PC request feeds that PC's bank lookup, timing/row-hit decision, command queue, and return-tag accounting. A command grant pops only the granted PC's queue.
 4. Each controller pair's CAC arbiter selects one eligible command per issue opportunity and records the selected PC; the two PC DQ data paths remain independent.
-5. Read data is assembled from four 64-bit beats into one 256-bit response and joins the matching requester/tag. The two clients cannot exchange tags or data.
+5. Read data is assembled from four 64-bit beats into one 256-bit response and joins the matching requester/tag. The two clients cannot exchange tags or data; out-of-order completion preserves the returned tag, and this contract does not require an internal in-order reorder buffer.
 6. Refresh activity is visible as a command-eligibility constraint and cannot be mistaken for a normal data transaction. Refresh state must not be represented only as prose.
 7. State feedback is explicit: open-row/bank state, timing state, refresh interval, queue ownership, outstanding tags, and command acceptance each have read/update paths.
 8. All data/control/clock/reset connections are width- and direction-consistent. Crossings, fanout and shared buses are distinct from electrical joins.
