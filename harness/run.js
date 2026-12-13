@@ -24,7 +24,7 @@ import {
 } from './model.js'
 import { evaluate } from './quality.js'
 import { font, segments } from './layout.js'
-import { svg, png, overlay, ink, accent } from './render.js'
+import { svg, png, overlay, render, ink, accent } from './render.js'
 import { recognize } from './structure.js'
 import { judge, overall, summary, measureAll } from './rules.js'
 import { planView, parseView } from './view.js'
@@ -492,6 +492,59 @@ export function generate(dir, out, operationFile, placement, viewText) {
   }
   writeRun(out, files)
   return JSON.parse(files['validation.json']).status
+}
+
+// Render an Operation IR over an immutable saved base run. This path reads the
+// committed placement/layout and never invokes the automatic placer or router.
+export function generateFrozenOverlay(baseDir, outDir, operationFile) {
+  check(!existsSync(outDir), 'output exists: ' + outDir)
+  const opIr = JSON.parse(readFileSync(operationFile, 'utf8'))
+  validate('operation_ir', opIr)
+  const circuit = read(baseDir, 'circuit.json')
+  const layout = read(baseDir, 'layout.json')
+  const placement = read(baseDir, 'placement.json')
+  const diagram = readFileSync(join(baseDir, 'diagram.svg'), 'utf8')
+  check(opIr.circuit_revision === circuit.revision && opIr.circuit_hash === hash(json(circuit)), 'Operation IR circuit provenance mismatch')
+  const layoutHash = hash(json(layout))
+  const diagramHash = hash(diagram)
+  if (opIr.base_layout_hash) check(opIr.base_layout_hash === layoutHash, 'Operation IR layout provenance mismatch')
+  if (opIr.base_diagram_hash) check(opIr.base_diagram_hash === diagramHash, 'Operation IR base diagram provenance mismatch')
+  const spec = parseView(viewOf(baseDir))
+  const source = inspect(circuit, placement)
+  const top = planView(circuit, source, spec)
+  const drawn = render(top, layout)
+  const reconstructed = svg(drawn)
+  check(reconstructed === diagram, 'saved base cannot be replayed exactly; regenerate base with this renderer')
+  const available = new Set(layout.routes.map((r) => r.net_id))
+  const unavailableControl = [...new Set(opIr.events.flatMap((e) => e.control_net_refs))].filter((n) => !available.has(n))
+  check(!unavailableControl.length, 'control route is not stored in frozen layout: ' + unavailableControl.join(', '))
+  const overlayOp = {
+    schema_version: '0.1', id: opIr.id, operation: opIr.id,
+    base_layout_hash: layoutHash,
+    steps: opIr.events.map((e) => ({
+      id: e.id,
+      net_refs: [...new Set([...e.net_refs, ...e.control_net_refs])],
+      predecessors: e.predecessors,
+      text: e.label || e.kind,
+      ...(e.time !== undefined ? { time: e.time } : {}),
+      instance_refs: e.instance_refs,
+      port_refs: e.port_refs,
+      control_net_refs: e.control_net_refs,
+      states: e.states,
+    })),
+  }
+  const overlaySvg = overlay(drawn, layout, overlayOp, layoutHash, top)
+  mkdirSync(outDir, { recursive: true })
+  writeFileSync(join(outDir, 'operation-ir.json'), json(opIr), { flag: 'wx' })
+  writeFileSync(join(outDir, 'overlay.svg'), overlaySvg, { flag: 'wx' })
+  writeFileSync(join(outDir, 'overlay.png'), png(overlaySvg), { flag: 'wx' })
+  writeFileSync(join(outDir, 'manifest.json'), json({
+    schema_version: '0.1', mode: 'frozen-overlay', circuit_hash: opIr.circuit_hash,
+    base_layout_hash: layoutHash, base_diagram_hash: diagramHash,
+    operation_ir_hash: hash(json(opIr)), overlay_hash: hash(overlaySvg),
+    placement_recomputed: false, view: viewOf(baseDir) ?? null,
+  }), { flag: 'wx' })
+  return 'PASS'
 }
 export function verify(dir) {
   const files = build(dir)

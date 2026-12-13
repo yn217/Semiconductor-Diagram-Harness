@@ -365,7 +365,9 @@ export function overlay(view, l, op, digest, top) {
       'step order ' + step.id,
     )
     steps.add(step.id)
-    const caption = i + 1 + '   ' + step.text
+    const when = step.time === undefined ? '' : `  @ ${step.time}`
+    const stateText = Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`).join('  ')
+    const caption = i + 1 + '   ' + (step.text || step.id) + when + (stateText ? `  /  ${stateText}` : '')
     check(width(caption) < w - 30, 'caption too long ' + step.id)
     layer += box(
       { x: x + 10, y: y + h + 31 + i * 25, w: width(caption) + 10, h: 20 },
@@ -381,8 +383,8 @@ export function overlay(view, l, op, digest, top) {
             (r.sink && r.sink.instance_id + '.' + r.sink.port_id === sink)),
       )
       check(
-        paths.length && !used.has(net),
-        'unknown, hidden or repeated net ' + ref,
+        paths.length,
+        'unknown or hidden net ' + ref,
       )
       used.add(net)
       let badged = false
@@ -413,6 +415,11 @@ export function overlay(view, l, op, digest, top) {
           `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
           text(u, v, i + 1, 10, 'middle', 'white')
       }
+    }
+    for (const instanceId of step.instance_refs ?? []) {
+      const r = l.node_rects[instanceId]
+      check(r, 'unknown overlay instance ' + instanceId)
+      layer += `<g class="op-state" data-instance="${instanceId}"><rect x="${r.x + r.w - 15}" y="${r.y - 8}" width="16" height="16" rx="8" fill="${accent}"/>` + text(r.x + r.w - 7, r.y, i + 1, 10, 'middle', 'white') + '</g>'
     }
   }
   // Keep the exact base markup and style only the standalone operation SVG.

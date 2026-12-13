@@ -1,0 +1,54 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const root = mkdtempSync(join(tmpdir(), 'operation-ir-'))
+const cli = (...args) => spawnSync(process.execPath, ['harness/cli.js', ...args], { encoding: 'utf8' })
+const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
+const base = join(root, 'base')
+
+test('compile generic trace and render over immutable saved layout', () => {
+  const generated = cli('generate', 'examples/detail', base)
+  assert.equal(generated.status, 2, generated.stderr)
+  const before = readFileSync(join(base, 'diagram.svg'), 'utf8')
+  const trace = join(root, 'trace.json'), bindings = join(root, 'bindings.json'), irFile = join(root, 'op.json')
+  writeFileSync(trace, JSON.stringify({
+    id: 'mac-step', timebase: 'cycle', events: [
+      { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true, fifo_level: 2 }, label: 'Product held' },
+      { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
+      { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], states: { credit: 0 }, label: 'Credit wait' },
+    ],
+  }))
+  writeFileSync(bindings, JSON.stringify({
+    module_id: 'dot', instances: { mul: 'mul0' }, nets: { product: 'product0' }, ports: { mulOut: 'mul0.qproduct0' },
+  }))
+  const compiled = cli('operation-ir', base, trace, bindings, irFile)
+  assert.equal(compiled.status, 0, compiled.stderr)
+  const ir = json(irFile)
+  assert.equal(ir.schema_version, '0.2')
+  assert.equal(ir.events.length, 3)
+  assert.equal(ir.events[0].states.stall, true)
+  assert.equal(Object.hasOwn(ir, 'base_layout_hash'), false)
+  const overlayDir = join(root, 'overlay')
+  const result = cli('overlay', base, overlayDir, irFile)
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(readFileSync(join(base, 'diagram.svg'), 'utf8'), before)
+  assert.equal(json(join(overlayDir, 'manifest.json')).placement_recomputed, false)
+  const svg = readFileSync(join(overlayDir, 'overlay.svg'), 'utf8')
+  assert.match(svg, /@ 3/)
+  assert.match(svg, /stall=true/)
+  assert.match(svg, /Credit wait/)
+  assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
+})
+
+test('reject an unmapped trace resource instead of guessing', () => {
+  const run = join(root, 'base')
+  const trace = join(root, 'bad-trace.json'), bindings = join(root, 'bindings.json')
+  writeFileSync(trace, JSON.stringify({ events: [{ id: 'bad', kind: 'event', instances: ['unknown'] }] }))
+  const result = cli('operation-ir', run, trace, bindings, join(root, 'bad-op.json'))
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /unresolved instance source ref unknown/)
+})

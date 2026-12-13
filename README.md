@@ -114,3 +114,6 @@ node --test tests/*.test.js
 
 
 - [25-structural-layout-quality](docs/25-structural-layout-quality.md) — MAC/L2画像レビューに基づく構造認識・配置改善（優先）
+## Operation IR runtime (preview)
+
+Generic model traces can be compiled to Operation IR and rendered over an immutable saved layout. See [docs/41-operation-ir-runtime.md](docs/41-operation-ir-runtime.md) for the trace/binding format and current limits.

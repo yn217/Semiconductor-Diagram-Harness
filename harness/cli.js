@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url'
-import { generate, verify, judgeLayout } from './run.js'
+import { generate, verify, judgeLayout, generateFrozenOverlay } from './run.js'
+import { compileOperationIR } from './operation-ir.js'
+import { readFileSync } from 'node:fs'
 import { planApply } from './planapi.js'
 import { measure } from './measure.js'
 import { analyze } from './analyze.js'
@@ -17,6 +19,19 @@ const [mode, dir, out, operations] = args.filter((a, i) => a !== '--auto' && (vi
 // Exit codes: 0 PASS, 1 FAIL (input error, stale artifact or MUST rule
 // failure), 2 BLOCKED (no MUST failure, but MUST rules remain NOT_CHECKED).
 try {
+  if (args[0] === 'operation-ir' && args.length === 5) {
+    compileOperationIR(args[1], args[2], args[3], args[4])
+    console.log('Operation IR: ' + args[4])
+    process.exit(0)
+  }
+  if (args[0] === 'overlay' && args[3]) {
+    const op = JSON.parse(readFileSync(args[3], 'utf8'))
+    if (op.schema_version === '0.2') {
+      const status = generateFrozenOverlay(args[1], args[2], args[3])
+      console.log(status + ': frozen overlay ' + args[2])
+      process.exit(0)
+    }
+  }
   let status
   if (mode === 'registry') {
     // registry: rewrite rules/registry.json. registry --check: report drift.
@@ -87,7 +102,7 @@ try {
   else if (mode === 'validate' && dir && !out) status = verify(dir)
   else
     throw Error(
-      'Usage: node harness/cli.js generate INPUT NEW_DIR [--auto] [--view detail|interface|functional[:expand=ID,...]] | validate RUN_DIR | overlay RUN_DIR NEW_DIR OPERATIONS_JSON | check-layout INPUT LAYOUT_JSON NEW_DIR | plan-apply INPUT PLAN.json NEW_DIR | measure INPUT OUT_DIR [PLAN.json] | analyze INPUT OUT_DIR [PLAN.json] | registry [--check]',
+      'Usage: node harness/cli.js generate INPUT NEW_DIR [--auto] [--view detail|interface|functional[:expand=ID,...]] | validate RUN_DIR | overlay RUN_DIR NEW_DIR OPERATIONS_JSON | operation-ir RUN_DIR TRACE.json BINDINGS.json OUT.json | check-layout INPUT LAYOUT_JSON NEW_DIR | plan-apply INPUT PLAN.json NEW_DIR | measure INPUT OUT_DIR [PLAN.json] | analyze INPUT OUT_DIR [PLAN.json] | registry [--check]',
     )
   const target = out || dir
   if (status === 'FAIL') {

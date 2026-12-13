@@ -32,7 +32,7 @@
               "type": "string",
               "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*(@[a-zA-Z][a-zA-Z0-9_-]*[.][a-zA-Z][a-zA-Z0-9_-]*)?$"
             },
-            "minItems": 1,
+            "minItems": 0,
             "uniqueItems": true
           },
           "predecessors": {
@@ -47,6 +47,60 @@
             "type": "string",
             "minLength": 1,
             "pattern": "^[^\\x00-\\x1f]+$"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "instance_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+            },
+            "minItems": 0
+          },
+          "port_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]+$"
+            },
+            "minItems": 0
+          },
+          "states": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "control_net_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+            },
+            "minItems": 0
           }
         },
         "required": [
