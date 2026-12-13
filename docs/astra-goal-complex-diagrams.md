@@ -73,3 +73,7 @@ P0：L2、Vector MAC、Gateの独立レビューと接続欠陥の再現。
 P1：FIFO/Credit/Backpressure、深階層・Interface Bundle評価。
 P2：JPEG、NoC、DMA、AI演算器、大規模・物理・動作図評価。
 一課題がBlockedでも別の評価を継続する。全件の結果を明示し、未検査や未解決を隠さない。
+
+
+## 最優先追加要件: 回路設計先行
+[CDS-001〜008](circuit-design-first.md)を適用する。既存仕様/RTL/IRの全階層監査、回路方式調査、詳細設計、独立設計レビューを作図前に実施する。15回路の構成候補を起点に採否・根拠・接続・動作を詳細化する。箇条書きから直接IR化しない。Astra/Codexは回路別詳細仕様と独立設計評価を優先。 ARP自律再配置要件と併用する。
