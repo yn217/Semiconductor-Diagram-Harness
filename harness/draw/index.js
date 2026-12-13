@@ -30,8 +30,8 @@ const FIXES = [
   [/non-orthogonal/, 'pins', 'align the two pins (offset) so a straight wire is horizontal/vertical, or add via waypoints'],
   [/passes through box|runs over foreign pin/, 'wire', 'add via waypoints around the block, or move the block/pins'],
   [/overlap collinearly|near-parallel|touch at an endpoint|share an endpoint|junction dot/, 'wire', 'move one wire to another lane (via) or move its pins'],
-  [/label|text|font-size/, 'labels', 'move the label (label_at / text_at) or shorten the text'],
   [/sheetref|multi-sheet/, 'sheetref', 'set sheetref on every sheet'],
+  [/label|text|font-size/, 'labels', 'move the label (label_at / text_at) or shorten the text'],
   [/missing net|not drawn|neither drawn|coverage|no width label|omitted|IR nets drawn/, 'coverage', 'draw the missing nets/instances (wires, pins, blocks) or declare omitted items with a reason'],
   [/pin .*(outside|not near)|pin position|not at|does not (start|end)|stub/, 'pins', 'pin must lie on its block edge; stubs/wires must start and end at the pin'],
   [/bundle|xbus|tap|trunk|member|payload|companion|arrowhead|direction/, 'bundles', 'fix the bundle/xbus declaration or geometry (see message)'],
@@ -114,7 +114,7 @@ export function drawApply(circuitDir, spec, outDir, opt = {}) {
   const seen = new Set(), list = []
   for (const e of raw) {
     const c = classify(e.msg)
-    const out = locate({ kind: e.kind && e.src === 'render' ? (e.kind === 'id' ? 'ids' : e.fix ?? e.kind) : c.kind, src: e.src, msg: e.msg, ...(e.ids ? { ids: e.ids } : {}), ...(e.accepted ? { accepted: e.accepted } : {}), ...(e.sheet ? { sheet: e.sheet } : {}) })
+    const out = locate({ kind: e.src === 'render' ? (e.kind === 'id' ? 'ids' : e.kind) : c.kind, src: e.src, msg: e.msg, ...(e.ids ? { ids: e.ids } : {}), ...(e.accepted ? { accepted: e.accepted } : {}), ...(e.sheet ? { sheet: e.sheet } : {}) })
     out.fix = e.src === 'render' ? ({ ids: 'use an accepted id', pins: 'define the pin (block + side + offset) or draw the sink on another sheet', blocks: 'fix the block (symbol/size/id)', wire: 'fix the wire', bundles: 'fix the bundle', xbus: 'fix the xbus' }[out.kind] ?? c.hint) : c.hint
     if (seen.has(out.msg)) continue
     seen.add(out.msg); list.push(out)

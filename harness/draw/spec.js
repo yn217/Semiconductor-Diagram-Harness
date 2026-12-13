@@ -1,6 +1,8 @@
 // drawing-spec: normalisation (rep expansion) and patch semantics. No geometry is invented here.
 export const PARTS = ['groups', 'blocks', 'pins', 'wires', 'bundles', 'xbuses', 'stubs', 'labels', 'notes', 'omitted']
 export const SHEET_KEYS = ['id', 'size', 'title', 'title_at', 'sheetref', 'sheetref_at', 'legend', ...PARTS]
+// Part id: blocks/groups/bundles/xbuses/labels/notes/omitted: "id"; pins: "id" (inst.port); wires: "net"; stubs: "pin".
+export const partId = (part, it) => (part === 'wires' ? it.net ?? it.id : part === 'stubs' ? it.pin ?? it.id : it.id)
 const POINT_KEYS = new Set(['at', 'label_at', 'header_at', 'join', 'pos', 'pt', 'title_at', 'text_at', 'sheetref_at'])
 const LIST_KEYS = new Set(['via', 'trunk', 'pts'])
 const sp1 = (p, dx, dy) => (Array.isArray(p) && typeof p[0] === 'number' ? [p[0] + dx, p[1] + dy, ...p.slice(2)] : p)
@@ -76,7 +78,6 @@ export function applyPatch(spec, patch) {
     const gone = new Set(ids)
     sh[part] = (sh[part] ?? []).filter((e) => !gone.has(partId(part, e)))
     log.removed += before - sh[part].length
-    for (const id of ids) if (!(before > 0 && (sh[part].length < before) && false)) { /* reported below */ }
     const had = new Set((spec.sheets.find((s) => s.id === sh.id)?.[part] ?? []).map((e) => partId(part, e)))
     for (const id of ids) if (!had.has(id)) log.notFound.push(part + ':' + id)
   }

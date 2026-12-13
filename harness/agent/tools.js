@@ -8,6 +8,10 @@ import { planApply } from '../planapi.js'
 import { measure } from '../measure.js'
 import { project } from '../model.js'
 import { analyze, compact } from '../analyze.js'
+import { applyPatch, newSpec, specSummary, expandRep } from '../draw/spec.js'
+import { drawApply, viewPng, schemaProblems } from '../draw/index.js'
+import { mkdtempSync, copyFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
@@ -20,10 +24,46 @@ function checkInput(schema, input) {
 }
 const safeId = (s) => String(s).replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 64)
 
-export function createRegistry() {
+
+// Validation of a drawn (direct) candidate: both checkers' results are taken as they are.
+export function directValidation(cur) {
+  const d = readJson(join(cur.dir, 'draw-result.json'))
+  const mustFail = Object.entries(d.checkers ?? {}).filter(([, n]) => n > 0).map(([k]) => 'DRAW-' + k.replace('check-direct-', '').toUpperCase())
+  return { status: 'OK', method: 'direct', candidate_id: cur.id, validation_status: d.errors_total ? 'FAIL' : 'PASS', must_fail: mustFail, unresolved: [], errors_total: d.errors_total, not_checked: d.not_checked ?? [], preview_sha256: d.preview_sha256 ?? null }
+}
+const IDS_TXT = 'ids come only from read_circuit: instance id, pin = <instance>.<port> or top.<port>, net = nets[].id'
+// Existence of every id in a patch, checked before it is applied; the reply lists the accepted ids of that scope.
+function patchIdProblems(patch, mod) {
+  const insts = new Map((mod.instances ?? []).map((i) => [i.id, i])), nets = new Map((mod.nets ?? []).map((n) => [n.id, n]))
+  const tpl = (x) => /\{k/.test(x)
+  const out = []
+  const cap = (a) => (a.length > 30 ? a.slice(0, 30).join(', ') + ', ... (' + a.length + ' in total)' : a.join(', '))
+  for (const [part, items] of Object.entries(patch.set ?? {})) for (const it of expandRep(items ?? [])) {
+    if (part === 'blocks') { const id = it.inst ?? it.id; if (id && !tpl(id) && id !== 'top' && !insts.has(id) && it.inst) out.push('blocks: instance "' + id + '" unknown; accepted: ' + cap([...insts.keys()])) }
+    if (part === 'pins' && it.id && !tpl(it.id)) {
+      const i = it.id.indexOf('.'), inst = it.id.slice(0, i), port = it.id.slice(i + 1)
+      const list = inst === 'top' ? mod.ports : insts.get(inst)?.ports
+      if (i < 0) out.push('pins: "' + it.id + '" must be <instance>.<port> or top.<port>')
+      else if (!list) out.push('pins: instance "' + inst + '" unknown; accepted: ' + cap(['top', ...insts.keys()]))
+      else if (!list.some((p) => p.id === port)) out.push('pins: port "' + port + '" not on ' + inst + '; accepted: ' + cap(list.map((p) => inst + '.' + p.id)))
+    }
+    if (part === 'wires') {
+      if (it.net && !tpl(it.net) && !nets.has(it.net)) out.push('wires: net "' + it.net + '" unknown; accepted: ' + cap([...nets.keys()]))
+      else if (it.net && !tpl(it.net)) { const n = nets.get(it.net), sk = n.sinks.map((e) => (e.instance_id || 'top') + '.' + e.port_id); for (const k of it.sinks ?? []) if (!sk.includes(k)) out.push('wires: "' + k + '" is not a sink of ' + it.net + '; accepted: ' + sk.join(', ')) }
+    }
+  }
+  return out
+}
+function draftModule(c, i) {
+  const ir = readJson(join(c.circuitDir, 'circuit.json'))
+  const id = i.module ?? ir.top_module_id
+  return { ir, mod: (ir.modules ?? []).find((m) => m.id === id), id }
+}
+
+export function createRegistry({ method = 'plan' } = {}) {
   const tools = new Map()
   const log = []
-  const reg = (name, description, schema, handler, state = null) => tools.set(name, { name, description, input_schema: { type: 'object', ...schema }, handler, state })
+  const reg = (name, description, schema, handler, state = null, methods = ['plan', 'direct']) => { if (methods.includes(method)) tools.set(name, { name, description, input_schema: { type: 'object', ...schema }, handler, state }) }
 
   reg('read_circuit', 'Summarise circuit.json. Optional "module" (default: top) adds that module\'s instances (type, label, ports), nets (from/to/width) and plan_block_ids (the only ids a plan may use in blocks).', { properties: { module: { type: 'string' } } }, (i, c) => {
     const bytes = readFileSync(join(c.circuitDir, 'circuit.json'))
@@ -36,7 +76,7 @@ export function createRegistry() {
       detail: mod ? {
         module: mod.id,
         // exactly the ids a plan accepts in blocks (planapi): ports on hidden control nets have no boundary block
-        plan_block_ids: project(mod).instances.map((x) => x.id),
+        ...(method === 'plan' ? { plan_block_ids: project(mod).instances.map((x) => x.id) } : { draw_ids: { instances: (mod.instances ?? []).map((x) => x.id), top_pins: (mod.ports ?? []).map((p) => 'top.' + p.id), note: 'pin id = <instance>.<port> or top.<port>; wire net = nets[].id; sinks = nets[].to entries as <instance>.<port>' } }),
         instances: (mod.instances ?? []).map((x) => ({ id: x.id, type: x.type, module_ref: x.module_ref, label: x.label, ports: (x.ports ?? []).map((p) => p.id + ':' + p.direction + ':' + (p.width_bits ?? '')) })),
         nets: (mod.nets ?? []).map((n) => ({ id: n.id, kind: n.kind, width: n.payload_width_bits, from: ep(n.source), to: (n.sinks ?? []).map(ep) })),
       } : null,
@@ -56,7 +96,7 @@ export function createRegistry() {
     if (!m) return { status: 'REFUSED', reason: 'unknown module ' + id }
     const first = Object.values(m.instances)[0]
     return { status: 'OK', module: id, note: r.note, margins: first?.min_margin, instances: Object.fromEntries(Object.entries(m.instances).map(([k, v]) => [k, { w: v.w, h: v.h, symbol: v.symbol, drawn_ports: v.drawn_ports, driver: v.driver, pin_capacity_per_side: v.pin_capacity_per_side, ...(i.plan ? { pins: Object.fromEntries(Object.entries(v.pins).filter(([, q]) => q.side).map(([pk, q]) => [pk, q.side + '@' + q.offset])) } : {}) }])) }
-  })
+  }, null, ['plan'])
   reg('analyze', 'Wiring facts per module BEFORE placing (harness/analyze.js; never places or routes): connections per instance pair, interface CANDIDATES (payload + companions; you decide), repeated instance sets with net-per-index mapping, hubs (pins vs capacity), feedback edges, wire demand individual vs interface, and with "plan" the nets crossing cuts between placed boxes vs free lanes. Call BEFORE measure/planning. Optional "module" (default top).', { properties: { module: { type: 'string' }, plan: { type: 'object' } } }, (i, c) => {
     const dir = join(c.runDir, 'analyze', String(c.analyses = (c.analyses ?? 0) + 1))
     let planFile
@@ -78,7 +118,7 @@ export function createRegistry() {
     if (i.candidate_id) d.candidate_id = i.candidate_id
     c.draft = d
     return { status: 'OK', draft_keys: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : typeof v])) }
-  }, 'PLAN')
+  }, 'PLAN', ['plan'])
   reg('write_plan', 'Write a Layout Plan (docs/35) for a candidate: {plan} in one piece, or {} to use the draft built with plan_patch.', { properties: { plan: { type: 'object' }, candidate_id: { type: 'string' } } }, (i, c) => {
     i = { ...i, plan: i.plan ?? c.draft }
     if (!i.plan) return { status: 'REFUSED', reason: 'no plan: give {plan} or build a draft with plan_patch' }
@@ -89,7 +129,7 @@ export function createRegistry() {
     writeFileSync(file, JSON.stringify({ ...i.plan, candidate_id: id }, null, 2) + '\n')
     c.pending = { id, file }
     return { status: 'OK', candidate_id: id, plan_file: file }
-  }, 'PLAN')
+  }, 'PLAN', ['plan'])
   reg('plan_apply', 'Validate, route and render the last written plan (planApply).', { properties: {} }, (_, c) => {
     if (!c.pending) return { status: 'REFUSED', reason: 'no plan written yet' }
     const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + c.pending.id)
@@ -98,18 +138,71 @@ export function createRegistry() {
     c.current = { id: c.pending.id, dir: out, status: r.status }
     const res = readJson(join(out, 'plan-result.json'))
     return { status: r.status, candidate_id: c.pending.id, dir: out, errors: (res.errors ?? []).slice(0, 8), routing_failure: res.routing_failure ?? null, metrics: res.metrics }
-  }, 'EXECUTE')
+  }, 'EXECUTE', ['plan'])
   reg('validate', 'Machine validation summary and preview hash of the current candidate.', { properties: {} }, (_, c) => {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
+    if (c.current.method === 'direct') return directValidation(c.current)
     const v = readJson(join(c.current.dir, 'validation.json'))
     const png = join(c.current.dir, 'preview.png')
     return { status: 'OK', candidate_id: c.current.id, validation_status: v.status, must_fail: v.rule_results.filter((r) => r.severity === 'MUST' && r.status === 'FAIL').map((r) => r.rule_id), unresolved: v.unresolved ?? [], preview_sha256: existsSync(png) ? sha(readFileSync(png)) : null }
   }, 'REVIEW')
   reg('read_diagnostic', 'Structured failure of the current candidate (errors, routing_failure).', { properties: {} }, (_, c) => {
     if (!c.current) return { status: 'REFUSED', reason: 'no executed candidate' }
+    if (c.current.method === 'direct') { const d = readJson(join(c.current.dir, 'draw-result.json')); return { status: 'OK', candidate_id: c.current.id, result_status: d.errors_total ? 'FAIL' : 'RENDERED', errors: d.errors.slice(0, 40), by_kind: d.by_kind ?? {} } }
     const r = readJson(join(c.current.dir, 'plan-result.json'))
     return { status: 'OK', candidate_id: c.current.id, result_status: r.status, errors: r.errors ?? [], routing_failure: r.routing_failure ?? null, must_fail: r.metrics?.must_fail ?? [] }
   }, 'DIAGNOSE')
+
+  // ---- direct drawing (drawing-spec, harness/draw): the designer decides every coordinate; tools render, check and show
+  reg('draw_patch', 'Build the drawing (drawing-spec/0.1, schemas/drawing-spec.schema.json) in small steps; replies stay small because parts are addressed by id. Start: {candidate_id, reset:true, meta:{module?, styles?:{name:{color,dash}}}, sheet_def:{id, size:[w,h], title?, sheetref?}}. Then {sheet?, set:{groups|blocks|pins|wires|bundles|xbuses|stubs|labels|notes|omitted:[items]}} (upsert by id; wires by net, pins by id), {merge:{part:[{id, ...fields}]}} (edit fields), {remove:{part:[ids]}}, {remove_sheet}. {from:"<earlier candidate_id>", candidate_id:"<new id>"} starts from a rendered candidate (rollback/branch). Items: block {id, inst?, rect:[x,y,w,h], symbol:module|mux|demux|arbiter|fifo|memory|compute|control|register, text:[title, sub...], text_at?}; pin {id:"inst.port"|"top.port", block?, side:L|R|T|B, offset (px from the block top/left) | at:[x,y], label?, label_at?}; wire {net, via?:[[x,y]..] (waypoints; none = straight pin to pin), routes?:{sinkPin:[[x,y]..]}, sinks?:[subset], label_at?:[x,y,anchor], style?|color?|dash?}; bundle {id, index:[lo,hi], end_a:"b{k}", end_b:"inst", members:[{name, net:"t_b{k}x"}], color?, header_at?, band?:{}} = ribbon of straight per-index wires drawn for you; xbus {id, end_a, end_b, index?, lines:[{role:payload|companion, trunk:[[x,y]..] flow order, members:[{name,net}], taps:[{end:a|b, index, join:[x,y], via?}]}]}; group {id, rect, label}; label {id, at, text}; note {id, at, lines}; omitted {id, items, reason}. Any item may have rep:{n,dx,dy,doff?} (copies; {k} in strings, dx/dy shift coordinates, doff shifts pin offset). Endpoints, widths and directions are taken from circuit.json: never write them. ' + IDS_TXT + '. Max about 12 items per call.',
+    { properties: { candidate_id: { type: 'string' }, reset: { type: 'boolean' }, from: { type: 'string' }, meta: { type: 'object' }, sheet: { type: 'string' }, sheet_def: { type: 'object' }, set: { type: 'object' }, merge: { type: 'object' }, remove: { type: 'object' }, remove_sheet: { type: 'string' }, module: { type: 'string' } } }, (i, c) => {
+    const { ir, mod, id: modId } = draftModule(c, i)
+    if (!mod) return { status: 'REFUSED', reason: 'unknown module "' + modId + '"; accepted: ' + (ir.modules ?? []).map((m) => m.id).join(', ') }
+    let draft = c.draw?.draft
+    if (i.from) {
+      const src = c.drawCands?.[i.from]
+      if (!src) return { status: 'REFUSED', reason: 'unknown candidate "' + i.from + '"; rendered candidates: ' + Object.keys(c.drawCands ?? {}).join(', ') }
+      if (!i.candidate_id) return { status: 'REFUSED', reason: 'candidate_id (the new id) is required with "from"' }
+      draft = { ...readJson(src.spec), candidate_id: i.candidate_id }
+    } else if (i.reset || !draft) {
+      if (!i.candidate_id) return { status: 'REFUSED', reason: 'candidate_id is required to start a drawing (reset:true)' }
+      draft = newSpec(modId, i.candidate_id)
+    } else if (i.candidate_id && i.candidate_id !== draft.candidate_id) return { status: 'REFUSED', reason: 'a draft "' + draft.candidate_id + '" exists; use reset:true or from:"<candidate>" to start candidate "' + i.candidate_id + '"' }
+    const bad = patchIdProblems(i, mod)
+    if (bad.length) return { status: 'REFUSED', reason: 'unknown ids (nothing applied): ' + bad.slice(0, 4).join(' | ') }
+    let r
+    try { r = applyPatch(draft, i) } catch (e) { return { status: 'REFUSED', reason: e.message } }
+    const probs = schemaProblems(r.spec)
+    if (probs.length) return { status: 'REFUSED', reason: 'patch not applied, spec invalid: ' + probs.slice(0, 3).join('; ') }
+    c.draw = { draft: r.spec }
+    c.draw.id = r.spec.candidate_id
+    return { status: 'OK', candidate_id: r.spec.candidate_id, applied: r.log, draft: specSummary(r.spec) }
+  }, 'PLAN', ['direct'])
+  reg('draw_apply', 'Render the draft (SVG + PNG per sheet, one stacked preview.png), run check-direct-svg and check-direct-bundles on it and return the errors (id, position, kind of fix). Bad geometry is drawn and reported, never repaired; the checkers cannot be waived. errors_total 0 is required before validate.',
+    { properties: {} }, (_, c) => {
+    if (!c.draw?.draft) return { status: 'REFUSED', reason: 'no drawing yet: start with draw_patch {candidate_id, reset:true, sheet_def}' }
+    const id = c.draw.id
+    c.drawSeq = (c.drawSeq ?? 0) + 1
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + safeId(id))
+    mkdirSync(out, { recursive: true })
+    const r = drawApply(c.circuitDir, c.draw.draft, out)
+    c.current = { id, dir: out, status: r.status, method: 'direct' }
+    if (r.status === 'RENDERED') { (c.drawCands ??= {})[id] = { dir: out, spec: join(out, 'spec.json') } }
+    const head = []
+    const per = {}
+    for (const e of r.errors) { per[e.kind] = (per[e.kind] ?? 0) + 1; if (per[e.kind] <= 3 && head.length < 12) head.push({ kind: e.kind, ids: e.ids, at: e.at, msg: e.msg.slice(0, 200), fix: e.fix, ...(e.accepted ? { accepted: e.accepted.slice(0, 30) } : {}) }) }
+    return { status: r.status, candidate_id: id, dir: out, errors_total: r.errors_total, by_kind: r.by_kind ?? {}, errors: head, shown: head.length, ...(r.errors_total > head.length ? { note: 'draw_patch the shown ones first; read_diagnostic lists up to 40' } : {}), checkers: r.checkers, validation: r.status === 'RENDERED' && r.errors_total ? directValidation({ id, dir: out }) : undefined }
+  }, 'EXECUTE', ['direct'])
+  reg('draw_view', 'Look at the last rendered drawing: the PNG is attached to your NEXT reply (you may read only that image). Judge it yourself: crossings, crowded or overlapping labels, unclear flow, wasted space. Optional {sheet} for one sheet, {region:[x,y,w,h]} to zoom in.',
+    { properties: { sheet: { type: 'string' }, region: { type: 'array' } } }, (i, c) => {
+    if (c.current?.method !== 'direct' || c.current.status !== 'RENDERED') return { status: 'REFUSED', reason: 'nothing rendered yet: call draw_apply first' }
+    let buf
+    try { buf = viewPng(c.current.dir, { sheet: i.sheet, region: i.region }) } catch (e) { return { status: 'REFUSED', reason: e.message } }
+    const dir = mkdtempSync(join(tmpdir(), 'view-'))
+    writeFileSync(join(dir, 'view.png'), buf)
+    c.pendingView = { dir, candidate_id: c.current.id, sha256: sha(buf), sheet: i.sheet ?? null, region: i.region ?? null }
+    return { status: 'OK', candidate_id: c.current.id, note: 'the picture is attached to your next reply as ./view.png (Read it, then answer with your tool call)' }
+  }, null, ['direct'])
   reg('finish', 'Declare the task finished. This never means PASS; the loop decides.', { properties: { summary: { type: 'string' } } }, (i) => ({ status: 'OK', summary: i.summary ?? '' }), 'FINISH')
 
   return {
