@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assumptions-schema.json",
+  "title": "Design assumptions for a circuit revision",
+  "description": "Machine-readable form of conditions that today live only in prose (circuit.json assumptions, detail text, understanding.md). An argument (review finding, scenario trace, deadlock proof) that depends on such a condition lists it in relied_on_by.",
+  "type": "object",
+  "required": ["schema_version", "circuit", "assumptions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": 1 },
+    "circuit": { "type": "string", "description": "Example directory name, e.g. l2c-v2-r4." },
+    "assumptions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/assumption" }
+    }
+  },
+  "$defs": {
+    "assumption": {
+      "type": "object",
+      "required": ["id", "statement", "scope", "kind", "relied_on_by", "check"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^AS-[A-Z0-9]+-[0-9]{2}$", "description": "Stable id, e.g. AS-L2C-01." },
+        "statement": { "type": "string", "minLength": 10, "description": "One testable sentence." },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "instances": { "type": "array", "items": { "type": "string" }, "description": "Module.inst ids." },
+            "nets": { "type": "array", "items": { "type": "string" }, "description": "Module:net ids." },
+            "environment": { "type": "string", "description": "Interface name when the scope is outside the IR (e.g. memory side)." }
+          },
+          "anyOf": [
+            { "required": ["instances"] },
+            { "required": ["nets"] },
+            { "required": ["environment"] }
+          ]
+        },
+        "kind": {
+          "enum": ["timing", "exclusivity", "ordering", "environment", "unmodelled"],
+          "description": "timing: when a signal is valid/pulses; exclusivity: two events never coincide; ordering: event A precedes B; environment: contract on what is outside the IR; unmodelled: deliberately absent behaviour (the benchmark scope limit)."
+        },
+        "relied_on_by": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Finding or argument ids (e.g. R3-4, R4-4-P2, understanding 2.1 item 12), lesson ids may also be listed. Empty only for unmodelled items nobody argues from."
+        },
+        "check": {
+          "type": "object",
+          "required": ["mode"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": ["static", "scenario", "unchecked"],
+              "description": "static: decidable from the IR graph/ports; scenario: needs a cycle-level scenario or simulation to test; unchecked: nobody checks it."
+            },
+            "how": { "type": "string", "description": "Rule or scenario that would test it (required unless mode is unchecked)." },
+            "lessons": { "type": "array", "items": { "type": "string", "pattern": "^LES-[0-9]{2}$" } }
+          },
+          "if": { "properties": { "mode": { "enum": ["static", "scenario"] } } },
+          "then": { "required": ["how"] }
+        },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

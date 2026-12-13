@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "circuit": "l2c-v2-r4",
+  "assumptions": [
+    {
+      "id": "AS-L2C-01",
+      "statement": "ifs.ents still contains the S3 request during the whole S3 cycle; fin removes it effective the next cycle.",
+      "scope": { "instances": ["Bank2.ifs", "Bank2.rbcmp", "Bank2.adm"], "nets": ["Bank2:bk_ents", "Bank2:bk_fin", "Bank2:bk_infl"] },
+      "kind": "timing",
+      "relied_on_by": ["R3-4", "R4 section 4 (P1)", "R4 trial a-c"],
+      "check": { "mode": "scenario", "how": "Cycle trace: request B in S3 at cycle t and refill beat 0 ready at t; blk must be 1 at t. Not decidable from ports.", "lessons": ["LES-23", "LES-17"] },
+      "notes": "Source: r4 review P1. ifs detail only says remove on S3 finish."
+    },
+    {
+      "id": "AS-L2C-02",
+      "statement": "rctl.last (and the fq pop) pulses only in the cycle a response beat is accepted, never while the beat waits for rreq.",
+      "scope": { "instances": ["Refill2.rctl"], "nets": ["Refill2:rf_rel", "Refill2:rf_pop", "Bank2:bk_done", "Mshr2:ms_done"] },
+      "kind": "timing",
+      "relied_on_by": ["R3-4", "R4 section 4 (P2)", "R4-2"],
+      "check": { "mode": "scenario", "how": "Single waiter entry; hold rsq full; assert ms_done does not fire before f0 of that entry.", "lessons": ["LES-23"] },
+      "notes": "If done could precede f0, trial a of the r4 review no longer holds."
+    },
+    {
+      "id": "AS-L2C-03",
+      "statement": "A slot freed by ms_done is allocatable by allocr.new only from the next cycle; allocr never hands out a slot that is being freed in the same cycle.",
+      "scope": { "instances": ["Mshr2.allocr", "Mshr2.wc"], "nets": ["Mshr2:ms_new", "Mshr2:ms_done"] },
+      "kind": "exclusivity",
+      "relied_on_by": ["R3-4", "R4 section 4 (P3)", "R4-4"],
+      "check": { "mode": "scenario", "how": "Fill MSHR except one entry whose last beat coincides with a new primary miss; new must not take that entry in the same cycle.", "lessons": ["LES-23", "LES-08"] },
+      "notes": "Free-list update timing is not readable from the IR."
+    },
+    {
+      "id": "AS-L2C-04",
+      "statement": "The 3 write ports of Mshr2.wc (new, inc, clr) may target different entries in the same cycle; same-entry coincidence is excluded by AS-L2C-01..03; fallback priority clr over inc.",
+      "scope": { "instances": ["Mshr2.wc"] },
+      "kind": "exclusivity",
+      "relied_on_by": ["R3-4", "R4-4"],
+      "check": { "mode": "static", "how": "wc is memory with 3 write ports; verify port list and that no select merges them.", "lessons": ["LES-08"] }
+    },
+    {
+      "id": "AS-L2C-05",
+      "statement": "The refill write takes its way from the primary waiter (w0) miss record, never from the secondary.",
+      "scope": { "instances": ["Refill2.m1", "Mshr2.allocr"], "nets": ["Refill2:rf_upd"] },
+      "kind": "ordering",
+      "relied_on_by": ["R4 section 2.1 step 5", "R4-3"],
+      "check": { "mode": "unchecked", "lessons": ["LES-05", "LES-21"] },
+      "notes": "Not stated in the IR; pending bit would not clear if taken from w1."
+    },
+    {
+      "id": "AS-L2C-06",
+      "statement": "The upstream requesters drain responses (rsp_rdy) independently of request acceptance (req_rdy).",
+      "scope": { "instances": ["L2C2.issue", "L2C2.rs0", "L2C2.rs1"], "environment": "requesters" },
+      "kind": "environment",
+      "relied_on_by": ["R3-5", "R4 section 3 (rstv rfull case)", "understanding 2.1 item 13"],
+      "check": { "mode": "unchecked", "lessons": ["LES-09"] }
+    },
+    {
+      "id": "AS-L2C-07",
+      "statement": "The memory side has no READY: every granted mem_rd/mem_wr is accepted; fill rate is bounded only by fq depth (= MSHR entries).",
+      "scope": { "environment": "memory interface (mem_rd, mem_wr, mem_fill, mem_ack)" },
+      "kind": "unmodelled",
+      "relied_on_by": [],
+      "check": { "mode": "unchecked" }
+    },
+    {
+      "id": "AS-L2C-08",
+      "statement": "No error response, coherence, reset, clock domain or byte-partial store beyond the 16-lane merge is modelled.",
+      "scope": { "environment": "error/coherence/reset" },
+      "kind": "unmodelled",
+      "relied_on_by": [],
+      "check": { "mode": "unchecked" }
+    },
+    {
+      "id": "AS-L2C-09",
+      "statement": "No cycle counts or throughput are claimed; stage names S0..S4 and thresholds (response queue 5, LRU touch queue 3, refill age 8, WB 4 entries) are author choices checked only against credit inequalities 5+3<=8 and 3+3<=6.",
+      "scope": { "instances": ["Bank2.rage", "Bank2.adm"] },
+      "kind": "unmodelled",
+      "relied_on_by": ["R3 section 3.3/3.4"],
+      "check": { "mode": "static", "how": "Check the credit inequalities from the queue depths and thresholds in the IR.", "lessons": ["LES-04", "LES-12"] }
+    }
+  ]
+}
