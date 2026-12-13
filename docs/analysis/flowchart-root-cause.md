@@ -211,3 +211,28 @@ fanout Netはsinkのinstance/port IDとroute終点を、単一sink Netは両端�
 画像評価の不合格は別に残る。独立レビュー記録どおり17 crossing、83 bends、route length 14,079 px、`weight_broadcast>mul1.weight`の158 px対126 px detour、反復lane score 0であり、特に共有係数配布と右側のreduction/feedbackが追いにくい。この実験は「現行描画に接続欠陥がある」という主張を支持せず、「トポロジーを保っても図の構想・配置・配線が読みにくさを生む」という原因候補を強める。
 
 再現入力: `samples/astra/complex-vector-mac/artifacts/candidate-245352e-r3/circuit.json` と `layout.json`。集計はNode.jsでNetごとのroute数・sink ID・port座標を照合した。固定スクリプト化・自動回帰化は未実施。なお、これは合成VMAC8 fixtureの自己整合性検査であり、RTLや独立Goldenに対する回路意味の正確性を証明しない。
+
+## 12. L2Cの回路意味と記号意味の欠落を照合（2026-12-13）
+
+L2Cの `spec.md`、Circuit IR、production symbol rendererを照合した。これは「IRが既に単なる処理工程列なのか」という仮説を確認するためのソース監査である。
+
+| 資源 | 仕様上の役割 | Circuit IR表現 | 現行記号選択 |
+|---|---|---|---|
+| `issue` / Bank dispatch | 2要求元から4 Bankへ配分。同じBankへの競合はround-robinで保留 | `type: switch`、2 data input・4 data output。競合制御の信号・状態はtop-level IRに明示なし | `switch`用の汎用矩形 |
+| `reply` / Response | 4 Bankの応答を2要求元へ選択。同じ要求元への競合を調停 | `type: switch`、4 data input・2 data output。調停方針は仕様文にあるが、IR instanceに明示なし | `switch`用の汎用矩形 |
+| `mem` / Memory arb | 4 Bankの560-bit要求から1 packet/cycleを選択 | `type: switch`、4 data input・1 data output。仲裁意味やポリシーはIR instanceに明示なし | `switch`用の汎用矩形 |
+| `fill` / Fill demux | 520-bit refillをBankごとに分配 | `type: switch`、1 data input・4 data output | `switch`用の汎用矩形 |
+
+確認したコードでは `harness/render.js` の `symbol()` がgate以外の資源を `n.type` の色で塗った矩形として描く。Arbiter、Demux、MUX、Switchの形状を識別する分岐はない。`harness/gates.js` も `DFF` と `SEL` 等のgate記法が中心で、一般Circuit IR上の資源意味を象徴記号へ渡す仕組みではない。従って、この例のフローチャート感を「IRが処理列にしかなっていない」とだけ説明するのは誤りである。IRには共有資源、Bank反復、fanout/merge関係がある。しかし、異なる機能を同一の `switch` 型へ潰し、描画時にも矩形へ収束させる表現情報の不足が確認できた。
+
+同時に、仕様から記号を見た目で推測してはならない点も明らかになった。`issue`/`reply`/`mem` は仕様では調停動作を持つが、IRのポートだけでは固定優先/round-robin等の動作、grant/hold、内部状態が十分に表現されない。`fill` はポート数からDemux相当のfanoutを推測できるが、それでも選択条件やvalid配布は明示されない。ゆえに、rendererが名前だけからArbiter/MUX/Demuxを描き分ける変更は不正確になり得る。
+
+### この監査から必要となる汎用契約
+
+- Circuit IRに、物理資源種別（例：round-robin arbiter、demux、mux、crossbar、queue、RAM）と、その根拠・確度を保持する。`switch`のような広義typeだけをsymbol意味の根拠にしない。
+- 回路動作の決定的な意味（arbitration policy、選択/分配規則、状態保持、共有、並列動作）と、図上のsymbol semanticを別フィールドにする。未指定は未指定として可視化する。
+- Diagram Planは各表示対象について「実資源を表示」「配列を集約」「機能Groupとして括る」「detailへ展開」のどれかを明示し、group/array symbolが隠すIR memberとNetを可逆に対応付ける。
+- Symbol rendererはsemantic classと根拠に基づき形状・端子グループを選び、未検証の資源に特定回路記号を割り当てず、明示的なunknown/abstract表示を使う。
+- 受入では image-only readbackだけでなく、読戻した資源クラス・共有関係・配列index・Net対応を元IRと照合する。Overviewと展開図の責務を別に評価する。
+
+この結果は「Circuit IRの生成品質が十分」という意味ではない。`spec.md`を元にこのIRを作ったagent/手順・ログは今回特定しておらず、`switch` typeへの集約がIR生成時に起きたのか、fixtureのモデル制約で起きたのかは未確定。従って原因は**IR schema/meaning loss と generic renderer の組合せ**まで確認、生成過程の帰属は未確認、と判定する。再現・参照箇所は `samples/results/L2C/spec.md`、`samples/results/L2C/circuit.json`（ids `issue`, `reply`, `mem`, `fill`）、`harness/render.js` の `symbol()`、`harness/gates.js` の `symbolPlan()`/`gateSymbol()`。
