@@ -6,6 +6,8 @@
 - **Design documents:** requirements, architecture, resource inventory, connectivity proposal, assumptions, Q15 FDCT profile, cycle scenarios, analytical throughput budget, Annex K marker profile, reference JPEG vectors with independent decoder evidence, references, and design-review findings are in this directory.
 - **Current decision:** BLOCKED pending independent FDCT accuracy/width validation, broader marker/byte-level checks, cycle-level stripe ownership/backpressure analysis, and independent design review.
 
+- **FDCT arithmetic check:** [`fdct-independent-check.mjs`](fdct-independent-check.mjs) computes the formula through a separate direct-cosine reference; observed results and limits are in [`fdct-accuracy-review-2026-12-13.md`](fdct-accuracy-review-2026-12-13.md) and [`fdct-independent-check.json`](fdct-independent-check.json). The check validates proposed matrix values and width bounds for a defined finite corpus; it does not satisfy T.83 compliance testing or lift the BLOCKED decision.
+
 ## Next steps
 
 1. Independently recompute and validate the fixed Q15 FDCT profile, its widths/overflow bounds, and its accuracy against T.81.
