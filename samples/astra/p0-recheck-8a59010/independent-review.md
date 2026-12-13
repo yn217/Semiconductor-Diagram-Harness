@@ -12,8 +12,8 @@
 Recheck saved-layout endpoint coverage with:
 
 ```powershell
-node samples/astra/visual/audit-p0-routes.mjs examples/detail/circuit.json samples/astra/p0-recheck-8a59010/detail/layout.json
-node samples/astra/visual/audit-p0-routes.mjs examples/gates/circuit.json samples/astra/p0-recheck-8a59010/gates/layout.json
+node samples/astra/visual/audit-ir-layout-endpoints.mjs examples/detail/circuit.json samples/astra/p0-recheck-8a59010/detail/layout.json
+node samples/astra/visual/audit-ir-layout-endpoints.mjs examples/gates/circuit.json samples/astra/p0-recheck-8a59010/gates/layout.json
 ```
 
 The audit reports all 34 Vector MAC data Nets and all 36 Gate data Nets routed, with every declared source/sink port coordinate present among the route endpoints. The single `mode` control Net is omitted from each standard view as intended. This only checks IR-to-layout endpoint coverage. It does not prove rendered SVG correspondence, correct widths, absence of unintended shorts, or behavioral correctness.

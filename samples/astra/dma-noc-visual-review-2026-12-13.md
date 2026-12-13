@@ -33,3 +33,19 @@ This is a visual review, not a connection or protocol sign-off. The design speci
 ## Cross-circuit conclusion
 
 DMA2 and NOC5 are meaningful complex cases, but their current diagrams do not yet make routing congestion and protocol state self-evident. A top-level summary can be readable while lower-level paths or state-dependent arbitration remain unclear. Keep each circuit's base and detail views separate, use overlays tied to the same geometry, and independently compare the PNG against the full IR and operation expectations. These findings join the existing same-IR candidate work; they do not accept the hand-authored target diagrams as engine output.
+
+## Targeted IR-to-layout endpoint audit
+
+The saved automatic/ELK layouts were checked against the same `samples/results/{DMA2,NOC5}/circuit.json` IR. Reproduce from the repository root using [`audit-ir-layout-endpoints.mjs`](visual/audit-ir-layout-endpoints.mjs):
+
+```powershell
+node samples/astra/visual/audit-ir-layout-endpoints.mjs samples/results/DMA2/circuit.json samples/results/DMA2/diagnostics/DMA2/layout.json
+node samples/astra/visual/audit-ir-layout-endpoints.mjs samples/results/DMA2/circuit.json samples/results/DMA2/diagnostics/Issue/elk/layout.json Issue
+node samples/astra/visual/audit-ir-layout-endpoints.mjs samples/results/DMA2/circuit.json samples/results/DMA2/diagnostics/Stream/elk/layout.json Stream
+node samples/astra/visual/audit-ir-layout-endpoints.mjs samples/results/DMA2/circuit.json samples/results/DMA2/diagnostics/Retire/layout.json Retire
+node samples/astra/visual/audit-ir-layout-endpoints.mjs samples/results/NOC5/circuit.json samples/results/NOC5/diagnostics/NOC5/elk/layout.json
+node samples/astra/visual/audit-ir-layout-endpoints.mjs samples/results/NOC5/circuit.json samples/results/NOC5/diagnostics/Ingress/layout.json Ingress
+node samples/astra/visual/audit-ir-layout-endpoints.mjs samples/results/NOC5/circuit.json samples/results/NOC5/diagnostics/Egress/layout.json Egress
+```
+
+All seven saved views have no unknown or missing data routes, and every declared data source/sink endpoint (including external boundary ports) occurs at a route endpoint. The counts are DMA2 top/Issue/Stream/Retire = 18/12/11/7 data Nets and NOC5 top/Ingress/Egress = 20/7/6. Control Nets are omitted by the standard datapath views. This limited check does not certify SVG-to-layout geometry, widths, unintended shorts, or protocol behavior. NOC5 top-level remains an ELK diagnostic artifact because standard generation is blocked; endpoint coverage does not change that disposition.

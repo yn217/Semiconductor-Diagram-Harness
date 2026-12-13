@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 import fs from 'node:fs'
 
-const [circuitPath, layoutPath] = process.argv.slice(2)
+const [circuitPath, layoutPath, requestedModule] = process.argv.slice(2)
 if (!circuitPath || !layoutPath) {
-  console.error('Usage: node samples/astra/visual/audit-p0-routes.mjs <circuit.json> <layout.json>')
+  console.error('Usage: node samples/astra/visual/audit-ir-layout-endpoints.mjs <circuit.json> <layout.json> [module-id]')
   process.exit(2)
 }
 
 const circuit = JSON.parse(fs.readFileSync(circuitPath, 'utf8'))
 const layout = JSON.parse(fs.readFileSync(layoutPath, 'utf8'))
-const module = circuit.modules?.find((m) => m.id === circuit.top_module_id)
-if (!module) throw new Error(`Top module not found: ${circuit.top_module_id}`)
+const moduleId = requestedModule ?? circuit.top_module_id
+const module = circuit.modules?.find((m) => m.id === moduleId)
+if (!module) throw new Error(`Module not found: ${moduleId}`)
 
 const nets = module.nets.filter((net) => net.kind !== 'control')
 const routesByNet = new Map()
@@ -32,7 +33,11 @@ for (const net of nets) {
     return points.length ? [points[0], points.at(-1)] : []
   })
   for (const endpoint of [net.source, ...net.sinks]) {
-    const key = `${endpoint.instance_id}.${endpoint.port_id}`
+    // Top-level ports have null instance IDs in IR and boundary_<port> nodes
+    // in Layout IR; internal pins retain the instance.port form.
+    const key = endpoint.instance_id == null
+      ? `boundary_${endpoint.port_id}.${endpoint.port_id}`
+      : `${endpoint.instance_id}.${endpoint.port_id}`
     const expected = layout.port_positions?.[key]
     if (!expected || !routeEnds.some((point) => samePoint(point, expected))) {
       missingEndpoints.push({ net: net.id, endpoint: key, expected: expected ?? null })
