@@ -145,3 +145,88 @@ test('modules without an entry keep automatic placement', () => {
   const { result } = applyTo('examples/dma2', p)
   assert.equal(result.status, 'RENDERED', JSON.stringify(result.errors))
 })
+
+// ---- Executor fields added from the Designer logs (docs/35 sections 1-2) ----
+const routesOf = (out) => JSON.parse(readFileSync(join(out, 'layout.json'))).routes
+const hits = (pts, c) => pts.slice(1).some((p, i) => {
+  const q = pts[i]
+  return Math.max(Math.min(p[0], q[0]), c.x) <= Math.min(Math.max(p[0], q[0]), c.x + c.w) && Math.max(Math.min(p[1], q[1]), c.y) <= Math.min(Math.max(p[1], q[1]), c.y + c.h)
+})
+
+test('route_order routes the named nets first, in that order', () => {
+  const base = apply(example)
+  assert.notEqual(routesOf(base.out)[0].net_id, 'rsync')
+  const plan = structuredClone(example)
+  plan.route_order = ['rsync', 'wsync']
+  const { result, out } = apply(plan)
+  assert.equal(result.status, 'RENDERED', JSON.stringify(result.errors))
+  assert.deepEqual(routesOf(out).slice(0, 2).map((r) => r.net_id), ['rsync', 'wsync'])
+  plan.route_order = ['wsync', 'rsync']
+  assert.deepEqual(routesOf(apply(plan).out).slice(0, 2).map((r) => r.net_id), ['wsync', 'rsync'])
+  plan.route_order = ['nope']
+  assert.equal(apply(plan).result.status, 'REJECTED')
+})
+
+test('a channel is an obstacle for nets not listed in its "for"', () => {
+  const wg = routesOf(apply(example).out).find((r) => r.net_id === 'wnext')
+  const channel = { x: 900, y: 345, w: 20, h: 14 }
+  assert.ok(hits(wg.points, channel), 'the baseline wnext route crosses the channel')
+  const blocked = apply({ ...structuredClone(example), channels: [{ ...channel, for: ['wdata'] }] })
+  if (blocked.result.status === 'RENDERED') assert.ok(!routesOf(blocked.out).filter((r) => r.net_id === 'wnext').some((r) => hits(r.points, channel)))
+    else assert.fail('channel plan not rendered: ' + JSON.stringify(blocked.result.errors))
+  const listed = apply({ ...structuredClone(example), channels: [{ ...channel, for: ['wnext'] }] })
+  assert.equal(listed.result.status, 'RENDERED', JSON.stringify(listed.result.errors))
+  assert.deepEqual(routesOf(listed.out).find((r) => r.net_id === 'wnext').points, wg.points)
+  assert.equal(apply({ ...structuredClone(example), channels: [{ ...channel, for: ['nope'] }] }).result.status, 'REJECTED')
+})
+
+test('a REJECTED result writes diagnostic.svg with the placed boxes and offending ids', () => {
+  const plan = structuredClone(example)
+  plan.blocks.rptr = { x: 825, y: 312 } // on top of wptr
+  const { out, result } = apply(plan)
+  assert.equal(result.status, 'REJECTED')
+  const svg = readFileSync(join(out, 'diagnostic.svg'), 'utf8')
+  assert.match(svg, /DIAGNOSTIC/)
+  assert.match(svg, /wptr/)
+  assert.match(svg, /rptr/)
+  assert.match(svg, /#c00/)
+})
+
+test('an omitted instance with no drawn net is auto_placed next to its control-net partner', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'plan-auto-'))
+  const circuit = JSON.parse(readFileSync('examples/afifo/circuit.json'))
+  const m = circuit.modules.find((x) => x.id === circuit.top_module_id)
+  m.instances.push({ id: 'ctl', type: 'compute', label: 'Ctl', detail: 'ctl', ports: [{ id: 'en', direction: 'in', kind: 'control', width_bits: 1 }] })
+  m.nets.find((x) => x.id === 'empty').sinks.push({ instance_id: 'ctl', port_id: 'en' })
+  writeFileSync(join(dir, 'circuit.json'), JSON.stringify(circuit))
+  const plan = { ...structuredClone(example), circuit_revision: circuit.revision }
+  plan.blocks.empty = { x: -200, y: 416 } // at the outer edge: free space beside it
+  const file = join(dir, 'plan.json'), out = join(dir, 'out')
+  writeFileSync(file, JSON.stringify(plan))
+  spawnSync(process.execPath, ['harness/cli.js', 'plan-apply', dir, file, out], { encoding: 'utf8' })
+  const result = JSON.parse(readFileSync(join(out, 'plan-result.json')))
+  assert.equal(result.status, 'RENDERED', JSON.stringify(result.errors))
+  assert.equal(result.auto_placed.length, 1)
+  assert.equal(result.auto_placed[0].id, 'ctl')
+  assert.equal(result.auto_placed[0].near, 'empty')
+  const rects = JSON.parse(readFileSync(join(out, 'layout.json'))).node_rects
+  assert.ok(rects.ctl)
+  for (const [id, r] of Object.entries(rects))
+    if (id !== 'ctl') assert.ok(r.x + r.w <= rects.ctl.x || rects.ctl.x + rects.ctl.w <= r.x || r.y + r.h <= rects.ctl.y || rects.ctl.y + rects.ctl.h <= r.y, 'ctl overlaps ' + id)
+})
+test('UNROUTABLE plan-result.json carries a structured routing_failure (docs/35 4.5)', () => {
+  const plan = structuredClone(example)
+  plan.channels = [{ x: -3000, y: 30, w: 6000, h: 40, for: ['rdata'] }] // walls wdata off
+  const { out, result } = apply(plan)
+  assert.equal(result.status, 'UNROUTABLE', JSON.stringify(result.errors))
+  const f = result.routing_failure
+  assert.equal(typeof f.failed_net, 'string')
+  assert.ok(['destination_port_congestion', 'source_port_congestion', 'channel_full', 'blocked_by_block', 'no_escape'].includes(f.cause))
+  assert.ok(Array.isArray(f.blocking_nets))
+  for (const k of ['x', 'y', 'w', 'h']) assert.equal(typeof f.region[k], 'number')
+  assert.ok(Array.isArray(f.region.nearest_blocks) && Array.isArray(f.region.nearest_groups))
+  assert.equal(typeof f.channel_demand, 'number')
+  assert.equal(typeof f.channel_capacity, 'number')
+  assert.ok(f.suggested_levels.length > 0 && f.suggested_levels.every((l) => /^L[1-6]$/.test(l)))
+  assert.match(readFileSync(join(out, 'diagnostic.svg'), 'utf8'), /DIAGNOSTIC/)
+})

@@ -14,6 +14,29 @@
     "fixed": {
       "type": "boolean"
     },
+    "route_first": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "route_order": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "w": { "type": "number" },
+          "h": { "type": "number" },
+          "for": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["x", "y", "w", "h", "for"],
+        "additionalProperties": false
+      }
+    },
     "circuit_revision": {
       "type": "string",
       "minLength": 1,

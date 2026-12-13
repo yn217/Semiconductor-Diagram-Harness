@@ -198,15 +198,21 @@ export function layout(top, plan, spacing = 0) {
   // A planner may name nets routed first (e.g. the wires into the far column
   // of a 2D bank array, which need the row gap before other wires take it).
   const first = new Set(plan.route_first ?? [])
+  // docs/35: route_order fixes the order among the nets routed first.
+  const order = (id) => Math.max(0, (plan.route_order ?? []).indexOf(id))
+  // docs/35: a channel is an obstacle for every net not listed in its "for".
+  const channelRects = (plan.channels ?? []).map((c, i) => ({ x: c.x, y: c.y, w: c.w, h: c.h, id: 'channel' + i, for: c.for ?? [] }))
   if (plan.auto)
     nets.sort(
       (a, b) =>
         Number(locked(b)) - Number(locked(a)) ||
         Number(first.has(b.id)) - Number(first.has(a.id)) ||
+        order(a.id) - order(b.id) ||
         b.physical_width_bits - a.physical_width_bits,
     )
   for (const net of nets) {
     const { id, source: a } = net
+    const obs = channelRects.length ? [...obstacles, ...channelRects.filter((c) => !c.for.includes(id))] : obstacles
     const [start, src] = terminal(a)
     const targets = [...net.sinks]
     const distance = (s) =>
@@ -235,14 +241,14 @@ export function layout(top, plan, spacing = 0) {
       const branch = i
         ? given
           ? { start: given[0], via: given.slice(1) }
-          : branchRoute(end, dst, obstacles, wires, stroke, id, !!plan.auto)
+          : branchRoute(end, dst, obs, wires, stroke, id, !!plan.auto)
         : null
       const via = branch
         ? branch.via
         : locked(net)
           ? plan.via[id]
           : plan.auto
-            ? findRoute(start, end, src, dst, obstacles, wires, stroke, id, undefined, true)
+            ? findRoute(start, end, src, dst, obs, wires, stroke, id, undefined, true)
             : []
       const p = branch
         ? branch.start
@@ -258,7 +264,7 @@ export function layout(top, plan, spacing = 0) {
         const [s, t] = pair
         check((s[0] === t[0]) !== (s[1] === t[1]), 'invalid segment ' + id)
         const box = strip(pair, stroke / 2 + 1)
-        for (const o of obstacles)
+        for (const o of obs)
           check(!overlaps(o, box), 'wire collision ' + id + ' ' + o.id)
         const vertical = s[0] === t[0]
         for (const w of wires)
