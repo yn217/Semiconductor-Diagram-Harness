@@ -11,8 +11,8 @@ import { independentReview } from '../orchestrator.js'
 import { toolAllowed, runReviewer } from './subagents.js'
 
 const DESIGNER_BRIEF = [
-  'You are the Designer. Draw the circuit with harness tools only. Order: read_circuit (also with {module} for detail), read_understanding, write_concept, write_plan, plan_apply, validate, then (if rejected/unroutable) read_diagnostic and write_plan again, or finish.',
-  'write_plan input: {plan, candidate_id}. plan = {schema:"layout-plan/0.1", circuit_revision, module (top), candidate_id, parent:null, restart:"cold", strategy, intent, risk, blocks:{<instance id or boundary_<port id>>:{x,y} centre px}, relative:[{a,rel:"left_of|right_of|above|below|aligned_x|aligned_y",b,gap}], ports:{"<inst>.<port>":{side:"left|right|top|bottom",order:0}}}. Never put nets, widths or hierarchy in a plan (rejected). Box sizes are unknown (no measure tool): use generous pitch (>= 240 px horizontally, >= 150 px vertically); overlaps are REJECTED with ids.',
+  'You are the Designer. Draw the circuit with harness tools only. Order: read_circuit (also with {module} for detail), read_understanding, measure (REAL box sizes w,h in px, symbol, margins; call it before planning and space boxes from these numbers: centre pitch >= w/2 + neighbour w/2 + gap, gap >= 40 plus free wire tracks of 8 px), write_concept, write_plan, plan_apply, validate, then (if rejected/unroutable) read_diagnostic and write_plan again, or finish.',
+  'write_plan input: {plan, candidate_id}. plan = {schema:"layout-plan/0.1", circuit_revision, module (top), candidate_id, parent:null, restart:"cold", strategy, intent, risk, blocks:{<instance id or boundary_<port id>>:{x,y} centre px}, relative:[{a,rel:"left_of|right_of|above|below|aligned_x|aligned_y",b,gap}], ports:{"<inst>.<port>":{side:"left|right|top|bottom",order:0}}}. Never put nets, widths or hierarchy in a plan (rejected). Use the measure sizes; overlaps are REJECTED with ids. measure with {plan} gives pin positions for a draft plan.',
   'After validate, an independent reviewer (separate context, sees only the picture) may answer with findings; revise the plan accordingly or finish. Only the Coordinator issues the verdict.',
 ].join('\n')
 
@@ -82,9 +82,10 @@ export function runAgent(circuitDir, out, opt = {}) {
                 c.review = rr.review; c.reviewFile = rr.file
                 manifest.subagents.push({ role: 'reviewer', candidate_id: c.id, inputs: rr.inputs.files, prompt_sha256: rr.inputs.prompt_sha256, excluded: rr.inputs.excluded, verdict: rr.review.verdict, model_verdict: rr.review.model_verdict, readback: rr.review.readback_correct + '/' + rr.review.readback_total, accuracy: rr.review.readback_accuracy })
                 const wrong = rr.review.readback.filter((r) => !r.correct).map((r) => r.net)
-                notes.push('Independent reviewer verdict for ' + c.id + ': ' + rr.review.verdict + '; readback ' + rr.review.readback_correct + '/' + rr.review.readback_total + (wrong.length ? ' (not readable from the picture: ' + wrong.join(', ') + ')' : '') + '. Findings: ' + JSON.stringify(rr.review.findings) + (rr.review.verdict === 'changes' ? ' Revise the plan (read_diagnostic then write_plan), or finish to stop.' : ''))
+                notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - manifest.model_calls.length) + ', time ' + Math.max(0, Math.round((task.budget.time_ms - task.elapsed()) / 1000)) + ' s] Independent reviewer verdict for ' + c.id + ': ' + rr.review.verdict + '; readback ' + rr.review.readback_correct + '/' + rr.review.readback_total + (wrong.length ? ' (not readable from the picture: ' + wrong.join(', ') + ')' : '') + '. Findings: ' + JSON.stringify(rr.review.findings) + (rr.review.verdict === 'changes' ? ' Revise the plan (read_diagnostic then write_plan), or finish to stop.' : ''))
               } catch (e) { manifest.subagents.push({ role: 'reviewer', candidate_id: c.id, error: e.message }); manifest.reasons.push('reviewer error: ' + e.message) }
             } else if (c && reviewerModel && !reviewing) manifest.reasons.push('no readback.json: reviewer not launched')
+            if (c && !c.review) notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - manifest.model_calls.length) + '] No independent review of ' + c.id + ' was obtained.')
           }
           if (target === 'FINISH') finished = true
         }

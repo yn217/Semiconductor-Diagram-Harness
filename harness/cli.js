@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { generate, verify, judgeLayout } from './run.js'
 import { planApply } from './planapi.js'
 import { measure } from './measure.js'
@@ -35,10 +36,20 @@ try {
     process.exit()
   }
   if (mode === 'agent') {
-    // agent CIRCUIT_DIR OUT [--model fixture|command] [--script FIXTURE.json] [--review REVIEW.json] [--max N]
+    // agent CIRCUIT_DIR OUT [--model fixture|command] [--script F.json] [--reviewer fixture|command] [--reviewer-script F.json]
+    //   [--review REVIEW.json] [--max ITER] [--max-calls N] [--time-ms MS]
+    // "command" runs HARNESS_AI_COMMAND, default "node scripts/model-claude.mjs" (installed claude CLI).
     const get = (f) => (args.indexOf(f) >= 0 ? args[args.indexOf(f) + 1] : undefined)
-    const pos = args.filter((a, i) => !a.startsWith('--') && !['--model', '--script', '--review', '--max'].includes(args[i - 1]))
-    const m = runAgent(pos[1], pos[2], { model: createModel(get('--model') ?? 'fixture', { script: get('--script') }), review: get('--review'), budget: get('--max') ? { max_iterations: Number(get('--max')) } : {} })
+    const valued = ['--model', '--script', '--reviewer', '--reviewer-script', '--review', '--max', '--max-calls', '--time-ms']
+    const pos = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]))
+    const dflt = 'node "' + fileURLToPath(new URL('../scripts/model-claude.mjs', import.meta.url)) + '"'
+    const cmd = process.env.HARNESS_AI_COMMAND || dflt
+    const mk = (kind, script) => (kind ? createModel(kind, { script, command: cmd }) : null)
+    const designer = mk(get('--model') ?? 'fixture', get('--script'))
+    const budget = {}
+    if (get('--max')) budget.max_iterations = Number(get('--max'))
+    if (get('--time-ms')) budget.time_ms = Number(get('--time-ms'))
+    const m = runAgent(pos[1], pos[2], { model: designer, reviewerModel: mk(get('--reviewer'), get('--reviewer-script')), modelName: designer.real_ai ? 'claude-cli:' + (process.env.HARNESS_CLAUDE_MODEL || 'sonnet') : null, review: get('--review'), budget, maxModelCalls: get('--max-calls') ? Number(get('--max-calls')) : undefined })
     console.log(m.verdict + ': ' + pos[2] + ' / ' + m.reasons.slice(0, 3).join('; '))
     process.exitCode = { PASS: 0, FAIL: 1, BLOCKED: 2 }[m.verdict] ?? 3
     process.exit()

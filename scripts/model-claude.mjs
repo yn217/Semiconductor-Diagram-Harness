@@ -13,9 +13,12 @@
 // Output is parsed strictly; one retry on malformed output. Not signed in or
 // refusal -> exit 3 / 4 with a message, no retry, no workaround.
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const BIN = process.env.HARNESS_CLAUDE_BIN || 'claude'
+const BIN_ARGS = process.env.HARNESS_CLAUDE_BIN_ARGS ? JSON.parse(process.env.HARNESS_CLAUDE_BIN_ARGS) : [] // test stubs only
 const MODEL = process.env.HARNESS_CLAUDE_MODEL || 'sonnet'
 const PER_CALL_MS = Number(process.env.HARNESS_AI_TIMEOUT_MS || 240000)
 
@@ -59,11 +62,15 @@ export function parseStrict(text, role) {
 }
 
 function once(prompt, role, tools, sandbox, timeoutMs) {
-  const args = ['-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--strict-mcp-config', '--no-chrome', '--disable-slash-commands', '--setting-sources', 'project', '--system-prompt', systemPrompt(role, tools)]
+  const args = ['-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--strict-mcp-config', '--no-chrome', '--disable-slash-commands', '--setting-sources', 'local', '--system-prompt', systemPrompt(role, tools)]
   if (role === 'reviewer') args.push('--tools', 'Read', '--allowedTools', 'Read', '--permission-mode', 'dontAsk')
   else args.push('--tools', '')
   const t0 = Date.now()
-  const r = spawnSync(BIN, args, { input: prompt, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 << 20, cwd: role === 'reviewer' ? sandbox : undefined })
+  // cwd is never the repo: reviewer = its sandbox, designer = an empty temp dir, so
+  // no project CLAUDE.md/settings are discovered; 'local' source = nothing in either.
+  const cwd = role === 'reviewer' ? sandbox : mkdtempSync(join(tmpdir(), 'designer-'))
+  const r = spawnSync(BIN, [...BIN_ARGS, ...args], { input: prompt, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 << 20, cwd })
+  if (role !== 'reviewer') rmSync(cwd, { recursive: true, force: true })
   const ms = Date.now() - t0
   if (r.error) return { err: 'cli: ' + r.error.message, fatal: r.error.code === 'ETIMEDOUT' ? 5 : 4 }
   let j = null

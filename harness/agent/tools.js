@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { planApply } from '../planapi.js'
+import { measure } from '../measure.js'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
@@ -42,7 +43,17 @@ export function createRegistry() {
     const p = join(c.circuitDir, 'understanding.md')
     return existsSync(p) ? { status: 'OK', text: readFileSync(p, 'utf8') } : { status: 'NOT_AVAILABLE', reason: 'no understanding.md in ' + c.circuitDir }
   })
-  reg('measure', 'Box sizes and port positions before placement (docs/38).', { properties: {} }, () => ({ status: 'NOT_AVAILABLE', reason: 'harness has no measure operation yet (plan-apply --measure is unimplemented)' }))
+  reg('measure', 'Box size (w,h px), symbol, drawn port count and margins per instance (harness/measure.js). Call BEFORE planning. Optional "module" (default top) and optional "plan" (a draft plan, to get its pin positions).', { properties: { module: { type: 'string' }, plan: { type: 'object' } } }, (i, c) => {
+    const dir = join(c.runDir, 'measure', String(c.measures = (c.measures ?? 0) + 1))
+    let planFile
+    if (i.plan) { mkdirSync(dir, { recursive: true }); planFile = join(dir, 'draft-plan.json'); writeFileSync(planFile, JSON.stringify(i.plan)) }
+    const r = measure(c.circuitDir, dir, planFile)
+    const id = i.module ?? Object.keys(r.modules).find((k) => r.modules[k].top)
+    const m = r.modules[id]
+    if (!m) return { status: 'REFUSED', reason: 'unknown module ' + id }
+    const first = Object.values(m.instances)[0]
+    return { status: 'OK', module: id, note: r.note, margins: first?.min_margin, instances: Object.fromEntries(Object.entries(m.instances).map(([k, v]) => [k, { w: v.w, h: v.h, symbol: v.symbol, drawn_ports: v.drawn_ports, driver: v.driver, pin_capacity_per_side: v.pin_capacity_per_side, ...(i.plan ? { pins: Object.fromEntries(Object.entries(v.pins).filter(([, q]) => q.side).map(([pk, q]) => [pk, q.side + '@' + q.offset])) } : {}) }])) }
+  })
   reg('write_concept', 'Record the drawing concept (docs/38 section 2).', { required: ['text'], properties: { text: { type: 'string' } } }, (i, c) => {
     mkdirSync(c.runDir, { recursive: true })
     c.concepts = (c.concepts ?? 0) + 1

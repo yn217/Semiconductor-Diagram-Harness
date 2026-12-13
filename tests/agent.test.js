@@ -33,7 +33,7 @@ test('fixture model drives one candidate to RENDERED and the loop ends BLOCKED w
   assert.equal(m.candidates.length, 1)
   assert.ok(m.reasons.some((r) => /not validated/.test(r)))
   assert.equal(m.steps.find((s) => s.tool === 'plan_apply').tool_status, 'RENDERED')
-  assert.equal(m.steps.find((s) => s.tool === 'measure').tool_status, 'NOT_AVAILABLE')
+  assert.equal(m.steps.find((s) => s.tool === 'measure').tool_status, 'OK')
   assert.ok(existsSync(join(out, 'manifest.json')))
   const log = JSON.parse(readFileSync(join(out, 'tool-log.json')))
   assert.equal(log.length, 7)
