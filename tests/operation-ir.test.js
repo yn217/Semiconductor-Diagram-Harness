@@ -26,7 +26,7 @@ test('compile generic trace and render over immutable saved layout', () => {
       { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true }, resource_states: [{ instance: 'mul', values: { fifo_level: 2, credit: 0 } }], label: 'Product held' },
       { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
       { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode'], states: { credit: 0 }, label: 'Credit wait' },
-    ],
+    ], provenance: { kind: 'reference_model', tool: 'test-model', version: '1', scenario: 'fifo-state' },
   }))
   writeFileSync(bindings, JSON.stringify({
     module_id: 'dot', instances: { mul: 'mul0' }, nets: { product: 'product0', mode: 'mode' }, ports: { mulOut: 'mul0.qproduct0' },
@@ -35,6 +35,9 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.equal(compiled.status, 0, compiled.stderr)
   const ir = json(irFile)
   assert.equal(ir.schema_version, '0.2')
+  assert.equal(ir.provenance.kind, 'reference_model')
+  assert.equal(ir.provenance.tool, 'test-model')
+  assert.match(ir.provenance.artifact_sha256, /^[0-9a-f]{64}$/)
   assert.equal(ir.events.length, 3)
   assert.equal(ir.events[0].states.stall, true)
   assert.deepEqual(ir.events[2].control_net_refs, ['mode'])
@@ -49,10 +52,21 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /stall=true/)
   assert.match(svg, /mul0\.fifo_level=2/)
   assert.match(svg, /mul0\.credit=0/)
-  assert.match(svg, /class="op-state" data-instance="mul0" data-step="e1"/)
+  assert.match(svg, /class="op-state" data-instance="mul0" data-steps="1,2,3"/)
   assert.match(svg, /Credit wait/)
   assert.match(svg, /data-net="mode"/)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
+
+  const selectedDir = join(root, 'overlay-e1')
+  const selected = cli('overlay', base, selectedDir, irFile, '--event', 'e1')
+  assert.equal(selected.status, 0, selected.stderr)
+  const selectedManifest = json(join(selectedDir, 'manifest.json'))
+  assert.equal(selectedManifest.selected_event_id, 'e1')
+  assert.equal(selectedManifest.base_diagram_hash, json(join(overlayDir, 'manifest.json')).base_diagram_hash)
+  const selectedSvg = readFileSync(join(selectedDir, 'overlay.svg'), 'utf8')
+  assert.match(selectedSvg, /Product held/)
+  assert.doesNotMatch(selectedSvg, /Credit wait|Product resumes/)
+  assert.match(selectedSvg, /data-steps="1"/)
 
   const registry = createRegistry()
   assert.equal(registry.stateOf('operation_overlay'), null)
@@ -72,6 +86,19 @@ test('reject an unmapped trace resource instead of guessing', () => {
   const result = cli('operation-ir', run, trace, bindings, join(root, 'bad-op.json'))
   assert.equal(result.status, 1)
   assert.match(result.stderr, /unresolved instance source ref unknown/)
+})
+
+test('DMA2 reference model emits a provenance-tagged, invariant-checked pair-lock trace', () => {
+  const trace = join(root, 'dma2-reference-trace.json')
+  const model = spawnSync(process.execPath, ['examples/dma2/model/run-reference-model.mjs', trace], { encoding: 'utf8' })
+  assert.equal(model.status, 0, model.stderr)
+  const log = json(trace)
+  assert.equal(log.provenance.kind, 'reference_model')
+  assert.equal(log.events.length, 4)
+  assert.deepEqual(log.events.map((e) => e.time), [0, 1, 2, 3])
+  assert.equal(log.events[0].resource_states.find((r) => r.instance === 'write_arbiter').values.grant, 'ch0')
+  assert.equal(log.events[1].resource_states.find((r) => r.instance === 'write_arbiter').values.pair_locked, false)
+  assert.equal(log.events[2].resource_states.find((r) => r.instance === 'write_arbiter').values.grant, 'ch1')
 })
 
 test('render a submodule Operation IR on the exact saved hierarchical base', () => {

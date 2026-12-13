@@ -310,11 +310,16 @@ const schemas = {
         predecessors: list(id),
         text: str,
         time: { anyOf: [{ type: 'number' }, { type: 'string' }] },
+        sequence: { type: 'integer', minimum: 1 },
         instance_refs: list(id),
         port_refs: list(str),
         states: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
+        resource_states: list(obj({
+          instance_ref: id,
+          values: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
+        }), 0),
         control_net_refs: list(id),
-      }, ['time', 'instance_refs', 'port_refs', 'states', 'control_net_refs']),
+      }, ['time', 'sequence', 'instance_refs', 'port_refs', 'states', 'resource_states', 'control_net_refs']),
       1,
     ),
   }),
@@ -324,6 +329,13 @@ const schemas = {
     circuit_revision: str,
     circuit_hash: { type: 'string', pattern: '^[0-9a-f]{64}$' },
     module_id: id,
+    provenance: obj({
+      kind: { enum: ['rtl_simulation', 'behavioral_model', 'reference_model', 'authored'] },
+      tool: str,
+      version: str,
+      scenario: str,
+      artifact_sha256: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+    }, ['tool', 'version', 'scenario', 'artifact_sha256']),
     base_layout_hash: { type: 'string', pattern: '^[0-9a-f]{64}$' },
     base_diagram_hash: { type: 'string', pattern: '^[0-9a-f]{64}$' },
     timebase: str,
@@ -336,11 +348,15 @@ const schemas = {
       port_refs: list(str),
       control_net_refs: list(id),
       states: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
+      resource_states: list(obj({
+        instance_ref: id,
+        values: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
+      }), 0),
       predecessors: list(id),
       concurrent_group: str,
       label: str,
     }, ['time', 'instance_refs', 'net_refs', 'port_refs', 'control_net_refs', 'states', 'predecessors', 'concurrent_group', 'label']), 1),
-  }, ['base_layout_hash', 'base_diagram_hash']),
+  }, ['provenance', 'base_layout_hash', 'base_diagram_hash']),
 }
 for (const [name, schema] of Object.entries(schemas))
   writeFileSync(

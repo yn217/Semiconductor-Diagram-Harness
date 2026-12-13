@@ -27,7 +27,9 @@ try {
   if (args[0] === 'overlay' && args[3]) {
     const op = JSON.parse(readFileSync(args[3], 'utf8'))
     if (op.schema_version === '0.2') {
-      const status = generateFrozenOverlay(args[1], args[2], args[3])
+      const eventFlag = args.indexOf('--event')
+      if (eventFlag >= 0 && (eventFlag !== 4 || !args[5] || args.length !== 6)) throw Error('Usage: overlay RUN_DIR NEW_DIR OPERATION_IR.json [--event EVENT_ID]')
+      const status = generateFrozenOverlay(args[1], args[2], args[3], eventFlag >= 0 ? args[5] : null)
       console.log(status + ': frozen overlay ' + args[2])
       process.exit(0)
     }

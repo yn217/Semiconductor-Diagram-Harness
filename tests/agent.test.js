@@ -66,15 +66,16 @@ test('Agent Core renders a trace overlay on the candidate after validate without
     { tool_calls: [call('write_plan', { plan, candidate_id: 'operation' })] },
     { tool_calls: [call('plan_apply')] },
     { tool_calls: [call('validate')] },
-    { tool_calls: [call('operation_overlay', { trace: 'model-trace.json', bindings: 'trace-bindings.json', id: 'fifo-write' })] },
+    { tool_calls: [call('operation_overlay', { trace: 'model-trace.json', bindings: 'trace-bindings.json', id: 'fifo-write', event_id: 'write' })] },
     { tool_calls: [call('finish', { summary: 'overlay emitted' })] },
   ])
   const result = runAgent(input, out, { model })
   const step = result.steps.find((s) => s.tool === 'operation_overlay')
   assert.equal(step?.tool_status, 'OK', step?.reason)
   const candidate = JSON.parse(readFileSync(join(out, 'manifest.json'))).candidates[0].dir
-  const overlay = join(candidate, 'operation-overlays', 'fifo-write')
+  const overlay = join(candidate, 'operation-overlays', 'fifo-write-write')
   assert.equal(JSON.parse(readFileSync(join(overlay, 'manifest.json'))).placement_recomputed, false)
+  assert.equal(JSON.parse(readFileSync(join(overlay, 'manifest.json'))).selected_event_id, 'write')
   assert.ok(existsSync(join(overlay, 'overlay.png')))
   assert.match(readFileSync(join(overlay, 'overlay.svg'), 'utf8'), /ram\.occupancy=3/)
 })

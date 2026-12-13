@@ -50,6 +50,7 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
   const ir = {
     schema_version: '0.2', id: trace.id ?? 'operation', circuit_revision: circuit.revision,
     circuit_hash: hash(json(circuit)), module_id: moduleId,
+    ...(trace.provenance ? { provenance: { ...trace.provenance, artifact_sha256: hash(json(trace)) } } : {}),
     timebase: trace.timebase ?? 'unspecified', events,
   }
   validate('operation_ir', ir)

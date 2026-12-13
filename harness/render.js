@@ -345,6 +345,17 @@ export function overlay(view, l, op, digest, top) {
   const blocked = overlayObstacles(l)
   const reserved = reserveAll(l)
   const allRoutes = [...l.routes, ...(l.control_routes ?? [])]
+  const drawnRoutes = new Set()
+  const instanceSteps = new Map()
+  for (const [i, step] of op.steps.entries()) {
+    const sequence = step.sequence ?? i + 1
+    const refs = new Set([...(step.instance_refs ?? []), ...(step.resource_states ?? []).map((r) => r.instance_ref)])
+    for (const ref of refs) {
+      const steps = instanceSteps.get(ref) ?? []
+      steps.push(sequence)
+      instanceSteps.set(ref, steps)
+    }
+  }
   const { x, y, w, h } = view.frame
   let layer =
     '<g id="operation">' +
@@ -361,6 +372,7 @@ export function overlay(view, l, op, digest, top) {
     'operation title too long',
   )
   for (const [i, step] of op.steps.entries()) {
+    const sequence = step.sequence ?? i + 1
     check(
       !steps.has(step.id) && step.predecessors.every((p) => steps.has(p)),
       'step order ' + step.id,
@@ -371,7 +383,7 @@ export function overlay(view, l, op, digest, top) {
       ...Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`),
       ...(step.resource_states ?? []).flatMap((r) => Object.entries(r.values).map(([k, v]) => `${r.instance_ref}.${k}=${v}`)),
     ].join('  ')
-    const caption = i + 1 + '   ' + (step.text || step.id) + when + (stateText ? `  /  ${stateText}` : '')
+    const caption = sequence + '   ' + (step.text || step.id) + when + (stateText ? `  /  ${stateText}` : '')
     check(width(caption) < w - 30, 'caption too long ' + step.id)
     layer += box(
       { x: x + 10, y: y + h + 31 + i * 25, w: width(caption) + 10, h: 20 },
@@ -393,6 +405,12 @@ export function overlay(view, l, op, digest, top) {
       used.add(net)
       let badged = false
       for (const route of paths) {
+        const routeKey = route.net_id + '@' + (route.sink ? route.sink.instance_id + '.' + route.sink.port_id : '')
+        if (drawnRoutes.has(routeKey)) {
+          badged = true
+          continue
+        }
+        drawnRoutes.add(routeKey)
         // A short branch of a net whose other route already carries the
         // step badge is highlighted without a second badge.
         const arrow =
@@ -405,7 +423,7 @@ export function overlay(view, l, op, digest, top) {
           layer += `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${line(route.points, route.stroke + 4, accent, false)}</g>`
           if (arrow.badge) {
             const [u, v] = arrow.badge
-            layer += `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` + text(u, v, i + 1, 10, 'middle', 'white')
+            layer += `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` + text(u, v, sequence, 10, 'middle', 'white')
           }
           continue
         }
@@ -417,18 +435,17 @@ export function overlay(view, l, op, digest, top) {
         layer +=
           `<g ${tag}>${line([start, end], 6, accent)}</g>` +
           `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
-          text(u, v, i + 1, 10, 'middle', 'white')
+          text(u, v, sequence, 10, 'middle', 'white')
       }
     }
-    const markedInstances = new Set([
-      ...(step.instance_refs ?? []),
-      ...(step.resource_states ?? []).map((r) => r.instance_ref),
-    ])
-    for (const instanceId of markedInstances) {
-      const r = l.node_rects[instanceId]
-      check(r, 'unknown overlay instance ' + instanceId)
-      layer += `<g class="op-state" data-instance="${instanceId}" data-step="${step.id}"><rect x="${r.x + r.w - 15}" y="${r.y - 8}" width="16" height="16" rx="8" fill="${accent}"/>` + text(r.x + r.w - 7, r.y, i + 1, 10, 'middle', 'white') + '</g>'
-    }
+  }
+  for (const [instanceId, stepNumbers] of instanceSteps) {
+    const r = l.node_rects[instanceId]
+    check(r, 'unknown overlay instance ' + instanceId)
+    const label = stepNumbers.join(',')
+    const badgeWidth = Math.max(16, width(label, 9) + 8)
+    const cx = r.x + r.w - 7
+    layer += `<g class="op-state" data-instance="${instanceId}" data-steps="${stepNumbers.join(',')}"><rect x="${cx - badgeWidth / 2}" y="${r.y - 8}" width="${badgeWidth}" height="16" rx="8" fill="${accent}"/>` + text(cx, r.y, label, 9, 'middle', 'white') + '</g>'
   }
   // Keep the exact base markup and style only the standalone operation SVG.
   const traces = [...used]

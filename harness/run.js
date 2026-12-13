@@ -498,7 +498,7 @@ export function generate(dir, out, operationFile, placement, viewText) {
 
 // Render an Operation IR over an immutable saved base run. This path reads the
 // committed placement/layout and never invokes the automatic placer or router.
-export function generateFrozenOverlay(baseDir, outDir, operationFile) {
+export function generateFrozenOverlay(baseDir, outDir, operationFile, eventId = null) {
   check(!existsSync(outDir), 'output exists: ' + outDir)
   const opIr = JSON.parse(readFileSync(operationFile, 'utf8'))
   validate('operation_ir', opIr)
@@ -523,7 +523,10 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
   const drawn = render(top, layout)
   const reconstructed = svg(drawn)
   check(reconstructed === diagram, 'saved base cannot be replayed exactly; regenerate base with this renderer')
-  const requestedControl = [...new Set(opIr.events.flatMap((e) => e.control_net_refs))]
+  const selectedEventIndex = eventId === null ? -1 : opIr.events.findIndex((e) => e.id === eventId)
+  check(eventId === null || selectedEventIndex >= 0, 'unknown Operation IR event ' + eventId)
+  const selectedEvents = eventId === null ? opIr.events : [opIr.events[selectedEventIndex]]
+  const requestedControl = [...new Set(selectedEvents.flatMap((e) => e.control_net_refs))]
   const modulePlacement = moduleScoped
     ? {
         centers: Object.fromEntries(Object.entries(layout.node_rects).map(([id, r]) => [id, [r.x + r.w / 2, r.y + r.h / 2]])),
@@ -535,12 +538,13 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
   const overlayOp = {
     schema_version: '0.1', id: opIr.id, operation: opIr.id,
     base_layout_hash: layoutHash,
-    steps: opIr.events.map((e) => ({
+    steps: selectedEvents.map((e, i) => ({
       id: e.id,
       net_refs: [...new Set([...e.net_refs, ...e.control_net_refs])],
-      predecessors: e.predecessors,
+      predecessors: eventId === null ? e.predecessors : [],
       text: e.label || e.kind,
       ...(e.time !== undefined ? { time: e.time } : {}),
+      sequence: eventId === null ? i + 1 : selectedEventIndex + 1,
       instance_refs: e.instance_refs,
       port_refs: e.port_refs,
       control_net_refs: e.control_net_refs,
@@ -557,6 +561,8 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
     schema_version: '0.1', mode: 'frozen-overlay', circuit_hash: opIr.circuit_hash,
     base_layout_hash: layoutHash, base_diagram_hash: diagramHash,
     operation_ir_hash: hash(json(opIr)), overlay_hash: hash(overlaySvg), module_id: moduleId,
+    ...(eventId !== null ? { selected_event_id: eventId } : {}),
+    ...(opIr.provenance ? { provenance: opIr.provenance } : {}),
     placement_recomputed: false, view: viewOf(baseDir) ?? null,
   }), { flag: 'wx' })
   return 'PASS'

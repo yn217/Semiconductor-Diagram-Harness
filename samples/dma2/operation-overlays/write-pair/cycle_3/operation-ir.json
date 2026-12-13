@@ -1,0 +1,165 @@
+{
+  "schema_version": "0.2",
+  "id": "dma2-write-pair-lock",
+  "circuit_revision": "DMA2-1",
+  "circuit_hash": "394fdb406f494544b141b6b61cc7569213799e023f36bfcfe5c5b6fe94015a9e",
+  "module_id": "DMA2",
+  "provenance": {
+    "kind": "reference_model",
+    "tool": "dma2-write-pair-reference-model",
+    "version": "1.0.0",
+    "scenario": "channel 0 and channel 1 contend; the two-beat grant is held through pair completion",
+    "artifact_sha256": "1c706a9706c7efdb66d7e0df5b747afa8e5291a0cc044d59372036845704f8c3"
+  },
+  "timebase": "model-cycle",
+  "events": [
+    {
+      "id": "cycle_0",
+      "kind": "pair_hold",
+      "time": 0,
+      "instance_refs": [
+        "wa",
+        "s0",
+        "wq",
+        "s1"
+      ],
+      "net_refs": [
+        "beat0",
+        "send",
+        "beat1"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch0",
+            "pair_locked": true,
+            "beats_remaining": 1
+          }
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1
+          }
+        }
+      ],
+      "label": "W pair 1/2 from channel 0"
+    },
+    {
+      "id": "cycle_1",
+      "kind": "pair_release",
+      "time": 1,
+      "instance_refs": [
+        "wa",
+        "s0",
+        "wq"
+      ],
+      "net_refs": [
+        "beat0",
+        "send"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "cycle_0"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch0",
+            "pair_locked": false,
+            "beats_remaining": 0
+          }
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1
+          }
+        }
+      ],
+      "label": "W pair 2/2 from channel 0"
+    },
+    {
+      "id": "cycle_2",
+      "kind": "pair_hold",
+      "time": 2,
+      "instance_refs": [
+        "wa",
+        "s1",
+        "wq"
+      ],
+      "net_refs": [
+        "beat1",
+        "send"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "cycle_1"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch1",
+            "pair_locked": true,
+            "beats_remaining": 1
+          }
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1
+          }
+        }
+      ],
+      "label": "W pair 1/2 from channel 1"
+    },
+    {
+      "id": "cycle_3",
+      "kind": "pair_release",
+      "time": 3,
+      "instance_refs": [
+        "wa",
+        "s1",
+        "wq"
+      ],
+      "net_refs": [
+        "beat1",
+        "send"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "cycle_2"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch1",
+            "pair_locked": false,
+            "beats_remaining": 0
+          }
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1
+          }
+        }
+      ],
+      "label": "W pair 2/2 from channel 1"
+    }
+  ]
+}

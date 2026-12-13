@@ -107,7 +107,7 @@ export function createRegistry() {
     const png = join(c.current.dir, 'preview.png')
     return { status: 'OK', candidate_id: c.current.id, validation_status: v.status, must_fail: v.rule_results.filter((r) => r.severity === 'MUST' && r.status === 'FAIL').map((r) => r.rule_id), unresolved: v.unresolved ?? [], preview_sha256: existsSync(png) ? sha(readFileSync(png)) : null }
   }, 'REVIEW')
-  reg('operation_overlay', 'Compile a model/simulation trace with explicit Circuit IR bindings and render an Operation IR overlay over the current immutable candidate layout. Call only after validate, with trace and bindings JSON paths relative to the circuit input directory. Does not rerun placement.', { required: ['trace', 'bindings', 'id'], properties: { trace: { type: 'string' }, bindings: { type: 'string' }, id: { type: 'string' } } }, (i, c) => {
+  reg('operation_overlay', 'Compile a model/simulation trace with explicit Circuit IR bindings and render an Operation IR overlay over the current immutable candidate layout. Call only after validate, with trace and bindings JSON paths relative to the circuit input directory. Optionally select one event for a separate state image. Does not rerun placement.', { required: ['trace', 'bindings', 'id'], properties: { trace: { type: 'string' }, bindings: { type: 'string' }, id: { type: 'string' }, event_id: { type: 'string' } } }, (i, c) => {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
     const inputPath = (p) => {
       if (isAbsolute(p)) throw new Error('trace and bindings must be relative to circuit input directory')
@@ -118,14 +118,17 @@ export function createRegistry() {
     }
     const id = safeId(i.id)
     if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(id)) throw new Error('operation id must start with a letter and contain only letters, digits, _ or -')
+    const eventId = i.event_id ? safeId(i.event_id) : null
+    if (eventId && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(eventId)) throw new Error('event id must start with a letter and contain only letters, digits, _ or -')
     const root = join(c.current.dir, 'operation-overlays')
     mkdirSync(root, { recursive: true })
-    const ir = join(root, id + '.operation-ir.json')
-    const out = join(root, id)
+    const outputId = id + (eventId ? '-' + eventId : '')
+    const ir = join(root, outputId + '.operation-ir.json')
+    const out = join(root, id + (eventId ? '-' + eventId : ''))
     compileOperationIR(c.current.dir, inputPath(i.trace), inputPath(i.bindings), ir)
-    generateFrozenOverlay(c.current.dir, out, ir)
+    generateFrozenOverlay(c.current.dir, out, ir, eventId)
     const manifest = readJson(join(out, 'manifest.json'))
-    return { status: 'OK', candidate_id: c.current.id, operation_ir: ir, overlay_dir: out, base_layout_hash: manifest.base_layout_hash, overlay_png: join(out, 'overlay.png'), placement_recomputed: manifest.placement_recomputed }
+    return { status: 'OK', candidate_id: c.current.id, operation_ir: ir, overlay_dir: out, selected_event_id: manifest.selected_event_id ?? null, base_layout_hash: manifest.base_layout_hash, overlay_png: join(out, 'overlay.png'), placement_recomputed: manifest.placement_recomputed }
   })
   reg('read_diagnostic', 'Structured failure of the current candidate (errors, routing_failure).', { properties: {} }, (_, c) => {
     if (!c.current) return { status: 'REFUSED', reason: 'no executed candidate' }
