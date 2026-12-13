@@ -1,0 +1,2152 @@
+{
+  "schema_version": "diagram-planning-experiment/0.1",
+  "id": "gate-simd8-bit-slice-overview",
+  "source": {
+    "path": "samples/astra/gate-simd8/circuit.json",
+    "sha256": "de8737f2ffebdbc60f472d3222db770c8859b5030f99e2fd94b4026b701e4a25",
+    "revision": "gate-simd8-v1",
+    "module_id": "alu8",
+    "origin": "fixture"
+  },
+  "view": {
+    "purpose": "Show eight parallel one-bit Boolean datapaths, three register boundaries, four candidate operations, and shared select controls.",
+    "audience": "Datapath designers and RTL reviewers",
+    "scope": "All eight bit slices and all source Nets; no arithmetic carry path is implied.",
+    "abstraction": "Represent each homogeneous resource stage as an indexed array and each heterogeneous bit slice as a functional group. Bundle only index-corresponding independent Nets; retain exact member identity. Keep shared op0/op1 controls semantically present even when omitted from the base datapath view."
+  },
+  "resource_roles": [
+    {
+      "instance_id": "Launch",
+      "role": "Input / operation controls",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "Sink",
+      "role": "Result bits",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "a_ff0",
+      "role": "Bit 0 operand A input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "b_ff0",
+      "role": "Bit 0 operand B input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and0",
+      "role": "Bit 0 bitwise AND gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or0",
+      "role": "Bit 0 bitwise OR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor0",
+      "role": "Bit 0 bitwise XOR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not0",
+      "role": "Bit 0 operand A inverter",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and_ff0",
+      "role": "Bit 0 AND candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or_ff0",
+      "role": "Bit 0 OR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor_ff0",
+      "role": "Bit 0 XOR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not_ff0",
+      "role": "Bit 0 NOT candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxlo0",
+      "role": "Bit 0 AND/OR candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxhi0",
+      "role": "Bit 0 XOR/NOT candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxfinal0",
+      "role": "Bit 0 operation-group select MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "y_ff0",
+      "role": "Bit 0 result output register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "a_ff1",
+      "role": "Bit 1 operand A input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "b_ff1",
+      "role": "Bit 1 operand B input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and1",
+      "role": "Bit 1 bitwise AND gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or1",
+      "role": "Bit 1 bitwise OR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor1",
+      "role": "Bit 1 bitwise XOR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not1",
+      "role": "Bit 1 operand A inverter",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and_ff1",
+      "role": "Bit 1 AND candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or_ff1",
+      "role": "Bit 1 OR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor_ff1",
+      "role": "Bit 1 XOR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not_ff1",
+      "role": "Bit 1 NOT candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxlo1",
+      "role": "Bit 1 AND/OR candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxhi1",
+      "role": "Bit 1 XOR/NOT candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxfinal1",
+      "role": "Bit 1 operation-group select MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "y_ff1",
+      "role": "Bit 1 result output register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "a_ff2",
+      "role": "Bit 2 operand A input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "b_ff2",
+      "role": "Bit 2 operand B input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and2",
+      "role": "Bit 2 bitwise AND gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or2",
+      "role": "Bit 2 bitwise OR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor2",
+      "role": "Bit 2 bitwise XOR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not2",
+      "role": "Bit 2 operand A inverter",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and_ff2",
+      "role": "Bit 2 AND candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or_ff2",
+      "role": "Bit 2 OR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor_ff2",
+      "role": "Bit 2 XOR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not_ff2",
+      "role": "Bit 2 NOT candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxlo2",
+      "role": "Bit 2 AND/OR candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxhi2",
+      "role": "Bit 2 XOR/NOT candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxfinal2",
+      "role": "Bit 2 operation-group select MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "y_ff2",
+      "role": "Bit 2 result output register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "a_ff3",
+      "role": "Bit 3 operand A input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "b_ff3",
+      "role": "Bit 3 operand B input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and3",
+      "role": "Bit 3 bitwise AND gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or3",
+      "role": "Bit 3 bitwise OR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor3",
+      "role": "Bit 3 bitwise XOR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not3",
+      "role": "Bit 3 operand A inverter",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and_ff3",
+      "role": "Bit 3 AND candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or_ff3",
+      "role": "Bit 3 OR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor_ff3",
+      "role": "Bit 3 XOR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not_ff3",
+      "role": "Bit 3 NOT candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxlo3",
+      "role": "Bit 3 AND/OR candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxhi3",
+      "role": "Bit 3 XOR/NOT candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxfinal3",
+      "role": "Bit 3 operation-group select MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "y_ff3",
+      "role": "Bit 3 result output register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "a_ff4",
+      "role": "Bit 4 operand A input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "b_ff4",
+      "role": "Bit 4 operand B input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and4",
+      "role": "Bit 4 bitwise AND gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or4",
+      "role": "Bit 4 bitwise OR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor4",
+      "role": "Bit 4 bitwise XOR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not4",
+      "role": "Bit 4 operand A inverter",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and_ff4",
+      "role": "Bit 4 AND candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or_ff4",
+      "role": "Bit 4 OR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor_ff4",
+      "role": "Bit 4 XOR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not_ff4",
+      "role": "Bit 4 NOT candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxlo4",
+      "role": "Bit 4 AND/OR candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxhi4",
+      "role": "Bit 4 XOR/NOT candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxfinal4",
+      "role": "Bit 4 operation-group select MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "y_ff4",
+      "role": "Bit 4 result output register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "a_ff5",
+      "role": "Bit 5 operand A input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "b_ff5",
+      "role": "Bit 5 operand B input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and5",
+      "role": "Bit 5 bitwise AND gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or5",
+      "role": "Bit 5 bitwise OR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor5",
+      "role": "Bit 5 bitwise XOR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not5",
+      "role": "Bit 5 operand A inverter",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and_ff5",
+      "role": "Bit 5 AND candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or_ff5",
+      "role": "Bit 5 OR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor_ff5",
+      "role": "Bit 5 XOR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not_ff5",
+      "role": "Bit 5 NOT candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxlo5",
+      "role": "Bit 5 AND/OR candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxhi5",
+      "role": "Bit 5 XOR/NOT candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxfinal5",
+      "role": "Bit 5 operation-group select MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "y_ff5",
+      "role": "Bit 5 result output register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "a_ff6",
+      "role": "Bit 6 operand A input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "b_ff6",
+      "role": "Bit 6 operand B input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and6",
+      "role": "Bit 6 bitwise AND gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or6",
+      "role": "Bit 6 bitwise OR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor6",
+      "role": "Bit 6 bitwise XOR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not6",
+      "role": "Bit 6 operand A inverter",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and_ff6",
+      "role": "Bit 6 AND candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or_ff6",
+      "role": "Bit 6 OR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor_ff6",
+      "role": "Bit 6 XOR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not_ff6",
+      "role": "Bit 6 NOT candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxlo6",
+      "role": "Bit 6 AND/OR candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxhi6",
+      "role": "Bit 6 XOR/NOT candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxfinal6",
+      "role": "Bit 6 operation-group select MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "y_ff6",
+      "role": "Bit 6 result output register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "a_ff7",
+      "role": "Bit 7 operand A input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "b_ff7",
+      "role": "Bit 7 operand B input register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and7",
+      "role": "Bit 7 bitwise AND gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or7",
+      "role": "Bit 7 bitwise OR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor7",
+      "role": "Bit 7 bitwise XOR gate",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not7",
+      "role": "Bit 7 operand A inverter",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "and_ff7",
+      "role": "Bit 7 AND candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "or_ff7",
+      "role": "Bit 7 OR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "xor_ff7",
+      "role": "Bit 7 XOR candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "not_ff7",
+      "role": "Bit 7 NOT candidate register",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxlo7",
+      "role": "Bit 7 AND/OR candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxhi7",
+      "role": "Bit 7 XOR/NOT candidate MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "muxfinal7",
+      "role": "Bit 7 operation-group select MUX",
+      "basis": "spec"
+    },
+    {
+      "instance_id": "y_ff7",
+      "role": "Bit 7 result output register",
+      "basis": "spec"
+    }
+  ],
+  "functional_groups": [
+    {
+      "id": "slice0",
+      "purpose": "Replicated one-bit Boolean datapath and pipeline registers",
+      "members": [
+        "a_ff0",
+        "b_ff0",
+        "and0",
+        "or0",
+        "xor0",
+        "not0",
+        "and_ff0",
+        "or_ff0",
+        "xor_ff0",
+        "not_ff0",
+        "muxlo0",
+        "muxhi0",
+        "muxfinal0",
+        "y_ff0"
+      ]
+    },
+    {
+      "id": "slice1",
+      "purpose": "Replicated one-bit Boolean datapath and pipeline registers",
+      "members": [
+        "a_ff1",
+        "b_ff1",
+        "and1",
+        "or1",
+        "xor1",
+        "not1",
+        "and_ff1",
+        "or_ff1",
+        "xor_ff1",
+        "not_ff1",
+        "muxlo1",
+        "muxhi1",
+        "muxfinal1",
+        "y_ff1"
+      ]
+    },
+    {
+      "id": "slice2",
+      "purpose": "Replicated one-bit Boolean datapath and pipeline registers",
+      "members": [
+        "a_ff2",
+        "b_ff2",
+        "and2",
+        "or2",
+        "xor2",
+        "not2",
+        "and_ff2",
+        "or_ff2",
+        "xor_ff2",
+        "not_ff2",
+        "muxlo2",
+        "muxhi2",
+        "muxfinal2",
+        "y_ff2"
+      ]
+    },
+    {
+      "id": "slice3",
+      "purpose": "Replicated one-bit Boolean datapath and pipeline registers",
+      "members": [
+        "a_ff3",
+        "b_ff3",
+        "and3",
+        "or3",
+        "xor3",
+        "not3",
+        "and_ff3",
+        "or_ff3",
+        "xor_ff3",
+        "not_ff3",
+        "muxlo3",
+        "muxhi3",
+        "muxfinal3",
+        "y_ff3"
+      ]
+    },
+    {
+      "id": "slice4",
+      "purpose": "Replicated one-bit Boolean datapath and pipeline registers",
+      "members": [
+        "a_ff4",
+        "b_ff4",
+        "and4",
+        "or4",
+        "xor4",
+        "not4",
+        "and_ff4",
+        "or_ff4",
+        "xor_ff4",
+        "not_ff4",
+        "muxlo4",
+        "muxhi4",
+        "muxfinal4",
+        "y_ff4"
+      ]
+    },
+    {
+      "id": "slice5",
+      "purpose": "Replicated one-bit Boolean datapath and pipeline registers",
+      "members": [
+        "a_ff5",
+        "b_ff5",
+        "and5",
+        "or5",
+        "xor5",
+        "not5",
+        "and_ff5",
+        "or_ff5",
+        "xor_ff5",
+        "not_ff5",
+        "muxlo5",
+        "muxhi5",
+        "muxfinal5",
+        "y_ff5"
+      ]
+    },
+    {
+      "id": "slice6",
+      "purpose": "Replicated one-bit Boolean datapath and pipeline registers",
+      "members": [
+        "a_ff6",
+        "b_ff6",
+        "and6",
+        "or6",
+        "xor6",
+        "not6",
+        "and_ff6",
+        "or_ff6",
+        "xor_ff6",
+        "not_ff6",
+        "muxlo6",
+        "muxhi6",
+        "muxfinal6",
+        "y_ff6"
+      ]
+    },
+    {
+      "id": "slice7",
+      "purpose": "Replicated one-bit Boolean datapath and pipeline registers",
+      "members": [
+        "a_ff7",
+        "b_ff7",
+        "and7",
+        "or7",
+        "xor7",
+        "not7",
+        "and_ff7",
+        "or_ff7",
+        "xor_ff7",
+        "not_ff7",
+        "muxlo7",
+        "muxhi7",
+        "muxfinal7",
+        "y_ff7"
+      ]
+    }
+  ],
+  "boundary_groups": [],
+  "arrays": [
+    {
+      "id": "input_a_ff",
+      "members": [
+        {
+          "instance_id": "a_ff0",
+          "index": 0
+        },
+        {
+          "instance_id": "a_ff1",
+          "index": 1
+        },
+        {
+          "instance_id": "a_ff2",
+          "index": 2
+        },
+        {
+          "instance_id": "a_ff3",
+          "index": 3
+        },
+        {
+          "instance_id": "a_ff4",
+          "index": 4
+        },
+        {
+          "instance_id": "a_ff5",
+          "index": 5
+        },
+        {
+          "instance_id": "a_ff6",
+          "index": 6
+        },
+        {
+          "instance_id": "a_ff7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Capture each bit of operand A."
+    },
+    {
+      "id": "input_b_ff",
+      "members": [
+        {
+          "instance_id": "b_ff0",
+          "index": 0
+        },
+        {
+          "instance_id": "b_ff1",
+          "index": 1
+        },
+        {
+          "instance_id": "b_ff2",
+          "index": 2
+        },
+        {
+          "instance_id": "b_ff3",
+          "index": 3
+        },
+        {
+          "instance_id": "b_ff4",
+          "index": 4
+        },
+        {
+          "instance_id": "b_ff5",
+          "index": 5
+        },
+        {
+          "instance_id": "b_ff6",
+          "index": 6
+        },
+        {
+          "instance_id": "b_ff7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Capture each bit of operand B."
+    },
+    {
+      "id": "and_gate",
+      "members": [
+        {
+          "instance_id": "and0",
+          "index": 0
+        },
+        {
+          "instance_id": "and1",
+          "index": 1
+        },
+        {
+          "instance_id": "and2",
+          "index": 2
+        },
+        {
+          "instance_id": "and3",
+          "index": 3
+        },
+        {
+          "instance_id": "and4",
+          "index": 4
+        },
+        {
+          "instance_id": "and5",
+          "index": 5
+        },
+        {
+          "instance_id": "and6",
+          "index": 6
+        },
+        {
+          "instance_id": "and7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep one AND gate per bit position."
+    },
+    {
+      "id": "or_gate",
+      "members": [
+        {
+          "instance_id": "or0",
+          "index": 0
+        },
+        {
+          "instance_id": "or1",
+          "index": 1
+        },
+        {
+          "instance_id": "or2",
+          "index": 2
+        },
+        {
+          "instance_id": "or3",
+          "index": 3
+        },
+        {
+          "instance_id": "or4",
+          "index": 4
+        },
+        {
+          "instance_id": "or5",
+          "index": 5
+        },
+        {
+          "instance_id": "or6",
+          "index": 6
+        },
+        {
+          "instance_id": "or7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep one OR gate per bit position."
+    },
+    {
+      "id": "xor_gate",
+      "members": [
+        {
+          "instance_id": "xor0",
+          "index": 0
+        },
+        {
+          "instance_id": "xor1",
+          "index": 1
+        },
+        {
+          "instance_id": "xor2",
+          "index": 2
+        },
+        {
+          "instance_id": "xor3",
+          "index": 3
+        },
+        {
+          "instance_id": "xor4",
+          "index": 4
+        },
+        {
+          "instance_id": "xor5",
+          "index": 5
+        },
+        {
+          "instance_id": "xor6",
+          "index": 6
+        },
+        {
+          "instance_id": "xor7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep one XOR gate per bit position."
+    },
+    {
+      "id": "not_gate",
+      "members": [
+        {
+          "instance_id": "not0",
+          "index": 0
+        },
+        {
+          "instance_id": "not1",
+          "index": 1
+        },
+        {
+          "instance_id": "not2",
+          "index": 2
+        },
+        {
+          "instance_id": "not3",
+          "index": 3
+        },
+        {
+          "instance_id": "not4",
+          "index": 4
+        },
+        {
+          "instance_id": "not5",
+          "index": 5
+        },
+        {
+          "instance_id": "not6",
+          "index": 6
+        },
+        {
+          "instance_id": "not7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep one inverter per bit position."
+    },
+    {
+      "id": "and_candidate_ff",
+      "members": [
+        {
+          "instance_id": "and_ff0",
+          "index": 0
+        },
+        {
+          "instance_id": "and_ff1",
+          "index": 1
+        },
+        {
+          "instance_id": "and_ff2",
+          "index": 2
+        },
+        {
+          "instance_id": "and_ff3",
+          "index": 3
+        },
+        {
+          "instance_id": "and_ff4",
+          "index": 4
+        },
+        {
+          "instance_id": "and_ff5",
+          "index": 5
+        },
+        {
+          "instance_id": "and_ff6",
+          "index": 6
+        },
+        {
+          "instance_id": "and_ff7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Register the AND candidate per bit."
+    },
+    {
+      "id": "or_candidate_ff",
+      "members": [
+        {
+          "instance_id": "or_ff0",
+          "index": 0
+        },
+        {
+          "instance_id": "or_ff1",
+          "index": 1
+        },
+        {
+          "instance_id": "or_ff2",
+          "index": 2
+        },
+        {
+          "instance_id": "or_ff3",
+          "index": 3
+        },
+        {
+          "instance_id": "or_ff4",
+          "index": 4
+        },
+        {
+          "instance_id": "or_ff5",
+          "index": 5
+        },
+        {
+          "instance_id": "or_ff6",
+          "index": 6
+        },
+        {
+          "instance_id": "or_ff7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Register the OR candidate per bit."
+    },
+    {
+      "id": "xor_candidate_ff",
+      "members": [
+        {
+          "instance_id": "xor_ff0",
+          "index": 0
+        },
+        {
+          "instance_id": "xor_ff1",
+          "index": 1
+        },
+        {
+          "instance_id": "xor_ff2",
+          "index": 2
+        },
+        {
+          "instance_id": "xor_ff3",
+          "index": 3
+        },
+        {
+          "instance_id": "xor_ff4",
+          "index": 4
+        },
+        {
+          "instance_id": "xor_ff5",
+          "index": 5
+        },
+        {
+          "instance_id": "xor_ff6",
+          "index": 6
+        },
+        {
+          "instance_id": "xor_ff7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Register the XOR candidate per bit."
+    },
+    {
+      "id": "not_candidate_ff",
+      "members": [
+        {
+          "instance_id": "not_ff0",
+          "index": 0
+        },
+        {
+          "instance_id": "not_ff1",
+          "index": 1
+        },
+        {
+          "instance_id": "not_ff2",
+          "index": 2
+        },
+        {
+          "instance_id": "not_ff3",
+          "index": 3
+        },
+        {
+          "instance_id": "not_ff4",
+          "index": 4
+        },
+        {
+          "instance_id": "not_ff5",
+          "index": 5
+        },
+        {
+          "instance_id": "not_ff6",
+          "index": 6
+        },
+        {
+          "instance_id": "not_ff7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Register the NOT candidate per bit."
+    },
+    {
+      "id": "low_select_mux",
+      "members": [
+        {
+          "instance_id": "muxlo0",
+          "index": 0
+        },
+        {
+          "instance_id": "muxlo1",
+          "index": 1
+        },
+        {
+          "instance_id": "muxlo2",
+          "index": 2
+        },
+        {
+          "instance_id": "muxlo3",
+          "index": 3
+        },
+        {
+          "instance_id": "muxlo4",
+          "index": 4
+        },
+        {
+          "instance_id": "muxlo5",
+          "index": 5
+        },
+        {
+          "instance_id": "muxlo6",
+          "index": 6
+        },
+        {
+          "instance_id": "muxlo7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Select AND/OR candidates per bit."
+    },
+    {
+      "id": "high_select_mux",
+      "members": [
+        {
+          "instance_id": "muxhi0",
+          "index": 0
+        },
+        {
+          "instance_id": "muxhi1",
+          "index": 1
+        },
+        {
+          "instance_id": "muxhi2",
+          "index": 2
+        },
+        {
+          "instance_id": "muxhi3",
+          "index": 3
+        },
+        {
+          "instance_id": "muxhi4",
+          "index": 4
+        },
+        {
+          "instance_id": "muxhi5",
+          "index": 5
+        },
+        {
+          "instance_id": "muxhi6",
+          "index": 6
+        },
+        {
+          "instance_id": "muxhi7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Select XOR/NOT candidates per bit."
+    },
+    {
+      "id": "final_select_mux",
+      "members": [
+        {
+          "instance_id": "muxfinal0",
+          "index": 0
+        },
+        {
+          "instance_id": "muxfinal1",
+          "index": 1
+        },
+        {
+          "instance_id": "muxfinal2",
+          "index": 2
+        },
+        {
+          "instance_id": "muxfinal3",
+          "index": 3
+        },
+        {
+          "instance_id": "muxfinal4",
+          "index": 4
+        },
+        {
+          "instance_id": "muxfinal5",
+          "index": 5
+        },
+        {
+          "instance_id": "muxfinal6",
+          "index": 6
+        },
+        {
+          "instance_id": "muxfinal7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Select between the two candidate groups per bit."
+    },
+    {
+      "id": "output_ff",
+      "members": [
+        {
+          "instance_id": "y_ff0",
+          "index": 0
+        },
+        {
+          "instance_id": "y_ff1",
+          "index": 1
+        },
+        {
+          "instance_id": "y_ff2",
+          "index": 2
+        },
+        {
+          "instance_id": "y_ff3",
+          "index": 3
+        },
+        {
+          "instance_id": "y_ff4",
+          "index": 4
+        },
+        {
+          "instance_id": "y_ff5",
+          "index": 5
+        },
+        {
+          "instance_id": "y_ff6",
+          "index": 6
+        },
+        {
+          "instance_id": "y_ff7",
+          "index": 7
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Capture each selected result bit."
+    }
+  ],
+  "relations": [
+    {
+      "kind": "align_with",
+      "subject": "input_a_ff",
+      "object": "input_b_ff",
+      "reason": "Keep A/B input state parallel by bit index."
+    },
+    {
+      "kind": "align_with",
+      "subject": "and_gate",
+      "object": "or_gate",
+      "reason": "Keep Boolean candidate gates parallel within each repeated slice."
+    },
+    {
+      "kind": "align_with",
+      "subject": "or_gate",
+      "object": "xor_gate",
+      "reason": "Preserve same-index gate rows."
+    },
+    {
+      "kind": "align_with",
+      "subject": "xor_gate",
+      "object": "not_gate",
+      "reason": "Preserve same-index gate rows."
+    },
+    {
+      "kind": "align_with",
+      "subject": "and_candidate_ff",
+      "object": "or_candidate_ff",
+      "reason": "Keep registered candidate banks ordered by bit."
+    },
+    {
+      "kind": "align_with",
+      "subject": "or_candidate_ff",
+      "object": "xor_candidate_ff",
+      "reason": "Keep registered candidate banks ordered by bit."
+    },
+    {
+      "kind": "align_with",
+      "subject": "xor_candidate_ff",
+      "object": "not_candidate_ff",
+      "reason": "Keep registered candidate banks ordered by bit."
+    },
+    {
+      "kind": "near",
+      "subject": "low_select_mux",
+      "object": "and_candidate_ff",
+      "reason": "Localize candidate selection to its source registers."
+    },
+    {
+      "kind": "near",
+      "subject": "high_select_mux",
+      "object": "xor_candidate_ff",
+      "reason": "Localize candidate selection to its source registers."
+    },
+    {
+      "kind": "near",
+      "subject": "final_select_mux",
+      "object": "low_select_mux",
+      "reason": "Keep the second selection level near both first-level groups."
+    },
+    {
+      "kind": "near",
+      "subject": "output_ff",
+      "object": "final_select_mux",
+      "reason": "Keep output capture adjacent to final selection."
+    },
+    {
+      "kind": "inside",
+      "subject": "slice0",
+      "object": "input_a_ff",
+      "reason": "The first repeated function group includes heterogeneous per-bit resources."
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "operand_a_inputs",
+      "purpose": "Boundary A inputs to matching input registers",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "a_in0",
+          "index": 0
+        },
+        {
+          "net_id": "a_in1",
+          "index": 1
+        },
+        {
+          "net_id": "a_in2",
+          "index": 2
+        },
+        {
+          "net_id": "a_in3",
+          "index": 3
+        },
+        {
+          "net_id": "a_in4",
+          "index": 4
+        },
+        {
+          "net_id": "a_in5",
+          "index": 5
+        },
+        {
+          "net_id": "a_in6",
+          "index": 6
+        },
+        {
+          "net_id": "a_in7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "operand_b_inputs",
+      "purpose": "Boundary B inputs to matching input registers",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "b_in0",
+          "index": 0
+        },
+        {
+          "net_id": "b_in1",
+          "index": 1
+        },
+        {
+          "net_id": "b_in2",
+          "index": 2
+        },
+        {
+          "net_id": "b_in3",
+          "index": 3
+        },
+        {
+          "net_id": "b_in4",
+          "index": 4
+        },
+        {
+          "net_id": "b_in5",
+          "index": 5
+        },
+        {
+          "net_id": "b_in6",
+          "index": 6
+        },
+        {
+          "net_id": "b_in7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "operand_a_q",
+      "purpose": "Input A register outputs to matching bit-slice logic",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "a_q0",
+          "index": 0
+        },
+        {
+          "net_id": "a_q1",
+          "index": 1
+        },
+        {
+          "net_id": "a_q2",
+          "index": 2
+        },
+        {
+          "net_id": "a_q3",
+          "index": 3
+        },
+        {
+          "net_id": "a_q4",
+          "index": 4
+        },
+        {
+          "net_id": "a_q5",
+          "index": 5
+        },
+        {
+          "net_id": "a_q6",
+          "index": 6
+        },
+        {
+          "net_id": "a_q7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "operand_b_q",
+      "purpose": "Input B register outputs to matching bit-slice logic",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "b_q0",
+          "index": 0
+        },
+        {
+          "net_id": "b_q1",
+          "index": 1
+        },
+        {
+          "net_id": "b_q2",
+          "index": 2
+        },
+        {
+          "net_id": "b_q3",
+          "index": 3
+        },
+        {
+          "net_id": "b_q4",
+          "index": 4
+        },
+        {
+          "net_id": "b_q5",
+          "index": 5
+        },
+        {
+          "net_id": "b_q6",
+          "index": 6
+        },
+        {
+          "net_id": "b_q7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "and_candidates_d",
+      "purpose": "AND gate outputs to candidate registers",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "and_d0",
+          "index": 0
+        },
+        {
+          "net_id": "and_d1",
+          "index": 1
+        },
+        {
+          "net_id": "and_d2",
+          "index": 2
+        },
+        {
+          "net_id": "and_d3",
+          "index": 3
+        },
+        {
+          "net_id": "and_d4",
+          "index": 4
+        },
+        {
+          "net_id": "and_d5",
+          "index": 5
+        },
+        {
+          "net_id": "and_d6",
+          "index": 6
+        },
+        {
+          "net_id": "and_d7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "or_candidates_d",
+      "purpose": "OR gate outputs to candidate registers",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "or_d0",
+          "index": 0
+        },
+        {
+          "net_id": "or_d1",
+          "index": 1
+        },
+        {
+          "net_id": "or_d2",
+          "index": 2
+        },
+        {
+          "net_id": "or_d3",
+          "index": 3
+        },
+        {
+          "net_id": "or_d4",
+          "index": 4
+        },
+        {
+          "net_id": "or_d5",
+          "index": 5
+        },
+        {
+          "net_id": "or_d6",
+          "index": 6
+        },
+        {
+          "net_id": "or_d7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "xor_candidates_d",
+      "purpose": "XOR gate outputs to candidate registers",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "xor_d0",
+          "index": 0
+        },
+        {
+          "net_id": "xor_d1",
+          "index": 1
+        },
+        {
+          "net_id": "xor_d2",
+          "index": 2
+        },
+        {
+          "net_id": "xor_d3",
+          "index": 3
+        },
+        {
+          "net_id": "xor_d4",
+          "index": 4
+        },
+        {
+          "net_id": "xor_d5",
+          "index": 5
+        },
+        {
+          "net_id": "xor_d6",
+          "index": 6
+        },
+        {
+          "net_id": "xor_d7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "not_candidates_d",
+      "purpose": "NOT gate outputs to candidate registers",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "not_d0",
+          "index": 0
+        },
+        {
+          "net_id": "not_d1",
+          "index": 1
+        },
+        {
+          "net_id": "not_d2",
+          "index": 2
+        },
+        {
+          "net_id": "not_d3",
+          "index": 3
+        },
+        {
+          "net_id": "not_d4",
+          "index": 4
+        },
+        {
+          "net_id": "not_d5",
+          "index": 5
+        },
+        {
+          "net_id": "not_d6",
+          "index": 6
+        },
+        {
+          "net_id": "not_d7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "and_candidates_q",
+      "purpose": "Registered AND candidates to low-level MUXes",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "and_q0",
+          "index": 0
+        },
+        {
+          "net_id": "and_q1",
+          "index": 1
+        },
+        {
+          "net_id": "and_q2",
+          "index": 2
+        },
+        {
+          "net_id": "and_q3",
+          "index": 3
+        },
+        {
+          "net_id": "and_q4",
+          "index": 4
+        },
+        {
+          "net_id": "and_q5",
+          "index": 5
+        },
+        {
+          "net_id": "and_q6",
+          "index": 6
+        },
+        {
+          "net_id": "and_q7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "or_candidates_q",
+      "purpose": "Registered OR candidates to low-level MUXes",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "or_q0",
+          "index": 0
+        },
+        {
+          "net_id": "or_q1",
+          "index": 1
+        },
+        {
+          "net_id": "or_q2",
+          "index": 2
+        },
+        {
+          "net_id": "or_q3",
+          "index": 3
+        },
+        {
+          "net_id": "or_q4",
+          "index": 4
+        },
+        {
+          "net_id": "or_q5",
+          "index": 5
+        },
+        {
+          "net_id": "or_q6",
+          "index": 6
+        },
+        {
+          "net_id": "or_q7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "xor_candidates_q",
+      "purpose": "Registered XOR candidates to high-level MUXes",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "xor_q0",
+          "index": 0
+        },
+        {
+          "net_id": "xor_q1",
+          "index": 1
+        },
+        {
+          "net_id": "xor_q2",
+          "index": 2
+        },
+        {
+          "net_id": "xor_q3",
+          "index": 3
+        },
+        {
+          "net_id": "xor_q4",
+          "index": 4
+        },
+        {
+          "net_id": "xor_q5",
+          "index": 5
+        },
+        {
+          "net_id": "xor_q6",
+          "index": 6
+        },
+        {
+          "net_id": "xor_q7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "not_candidates_q",
+      "purpose": "Registered NOT candidates to high-level MUXes",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "not_q0",
+          "index": 0
+        },
+        {
+          "net_id": "not_q1",
+          "index": 1
+        },
+        {
+          "net_id": "not_q2",
+          "index": 2
+        },
+        {
+          "net_id": "not_q3",
+          "index": 3
+        },
+        {
+          "net_id": "not_q4",
+          "index": 4
+        },
+        {
+          "net_id": "not_q5",
+          "index": 5
+        },
+        {
+          "net_id": "not_q6",
+          "index": 6
+        },
+        {
+          "net_id": "not_q7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "low_mux_outputs",
+      "purpose": "Low-level MUX outputs to final MUXes",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "lo_q0",
+          "index": 0
+        },
+        {
+          "net_id": "lo_q1",
+          "index": 1
+        },
+        {
+          "net_id": "lo_q2",
+          "index": 2
+        },
+        {
+          "net_id": "lo_q3",
+          "index": 3
+        },
+        {
+          "net_id": "lo_q4",
+          "index": 4
+        },
+        {
+          "net_id": "lo_q5",
+          "index": 5
+        },
+        {
+          "net_id": "lo_q6",
+          "index": 6
+        },
+        {
+          "net_id": "lo_q7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "high_mux_outputs",
+      "purpose": "High-level MUX outputs to final MUXes",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "hi_q0",
+          "index": 0
+        },
+        {
+          "net_id": "hi_q1",
+          "index": 1
+        },
+        {
+          "net_id": "hi_q2",
+          "index": 2
+        },
+        {
+          "net_id": "hi_q3",
+          "index": 3
+        },
+        {
+          "net_id": "hi_q4",
+          "index": 4
+        },
+        {
+          "net_id": "hi_q5",
+          "index": 5
+        },
+        {
+          "net_id": "hi_q6",
+          "index": 6
+        },
+        {
+          "net_id": "hi_q7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "selected_result_d",
+      "purpose": "Final MUX outputs to output registers",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "y_d0",
+          "index": 0
+        },
+        {
+          "net_id": "y_d1",
+          "index": 1
+        },
+        {
+          "net_id": "y_d2",
+          "index": 2
+        },
+        {
+          "net_id": "y_d3",
+          "index": 3
+        },
+        {
+          "net_id": "y_d4",
+          "index": 4
+        },
+        {
+          "net_id": "y_d5",
+          "index": 5
+        },
+        {
+          "net_id": "y_d6",
+          "index": 6
+        },
+        {
+          "net_id": "y_d7",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "id": "result_outputs",
+      "purpose": "Output register bits to boundary result",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "y_out0",
+          "index": 0
+        },
+        {
+          "net_id": "y_out1",
+          "index": 1
+        },
+        {
+          "net_id": "y_out2",
+          "index": 2
+        },
+        {
+          "net_id": "y_out3",
+          "index": 3
+        },
+        {
+          "net_id": "y_out4",
+          "index": 4
+        },
+        {
+          "net_id": "y_out5",
+          "index": 5
+        },
+        {
+          "net_id": "y_out6",
+          "index": 6
+        },
+        {
+          "net_id": "y_out7",
+          "index": 7
+        }
+      ]
+    }
+  ],
+  "singleton_nets": [],
+  "hidden_semantic_nets": [
+    "op0_control",
+    "op1_control"
+  ],
+  "hidden_semantic_kinds": [],
+  "route_zones": [
+    {
+      "interface_id": "operand_a_inputs",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the operand_a_inputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "operand_b_inputs",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the operand_b_inputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "operand_a_q",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the operand_a_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "operand_b_q",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the operand_b_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "and_candidates_d",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the and_candidates_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "or_candidates_d",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the or_candidates_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "xor_candidates_d",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the xor_candidates_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "not_candidates_d",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the not_candidates_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "and_candidates_q",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the and_candidates_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "or_candidates_q",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the or_candidates_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "xor_candidates_q",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the xor_candidates_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "not_candidates_q",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the not_candidates_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "low_mux_outputs",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the low_mux_outputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "high_mux_outputs",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the high_mux_outputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "selected_result_d",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the selected_result_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    },
+    {
+      "interface_id": "result_outputs",
+      "between": [
+        "slice0",
+        "slice7"
+      ],
+      "intent": "Keep the result_outputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+    }
+  ]
+}

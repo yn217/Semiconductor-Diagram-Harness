@@ -7,6 +7,7 @@ This experiment checks whether one **coordinate-free declarative Plan shape** ca
 - NoC5: five directional units, shared crossbar core, boundary groups, and compass-indexed flit families.
 - VMAC8: eight parallel MAC lanes, local feedback, shared coefficient fanout, and a balanced width-changing reduction tree.
 - AXI4 4×4: four manager/target endpoint arrays across five independent channels, two-sided index mapping, response direction, and a separate DECERR path.
+- Gate-SIMD8: eight heterogeneous bit-slice groups, fourteen homogeneous resource arrays, sixteen indexed data families, and two hidden shared select controls.
 
 All inputs are synthetic fixtures, not RTL-verified Golden designs. This experiment validates Plans only; it is not a production Diagram Planner or an image-quality result.
 
@@ -18,13 +19,20 @@ From repository root:
 node samples/astra/diagram-planning-contract/validate-plans.mjs
 ```
 
+Rebuild and validate the Gate-SIMD8 Plan specifically:
+
+```powershell
+node samples/astra/diagram-planning-contract/build-gate-simd8-plan.mjs
+node samples/astra/diagram-planning-contract/validate-plans.mjs samples/astra/diagram-planning-contract/gate-simd8-overview.json
+```
+
 Pass optional Plan paths to validate selected cases. Without arguments, the script evaluates each Plan JSON beside the schema.
 
 The validator checks schema, source hash/revision/module, resource/group/boundary/array references, repeated-array type/index consistency, relative-relation and route-zone references, exact once-only coverage of all source Nets, endpoint and width mappings, member indexes at every repeated-array or grouped-boundary endpoint, and external port direction/kind/width. It also rejects absolute coordinates. Optional endpoint-specific array index maps validate each mapped endpoint against the exact Net and array membership while retaining the family member's primary index.
 
 ## Results
 
-`PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY` for all four fixtures:
+`PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY` for all six fixtures:
 
 | Plan | Resources | Source Nets | Indexed Net families | Repeated arrays |
 |---|---:|---:|---:|---|
@@ -33,10 +41,13 @@ The validator checks schema, source hash/revision/module, resource/group/boundar
 | NoC5 | 14 | 92/92 (20 data + 72 hidden control) | 4 | InputUnit, OutputUnit |
 | VMAC8 | 67 | 70/70 (3 hidden control) | 7 | seven lane arrays + two reduction levels |
 | AXI4 4×4 | 78 | 181/181 | 20 row/column families, 80 indexed Nets | 18 manager/subordinate resource arrays |
+| Gate-SIMD8 | 114 | 130/130 (128 indexed + 2 hidden controls) | 16 | 14 resource arrays + 8 heterogeneous bit-slice groups |
 
 VMAC8's eight `acc_feedback` Nets fan out to a same-lane adder and a reduction member. Each member has a primary lane index plus endpoint-specific mappings; lane `i` maps to pair `floor(i/2)` and the `a`/`b` terminal is preserved. The first same-index-only Plan was rejected by the validator; the endpoint-specific map resolves that schema limitation while leaving earlier Plans unchanged. Details and reproduced commands are in [vmac8-plan-evaluation.md](vmac8-plan-evaluation.md).
 
 AXI's 4×4 path members have two different array indexes per Net, so each matrix is encoded as four 4-member manager-row or subordinate-column families. Its independent image-only overview and schema limitation are recorded in [`axi4-crossbar-4x4/artifacts/direct-plan-overview`](../axi4-crossbar-4x4/artifacts/direct-plan-overview/README.md). The production placement failure remains separate from this direct drawing experiment.
+
+Gate-SIMD8 keeps each of its 128 data Nets in an eight-member indexed family and records `op0_control`/`op1_control` as hidden semantic Nets. A bit slice contains 14 unlike resources; the schema cannot express these as one heterogeneous array, so the Plan uses fourteen same-type arrays plus the source's eight `slice0..7` functional groups. The coordinate-free Plan passes exact source Net coverage and index checks, but has not been executed into a diagram. See [the Gate plan](gate-simd8-overview.json) and its [builder](build-gate-simd8-plan.mjs).
 
 ## Limits
 
@@ -46,5 +57,6 @@ AXI's 4×4 path members have two different array indexes per Net, so each matrix
 - A mapping note is human-readable rationale; the validator checks the explicit endpoint/index values, while fixture-specific topology checks are needed to verify the intended relationship.
 - Resource roles are grounded in fixture specs/labels, not independent RTL or protocol verification.
 - The schema cannot encode a single unique-index 16-member 4×4 matrix family; it currently requires splitting into rows/columns and storing two endpoint index mappings per member. A declared 2D tuple-index/reversible-matrix contract remains unimplemented.
+- The schema cannot declare a heterogeneous repeated group as one array; Gate-SIMD8 requires resource-type arrays plus a separate functional group to express one complete bit slice.
 
-This shows a shared coordinate-free contract can preserve traceable view/array/interface intent across four unlike synthetic fixtures. It does not show production Engine integration, visual improvement, sufficiency for AXI, or genericity of execution. Next acceptance requires Plan-driven rendering of overview and expanded detail views from the same source, exact endpoint preservation, and independent image review.
+This shows a shared coordinate-free contract can preserve traceable view/array/interface intent across six unlike synthetic fixtures. It does not show production Engine integration, visual improvement, sufficiency for AXI or Gate-SIMD8, or genericity of execution. Next acceptance requires Plan-driven rendering of overview and expanded detail views from the same source, exact endpoint preservation, and independent image review.

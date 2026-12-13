@@ -4282,6 +4282,2229 @@
     },
     {
       "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
+      "plan_id": "gate-simd8-bit-slice-overview",
+      "plan_sha256": "d90866db896345dc9382ffb56d6a783d673f973ebd4d0f52226c74d5c8c05f11",
+      "source_path": "samples/astra/gate-simd8/circuit.json",
+      "source_sha256": "de8737f2ffebdbc60f472d3222db770c8859b5030f99e2fd94b4026b701e4a25",
+      "module": "alu8",
+      "source_instances": 114,
+      "source_nets": 130,
+      "resource_roles_resolved": 114,
+      "functional_groups": 8,
+      "boundary_groups": [],
+      "repeated_arrays": [
+        {
+          "id": "input_a_ff",
+          "members": [
+            [
+              "a_ff0",
+              0
+            ],
+            [
+              "a_ff1",
+              1
+            ],
+            [
+              "a_ff2",
+              2
+            ],
+            [
+              "a_ff3",
+              3
+            ],
+            [
+              "a_ff4",
+              4
+            ],
+            [
+              "a_ff5",
+              5
+            ],
+            [
+              "a_ff6",
+              6
+            ],
+            [
+              "a_ff7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "input_b_ff",
+          "members": [
+            [
+              "b_ff0",
+              0
+            ],
+            [
+              "b_ff1",
+              1
+            ],
+            [
+              "b_ff2",
+              2
+            ],
+            [
+              "b_ff3",
+              3
+            ],
+            [
+              "b_ff4",
+              4
+            ],
+            [
+              "b_ff5",
+              5
+            ],
+            [
+              "b_ff6",
+              6
+            ],
+            [
+              "b_ff7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "and_gate",
+          "members": [
+            [
+              "and0",
+              0
+            ],
+            [
+              "and1",
+              1
+            ],
+            [
+              "and2",
+              2
+            ],
+            [
+              "and3",
+              3
+            ],
+            [
+              "and4",
+              4
+            ],
+            [
+              "and5",
+              5
+            ],
+            [
+              "and6",
+              6
+            ],
+            [
+              "and7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "or_gate",
+          "members": [
+            [
+              "or0",
+              0
+            ],
+            [
+              "or1",
+              1
+            ],
+            [
+              "or2",
+              2
+            ],
+            [
+              "or3",
+              3
+            ],
+            [
+              "or4",
+              4
+            ],
+            [
+              "or5",
+              5
+            ],
+            [
+              "or6",
+              6
+            ],
+            [
+              "or7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "xor_gate",
+          "members": [
+            [
+              "xor0",
+              0
+            ],
+            [
+              "xor1",
+              1
+            ],
+            [
+              "xor2",
+              2
+            ],
+            [
+              "xor3",
+              3
+            ],
+            [
+              "xor4",
+              4
+            ],
+            [
+              "xor5",
+              5
+            ],
+            [
+              "xor6",
+              6
+            ],
+            [
+              "xor7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "not_gate",
+          "members": [
+            [
+              "not0",
+              0
+            ],
+            [
+              "not1",
+              1
+            ],
+            [
+              "not2",
+              2
+            ],
+            [
+              "not3",
+              3
+            ],
+            [
+              "not4",
+              4
+            ],
+            [
+              "not5",
+              5
+            ],
+            [
+              "not6",
+              6
+            ],
+            [
+              "not7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "and_candidate_ff",
+          "members": [
+            [
+              "and_ff0",
+              0
+            ],
+            [
+              "and_ff1",
+              1
+            ],
+            [
+              "and_ff2",
+              2
+            ],
+            [
+              "and_ff3",
+              3
+            ],
+            [
+              "and_ff4",
+              4
+            ],
+            [
+              "and_ff5",
+              5
+            ],
+            [
+              "and_ff6",
+              6
+            ],
+            [
+              "and_ff7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "or_candidate_ff",
+          "members": [
+            [
+              "or_ff0",
+              0
+            ],
+            [
+              "or_ff1",
+              1
+            ],
+            [
+              "or_ff2",
+              2
+            ],
+            [
+              "or_ff3",
+              3
+            ],
+            [
+              "or_ff4",
+              4
+            ],
+            [
+              "or_ff5",
+              5
+            ],
+            [
+              "or_ff6",
+              6
+            ],
+            [
+              "or_ff7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "xor_candidate_ff",
+          "members": [
+            [
+              "xor_ff0",
+              0
+            ],
+            [
+              "xor_ff1",
+              1
+            ],
+            [
+              "xor_ff2",
+              2
+            ],
+            [
+              "xor_ff3",
+              3
+            ],
+            [
+              "xor_ff4",
+              4
+            ],
+            [
+              "xor_ff5",
+              5
+            ],
+            [
+              "xor_ff6",
+              6
+            ],
+            [
+              "xor_ff7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "not_candidate_ff",
+          "members": [
+            [
+              "not_ff0",
+              0
+            ],
+            [
+              "not_ff1",
+              1
+            ],
+            [
+              "not_ff2",
+              2
+            ],
+            [
+              "not_ff3",
+              3
+            ],
+            [
+              "not_ff4",
+              4
+            ],
+            [
+              "not_ff5",
+              5
+            ],
+            [
+              "not_ff6",
+              6
+            ],
+            [
+              "not_ff7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "low_select_mux",
+          "members": [
+            [
+              "muxlo0",
+              0
+            ],
+            [
+              "muxlo1",
+              1
+            ],
+            [
+              "muxlo2",
+              2
+            ],
+            [
+              "muxlo3",
+              3
+            ],
+            [
+              "muxlo4",
+              4
+            ],
+            [
+              "muxlo5",
+              5
+            ],
+            [
+              "muxlo6",
+              6
+            ],
+            [
+              "muxlo7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "high_select_mux",
+          "members": [
+            [
+              "muxhi0",
+              0
+            ],
+            [
+              "muxhi1",
+              1
+            ],
+            [
+              "muxhi2",
+              2
+            ],
+            [
+              "muxhi3",
+              3
+            ],
+            [
+              "muxhi4",
+              4
+            ],
+            [
+              "muxhi5",
+              5
+            ],
+            [
+              "muxhi6",
+              6
+            ],
+            [
+              "muxhi7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "final_select_mux",
+          "members": [
+            [
+              "muxfinal0",
+              0
+            ],
+            [
+              "muxfinal1",
+              1
+            ],
+            [
+              "muxfinal2",
+              2
+            ],
+            [
+              "muxfinal3",
+              3
+            ],
+            [
+              "muxfinal4",
+              4
+            ],
+            [
+              "muxfinal5",
+              5
+            ],
+            [
+              "muxfinal6",
+              6
+            ],
+            [
+              "muxfinal7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "output_ff",
+          "members": [
+            [
+              "y_ff0",
+              0
+            ],
+            [
+              "y_ff1",
+              1
+            ],
+            [
+              "y_ff2",
+              2
+            ],
+            [
+              "y_ff3",
+              3
+            ],
+            [
+              "y_ff4",
+              4
+            ],
+            [
+              "y_ff5",
+              5
+            ],
+            [
+              "y_ff6",
+              6
+            ],
+            [
+              "y_ff7",
+              7
+            ]
+          ]
+        }
+      ],
+      "interface_families": [
+        {
+          "id": "operand_a_inputs",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "a_in0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "Launch.a0",
+              "sinks": [
+                "a_ff0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_in1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "Launch.a1",
+              "sinks": [
+                "a_ff1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_in2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "Launch.a2",
+              "sinks": [
+                "a_ff2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_in3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "Launch.a3",
+              "sinks": [
+                "a_ff3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_in4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "Launch.a4",
+              "sinks": [
+                "a_ff4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_in5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "Launch.a5",
+              "sinks": [
+                "a_ff5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_in6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "Launch.a6",
+              "sinks": [
+                "a_ff6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_in7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "Launch.a7",
+              "sinks": [
+                "a_ff7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "operand_b_inputs",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "b_in0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "Launch.b0",
+              "sinks": [
+                "b_ff0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_in1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "Launch.b1",
+              "sinks": [
+                "b_ff1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_in2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "Launch.b2",
+              "sinks": [
+                "b_ff2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_in3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "Launch.b3",
+              "sinks": [
+                "b_ff3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_in4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "Launch.b4",
+              "sinks": [
+                "b_ff4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_in5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "Launch.b5",
+              "sinks": [
+                "b_ff5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_in6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "Launch.b6",
+              "sinks": [
+                "b_ff6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_in7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "Launch.b7",
+              "sinks": [
+                "b_ff7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "operand_a_q",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "a_q0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "a_ff0.q",
+              "sinks": [
+                "and0.a",
+                "or0.a",
+                "xor0.a",
+                "not0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_q1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "a_ff1.q",
+              "sinks": [
+                "and1.a",
+                "or1.a",
+                "xor1.a",
+                "not1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_q2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "a_ff2.q",
+              "sinks": [
+                "and2.a",
+                "or2.a",
+                "xor2.a",
+                "not2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_q3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "a_ff3.q",
+              "sinks": [
+                "and3.a",
+                "or3.a",
+                "xor3.a",
+                "not3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_q4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "a_ff4.q",
+              "sinks": [
+                "and4.a",
+                "or4.a",
+                "xor4.a",
+                "not4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_q5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "a_ff5.q",
+              "sinks": [
+                "and5.a",
+                "or5.a",
+                "xor5.a",
+                "not5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_q6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "a_ff6.q",
+              "sinks": [
+                "and6.a",
+                "or6.a",
+                "xor6.a",
+                "not6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "a_q7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "a_ff7.q",
+              "sinks": [
+                "and7.a",
+                "or7.a",
+                "xor7.a",
+                "not7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "operand_b_q",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "b_q0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "b_ff0.q",
+              "sinks": [
+                "and0.b",
+                "or0.b",
+                "xor0.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_q1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "b_ff1.q",
+              "sinks": [
+                "and1.b",
+                "or1.b",
+                "xor1.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_q2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "b_ff2.q",
+              "sinks": [
+                "and2.b",
+                "or2.b",
+                "xor2.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_q3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "b_ff3.q",
+              "sinks": [
+                "and3.b",
+                "or3.b",
+                "xor3.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_q4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "b_ff4.q",
+              "sinks": [
+                "and4.b",
+                "or4.b",
+                "xor4.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_q5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "b_ff5.q",
+              "sinks": [
+                "and5.b",
+                "or5.b",
+                "xor5.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_q6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "b_ff6.q",
+              "sinks": [
+                "and6.b",
+                "or6.b",
+                "xor6.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "b_q7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "b_ff7.q",
+              "sinks": [
+                "and7.b",
+                "or7.b",
+                "xor7.b"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "and_candidates_d",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "and_d0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "and0.q",
+              "sinks": [
+                "and_ff0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_d1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "and1.q",
+              "sinks": [
+                "and_ff1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_d2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "and2.q",
+              "sinks": [
+                "and_ff2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_d3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "and3.q",
+              "sinks": [
+                "and_ff3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_d4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "and4.q",
+              "sinks": [
+                "and_ff4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_d5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "and5.q",
+              "sinks": [
+                "and_ff5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_d6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "and6.q",
+              "sinks": [
+                "and_ff6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_d7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "and7.q",
+              "sinks": [
+                "and_ff7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "or_candidates_d",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "or_d0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "or0.q",
+              "sinks": [
+                "or_ff0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_d1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "or1.q",
+              "sinks": [
+                "or_ff1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_d2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "or2.q",
+              "sinks": [
+                "or_ff2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_d3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "or3.q",
+              "sinks": [
+                "or_ff3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_d4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "or4.q",
+              "sinks": [
+                "or_ff4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_d5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "or5.q",
+              "sinks": [
+                "or_ff5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_d6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "or6.q",
+              "sinks": [
+                "or_ff6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_d7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "or7.q",
+              "sinks": [
+                "or_ff7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "xor_candidates_d",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "xor_d0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "xor0.q",
+              "sinks": [
+                "xor_ff0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_d1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "xor1.q",
+              "sinks": [
+                "xor_ff1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_d2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "xor2.q",
+              "sinks": [
+                "xor_ff2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_d3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "xor3.q",
+              "sinks": [
+                "xor_ff3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_d4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "xor4.q",
+              "sinks": [
+                "xor_ff4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_d5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "xor5.q",
+              "sinks": [
+                "xor_ff5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_d6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "xor6.q",
+              "sinks": [
+                "xor_ff6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_d7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "xor7.q",
+              "sinks": [
+                "xor_ff7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "not_candidates_d",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "not_d0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "not0.q",
+              "sinks": [
+                "not_ff0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_d1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "not1.q",
+              "sinks": [
+                "not_ff1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_d2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "not2.q",
+              "sinks": [
+                "not_ff2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_d3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "not3.q",
+              "sinks": [
+                "not_ff3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_d4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "not4.q",
+              "sinks": [
+                "not_ff4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_d5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "not5.q",
+              "sinks": [
+                "not_ff5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_d6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "not6.q",
+              "sinks": [
+                "not_ff6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_d7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "not7.q",
+              "sinks": [
+                "not_ff7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "and_candidates_q",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "and_q0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "and_ff0.q",
+              "sinks": [
+                "muxlo0.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_q1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "and_ff1.q",
+              "sinks": [
+                "muxlo1.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_q2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "and_ff2.q",
+              "sinks": [
+                "muxlo2.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_q3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "and_ff3.q",
+              "sinks": [
+                "muxlo3.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_q4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "and_ff4.q",
+              "sinks": [
+                "muxlo4.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_q5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "and_ff5.q",
+              "sinks": [
+                "muxlo5.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_q6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "and_ff6.q",
+              "sinks": [
+                "muxlo6.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "and_q7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "and_ff7.q",
+              "sinks": [
+                "muxlo7.zero"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "or_candidates_q",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "or_q0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "or_ff0.q",
+              "sinks": [
+                "muxlo0.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_q1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "or_ff1.q",
+              "sinks": [
+                "muxlo1.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_q2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "or_ff2.q",
+              "sinks": [
+                "muxlo2.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_q3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "or_ff3.q",
+              "sinks": [
+                "muxlo3.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_q4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "or_ff4.q",
+              "sinks": [
+                "muxlo4.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_q5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "or_ff5.q",
+              "sinks": [
+                "muxlo5.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_q6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "or_ff6.q",
+              "sinks": [
+                "muxlo6.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "or_q7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "or_ff7.q",
+              "sinks": [
+                "muxlo7.one"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "xor_candidates_q",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "xor_q0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "xor_ff0.q",
+              "sinks": [
+                "muxhi0.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_q1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "xor_ff1.q",
+              "sinks": [
+                "muxhi1.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_q2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "xor_ff2.q",
+              "sinks": [
+                "muxhi2.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_q3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "xor_ff3.q",
+              "sinks": [
+                "muxhi3.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_q4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "xor_ff4.q",
+              "sinks": [
+                "muxhi4.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_q5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "xor_ff5.q",
+              "sinks": [
+                "muxhi5.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_q6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "xor_ff6.q",
+              "sinks": [
+                "muxhi6.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "xor_q7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "xor_ff7.q",
+              "sinks": [
+                "muxhi7.zero"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "not_candidates_q",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "not_q0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "not_ff0.q",
+              "sinks": [
+                "muxhi0.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_q1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "not_ff1.q",
+              "sinks": [
+                "muxhi1.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_q2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "not_ff2.q",
+              "sinks": [
+                "muxhi2.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_q3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "not_ff3.q",
+              "sinks": [
+                "muxhi3.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_q4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "not_ff4.q",
+              "sinks": [
+                "muxhi4.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_q5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "not_ff5.q",
+              "sinks": [
+                "muxhi5.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_q6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "not_ff6.q",
+              "sinks": [
+                "muxhi6.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "not_q7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "not_ff7.q",
+              "sinks": [
+                "muxhi7.one"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "low_mux_outputs",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "lo_q0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "muxlo0.q",
+              "sinks": [
+                "muxfinal0.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "lo_q1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "muxlo1.q",
+              "sinks": [
+                "muxfinal1.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "lo_q2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "muxlo2.q",
+              "sinks": [
+                "muxfinal2.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "lo_q3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "muxlo3.q",
+              "sinks": [
+                "muxfinal3.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "lo_q4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "muxlo4.q",
+              "sinks": [
+                "muxfinal4.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "lo_q5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "muxlo5.q",
+              "sinks": [
+                "muxfinal5.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "lo_q6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "muxlo6.q",
+              "sinks": [
+                "muxfinal6.zero"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "lo_q7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "muxlo7.q",
+              "sinks": [
+                "muxfinal7.zero"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "high_mux_outputs",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "hi_q0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "muxhi0.q",
+              "sinks": [
+                "muxfinal0.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "hi_q1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "muxhi1.q",
+              "sinks": [
+                "muxfinal1.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "hi_q2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "muxhi2.q",
+              "sinks": [
+                "muxfinal2.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "hi_q3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "muxhi3.q",
+              "sinks": [
+                "muxfinal3.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "hi_q4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "muxhi4.q",
+              "sinks": [
+                "muxfinal4.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "hi_q5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "muxhi5.q",
+              "sinks": [
+                "muxfinal5.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "hi_q6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "muxhi6.q",
+              "sinks": [
+                "muxfinal6.one"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "hi_q7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "muxhi7.q",
+              "sinks": [
+                "muxfinal7.one"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "selected_result_d",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "y_d0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "muxfinal0.q",
+              "sinks": [
+                "y_ff0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_d1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "muxfinal1.q",
+              "sinks": [
+                "y_ff1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_d2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "muxfinal2.q",
+              "sinks": [
+                "y_ff2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_d3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "muxfinal3.q",
+              "sinks": [
+                "y_ff3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_d4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "muxfinal4.q",
+              "sinks": [
+                "y_ff4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_d5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "muxfinal5.q",
+              "sinks": [
+                "y_ff5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_d6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "muxfinal6.q",
+              "sinks": [
+                "y_ff6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_d7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "muxfinal7.q",
+              "sinks": [
+                "y_ff7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "result_outputs",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "y_out0",
+              "index": 0,
+              "width_bits": 1,
+              "source": "y_ff0.q",
+              "sinks": [
+                "Sink.y0"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_out1",
+              "index": 1,
+              "width_bits": 1,
+              "source": "y_ff1.q",
+              "sinks": [
+                "Sink.y1"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_out2",
+              "index": 2,
+              "width_bits": 1,
+              "source": "y_ff2.q",
+              "sinks": [
+                "Sink.y2"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_out3",
+              "index": 3,
+              "width_bits": 1,
+              "source": "y_ff3.q",
+              "sinks": [
+                "Sink.y3"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_out4",
+              "index": 4,
+              "width_bits": 1,
+              "source": "y_ff4.q",
+              "sinks": [
+                "Sink.y4"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_out5",
+              "index": 5,
+              "width_bits": 1,
+              "source": "y_ff5.q",
+              "sinks": [
+                "Sink.y5"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_out6",
+              "index": 6,
+              "width_bits": 1,
+              "source": "y_ff6.q",
+              "sinks": [
+                "Sink.y6"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "y_out7",
+              "index": 7,
+              "width_bits": 1,
+              "source": "y_ff7.q",
+              "sinks": [
+                "Sink.y7"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        }
+      ],
+      "singleton_or_hidden_nets": [
+        {
+          "class": "hidden_semantic",
+          "net_id": "op0_control",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "Launch.op0",
+          "sinks": [
+            "muxlo0.sel",
+            "muxlo1.sel",
+            "muxlo2.sel",
+            "muxlo3.sel",
+            "muxlo4.sel",
+            "muxlo5.sel",
+            "muxlo6.sel",
+            "muxlo7.sel",
+            "muxhi0.sel",
+            "muxhi1.sel",
+            "muxhi2.sel",
+            "muxhi3.sel",
+            "muxhi4.sel",
+            "muxhi5.sel",
+            "muxhi6.sel",
+            "muxhi7.sel"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "op1_control",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "Launch.op1",
+          "sinks": [
+            "muxfinal0.sel",
+            "muxfinal1.sel",
+            "muxfinal2.sel",
+            "muxfinal3.sel",
+            "muxfinal4.sel",
+            "muxfinal5.sel",
+            "muxfinal6.sel",
+            "muxfinal7.sel"
+          ]
+        }
+      ],
+      "relative_relations": [
+        {
+          "kind": "align_with",
+          "subject": "input_a_ff",
+          "object": "input_b_ff",
+          "reason": "Keep A/B input state parallel by bit index."
+        },
+        {
+          "kind": "align_with",
+          "subject": "and_gate",
+          "object": "or_gate",
+          "reason": "Keep Boolean candidate gates parallel within each repeated slice."
+        },
+        {
+          "kind": "align_with",
+          "subject": "or_gate",
+          "object": "xor_gate",
+          "reason": "Preserve same-index gate rows."
+        },
+        {
+          "kind": "align_with",
+          "subject": "xor_gate",
+          "object": "not_gate",
+          "reason": "Preserve same-index gate rows."
+        },
+        {
+          "kind": "align_with",
+          "subject": "and_candidate_ff",
+          "object": "or_candidate_ff",
+          "reason": "Keep registered candidate banks ordered by bit."
+        },
+        {
+          "kind": "align_with",
+          "subject": "or_candidate_ff",
+          "object": "xor_candidate_ff",
+          "reason": "Keep registered candidate banks ordered by bit."
+        },
+        {
+          "kind": "align_with",
+          "subject": "xor_candidate_ff",
+          "object": "not_candidate_ff",
+          "reason": "Keep registered candidate banks ordered by bit."
+        },
+        {
+          "kind": "near",
+          "subject": "low_select_mux",
+          "object": "and_candidate_ff",
+          "reason": "Localize candidate selection to its source registers."
+        },
+        {
+          "kind": "near",
+          "subject": "high_select_mux",
+          "object": "xor_candidate_ff",
+          "reason": "Localize candidate selection to its source registers."
+        },
+        {
+          "kind": "near",
+          "subject": "final_select_mux",
+          "object": "low_select_mux",
+          "reason": "Keep the second selection level near both first-level groups."
+        },
+        {
+          "kind": "near",
+          "subject": "output_ff",
+          "object": "final_select_mux",
+          "reason": "Keep output capture adjacent to final selection."
+        },
+        {
+          "kind": "inside",
+          "subject": "slice0",
+          "object": "input_a_ff",
+          "reason": "The first repeated function group includes heterogeneous per-bit resources."
+        }
+      ],
+      "route_zones": [
+        {
+          "interface_id": "operand_a_inputs",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the operand_a_inputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "operand_b_inputs",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the operand_b_inputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "operand_a_q",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the operand_a_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "operand_b_q",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the operand_b_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "and_candidates_d",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the and_candidates_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "or_candidates_d",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the or_candidates_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "xor_candidates_d",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the xor_candidates_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "not_candidates_d",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the not_candidates_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "and_candidates_q",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the and_candidates_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "or_candidates_q",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the or_candidates_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "xor_candidates_q",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the xor_candidates_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "not_candidates_q",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the not_candidates_q indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "low_mux_outputs",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the low_mux_outputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "high_mux_outputs",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the high_mux_outputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "selected_result_d",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the selected_result_d indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        },
+        {
+          "interface_id": "result_outputs",
+          "between": [
+            "slice0",
+            "slice7"
+          ],
+          "intent": "Keep the result_outputs indexed family in a dedicated, bit-order-preserving channel across the repeated bit slices."
+        }
+      ],
+      "absolute_coordinates": "none",
+      "rendering": "NOT_RUN: production CLI has no Diagram Plan input contract; this experiment validates declarative relative intent only",
+      "limitations": [
+        "does not prove the proposed relations are optimal",
+        "does not generate placement, pins, or routes",
+        "does not prove circuit protocol correctness or visual readability",
+        "resource roles are plan claims with stated evidence basis, not independent RTL verification"
+      ]
+    },
+    {
+      "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
       "plan_id": "l2c-bank-array-overview",
       "plan_sha256": "f855bc1c0d83081f1cd00890cf7af70ed278a159345361263a20551e87a70cdf",
       "source_path": "samples/results/L2C/circuit.json",
