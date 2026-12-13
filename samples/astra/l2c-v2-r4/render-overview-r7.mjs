@@ -80,8 +80,18 @@ const checkControlNet = (id, source, sink, width) => {
   const sourcePort = instances.get(si)?.ports.find(p => p.id === sp), sinkPort = instances.get(di)?.ports.find(p => p.id === dp)
   if (!sourcePort || !sinkPort || sourcePort.kind !== 'control' || sinkPort.kind !== 'control' || sourcePort.direction !== 'out' || sinkPort.direction !== 'in' || sourcePort.width_bits !== width || sinkPort.width_bits !== width) throw new Error('Control port contract mismatch ' + id)
 }
-checkControlNet('t_sel0', 'bs0.sel', 'issue.sel0', 2)
-checkControlNet('t_sel1', 'bs1.sel', 'issue.sel1', 2)
+const controlRoutes = [
+  { id: 't_sel0', source_instance: 'bs0', sink_instance: 'issue', points: [[420,269],[445,269],[445,475],[344,475],[344,500]], label: 'SEL0 · 2b', label_at: [451,328] },
+  { id: 't_sel1', source_instance: 'bs1', sink_instance: 'issue', points: [[420,389],[465,389],[465,460],[385,460],[385,500]], label: 'SEL1 · 2b', label_at: [471,435] },
+]
+const routeRect = id => id === 'bs0' ? { x:265, y:230, w:155, h:78 } : id === 'bs1' ? { x:265, y:350, w:155, h:78 } : { x:270, y:500, w:185, h:90 }
+const onBoxEdge = (point, r) => { const [x,y]=point; return ((x===r.x || x===r.x+r.w) && y>=r.y && y<=r.y+r.h) || ((y===r.y || y===r.y+r.h) && x>=r.x && x<=r.x+r.w) }
+for (const route of controlRoutes) {
+  const [source, end] = [route.points[0], route.points.at(-1)]
+  if (!onBoxEdge(source, routeRect(route.source_instance)) || !onBoxEdge(end, routeRect(route.sink_instance))) throw new Error('Control route endpoint is not on its visible resource boundary: ' + route.id)
+  if (route.points.slice(1).some((p,i) => p[0] !== route.points[i][0] && p[1] !== route.points[i][1])) throw new Error('Control route is not orthogonal: ' + route.id)
+  checkControlNet(route.id, route.source_instance + '.sel', 'issue.' + (route.id === 't_sel0' ? 'sel0' : 'sel1'), 2)
+}
 
 const map = []
 for (const f of families) for (let i = 0; i < 4; i++) {
@@ -117,8 +127,11 @@ box(265, 350, 155, 78, 'Bank select 1', 'PA[7:6]', C.bg)
 box(270, 500, 185, 90, 'Bank dispatch', '2 requesters × 4 banks · RR', '#fff0d4')
 arrow('M205 268 H265', C.request, 3); arrow('M205 388 H265', C.request, 3)
 arrow('M220 268 V530 H270', C.request, 3); arrow('M240 388 V560 H270', C.request, 3)
-e.push('<path d="M420 269 H445 V475 H344 V500" fill="none" stroke="'+C.controlInk+'" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a-control)"/><path d="M420 389 H465 V460 H385 V500" fill="none" stroke="'+C.controlInk+'" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a-control)"/>')
-text(451, 328, 'SEL0 · 2b', 11, C.controlInk, 600, 'start'); text(471, 435, 'SEL1 · 2b', 11, C.controlInk, 600, 'start')
+for (const route of controlRoutes) {
+  const d = route.points.slice(1).reduce((path, p, i) => path + (p[1] === route.points[i][1] ? ' H' + p[0] : ' V' + p[1]), 'M' + route.points[0][0] + ' ' + route.points[0][1])
+  e.push('<path d="'+d+'" fill="none" stroke="'+C.controlInk+'" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a-control)"/>')
+  text(route.label_at[0], route.label_at[1], route.label, 11, C.controlInk, 600, 'start')
+}
 e.push('<circle cx="220" cy="268" r="5" fill="'+C.request+'" stroke="'+C.request+'" stroke-width="3"/><circle cx="240" cy="388" r="5" fill="'+C.request+'" stroke="'+C.request+'" stroke-width="3"/>')
 
 // Memory-side resources.
@@ -183,12 +196,12 @@ fs.writeFileSync(`${out}/diagram.svg`, svg)
 const png = new Resvg(svg).render().asPng()
 fs.writeFileSync(`${out}/diagram.png`, png)
 const imageHash = crypto.createHash('sha256').update(png).digest('hex')
-const netMap = { source_revision: circuit.revision, source_sha256: sourceHash, plan_path: planPath, plan_sha256: crypto.createHash('sha256').update(planBytes).digest('hex'), image_sha256: imageHash, abstraction: 'four-Bank macro; six indexed interface families expanded by D1-D6', bundles: families.map(f => ({ family: f.id, label: f.label, detail_view: f.detail, width_bits_per_member: f.width, member_count: 4, members: map.filter(n => n.family === f.id) })) }
+const netMap = { control_routes: controlRoutes, source_revision: circuit.revision, source_sha256: sourceHash, plan_path: planPath, plan_sha256: crypto.createHash('sha256').update(planBytes).digest('hex'), image_sha256: imageHash, abstraction: 'four-Bank macro; six indexed interface families expanded by D1-D6', bundles: families.map(f => ({ family: f.id, label: f.label, detail_view: f.detail, width_bits_per_member: f.width, member_count: 4, members: map.filter(n => n.family === f.id) })) }
 fs.writeFileSync(`${out}/net-map.json`, JSON.stringify(netMap, null, 2) + '\n')
 const reviewPath = `${out}/independent-review-20261214.json`
 const review = fs.existsSync(reviewPath) ? JSON.parse(fs.readFileSync(reviewPath, 'utf8')) : null
-const checks = { status: 'PASS_PLAN_DRIVEN_BUNDLE_SELECTION_AND_SOURCE_ENDPOINT_WIDTH_PORT_CHECKS', plan_path: planPath, plan_sha256: crypto.createHash('sha256').update(planBytes).digest('hex'), source_sha256: sourceHash, image_sha256: imageHash, indexed_member_mappings: map.length, additional_displayed_edges_checked: 10, source_net_plan_coverage: classifiedIds.length, family_count: families.length, resource_geometry_overlap_check: 'NOT_RUN', control_net_count: module.nets.filter(n => n.kind === 'control').length, control_view: 'T_SEL0_T_SEL1_DISPLAYED_AND_SOURCE_CHECKED; OTHER_CONTROL_NETS_NOT_RENDERED', visual_review: review?.image_sha256 === imageHash ? review.result : 'PENDING' }
+const checks = { status: 'PASS_PLAN_DRIVEN_BUNDLE_SELECTION_AND_SOURCE_ENDPOINT_WIDTH_PORT_CHECKS', plan_path: planPath, plan_sha256: crypto.createHash('sha256').update(planBytes).digest('hex'), source_sha256: sourceHash, image_sha256: imageHash, indexed_member_mappings: map.length, additional_displayed_edges_checked: 10, source_net_plan_coverage: classifiedIds.length, family_count: families.length, resource_geometry_overlap_check: 'NOT_RUN', control_net_count: module.nets.filter(n => n.kind === 'control').length, control_route_geometry: 'PASS_2_ORTHOGONAL_ROUTES_ANCHORED_TO_RESOURCE_BOX_EDGES', control_view: 'T_SEL0_T_SEL1_DISPLAYED_AND_SOURCE_CHECKED; OTHER_CONTROL_NETS_NOT_RENDERED', visual_review: review?.image_sha256 === imageHash ? review.result : 'PENDING' }
 fs.writeFileSync(`${out}/validation.json`, JSON.stringify(checks, null, 2) + '\n')
 const reviewStatus = review?.image_sha256 === imageHash ? `Independent blind review: ${review.result}.` : 'Independent blind image review pending.'
-fs.writeFileSync(`${out}/README.md`, `# L2C r4 architecture overview R7\n\nReproduce with \`node samples/astra/l2c-v2-r4/render-overview-r7.mjs\`. Source SHA-256: ${sourceHash}; Plan SHA-256: ${crypto.createHash('sha256').update(planBytes).digest('hex')}; PNG SHA-256: ${imageHash}.\n\nThe renderer consumes overview-plan.json: it derives the six indexed family memberships, checks the 110-Net partition and resolves every family member against the declared Bank array and Circuit IR endpoints/widths. Ten additional displayed data edges are checked against source port contracts. D1–D6 expand the indexed members. The R7 renderer is an AI-authored, fixture-specific direct-SVG experiment, not the production placer/router or a generic Plan executor. It checks Plan-to-Circuit IR endpoints before drawing.\n\n${reviewStatus}\n\nLimitations: the overview abstracts four Bank instances and six data families; only the two bank-select control Nets are drawn (64 other control Nets remain inventoried, not visualized); external requester boundary arrows and Bank-internal details are omitted. Automated geometry-overlap checking is not implemented. See validation.json, net-map.json, and independent-review-20261214.json.\n`)
+fs.writeFileSync(`${out}/README.md`, `# L2C r4 architecture overview R7\n\nReproduce with \`node samples/astra/l2c-v2-r4/render-overview-r7.mjs\`. Source SHA-256: ${sourceHash}; Plan SHA-256: ${crypto.createHash('sha256').update(planBytes).digest('hex')}; PNG SHA-256: ${imageHash}.\n\nThe renderer consumes overview-plan.json: it derives the six indexed family memberships, checks the 110-Net partition and resolves every family member against the declared Bank array and Circuit IR endpoints/widths. Ten additional displayed data edges are checked against source port contracts. D1–D6 expand the indexed members. The R7 renderer is an AI-authored, fixture-specific direct-SVG experiment, not the production placer/router or a generic Plan executor. It checks Plan-to-Circuit IR endpoints and verifies both drawn select routes are orthogonal and touch their declared source/destination box edges.\n\n${reviewStatus}\n\nLimitations: the overview abstracts four Bank instances and six data families; only the two bank-select control Nets are drawn (64 other control Nets remain inventoried, not visualized); external requester boundary arrows and Bank-internal details are omitted. Automated geometry-overlap checking is not implemented. See validation.json, net-map.json, and independent-review-20261214.json.\n`)
 console.log(JSON.stringify({ ...checks, output: out }, null, 2))
