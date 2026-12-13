@@ -38,19 +38,20 @@ try {
   }
   if (mode === 'agent') {
     // agent CIRCUIT_DIR OUT [--model fixture|command] [--script F.json] [--reviewer fixture|command] [--reviewer-script F.json]
-    //   [--review REVIEW.json] [--max ITER] [--max-calls N] [--time-ms MS]
+    //   [--review REVIEW.json] [--max ITER] [--max-calls N] [--time-ms MS] [--call-timeout-ms MS] [--effort low|medium|high|xhigh|max] [--resume]
     // "command" runs HARNESS_AI_COMMAND, default "node scripts/model-claude.mjs" (installed claude CLI).
     const get = (f) => (args.indexOf(f) >= 0 ? args[args.indexOf(f) + 1] : undefined)
-    const valued = ['--model', '--script', '--reviewer', '--reviewer-script', '--review', '--max', '--max-calls', '--time-ms']
+    const valued = ['--model', '--script', '--reviewer', '--reviewer-script', '--review', '--max', '--max-calls', '--time-ms', '--call-timeout-ms', '--effort']
     const pos = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]))
     const dflt = 'node "' + fileURLToPath(new URL('../scripts/model-claude.mjs', import.meta.url)) + '"'
     const cmd = process.env.HARNESS_AI_COMMAND || dflt
     const mk = (kind, script) => (kind ? createModel(kind, { script, command: cmd }) : null)
+    if (get('--effort')) process.env.HARNESS_CLAUDE_EFFORT = get('--effort') // recorded in the manifest; never set silently
     const designer = mk(get('--model') ?? 'fixture', get('--script'))
     const budget = {}
     if (get('--max')) budget.max_iterations = Number(get('--max'))
     if (get('--time-ms')) budget.time_ms = Number(get('--time-ms'))
-    const m = runAgent(pos[1], pos[2], { model: designer, reviewerModel: mk(get('--reviewer'), get('--reviewer-script')), modelName: designer.real_ai ? 'claude-cli:' + (process.env.HARNESS_CLAUDE_MODEL || 'sonnet') : null, review: get('--review'), budget, maxModelCalls: get('--max-calls') ? Number(get('--max-calls')) : undefined })
+    const m = runAgent(pos[1], pos[2], { model: designer, reviewerModel: mk(get('--reviewer'), get('--reviewer-script')), modelName: designer.real_ai ? 'claude-cli:' + (process.env.HARNESS_CLAUDE_MODEL || 'sonnet') : null, review: get('--review'), budget, maxModelCalls: get('--max-calls') ? Number(get('--max-calls')) : undefined, callTimeoutMs: get('--call-timeout-ms') ? Number(get('--call-timeout-ms')) : null, effort: get('--effort') ?? null, resume: args.includes('--resume') })
     console.log(m.verdict + ': ' + pos[2] + ' / ' + m.reasons.slice(0, 3).join('; '))
     process.exitCode = { PASS: 0, FAIL: 1, BLOCKED: 2 }[m.verdict] ?? 3
     process.exit()
