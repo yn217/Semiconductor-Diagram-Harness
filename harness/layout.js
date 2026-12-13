@@ -447,7 +447,11 @@ export function layout(top, plan, spacing = 0) {
     // LBL-001: a candidate that violates any attribution condition is
     // rejected while an alternative exists. Text and wires never move.
     const attributable = (r) => labelIssues(routes, id, r, crossings).length === 0
+    // Prefer 3 px of air between the text and any box (no label touching a
+    // resource outline); fall back to bare non-overlap.
+    const airy = (r) => !obstacles.some((o) => overlaps({ x: r.x - 3, y: r.y - 3, w: r.w + 6, h: r.h + 6 }, o))
     const chosen =
+      candidates.find((r) => free(r) && airy(r) && attributable(r)) ??
       candidates.find((r) => free(r) && attributable(r)) ??
       candidates.find((r) => free(r) && unambiguous(r)) ??
       candidates.find(free)
