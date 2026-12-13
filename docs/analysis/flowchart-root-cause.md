@@ -659,3 +659,45 @@ The previously reviewed R4 PNG was regenerated with a changed data source in the
 Reproduce with `node samples/astra/l2c-v2-r4/render-overview-r4.mjs`. It reports `PASS_PLAN_DRIVEN_BUNDLE_SELECTION_AND_SOURCE_ENDPOINT_WIDTH_PORT_CHECKS`, 110/110 Plan membership, 24 indexed members, and ten additional displayed edges. The output PNG hash is unchanged (`1c8fe897daacc790f732f696b48b884f0cd380757c4805f65afcd64b617b0b18`), so the existing blind image review still applies to the exact same pixels.
 
 This improves Plan-to-render data flow for the tested view, but it is not a generic executor: positions, symbol shapes, labels, colors, family presentation roles and route coordinates remain explicit in the L2 script; detail-sheet links remain presentation constants; the control routes remain hidden. The visual renderer still lacks an automated resource-box-overlap check, and the coordinate-free contract does not encode a complete view-set schema that can generate both overview and detail sheets. The next meaningful experiment is to consume the same Plan schema for an existing DMA2 or NoC5 overview without copying its fixture-specific edge lists, then determine what shared presentation contract is still missing.
+
+## 35. Latest production View Planning: indexed semantics exist, but L2 placement still fails (2026-12-14)
+
+An audit of the latest pushed production branch `origin/harness-v0.12-view` at `7bbc388e6e82cfa056b8ef7bc0d7ffef39d423b6` corrects an earlier broad statement in this report: production now has a View Planning stage (`docs/32-view-planning.md`, `harness/view.js`, and CLI `--view`). This is newer production code than the historical experiments above. The experiment worktree remains read-only at that commit; this evaluation branch does not modify it.
+
+### View IR isolated from placement
+
+Using the accepted L2C r4 fixture, `inspect(circuit, automatic(revision))` followed by `planView(circuit, source, parseView('indexed'))` was run directly, without invoking placement, routing, rendering, or validation. The result has 32 projected resources, 92 drawable Nets, and six inferred indexed bundles containing 24 unique source Net IDs. The families map in index order to the corresponding `b0..b3` ports:
+
+| Hub | Net family | Width | Channels |
+|---|---|---:|---:|
+| `fdemux` | fill → `b[i].fill` | 520 | 4 |
+| `issue` | request → `b[i].req` | 200 | 4 |
+| `mrd` | `b[i].mrq` → memory read arbiter | 48 | 4 |
+| `mwr` | `b[i].mwb` → memory write arbiter | 560 | 4 |
+| `reply` | `b[i].rsp` → response arbiter | 144 | 4 |
+| `akdemux` | ack → `b[i].ack` | 8 | 4 |
+
+Each bundle member retains its exact source Net ID, Bank index, Bank port, hub port, direction and width; the 24 IDs are unique. The builtin indexed View IR therefore already represents an important part of the desired abstraction without electrically merging the independent Nets. However, `interface` and `functional` infer zero bundles for this same fixture; only `indexed` recognizes these arrays. This is a present capability with a narrow recognition contract, not evidence that the entire desired Diagram Architect exists.
+
+### CLI rendering failures after planning
+
+Targeted CLI runs were attempted against this exact fixture and commit:
+
+```powershell
+node harness/cli.js generate examples/l2c-v2-r4 runs/astra-r4-view-indexed-20261214 --view indexed
+node harness/cli.js generate examples/l2c-v2-r4 runs/astra-r4-view-interface-20261214 --view interface
+node harness/cli.js generate examples/l2c-v2-r4 runs/astra-r4-view-functional-20261214 --view functional
+```
+
+All three end with `FAIL` / `no feasible placement`; no reviewable PNG is produced. Indexed attempts include automatic route failures for `t_isp`, `ixb_issue_Bank2_out`, `ixb_mwr_Bank2_in`, and `ixb_mrd_Bank2_in`, along with candidate failures on a null pin set. Interface/functional attempts fail on routes including `t_memwr`, `t_b1rsp`, and `t_b0mrq`, and have the same null-pin candidate failures. Since the isolated `planView` call succeeds and creates correct bundle mappings, these outcomes localize the observed block to placement/pin assignment/routing on the tested L2 fixture; they do not indicate a failure to infer the indexed View IR. They do not identify which single later-stage algorithm is the sole cause.
+
+### Corrected root-cause interpretation
+
+The old hypothesis that production lacked View Planning is no longer current. The actual distinction is:
+
+1. Production can infer and encode six useful indexed Bank interfaces for this L2 fixture.
+2. The generated View IR has not yet been shown to yield a rendered image on this fixture through the production layout/router.
+3. The manually authored R4 overview Plan is a separate evaluation schema and renderer; production `--view` does not consume that coordinate-free Plan or its paired-detail contract.
+4. The direct R4 image's blind visual PASS does not validate the failed production route or prove a shared Plan-to-Executor pipeline.
+
+Accordingly, a claim that representation planning is wholly absent is unsupported. A more precise gap is the missing bridge from a valid representational choice to geometry that the production placer/router can realize, plus limited cross-view orchestration and view-specific completeness. Future root-cause conclusions must distinguish Circuit IR, inferred View IR, geometry/pin assignment, routing, rendering, and image review. No full test suite was run, and no production source was changed.
