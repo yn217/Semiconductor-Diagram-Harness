@@ -17,6 +17,11 @@
 //   <rect class="group" x y width height/>   optional functional group frame (labels must not straddle its border)
 //   <text class="sheetref">...</text>        multi-sheet only: each sheet must say what the other sheets contain
 //   optional <circle class="junction" cx cy>: a dot is allowed only where the wires meeting are the same net.
+//   <g class="stub" data-port="inst.port" data-net="id"><line/><text/></g>  short stub on a pin whose wire is drawn on another sheet (the net must exist and touch that pin).
+//   <polygon> inside a mux/demux data-inst group = the symbol outline; every pin of that instance must lie on the outline (slanted edges included).
+//   Every drawn pin of a mux/demux instance must be wired, stubbed, or declared via data-items="pin:inst.port"; IR ports of mux/demux not drawn at all must be declared the same way.
+//   A wire label's nearest wire must be its own net, clearly nearer than any other net (else: ambiguous attribution).
+//   Branch points of a multi-sink net (not at the source pin) need a <circle class="junction"> dot.
 // Non-control IR nets must all be drawn on at least one sheet (exact endpoints/widths, complete on that sheet).
 // Drawn control nets are verified; undrawn ones must be declared omitted.
 //
@@ -54,7 +59,7 @@ const portDir = id => {
 
 // ---- tiny XML scan (flat, well-formed SVG)
 function parse(svg) {
-  const S = { nets: [], insts: [], ports: {}, texts: [], junctions: [], omits: [], groups: [] }
+  const S = { nets: [], insts: [], ports: {}, texts: [], junctions: [], omits: [], groups: [], stubs: [] }
   let curNet = null, curInst = null, lastText = null
   const re = /<(\/?)([A-Za-z]+)([^>]*?)(\/?)>|([^<]+)/g
   let mm
@@ -69,6 +74,7 @@ function parse(svg) {
     if (close) { if (tag === 'g') { if (curNet && curNet.depth-- === 0) curNet = null; else if (curInst && curInst.depth-- === 0) curInst = null } continue }
     if (tag === 'g') {
       if ((a.class || '') === 'omitted') { S.omits.push(a); continue }
+      if (/\bstub\b/.test(a.class || '')) { S.stubs.push({ port: a['data-port'], net: a['data-net'] }); if (!self) { if (curInst) curInst.depth++; else if (curNet) curNet.depth++ } continue }
       if (a['data-net'] !== undefined) { curNet = { id: a['data-net'], a, wires: [], arrows: [], depth: 0 }; S.nets.push(curNet) }
       else if (a['data-inst'] !== undefined) { curInst = { id: a['data-inst'], a, depth: 0 }; S.insts.push(curInst) }
       else if (curNet) curNet.depth++; else if (curInst) curInst.depth++
@@ -78,6 +84,7 @@ function parse(svg) {
     else if (tag === 'circle' && /junction/.test(a.class || '')) S.junctions.push({ x: +a.cx, y: +a.cy })
     else if (tag === 'polyline' && curNet && /wire/.test(a.class || '')) curNet.wires.push(a.points.trim().split(/\s+/).map(p => p.split(',').map(Number)))
     else if (tag === 'polygon' && curNet && /arrow/.test(a.class || '')) curNet.arrows.push({ tip: a['data-tip'].split(',').map(Number), pts: a.points.trim().split(/\s+/).map(p => p.split(',').map(Number)) })
+    else if (tag === 'polygon' && curInst && !curNet) curInst.poly = a.points.trim().split(/\s+/).map(p => p.split(',').map(Number))
     else if (tag === 'rect' && /\bgroup\b/.test(a.class || '')) S.groups.push({ id: 'group', x: +a.x, y: +a.y, w: +a.width, h: +a.height })
   }
   return S
@@ -254,6 +261,63 @@ function checkSheet(S, name) {
       }
     }
   }
+
+  // ---- stubs: pin whose wire lives on another sheet
+  const stubPorts = new Set()
+  for (const st of S.stubs) {
+    const r = irNets[st.net]
+    if (!r) { E(`stub on ${st.port}: net ${st.net} does not exist in IR`); continue }
+    if (![r.source, ...r.sinks].map(ep).includes(st.port)) E(`stub on ${st.port}: net ${st.net} does not touch this pin in the IR`)
+    if (!ports[st.port]) E(`stub on ${st.port}: pin is not drawn`)
+    stubPorts.add(st.port)
+  }
+  // ---- mux/demux: pins on the symbol outline; every pin wired, stubbed or declared
+  const wired = new Set()
+  for (const n of nets) for (const w of n.wires) for (const [id, p] of Object.entries(ports)) if (near(w[0], [p.x, p.y]) || near(w[w.length - 1], [p.x, p.y])) wired.add(id)
+  const declaredPin = new Set()
+  for (const o of S.omits) for (const it of (o['data-items'] || '').split(',').map(x => x.trim())) if (it.startsWith('pin:')) declaredPin.add(it.slice(4))
+  const distSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) }
+  for (const inst of S.insts) {
+    if (!['mux', 'demux'].includes(inst.a['data-symbol'])) continue
+    const it = irInst[inst.id]
+    for (const [id, p] of Object.entries(ports)) {
+      if (!id.startsWith(inst.id + '.')) continue
+      if (inst.poly) {
+        const d = Math.min(...inst.poly.map((q, i) => distSeg([p.x, p.y], q, inst.poly[(i + 1) % inst.poly.length])))
+        if (d > 1.5) E(`pin ${id} is ${d.toFixed(1)} px off the ${inst.a['data-symbol']} outline (wire end must lie on the symbol outline)`)
+      } else E(`${inst.id}: mux/demux symbol has no outline polygon`)
+      if (!wired.has(id) && !stubPorts.has(id) && !declaredPin.has(id)) E(`pin ${id} of ${inst.a['data-symbol']} is neither wired nor stubbed nor declared (looks unconnected)`)
+    }
+  }
+  // ---- junction dots at branch points of multi-sink nets
+  const onPath = (p, w) => { for (let i = 0; i + 1 < w.length; i++) if (distSeg(p, w[i], w[i + 1]) <= 0.6) return true; return false }
+  for (const n of nets) {
+    if (n.wires.length < 2) continue
+    const seen = new Set()
+    for (let a = 0; a < n.wires.length; a++) for (let b = 0; b < n.wires.length; b++) {
+      if (a === b) continue
+      const w = n.wires[a], v = n.wires[b]
+      let last = null, left = false
+      for (let i = 0; i + 1 < w.length && !left; i++) {
+        const L = Math.max(1, Math.round(Math.hypot(w[i + 1][0] - w[i][0], w[i + 1][1] - w[i][1])))
+        for (let k = 0; k <= L; k++) { const q = [w[i][0] + (w[i + 1][0] - w[i][0]) * k / L, w[i][1] + (w[i + 1][1] - w[i][1]) * k / L]; if (onPath(q, v)) last = q; else { left = true; break } }
+      }
+      if (!left || !last) continue
+      if (near(last, w[0])) continue                      // fork exactly at the source pin: the pin is the branch
+      const key = Math.round(last[0]) + ',' + Math.round(last[1]); if (seen.has(key)) continue; seen.add(key)
+      if (!junctions.some(j => Math.hypot(j.x - last[0], j.y - last[1]) <= 3)) E(`${n.id}: branch point (${Math.round(last[0])},${Math.round(last[1])}) of a multi-sink net has no junction dot`)
+    }
+  }
+  // ---- label attribution: nearest wire must be the label's own net, clearly nearer than any other
+  const rdist = (b, s) => { const q = segBox(s); const dx = Math.max(q.x0 - b.x1, 0, b.x0 - q.x1), dy = Math.max(q.y0 - b.y1, 0, b.y0 - q.y1); return Math.hypot(dx, dy) }
+  for (const t of texts) {
+    if (!t.net || !/wlabel/.test(t.a.class || '') || !t.content.trim()) continue
+    const bx = textBox(t); let own = Infinity, fo = Infinity, foNet = null
+    for (const s of segsOf) { const d = rdist(bx, s); if (s.net === t.net) own = Math.min(own, d); else if (d < fo) { fo = d; foNet = s.net } }
+    const nm = t.content.trim().slice(0, 28)
+    if (foNet && fo < own - 0.01) E(`label "${nm}" (net ${t.net}): nearest wire is net ${foNet} (${fo.toFixed(0)} px) not its own (${own.toFixed(0)} px); attribution wrong`)
+    else if (foNet && fo - own < Math.max(6, 0.6 * own)) E(`label "${nm}" (net ${t.net}): ambiguous attribution, net ${foNet} is about as near (${fo.toFixed(0)} px) as its own wire (${own.toFixed(0)} px)`)
+  }
   return { drawn, boxes }
 }
 
@@ -271,6 +335,11 @@ for (const s of sheets) for (const o of s.S.omits) {
   const items = (o['data-items'] || '').split(',').map(x => x.trim()).filter(Boolean)
   if (!(o['data-reason'] || '').trim()) errors.push((multi ? `[${s.name}] ` : '') + 'omitted declaration without reason: ' + o['data-items'])
   for (const i of items) { omitted.add(i); omitReason[i] = o['data-reason'] }
+}
+const pinsU = new Set(sheets.flatMap(s => Object.keys(s.S.ports)))
+const declaredU = new Set(sheets.flatMap(s => s.S.omits.flatMap(o => (o['data-items'] || '').split(',').map(x => x.trim()).filter(x => x.startsWith('pin:')).map(x => x.slice(4)))))
+for (const it of mod.instances) if (['switch'].includes(it.type) && /mux|demux|split/i.test((it.label || '') + it.id)) for (const q of it.ports) {
+  const id = it.id + '.' + q.id; if (!pinsU.has(id) && !declaredU.has(id) && boxesU.has(it.id)) errors.push(`mux/demux pin ${id} is not drawn on any sheet and not declared (pin:${id})`)
 }
 const required = mod.nets.filter(n => n.kind !== 'control').map(n => n.id)
 for (const id of required) if (!drawnU.has(id)) errors.push(`missing net: ${id} (non-control IR net not drawn on any sheet)`)
