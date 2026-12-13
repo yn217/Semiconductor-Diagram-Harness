@@ -3,14 +3,14 @@
 - **State:** design work in progress; not converted to Circuit IR and not generated as a diagram.
 - **Input mode:** new virtual circuit design, not extraction of existing RTL.
 - **Baseline:** repository main commit 8a59010.
-- **Design documents:** requirements, architecture, resource inventory, connectivity proposal, assumptions, cycle scenarios, references, and design-review findings are in this directory.
-- **Current decision:** BLOCKED pending fixed-point FDCT definition, marker/byte-level review, stripe ownership/backpressure model, and independent design review.
+- **Design documents:** requirements, architecture, resource inventory, connectivity proposal, assumptions, Q15 FDCT profile, cycle scenarios, analytical throughput budget, Annex K marker profile, reference JPEG vectors with independent decoder evidence, references, and design-review findings are in this directory.
+- **Current decision:** BLOCKED pending independent FDCT accuracy/width validation, broader marker/byte-level checks, cycle-level stripe ownership/backpressure analysis, and independent design review.
 
 ## Next steps
 
-1. Resolve FDCT constants, scaling, widths, overflow and rounding using an independent numerical reference.
-2. Verify the selected Annex K Huffman table definitions, exact marker segment lengths, entropy padding and byte-enable behavior against an independent decoder.
-3. Model stripe ping-pong ownership, 8×8 gathering, transform scheduling, entropy variable latency and worst-case output stalls.
-4. Reconcile the 245 logical-node proposal with detailed SRAM ports and endpoint-level connectivity; fix widths before Circuit IR conversion.
+1. Independently recompute and validate the fixed Q15 FDCT profile, its widths/overflow bounds, and its accuracy against T.81.
+2. Extend the independent decoder vectors beyond the single injected AC coefficient to stuffed FF and final partial-word byte enables.
+3. Turn the analytical throughput budget into a cycle-level model for stripe/tile/coefficient ping-pong ownership, transform scheduling, entropy variable latency, and worst-case output stalls.
+4. Reconcile the 287 logical-node proposal with detailed SRAM ports and endpoint-level connectivity; fix widths before Circuit IR conversion.
 5. Complete an independent design review; only then create the full Circuit IR, generate base and operation diagrams, and run the harness.
 

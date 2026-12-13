@@ -7,7 +7,7 @@
     "JG-R02": "StripePingPong, stripe_ownership and stall_feedback; buffer transitions still need cycle modeling",
     "JG-R03": "ContainerAndOutput marker_sequencer and marker_byte",
     "JG-R04": "FrameIngress edge_replicator and JG-T06",
-    "JG-R05": "Transform level shift and FDCT; arithmetic representation is a blocker",
+    "JG-R05": "Transform level shift and fdct-profile.json; independent numeric accuracy review is a blocker",
     "JG-R06": "QuantizeAndScan quantizer; tie rule and accuracy remain blockers",
     "JG-R07": "Zig-zag scanner and Entropy DC predictor",
     "JG-R08": "Entropy RLE control, Huffman tables, JG-T02",
@@ -17,11 +17,11 @@
     "JG-R12": "Evaluation counters are listed in resource-table.json"
   },
   "findings": [
-    {"severity":"BLOCKER","id":"JG-D01","finding":"FDCT constants, fixed-point format, intermediate widths, overflow and rounding are not fixed; arithmetic net widths remain provisional.","required_evidence":"Independent integer reference, full-precision bounds, fixed-point accuracy results, and a declared rounding policy."},
-    {"severity":"BLOCKER","id":"JG-D02","finding":"Exact marker lengths, entropy padding, and final 32-bit byte-enable semantics need independent syntax review.","required_evidence":"Byte-level vectors and successful parsing by an independent JPEG decoder."},
-    {"severity":"BLOCKER","id":"JG-D03","finding":"Stripe SRAM ownership, buffer reuse, and worst-case entropy backpressure have not been cycle-modeled.","required_evidence":"Double-buffer ownership model and sustained 1080p60 performance analysis with stalls."},
-    {"severity":"MAJOR","id":"JG-D04","finding":"Annex K tables are typical examples, not defaults; generated DHT must match selected symbol code lengths exactly.","required_evidence":"Machine-checked DHT table and entropy vectors checked with an independent decoder."},
-    {"severity":"MAJOR","id":"JG-D05","finding":"The proposal is not yet an endpoint-complete resource inventory or Circuit IR; transpose memory and entropy ports require expansion.","required_evidence":"Reviewed resource/port inventory and hierarchy-to-net cross-check."}
+    {"severity":"BLOCKER","id":"JG-D01","finding":"fdct-profile.json now fixes a Q15 matrix, Q16 pass scaling, rounding, and conservative widths. The analytic bounds have not been independently recomputed or compared against a reference FDCT accuracy model.","required_evidence":"Independent implementation of the formula, exhaustive/bounded input comparison, signed-width proof, and T.81 Part 2 accuracy assessment."},
+    {"severity":"BLOCKER","id":"JG-D02","finding":"Neutral and constant-nonzero-DC reference streams plus one entropy-injected +1 AC vector decode in Pillow, confirming these selected marker/profile syntax cases. General AC/run-length coverage, stuffed FF, and final 32-bit byte-enable semantics remain unchecked.","required_evidence":"Independent checks for a broader nonzero AC/run-length set, final partial-word byte enables, stuffed FF, scan padding, and marker boundaries."},
+    {"severity":"BLOCKER","id":"JG-D03","finding":"A first analytical 1080p60 budget now estimates a 70-cycle slowest stage against a 128.6-cycle target block interval and adds tile/coefficient ping-pong buffers. Ownership, concurrent SRAM access, and stalls remain unmodeled at cycle level.","required_evidence":"Cycle-accurate buffer ownership/queue model and sustained 1080p60 analysis under output stalls."},
+    {"severity":"MAJOR","id":"JG-D04","finding":"Annex K tables are typical examples, not defaults; the selected K.1/K.3/K.5 vectors are captured in marker-profile.json and must be checked byte-for-byte in DQT/DHT output.","required_evidence":"Machine-checked marker-profile counts/codes and entropy vectors checked with an independent decoder."},
+    {"severity":"MAJOR","id":"JG-D05","finding":"The proposal is not yet an endpoint-complete resource inventory or Circuit IR; transpose and quant-table replica ports require expansion.","required_evidence":"Reviewed resource/port inventory and hierarchy-to-net cross-check."}
   ],
   "independent_review":{"status":"NOT_PERFORMED","required":true},
   "decision":"Continue detailed design before Circuit IR generation. Do not call this design-approved or golden. Preserve the complete data path and hierarchy; do not replace stages with summary boxes."

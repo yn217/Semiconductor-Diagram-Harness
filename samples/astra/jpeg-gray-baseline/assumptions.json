@@ -9,9 +9,9 @@
     {"id":"A-JG-04","statement":"Input is 8-bit grayscale raster with valid/ready, SOF and EOL; backpressure is allowed.","status":"design-choice"},
     {"id":"A-JG-05","statement":"Partial block edges replicate the final valid sample/row; frame dimensions in SOF0 remain unpadded.","status":"design-choice-needs-review"},
     {"id":"A-JG-06","statement":"T.81 Annex K typical luminance DC and AC Huffman tables are selected and emitted in DHT; they are not defaults.","status":"design-choice"},
-    {"id":"A-JG-07","statement":"The quantization matrix is programmable with entries 1..255; active-frame writes are prohibited.","status":"design-choice-needs-interface-contract"},
+    {"id":"A-JG-07","statement":"The default quantization matrix is T.81 Annex K.1 luminance example, programmable with entries 1..255 only between frames.","status":"design-choice-needs-interface-contract"},
     {"id":"A-JG-08","statement":"Color, APP metadata, restart markers, progressive/arithmetic modes, and custom Huffman statistics are excluded.","status":"explicit-exclusion"},
-    {"id":"A-JG-09","statement":"FDCT constants, Q format, intermediate widths, shifts, overflow, and rounding are unresolved.","status":"blocker"},
+    {"id":"A-JG-09","statement":"FDCT uses the Q15 matrix and explicit Q16 two-pass scaling in fdct-profile.json; width bounds are proposed, pending independent numerical/accuracy review.","status":"design-choice-needs-independent-validation"},
     {"id":"A-JG-10","statement":"Exact marker fields, end-of-scan padding, and final 32-bit byte-enable semantics need review.","status":"blocker"},
     {"id":"A-JG-11","statement":"One 8-point FDCT datapath is shared across both axes; target throughput assumes 1080p60 average workload, not continuous one-pixel-per-cycle input without stalls.","status":"design-choice-needs-analysis"}
   ]

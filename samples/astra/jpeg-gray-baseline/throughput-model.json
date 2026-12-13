@@ -1,0 +1,59 @@
+{
+  "schema_version": "proposal-1",
+  "status": "analytical-budget-not-cycle-simulation",
+  "clock_hz": 250000000,
+  "target": {
+    "width": 1920,
+    "height": 1080,
+    "frames_per_second": 60,
+    "pixels_per_frame": 2073600,
+    "blocks_8x8_per_frame": 32400,
+    "pixel_rate_per_second": 124416000,
+    "block_rate_per_second": 1944000,
+    "average_core_cycles_per_pixel": 2.009386574074074,
+    "average_core_cycles_per_block": 128.6008230452675
+  },
+  "stage_budget_cycles_per_block": {
+    "stripe_gather": 64,
+    "transform_and_quantize": 32,
+    "entropy_symbol_service": 70,
+    "note": "Estimate includes one 8x8 tile gather at one sample/cycle; 16 shared FDCT vector issues, 8 quantizer vector issues plus provisional pipeline drain; and up to 64 DC/AC symbol issues plus controller overhead. Must be confirmed by cycle model."
+  },
+  "pipeline_capacity": {
+    "steady_state_interval_cycles": 70,
+    "target_utilization_of_slowest_stage": 0.544361,
+    "target_has_steady_state_headroom": true,
+    "buffer_boundaries": [
+      "two 8-row stripe SRAM banks",
+      "two 8x8 pixel tile buffers",
+      "one transpose store for the serial transform stage",
+      "two 8x8 quantized coefficient buffers: one entropy read bank while transform writes the other"
+    ],
+    "stripe_pixels_per_bank": 15360,
+    "stripe_fill_cycles_at_target_average": 30864.0,
+    "stripe_read_cycles_per_bank": 15360,
+    "interpretation": "At the target average rate, one stripe can be read before it is reused. Continuous one-pixel-per-cycle ingress has no stripe-read margin and must be backpressured when downstream stages fall behind."
+  },
+  "conservative_output_bound": {
+    "dc_max_bits": 20,
+    "ac_max_bits": 1638,
+    "scan_padding_max_bits": 7,
+    "maximum_unstuffed_bytes_per_block": 209,
+    "maximum_stuffed_bytes_per_block": 418,
+    "target_output_bytes_per_second_bound": 812592000,
+    "output_bus_bytes_per_second_if_always_ready": 1000000000,
+    "under_bound_has_capacity": true,
+    "assumptions": [
+      "One baseline DC code is bounded by 9 Huffman bits plus 11 amplitude bits.",
+      "Each of 63 AC coefficients is conservatively bounded by 16 Huffman bits plus 10 amplitude bits; ZRL/EOB replace zero coefficients and do not exceed this per-coefficient envelope.",
+      "Byte stuffing is conservatively bounded by doubling all scan bytes.",
+      "Four output bytes are accepted per 250 MHz cycle with ready continuously asserted."
+    ]
+  },
+  "limitations": [
+    "Not a cycle-accurate queueing model, RTL simulation, or formal proof.",
+    "FDCT pipeline drain, exact SRAM ports, entropy control overhead, and simultaneous buffer ownership are unresolved.",
+    "Output bound assumes the baseline category limits and conservative stuffing envelope; validate against the selected full table/vector model.",
+    "Average frame rate does not imply that a continuous one-pixel-per-cycle source never stalls."
+  ]
+}

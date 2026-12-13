@@ -16,18 +16,19 @@
         {"id":"stripe_write_mux","type":"mux","count":8,"purpose":"select ping/pong stripe write destination"},
         {"id":"stripe_ownership","type":"control","count":1,"purpose":"full/reading/free ownership per stripe"},
         {"id":"block_read_scheduler","type":"control","count":1,"purpose":"read 8x8 blocks in raster order"},
-        {"id":"pixel_gather","type":"register","count":8,"width_bits":8,"purpose":"form one 8-sample vector"}
+        {"id":"pixel_gather","type":"register","count":8,"width_bits":8,"purpose":"form one 8-sample vector"},
+        {"id":"block_tile_buffer","type":"memory_macro","count":2,"width_bits":512,"depth":1,"purpose":"ping-pong 8x8 pixel tiles; one bank fills while the other is read"}
       ]
     },
     {
       "id": "Transform",
       "items": [
-        {"id":"level_shift","type":"subtract","count":8,"input_width_bits":8,"output_width_bits":16,"purpose":"unsigned sample minus 128"},
-        {"id":"fdct_multiplier","type":"constant_multiplier","count":12,"input_width_bits":"TBD","output_width_bits":"TBD","purpose":"one shared Loeffler-family 1-D FDCT"},
-        {"id":"fdct_add_sub","type":"add_subtract","count":32,"input_width_bits":"TBD","output_width_bits":"TBD","purpose":"one shared Loeffler-family 1-D FDCT"},
-        {"id":"fdct_scale_shift","type":"shift_round","count":8,"input_width_bits":"TBD","output_width_bits":"TBD","purpose":"fixed-point scaling; exact stages unresolved"},
-        {"id":"fdct_pipe_register","type":"register_vector","count":6,"lane_width_bits":"TBD","lanes":8,"purpose":"pipeline boundaries; exact latency and widths unresolved"},
-        {"id":"transpose_bank","type":"register_bank","count":8,"word_width_bits":"TBD","depth":8,"purpose":"store first-pass vectors and select orthogonal vectors"},
+        {"id":"level_shift","type":"subtract","count":8,"input_width_bits":8,"output_width_bits":8,"purpose":"unsigned sample minus 128"},
+        {"id":"fdct_multiplier","type":"constant_multiplier","count":64,"input_width_bits":27,"coefficient_width_bits":16,"output_width_bits":43,"purpose":"shared 8x8 Q15 matrix product; re-used for both dimensions"},
+        {"id":"fdct_add_sub","type":"adder","count":56,"input_width_bits":44,"output_width_bits":44,"purpose":"8 output dot products, each with seven adders"},
+        {"id":"fdct_scale_shift","type":"shift_round","count":8,"input_width_bits":44,"output_width_bits":28,"purpose":"second-pass Q16 rounding by 2^16"},
+        {"id":"fdct_pipe_register","type":"register_bank","count":25,"lane_width_bits":44,"purpose":"stage1=8 product banks; stage2=8 pair-sum banks; stage3=8 four-term banks; stage4=1 final vector"},
+        {"id":"transpose_bank","type":"register_bank","count":8,"word_width_bits":216,"depth":1,"purpose":"eight first-pass output vectors; 8 lanes x signed 27-bit Q16"},
         {"id":"transpose_read_mux","type":"mux","count":8,"purpose":"select one coefficient from each stored vector for second pass"},
         {"id":"fdct_pass_ctrl","type":"control","count":1,"purpose":"sequence first and second dimension"}
       ]
@@ -35,10 +36,10 @@
     {
       "id": "QuantizeAndScan",
       "items": [
-        {"id":"quant_table","type":"memory_macro","count":1,"width_bits":8,"depth":64,"purpose":"programmable positive quantizer entries"},
-        {"id":"quant_divider","type":"signed_divider","count":8,"input_width_bits":"TBD","output_width_bits":"TBD","purpose":"eight coefficient lanes"},
+        {"id":"quant_table","type":"memory_macro","count":8,"width_bits":8,"depth":64,"purpose":"eight replicated tables for eight parallel coefficient lanes; writes broadcast between frames"},
+        {"id":"quant_divider","type":"signed_divider","count":8,"input_width_bits":28,"divisor_width_bits":24,"output_width_bits":12,"purpose":"eight coefficient lanes; divisor is quant_step << 16"},
         {"id":"quant_round","type":"rounding_unit","count":8,"input_width_bits":"TBD","output_width_bits":12,"purpose":"nearest integer; tie policy unresolved"},
-        {"id":"coefficient_buffer","type":"register","count":64,"width_bits":12,"purpose":"hold one quantized 8x8 block for ordered scan"},
+        {"id":"coefficient_buffer","type":"register_bank","count":2,"width_bits":768,"depth":1,"purpose":"two banks, each 64 x 12 bits; one is entropy-read while the other is written"},
         {"id":"coefficient_write_decode","type":"decoder","count":8,"purpose":"write quantized columns into coefficient matrix"},
         {"id":"zigzag_read_mux","type":"mux","count":1,"inputs":64,"output_width_bits":12,"purpose":"select next coefficient by zig-zag address"},
         {"id":"zigzag_address_rom","type":"rom","count":1,"width_bits":6,"depth":64,"purpose":"normative scan-position map"},
@@ -75,11 +76,11 @@
     }
   ],
   "summary": {
-    "logical_nodes": 245,
-    "memory_and_fifo_macros": 18,
-    "arithmetic_and_format_operator_nodes": 121,
-    "register_and_control_nodes": 106,
-    "note": "Counts are provisional logical nodes. Reconcile category subtotals and exact widths during independent design review; no standard-cell area claim is made."
+    "logical_nodes": 287,
+    "memory_and_fifo_macros": 27,
+    "arithmetic_and_format_operator_nodes": 197,
+    "register_and_control_nodes": 63,
+    "note": "Counts are provisional logical nodes. Memory/register arrays count as banks, not individual stored bits. Reconcile category subtotals and exact widths during independent design review; no standard-cell area claim is made."
   },
   "open_checks": [
     "Prove the 12-bit quantized coefficient range for all legal FDCT outputs and quantizers.",

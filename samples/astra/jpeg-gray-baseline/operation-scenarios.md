@@ -4,7 +4,7 @@ Proposal-level expected values only; no simulation has been run. The selected lu
 
 ## JG-T01: neutral 8×8 block
 
-Input one 8×8 block with all pixels 128; quantizer entries all 1; DC predictor starts at 0; no restart marker; output continuously ready.
+Input one 8×8 block with all pixels 128; default T.81 Annex K.1 luminance quantizer; DC predictor starts at 0; no restart marker; output continuously ready.
 
 1. Level shift produces 64 zeros; both FDCT passes and quantization produce 64 zeros.
 2. DC difference is 0, category 0, whose Annex K.3 typical luminance code is 00.
@@ -37,4 +37,8 @@ Set width=9, height=9 and pixel P(x,y)=x+16y. Replicate x=8 for padded columns 9
 ## JG-T07: target throughput
 
 For 1920×1080 at 60 fps, expect 2,073,600 accepted pixels and 32,400 blocks/frame, at 1.944 million blocks/s average. Compressed byte count is content-dependent. Record input/output stalls and buffer occupancy; report the input corpus with throughput.
+
+## JG-T08: constant nonzero block and quantized DC
+
+Input one 8×8 block with every pixel 130, the T.81 K.1 quantizer, and zero DC predictor. The declared Q15 matrix should produce DC approximately 16 and all AC coefficients zero; Q[0,0]=16 therefore yields quantized DC +1. Expected entropy symbols are DC category 1, positive amplitude bit 1, then EOB. With the selected K.3/K.5 tables the entropy bits are 010 1 1010 = 01011010, byte 5A. A reference JPEG vector should decode to 8×8 samples all equal to 130. This vector checks a nonzero DCT/quantizer path; it does not replace fixed-point comparison against an independent FDCT.
 

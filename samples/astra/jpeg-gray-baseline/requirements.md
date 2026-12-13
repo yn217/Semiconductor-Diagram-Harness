@@ -9,7 +9,7 @@
 - Single 250 MHz clock domain. No pixel-clock CDC is implied.
 - Workload target: 1920×1080 at 60 fps average (124.416 Mpixel/s); pixels may burst at one per cycle. Backpressure is allowed and no accepted pixel may be lost or reordered.
 - Process 8×8 blocks; replicate the last valid sample for incomplete right/bottom edge blocks. Header dimensions remain the unpadded dimensions.
-- Programmable 8×8 quantization matrix, entries 1..255.
+- 8×8 quantization matrix, entries 1..255. Reset/default content is the luminance example from T.81 Annex K.1; software may replace it only between frames.
 - Use the typical luminance DC/AC Huffman tables from T.81 Annex K.3/K.5 and serialize their definitions in DHT. They are examples, not JPEG defaults.
 - Marker order: SOI, DQT, SOF0, DHT (DC then AC), SOS, entropy scan, EOI.
 - Out of scope for this benchmark: color, APP metadata, progressive and arithmetic coding, restart intervals, custom Huffman-statistics generation.
