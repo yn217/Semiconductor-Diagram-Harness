@@ -24,7 +24,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   const trace = join(circuitDir, 'trace.json'), bindings = join(circuitDir, 'bindings.json'), irFile = join(root, 'op.json')
   writeFileSync(trace, JSON.stringify({
     id: 'mac-step', timebase: 'cycle', events: [
-      { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true }, resource_states: [{ instance: 'mul', values: { fifo_level: 2, credit: 0 } }], label: 'Product held' },
+      { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'mul', values: { fifo_level: 2, credit: 0 } }], label: 'Product held' },
       { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
       { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode'], states: { credit: 0 }, label: 'Credit wait' },
     ], provenance: { kind: 'reference_model', tool: 'test-model', version: '1', scenario: 'fifo-state' },
@@ -41,6 +41,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(ir.provenance.artifact_sha256, /^[0-9a-f]{64}$/)
   assert.equal(ir.events.length, 3)
   assert.equal(ir.events[0].states.stall, true)
+  assert.equal(ir.events[0].states.backpressure, true)
   assert.deepEqual(ir.events[2].control_net_refs, ['mode'])
   assert.equal(Object.hasOwn(ir, 'base_layout_hash'), false)
   const overlayDir = join(root, 'overlay')
@@ -51,6 +52,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   const svg = readFileSync(join(overlayDir, 'overlay.svg'), 'utf8')
   assert.match(svg, /@ 3/)
   assert.match(svg, /stall=true/)
+  assert.match(svg, /backpressure=true/)
   assert.match(svg, /mul0\.fifo_level=2/)
   assert.match(svg, /mul0\.credit=0/)
   assert.match(svg, /class="op-state" data-instance="mul0" data-steps="1,2,3"/)
