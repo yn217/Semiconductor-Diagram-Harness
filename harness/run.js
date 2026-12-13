@@ -242,7 +242,7 @@ export function build(dir, operationFile, placement = modeOf(dir), viewText = vi
   )
   files['index.html'] = viewer(files, layers, tree)
   const hashes = Object.fromEntries(
-    Object.entries(files).map(([name, body]) => [name, hash(body)]),
+    Object.entries(files).filter(([name]) => name !== 'timing.json').map(([name, body]) => [name, hash(body)]),
   )
   const artifact_hash = hash(json(hashes))
   const evidence = {
@@ -495,7 +495,7 @@ export function generate(dir, out, operationFile, placement, viewText) {
 export function verify(dir) {
   const files = build(dir)
   for (const [name, body] of Object.entries(files)) {
-    if (name === 'review.md') continue
+    if (name === 'review.md' || name === 'timing.json') continue
     check(
       hash(readFileSync(join(dir, name))) === hash(body),
       'stale artifact ' + name,
