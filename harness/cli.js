@@ -1,5 +1,6 @@
 import { generate, verify, judgeLayout } from './run.js'
 import { writeRegistry, checkRegistry } from './registry.js'
+import { pipeline } from './orchestrator.js'
 // --auto: ignore INPUT/placement.json and use the automatic placer.
 const args = process.argv.slice(2)
 const auto = args.includes('--auto')
@@ -18,6 +19,15 @@ try {
       console.log(JSON.stringify({ rules, problems }, null, 2))
       process.exitCode = problems.length ? 1 : 0
     } else console.log('rules/registry.json: ' + writeRegistry().rules.length + ' rules')
+    process.exit()
+  }
+  if (mode === 'pipeline') {
+    // pipeline SPEC.md OUT [--adapter fixture|ai] [--review REVIEW.json]
+    const get = (f) => (args.indexOf(f) >= 0 ? args[args.indexOf(f) + 1] : undefined)
+    const pos = args.filter((a, i) => !a.startsWith('--') && !['--adapter', '--review', '--max'].includes(args[i - 1]))
+    const m = pipeline(pos[1], pos[2], { adapter: get('--adapter'), review: get('--review'), maxIterations: get('--max') ? Number(get('--max')) : undefined })
+    console.log(m.verdict + ': ' + pos[2] + ' / ' + m.reasons.slice(0, 3).join('; '))
+    process.exitCode = { PASS: 0, FAIL: 1, BLOCKED: 2 }[m.verdict] ?? 3
     process.exit()
   }
   if (mode === 'check-layout' && dir && out && operations)
