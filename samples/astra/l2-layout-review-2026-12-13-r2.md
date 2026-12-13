@@ -62,3 +62,9 @@ The exact screenshot cannot be regenerated from the attached evidence alone. Whe
 - Compare with at least one non-L2 repeated structure before calling topology-driven representation generic.
 
 This new image adds evidence to the existing L2 visual failure; it does not replace the separate same-IR Indexed overview review or establish a connectivity defect.
+
+## Updated design direction from the user's accompanying critique
+
+The user confirmed this is the current Codex figure and that it remains difficult to read. The accompanying text is a design brief, not evidence that the listed metrics (such as the earlier crossing-count comparison or six operation views) were measured on this PNG. Its key new requirement is to select the visual representation by topology, rather than keep searching placements for a planar result. The previously audited Bank/shared-hub subgraph is K4,4 after contracting the four shared resources; preserving every independent connection in one plane necessarily leaves crossings. Use bundles, indexed arrays, explicit channel/matrix views, or hierarchy where each is clearer, with drill-down and exact Net identity retained.
+
+For a same-Circuit-IR comparison, include: the legacy horizontal arrangement, the current 2×2 arrangement, a revised individual-route floorplan, indexed bundles, reserved routing channels, an explicit connection matrix, and a hierarchy view if useful. Preserve the complete 22 data-Net inventory and member widths. Compare whitespace/information density and route traceability in addition to crossings; do not optimize aspect ratio as a proxy for compactness. Keep the BANK ARRAY group continuous, retain declared MSHR/capacity information across linked views, orient symbols to port flow, and remove redundant labels only when width and exception information remain unambiguous. Required operation views must hold the base geometry fixed and be generated through the standard harness.
