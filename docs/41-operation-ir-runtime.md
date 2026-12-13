@@ -20,6 +20,11 @@ This path reuses the saved `circuit.json`, `placement.json`, `layout.json`, and 
 
 The legacy `operations.json` / overlay path remains compatible.
 
+## Agent Core
+
+After `validate` in an `agent` session, the Designer may call the `operation_overlay` tool with an `id`, a trace JSON path, and a bindings JSON path relative to the circuit input directory. The Coordinator writes the Operation IR and overlay below the current rendered candidate and returns the PNG path and base-layout hash. The tool is unavailable until a rendered candidate exists and refuses paths outside the circuit input directory. Traces remain optional: without simulator/model evidence, the Designer must not invent event states.
+
 ## Current limits
 
-The generic trace compiler and frozen renderer do not infer a simulator's signal mapping. A project must provide a bindings crosswalk. A requested hidden control net must be routable against the saved geometry or the overlay fails explicitly. The current v0.2 milestone proves the trace-to-IR and fixed-layout path, not complete NoC/DMA operation overlays or Agent Core integration.
+The generic trace compiler and frozen renderer do not infer a simulator's signal mapping. A project must provide a bindings crosswalk. A requested hidden control net must be routable against the saved geometry or the overlay fails explicitly. The current milestone proves trace-to-IR compilation, fixed-layout rendering, and the Agent Core tool path. NoC/DMA simulator trace mappings and end-to-end operation evidence remain outstanding.
+

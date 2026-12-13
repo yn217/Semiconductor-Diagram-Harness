@@ -1,20 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdtempSync, cpSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createRegistry } from '../harness/agent/tools.js'
+import { toolAllowed } from '../harness/agent/subagents.js'
 
 const root = mkdtempSync(join(tmpdir(), 'operation-ir-'))
 const cli = (...args) => spawnSync(process.execPath, ['harness/cli.js', ...args], { encoding: 'utf8' })
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const base = join(root, 'base')
+const circuitDir = join(root, 'input')
+mkdirSync(circuitDir)
+cpSync('examples/detail/circuit.json', join(circuitDir, 'circuit.json'))
+cpSync('examples/detail/placement.json', join(circuitDir, 'placement.json'))
 
 test('compile generic trace and render over immutable saved layout', () => {
-  const generated = cli('generate', 'examples/detail', base)
+  const generated = cli('generate', circuitDir, base)
   assert.equal(generated.status, 2, generated.stderr)
   const before = readFileSync(join(base, 'diagram.svg'), 'utf8')
-  const trace = join(root, 'trace.json'), bindings = join(root, 'bindings.json'), irFile = join(root, 'op.json')
+  const trace = join(circuitDir, 'trace.json'), bindings = join(circuitDir, 'bindings.json'), irFile = join(root, 'op.json')
   writeFileSync(trace, JSON.stringify({
     id: 'mac-step', timebase: 'cycle', events: [
       { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true, fifo_level: 2 }, label: 'Product held' },
@@ -44,11 +50,21 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /Credit wait/)
   assert.match(svg, /data-net="mode"/)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
+
+  const registry = createRegistry()
+  assert.equal(registry.stateOf('operation_overlay'), 'REVIEW')
+  assert.equal(toolAllowed('designer', 'operation_overlay'), true)
+  const agentResult = registry.call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'agent-replay' }, {
+    circuitDir, runDir: base, current: { id: 'test-candidate', dir: base, status: 'RENDERED' },
+  })
+  assert.equal(agentResult.status, 'OK', agentResult.reason)
+  assert.equal(agentResult.placement_recomputed, false)
+  assert.ok(readFileSync(agentResult.overlay_png).length > 0)
 })
 
 test('reject an unmapped trace resource instead of guessing', () => {
   const run = join(root, 'base')
-  const trace = join(root, 'bad-trace.json'), bindings = join(root, 'bindings.json')
+  const trace = join(circuitDir, 'bad-trace.json'), bindings = join(circuitDir, 'bindings.json')
   writeFileSync(trace, JSON.stringify({ events: [{ id: 'bad', kind: 'event', instances: ['unknown'] }] }))
   const result = cli('operation-ir', run, trace, bindings, join(root, 'bad-op.json'))
   assert.equal(result.status, 1)

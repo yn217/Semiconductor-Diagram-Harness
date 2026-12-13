@@ -15,6 +15,7 @@ const DESIGNER_BRIEF = [
   'write_plan input: {plan, candidate_id}. plan = {schema:"layout-plan/0.1", circuit_revision, module (top), candidate_id, parent:null, restart:"cold", strategy, intent, risk, blocks:{<instance id or boundary_<port id>>:{x,y} centre px}, relative:[{a,rel:"left_of|right_of|above|below|aligned_x|aligned_y",b,gap}], ports:{"<inst>.<port>":{side:"left|right|top|bottom",order:0}}}. Never put nets, widths or hierarchy in a plan (rejected). Use the measure sizes; overlaps are REJECTED with ids. measure with {plan} gives pin positions for a draft plan.',
   'Keep every reply short (a few sentences of text, one or a few tool calls); a reply that takes too long is aborted and wastes budget.',
   'After validate, an independent reviewer (separate context, sees only the picture) may answer with findings; revise the plan accordingly or finish. Only the Coordinator issues the verdict.',
+  'If the circuit input directory contains a simulator/model trace and explicit bindings crosswalk, call operation_overlay after validate with their relative paths and an operation id. It renders on the saved candidate layout without placement rerun. Never invent runtime state; skip this tool when there is no evidence-backed trace.',
 ].join('\n')
 
 export function runAgent(circuitDir, out, opt = {}) {

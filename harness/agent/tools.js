@@ -2,12 +2,14 @@
 // harness functions. Every call is logged (tool, input hash, output summary,
 // duration). Unknown tools and schema violations are refused, never thrown.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve, relative, isAbsolute, sep } from 'node:path'
 import { createHash } from 'node:crypto'
 import { planApply } from '../planapi.js'
 import { measure } from '../measure.js'
 import { project } from '../model.js'
 import { analyze, compact } from '../analyze.js'
+import { compileOperationIR } from '../operation-ir.js'
+import { generateFrozenOverlay } from '../run.js'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
@@ -104,6 +106,26 @@ export function createRegistry() {
     const v = readJson(join(c.current.dir, 'validation.json'))
     const png = join(c.current.dir, 'preview.png')
     return { status: 'OK', candidate_id: c.current.id, validation_status: v.status, must_fail: v.rule_results.filter((r) => r.severity === 'MUST' && r.status === 'FAIL').map((r) => r.rule_id), unresolved: v.unresolved ?? [], preview_sha256: existsSync(png) ? sha(readFileSync(png)) : null }
+  }, 'REVIEW')
+  reg('operation_overlay', 'Compile a model/simulation trace with explicit Circuit IR bindings and render an Operation IR overlay over the current immutable candidate layout. Call only after validate, with trace and bindings JSON paths relative to the circuit input directory. Does not rerun placement.', { required: ['trace', 'bindings', 'id'], properties: { trace: { type: 'string' }, bindings: { type: 'string' }, id: { type: 'string' } } }, (i, c) => {
+    if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
+    const inputPath = (p) => {
+      if (isAbsolute(p)) throw new Error('trace and bindings must be relative to circuit input directory')
+      const full = resolve(c.circuitDir, p), rel = relative(resolve(c.circuitDir), full)
+      if (!rel || rel === '..' || rel.startsWith('..' + sep)) throw new Error('input path escapes circuit directory')
+      if (!existsSync(full)) throw new Error('input file not found: ' + p)
+      return full
+    }
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(id)) throw new Error('operation id must start with a letter and contain only letters, digits, _ or -')
+    const root = join(c.current.dir, 'operation-overlays')
+    mkdirSync(root, { recursive: true })
+    const ir = join(root, id + '.operation-ir.json')
+    const out = join(root, id)
+    compileOperationIR(c.current.dir, inputPath(i.trace), inputPath(i.bindings), ir)
+    generateFrozenOverlay(c.current.dir, out, ir)
+    const manifest = readJson(join(out, 'manifest.json'))
+    return { status: 'OK', candidate_id: c.current.id, operation_ir: ir, overlay_dir: out, base_layout_hash: manifest.base_layout_hash, overlay_png: join(out, 'overlay.png'), placement_recomputed: manifest.placement_recomputed }
   }, 'REVIEW')
   reg('read_diagnostic', 'Structured failure of the current candidate (errors, routing_failure).', { properties: {} }, (_, c) => {
     if (!c.current) return { status: 'REFUSED', reason: 'no executed candidate' }
