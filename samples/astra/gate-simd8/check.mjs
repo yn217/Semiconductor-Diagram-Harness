@@ -61,6 +61,9 @@ for (let bit = 0; bit < 8; bit++) {
   assert.equal(byId.get(`muxhi${bit}`).select.one, 'one')
   assert.equal(nets.get(`not_q${bit}`).sinks[0].instance_id, `muxhi${bit}`)
   assert.equal(nets.get(`xor_q${bit}`).sinks[0].instance_id, `muxhi${bit}`)
+  assert.equal(nets.get(`lo_q${bit}`).sinks[0].instance_id, `muxfinal${bit}`)
+  assert.equal(nets.get(`hi_q${bit}`).sinks[0].instance_id, `muxfinal${bit}`)
+  assert.equal(nets.get(`y_d${bit}`).source.instance_id, `muxfinal${bit}`)
   assert.equal(m.pipelines.find(x => x.id === `latency_bit${bit}`).expected, 2)
 }
 assert.deepEqual(nets.get('op0_control').sinks.map(s => s.instance_id).sort(), [...Array.from({length:8},(_,i)=>`muxlo${i}`),...Array.from({length:8},(_,i)=>`muxhi${i}`)].sort())
