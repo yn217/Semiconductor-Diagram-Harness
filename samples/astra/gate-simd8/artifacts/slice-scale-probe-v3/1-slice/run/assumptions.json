@@ -1,0 +1,8 @@
+[
+  "8 explicit one-bit slices form one 8-bit logical word; slice index is the bit position.",
+  "Each slice computes AND, OR, XOR, and NOT A in parallel, registers all four candidates, selects one result through two MUX levels, and captures the output.",
+  "Three data-register boundaries: input A/B capture, Boolean result capture, and selected output capture. Operation controls are external and stable for the transaction.",
+  "Positive-edge core clock; no reset port and no clock-enable. Pipeline contents are undefined after power-up; consumer must ignore output until the pipeline is primed with valid inputs.",
+  "Truth-table select: op1=0 selects AND/OR group, op1=1 selects XOR/NOT group; op0=0 selects AND or XOR, op0=1 selects OR or NOT.",
+  "All logic is bitwise and slices are independent; cross-bit carry/shift logic is intentionally absent. This is a gate-level layout probe, not a general ALU."
+]

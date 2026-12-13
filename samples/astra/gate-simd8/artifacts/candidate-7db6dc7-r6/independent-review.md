@@ -35,3 +35,26 @@ This does not establish that bit slicing itself is the problem: it shows that th
 ## Limitations
 
 No SVG/PNG exists, so aesthetic quality is unassessed. This evaluation has not verified RTL equivalence, physical timing, or reset behavior. Full tests were not run; only fixture regeneration, a narrow structural checker, and the targeted generation CLI were used. No harness implementation was changed.
+
+## Follow-up: replicated-slice scale diagnostic
+
+To separate a single-cell problem from route congestion that appears when slices are replicated, `samples/astra/gate-simd8/probe-pruned-slices.mjs` generated 1-, 2-, 4-, and 8-slice projections from the same original IR and ran the automatic CLI with engine `7db6dc70fee68006b1a4e4ccb353d70f0f5a9ed8`.
+
+| Slices | Instances | Nets | Image | Result |
+|---:|---:|---:|---|---|
+| 1 | 16 | 18 | Generated | CLI status FAIL with 102 unresolved quality/spec rules; geometry and PNG exist, but this is only a diagnostic. The image title still says “8-bit” despite containing one slice. |
+| 2 | 30 | 34 | None | All 21 automatic candidates fail. First failures include `a_q0`, `b_in0`, `b_in1` routing and `b_q0` label space. |
+| 4 | 58 | 66 | None | All 21 automatic candidates fail, primarily `a_q0`/`b_in0`/`b_in3` routing or `b_q0` label space. |
+| 8 | 114 | 130 | None | All 21 automatic candidates fail, primarily `a_q0`/`b_in0`/`b_in1` routing or `b_q0` label space. |
+
+The generated 1-slice diagnostic is [`slice-scale-probe-v3/1-slice/run/preview.png`](../slice-scale-probe-v3/1-slice/run/preview.png). Reproduction summary and exact projected-input hashes are in [`slice-scale-probe-v3/summary.json`](../slice-scale-probe-v3/summary.json). This establishes a failure threshold between the one-slice projection and two-or-more-slice projections for this topology and engine candidate; it does not prove a general size limit.
+
+### Code-level interpretation
+
+- `harness/layout.js` routes visible nets sequentially and adds each accepted route to the obstacle set before routing the next net. There is no rip-up/reroute stage after a later net fails.
+- `harness/router.js` enumerates direct/elbow routes, midpoint/obstacle-edge tracks, and a bounded nearby-track fallback. Multi-sink branches use existing segments from the same net. The route failure does not report which obstacle or candidate constraint eliminated every path.
+- The evidence therefore supports an interaction between replicated slices, earlier committed routes, and bounded route search as the immediate failure class. The exact conflicting obstacle/net ordering is unconfirmed; this report does not attribute the failure solely to instance count, routing density, or symbol size.
+
+### Visual reading of the one-slice projection
+
+The PNG clearly shows the Boolean gate symbols, candidate DFFs, two MUX levels, and output DFF. It is not acceptable as the target design because it depicts only bit 0 while its title claims an 8-bit datapath, and its hard review still fails. No visual-quality judgment is made for 2/4/8 slices because no image was generated.
