@@ -59,13 +59,17 @@ The script represents 24/24 top-level resources and partitions 110/110 source Ne
 ## Comparison status and remaining work
 
 - Method C needs a compact symbol display contract, a fresh complete coordinate plan, successful `plan-apply`, and exact IR/endpoint/width geometry checks.
-- A and C emitted no image, so the three methods do not yet form a visual side-by-side comparison. Method B emitted an image but failed independent readback; no candidate has a visual pass.
+- A and C emitted no image, so the three methods still do not form a visual side-by-side comparison. Both B architecture overview candidates failed blind readback. The six focused interface detail sheets now have blind visual passes; they are not a complete overview or signoff schematic.
 - Compare representation variants (Bank Array macro, four Bank cards with indexed bundles, expanded per-Net detail) separately from geometry variants. Keep overview and implementation detail as a complementary view set, not a single ranking.
 - For any next candidate, require exact source endpoint geometry checks and blind readback. Net partition coverage alone must not be reported as connectivity correctness.
 
 ## Focused detail view — Bank Request family
 
-[`bank-request-detail-r1`](artifacts/bank-request-detail-r1/README.md) expands all four `issue.req[i] → b[i].req` Nets from this same IR. Targeted validation checks source/sink port definitions and directions, data kind, 200-bit width, exact endpoint anchors, resource-box overlap and orthogonal wire crossings. An independent blind image review passed the four matching Bank connections with no visible crossings. This is one focused family detail view; it does not make the overview or the other families pass. The current plan is to add similarly focused Refill, Ack, Memory read, Writeback, and Response details with a shared Bank geometry, then review the combined view set.
+[`bank-request-detail-r1`](artifacts/bank-request-detail-r1/README.md) expands all four `issue.req[i] → b[i].req` Nets from this same IR. Targeted validation checks source/sink port definitions and directions, data kind, 200-bit width, exact endpoint anchors, resource-box overlap and orthogonal wire crossings. An independent blind image review passed the four matching Bank connections with no visible crossings. The same Bank geometry has now been used for Refill, Ack, Memory Read, Writeback and Bank Response detail sheets; all six focused interface views passed endpoint checks and blind image review.
+
+## Indexed Bank interface detail set
+
+Six focused views show Bank Request, Refill, Ack, Memory Read, Writeback and Bank Response with the same ordered Bank row geometry. Across the set they render 24 indexed Bank-facing Nets plus eight boundary/queue data Nets (32 displayed data Nets total). Each view records exact source Net IDs, endpoints, port directions and widths, route anchors, crossings, symbol overlap checks, and blind review tied to the PNG hash. They do not show the complete requester/control topology; the separate architecture overview remains rejected and must be corrected before the set can be treated as an accepted full diagram package.
 
 The reproducible `plan-apply` path also requires staging the candidate file into the development worktree input directory:
 

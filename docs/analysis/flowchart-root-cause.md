@@ -592,4 +592,32 @@ Following the R2 failure at the Bank Array abstraction boundary, a detail sheet 
 
 This is concrete evidence that manually planned, endpoint-aware orthogonal routing for one indexed interface can be both machine-checked and visually readable without the production placement Engine. It does not yet prove a reusable planner can derive those routes, does not cover the other five bank-facing interface families, does not validate full requester control fanout, and does not repair/reject the array-boundary architecture overview. The accepted flowchart-root-cause report should now treat representation scope as an explicit view contract: macro overview plus same-IR detailed interface sheets, with exact member-to-port mapping in each detailed view.
 
-Next, preserve this exact Bank row geometry and generate independent Refill, Ack, Memory Read, Writeback, and Bank Response views. A family view is only accepted if its source/sink port semantics, width, member index, endpoint anchors, route crossings, and blind image readback all pass. Then evaluate whether this multi-view pattern generalizes to DMA/NoC or parallel datapaths; the L2 fixture alone is not proof of harness generality.
+At the time of this section, the other five family views were still pending; §30 records their completion and independent reviews. The remaining evidence gaps are overview acceptance, missing controller/control views, and validation on another circuit family.
+
+## 30. Same-IR indexed Bank interface detail set: six independent views pass (2026-12-13)
+
+The failed R2 macro overview did not expose member-to-Bank endpoints. Rather than routing six transfer planes through one crowded sheet, a focused detail view was generated per indexed interface family, using the same ordered Bank row coordinates. Reproduction commands:
+
+```powershell
+node samples/astra/l2c-v2-r4/render-bank-request-detail.mjs
+node samples/astra/l2c-v2-r4/render-other-bank-interface-details.mjs
+```
+
+The per-view SVG/PNG, Net maps, targeted validation and blind reviews are under `samples/astra/l2c-v2-r4/artifacts/`:
+
+| View | Exact indexed Net family | Width | Image-only review |
+|---|---|---:|---|
+| Bank Request | `issue.req[i] → b[i].req` | 200 | PASS |
+| Refill | `fdemux.o[i] → b[i].fill` | 520 | PASS |
+| Ack | `akdemux.o[i] → b[i].ack` | 8 | PASS |
+| Memory Read | `b[i].mrq → mrd.i[i]` | 48 | PASS |
+| Writeback | `b[i].mwb → mwr.i[i]` | 560 | PASS |
+| Bank Response | `b[i].rsp → reply.rsp[i]` | 144 | PASS |
+
+Across the detail set, the 24 bank-facing family Nets and eight visible singleton/boundary/queue Nets are drawn (32 source data Nets total across sheets). The renderers check exact Net endpoint names, port direction/kind/width, assigned route anchors, crossings among displayed data paths and resource-box overlaps. `review.json` is bound to the rendered PNG SHA-256; separate blind reviewers confirmed the numbered endpoints and direction on the exact images. No full regression suite was run.
+
+### Root-cause consequence
+
+This is the first positive direct-authoring evidence for endpoint-aware, indexed bank routing across several transfer types. It shows a useful representational rule: preserve a compact architecture overview, then expand dense repeated interfaces into separate, aligned detail sheets that share the same Bank geometry. It does not prove that an AI/Executor can derive the sheet set or route plan generically; coordinates and port anchors are still manually authored for this one synthetic L2 fixture.
+
+The overview candidates remain rejected, and the detail set omits requester head fanout/control nets, readiness/backpressure relations, pointer feedback, arbitration grants, and Bank internals. Therefore the complete L2 view package is still incomplete. Next work should (1) design a readable overview that accurately declares its abstractions and links to detailed sheets, (2) cover missing control/state relations in a separate view, and (3) apply the same contract to NoC or DMA before claiming harness generality. Production Engine/Router code remains unchanged.

@@ -4,5 +4,4 @@ Focused expansion of the bank_requests family from accepted L2C r4, source SHA-2
 
 Four independent 200-bit Nets are drawn endpoint-to-endpoint from issue.req[i] to b[i].req with visible bank index. The diagram deliberately omits other interface families; see the architecture overview. validation.json checks Net identity, endpoint names, width, route anchors and orthogonal route crossings.
 
-Independent blind image review: PASS for the four request routes only. The reviewer traced indexes 0..3 to the matching Bank0..3 with no apparent crossings or ambiguity. See review.json. This does not establish quality of other interface detail views or the overview.
-
+Independent blind image review: PASS_FOCUSED_BANK_REQUEST_TRACEABILITY. The four independent routes are traceable from dispatcher to matching Bank index 0, 1, 2, and 3. See review.json.

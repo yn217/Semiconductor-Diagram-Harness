@@ -61,9 +61,14 @@ const out=`${base}/artifacts/bank-request-detail-r1`
 fs.mkdirSync(out,{recursive:true})
 const xml=svg.join('\n')
 fs.writeFileSync(`${out}/diagram.svg`,xml)
-fs.writeFileSync(`${out}/diagram.png`,new Resvg(xml).render().asPng())
+const png=new Resvg(xml).render().asPng()
+fs.writeFileSync(`${out}/diagram.png`,png)
+const imageHash=crypto.createHash('sha256').update(png).digest('hex')
+const reviewPath=`${out}/review.json`
+const review=fs.existsSync(reviewPath)?JSON.parse(fs.readFileSync(reviewPath,'utf8')):null
+const reviewText=review?.image_sha256===imageHash?`Independent blind image review: ${review.result}. ${review.findings[0]} See review.json.`:'Independent blind image review: pending.'
 const netMap=expected.map(n=>({net_id:n.id,index:n.index,width_bits:200,source:`${n.source.instance_id}.${n.source.port_id}`,sink:`${n.sink.instance_id}.${n.sink.port_id}`,source_anchor:n.points[0],sink_anchor:n.points.at(-1),route_points:n.points}))
 fs.writeFileSync(`${out}/net-map.json`,JSON.stringify({source:{revision:circuit.revision,sha256:sourceHash,module_id:module.id},view:'bank-request-detail',nets:netMap},null,2)+'\n')
-fs.writeFileSync(`${out}/validation.json`,JSON.stringify({status:'PASS_ENDPOINTS_PORT_CONTRACTS_WIDTHS_AND_ROUTE_CROSSINGS',source_revision:circuit.revision,net_count:expected.length,all_endpoints_match:true,source_sink_port_contracts:'out/in, data, 200 bits',width_bits:200,orthogonal_intersections:crossings,resource_box_overlaps:boxOverlaps},null,2)+'\n')
-fs.writeFileSync(`${out}/README.md`, `# Bank Request detail view R1\n\nFocused expansion of the bank_requests family from accepted L2C r4, source SHA-256 ${sourceHash}. Reproduce with node samples/astra/l2c-v2-r4/render-bank-request-detail.mjs.\n\nFour independent 200-bit Nets are drawn endpoint-to-endpoint from issue.req[i] to b[i].req with visible bank index. The diagram deliberately omits other interface families; see the architecture overview. validation.json checks Net identity, endpoint names, width, route anchors and orthogonal route crossings.\n`)
+fs.writeFileSync(`${out}/validation.json`,JSON.stringify({status:'PASS_ENDPOINTS_PORT_CONTRACTS_WIDTHS_AND_ROUTE_CROSSINGS',source_revision:circuit.revision,source_sha256:sourceHash,image_sha256:imageHash,net_count:expected.length,all_endpoints_match:true,source_sink_port_contracts:'out/in, data, 200 bits',width_bits:200,orthogonal_intersections:crossings,resource_box_overlaps:boxOverlaps},null,2)+'\n')
+fs.writeFileSync(`${out}/README.md`, `# Bank Request detail view R1\n\nFocused expansion of the bank_requests family from accepted L2C r4, source SHA-256 ${sourceHash}. Reproduce with node samples/astra/l2c-v2-r4/render-bank-request-detail.mjs.\n\nFour independent 200-bit Nets are drawn endpoint-to-endpoint from issue.req[i] to b[i].req with visible bank index. The diagram deliberately omits other interface families; see the architecture overview. validation.json checks Net identity, endpoint names, width, route anchors and orthogonal route crossings.\n\n${reviewText}\n`)
 console.log(JSON.stringify({output:out,nets:expected.map(n=>n.id),crossings:crossings.length,sourceHash},null,2))
