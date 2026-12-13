@@ -1,0 +1,61 @@
+{
+  "renderer_commit": "35fe12291ab57bba494873472176be7a678ddc8e",
+  "layout_source_commit": "7db6dc70fee68006b1a4e4ccb353d70f0f5a9ed8",
+  "circuit_revision": "mcs1-hierarchical-proposal-0.1",
+  "module": "NOC3",
+  "layout_hash": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03",
+  "layout_routes": [
+    "n_rx_flit",
+    "n_vc0_fifo_w_data",
+    "n_vc0_fifo_r_data",
+    "n_vc1_fifo_w_data",
+    "n_vc1_fifo_r_data",
+    "e_rx_flit",
+    "e_vc0_fifo_w_data",
+    "e_vc0_fifo_r_data",
+    "e_vc1_fifo_w_data",
+    "e_vc1_fifo_r_data",
+    "local_in_vc0_data",
+    "local_in_vc1_data",
+    "north_input_selected_data",
+    "north_input_selected_data",
+    "east_input_selected_data",
+    "east_input_selected_data",
+    "local_input_selected_data",
+    "local_input_selected_data",
+    "north_transmit_flit",
+    "east_transmit_flit",
+    "local_crossbar_data",
+    "local_out_vc0_data",
+    "local_out_vc1_data"
+  ],
+  "checks": [
+    {
+      "label": "op08-data-vc1-forward",
+      "outcome": "RENDERED",
+      "refs": [
+        [
+          "local_in_vc1_data"
+        ],
+        [
+          "local_input_selected_data@crossbar_3x3.local_data"
+        ],
+        [
+          "east_transmit_flit"
+        ]
+      ],
+      "exact_base_markup_retained": true,
+      "svg_sha256": "40416234389191f7b44bee5b8e27094a1d66c401f1521435d19f1cc15b3726b5"
+    },
+    {
+      "label": "op08-credit-return-control",
+      "outcome": "REJECTED",
+      "refs": [
+        [
+          "east_egress_credit_return"
+        ]
+      ],
+      "error": "unknown, hidden or repeated net east_egress_credit_return"
+    }
+  ]
+}
