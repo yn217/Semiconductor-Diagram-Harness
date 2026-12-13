@@ -424,3 +424,35 @@ Production auto placerは21 candidateすべてでroute/overlap failureしPNGを�
 - AXIの多対多関係はNoC/VMACの1D repeated arrayより明確な二軸identityを要求する。配列抽象化だけでなく、source/sink双方のindex keyとview上のmatrix表現を持つ必要が具体化した。
 - Direct overviewが画像化できても、Engineのrouting失敗を修正したことにはならない。配置/Routerが行列候補を物理配線にする能力、矩形boxと配線を協調配置する能力はBLOCKEDのまま。
 - 次の検証では同一Planからoverviewとdetailを生成し、5 channelの各Net/endpointをmatrix cellから可逆展開し、AW-order W association、per-target arbitration、ID return、width conversion、DECERRを別views/operationsで画像読解する。生の5 matricesだけで複雑回路のすべてを説明したとはしない。
+
+## 21. L2配置候補の比較単位を「配置」から「表現方式」へ拡張（2026-12-13）
+
+### 観察の出所と範囲
+
+ユーザーが提示した4枚のL2候補に対する画像レビューでは、水平・垂直・格子・周辺配置の差があっても、どの案も「各Circuit IR resourceを矩形化し、個々のNetを後段Routerで結ぶ」という作図モデルを共有していると指摘された。これは画像についての設計仮説であり、当該4画像の生成manifest、Circuit IR hash、配置metadataをこの追記では再照合していない。ゆえに候補間の定量差や生成条件は主張しない。
+
+### 更新する問題モデル
+
+候補の主軸を座標形状だけにすると、候補数を増やしても「何を1つの図形として描くか」「同型resourceをArrayで表すか」「bundleをどの階層で個別展開するか」「何をoverview/detail/operation viewに残すか」は固定されたままになる。配置とRouterだけの改善はこの選択肢を探索できない。
+
+従って次の候補比較は二段階に分ける。
+
+1. **表現候補:** architecture overview（Bank Array＋indexed family）、同型Instance Array＋明示的interface bundle、Bankごとに局所展開するdetail、個別Netを全展開するdetail、同じ配置を使うoperation overlay。
+2. **幾何候補:** 各表現ごとに水平、垂直、2×2、staggered、非対称共有資源配置を比較する。各図で端子面・端子順、bundle幹線・分岐点、配線領域を配置と同時に選び、router後の交差/混雑を配置へ戻す。
+
+各表現候補は同一source IRと同一view purposeの範囲で比較する。overviewと全展開detailの読みやすさを単一順位に混ぜず、相補的なview pairとして評価する。全展開detailではNet omission/short/additionを禁止し、overviewではbundle memberから個別Net/端点/index/幅を可逆展開できることを別々に検査する。Bundleは表示上の集約であり、電気的joinを意味しない。
+
+### 因果切り分けと受入条件
+
+次の実験は、単に複数レイアウトを出すのではなく、Diagram Architectが目的・抽象度・集約単位・symbol evidenceを含むcoordinate-free Planを作り、Visual Plannerがgroup/port/channel/relative constraintを加え、ExecutorがそのPlanを実行できるかを確認する。Direct SVGはこのPlanを可視化する参照経路として使えるが、production Engineによる実行経路がなければ「ハーネス機能完成」とは扱わない。
+
+- L2同一IRから上記のうち少なくとも3つの**異なる表現方式**を生成し、各々を独立画像レビューへ渡す。配置形だけ異なる3候補では受入条件を満たさない。
+- 一案はoverviewと展開detailを対応付け、bank/member/index/端点/幅を往復照合する。個別線を省略した情報はどの表・sidecar・別viewで確認できるか図面から分かるようにする。
+- 各resourceの記号・名称はCircuit IRと根拠資料に結び付ける。Arbiter、MUX、DEMUX、Switchの内部が未確定なら未確定と表示し、記号を推測で置き換えない。
+- Image-only readbackでは図を生成したPlan、IR、対応表をレビュー側に見せず、view purposeに必要な資源、共有関係、並列性、主要な方向・index/widthを読み戻す。後段で読み戻しをIR/member mapに照合する。
+- 不合格理由を表現選択、資源意味、端子/配線協調、Renderer、情報密度、またはreadbackに分類する。位置や色だけの修正を根本原因修正としない。
+- AXI/NoC/DMA/VMACのいずれかでL2固有座標なしに同じPlan contractを再利用し、別の回路familyへの適用性を確認する。
+
+### 現時点で未実施
+
+上記は比較・受入仕様であり、4画像の生成metadata再取得、同一scopeの複数表現生成、AI直接作図とPlan-guided Engineのmatched comparison、あるいは自律的な表現選択の実装を意味しない。既存L2 direct overviewは一つのarchitecture overview候補、既存Engineは当該top-level回路をrenderできず、同条件の品質比較は未成立である。Issue #32/#34の実装追跡へこの表現選択段階と受入条件を引き渡す。
