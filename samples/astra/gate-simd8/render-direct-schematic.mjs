@@ -150,10 +150,10 @@ for(const net of nets){
   if(net.id.startsWith('a_q')||net.id.startsWith('b_q')){
     const isA=net.id.startsWith('a_q'), sx=isA?X.aSpine:X.bSpine, source=nodePort(net.source.instance_id,net.source.port_id), ys=net.sinks.map(e=>nodePort(e.instance_id,e.port_id).y).sort((a,b)=>a-b)
     const yStart=source.y
-    line([[source.x,yStart],[sx,yStart],[sx,Math.min(yStart,ys[0])]])
-    line([[sx,Math.min(yStart,ys[0])],[sx,Math.max(yStart,ys[ys.length-1])]])
-    for(const y of ys){line([[sx,y],[X.gate,y]]);dot(sx,y)}
-    routeByNet[net.id]={rendering:'fanout_trunk',net_id:net.id,width_bits:net.physical_width_bits,source:`${net.source.instance_id}.${net.source.port_id}`,sinks:net.sinks.map(e=>`${e.instance_id}.${e.port_id}`),trunk_x:sx,branch_y:ys,points:[[source.x,yStart],[sx,yStart]]}
+    const segments=[[[source.x,yStart],[sx,yStart]],[[sx,Math.min(yStart,ys[0])],[sx,Math.max(yStart,ys[ys.length-1])]],...ys.map(y=>[[sx,y],[X.gate,y]])]
+    for(const pts of segments)line(pts)
+    for(const y of ys)dot(sx,y)
+    routeByNet[net.id]={rendering:'fanout_trunk',net_id:net.id,width_bits:net.physical_width_bits,source:`${net.source.instance_id}.${net.source.port_id}`,sinks:net.sinks.map(e=>`${e.instance_id}.${e.port_id}`),trunk_x:sx,branch_y:ys,points:[[source.x,yStart],[sx,yStart]],segments}
     continue
   }
   const s=nodePort(net.source.instance_id,net.source.port_id), t=nodePort(net.sinks[0].instance_id,net.sinks[0].port_id)
@@ -199,6 +199,6 @@ const svg=E.join('\n')
 fs.writeFileSync(path.join(output,'diagram.svg'),svg)
 fs.writeFileSync(path.join(output,'diagram.png'),new Resvg(svg,{fitTo:{mode:'width',value:1600}}).render().asPng())
 fs.writeFileSync(path.join(output,'net-map.json'),JSON.stringify({fixture_revision:circuit.revision,source_sha256:sourceHash,top_module:module.id,instance_count:module.instances.length,net_count:nets.length,instances:renderedInstanceIds,net_routes:routeByNet,control_rendering:'Named net aliases at each SEL pin; op0_control is one source Net to 16 MUX SEL pins, op1_control is one source Net to 8 MUX SEL pins.',view_scope:'Expanded gate-level datapath with all per-bit resources; interface pins grouped by bit; no operation overlay.'},null,2)+'\n')
-const result={status:'PASS_IR_RESOURCE_ENDPOINT_AND_GEOMETRY_COVERAGE_ONLY',fixture_revision:circuit.revision,source_sha256:sourceHash,source_instance_count:module.instances.length,represented_instance_count:renderedInstanceIds.length,source_net_count:nets.length,represented_net_count:Object.keys(routeByNet).length,drawn_data_net_count:Object.values(routeByNet).filter(r=>r.rendering!=='shared_named_net_aliases').length,named_control_net_count:Object.values(routeByNet).filter(r=>r.rendering==='shared_named_net_aliases').length,coordinate_endpoint_check:'PASS for all 128 explicit data Nets and each fanout branch; two control Nets use source-endpoint aliases',limitations:['Synthetic, not RTL-verified','Direct SVG uses a fixed repeated-slice layout; not production Engine output','Port-to-coordinate layout was hand-authored for this fixture','Operation overlays are not included']}
+const result={status:'PASS_IR_RESOURCE_ENDPOINT_AND_GEOMETRY_COVERAGE_ONLY',fixture_revision:circuit.revision,source_sha256:sourceHash,source_instance_count:module.instances.length,represented_instance_count:renderedInstanceIds.length,source_net_count:nets.length,represented_net_count:Object.keys(routeByNet).length,drawn_data_net_count:Object.values(routeByNet).filter(r=>r.rendering!=='shared_named_net_aliases').length,named_control_net_count:Object.values(routeByNet).filter(r=>r.rendering==='shared_named_net_aliases').length,coordinate_endpoint_check:'PASS for all 128 explicit data Nets and each fanout branch; two control Nets use source-endpoint aliases',limitations:['Synthetic, not RTL-verified','Direct SVG uses a fixed repeated-slice layout; not production Engine output','Port-to-coordinate layout was hand-authored for this fixture','Five phase overlays do not specify transaction values or establish RTL behavior']}
 fs.writeFileSync(path.join(output,'validation.json'),JSON.stringify(result,null,2)+'\n')
 console.log(JSON.stringify(result,null,2))
