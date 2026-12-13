@@ -33,5 +33,3 @@ fs.writeFileSync(out,JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result.checks,null,2));
 console.log('Audit:',out);
 
-
-

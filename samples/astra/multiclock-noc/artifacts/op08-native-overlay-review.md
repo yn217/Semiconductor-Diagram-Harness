@@ -1,7 +1,7 @@
 # MCS-OP08 fixed-layout native Renderer probe
 
-Date: 2026-12-14  
-Renderer: candidate PR #15 head `35fe12291ab57bba494873472176be7a678ddc8e`  
+Date: 2026-12-14
+Renderer: candidate PR #15 head `35fe12291ab57bba494873472176be7a678ddc8e`
 Saved NOC3 Circuit/Layout source: candidate `7db6dc70fee68006b1a4e4ccb353d70f0f5a9ed8`, MCS1 proposal revision `mcs1-hierarchical-proposal-0.1`.
 
 ## Reproduction
@@ -31,3 +31,4 @@ The CLI path was also attempted against saved run directories. It rebuilds and v
 ## Acceptance gap
 
 To meet the requested Operation View behavior, retain one accepted base geometry, map trace events to typed Circuit IR instances/ports/Nets/state, and permit selected hidden control relations to appear in an overlay without rerouting/replacing the base. Then generate separate views for the 30 ns hold/return and 31 ns counter-update/resume from the same input, and review both images independently. The present artifacts demonstrate only a data-only overlay and a blocked hidden-control overlay.
+
