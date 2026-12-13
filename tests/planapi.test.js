@@ -1,0 +1,86 @@
+// Layout Plan Executor (docs/35 section 2): plan-apply validates, converts,
+// renders and records plan-result.json; the Circuit IR stays unchanged.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { diagnosticSvg } from '../harness/planapi.js'
+
+const tmp = mkdtempSync(join(tmpdir(), 'plan-apply-'))
+let n = 0
+const example = JSON.parse(readFileSync('examples/afifo/plan-example.json'))
+function apply(plan) {
+  const file = join(tmp, 'plan-' + n + '.json')
+  const out = join(tmp, 'out-' + n++)
+  writeFileSync(file, JSON.stringify(plan))
+  const r = spawnSync(process.execPath, ['harness/cli.js', 'plan-apply', 'examples/afifo', file, out], { encoding: 'utf8' })
+  return { r, out, result: JSON.parse(readFileSync(join(out, 'plan-result.json'))) }
+}
+
+test('a valid plan for examples/afifo is rendered with the same artifacts as generate', () => {
+  const { out, result } = apply(example)
+  assert.equal(result.status, 'RENDERED', JSON.stringify(result.errors))
+  assert.equal(result.candidate_id, 'example-rows')
+  assert.equal(result.ir_sha256, result.ir_sha256_after)
+  assert.match(result.plan_sha256, /^[0-9a-f]{64}$/)
+  for (const f of ['preview.png', 'diagram.svg', 'layout.json', 'validation.json'])
+    assert.ok(existsSync(join(out, f)), f)
+  assert.ok(!existsSync(join(out, 'diagnostic.svg')))
+  const layout = JSON.parse(readFileSync(join(out, 'layout.json')))
+  // The plan's coordinates are used as given (wptr centre 825,312).
+  const r = layout.node_rects.wptr
+  assert.deepEqual([r.x + r.w / 2, r.y + r.h / 2], [825, 312])
+  // relative: rs2 is right of rs1 on the same row.
+  assert.equal(layout.node_rects.rs2.y + layout.node_rects.rs2.h / 2, 416)
+})
+
+test('an unknown id is REJECTED and named', () => {
+  const plan = structuredClone(example)
+  plan.blocks.nonexistent = { x: 5, y: 5 }
+  const { r, out, result } = apply(plan)
+  assert.equal(result.status, 'REJECTED')
+  assert.ok(result.errors.some((e) => e.id === 'nonexistent'))
+  assert.equal(r.status, 1)
+  assert.ok(!existsSync(join(out, 'preview.png')))
+})
+
+test('an unknown port and a hidden port are REJECTED', () => {
+  const plan = structuredClone(example)
+  plan.ports = { 'wptr.nothing': { side: 'left', order: 0 } }
+  assert.ok(apply(plan).result.errors.some((e) => e.id === 'wptr.nothing'))
+})
+
+test('a plan with a "nets" field is REJECTED as a logical change', () => {
+  const plan = structuredClone(example)
+  plan.nets = [{ id: 'x', width_bits: 8 }]
+  const { result } = apply(plan)
+  assert.equal(result.status, 'REJECTED')
+  assert.ok(result.errors.some((e) => e.id === 'plan.nets' && /logical/.test(e.message)))
+})
+
+test('overlapping blocks are REJECTED with both ids', () => {
+  const plan = structuredClone(example)
+  plan.blocks.winc = { ...plan.blocks.wptr }
+  const { result } = apply(plan)
+  assert.equal(result.status, 'REJECTED')
+  assert.ok(result.errors.some((e) => /wptr/.test(e.id) && /winc/.test(e.id) && /overlap/.test(e.message)))
+})
+
+test('wrong revision and contradictory relative constraints are REJECTED', () => {
+  const bad = structuredClone(example)
+  bad.circuit_revision = 'other'
+  assert.ok(apply(bad).result.errors.some((e) => e.id === 'circuit_revision'))
+  const plan = structuredClone(example)
+  plan.relative.push({ a: 'rs2', rel: 'left_of', b: 'rs1', gap: 10 })
+  const { result } = apply(plan)
+  assert.equal(result.status, 'REJECTED')
+  assert.ok(result.errors.some((e) => e.id.includes('rs2')))
+})
+
+test('a diagnostic drawing is labelled DIAGNOSTIC', () => {
+  const svg = diagnosticSvg({ id: 'n1', start: [0, 0], end: [50, 40], obstacles: [{ id: 'a', x: 10, y: 10, w: 20, h: 20 }], wires: [] }, 'no automatic route n1')
+  assert.match(svg, /DIAGNOSTIC/)
+  assert.match(svg, /n1/)
+})

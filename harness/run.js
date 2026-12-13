@@ -85,11 +85,12 @@ function operationNets(circuit, operations) {
   }
   return out
 }
-export function build(dir, operationFile, placement = modeOf(dir), viewText = viewOf(dir)) {
+export function build(dir, operationFile, placement = modeOf(dir), viewText = viewOf(dir), enginePlan = null) {
   const spec = parseView(viewText)
   const circuit = read(dir, 'circuit.json')
-  let plan =
-      placement !== 'auto' && existsSync(join(dir, 'placement.json'))
+  let plan = enginePlan
+    ? enginePlan
+    : placement !== 'auto' && existsSync(join(dir, 'placement.json'))
         ? read(dir, 'placement.json')
         : automatic(circuit.revision)
   const circuitHash = hash(json(circuit))

@@ -1,4 +1,5 @@
 import { generate, verify, judgeLayout } from './run.js'
+import { planApply } from './planapi.js'
 import { writeRegistry, checkRegistry } from './registry.js'
 import { pipeline } from './orchestrator.js'
 // --auto: ignore INPUT/placement.json and use the automatic placer.
@@ -30,6 +31,16 @@ try {
     process.exitCode = { PASS: 0, FAIL: 1, BLOCKED: 2 }[m.verdict] ?? 3
     process.exit()
   }
+  if (mode === 'plan-apply' && dir && out && operations) {
+    // docs/35 section 2: exit 0 PASS, 2 BLOCKED, 1 FAIL / REJECTED / UNROUTABLE.
+    const r = planApply(dir, out, operations)
+    console.log(r.status + ': ' + operations)
+    if (r.status !== 'RENDERED') process.exit(1)
+    status = r.validation.status
+    if (status === 'FAIL') console.error('FAIL: rule violations in ' + operations)
+    else console.log(status === 'BLOCKED' ? 'BLOCKED: ' + operations : 'PASS: ' + operations)
+    process.exit(status === 'FAIL' ? 1 : status === 'BLOCKED' ? 2 : 0)
+  }
   if (mode === 'check-layout' && dir && out && operations)
     status = judgeLayout(dir, out, operations)
   else if (mode === 'generate' && dir && out && !operations)
@@ -39,7 +50,7 @@ try {
   else if (mode === 'validate' && dir && !out) status = verify(dir)
   else
     throw Error(
-      'Usage: node harness/cli.js generate INPUT NEW_DIR [--auto] [--view detail|interface|functional[:expand=ID,...]] | validate RUN_DIR | overlay RUN_DIR NEW_DIR OPERATIONS_JSON | check-layout INPUT LAYOUT_JSON NEW_DIR | registry [--check]',
+      'Usage: node harness/cli.js generate INPUT NEW_DIR [--auto] [--view detail|interface|functional[:expand=ID,...]] | validate RUN_DIR | overlay RUN_DIR NEW_DIR OPERATIONS_JSON | check-layout INPUT LAYOUT_JSON NEW_DIR | plan-apply INPUT PLAN.json NEW_DIR | registry [--check]',
     )
   const target = out || dir
   if (status === 'FAIL') {

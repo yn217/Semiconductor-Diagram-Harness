@@ -18,7 +18,8 @@ export function makeView(top, plan) {
   let l
   // docs/33: generation time per view (placement search, routing, evaluation).
   const t0 = performance.now()
-  if (plan.auto) l = choose(top, plan, attempts, comparison)
+  // plan.fixed (docs/35): the centers and pins are given; only routing is automatic.
+  if (plan.auto && !plan.fixed) l = choose(top, plan, attempts, comparison)
   else
     for (const spacing of [0, 2, 4]) {
       try {
