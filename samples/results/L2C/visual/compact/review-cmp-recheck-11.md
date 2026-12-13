@@ -13,6 +13,8 @@ No alternative plan is accepted as a replacement. The current evaluation chooses
 
 ## Same-IR candidate summary
 
+The nine candidates vary bank topology, hub position, channel spacing, or pin preference while retaining individual-net drawing. The set does **not** complete the requested comparison matrix: a true function-group floorplan, indexed Bundle view, and full/partial individual expansion were not compared in this same run.
+
 | Plan | Local legal | Length | Crossings | Bends | Area | Peak density | Crowded tiles | Review |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Horizontal row | no | 6,738 | 14 | 54 | 932,466 | 3 | 0 | title/label violations; too wide |
@@ -54,5 +56,6 @@ This run increased the request/command queue gaps to 84 units. It allows two of 
 ## Targeted verification
 
 - Ran the L2 compact candidate generation and targeted floorplan-gate command above; no full test suite was run.
-- Base Circuit IR/net endpoints are unchanged by the layout-intent experiment. A dedicated cross-check against each rendered candidate's actual endpoint mapping and bundle mapping is still required before treating these images as sign-off artifacts.
+- A subsequent independent audit, `node samples/astra/visual/audit-layout-candidates.mjs samples/results/L2C visual/compact`, checked all nine saved candidates against the same `L2C` data-net set. Each candidate contains the same 22 distinct Net IDs, source/sink ports, payload and physical widths, and route-endpoint coordinates as the IR (`PASS`, 9/9).
+- This checks the saved route JSON and its pin-coordinate table. It does not prove that SVG/PNG rendering preserves those coordinates, certify any behavioral meaning, or validate a Bundle mapping. Indexed Bundle comparison remains **NOT IMPLEMENTED/NOT EVALUATED** for this same L2C IR.
 - Status: visual **FAIL**, compact candidate legality mixed, repository gate **BLOCKED**, indexed-bundle comparison **NOT IMPLEMENTED/NOT EVALUATED**.
