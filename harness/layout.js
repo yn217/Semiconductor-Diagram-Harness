@@ -313,20 +313,6 @@ export function layout(top, plan, spacing = 0) {
       routes.push(route)
     }
   }
-  // Preserve hidden control/clock/reset geometry for optional Operation Views.
-  // It is kept out of the base drawing and does not participate in placement.
-  const control_routes = []
-  for (const net of top.nets.filter((n) => !visible(n) && ['control', 'clock', 'reset'].includes(n.kind))) {
-    const stroke = 1.5
-    for (const sink of net.sinks) {
-      const [start, src] = terminal(net.source), [end, dst] = terminal(sink)
-      try {
-        const via = findRoute(start, end, src, dst, obstacles, wires, stroke, net.id, undefined, true)
-        const points = [anchor(start, via[0] ?? end, src, net.id), ...via, anchor(end, via.at(-1) ?? start, dst, net.id)]
-        control_routes.push({ net_id: net.id, points, stroke, sink })
-      } catch { /* Unroutable hidden controls remain explicitly unavailable. */ }
-    }
-  }
   const heading_rects = Object.create(null)
   for (const { id, ...rect } of headings) {
     const g = groups[id]
@@ -523,9 +509,42 @@ export function layout(top, plan, spacing = 0) {
     ...(plan.comb ? { array_rects } : {}),
     port_positions: ports,
     routes,
-    control_routes,
   }
   validate('layout', result)
   verifyRoutes(top, result, plan.pins)
+  return result
+}
+
+// Route only control nets requested by an Operation IR. This is an overlay
+// layer derived from the frozen geometry; it never mutates the saved layout.
+export function routeControlOverlay(top, l, plan, requested) {
+  const wanted = new Set(requested)
+  const nodes = top.instances.map((n) => ({ ...l.node_rects[n.id], id: n.id }))
+  const obstacles = [...nodes]
+  for (const [id, r] of Object.entries(l.heading_rects)) obstacles.push({ ...r, id: 'heading:' + id })
+  const wires = []
+  for (const route of l.routes) for (const seg of segments(route.points)) {
+    const box = strip(seg, route.stroke / 2 + 1)
+    wires.push({ ...box, vertical: seg[0][0] === seg[1][0], id: route.net_id })
+  }
+  for (const [id, r] of Object.entries(l.group_rects)) {
+    wires.push({ x: r.x - 0.5, y: r.y, w: 1, h: r.h, vertical: true, border: true, id })
+    wires.push({ x: r.x + r.w - 0.5, y: r.y, w: 1, h: r.h, vertical: true, border: true, id })
+    wires.push({ x: r.x, y: r.y - 0.5, w: r.w, h: 1, vertical: false, border: true, id })
+    wires.push({ x: r.x, y: r.y + r.h - 0.5, w: r.w, h: 1, vertical: false, border: true, id })
+  }
+  const terminal = (e) => {
+    const rect = l.node_rects[e.instance_id], pin = plan.pins?.[key(e)]
+    return pin ? [pinPoint(rect, pin), { w: 0, h: 0 }] : [plan.centers[e.instance_id], rect]
+  }
+  const result = []
+  for (const net of top.nets.filter((n) => wanted.has(n.id))) {
+    check(['control', 'clock', 'reset'].includes(net.kind), 'not a control net: ' + net.id)
+    for (const sink of net.sinks) {
+      const [start, src] = terminal(net.source), [end, dst] = terminal(sink), stroke = 1.5
+      const via = findRoute(start, end, src, dst, obstacles, wires, stroke, net.id, undefined, true)
+      result.push({ net_id: net.id, points: [anchor(start, via[0] ?? end, src, net.id), ...via, anchor(end, via.at(-1) ?? start, dst, net.id)], stroke, sink })
+    }
+  }
   return result
 }

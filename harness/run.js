@@ -24,6 +24,7 @@ import {
 } from './model.js'
 import { evaluate } from './quality.js'
 import { font, segments } from './layout.js'
+import { routeControlOverlay } from './layout.js'
 import { svg, png, overlay, render, ink, accent } from './render.js'
 import { recognize } from './structure.js'
 import { judge, overall, summary, measureAll } from './rules.js'
@@ -515,9 +516,9 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
   const drawn = render(top, layout)
   const reconstructed = svg(drawn)
   check(reconstructed === diagram, 'saved base cannot be replayed exactly; regenerate base with this renderer')
-  const available = new Set([...layout.routes, ...(layout.control_routes ?? [])].map((r) => r.net_id))
-  const unavailableControl = [...new Set(opIr.events.flatMap((e) => e.control_net_refs))].filter((n) => !available.has(n))
-  check(!unavailableControl.length, 'control route is not stored in frozen layout: ' + unavailableControl.join(', '))
+  const requestedControl = [...new Set(opIr.events.flatMap((e) => e.control_net_refs))]
+  const controlRoutes = routeControlOverlay(top, layout, placement, requestedControl)
+  const overlayLayout = { ...layout, control_routes: controlRoutes }
   const overlayOp = {
     schema_version: '0.1', id: opIr.id, operation: opIr.id,
     base_layout_hash: layoutHash,
@@ -533,7 +534,7 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
       states: e.states,
     })),
   }
-  const overlaySvg = overlay(drawn, layout, overlayOp, layoutHash, top)
+  const overlaySvg = overlay(drawn, overlayLayout, overlayOp, layoutHash, top)
   mkdirSync(outDir, { recursive: true })
   writeFileSync(join(outDir, 'operation-ir.json'), json(opIr), { flag: 'wx' })
   writeFileSync(join(outDir, 'overlay.svg'), overlaySvg, { flag: 'wx' })
