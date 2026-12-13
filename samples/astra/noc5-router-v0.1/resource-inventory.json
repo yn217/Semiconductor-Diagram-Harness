@@ -1,0 +1,42 @@
+{
+  "revision": "noc5-router-contract-v0.1",
+  "status": "logical architecture estimate; detailed port expansion pending",
+  "assumptions": {
+    "physical_ports": 5,
+    "virtual_channels_per_port": 2,
+    "flit_width_bits": 64,
+    "ingress_fifo_depth_per_vc": 4,
+    "output_credits_per_vc": 4,
+    "clock_domains": 1,
+    "packet_flits": 1
+  },
+  "logical_resources": [
+    {"id":"ingress_fifo","count":10,"type":"fifo","detail":"5 ports × 2 VCs × 4 entries × 64 bits"},
+    {"id":"input_vc_select_rr","count":5,"type":"arbiter","detail":"one eligible VC selector per physical input"},
+    {"id":"route_decode","count":10,"type":"decoder","detail":"signed XY route computed for each input-port/VC head so blocked credit on one VC does not hide an eligible other VC"},
+    {"id":"output_input_rr","count":5,"type":"arbiter","detail":"one input selected per output among five physical inputs"},
+    {"id":"crossbar_input_output_point","count":25,"type":"mux","detail":"5 inputs × 5 outputs, 64-bit selected data paths"},
+    {"id":"egress_credit_count","count":10,"type":"counter","detail":"5 outputs × 2 VCs, available credits 0..4"},
+    {"id":"egress_credit_return_check","count":10,"type":"comparator","detail":"outstanding-credit/overflow validation per output VC"},
+    {"id":"ingress_credit_return_pipe","count":10,"type":"register","detail":"one-cycle return pulse per input VC"},
+    {"id":"flit_vc_check","count":10,"type":"comparator","detail":"embedded VC against queue identity"},
+    {"id":"flit_route_field_extract","count":30,"type":"format","detail":"dst_x/dst_y/VC extraction per input-port/VC head (proposal count)"},
+    {"id":"input_pop_merge","count":5,"type":"logic","detail":"one selected queue pop per physical input"},
+    {"id":"clock_reset_distribution","count":2,"type":"distribution","detail":"single router clock and synchronous reset fanout"}
+  ],
+  "summary": {
+    "logical_components_estimate": 132,
+    "memory_bits": 2560,
+    "notes": [
+      "Component count includes explicit crossbar points and repeated control/check units; it is a logical count, not standard-cell count.",
+      "The logical component estimate is not yet reconciled against detailed port-level IR.",
+      "Memory bits count 10 logical FIFOs × 4 × 64 and exclude implementation overhead."
+    ]
+  },
+  "open_checks": [
+    "Expand the per-input eligibility selector and per-output arbitration interfaces to endpoint-level ports.",
+    "Specify and independently validate the VC selector scheduling rule when both head routes contend for a single output.",
+    "Specify downstream return timing and exact handling of simultaneous return/grant in the reference model.",
+    "Reconcile the crossbar point count and detailed control logic against Circuit IR before claiming 112 components."
+  ]
+}
