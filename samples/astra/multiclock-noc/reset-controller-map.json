@@ -1,0 +1,614 @@
+{
+  "schema_version": "proposal-0.1",
+  "status": "RESET_CONTROLLER_MAP_AUDITED_SUBSYSTEM_ELABORATION_PENDING",
+  "source_revision": "f898baba2794fb5aff498bb7ef9ce8213b02aae7",
+  "contract": "contract-v0.2.md",
+  "scope_note": "Structural proposal only: one shared active-low reset request and two per-domain release synchronizers. Reset protocol behavior has not received independent review.",
+  "modules": [
+    {
+      "id": "reset_release_sync2",
+      "name": "Two-stage reset release synchronizer",
+      "ports": [
+        {
+          "id": "clk",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "clock"
+        },
+        {
+          "id": "common_reset_n",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "reset"
+        },
+        {
+          "id": "reset_n",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "reset"
+        },
+        {
+          "id": "reset_busy",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        }
+      ],
+      "instances": [
+        {
+          "id": "release_value",
+          "type": "control",
+          "label": "Release token from common reset",
+          "ports": [
+            {
+              "id": "common_reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "release",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "stage0",
+          "type": "register",
+          "label": "Release synchronizer stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "stage1",
+          "type": "register",
+          "label": "Release synchronizer stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "busy_decode",
+          "type": "control",
+          "label": "Reset release / busy decode",
+          "ports": [
+            {
+              "id": "common_reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "release_done",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "reset_n",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "reset_busy",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "clk_fanout",
+          "source": {
+            "instance_id": null,
+            "port_id": "clk"
+          },
+          "sinks": [
+            {
+              "instance_id": "stage0",
+              "port_id": "clk"
+            },
+            {
+              "instance_id": "stage1",
+              "port_id": "clk"
+            }
+          ],
+          "kind": "clock",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "async_assert",
+          "source": {
+            "instance_id": null,
+            "port_id": "common_reset_n"
+          },
+          "sinks": [
+            {
+              "instance_id": "stage0",
+              "port_id": "reset_n"
+            },
+            {
+              "instance_id": "stage1",
+              "port_id": "reset_n"
+            },
+            {
+              "instance_id": "busy_decode",
+              "port_id": "common_reset_n"
+            },
+            {
+              "instance_id": "release_value",
+              "port_id": "common_reset_n"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "release_stage0",
+          "source": {
+            "instance_id": "release_value",
+            "port_id": "release"
+          },
+          "sinks": [
+            {
+              "instance_id": "stage0",
+              "port_id": "d"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "release_stage1",
+          "source": {
+            "instance_id": "stage0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "stage1",
+              "port_id": "d"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "release_done",
+          "source": {
+            "instance_id": "stage1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "busy_decode",
+              "port_id": "release_done"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "domain_reset_n",
+          "source": {
+            "instance_id": "busy_decode",
+            "port_id": "reset_n"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "reset_n"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "domain_reset_busy",
+          "source": {
+            "instance_id": "busy_decode",
+            "port_id": "reset_busy"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "reset_busy"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        }
+      ],
+      "groups": [],
+      "audit": {
+        "ports": 4,
+        "instances": 4,
+        "nets": 7,
+        "endpoints": 18,
+        "unconnected": []
+      }
+    },
+    {
+      "id": "ResetController",
+      "name": "Reset request merge and dual-domain release",
+      "ports": [
+        {
+          "id": "host_reset_req",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_req",
+          "direction": "in",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "host_clk",
+          "direction": "in",
+          "kind": "clock",
+          "width_bits": 1
+        },
+        {
+          "id": "router_clk",
+          "direction": "in",
+          "kind": "clock",
+          "width_bits": 1
+        },
+        {
+          "id": "common_reset_n",
+          "direction": "out",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "host_reset_n",
+          "direction": "out",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_n",
+          "direction": "out",
+          "kind": "reset",
+          "width_bits": 1
+        },
+        {
+          "id": "host_reset_busy",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "router_reset_busy",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "instances": [
+        {
+          "id": "request_merge",
+          "type": "control",
+          "label": "Host/router reset request merge",
+          "ports": [
+            {
+              "id": "host_reset_req",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "router_reset_req",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "common_reset_n",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ]
+        },
+        {
+          "id": "host_release",
+          "type": "module",
+          "module_ref": "reset_release_sync2",
+          "label": "Host reset release synchronizer",
+          "ports": [
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "common_reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "reset_n",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "reset_busy",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "router_release",
+          "type": "module",
+          "module_ref": "reset_release_sync2",
+          "label": "Router reset release synchronizer",
+          "ports": [
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "common_reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "reset_n",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "reset_busy",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "host_request",
+          "source": {
+            "instance_id": null,
+            "port_id": "host_reset_req"
+          },
+          "sinks": [
+            {
+              "instance_id": "request_merge",
+              "port_id": "host_reset_req"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "router_request",
+          "source": {
+            "instance_id": null,
+            "port_id": "router_reset_req"
+          },
+          "sinks": [
+            {
+              "instance_id": "request_merge",
+              "port_id": "router_reset_req"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "common_reset_n",
+          "source": {
+            "instance_id": "request_merge",
+            "port_id": "common_reset_n"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "common_reset_n"
+            },
+            {
+              "instance_id": "host_release",
+              "port_id": "common_reset_n"
+            },
+            {
+              "instance_id": "router_release",
+              "port_id": "common_reset_n"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "host_clk",
+          "source": {
+            "instance_id": null,
+            "port_id": "host_clk"
+          },
+          "sinks": [
+            {
+              "instance_id": "host_release",
+              "port_id": "clk"
+            }
+          ],
+          "kind": "clock",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "router_clk",
+          "source": {
+            "instance_id": null,
+            "port_id": "router_clk"
+          },
+          "sinks": [
+            {
+              "instance_id": "router_release",
+              "port_id": "clk"
+            }
+          ],
+          "kind": "clock",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "host_reset_n",
+          "source": {
+            "instance_id": "host_release",
+            "port_id": "reset_n"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "host_reset_n"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "router_reset_n",
+          "source": {
+            "instance_id": "router_release",
+            "port_id": "reset_n"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_n"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "host_reset_busy",
+          "source": {
+            "instance_id": "host_release",
+            "port_id": "reset_busy"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "host_reset_busy"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "router_reset_busy",
+          "source": {
+            "instance_id": "router_release",
+            "port_id": "reset_busy"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_busy"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        }
+      ],
+      "groups": [],
+      "audit": {
+        "ports": 9,
+        "instances": 3,
+        "nets": 9,
+        "endpoints": 20,
+        "unconnected": []
+      }
+    }
+  ],
+  "audit": {
+    "module_definitions": 2,
+    "controller_instances": 3,
+    "synchronizer_instances": 4,
+    "controller_nets": 9,
+    "synchronizer_nets": 7,
+    "endpoints_checked": 38,
+    "unconnected_endpoints": [],
+    "circuit_schema": "PASS"
+  }
+}
