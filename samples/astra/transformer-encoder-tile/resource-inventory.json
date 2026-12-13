@@ -1,0 +1,23 @@
+{
+  "status": "architectural inventory; awaiting Circuit IR build and CLI validation",
+  "design_point": {"sequence": 64, "d_model": 128, "heads": 2, "d_head": 64, "d_ff": 512, "clock_mhz_assumption": 500},
+  "formats": {"activation_weight": "signed INT16 Q5.10", "product": "signed 32-bit", "partial_accumulator": "signed 40-bit", "softmax_output": "unsigned Q1.15"},
+  "shared_resources": {"matrix_engine": 1, "matrix_lanes": 8, "softmax_engines": 2, "layernorm_engines": 1, "layernorm_inv_sqrt_units": 1, "axi4_masters": 1},
+  "scratchpad_kib": {
+    "input_residual_pingpong": 32,
+    "head0_qkv": 24,
+    "head1_qkv": 24,
+    "score_rows": 2,
+    "probability": 16,
+    "per_head_context": 16,
+    "merged_context": 16,
+    "ffn_hidden": 64,
+    "output": 16,
+    "weight_pingpong": 128,
+    "layernorm_parameters": 1,
+    "total": 339
+  },
+  "memory_model": {"general_port_width_bits": 128, "score_port_width_bits": 128, "probability_parameter_port_width_bits": 128, "ports_per_macro": "1R1W", "dma_compute_conflict": "serialized by explicit arbiter", "physical_macros_and_depths": "must be emitted per bank in inventory"},
+  "throughput": {"required_bandwidth": "UNKNOWN pending tile schedule", "available_bandwidth": "UNKNOWN pending SRAM timing and schedule", "issue_interval_cycles": "TBD synthetic assumption", "total_latency_cycles": "TBD"},
+  "provenance": {"classification": "synthetic evaluation fixture, not vendor RTL", "reference_material": ["Vaswani et al., Attention Is All You Need (2017)", "Yang and Su, EFA-Trans (2022)"], "rtl_verified": false, "numerical_oracle": false}
+}
