@@ -425,6 +425,20 @@ export function overlay(view, l, op, digest, top) {
       check(r, 'unknown overlay instance ' + instanceId)
       layer += `<g class="op-state" data-instance="${instanceId}"><rect x="${r.x + r.w - 15}" y="${r.y - 8}" width="16" height="16" rx="8" fill="${accent}"/>` + text(r.x + r.w - 7, r.y, i + 1, 10, 'middle', 'white') + '</g>'
     }
+    for (const resource of step.resource_states ?? []) {
+      const r = l.node_rects[resource.instance_ref]
+      check(r, 'unknown overlay state instance ' + resource.instance_ref)
+      const states = Object.entries(resource.values)
+      for (const [stateIndex, [key, value]] of states.entries()) {
+        const label = `${i + 1}: ${key}=${value}`
+        const chipWidth = width(label, 9) + 8
+        const left = r.x + r.w / 2 - chipWidth / 2
+        const top = r.y + r.h + 2 + stateIndex * 14
+        layer += `<g class="op-resource-state" data-instance="${resource.instance_ref}" data-step="${step.id}" data-state="${key}">` +
+          box({ x: left, y: top, w: chipWidth, h: 13 }, '#fff1de', `stroke="${accent}" stroke-width=".7" rx="3"`) +
+          text(left + chipWidth / 2, top + 6.5, label, 9, 'middle', accent) + '</g>'
+      }
+    }
   }
   // Keep the exact base markup and style only the standalone operation SVG.
   const traces = [...used]
