@@ -2,6 +2,8 @@ import { generate, verify, judgeLayout } from './run.js'
 import { planApply } from './planapi.js'
 import { writeRegistry, checkRegistry } from './registry.js'
 import { pipeline } from './orchestrator.js'
+import { runAgent } from './agent/loop.js'
+import { createModel } from './agent/model.js'
 // --auto: ignore INPUT/placement.json and use the automatic placer.
 const args = process.argv.slice(2)
 const auto = args.includes('--auto')
@@ -27,6 +29,15 @@ try {
     const get = (f) => (args.indexOf(f) >= 0 ? args[args.indexOf(f) + 1] : undefined)
     const pos = args.filter((a, i) => !a.startsWith('--') && !['--adapter', '--review', '--max'].includes(args[i - 1]))
     const m = pipeline(pos[1], pos[2], { adapter: get('--adapter'), review: get('--review'), maxIterations: get('--max') ? Number(get('--max')) : undefined })
+    console.log(m.verdict + ': ' + pos[2] + ' / ' + m.reasons.slice(0, 3).join('; '))
+    process.exitCode = { PASS: 0, FAIL: 1, BLOCKED: 2 }[m.verdict] ?? 3
+    process.exit()
+  }
+  if (mode === 'agent') {
+    // agent CIRCUIT_DIR OUT [--model fixture|command] [--script FIXTURE.json] [--review REVIEW.json] [--max N]
+    const get = (f) => (args.indexOf(f) >= 0 ? args[args.indexOf(f) + 1] : undefined)
+    const pos = args.filter((a, i) => !a.startsWith('--') && !['--model', '--script', '--review', '--max'].includes(args[i - 1]))
+    const m = runAgent(pos[1], pos[2], { model: createModel(get('--model') ?? 'fixture', { script: get('--script') }), review: get('--review'), budget: get('--max') ? { max_iterations: Number(get('--max')) } : {} })
     console.log(m.verdict + ': ' + pos[2] + ' / ' + m.reasons.slice(0, 3).join('; '))
     process.exitCode = { PASS: 0, FAIL: 1, BLOCKED: 2 }[m.verdict] ?? 3
     process.exit()

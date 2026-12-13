@@ -1,0 +1,94 @@
+// Tool Registry: named tools with JSON input schemas wrapping existing
+// harness functions. Every call is logged (tool, input hash, output summary,
+// duration). Unknown tools and schema violations are refused, never thrown.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { planApply } from '../planapi.js'
+
+const sha = (b) => createHash('sha256').update(b).digest('hex')
+const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
+const typeOk = (v, t) => (t === 'array' ? Array.isArray(v) : t === 'object' ? !!v && typeof v === 'object' && !Array.isArray(v) : typeof v === t)
+function checkInput(schema, input) {
+  if (!typeOk(input, 'object')) return 'input must be an object'
+  for (const k of schema.required ?? []) if (!(k in input)) return 'missing "' + k + '"'
+  for (const [k, p] of Object.entries(schema.properties ?? {})) if (k in input && p.type && !typeOk(input[k], p.type)) return '"' + k + '" must be ' + p.type
+  return null
+}
+const safeId = (s) => String(s).replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 64)
+
+export function createRegistry() {
+  const tools = new Map()
+  const log = []
+  const reg = (name, description, schema, handler, state = null) => tools.set(name, { name, description, input_schema: { type: 'object', ...schema }, handler, state })
+
+  reg('read_circuit', 'Summarise circuit.json (modules, instances, ports).', { properties: {} }, (_, c) => {
+    const bytes = readFileSync(join(c.circuitDir, 'circuit.json'))
+    const ir = JSON.parse(bytes)
+    return { status: 'OK', revision: ir.revision, top: ir.top_module_id, ir_sha256: sha(bytes), modules: (ir.modules ?? []).map((m) => ({ id: m.id, instances: (m.instances ?? []).map((i) => i.id) })) }
+  })
+  reg('read_understanding', 'Read understanding.md of the circuit, if present.', { properties: {} }, (_, c) => {
+    const p = join(c.circuitDir, 'understanding.md')
+    return existsSync(p) ? { status: 'OK', text: readFileSync(p, 'utf8') } : { status: 'NOT_AVAILABLE', reason: 'no understanding.md in ' + c.circuitDir }
+  })
+  reg('measure', 'Box sizes and port positions before placement (docs/38).', { properties: {} }, () => ({ status: 'NOT_AVAILABLE', reason: 'harness has no measure operation yet (plan-apply --measure is unimplemented)' }))
+  reg('write_concept', 'Record the drawing concept (docs/38 section 2).', { required: ['text'], properties: { text: { type: 'string' } } }, (i, c) => {
+    mkdirSync(c.runDir, { recursive: true })
+    c.concepts = (c.concepts ?? 0) + 1
+    writeFileSync(join(c.runDir, 'concept-' + c.concepts + '.md'), i.text)
+    return { status: 'OK', concept: c.concepts }
+  }, 'CONCEPT')
+  reg('write_plan', 'Write a Layout Plan (docs/35) for a candidate.', { required: ['plan'], properties: { plan: { type: 'object' }, candidate_id: { type: 'string' } } }, (i, c) => {
+    const id = safeId(i.candidate_id ?? i.plan.candidate_id ?? 'cand-' + ((c.plans ?? 0) + 1))
+    c.plans = (c.plans ?? 0) + 1
+    mkdirSync(join(c.runDir, 'plans'), { recursive: true })
+    const file = join(c.runDir, 'plans', String(c.plans).padStart(3, '0') + '-' + id + '.json')
+    writeFileSync(file, JSON.stringify({ ...i.plan, candidate_id: id }, null, 2) + '\n')
+    c.pending = { id, file }
+    return { status: 'OK', candidate_id: id, plan_file: file }
+  }, 'PLAN')
+  reg('plan_apply', 'Validate, route and render the last written plan (planApply).', { properties: {} }, (_, c) => {
+    if (!c.pending) return { status: 'REFUSED', reason: 'no plan written yet' }
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + c.pending.id)
+    mkdirSync(join(c.runDir, 'candidates'), { recursive: true })
+    const r = planApply(c.circuitDir, c.pending.file, out)
+    c.current = { id: c.pending.id, dir: out, status: r.status }
+    const res = readJson(join(out, 'plan-result.json'))
+    return { status: r.status, candidate_id: c.pending.id, dir: out, errors: (res.errors ?? []).slice(0, 8), routing_failure: res.routing_failure ?? null, metrics: res.metrics }
+  }, 'EXECUTE')
+  reg('validate', 'Machine validation summary and preview hash of the current candidate.', { properties: {} }, (_, c) => {
+    if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
+    const v = readJson(join(c.current.dir, 'validation.json'))
+    const png = join(c.current.dir, 'preview.png')
+    return { status: 'OK', candidate_id: c.current.id, validation_status: v.status, must_fail: v.rule_results.filter((r) => r.severity === 'MUST' && r.status === 'FAIL').map((r) => r.rule_id), unresolved: v.unresolved ?? [], preview_sha256: existsSync(png) ? sha(readFileSync(png)) : null }
+  }, 'REVIEW')
+  reg('read_diagnostic', 'Structured failure of the current candidate (errors, routing_failure).', { properties: {} }, (_, c) => {
+    if (!c.current) return { status: 'REFUSED', reason: 'no executed candidate' }
+    const r = readJson(join(c.current.dir, 'plan-result.json'))
+    return { status: 'OK', candidate_id: c.current.id, result_status: r.status, errors: r.errors ?? [], routing_failure: r.routing_failure ?? null, must_fail: r.metrics?.must_fail ?? [] }
+  }, 'DIAGNOSE')
+  reg('finish', 'Declare the task finished. This never means PASS; the loop decides.', { properties: { summary: { type: 'string' } } }, (i) => ({ status: 'OK', summary: i.summary ?? '' }), 'FINISH')
+
+  return {
+    specs: () => [...tools.values()].map(({ name, description, input_schema }) => ({ name, description, input_schema })),
+    stateOf: (name) => tools.get(name)?.state ?? null,
+    has: (name) => tools.has(name),
+    log,
+    call(name, input, ctx) {
+      const t0 = performance.now()
+      const entry = { tool: name, input_sha256: sha(JSON.stringify(input ?? null)), output: null, duration_ms: 0 }
+      const done = (out) => {
+        entry.duration_ms = Math.round(performance.now() - t0)
+        entry.output = { status: out.status, ...(out.reason ? { reason: out.reason } : {}), ...(out.candidate_id ? { candidate_id: out.candidate_id } : {}), bytes: JSON.stringify(out).length }
+        log.push(entry)
+        if (ctx.runDir) { mkdirSync(ctx.runDir, { recursive: true }); writeFileSync(join(ctx.runDir, 'tool-log.json'), JSON.stringify(log, null, 2) + '\n') }
+        return out
+      }
+      const t = tools.get(name)
+      if (!t) return done({ status: 'REFUSED', reason: 'unknown tool ' + name })
+      const bad = checkInput(t.input_schema, input ?? {})
+      if (bad) return done({ status: 'REFUSED', reason: 'invalid input: ' + bad })
+      try { return done(t.handler(input ?? {}, ctx)) } catch (e) { return done({ status: 'ERROR', reason: e.message }) }
+    },
+  }
+}
