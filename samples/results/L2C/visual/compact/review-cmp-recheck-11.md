@@ -56,6 +56,6 @@ This run increased the request/command queue gaps to 84 units. It allows two of 
 ## Targeted verification
 
 - Ran the L2 compact candidate generation and targeted floorplan-gate command above; no full test suite was run.
-- A subsequent independent audit, `node samples/astra/visual/audit-layout-candidates.mjs samples/results/L2C visual/compact`, checked all nine saved candidates against the same `L2C` data-net set. Each candidate contains the same 22 distinct Net IDs, source/sink ports, payload and physical widths, and route-endpoint coordinates as the IR (`PASS`, 9/9).
-- This checks the saved route JSON and its pin-coordinate table. It does not prove that SVG/PNG rendering preserves those coordinates, certify any behavioral meaning, or validate a Bundle mapping. Indexed Bundle comparison remains **NOT IMPLEMENTED/NOT EVALUATED** for this same L2C IR.
+- A subsequent independent audit, `node samples/astra/visual/audit-layout-candidates.mjs samples/results/L2C visual/compact`, checked all nine saved candidates against the same `L2C` data-net set. Each candidate's route JSON and SVG contain the same 22 distinct Net IDs, source/sink ports, payload and physical widths, and route-endpoint coordinates (`PASS`, 9/9); every SVG polyline point also matches its route JSON.
+- This verifies the saved route data and SVG vectors, not PNG rasterization, circuit behavior, or Bundle mapping. Indexed Bundle comparison remains **NOT IMPLEMENTED/NOT EVALUATED** for this same L2C IR.
 - Status: visual **FAIL**, compact candidate legality mixed, repository gate **BLOCKED**, indexed-bundle comparison **NOT IMPLEMENTED/NOT EVALUATED**.
