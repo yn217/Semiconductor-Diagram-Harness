@@ -55,6 +55,8 @@ const weightNet = assertTopology('weight_input','@.weight_in',['coeff.d'],16)
 const weightPort = (instanceId,portId) => { const instance=module.instances.find((item)=>item.id===instanceId); return instance?.ports.find((port)=>port.id===portId) }
 const boundaryPort = module.ports?.find((port)=>port.id==='weight_in')
 if (!boundaryPort || boundaryPort.direction !== 'in' || boundaryPort.width_bits !== 16 || weightPort('coeff','d')?.direction !== 'in') throw new Error('weight_input boundary/pin contract mismatch')
+const weightGlyph = { net_id: 'weight_input', route: [[28,188],[70,188]], box: { x:70,y:150,w:180,h:76 } }
+if (weightGlyph.route[1][0] !== weightGlyph.box.x || weightGlyph.route[1][1] !== weightGlyph.box.y + weightGlyph.box.h/2) throw new Error('weight_input arrow misses Weight FF boundary')
 const feedbackRelations = []
 for(let i=0;i<8;i++){
   const id=`acc_feedback${i}`; const sinks=[`accadd${i}.feedback`,`reduce_l0_${Math.floor(i/2)}.${i%2?'b':'a'}`]
@@ -75,7 +77,7 @@ const mapping = {
   represented_net_ids: represented,
   visible_indexed_families: families,
   visible_singletons: singletonNets,
-  visible_weight_boundary: { net_id: weightNet.id, source: '@.weight_in', sink: 'coeff.d', width_bits: 16, glyph_type: 'boundary_arrow_to_resource' },
+  visible_weight_boundary: { net_id: weightNet.id, source: '@.weight_in', sink: 'coeff.d', width_bits: 16, glyph_type: 'boundary_arrow_to_resource', geometry: weightGlyph },
   visible_feedback_relations: feedbackRelations,
   hidden_semantic_nets: hiddenNets,
   abstracted_resources: {
@@ -125,7 +127,7 @@ text(1765, 70, '67 instances · 70 independent Nets', 14, 500, C.muted, 'end')
 // Shared coefficient and control resources are shown above the replicated datapath.
 block(70, 150, 180, 76, 'Weight FF', '16-bit shared source', C.memory)
 text(34, 165, 'weight_in · 16 bit', 11, 700, C.blue, 'start')
-line([[28, 188], [70, 188]], C.blue, 2.4, true)
+line(weightGlyph.route, C.blue, 2.4, true)
 line([[250, 188], [285, 188], [285, 245], [855, 245], [855, 264]], C.blue, 2.4, true)
 text(600, 237, 'one 16-bit Net · eight multiplier sinks', 13, 700, C.blue)
 block(1420, 150, 300, 76, 'Scheduler / state control', 'enable · clear · bank select', '#e8f4ed', { titleSize: 16, subSize: 13 })
@@ -146,6 +148,7 @@ rect(350, 264, 1010, 390, '#f6faf9', '#76a69f', 14, 2, '8 5')
 text(855, 294, 'MAC LANE ARRAY · 8 identical lane-local datapaths', 18, 700, '#39746f')
 const laneXs = [375, 615, 855, 1095]
 const laneYs = [330, 490]
+const feedbackGlyphs = []
 for (let lane = 0; lane < 8; lane++) {
   const col = Math.floor(lane / 2)
   const row = lane % 2
@@ -157,8 +160,13 @@ for (let lane = 0; lane < 8; lane++) {
   text(x + 110, y + 73, 'signed MUL · 2 pipeline stages', 12, 500)
   text(x + 110, y + 96, 'Product FF → 40-bit ACC ADD', 12, 500)
   text(x + 91, y + 118, 'ACC FF ↺ ADD feedback', 10, 600, '#39746f')
-  line([[x+188,y+122],[x+207,y+122],[x+207,y+103],[x+190,y+103]],C.green,1.5,true,'4 3')
+  const glyph=[[x+188,y+122],[x+207,y+122],[x+207,y+103],[x+190,y+103]]
+  if (glyph.some(([gx,gy]) => gx < x || gx > x+220 || gy < y || gy > y+132)) throw new Error(`lane ${lane}: feedback glyph escapes its card`)
+  feedbackGlyphs.push({ net_id:`acc_feedback${lane}`, lane, glyph, glyph_type:'semantic_loop_not_pin_route' })
+  line(glyph,C.green,1.5,true,'4 3')
 }
+
+mapping.feedback_glyph_geometry = feedbackGlyphs
 
 // The reduction tree is arranged by actual pair membership and width growth.
 const pairXs = [380, 620, 860, 1100]

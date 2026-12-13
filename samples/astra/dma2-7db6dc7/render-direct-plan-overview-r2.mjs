@@ -179,6 +179,10 @@ for (let i=0;i<2;i++) {
   text(x+146,1080,`release${i} · 3b`,9,600,C.control)
   relationBoxes.push({net_id:`release${i}`,source_box:{x,y:1072,w:112,h:34},sink_box:{x:x+180,y:1072,w:96,h:34},route:[[x+112,1089],[x+180,1089]],physical_route:false})
 }
+for (const relation of relationBoxes) {
+  const [start,end] = relation.route
+  if (start[0] !== relation.source_box.x + relation.source_box.w || start[1] !== relation.source_box.y + relation.source_box.h/2 || end[0] !== relation.sink_box.x || end[1] !== relation.sink_box.y + relation.sink_box.h/2) throw new Error(`${relation.net_id}: semantic glyph does not meet its labeled endpoint boxes`)
+}
 mapping.visible_control_relation_geometry = relationBoxes
 text(56,1142,'Read request · 48 bit',11,600,C.request,'start')
 text(340,1142,'Read data · 264 bit',11,600,C.returning,'start')
