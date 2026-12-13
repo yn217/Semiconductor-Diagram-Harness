@@ -1,0 +1,326 @@
+{
+  "source": {
+    "path": "samples/astra/noc5-7db6dc7/artifacts/top/circuit.json",
+    "sha256": "cd9678652e8e1cab4a0a776da37aabb57f76ee87c38eb022f8ec0f54572dc921",
+    "revision": "noc5v2-1",
+    "module": "NOC5",
+    "instances": 14,
+    "nets": 92,
+    "data_nets": 20,
+    "control_nets": 72
+  },
+  "operations_sha256": "4dc4ae44212b75eeaa8fc25d779aaf42d7b1221a8f9778ec10f312a82990e4b3",
+  "layout_sha256": "70c0c7bfcce8930d0f1ce32a88278ec36496f49a31570f6c41d06a535ae86a94",
+  "rendered_route_net_count": 20,
+  "operations": [
+    {
+      "operation": "HeadFlitWtoE",
+      "step_count": 4,
+      "net_ref_occurrences": 4,
+      "unique_net_count": 4,
+      "control_net_count": 0,
+      "visible_ref_count": 4,
+      "net_map": [
+        {
+          "net_id": "rxW",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "@.rxW",
+          "sinks": [
+            "iuW.rx"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "xinW",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "iuW.xin",
+          "sinks": [
+            "xbar.in3"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "xoE",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "xbar.out1",
+          "sinks": [
+            "ouE.flit"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "txE",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "ouE.tx",
+          "sinks": [
+            "@.txE"
+          ],
+          "visible_in_base": true
+        }
+      ]
+    },
+    {
+      "operation": "ParallelNtoSWtoE",
+      "step_count": 4,
+      "net_ref_occurrences": 8,
+      "unique_net_count": 8,
+      "control_net_count": 0,
+      "visible_ref_count": 8,
+      "net_map": [
+        {
+          "net_id": "rxN",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "@.rxN",
+          "sinks": [
+            "iuN.rx"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "rxW",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "@.rxW",
+          "sinks": [
+            "iuW.rx"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "xinN",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "iuN.xin",
+          "sinks": [
+            "xbar.in0"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "xinW",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "iuW.xin",
+          "sinks": [
+            "xbar.in3"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "xoS",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "xbar.out2",
+          "sinks": [
+            "ouS.flit"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "xoE",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "xbar.out1",
+          "sinks": [
+            "ouE.flit"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "txS",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "ouS.tx",
+          "sinks": [
+            "@.txS"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "txE",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "ouE.tx",
+          "sinks": [
+            "@.txE"
+          ],
+          "visible_in_base": true
+        }
+      ]
+    },
+    {
+      "operation": "ContendNWforE",
+      "step_count": 4,
+      "net_ref_occurrences": 5,
+      "unique_net_count": 5,
+      "control_net_count": 0,
+      "visible_ref_count": 5,
+      "net_map": [
+        {
+          "net_id": "rxN",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "@.rxN",
+          "sinks": [
+            "iuN.rx"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "rxW",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "@.rxW",
+          "sinks": [
+            "iuW.rx"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "xinW",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "iuW.xin",
+          "sinks": [
+            "xbar.in3"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "xoE",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "xbar.out1",
+          "sinks": [
+            "ouE.flit"
+          ],
+          "visible_in_base": true
+        },
+        {
+          "net_id": "txE",
+          "kind": "data",
+          "width_bits": 64,
+          "source": "ouE.tx",
+          "sinks": [
+            "@.txE"
+          ],
+          "visible_in_base": true
+        }
+      ]
+    }
+  ],
+  "credit_related_control_nets": [
+    {
+      "net_id": "vfreeN",
+      "source": "ouN.vc_free",
+      "sinks": [
+        "va.free0"
+      ]
+    },
+    {
+      "net_id": "vallocN",
+      "source": "va.alloc0",
+      "sinks": [
+        "ouN.alloc"
+      ]
+    },
+    {
+      "net_id": "crokN",
+      "source": "ouN.cred_ok",
+      "sinks": [
+        "sa.cr0"
+      ]
+    },
+    {
+      "net_id": "vfreeE",
+      "source": "ouE.vc_free",
+      "sinks": [
+        "va.free1"
+      ]
+    },
+    {
+      "net_id": "vallocE",
+      "source": "va.alloc1",
+      "sinks": [
+        "ouE.alloc"
+      ]
+    },
+    {
+      "net_id": "crokE",
+      "source": "ouE.cred_ok",
+      "sinks": [
+        "sa.cr1"
+      ]
+    },
+    {
+      "net_id": "vfreeS",
+      "source": "ouS.vc_free",
+      "sinks": [
+        "va.free2"
+      ]
+    },
+    {
+      "net_id": "vallocS",
+      "source": "va.alloc2",
+      "sinks": [
+        "ouS.alloc"
+      ]
+    },
+    {
+      "net_id": "crokS",
+      "source": "ouS.cred_ok",
+      "sinks": [
+        "sa.cr2"
+      ]
+    },
+    {
+      "net_id": "vfreeW",
+      "source": "ouW.vc_free",
+      "sinks": [
+        "va.free3"
+      ]
+    },
+    {
+      "net_id": "vallocW",
+      "source": "va.alloc3",
+      "sinks": [
+        "ouW.alloc"
+      ]
+    },
+    {
+      "net_id": "crokW",
+      "source": "ouW.cred_ok",
+      "sinks": [
+        "sa.cr3"
+      ]
+    },
+    {
+      "net_id": "vfreeL",
+      "source": "ouL.vc_free",
+      "sinks": [
+        "va.free4"
+      ]
+    },
+    {
+      "net_id": "vallocL",
+      "source": "va.alloc4",
+      "sinks": [
+        "ouL.alloc"
+      ]
+    },
+    {
+      "net_id": "crokL",
+      "source": "ouL.cred_ok",
+      "sinks": [
+        "sa.cr4"
+      ]
+    }
+  ],
+  "credit_control_refs_in_operations": [],
+  "credit_return_scenario_present": false
+}
