@@ -40,3 +40,37 @@ Before-evidence: `rounds/r0-top.*`, `rounds/r0-bank.*` (single-sheet top and old
 check-direct-svg.mjs on front.svg and mem.svg: the only errors are `missing net` / `neither drawn` for the nets that live on the other sheet (60 and 70 lines, 0 of any other kind); bank.svg: ERRORS 0 (64/64 nets). union-check.mjs (mine, generic, sheet coverage): 110/110 nets, negative test (front.svg alone) exits 1 with 54 problems. No bundle is drawn, so no bundle check was needed.
 ## Honest status
 Not self-approved. Front sheet: meets the bar for request and response tracing. Memory sheet: per-bank groups are traceable only with effort in the middle (banks 1 and 2 cross the most); I judge it as improved, not as meeting the bar. Bank view: the data and miss/refill paths are traceable; Admission/hazard control is not.
+
+# Round log, revision 2 (representation of the repetition; 4 rounds used)
+Before-images are in `rounds/` (r3-mem-crossbar.png, r4-bank-before.png, r4-front-before.png, r4-mem-panels-v1.png); after-images: mem.png, bank.png, admission.png, front.png, overview.png and rounds/r4-*-final.png.
+
+## Round 1: mem.svg, crossbar -> per-channel panels (representation change)
+- Finding (view/representation, level 3-4): 40 individual per-bank nets between a bank column and shared blocks stay untraceable after pin reordering and sheet split (K4,4-like).
+- Change: four channel panels (read, write-back, fill, ack); shared block drawn once per panel; Bank k as a tab facing terminal k; every net is one straight wire; per-bank ribbon rd[k]/wb[k]/fl[k]/ak[k] with member list "name[k]: 4 x width". Solid = bank to block, dashed = block to bank. Concepts R1..R5 in diagram-concept.md section 7.
+- Result: no crossing on the memory sheet; every net traceable by its row. v1 -> final only moved frames and notes (rounds/r4-mem-panels-v1.png).
+## Round 2: bank view (Admission) and front
+- Finding: Admission was a 14-pin hub whose grey wires circled the pipeline; pin labels touched titles (Response Q pop, MSHR, Lookup, Same-set).
+- Change: Admission status inputs moved to an own sheet (admission.svg: one tab per source, one straight wire per status net, reason tags C/H/R at the pins); bank.svg keeps go/stall, declares the 12 status nets (and the rsqf sink to Admission) as omitted. Boxes/pin ranges adjusted (Response Q taller, Lookup wider, Reply arb wider, MSHR pins shifted). front.svg: banks moved right (req0 wire no longer runs along the dispatch edge), ready inverters and their text moved inside the group border.
+- Not done: a bank re-floorplan (bank.svg remains dense in the lower half: miss/refill wires, vertical pin labels). Left to a follow-up.
+## Round 3-4: interface-level overview.svg (coordinator direction) and bundle checker
+- overview.svg: ONE page, 24 interface ribbons (rq, rsp, rd, wb, fl, ak per bank), each ribbon = solid stroke (bank to block) + dashed stroke (block to bank); members declared with net ids, widths, direction; checked against the IR (completeness per instance pair, width sums, pins on block edges, line ends, distinguishable directions). Front-end IO (requester queues, response FIFOs) is plain text there and is not bundle-checked.
+- Planning step: lane order of the 16 memory ribbons found by a small crossing-minimising search (gen-overview.mjs); front lanes ordered analytically (reverse order so rq ribbons do not cross each other). Remaining crossing: memory ribbons still cross (K4,4 structure); readable at bundle level (24 ribbons, colour per interface) but not crossing-free.
+
+## Checker results
+- check-direct-bundles.mjs: front+mem+overview L2C2: 0 errors, 110/110 nets covered; bank+admission Bank2: 0 errors; tests/direct-bundles.test.js: 15 pass (negatives: missing member, swapped index, swapped terminal, wrong width/label/count, wrong direction, indistinguishable directions, wire off pin, non-IR sink, coverage by one sheet, overview: missing member/width/direction/index/pin off edge).
+- check-direct-svg.mjs (unchanged): front.svg and mem.svg errors are only "missing net/neither drawn" for the other sheet plus, on mem.svg, 'pin ... lies outside its box' for the Bank k tabs: that checker keeps one bounding box per instance id, and the same instance is drawn as four tabs. Not a drawing fault, but a checker limit (it needs per-tab boxes). bank.svg 0 errors; admission.svg: only other-sheet items.
+
+## Techniques and lessons (circuit-independent)
+1. Per-channel panels for N identical units on M shared resources. Applied: mem.svg. Before: r3-mem-crossbar.png (40 crossing wires); after: mem.png. Helped: removes crossings by construction, each net straight and indexed. Applies when each shared resource serves all N units and the channels are independent (a bipartite N x M structure drawn on one sheet is non-planar). Cost: a unit is split over panels; repeat its name/index and say so.
+2. Indexed ribbon with member list. Applied: rd[k]... in mem.svg, 24 ribbons in overview.svg. Helped: states the repetition once and keeps member ids/widths/direction checkable. Applies when members share endpoints (same pair of blocks per index). Needs a checker; ID match alone is not accepted.
+3. Opposite direction by line style (solid vs dashed + arrow at the receiver). Applied: mem, overview. Helped: grant/full stay visible next to data. Applies whenever a request/data and its grant/ready travel in one ribbon.
+4. Hub with many status inputs -> own sub-view with one tab per source and reason tags. Applied: admission.svg. Before: r4-bank-before.png; after: admission.png. Helped: the stall conditions are readable as a list; the main view loses 12 wires. Applies to a control block with more than about 8 inputs from many sources; declare the omitted nets on the main sheet and check the union.
+5. Plan lanes before drawing and search lane order. Applied: overview memory ribbons (search), front ribbons (analytic order). Helped for the front (no rq/rq crossing); memory ribbons still cross (36 by my counter, fewer visually). Applies when several ribbons share a channel; a search cannot beat the bipartite minimum.
+6. Reserve separate areas for pin labels, block names, width labels and legend. Applied in all new sheets (labels above wires, titles outside wires, legend table below). Helped: no label-on-wire collisions in mem/admission/overview. Applies always; when a title collides with a vertical pin label, enlarge the box instead of shrinking the text.
+7. Place sources and sinks so wires are straight (tab facing terminal). Applied: mem, admission. Helped: no routing needed. Applies when the sources can be repeated as tabs.
+
+## Honest status against "usable in a chip design specification"
+- mem.svg: meets the bar for tracing any per-bank net and checking widths/directions (my judgement; not self-approved). Weak: a bank is split over four panels; blocks are tall.
+- overview.svg: meets "one page, interface level"; the memory ribbons still cross and the long ack/fill ribbons are hard to follow; requester/response FIFO IO is not drawn as nets.
+- front.svg: acceptable for request/response tracing. bank.svg: control and miss/refill paths remain dense; a re-floorplan is needed (not done). admission.svg: readable.
+- Unimplemented/NOT_CHECKED: orthogonality/crossings/overlaps in my checker; semantic meaning of nets; tab-pin geometry of repeated instances in the origin checker.

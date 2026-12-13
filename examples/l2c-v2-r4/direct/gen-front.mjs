@@ -10,7 +10,7 @@ const S = new Scene(2560, 900)
 const key = e => (e.instance_id || 'TOP') + '.' + e.port_id
 
 // ---- banks ----
-const BX = j => 600 + 324 * j, BY = 564, BW = 240, BH = 84
+const BX = j => 650 + 324 * j, BY = 564, BW = 240, BH = 84
 const topP = [['req', 24, 'in'], ['full', 72, 'out'], ['rsp', 120, 'out'], ['rspe', 168, 'out'], ['rsp_gnt', 216, 'in']]
 const botP0 = ['mrq', 'mrqe', 'rd_gnt', 'mwb', 'mwbv', 'wb_gnt', 'fill', 'fillv', 'fqfull', 'ack']
 const botDir = { mrq: 'out', mrqe: 'out', rd_gnt: 'in', mwb: 'out', mwbv: 'out', wb_gnt: 'in', fill: 'in', fillv: 'in', fqfull: 'out', ack: 'in' }
@@ -35,10 +35,10 @@ for (const r of [0, 1]) {
   S.port(`rq${r}.empty`, 250, 134 + o, 'R', 'out', 'empty', { ctl: true })
   S.port(`rq${r}.full`, 140, r ? 90 + o : 152, r ? 'T' : 'B', 'out', false, { ctl: true })
   const ry = r ? 275 : 175
-  S.inst('rdy' + r, 'compute', 'inv', 80, ry, 60, 30, [], { flip: true })
-  S.text(110, ry + (r ? -8 : 48), 'Ready = NOT full', { size: 12, fill: '#444' })
+  S.inst('rdy' + r, 'compute', 'inv', 90, ry, 50, 30, [], { flip: true })
+  S.text(92, ry + (r ? -8 : 48), 'Ready = NOT full', { size: 12, fill: '#444', anchor: 'start' })
   S.port(`rdy${r}.a`, 140, ry + 15, 'R', 'in', false, { ctl: true })
-  S.port(`rdy${r}.y`, 80, ry + 15, 'L', 'out', false, { ctl: true })
+  S.port(`rdy${r}.y`, 90, ry + 15, 'L', 'out', false, { ctl: true })
   S.inst('bs' + r, 'compute', 'box', 310, 150 + o, 100, 40, ['Bank select', 'PA[7:6]'], { size: 13, lh: 15 })
   S.port(`bs${r}.req`, 310, 170 + o, 'L', 'in', false)
   S.port(`bs${r}.sel`, 410, 170 + o, 'R', 'out', false, { ctl: true })
@@ -72,7 +72,7 @@ for (let r = 0; r < 2; r++) {
   S.port(`rs${r}.out`, 2260, y0, 'R', 'out', 'out', { size: 11 })
   S.port(`rs${r}.empty`, 2260, y0 + 36, 'R', 'out', 'empty', { ctl: true, size: 11 })
   S.inst('rsv' + r, 'compute', 'inv', 2290, 160 + o + 0, 50, 26, [])
-  S.text(2315, 205 + o, 'Valid = NOT empty', { size: 11, fill: '#444' })
+  S.text(2300, 205 + o, 'Valid = NOT empty', { size: 12, fill: '#444' })
   S.port(`rsv${r}.a`, 2290, 173 + o, 'L', 'in', false, { ctl: true })
   S.port(`rsv${r}.y`, 2340, 173 + o, 'R', 'out', false, { ctl: true })
   topPort('rsp' + r, 2420, y0, 'out', 2430, 'start')
@@ -131,12 +131,12 @@ for (let j = 0; j < 4; j++) {
 for (const [a, b] of [['t_isn', 'rp_issue.d'], ['t_ise', 'rp_issue.en'], ['t_isp', 'issue.ptr'], ['t_rpn', 'rp_reply.d'], ['t_rpe', 'rp_reply.en'], ['t_rpp', 'reply.ptr']]) W(a, [{ to: b }])
 // issue.pop etc. ports named in IR
 // ---- groups, bundles, notes ----
-S.group('Admission', 60, 70, 600, 430, ['rq0', 'rq1', 'rdy0', 'rdy1', 'bs0', 'bs1', 'issue'])
+S.group('Admission', 78, 70, 582, 430, ['rq0', 'rq1', 'rdy0', 'rdy1', 'bs0', 'bs1', 'issue'])
 S.group('Response egress', 1880, 70, 500, 360, ['reply', 'rs0', 'rs1', 'rsv0', 'rsv1'], true)
 S.text(1200, 36, 'L2C2 sheet 1/2: requesters, dispatch, 4 banks (front side), responses', { size: 22, weight: 'bold' })
 S.text(60, 740, 'Reading guide', { size: 15, weight: 'bold', anchor: 'start' })
 const note = (y, t) => S.text(60, y, t, { size: 13, anchor: 'start', fill: '#333' })
-note(762, 'Sheet 1 of 2 (front side). Sheet 2 (mem.svg) holds everything on the memory side: Mem read/write arbiters, Fill and Ack demux, their RR pointers, and the 40 per-bank memory nets (mrq, mrqe, rd_gnt, mwb, mwbv, wb_gnt, fill, fillv, fqfull, ack). Banks are drawn on both sheets with the pins that belong to that sheet.')
+note(762, 'Sheet 1 of 2 (front side). Sheet 2 (mem.svg) holds the memory side as four channel panels (read, write-back, fill, ack): Mem read/write arbiters, Fill and Ack demux, RR pointers, and the 40 per-bank memory nets (mrq, mrqe, rd_gnt, mwb, mwbv, wb_gnt, fill, fillv, fqfull, ack). Banks are drawn on both sheets with the pins that belong to that sheet.')
 note(782, 'Colors: blue request, green response, grey bank-busy. Thick = data bus (bits annotated); thin = 1-bit control. Bank k uses only its own nets; the four banks are the same module (Bank2, see bank.svg).')
 note(802, 'Head-of-line blocking: a requester queue pops in order, so a head request to a busy bank blocks younger requests (accepted). rsp_rdy must be drained independent of req_rdy. RR pointers load only when a grant is taken. Not modelled: memory READY, errors, coherence.')
 save(S, dir, 'front')

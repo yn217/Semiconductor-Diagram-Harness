@@ -33,12 +33,12 @@ const tport = (p, x, y, sd, dir, ctl, lab) => {
 // ---------- boxes (text: name, function, key parameter) ----------
 box('s0', 'register', 96, 432, 120, 120, ['Request FF', 'S0'], { ty: 516 })
 box('array', 'box', 324, 390, 204, 192, ['Arrays', 'tag, data, V/D', 'LRU, pending, S1'], { fill: C.bank, ty: 486 })
-box('probe', 'box', 642, 390, 192, 192, ['Lookup', 'tag compare', 'way select, S2-S3'], { fill: C.bank, ty: 486 })
-box('reply', 'arb', 960, 390, 138, 150, ['Reply arb', 'hit first'], { ty: 450 })
-box('rsq', 'fifo', 1212, 438, 168, 102, ['Response Q', '8 x 144'], { ty: 486 })
-box('adm', 'box', 702, 90, 198, 198, ['Admission', 'stall at S0 only'], { ty: 236 })
+box('probe', 'box', 642, 390, 210, 192, ['Lookup', 'tag compare', 'way select, S2-S3'], { fill: C.bank, ty: 486 })
+box('reply', 'arb', 960, 390, 162, 150, ['Reply arb', 'hit first'], { ty: 450 })
+box('rsq', 'fifo', 1212, 420, 168, 126, ['Response Q', '8 x 144'], { ty: 486 })
+box('adm', 'box', 702, 90, 198, 108, ['Admission', 'stall at S0 only', '12 status inputs:', 'admission.svg'], { ty: 128 })
 box('ifs', 'ram', 342, 90, 186, 78, ['In-flight sets', '4 x 9'], { ty: 126 })
-box('sscmp', 'cmp', 342, 228, 120, 48, ['Same-set'], { size: 13 })
+box('sscmp', 'cmp', 342, 228, 156, 48, ['Same-set'], { size: 13 })
 box('rbcmp', 'cmp', 1014, 228, 138, 84, ['Refill block'], { size: 13 })
 box('rcmp', 'cmp', 1170, 228, 138, 84, ['Refill vs S0'], { size: 13 })
 box('rage', 'box', 1212, 90, 150, 96, ['Refill age', '4-bit counter'], { ty: 126 })
@@ -50,23 +50,22 @@ box('wbuf', 'box', 1260, 654, 192, 150, ['WB buffer', '4 entries'], { fill: C.ba
 // ---------- ports ----------
 S.port('s0.input', 96, 468, 'L', 'in', 'input', { size: 11 }); S.port('s0.query', 216, 468, 'R', 'out', 'query', { size: 11 })
 S.port('s0.hold', 144, 432, 'T', 'in', false, { ctl: true }); S.vlab(148, 452, 'hold', 11)
-side('adm', 'L', ['go', 'stall', 'npend', 'lqf', 'infl', 'sset', 'rcf'], 114, 270)
-side('adm', 'R', ['mfree', 'mfull', 'wfree', 'wfull', 'wcf', 'rfull', 'rstv'], 114, 270)
-side('ifs', 'L', ['q0', 'ins', 'fin'], 108, 150); side('ifs', 'R', ['ents', 'cnt'], 114, 144)
-S.port('sscmp.q0', 342, 252, 'L', 'in', 'q0', { size: 11 }); side('sscmp', 'R', ['ents', 'sset'], 240, 264)
+side('adm', 'L', ['go', 'stall'], 114, 150)
+side('ifs', 'L', ['q0', 'ins', 'fin'], 108, 150); side('ifs', 'R', ['ents'], 126, 126)
+S.port('sscmp.q0', 342, 252, 'L', 'in', 'q0', { size: 11 }); side('sscmp', 'R', ['ents'], 252, 252)
 side('rbcmp', 'T', ['ents'], 1080, 1080); side('rbcmp', 'B', ['rw', 'rblk'], 1050, 1110)
-side('rcmp', 'B', ['q0', 'rw', 'f0'], 1194, 1284); side('rcmp', 'T', ['rcf'], 1240, 1240)
-side('rage', 'L', ['rstv'], 132, 132); side('rage', 'B', ['wreq', 'rreq', 'beat'], 1236, 1326)
+side('rcmp', 'B', ['q0', 'rw', 'f0'], 1194, 1284)
+side('rage', 'B', ['wreq', 'rreq', 'beat'], 1236, 1326)
 side('array', 'L', ['query'], 468, 468); side('array', 'R', ['ways', 'pset', 'lruw', 'lruv'], 420, 540)
-side('array', 'T', ['pq', 'lqf'], 462, 498); side('array', 'B', ['write', 'wv'], 372, 432)
-side('probe', 'L', ['record', 'sec', 'rsv', 'lruupd', 'tchv'], 420, 540); side('probe', 'R', ['hit', 'hv'], 420, 450)
+side('array', 'B', ['write', 'wv'], 372, 432)
+side('probe', 'L', ['record', 'sec', 'rsv', 'lruupd', 'tchv'], 414, 522); side('probe', 'R', ['hit', 'hv'], 420, 450)
 side('probe', 'T', ['fin'], 738, 738); side('probe', 'B', ['store', 'sv', 'miss', 'mv', 'maddr', 'victim', 'vvalid'], 666, 810)
 side('reply', 'L', ['hit', 'hv', 'rfull'], 420, 480); side('reply', 'B', ['refilled', 'rreq', 'beat', 'rg'], 990, 1074); side('reply', 'R', ['return', 'rvld'], 450, 480)
 side('rsq', 'L', ['in', 'push'], 456, 486); side('rsq', 'T', ['pop'], 1278, 1278); side('rsq', 'R', ['out', 'empty'], 456, 492); side('rsq', 'B', ['full'], 1278, 1278)
 side('update', 'T', ['commit', 'cv'], 372, 432); side('update', 'R', ['store', 'sv', 'refill', 'wreq', 'f0', 'wg'], 672, 732)
-side('miss', 'T', ['alloc', 'mv', 'chk', 'sec'], 1002, 1134); side('miss', 'L', ['rslot', 'done', 'pending', 'rcnt'], 690, 786)
-side('miss', 'R', ['wbw', 'wfr', 'nfree', 'full', 'wfull'], 678, 798); side('miss', 'B', ['gnt', 'read', 'rqe'], 1002, 1098)
-side('wbuf', 'T', ['victim', 'push', 'chk', 'nfree', 'full'], 1296, 1428); side('wbuf', 'L', ['hit', 'fidx'], 690, 750)
+side('miss', 'T', ['alloc', 'mv', 'chk', 'sec'], 1008, 1134); side('miss', 'L', ['rslot', 'done', 'pending', 'rcnt'], 708, 792)
+side('miss', 'R', ['wbw', 'wfr'], 708, 750); side('miss', 'B', ['gnt', 'read', 'rqe'], 1002, 1098)
+side('wbuf', 'T', ['victim', 'push', 'chk'], 1296, 1380); side('wbuf', 'L', ['hit', 'fidx'], 690, 750)
 side('wbuf', 'B', ['gnt', 'ack', 'wb', 'ov'], 1296, 1428)
 side('install', 'T', ['wreq', 'rreq', 'beat', 'f0', 'write', 'rsp'], 678, 852); side('install', 'R', ['slot', 'pending', 'rcnt', 'done'], 882, 960)
 side('install', 'L', ['wg', 'rg', 'blk'], 888, 960); side('install', 'B', ['line', 'fillv', 'fqfull'], 690, 810)
@@ -90,13 +89,18 @@ const colOf = id => {
   if (/^(lruupd|rsv|tchv)$/.test(n)) return '#8a6d3b'
   return '#666666'
 }
+// status nets of Admission are drawn on admission.svg (sheet 2 of the bank view)
+const OMIT = ['bk_pq', 'bk_lqf', 'bk_rcf', 'bk_rstv', 'bk_mfree', 'bk_mfull', 'bk_wcf', 'bk_wfree', 'bk_wfull', 'bk_infl', 'bk_sset']
+const OMIT_SINK = 'bk_rsqf:adm.rfull'
+S.under.push(`<g class="omitted" data-items="${OMIT.join(',')},${OMIT_SINK}" data-reason="drawn on admission.svg (Admission status inputs, sheet 2 of the bank view)"/>`)
 const R = new Router(S, 6); R.bnd = { x0: 30, y0: 84, x1: 1450, y1: 1110 }
 // route order: short nets first
-const order = ir.nets.map(n => {
+const nets = ir.nets.filter(n => !OMIT.includes(n.id)).map(n => n.id === 'bk_rsqf' ? { ...n, sinks: n.sinks.filter(k => key(k) !== 'adm.rfull') } : n)
+const order = nets.map(n => {
   const s = S.ports[key(n.source)]; const d = Math.max(...n.sinks.map(k => { const t = S.ports[key(k)]; return Math.abs(t.x - s.x) + Math.abs(t.y - s.y) }))
   return { n, d: /^bk_(wfull|wfree|wcf)$/.test(n.id) ? 0 : d }
 }).sort((a, b) => a.d - b.d)
-for (const n of ir.nets) { R.reserve(n.id, key(n.source)); for (const k of n.sinks) R.reserve(n.id, key(k)) }
+for (const n of nets) { R.reserve(n.id, key(n.source)); for (const k of n.sinks) R.reserve(n.id, key(k)) }
 let failed = 0
 for (const { n } of order) {
   const src = key(n.source)

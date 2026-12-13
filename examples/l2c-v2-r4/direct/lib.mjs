@@ -22,7 +22,7 @@ export class Scene {
   inst(id, type, symbol, x, y, w, h, lines = [], o = {}) {
     const fill = o.fill || C.fill
     const dsym = { fifo: 'fifo', ram: 'memory', register: 'register', inv: 'compute', cmp: 'compute', arb: 'arbiter', demux: 'demux', mux: 'mux', box: type === 'module' ? 'module' : type === 'control' ? 'control' : 'compute' }[symbol] || symbol
-    let g = `<g data-inst="${id}" data-symbol="${dsym}" data-bbox="${x},${y},${w},${h}">`
+    let g = `<g data-inst="${o.did || id}" data-symbol="${dsym}" data-bbox="${x},${y},${w},${h}">`
     const sw = 1.8
     if (symbol === 'demux' || symbol === 'mux') {
       const b = 7
@@ -97,7 +97,7 @@ export class Scene {
       const t = this.ports[k.to]; if (!t) throw new Error('no port ' + k.to)
       const pts = route(s, t, k)
       paths.push(pts)
-      g += `<polyline class="wire" data-to="${k.to}" points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"/>`
+      g += `<polyline class="wire" data-to="${k.to}" points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"${o.dash ? ' stroke-dasharray="9 5"' : ''}/>`
       const e = pts[pts.length - 1], p0 = pts[pts.length - 2], dx = Math.sign(e[0] - p0[0]), dy = Math.sign(e[1] - p0[1]), L = ctl ? 8 : 10, Wd = ctl ? 3.5 : 4.5
       const b1 = [e[0] - dx * L - dy * Wd, e[1] - dy * L + dx * Wd], b2 = [e[0] - dx * L + dy * Wd, e[1] - dy * L - dx * Wd]
       g += `<polygon class="arrow" data-tip="${e[0]},${e[1]}" points="${e[0]},${e[1]} ${b1[0]},${b1[1]} ${b2[0]},${b2[1]}" fill="${col}"/>`
