@@ -35,6 +35,7 @@ The candidate is informed by the repository's synthetic NOC5 design and the AFIF
 - [`build-mcs1-circuit.mjs`](build-mcs1-circuit.mjs): assembles the parent and child maps, then validates the hierarchy and endpoint bindings.
 - [`generation-review-2026-12-13.md`](generation-review-2026-12-13.md): exact CLI reproduction, input hash, and the 21 candidate route failures.
 - [`hostbridge-visual-review-2026-12-13.md`](hostbridge-visual-review-2026-12-13.md): isolated rendered data-path view, validator coverage, and visual review.
+- [`noc3-control-placement-review-2026-12-14.md`](noc3-control-placement-review-2026-12-14.md): confirms why hidden control-only resources are placed in the header and defines base-diagram and Operation View acceptance criteria.
 - [`operation-scenarios.md`](operation-scenarios.md): required combined traffic and backpressure cases.
 - [`event-model.mjs`](event-model.mjs): executable reference model for the selected logical FIFO/CDC contract, a composed Local loopback with VC backpressure, and limited router-credit vectors.
 - [`model-results.md`](model-results.md): scope, reproduction command, observed results, and coverage gaps.

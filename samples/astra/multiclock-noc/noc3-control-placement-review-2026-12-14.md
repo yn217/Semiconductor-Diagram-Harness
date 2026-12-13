@@ -1,0 +1,59 @@
+# NOC3 control placement and operation-view review
+
+Date: 2026-12-14  
+Scope: user-provided NOC3 base diagram, current MCS1 Circuit IR and the checked-in harness source at this worktree. This is a root-cause review and implementation request, not a protocol sign-off or an accepted drawing.
+
+## Finding
+
+The user image's control-resource header is produced by an explicit layout policy, not merely by a bad router result. In `harness/model.js`, `visible()` returns true only for `data` and `address` nets. The placement graph in `harness/placer.js` (`edgesOf`) and ordering in `harness/auto.js` (`chains`, `star`, and other topology helpers) filter through `visible()`. The placer documentation explicitly says isolated control-only resources go to a header row. Thus hidden control connections are absent from placement affinity; their source and sink resources appear isolated even though Circuit IR connects them.
+
+This confirms the user's key concern: hiding control wires currently changes more than rendering. It changes the topology used to place control resources. Drawing the controls as a header and then emitting their connections as long footer prose is the predictable consequence.
+
+The screenshot also shows a very wide, sparse NOC3 view; extended functional labels and the footer consume substantial width and height. Those are independent visual issues. They should not be “fixed” by deleting real control resources or their Circuit IR connections.
+
+## Evidence and provenance boundary
+
+- Inspected Circuit IR: `samples/astra/multiclock-noc/circuit.json`, SHA-256 `49f6e354aa6c2da24ec9bd01ea94526eea23aa9d103f548327c7376f1f9e3515`.
+- NOC3 definition: 24 instances and 96 Nets. It contains separate per-port VC demuxes, FIFOs, input selectors, route decoders, output arbiters, credit banks, crossbar, Local output logic, grant merge and reset qualification.
+- Inspected NOC3 structural map: `samples/astra/multiclock-noc/noc3-internal-map.json`, SHA-256 `25fd9462a8cd2b1bb059a6c29fcf658ca6dd74d258f51277977d7e88ccbd6ced`. The map labels arbitration, route decode, credit and crossbar behavior as abstract and not independently protocol-reviewed.
+- Matching CLI candidate image: `samples/astra/multiclock-noc/artifacts/candidate-35fe122-noc3-recheck/modules/m-4e4f4333.png`. The module PNG visibly matches the user's image, including the top row of control resources and verbose control-only footer. The run manifest reports validation `FAIL` and unresolved MUST coverage. It identifies the circuit hash above but does not record the harness Git commit; do not treat its generation as reproducible across commits.
+- That run's `operations.json` is empty (SHA-256 `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356`). This is not an executable Operation IR or a valid operation-overlay input.
+- The source-mapped OP08 renderer exists, but it selects a manually curated set of Instance/Net aliases and logs, and identifies itself as a candidate synthetic-model-to-IR crosswalk. It is not evidence that the standard generator consumes structured operation events.
+
+## Root cause by layer
+
+| Layer | Confirmed state | Consequence |
+|---|---|---|
+| Circuit IR | Control resources and 1-bit control Nets exist in the NOC3 module. | The needed topology has not been deleted from the source circuit. Protocol equivalence is still open. |
+| View / placement graph | `visible()` excludes control Nets; placement helpers consume only visible Nets. | Controllers and state elements lose affinity to their data-path endpoints during placement. |
+| Layout policy | `placer.js` documents that isolated control-only resources are placed in a header row. | The user screenshot's top row is an intended fallback, not an accidental line-routing defect. |
+| Renderer / validator | Hidden control resources are listed in footer text; validator warns that their role must be visually checked. | Long prose substitutes for spatial relationships. Current candidate is not accepted: it has MUST failures and incomplete checks. |
+| Operation data | CLI run's operation file is empty; source-mapped view uses a separate candidate crosswalk. | The fixed-base overlay goal has not been demonstrated through the standard harness. |
+
+## Requested implementation (for the harness owner)
+
+1. Keep `Circuit IR` complete. Add a separate placement-affinity graph that includes hidden control Nets without routing them as visible wires. Keep renderer visibility, placement affinity, and verification connectivity as separate decisions.
+2. Give a hidden control Net's endpoint resources a local placement affinity. Preserve per-port/VC groupings (North, East and Local) and the real relationship between each FIFO/selector, its credit/ready state, its egress arbiter, and the crossbar. Keep truly common reset qualification in a compact shared control region near the reset boundary rather than forcing it to one arbitrary port.
+3. Do not promote every control Net to a visible route in the base view. The base drawing should show the real arbiter/counter/FIFO resources in their functional neighborhood while retaining the selected “control wires hidden” policy.
+4. Replace the footer's full connection dump with a compact legend/notice. Put exhaustive control endpoint correspondences in a machine-readable sidecar or detail view, retaining stable Instance ID, Net ID and Port ID references.
+5. Let Operation View selectively reveal the specific control Nets used by an operation. It must reuse the base geometry and bind trace events to stable IDs, not saved pixel coordinates.
+6. Keep visual review separate from Hard Gate. A structurally valid picture that places all control resources in a header, has unusable prose, or cannot be read at useful scale remains a visual reject.
+
+## NOC3 placement acceptance
+
+- All existing Circuit IR Instance IDs, Net IDs, endpoint directions and widths remain unchanged by view planning.
+- With control wires hidden, North/East ingress credit-return registers sit near their matching ingress FIFO/selector group; North/East output credit banks sit near the matching output arbiter; Local ready/VC-demux logic sits near the Local output; each output arbiter is near its crossbar output interface; shared grant acceptance is near the participating grant/crossbar resources; common reset logic remains identifiable and compact.
+- Port groups are recognizable and repeated N/E structures use consistent order and dimensions. No single header row of unrelated controls and no full-width control-connection paragraph is needed to understand placement.
+- Reviewer can follow North, East and Local data paths, VC0/VC1 selection, output arbitration, credit gating, and Local ready/valid behavior from the image plus a concise legend. Do not claim protocol correctness from this visual gate.
+- Operation states retain identical base Instance geometry. A saved operation definition resolves every highlight to Circuit IR IDs, distinguishes concurrent from sequential states, and exposes only relevant control edges.
+- Output candidate is tied to exact harness commit, circuit hash, command, and operation input hash. Hard Gate and MUST coverage are reported independently from the visual verdict.
+
+## Operation-view status and next work
+
+Existing model evidence in `model-logs` includes the OP08 credit wait/update/resume and Local VC0 backpressure / VC1 forwarding events. `render-op08-source-mapped-view.mjs` uses selected log records and manual crosswalks, so it can help inspect event-to-Net mapping but is not yet a general Operation IR pipeline. The event model is synthetic and does not load Circuit IR; its states must not be presented as RTL simulation.
+
+Next implementation/evaluation steps: (a) define structured operations for the preserved model events with explicit `instance_id`, `net_id`, `port_id`, timestamp/order, and observed state values; (b) reject unmapped or fabricated event assertions; (c) generate multiple states from one base run and compare geometry hashes; (d) visually review the fixed-base overlays; (e) rerun against a post-improvement NOC3 base without custom coordinates. Current standard CLI generation is already documented as failing for the complete MCS1 and NOC3; that is a separate blocking status and must not be obscured by a hand-composed OP08 sheet.
+
+## Verdict
+
+**Base diagram: REJECTED visually. Operation Overlay: BLOCKED as a standard-harness demonstration.** The primary root cause for controller isolation is confirmed in placement topology filtering. The proposed MCS1/NOC3 protocol remains synthetic and not independently approved. This note does not claim a corrected diagram or completed NOC3 fixture.
