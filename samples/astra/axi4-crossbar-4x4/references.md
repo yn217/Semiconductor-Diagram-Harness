@@ -1,0 +1,8 @@
+# AXI4 proposal references
+
+1. Arm, *AMBA AXI and ACE Protocol Specification*, IHI 0022. Official protocol document: [Arm documentation service](https://documentation-service.arm.com/static/63ff0ebd56ea36189d4e7ee7). The AXI transaction model defines five independent channels (AW, W, B, AR, R), IDs, and response ordering constraints. Consult the selected protocol revision before implementing an actual interface.
+2. Arm, *Introduction to AMBA AXI4*. [PDF](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/102202_0100_01_Introduction_to_AMBA_AXI.pdf). Its explanation states that AXI4 write-data transfers follow write-address transfer order; AXI4 does not carry WID.
+3. AMD, *AXI Interconnect Product Specification PG059*. [Product specification](https://docs.amd.com/r/en-US/axi_interconnect/Product-Specification?contentId=wMj6Va6m5pILqykkO0Y4PQ). Describes crossbar pathways and configurable register slices, data FIFOs, clock/width/protocol converters. This is an implementation example, not a normative protocol source.
+4. AMD, *N-to-M Interconnect (Crossbar Mode)*. [Architecture page](https://docs.amd.com/r/en-US/pg059-axi-interconnect/N-to-M-Interconnect-Crossbar-Mode?contentId=J1Cw_3P0Z58mv6TeukHl2w). Describes a shared-address, multiple-data crossbar with sparse data connectivity and shared address arbitration.
+
+These sources inform protocol and common implementation concepts only. The 4×4 counts, widths, decode windows, arbitration policy, route-token architecture, widths per target, and throughput examples are this harness fixture's assumptions; they are not copied from the referenced products.
