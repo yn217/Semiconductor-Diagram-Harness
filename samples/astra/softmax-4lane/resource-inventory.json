@@ -1,0 +1,125 @@
+{
+  "fixture": "smx4x64-v1",
+  "status": "synthetic proposal; not golden",
+  "instances": 65,
+  "nets": 102,
+  "net_kinds": {
+    "data": 66,
+    "address": 4,
+    "control": 29,
+    "reset": 3
+  },
+  "instance_types": {
+    "memory": 16,
+    "compute": 20,
+    "register": 15,
+    "switch": 11,
+    "control": 3
+  },
+  "groups": [
+    {
+      "id": "capture_max",
+      "label": "Capture and row maximum",
+      "instance_count": 16,
+      "members": [
+        "score_a0",
+        "score_a1",
+        "score_a2",
+        "score_a3",
+        "score_b0",
+        "score_b1",
+        "score_b2",
+        "score_b3",
+        "max_cmp0",
+        "max_cmp1",
+        "max_cmp2",
+        "chunk_max_ff",
+        "rowmax_bank_mux",
+        "rowmax_update",
+        "rowmax_a",
+        "rowmax_b"
+      ]
+    },
+    {
+      "id": "exp_sum",
+      "label": "Exponent and row sum",
+      "instance_count": 33,
+      "members": [
+        "rowmax_read_mux",
+        "score_mux0",
+        "subtract0",
+        "exp_pwl0",
+        "exp_ff0",
+        "score_mux1",
+        "subtract1",
+        "exp_pwl1",
+        "exp_ff1",
+        "score_mux2",
+        "subtract2",
+        "exp_pwl2",
+        "exp_ff2",
+        "score_mux3",
+        "subtract3",
+        "exp_pwl3",
+        "exp_ff3",
+        "exp_a0",
+        "exp_a1",
+        "exp_a2",
+        "exp_a3",
+        "exp_b0",
+        "exp_b1",
+        "exp_b2",
+        "exp_b3",
+        "sum_l0_0",
+        "sum_l0_1",
+        "sum_l1",
+        "sum_pipe_ff",
+        "sum_update",
+        "sum_acc",
+        "sum_total_a",
+        "sum_total_b"
+      ]
+    },
+    {
+      "id": "normalize",
+      "label": "Normalize and retire",
+      "instance_count": 13,
+      "members": [
+        "exp_mux0",
+        "divide0",
+        "prob_ff0",
+        "exp_mux1",
+        "divide1",
+        "prob_ff1",
+        "exp_mux2",
+        "divide2",
+        "prob_ff2",
+        "exp_mux3",
+        "divide3",
+        "prob_ff3",
+        "sum_total_mux"
+      ]
+    },
+    {
+      "id": "stage_control",
+      "label": "Stage control",
+      "instance_count": 3,
+      "members": [
+        "capture_ctrl",
+        "exp_ctrl",
+        "norm_ctrl"
+      ]
+    }
+  ],
+  "expectations": {
+    "score_values_per_row": 64,
+    "lanes": 4,
+    "accepted_beats_per_row": 16,
+    "score_buffer_banks": 2,
+    "exp_buffer_banks": 2,
+    "max_compare_nodes": 3,
+    "exp_lanes": 4,
+    "sum_tree_adders": 3,
+    "divider_lanes": 4
+  }
+}
