@@ -744,3 +744,31 @@ Reproduce with `node samples/astra/dma2-7db6dc7/render-direct-plan-overview-r2.m
 ### Cross-fixture implication
 
 The R2 observations are consistent with the L2 R7 finding (§36): a diagram can be geometrically clean yet semantically misleading when a required control, boundary, or feedback relation is absent or shown as a loose annotation. This supports the candidate planning rule that every visible resource relation needed to interpret the declared view must either be drawn as a checked relation or be explicitly declared outside scope. The evidence is still bounded: DMA2 controls are schematic relation glyphs, VMAC feedback is symbolic, and both drawings are hand-authored overview SVGs outside the production Executor. Blind review supports visual interpretation only; source checks support the listed topology claims. Neither demonstrates generic automatic Diagram Planning.
+
+## 39. Diagram Architect / Visual Planner boundary for Agent Core (2026-12-14)
+
+PR #33 (`docs/semiconductor-agent-core.md`, SAC-003/005/006) and Issue #34 already require circuit understanding, specialist roles, self-replanning, and an existing Engine tool. They do not yet define the handoff between **Diagram Architect** and **Visual Planner** at a field level. The R2 reviews reinforce why the boundary matters: source correctness alone did not make the signal relations legible, and a visual glyph can clarify semantics without claiming a pin-level route.
+
+### Proposed responsibility split
+
+| Stage | Decides | Must preserve | Output contract |
+|---|---|---|---|
+| Circuit Understanding / Reviewer | What resources and relations are evidenced by RTL/specification; what remains assumed | Source references, resource-vs-process distinction, endpoint/width truth | Approved Circuit IR + source map + review findings |
+| Diagram Architect | What question the sheet answers; hierarchy, abstraction, resource grouping, array/bundle choice, shown/omitted relations, symbol semantics, overview/detail/operation-view set | Circuit IR connectivity and resource identity; every abstraction must have a declared expansion or omission | View Contract / Diagram Plan, independent of coordinates |
+| Visual Planner | Relative macro placement, per-family routing regions, port side/order, channel reservation, candidate floorplans; when to return for regrouping or abstraction change | View Contract, exact Net membership, indexed correspondence, electrical non-join semantics | Geometry-independent Floorplan Plan with candidate alternatives and evidence |
+| Drawing Executor | Convert an accepted Plan to geometry and SVG/PNG using the existing Engine or direct authoring candidate | Resource shapes, ports, Net topology, explicit relation-vs-route distinction | Render plus coordinate/endpoint manifest |
+| Diagram Reviewer | Read the rendered image without relying on the author narrative; compare visible readback to View Contract and source map | Independent review context and image hash | Findings and verdict separated from mechanical validation |
+| Coordinator / Learning | Enforce gates, budgets, retries, manifest and candidate Skill lifecycle | Policy, approvals, immutable accepted Circuit IR | Reproducible run record; unverified learning remains a candidate |
+
+### Handoff invariants to test
+
+1. **Diagram Plan cannot invent hardware.** Each drawable is either a source-mapped resource, a labeled boundary/interface, or an explicitly non-electrical annotation. It cannot turn a procedure verb into an instance.
+2. **Abstraction does not modify circuit meaning.** A Bank Array or lane template has a complete, ordered mapping from every represented member/index to the original independent Nets. Visual grouping is not an electrical join.
+3. **Shown relation is typed.** A physical Net route, semantic relation glyph, bundle spine, and explanatory annotation are different render objects. Each carries a `relation_kind`; only an electrically mapped route claims endpoints/pin geometry.
+4. **Planning order is reversible.** If a route demand exceeds channel capacity, pin crowding or visual readback fails, Planner may return to resource grouping, view scope, or abstraction. It must not be constrained to Router-only repair.
+5. **View completeness is declared.** A view lists required resource/relationship facts and omissions; Reviewer readback checks those facts. Overview and detailed schematic acceptance remain separate.
+6. **Candidate comparison is structural.** Candidates must differ in view representation or resource/group topology as well as coordinates; a 100-seed sweep of one flawed view plan does not count as 100 design ideas.
+
+A minimal Diagram Plan object could contain: `view_id`, `purpose`, `hierarchy_scope`, `resource_drawables[]` (source refs, role, symbol, grouping), `relation_drawables[]` (Net IDs or semantic refs, kind, index map, width, direction, visible/hidden reason), `abstraction_map[]` (drawable→source resources/Nets), `required_readback[]`, `declared_omissions[]`, `detail_views[]`, and `acceptance_contract`. The Visual Plan can then add `macro_groups[]`, `relative_placement[]`, `port_assignments[]`, `routing_channels[]`, `candidate_family`, and `capacity_diagnostics` without changing the Circuit IR.
+
+These are proposed contracts, not currently implemented capabilities. Existing R2 direct SVG work remains fixture-authored; the renderer-side source and glyph-geometry checks are validation prototypes, not a reusable Planner. No production code change is implied by this section.
