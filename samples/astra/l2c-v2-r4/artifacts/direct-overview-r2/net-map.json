@@ -1,0 +1,572 @@
+{
+  "status": "PLAN_NET_PARTITION_PASS_ONLY; IMAGE_REVIEW_PENDING",
+  "method": "Directly authored group-level SVG, production placement/router bypassed",
+  "source": {
+    "revision": "l2cv2-r4",
+    "sha256": "851fb76bc62ca87e485888ff67c3c8222b8df1bd928403b991883b361944a28a",
+    "module": "L2C2"
+  },
+  "plan_sha256": "6817da6532fbd88800b050928716f94859a6782901f1b30745f43554732919c3",
+  "source_net_partition": {
+    "source": 110,
+    "indexed_family_members": 30,
+    "singletons": 14,
+    "hidden_controls": 66,
+    "unique": 110
+  },
+  "resource_coverage": {
+    "source": 24,
+    "visible": 24,
+    "instance_ids": [
+      "rq0",
+      "rdy0",
+      "bs0",
+      "rq1",
+      "rdy1",
+      "bs1",
+      "issue",
+      "rp_issue",
+      "b0",
+      "b1",
+      "b2",
+      "b3",
+      "fdemux",
+      "akdemux",
+      "mrd",
+      "rp_mrd",
+      "mwr",
+      "rp_mwr",
+      "reply",
+      "rp_reply",
+      "rs0",
+      "rsv0",
+      "rs1",
+      "rsv1"
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "request_ingress",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_req0",
+          "index": 0,
+          "width_bits": 200,
+          "source": "@.req0",
+          "sinks": [
+            "rq0.in"
+          ]
+        },
+        {
+          "net_id": "t_req1",
+          "index": 1,
+          "width_bits": 200,
+          "source": "@.req1",
+          "sinks": [
+            "rq1.in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "request_heads",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_q0",
+          "index": 0,
+          "width_bits": 200,
+          "source": "rq0.out",
+          "sinks": [
+            "issue.in0",
+            "bs0.req"
+          ]
+        },
+        {
+          "net_id": "t_q1",
+          "index": 1,
+          "width_bits": 200,
+          "source": "rq1.out",
+          "sinks": [
+            "issue.in1",
+            "bs1.req"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_requests",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_b0req",
+          "index": 0,
+          "width_bits": 200,
+          "source": "issue.req0",
+          "sinks": [
+            "b0.req"
+          ]
+        },
+        {
+          "net_id": "t_b1req",
+          "index": 1,
+          "width_bits": 200,
+          "source": "issue.req1",
+          "sinks": [
+            "b1.req"
+          ]
+        },
+        {
+          "net_id": "t_b2req",
+          "index": 2,
+          "width_bits": 200,
+          "source": "issue.req2",
+          "sinks": [
+            "b2.req"
+          ]
+        },
+        {
+          "net_id": "t_b3req",
+          "index": 3,
+          "width_bits": 200,
+          "source": "issue.req3",
+          "sinks": [
+            "b3.req"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_responses",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_b0rsp",
+          "index": 0,
+          "width_bits": 144,
+          "source": "b0.rsp",
+          "sinks": [
+            "reply.rsp0"
+          ]
+        },
+        {
+          "net_id": "t_b1rsp",
+          "index": 1,
+          "width_bits": 144,
+          "source": "b1.rsp",
+          "sinks": [
+            "reply.rsp1"
+          ]
+        },
+        {
+          "net_id": "t_b2rsp",
+          "index": 2,
+          "width_bits": 144,
+          "source": "b2.rsp",
+          "sinks": [
+            "reply.rsp2"
+          ]
+        },
+        {
+          "net_id": "t_b3rsp",
+          "index": 3,
+          "width_bits": 144,
+          "source": "b3.rsp",
+          "sinks": [
+            "reply.rsp3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "response_egress",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_o0",
+          "index": 0,
+          "width_bits": 144,
+          "source": "reply.out0",
+          "sinks": [
+            "rs0.in"
+          ]
+        },
+        {
+          "net_id": "t_o1",
+          "index": 1,
+          "width_bits": 144,
+          "source": "reply.out1",
+          "sinks": [
+            "rs1.in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_read_requests",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_b0mrq",
+          "index": 0,
+          "width_bits": 48,
+          "source": "b0.mrq",
+          "sinks": [
+            "mrd.i0"
+          ]
+        },
+        {
+          "net_id": "t_b1mrq",
+          "index": 1,
+          "width_bits": 48,
+          "source": "b1.mrq",
+          "sinks": [
+            "mrd.i1"
+          ]
+        },
+        {
+          "net_id": "t_b2mrq",
+          "index": 2,
+          "width_bits": 48,
+          "source": "b2.mrq",
+          "sinks": [
+            "mrd.i2"
+          ]
+        },
+        {
+          "net_id": "t_b3mrq",
+          "index": 3,
+          "width_bits": 48,
+          "source": "b3.mrq",
+          "sinks": [
+            "mrd.i3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_writebacks",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_b0mwb",
+          "index": 0,
+          "width_bits": 560,
+          "source": "b0.mwb",
+          "sinks": [
+            "mwr.i0"
+          ]
+        },
+        {
+          "net_id": "t_b1mwb",
+          "index": 1,
+          "width_bits": 560,
+          "source": "b1.mwb",
+          "sinks": [
+            "mwr.i1"
+          ]
+        },
+        {
+          "net_id": "t_b2mwb",
+          "index": 2,
+          "width_bits": 560,
+          "source": "b2.mwb",
+          "sinks": [
+            "mwr.i2"
+          ]
+        },
+        {
+          "net_id": "t_b3mwb",
+          "index": 3,
+          "width_bits": 560,
+          "source": "b3.mwb",
+          "sinks": [
+            "mwr.i3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_refill_data",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_b0fill",
+          "index": 0,
+          "width_bits": 520,
+          "source": "fdemux.o0",
+          "sinks": [
+            "b0.fill"
+          ]
+        },
+        {
+          "net_id": "t_b1fill",
+          "index": 1,
+          "width_bits": 520,
+          "source": "fdemux.o1",
+          "sinks": [
+            "b1.fill"
+          ]
+        },
+        {
+          "net_id": "t_b2fill",
+          "index": 2,
+          "width_bits": 520,
+          "source": "fdemux.o2",
+          "sinks": [
+            "b2.fill"
+          ]
+        },
+        {
+          "net_id": "t_b3fill",
+          "index": 3,
+          "width_bits": 520,
+          "source": "fdemux.o3",
+          "sinks": [
+            "b3.fill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_writeback_ack",
+      "electrical_join": false,
+      "display": "indexed family shown at array/group boundary; member pin geometry intentionally abstracted in this overview",
+      "members": [
+        {
+          "net_id": "t_b0ack",
+          "index": 0,
+          "width_bits": 8,
+          "source": "akdemux.o0",
+          "sinks": [
+            "b0.ack"
+          ]
+        },
+        {
+          "net_id": "t_b1ack",
+          "index": 1,
+          "width_bits": 8,
+          "source": "akdemux.o1",
+          "sinks": [
+            "b1.ack"
+          ]
+        },
+        {
+          "net_id": "t_b2ack",
+          "index": 2,
+          "width_bits": 8,
+          "source": "akdemux.o2",
+          "sinks": [
+            "b2.ack"
+          ]
+        },
+        {
+          "net_id": "t_b3ack",
+          "index": 3,
+          "width_bits": 8,
+          "source": "akdemux.o3",
+          "sinks": [
+            "b3.ack"
+          ]
+        }
+      ]
+    }
+  ],
+  "singletons": [
+    {
+      "net_id": "t_rsp0",
+      "width_bits": 144,
+      "source": "rs0.out",
+      "sinks": [
+        "@.rsp0"
+      ]
+    },
+    {
+      "net_id": "t_rsp1",
+      "width_bits": 144,
+      "source": "rs1.out",
+      "sinks": [
+        "@.rsp1"
+      ]
+    },
+    {
+      "net_id": "t_isn",
+      "width_bits": 4,
+      "source": "issue.nptr",
+      "sinks": [
+        "rp_issue.d"
+      ]
+    },
+    {
+      "net_id": "t_isp",
+      "width_bits": 4,
+      "source": "rp_issue.q",
+      "sinks": [
+        "issue.ptr"
+      ]
+    },
+    {
+      "net_id": "t_rpn",
+      "width_bits": 4,
+      "source": "reply.nptr",
+      "sinks": [
+        "rp_reply.d"
+      ]
+    },
+    {
+      "net_id": "t_rpp",
+      "width_bits": 4,
+      "source": "rp_reply.q",
+      "sinks": [
+        "reply.ptr"
+      ]
+    },
+    {
+      "net_id": "t_mrn",
+      "width_bits": 2,
+      "source": "mrd.nptr",
+      "sinks": [
+        "rp_mrd.d"
+      ]
+    },
+    {
+      "net_id": "t_mrp",
+      "width_bits": 2,
+      "source": "rp_mrd.q",
+      "sinks": [
+        "mrd.ptr"
+      ]
+    },
+    {
+      "net_id": "t_mwn",
+      "width_bits": 2,
+      "source": "mwr.nptr",
+      "sinks": [
+        "rp_mwr.d"
+      ]
+    },
+    {
+      "net_id": "t_mwp",
+      "width_bits": 2,
+      "source": "rp_mwr.q",
+      "sinks": [
+        "mwr.ptr"
+      ]
+    },
+    {
+      "net_id": "t_memrd",
+      "width_bits": 48,
+      "source": "mrd.o",
+      "sinks": [
+        "@.mem_rd"
+      ]
+    },
+    {
+      "net_id": "t_memwr",
+      "width_bits": 560,
+      "source": "mwr.o",
+      "sinks": [
+        "@.mem_wr"
+      ]
+    },
+    {
+      "net_id": "t_memfill",
+      "width_bits": 520,
+      "source": "@.mem_fill",
+      "sinks": [
+        "fdemux.in"
+      ]
+    },
+    {
+      "net_id": "t_memack",
+      "width_bits": 8,
+      "source": "@.mem_ack",
+      "sinks": [
+        "akdemux.in"
+      ]
+    }
+  ],
+  "hidden_control_net_ids": [
+    "t_reqv0",
+    "t_full0",
+    "t_rdy0",
+    "t_qe0",
+    "t_sel0",
+    "t_pop0",
+    "t_push0",
+    "t_rsf0",
+    "t_rse0",
+    "t_rspv0",
+    "t_rrdy0",
+    "t_reqv1",
+    "t_full1",
+    "t_rdy1",
+    "t_qe1",
+    "t_sel1",
+    "t_pop1",
+    "t_push1",
+    "t_rsf1",
+    "t_rse1",
+    "t_rspv1",
+    "t_rrdy1",
+    "t_b0full",
+    "t_b0rse",
+    "t_b0rsg",
+    "t_b0mre",
+    "t_b0rdg",
+    "t_b0mwv",
+    "t_b0wbg",
+    "t_b0fv",
+    "t_b0fqf",
+    "t_b1full",
+    "t_b1rse",
+    "t_b1rsg",
+    "t_b1mre",
+    "t_b1rdg",
+    "t_b1mwv",
+    "t_b1wbg",
+    "t_b1fv",
+    "t_b1fqf",
+    "t_b2full",
+    "t_b2rse",
+    "t_b2rsg",
+    "t_b2mre",
+    "t_b2rdg",
+    "t_b2mwv",
+    "t_b2wbg",
+    "t_b2fv",
+    "t_b2fqf",
+    "t_b3full",
+    "t_b3rse",
+    "t_b3rsg",
+    "t_b3mre",
+    "t_b3rdg",
+    "t_b3mwv",
+    "t_b3wbg",
+    "t_b3fv",
+    "t_b3fqf",
+    "t_ise",
+    "t_rpe",
+    "t_mre",
+    "t_mwe",
+    "t_memrdv",
+    "t_memwrv",
+    "t_memfillv",
+    "t_memfillrdy"
+  ],
+  "limitations": [
+    "indexed member nets are represented by one labeled family glyph at functional/array boundaries; no per-member routes or pin geometry are shown",
+    "this is an architecture overview, not RTL signoff or a detailed schematic",
+    "Net partition check does not prove image paths match source endpoints",
+    "visible control relationships are intentionally summarized/omitted; control Nets remain in source IR"
+  ]
+}
