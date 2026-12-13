@@ -517,3 +517,32 @@ This is not Plan-driven rendering, a production Engine input, image-quality evid
 4. L2Cでは少なくともoverview（Bank Array/Bundle）とexpanded detail（個別端点）を同じIRから生成し、可逆なmember対応を検査する。Bank arrangement差だけでなく表現思想の違いを含める。
 
 この調査はbranch上のschema/CLI/document inspectionであり、plan-applyへ座標なしJSONを実行投入するnegative runtime testではない。次の実証はadapterなし入力の明示的拒否、およびadapter経由PlanがExecutorの配置・端子・配線に効くpositive traceの両方である。Production codeは変更していない。
+
+## 26. Accepted L2C r4 A/C execution probe: Router failure vs detail-driven geometry rejection (2026-12-13)
+
+The latest fetched Claude development ref `origin/harness-v0.12-view` at `7bbc388` contains an independently reviewed r4 L2C fixture (`docs/circuit-review-r4-l2c.md`: accept at the IR/static-review level, not RTL verification). A verbatim evaluation copy is preserved under [`samples/astra/l2c-v2-r4`](../../samples/astra/l2c-v2-r4/README.md); top module L2C2 has 24 instances/110 Nets and full hierarchy 86 instances/303 Nets. This avoids conflating the earlier small `L2C-1` 14-resource/22-Net sample with the materially richer accepted fixture.
+
+The new coordinate-free Plan covers the top-level 24/24 resource roles and 110/110 Nets: nine indexed families, 66 hidden control Nets, and 14 singleton data/state Nets. Targeted contract validation passed, but it produces no image and is not production `plan-apply` input.
+
+### Method A (production auto)
+
+On a clean linked worktree at development HEAD `7bbc388`, after installing locked dependencies, `node harness/cli.js generate examples/l2c-v2-r4 runs/astra-l2c-r4-auto --auto` returned FAIL with no SVG or PNG. Across 53 candidate attempts, common route errors included `no automatic route t_memwr`; other examples were `t_b1rsp`/`t_b0mrq`. The `comb` variants also raised `Cannot read properties of null (reading 'pins')`. Full output is preserved under [`engine-baseline-7bbc388`](../../samples/astra/l2c-v2-r4/artifacts/engine-baseline-7bbc388/README.md).
+
+### Method C (concept + one coordinate Layout Plan)
+
+A manually translated vertical-Bank plan was sent through the actual `plan-apply` command. After adding explicit coordinates for the eight visible boundary-port nodes, it was **REJECTED before routing/rendering** with 37 overlap errors (12 box-to-box; 25 group-frame overlap/intersection). The exact input plan, `plan-result.json`, and diagnostic SVG are preserved. An earlier rejected draft omitted boundary nodes; it is not treated as a candidate.
+
+A targeted size probe using the production `boxSize` implementation shows why the concept's compact blocks cannot fit under its current text contract. `boxSize` in `harness/layout.js` computes width using `width(n.label)` and `width(n.detail || '', 11)`; `planapi.js` uses that exact function while validating placement. Measured values on this accepted source:
+
+| Resource | Width × height | Source of large measured text width |
+|---|---:|---|
+| `issue` (Bank dispatch) | 1784 × 34 px | Long policy prose in `detail` |
+| `reply` (Response arb) | 599 × 34 px | Arbitration behavior prose |
+| `rs0`, `rs1` (response FIFOs) | 903 × 34 px each | Queue-contract prose |
+| `rp_issue` (dispatch RR pointer) | 563 × 34 px | State behavior prose |
+
+This is direct code-and-runtime evidence that explanation text in the IR affects symbol geometry and can block the Diagram Architect's intended relative placement before routing. `docs/38-diagram-architect.md` §4/§5.6 says explanatory detail should be moved out of the box and must not cause excessive width, so specification and implementation diverge here. The fix belongs in the display/layout contract (short visible label/summary separated from preserved behavioral detail), not in weakening overlap checks or rewriting the accepted circuit description. The automatic and C failures occur at different pipeline stages: A gets as far as routing; C fails during dimension/overlap validation. Thus, not every visible defect can be corrected by Router or coordinate candidate search.
+
+This is not a completed A/B/C comparison. Method B direct SVG for accepted r4 is still missing; A and C emitted no reviewable image, no blind image readback was possible, and no visual pass is claimed. The prior L2 direct overview was based on L2C-1 and is not same-revision evidence. The next implementation request should fix detail-driven dimensions and add a regression fixture for the exact measured resources; then repeat C, capture B for this exact IR/scope, and obtain independent image-only readback. Production source remains unchanged by this evaluation.
+
+The Windows-linked test worktree also had git ls-files --eol result i/lf w/crlf for xamples/l2c-v2-r4/circuit.json: Git-blob SHA-256 851fb76b… and physical-worktree SHA-256 d8ea25ec… differ from line-ending conversion. The C1 plan-result.json records the latter. The evaluation copy preserves the Git blob bytes. Reproduction records both commit and checkout byte policy; do not mistake this hash delta for a semantic IR edit.
