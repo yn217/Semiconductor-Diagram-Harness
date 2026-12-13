@@ -28,7 +28,8 @@ The reduced N/E/Local router has an explicit Local ready/valid adapter; it does 
 - Host egress: the host-domain adapter presents one `host_rx_data`, `host_rx_vc`, and scalar `host_rx_valid`; `host_rx_ready[vc]` advertises whether that VC may transfer. A round-robin selector chooses one nonempty, ready VC. Transfer is `host_rx_valid && host_rx_ready[host_rx_vc]`, and advances exactly the selected queue. At most one flit is offered per host cycle; cross-VC order is unspecified.
 - N/E router links retain the repository NOC5 credit-event contract: four downstream slots per output/VC at reset, one credit consumed per launch, and a returned credit advances through its one-stage Credit FF. Their credit state is separate from Local's ready/valid queues. MCS-OP08 supplies a deterministic sink-return stimulus after 16 router edges so a zero-credit hold and recovery are observable; this delay is not a system latency guarantee.
 - MCS1 makes N/E input flit validity explicit with `rx_valid` at its synthetic subsystem boundary; NOC5's implicit-valid external-link convention is not copied. N/E output credit-return pulses are per VC. Each N/E ingress FIFO is depth 4 × 64 per VC and returns one upstream credit only when that VC's FIFO entry is popped, through the specified one-stage return register.
-- Router ingress comprises N, E, and Local. N/E each have two synchronous depth-4 input queues; Local consumes the two HostBridge `h2r` asynchronous FIFO outputs. Three per-input VC arbiters feed route decode and a 3 × 3 crossbar. Each output arbitrates independently; any input or output may be used by at most one grant in a router cycle. The event model still needs competing physical N/E input queues before these crossbar properties can be accepted.
+- Router ingress comprises N, E, and Local. N/E each have two synchronous depth-4 input queues; Local consumes the two HostBridge `h2r` asynchronous FIFO outputs. Three per-input VC arbiters feed route decode and a 3 × 3 crossbar. Each output arbitrates independently; any input or output may be used by at most one grant in a router cycle. OP09 now covers a deterministic router-cycle vector with all three inputs, but the model is not yet integrated with the asynchronous FIFO/clock state.
+- For the proposed cycle model, each input VC arbiter scans the two VCs round-robin, and each output arbiter scans physical inputs N→E→Local cyclically from the input after its last winner. Output priority state is per output (not shared across outputs); the output may grant at most one eligible input per cycle, with N/E grants additionally requiring positive credit for the request VC. This arbitration policy is a synthetic MCS1 assumption and remains pending independent protocol review.
 
 ## 4. Reset contract
 
@@ -56,8 +57,8 @@ The two-stage Gray-pointer synchronizer, local full/empty generation, and accept
 
 This contract resolves the proposed interface/data/reset choices only. Remaining work before Circuit IR:
 
-- independently review the stated Local ready/valid adapter against the NOC5 credit boundary and check that the reduced-router behavior is internally consistent;
-- extend the current [`event-model.mjs`](event-model.mjs) from FIFO/CDC cases and isolated credit vectors into one composed route/arbitration/FIFO event model, then verify all six cases above;
+- independently review the stated Local ready/valid adapter against the NOC5 credit boundary, the new per-output RR policy, and the reduced-router behavior;
+- expand OP09 beyond its fixed vector to cover all output/request combinations, exhausted credits, fairness and reset, then compose it with the FIFO/CDC state in [`event-model.mjs`](event-model.mjs);
 - expand the complete resource and per-Net inventory, then verify the planned leaf count rather than relying on the old ~129 estimate;
 - generate bridge-detail, N/E/Local-router-detail, top-level subsystem, and combined operation views with the standard CLI; report validator coverage and visual review separately;
 - keep CDC MTBF, RAM macro choice, physical dimensions, and timing closure explicitly outside this synthetic result until implementation-specific parameters exist.

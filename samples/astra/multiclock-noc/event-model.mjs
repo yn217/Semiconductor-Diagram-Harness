@@ -415,6 +415,7 @@ runScenario('MCS-OP08 Local stall with composed N/E credit-controlled forwarding
 }))
 
 runRouterCreditScenarios()
+runRouterMultiInputScenario()
 
 function makeHostEgressRead(readyByVc) {
   let selectedAt = -1
@@ -614,5 +615,198 @@ function runRouterCreditScenarios() {
     'per-VC credit plus occupied slots must equal capacity')
   process.stdout.write(`${JSON.stringify({ scenario: 'MCS-OP06 same-output arbitration and VC credit isolation', status: 'PASS',
     grant: grant.input, localHeld: contenders[1].pending, creditsAvailable: available(), occupancy: occupied })}\n`)
+}
+
+function runRouterMultiInputScenario() {
+  // Three-port router-cycle abstraction for MCS-OP09. N/E ingress queues and
+  // per-input VC selection are modeled together with output arbitration,
+  // crossbar grants, pop-qualified upstream credit returns, and output credits.
+  // CDC pointer timing is covered by OP01-04/07 and is intentionally outside
+  // this router-clock-only scenario.
+  const ports = ['N', 'E', 'Local']
+  const vcs = [0, 1]
+  const inputs = Object.fromEntries(ports.map((port) => [port, [[], []]]))
+  const inputCapacity = { N: [4, 4], E: [4, 4], Local: [DEPTH, DEPTH] }
+  const upstreamCredits = { N: [4, 4], E: [4, 4] }
+  const inputCreditFf = { N: [0, 0], E: [0, 0] }
+  const outputCredits = { N: [4, 4], E: [4, 4] }
+  const downstreamOccupied = { N: [0, 0], E: [0, 0] }
+  const outputCreditFf = { N: [0, 0], E: [0, 0] }
+  const inputVcLast = { N: 1, E: 1, Local: 1 }
+  const outputLastGrant = { N: 2, E: 2, Local: 2 }
+  const outputs = { N: [], E: [], Local: [] }
+  const rows = []
+  const assertCreditRange = (value, context) => assert(value >= 0 && value <= 4,
+    `${context}: credit underflow/overflow (${value})`)
+  const assertGrantConstraints = (grants, context) => {
+    assert.equal(new Set(grants.map((grant) => grant.input)).size, grants.length,
+      `${context}: one grant maximum per input`)
+    assert.equal(new Set(grants.map((grant) => grant.output)).size, grants.length,
+      `${context}: one grant maximum per output`)
+  }
+  const assertCreditReturnVc = (creditVc, flitVc) => assert.equal(creditVc, flitVc,
+    'credit return VC mismatch')
+  const assertAuthorizedPop = (request, grants) => assert(grants.some((grant) => grant.input === request.input
+    && grant.vc === request.vc && grant.flit.id === request.flit.id), 'pop without matching crossbar grant')
+
+  const checkInvariants = (cycle) => {
+    for (const port of ['N', 'E']) for (const vc of vcs) {
+      assert.equal(upstreamCredits[port][vc] + inputs[port][vc].length + inputCreditFf[port][vc], 4,
+        `${port}/VC${vc}: upstream credit + queued + return pipeline must equal ingress capacity at cycle ${cycle}`)
+      assertCreditRange(upstreamCredits[port][vc], `${port}/VC${vc} upstream`)
+      assert(inputs[port][vc].length <= 4)
+      assert(inputCreditFf[port][vc] >= 0 && inputCreditFf[port][vc] <= 1)
+    }
+    for (const port of ['N', 'E']) for (const vc of vcs) {
+      assert.equal(outputCredits[port][vc] + downstreamOccupied[port][vc] + outputCreditFf[port][vc], 4,
+        `${port}/VC${vc}: output credit conservation at cycle ${cycle}`)
+      assertCreditRange(outputCredits[port][vc], `${port}/VC${vc} output`)
+    }
+  }
+
+  const inject = (port, vc, flit) => {
+    assert(port === 'Local' || upstreamCredits[port][vc] > 0, `${port}/VC${vc}: no upstream credit for injection`)
+    assert(inputs[port][vc].length < inputCapacity[port][vc], `${port}/VC${vc}: ingress FIFO full`)
+    if (port !== 'Local') upstreamCredits[port][vc]--
+    inputs[port][vc].push(flit)
+    rows.push({ cycle: 0, event: 'ingress_accept', port, vc, flit: flit.id, output: decodeRoute(flit.raw) })
+  }
+
+  // Two nonempty VCs on each input exercise one-selected-VC-per-input. N/VC1
+  // and Local/VC1 deliberately contend for E; E/VC1 and Local/VC0 provide
+  // simultaneous disjoint N/Local outputs around that conflict.
+  inject('N', 0, makeFlit('OP09-N-vc0-E', 0, 'E'))
+  inject('N', 1, makeFlit('OP09-N-vc1-E', 1, 'E'))
+  inject('E', 0, makeFlit('OP09-E-vc0-N', 0, 'N'))
+  inject('E', 1, makeFlit('OP09-E-vc1-Local', 1, 'Local'))
+  inject('Local', 0, makeFlit('OP09-L-vc0-Local', 0, 'Local'))
+  inject('Local', 1, makeFlit('OP09-L-vc1-E', 1, 'E'))
+
+  const runCycle = (cycle) => {
+    // Return flits popped on the preceding edge to their matching N/E input VC.
+    for (const port of ['N', 'E']) for (const vc of vcs) {
+      if (inputCreditFf[port][vc]) {
+        upstreamCredits[port][vc] += inputCreditFf[port][vc]
+        rows.push({ cycle, event: 'upstream_credit_update', port, vc, count: upstreamCredits[port][vc] })
+        inputCreditFf[port][vc] = 0
+      }
+      if (outputCreditFf[port][vc]) {
+        outputCredits[port][vc] += outputCreditFf[port][vc]
+        rows.push({ cycle, event: 'output_credit_update', port, vc, count: outputCredits[port][vc] })
+        outputCreditFf[port][vc] = 0
+      }
+    }
+
+    const requests = []
+    for (const input of ports) {
+      let selectedVc = -1
+      for (let offset = 1; offset <= 2; offset++) {
+        const vc = (inputVcLast[input] + offset) % 2
+        if (inputs[input][vc].length) {
+          selectedVc = vc
+          break
+        }
+      }
+      if (selectedVc < 0) continue
+      inputVcLast[input] = selectedVc
+      const flit = inputs[input][selectedVc][0]
+      const output = decodeRoute(flit.raw)
+      requests.push({ input, vc: selectedVc, output, flit })
+      rows.push({ cycle, event: 'input_request', input, vc: selectedVc, output, flit: flit.id })
+    }
+
+    const grants = []
+    for (const output of ports) {
+      const eligible = requests.filter((request) => request.output === output &&
+        (output === 'Local' || outputCredits[output][request.vc] > 0))
+      if (!eligible.length) continue
+      const orderedInputs = ports.map((_, offset) => (outputLastGrant[output] + 1 + offset) % ports.length)
+      const winner = orderedInputs.map((index) => eligible.find((request) => ports.indexOf(request.input) === index))
+        .find(Boolean)
+      if (!winner) continue
+      grants.push(winner)
+      outputLastGrant[output] = ports.indexOf(winner.input)
+    }
+
+    assertGrantConstraints(grants, `cycle ${cycle}`)
+
+    for (const request of requests) if (!grants.includes(request)) {
+      rows.push({ cycle, event: 'request_held', input: request.input, vc: request.vc,
+        output: request.output, flit: request.flit.id })
+    }
+    for (const grant of grants) {
+      assertAuthorizedPop(grant, grants)
+      const head = inputs[grant.input][grant.vc].shift()
+      assert.equal(head, grant.flit, `${grant.input}/VC${grant.vc}: only granted head may pop`)
+      assert.equal(Number((head.raw >> 63n) & 1n), grant.vc, `${grant.input}: selected VC must match flit VC`)
+      if (grant.input !== 'Local') {
+        assertCreditReturnVc(grant.vc, head.vc)
+        inputCreditFf[grant.input][grant.vc]++
+      }
+      if (grant.output !== 'Local') {
+        assert(outputCredits[grant.output][grant.vc] > 0, `${grant.output}/VC${grant.vc}: grant requires credit`)
+        outputCredits[grant.output][grant.vc]--
+        downstreamOccupied[grant.output][grant.vc]++
+      }
+      outputs[grant.output].push(head)
+      rows.push({ cycle, event: 'crossbar_grant', input: grant.input, output: grant.output,
+        vc: grant.vc, flit: head.id })
+    }
+    checkInvariants(cycle)
+    return grants
+  }
+
+  // Prove that the negative guards reject illegal crossbar/credit events.
+  assert.throws(() => assertGrantConstraints([
+    { input: 'N', output: 'E' }, { input: 'N', output: 'Local' },
+  ], 'negative duplicate-input vector'), /one grant maximum per input/)
+  assert.throws(() => assertGrantConstraints([
+    { input: 'N', output: 'E' }, { input: 'E', output: 'E' },
+  ], 'negative duplicate-output vector'), /one grant maximum per output/)
+  assert.throws(() => assertCreditReturnVc(0, 1), /credit return VC mismatch/)
+  assert.throws(() => assertCreditRange(5, 'negative overflow vector'), /credit underflow\/overflow/)
+  assert.throws(() => assertCreditRange(-1, 'negative underflow vector'), /credit underflow\/overflow/)
+  assert.throws(() => assertAuthorizedPop({ input: 'N', vc: 0, flit: { id: 'ungranted' } }, []),
+    /pop without matching crossbar grant/)
+
+  const cycle1 = runCycle(1)
+  assert.deepEqual(cycle1.map(({ input, output, vc }) => ({ input, output, vc })), [
+    { input: 'E', output: 'N', vc: 0 },
+    { input: 'N', output: 'E', vc: 0 },
+    { input: 'Local', output: 'Local', vc: 0 },
+  ], 'disjoint transfers use E/N/Local outputs in one router cycle')
+
+  const cycle2 = runCycle(2)
+  assert(cycle2.some(({ input, output, vc }) => input === 'Local' && output === 'E' && vc === 1),
+    'round-robin E output arbitration advances from N to Local')
+  assert(cycle2.some(({ input, output }) => input === 'E' && output === 'Local'),
+    'disjoint E-to-Local transfer proceeds during E-output contention')
+  assert(!cycle2.some(({ input }) => input === 'N'), 'one physical input cannot use both E and N outputs in one cycle')
+  assert(inputs.N[1].some((flit) => flit.id === 'OP09-N-vc1-E'), 'losing N request stays queued')
+
+  const cycle3 = runCycle(3)
+  assert(cycle3.some(({ input, output, vc, flit }) => input === 'N' && output === 'E' && vc === 1
+    && flit.id === 'OP09-N-vc1-E'), 'held loser grants later without identity or order change')
+  const cycle4 = runCycle(4)
+  assert.equal(cycle4.length, 0, 'credit return pipeline drains without inventing another transfer')
+  assert.equal(outputs.E.map((flit) => flit.id).join(','), 'OP09-N-vc0-E,OP09-L-vc1-E,OP09-N-vc1-E')
+  assert.equal(outputs.N.map((flit) => flit.id).join(','), 'OP09-E-vc0-N')
+  assert.equal(outputs.Local.map((flit) => flit.id).join(','), 'OP09-L-vc0-Local,OP09-E-vc1-Local')
+  assert.equal(inputs.N[0].length + inputs.N[1].length + inputs.E[0].length + inputs.E[1].length +
+    inputs.Local[0].length + inputs.Local[1].length, 0, 'all six injected flits emitted exactly once')
+  assert.deepEqual(upstreamCredits, { N: [4, 4], E: [4, 4] }, 'every N/E ingress pop returns its matching credit')
+  assert.deepEqual(inputCreditFf, { N: [0, 0], E: [0, 0] }, 'registered ingress credit return pipeline drains')
+  assert.equal(downstreamOccupied.E[0], 1)
+  assert.equal(downstreamOccupied.E[1], 2)
+  assert.equal(downstreamOccupied.N[0], 1)
+
+  process.stdout.write(`${JSON.stringify({ scenario: 'MCS-OP09 multi-input arbitration and crossbar grants',
+    status: 'PASS', grantsByCycle: [cycle1, cycle2, cycle3, cycle4].map((grants) => grants.map(({ input, output, vc }) => `${input}->${output}/VC${vc}`)),
+    upstreamCredits, outputCredits, negativeGuards: 6,
+    remainingQueues: Object.fromEntries(ports.map((port) => [port, inputs[port].map((queue) => queue.length)])) })}\n`)
+  if (logDir) {
+    fs.mkdirSync(logDir, { recursive: true })
+    fs.writeFileSync(path.join(logDir, 'mcs-op09-multi-input-crossbar.jsonl'), rows.map((row) => JSON.stringify(row)).join('\n') + '\n')
+  }
 }
 
