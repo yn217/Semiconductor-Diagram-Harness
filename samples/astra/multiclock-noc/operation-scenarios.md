@@ -38,6 +38,15 @@ These are expected-behavior vectors for the synthetic integration contract in [c
 1. Use the NOC5 contract vector: W/VC0 and Local/VC0 request E; E/VC0 has one credit and E/VC1 has four; W has priority.
 2. Expected: one launch/pop, E/VC0 decrements once, the losing Local request holds, and E/VC1 state is unchanged. A VC1 return cannot re-enable VC0.
 
+## MCS-OP07 — composed local loopback with VC-specific host backpressure
+
+1. Host submits 24 Local-destination flits per VC through one alternating 64-bit host stream. The HostBridge demultiplexes by the flit's VC bit into the two `h2r` queues.
+2. The router Local-input selector serves at most one VC per router edge and forwards the flit to that VC's `r2h` queue. Hold `host_rx_ready[0]` low until 85 ns; keep VC1 ready.
+3. Expected: VC0's `r2h` queue fills and holds its head. The router stops consuming VC0 ingress when its egress queue is full, while VC1 can continue through the Local path. After VC0 becomes ready, both queues drain.
+4. Acceptance: for each VC, all 24 input flits appear exactly once and in order at host output; no host or router interface accepts more than one flit per cycle; per-VC FIFO occupancy stays in [0,16].
+
+This is a composed fixed-Local-path evaluation. It does not model N/E route traversal, physical crossbar conflicts, or the production router implementation.
+
 ## Required event-model log
 
 Bind these scenarios to two declared edge schedules, with 5-bit binary/Gray pointers, two synchronizer stages, explicit full/empty updates, fall-through memory reads, arbiter priority, and common-reset release. Record each accepted read/write, occupancy, binary/Gray and synchronized pointers, full/empty/busy, per-VC credit, route, grant, and emitted flit. The model must include positive and negative cases for simultaneous edges, wrap, full/empty stalls, reset release skew, VC isolation, and N/E parallelism.

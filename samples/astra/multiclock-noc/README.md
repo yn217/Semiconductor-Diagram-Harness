@@ -21,7 +21,7 @@ The candidate is informed by the repository's synthetic NOC5 design and the AFIF
 - [`resource-table.json`](resource-table.json): planned inventory and unverified counts.
 - [`connectivity.json`](connectivity.json): interface-level nets; full internal hierarchy is still pending.
 - [`operation-scenarios.md`](operation-scenarios.md): required combined traffic and backpressure cases.
-- [`event-model.mjs`](event-model.mjs): executable reference model for the selected logical FIFO/CDC contract and limited router-credit vectors.
+- [`event-model.mjs`](event-model.mjs): executable reference model for the selected logical FIFO/CDC contract, a composed Local loopback with VC backpressure, and limited router-credit vectors.
 - [`model-results.md`](model-results.md): scope, reproduction command, observed results, and coverage gaps.
 - [`assumptions.json`](assumptions.json): selected proposal values and remaining evidence gaps.
 - [`references.md`](references.md): repository sources and external design references.

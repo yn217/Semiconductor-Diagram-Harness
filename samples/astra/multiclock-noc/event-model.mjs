@@ -13,6 +13,11 @@ const logArg = process.argv.find((arg) => arg.startsWith('--log-dir='))
 const logDir = logArg ? path.resolve(logArg.slice('--log-dir='.length)) : null
 
 const gray = (binary) => binary ^ (binary >> 1)
+const decodeRoute = (raw) => {
+  const dstX = Number((raw >> 59n) & 0xfn)
+  const dstY = Number((raw >> 55n) & 0xfn)
+  return dstX > 0 ? 'E' : dstY > 0 ? 'N' : 'Local'
+}
 const invertTopTwo = (pointer) => pointer ^ (3 << (Math.log2(DEPTH) - 1))
 const edgeAt = (domain, timePs, index) => ({ domain, timePs, index })
 const popcount = (value) => {
@@ -152,8 +157,8 @@ function simulate(name, options) {
         read = options.read?.({ fifo, edge: readEdge, timePs, valid: !oldEmpty && !readBusy,
           data: readData, state, routerReady: routerReady() }) ?? false
       }
-      const writeTake = Boolean(writeEdge && !writeBusy && !oldFull && write !== null && write !== false)
-      const readTake = Boolean(readEdge && !readBusy && !oldEmpty && read && read !== false)
+      const writeTake = Boolean(writeEdge && routerReady() && !writeBusy && !oldFull && write !== null && write !== false)
+      const readTake = Boolean(readEdge && routerReady() && !readBusy && !oldEmpty && read && read !== false)
 
       if (writeTake) {
         fifo.memory[oldWbin & (DEPTH - 1)] = write
@@ -162,6 +167,7 @@ function simulate(name, options) {
         fifo.writes.push(write)
         assert.equal(popcount(oldWgray ^ fifo.wgray), 1, `${fifo.id}: write Gray pointer changed by more than one bit`)
         log.push({ timePs, event: 'write_take', fifo: fifo.id, value: write,
+          vc: write.vc, route: decodeRoute(write.raw),
           wbin: fifo.wbin, wgray: fifo.wgray })
       }
       if (readTake) {
@@ -171,6 +177,7 @@ function simulate(name, options) {
         fifo.rgray = gray(fifo.rbin)
         assert.equal(popcount(oldRgray ^ fifo.rgray), 1, `${fifo.id}: read Gray pointer changed by more than one bit`)
         log.push({ timePs, event: 'read_take', fifo: fifo.id, value: readValue,
+          vc: readValue.vc, route: decodeRoute(readValue.raw), grant: read === true ? null : read.grant,
           rbin: fifo.rbin, rgray: fifo.rgray })
       }
 
@@ -225,9 +232,9 @@ const allClocks = (hostPhase = 0, routerPhase = 0, hostStart = 0, routerStart = 
   router: { periodPs: 1000, phasePs: routerPhase, startPs: routerStart, enable: () => true },
 })
 
-const makeFlit = (id, vc, route = 'local') => {
+const makeFlit = (id, vc, route = 'local', payloadOverride = null) => {
   const match = id.match(/(\d+)$/)
-  const payload = BigInt(match ? Number(match[1]) : 0)
+  const payload = BigInt(payloadOverride ?? (match ? Number(match[1]) : 0))
   const dstX = route === 'E' ? 1n : 0n
   const dstY = route === 'N' ? 1n : 0n
   return { id, vc, raw: (BigInt(vc) << 63n) | (dstX << 59n) | (dstY << 55n) | (0x12n << 48n) | payload }
@@ -323,6 +330,36 @@ runScenario('MCS-OP common reset flushes pre-reset queue contents', {
   },
 })
 
+runScenario('MCS-OP07 composed host-to-local-NoC-to-host flow under VC backpressure', resetOptions(allClocks(), {
+  endPs: 180_000,
+  ...makeIntegratedLocalFlow({ flitsPerVc: 24, blockVc0UntilPs: 85_000 }),
+  check: ({ result, log }) => {
+    for (const vc of [0, 1]) {
+      const ingress = result[`h2r_vc${vc}`]
+      const egress = result[`r2h_vc${vc}`]
+      assert.equal(ingress.acceptedWrites, 24, `VC${vc}: host input acceptance`)
+      assert.equal(ingress.acceptedReads, 24, `VC${vc}: router Local-input service`)
+      assert.equal(egress.acceptedWrites, 24, `VC${vc}: router Local-output acceptance`)
+      assert.equal(egress.acceptedReads, 24, `VC${vc}: host output acceptance`)
+      assert.deepEqual(egress.reads, ingress.writes, `VC${vc}: end-to-end order and flit identity`)
+      assert(egress.writes.every((flit) => decodeRoute(flit.raw) === 'Local'), `VC${vc}: only Local-routed flits enter host egress`)
+    }
+    assert(log.some((row) => row.event === 'fifo_state' && row.fifo === 'r2h_vc0' && row.full),
+      'VC0 egress FIFO must reach full during host backpressure')
+    assert(log.some((row) => row.event === 'read_take' && row.fifo === 'r2h_vc1' && row.timePs < 85_000),
+      'VC1 host egress must progress while VC0 is blocked')
+    const counts = { hostWrites: new Map(), routerReads: new Map(), routerWrites: new Map(), hostReads: new Map() }
+    for (const row of log) {
+      if (row.event === 'write_take' && row.fifo.startsWith('h2r_')) counts.hostWrites.set(row.timePs, (counts.hostWrites.get(row.timePs) ?? 0) + 1)
+      if (row.event === 'read_take' && row.fifo.startsWith('h2r_')) counts.routerReads.set(row.timePs, (counts.routerReads.get(row.timePs) ?? 0) + 1)
+      if (row.event === 'write_take' && row.fifo.startsWith('r2h_')) counts.routerWrites.set(row.timePs, (counts.routerWrites.get(row.timePs) ?? 0) + 1)
+      if (row.event === 'read_take' && row.fifo.startsWith('r2h_')) counts.hostReads.set(row.timePs, (counts.hostReads.get(row.timePs) ?? 0) + 1)
+    }
+    for (const [name, map] of Object.entries(counts))
+      assert([...map.values()].every((count) => count <= 1), `${name}: shared interface exceeds one transfer per cycle`)
+  },
+}))
+
 runRouterCreditScenarios()
 
 function makeHostEgressRead(readyByVc) {
@@ -335,6 +372,97 @@ function makeHostEgressRead(readyByVc) {
     }
     const vc = fifo.id.endsWith('vc0') ? 0 : 1
     return valid && vc === selectedVc
+  }
+}
+
+function makeIntegratedLocalFlow({ flitsPerVc, blockVc0UntilPs }) {
+  const hostStream = Array.from({ length: flitsPerVc }, (_, index) => [0, 1]
+    .map((vc) => makeFlit(`RT-${index}-vc${vc}`, vc, 'local', index))).flat()
+  let hostStreamIndex = 0
+  let hostPending = null
+  let hostPreparedAt = -1
+  let routerGrant = 1
+  let routerSelectedAt = -1
+  let routerSelectedVc = -1
+  let routerForwarded = null
+  let hostSelectedAt = -1
+  let hostSelectedVc = -1
+  let hostGrant = 1
+
+  const selectRouterVc = (timePs, state, routerReady) => {
+    if (routerSelectedAt === timePs) return routerSelectedVc
+    routerSelectedAt = timePs
+    routerSelectedVc = -1
+    if (!routerReady) return routerSelectedVc
+    for (let offset = 1; offset <= 2; offset++) {
+      const vc = (routerGrant + offset) % 2
+      if (!state[`h2r_vc${vc}`].rempty && !state[`r2h_vc${vc}`].wfull) {
+        routerSelectedVc = vc
+        break
+      }
+    }
+    return routerSelectedVc
+  }
+
+  const selectHostVc = (timePs, state) => {
+    if (hostSelectedAt === timePs) return hostSelectedVc
+    hostSelectedAt = timePs
+    hostSelectedVc = -1
+    for (let offset = 1; offset <= 2; offset++) {
+      const vc = (hostGrant + offset) % 2
+      const ready = vc === 1 || timePs >= blockVc0UntilPs
+      if (ready && !state[`r2h_vc${vc}`].rempty) {
+        hostSelectedVc = vc
+        break
+      }
+    }
+    return hostSelectedVc
+  }
+
+  return {
+    write: ({ fifo, edge, timePs, ready, routerReady }) => {
+      if (fifo.id.startsWith('h2r_') && edge.domain === 'host') {
+        if (!routerReady) return null
+        if (hostPreparedAt !== timePs) {
+          hostPreparedAt = timePs
+          if (hostPending === null && hostStreamIndex < hostStream.length) hostPending = hostStream[hostStreamIndex]
+        }
+        if (hostPending?.vc !== (fifo.id.endsWith('vc0') ? 0 : 1)) return null
+        if (!ready) return hostPending
+        const accepted = hostPending
+        hostPending = null
+        hostStreamIndex++
+        return accepted
+      }
+      if (fifo.id.startsWith('r2h_') && edge.domain === 'router') {
+        const vc = fifo.id.endsWith('vc0') ? 0 : 1
+        if (!ready || routerForwarded?.vc !== vc) return null
+        const accepted = routerForwarded
+        routerForwarded = null
+        return accepted
+      }
+      return null
+    },
+    read: ({ fifo, edge, timePs, valid, data, state, routerReady }) => {
+      if (fifo.id.startsWith('h2r_') && edge.domain === 'router') {
+        const vc = fifo.id.endsWith('vc0') ? 0 : 1
+        if (valid && vc === selectRouterVc(timePs, state, routerReady)) {
+          routerForwarded = data
+          routerGrant = vc
+          return { data, grant: `NOC3.Local input / VC${vc}` }
+        }
+        return false
+      }
+      if (fifo.id.startsWith('r2h_') && edge.domain === 'host') {
+        const vc = fifo.id.endsWith('vc0') ? 0 : 1
+        if (valid && vc === selectHostVc(timePs, state)) {
+          hostGrant = vc
+          return { data, grant: `HostBridge host output / VC${vc}` }
+        }
+        return false
+      }
+      return false
+    },
   }
 }
 
