@@ -1,7 +1,7 @@
 # NOC5 Operation View review on harness-v0.12 candidate
 
-Date: 2026-12-14  
-Candidate: PR #15, `35fe12291ab57bba494873472176be7a678ddc8e`  
+Date: 2026-12-14
+Candidate: PR #15, `35fe12291ab57bba494873472176be7a678ddc8e`
 Scope: image and IR correspondence review of the candidate's existing NOC5 example; no production code changed.
 
 ## Reproduction
