@@ -240,3 +240,24 @@ L2Cの `spec.md`、Circuit IR、production symbol rendererを照合した。こ�
 ### 他fixtureへの波及確認
 
 同じIR `type: switch` の過負荷はL2固有ではない。DMA2 topにも `Read RR`/`Write RR`（仲裁）と `R ID`/`B ID`（ID steering）が同じ型で存在する。NoC5の `Crossbar 5x5` も `switch` 型で、同一の汎用矩形描画へ到達する。3 fixtureのtop-levelでswitch型はL2C 4/14、DMA2 4/18、NoC5 1/14。これは各回路仕様全体に対する網羅調査ではなく、比較用top fixture内の数である。機能の異なる仲裁・steering・crossbar・分配資源が一つのtype/renderer branchへ流れるため、L2専用座標修正ではなく、IRのsemantic classとevidence付きsymbol/view contractを汎用化する必要がある。DMA2の仕様根拠は `samples/results/DMA2/spec.md`、NoC5の設計前提は `samples/astra/noc5-7db6dc7/artifacts/top/circuit.json` の `source`/`assumptions` にあるが、こちらはresearch-based synthetic fixtureである。
+
+## 13. Gate SIMD8 slice scaling probe（2026-12-13）
+
+P0のgate-level評価について、既存のpruned-slice診断を新しい出力先で再実行した。再現コマンドは `node samples/astra/gate-simd8/probe-pruned-slices.mjs samples/astra/gate-simd8/artifacts/slice-scale-probe-final-994c93f`、実行Engine commitは `994c93f12e1119fbffc6cfd47d02c25c71ddde2b`。fixtureはsyntheticでRTL確認済みではない。
+
+| bit-slice数 | instance / Net | 描画 | 結果 |
+|---:|---:|---|---|
+| 1 | 16 / 18 | SVG・PNGあり | FAIL。RT-006 MUST（`a_in0`/`b_in0`、`a_q0`/`b_q0`の端子近傍干渉）。186規則中38 pass、69 unimplemented、29 manual、21 input_missing等。 |
+| 2 | 30 / 34 | なし | 自動配置不可。複数candidateで`a_q0`または`b_in0`のroute失敗、`b_q0`のlabel space不足も発生。 |
+| 4 | 58 / 66 | なし | 自動配置不可。2-sliceと同種の`a_q0`/`b_in0` route失敗。 |
+| 8 | 114 / 130 | なし | 自動配置不可。8-bit元設計は画像を出せず、独立画像レビューに進めない。 |
+
+1-sliceの独立image-only reviewは「単一slice datapath図としてConditional PASS」。FF・AND/OR/XOR/INV・MUXと概略段順は読めるが、最終registerの`FF?`表記とcontrol wire非表示によるMUX select経路の不可視が残る。表示範囲とタイトルは修正版で1-sliceに一致する。レビューは [`one-slice-review.md`](../../samples/astra/gate-simd8/artifacts/slice-scale-eval-994c93f/one-slice-review.md)、画像は [`one-slice.png`](../../samples/astra/gate-simd8/artifacts/slice-scale-eval-994c93f/one-slice.png)。機械結果は [`summary.json`](../../samples/astra/gate-simd8/artifacts/slice-scale-eval-994c93f/summary.json)。
+
+旧2/4-slice入力には、`Launch.a1`、`Sink.y1`など接続先portを削除した後もNet端点が残る不整合があった。これはprobe変換側の入力破損であり、ハーネス障害の証拠には使えない。scriptを修正し、slice数に合わせてLaunch/Sinkのportも絞る、タイトルへ表示slice数を反映、出力先の引数指定と既存出力拒否、実Git commit記録、出力衝突時に古いvalidationを読まない処理を追加した。修正版入力は端点構造上well-formedで、2/4/8-sliceはその後の配置・配線段階で失敗した。
+
+### 原因分離の結論と限界
+
+- 旧2/4-sliceの`missing or reused port`はpruner起因。ハーネスの性能評価には利用しない。
+- 修正後の2/4/8-slice route failureは現在の自動配置・配線経路の限界を示す。ただし、その原因がnetlistの交差構造、pin assignment、placement、routerのどれかはこのdiagnosticだけでは切り分けていない。
+- 1-sliceのみ視覚レビュー可能だが、8-bit全体の図品質は未評価。P0のGate評価は未完了であり、このprobeを合格サンプル、RTL正確性、実用ALU図として扱わない。
