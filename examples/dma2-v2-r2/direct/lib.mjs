@@ -16,7 +16,7 @@ export function canvas(W, H) {
     },
     pin(inst, name, x, y, dir, label, lab) {
       ports[inst + '.' + name] = { x, y, dir }
-      o.push(`<circle class="port" data-port="${inst}.${name}" data-dir="${dir}" cx="${x}" cy="${y}" r="3.5" fill="#fff" stroke="#333" stroke-width="1.3"/>`)
+      o.push(`<circle class="port" data-port="${inst}.${name}" data-dir="${dir}" cx="${x}" cy="${y}" r="2" fill="none" stroke="none"/>`)
       if (label && lab) { const [dx, dy, anchor] = lab; api.text(x + dx, y + dy, label, { size: 12, anchor, fill: '#444' }) }
     },
     inst(id, symbol, x, y, w, h, body, title, sub, tx) {
@@ -67,6 +67,17 @@ export function canvas(W, H) {
       }
       o.push('</g>')
     },
+    useIR(mod) { api.mod = mod },
+    // W: wire a net by IR id; vias[i] = route for IR sink i (array of waypoints), 'skip' = sink not drawn
+    W(id, vias = [], label) {
+      const n = api.mod.nets.find(x => x.id === id); if (!n) throw new Error('no IR net ' + id)
+      const ep = e => (e.instance_id || 'top') + '.' + e.port_id
+      const tos = []; n.sinks.forEach((s, i) => { if (vias[i] !== 'skip') tos.push([ep(s), vias[i] || null]) })
+      api.wire(id, ep(n.source), tos, n.payload_width_bits, n.kind === 'control' ? 'control' : n.kind === 'address' ? 'address' : 'data', null, label)
+    },
+    omit(items, reason) { o.push(`<g class="omitted" data-items="${items}" data-reason="${esc(reason)}"/>`) },
+    ramBody(x, y, w, h) { let s = api.rectBody(x, y, w, h, '#f3ecff', 3); for (let i = 1; i < 5; i++) s += `<line x1="${x}" y1="${y + h * i / 5}" x2="${x + w}" y2="${y + h * i / 5}" stroke="#b9a7d6"/>`; return s },
+    ctlBody: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fdf3d8" stroke="#222" stroke-width="1.8"/>`,
     done() {
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>\n${o.join('\n')}\n</svg>\n`
     }

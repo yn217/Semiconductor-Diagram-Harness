@@ -1,77 +1,112 @@
-// Direct drawing of Chan (Method B). Run: node chan.mjs -> chan.svg
-import { writeFileSync } from 'node:fs'
+// Direct drawing of Chan, concept v2 (cold restart after review-1).
+// Concept: read side (AR/R) on the left, write side (AW/W/B) on the right, descriptor row on top,
+// issue and ret side by side (their 4 nets are short horizontals), rob/wr stacked on the right of ret.
+// All control blocks (pri/dec/hold-OR) are drawn. Widths and kinds come from the IR (c.W); routes are mine.
+import { readFileSync, writeFileSync } from 'node:fs'
 import { canvas } from './lib.mjs'
-const c = canvas(1900, 1050)
-const L = [8, 4, 'start'], Rr = [-8, 4, 'end'], T = [0, 16, 'middle'], B = [0, -8, 'middle']
-const lane = (net, from, to, width, kind, lx, label) => { const f = c.ports[from], t = c.ports[to]; c.wire(net, from, [to], width, kind, [[lx, f.y], [lx, t.y]], label) }
-const w = c.wire
+import { slimMux } from './symbols.mjs'
+const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
+const c = canvas(2100, 1260); c.useIR(ir.modules.find(m => m.id === 'Chan'))
+const L = [8, 4, 'start'], Rr = [-8, 4, 'end']
+const W = (id, v, l) => c.W(id, v, l)
 
-c.raw('<rect x="20" y="20" width="1860" height="1010" rx="12" fill="#fff" stroke="#333" stroke-width="2.2"/>')
-c.text(36, 1020, 'Chan  (one DMA channel; instantiated twice as ch0 / ch1 in DMA2V2)', { bold: 1, size: 15 })
-c.group(590, 70, 830, 185, 'descriptor path')
-c.group(490, 310, 650, 230, 'read path')
-c.group(890, 590, 290, 405, 'write path', true)
+c.raw('<rect x="20" y="20" width="2040" height="1100" rx="12" fill="#fff" stroke="#333" stroke-width="2.2"/>')
+c.text(36, 1110, 'Chan: one DMA channel (ch0 / ch1 in DMA2V2). Read side left, write side right.', { bold: 1, size: 15 })
 
-for (const [n, y, d] of [['head', 45, 'out'], ['kick', 62, 'out']]) c.pin('top', n, 20, y, 'in')
-c.pin('top', 'r', 1880, 130, 'in'); c.pin('top', 'ar', 1880, 310, 'out'); c.pin('top', 'aw', 1880, 650, 'out')
-c.pin('top', 'w', 1880, 795, 'out'); c.pin('top', 'b', 1880, 950, 'in'); c.pin('top', 'done', 20, 960, 'out')
+// module pins
+for (const [n, y, d] of [['head', 50, 'in'], ['kick', 68, 'in'], ['r', 215, 'in'], ['ar', 385, 'out'], ['arv', 510, 'out'], ['argnt', 640, 'in'], ['done', 880, 'out']]) c.pin('top', n, 20, y, d)
+for (const [n, y, d] of [['awgnt', 390, 'in'], ['awv', 495, 'out'], ['aw', 650, 'out'], ['b', 760, 'in'], ['w', 865, 'out'], ['wv', 890, 'out'], ['wacc', 1060, 'in']]) c.pin('top', n, 2060, y, d)
 
-// instances
-c.inst('fetch', 'module', 1180, 90, 200, 150, c.rectBody(1180, 90, 200, 150), 'fetch', 'descriptor chain|prefetch to queue', [1280, 175])
-c.pin('fetch', 'head', 1220, 90, 'in'); c.pin('fetch', 'kick', 1260, 90, 'in'); c.pin('fetch', 'r', 1380, 110, 'in', 'r', Rr); c.pin('fetch', 'ar', 1380, 215, 'out', 'ar', Rr)
-c.pin('fetch', 'desc', 1180, 150, 'out', 'desc', L); c.pin('fetch', 'full', 1180, 120, 'in', 'full', L)
-c.inst('dq', 'fifo', 900, 100, 140, 100, c.fifoBody(900, 100, 140, 100, 4), 'dq', '4 x 304 b', [970, 150])
-c.pin('dq', 'in', 1040, 150, 'in', 'in', Rr); c.pin('dq', 'full', 1040, 120, 'out', 'full', Rr); c.pin('dq', 'out', 900, 150, 'out', 'out', L)
-c.inst('fork', 'compute', 600, 100, 200, 100, c.rectBody(600, 100, 200, 100, '#f1f1f1'), 'fork', 'cmd -> issue|meta -> retire', [700, 140])
-c.pin('fork', 'desc', 800, 150, 'in', 'desc', Rr); c.pin('fork', 'cmd', 650, 200, 'out', 'cmd', B); c.pin('fork', 'meta', 780, 200, 'out', 'meta', B)
-c.inst('issue', 'module', 500, 330, 260, 170, c.rectBody(500, 330, 260, 170), 'issue', 'burst split, slot alloc|8 slots, 16 beats|stops at descriptor end', [620, 395])
-c.pin('issue', 'cmd', 650, 330, 'in'); c.pin('issue', 'ar', 760, 345, 'out', 'ar', Rr); c.pin('issue', 'rtick', 760, 400, 'out', 'rtick', Rr); c.pin('issue', 'wtick', 760, 450, 'out', 'wtick', Rr); c.pin('issue', 'ord', 760, 480, 'out', 'ord', Rr)
-c.pin('issue', 'dne', 500, 440, 'in', 'dne', L); c.pin('issue', 'release', 500, 470, 'in', 'release', L)
-c.inst('rob', 'module', 900, 380, 220, 150, c.rectBody(900, 380, 220, 150), 'rob', 'reorder buffer|in-order drain', [1010, 450])
-c.pin('rob', 'r', 1120, 420, 'in', 'r', Rr); c.pin('rob', 'rtick', 900, 420, 'in', 'rtick', L); c.pin('rob', 'beat', 960, 530, 'out'); c.pin('rob', 'rdone', 1080, 530, 'out')
-c.inst('wr', 'module', 900, 610, 140, 110, c.rectBody(900, 610, 140, 110), 'wr', 'AW + W gen', [970, 660])
-c.pin('wr', 'beat', 960, 610, 'in'); c.pin('wr', 'wtick', 900, 650, 'in', 'wtick', L); c.pin('wr', 'aw', 1040, 640, 'out', 'aw', Rr); c.pin('wr', 'w', 1040, 690, 'out', 'w', Rr)
-c.inst('ret', 'module', 900, 790, 260, 200, c.rectBody(900, 790, 260, 200), 'ret', 'scoreboard, slot release|status write-back', [1030, 880])
-c.pin('ret', 'rdone', 1080, 790, 'in'); c.pin('ret', 'ord', 900, 830, 'in', 'ord', L); c.pin('ret', 'dmeta', 900, 870, 'in', 'dmeta', L)
-c.pin('ret', 'dne', 900, 910, 'out', 'dne', L); c.pin('ret', 'release', 900, 935, 'out', 'release', L); c.pin('ret', 'done', 900, 960, 'out', 'done', L)
-c.pin('ret', 'b', 1160, 950, 'in', 'b', Rr); c.pin('ret', 'wbaw', 1160, 830, 'out', 'wbaw', Rr); c.pin('ret', 'wbw', 1160, 880, 'out', 'wbw', Rr); c.pin('ret', 'wbsel', 1160, 920, 'out', 'wbsel', Rr)
-// muxes (trapezoids)
-c.inst('rsplit', 'demux', 1560, 80, 90, 100, c.muxPoly(1560, 80, 90, 100, 'L'), 'rsplit', 'isDesc', [1612, 138])
-c.pin('rsplit', 'r', 1650, 130, 'in'); c.pin('rsplit', 'od', 1560, 110, 'out'); c.pin('rsplit', 'or', 1560, 150, 'out')
-c.inst('armux', 'mux', 1560, 260, 90, 100, c.muxPoly(1560, 260, 90, 100, 'R'), 'armux', 'desc wins', [1608, 318])
-c.pin('armux', 'i0', 1560, 285, 'in', 'i0', L); c.pin('armux', 'i1', 1560, 335, 'in', 'i1', L); c.pin('armux', 'o', 1650, 310, 'out')
-c.inst('awmux', 'mux', 1560, 600, 90, 100, c.muxPoly(1560, 600, 90, 100, 'R'), 'awmux', 'status wins', [1608, 658])
-c.pin('awmux', 'i0', 1560, 625, 'in', 'i0', L); c.pin('awmux', 'i1', 1560, 675, 'in', 'i1', L); c.pin('awmux', 'o', 1650, 650, 'out')
-const wy = x => +(740 + (x - 1560) * 22 / 90).toFixed(2)
-c.inst('wmux', 'mux', 1560, 740, 90, 110, c.muxPoly(1560, 740, 90, 110, 'R'), 'wmux', 'sel = wbsel', [1608, 803])
-c.pin('wmux', 'i0', 1560, 765, 'in', 'i0', L); c.pin('wmux', 'i1', 1560, 825, 'in', 'i1', L); c.pin('wmux', 'o', 1650, 795, 'out'); c.pin('wmux', 'sel', 1600, wy(1600), 'in')
+const box = (id, sym, x, y, w, h, body, t, sub, tx) => c.inst(id, sym, x, y, w, h, body, t, sub, tx)
+const mod = (id, x, y, w, h, t, sub, tx) => box(id, 'module', x, y, w, h, c.rectBody(x, y, w, h), t, sub, tx)
+const ctl = (id, x, y, w, h, t, sub, tx) => box(id, 'control', x, y, w, h, c.ctlBody(x, y, w, h), t, sub, tx)
+const P = (i, n, x, y, d, lab, side) => c.pin(i, n, x, y, d, lab, side === 'R' ? Rr : side === 'L' ? L : null)
 
-// nets
-w('head', 'top.head', ['fetch.head'], 48, 'address', [[1220, 45]]); w('kick', 'top.kick', ['fetch.kick'], 1, 'control', [[1260, 62]], ['kick', 300, 22])
-w('r', 'top.r', ['rsplit.r'], 136, 'data'); w('rd', 'rsplit.od', ['fetch.r'], 136, 'data')
-w('rr', 'rsplit.or', ['rob.r'], 136, 'data', [[1520, 150], [1520, 420]])
-w('dar', 'fetch.ar', ['armux.i0'], 66, 'data', [[1450, 215], [1450, 285]]); w('rar', 'issue.ar', ['armux.i1'], 66, 'data', [[1500, 345], [1500, 335]])
-w('ar', 'armux.o', ['top.ar'], 66, 'data')
-w('desc', 'fetch.desc', ['dq.in'], 304, 'data'); w('dfull', 'dq.full', ['fetch.full'], 1, 'control'); w('dout', 'dq.out', ['fork.desc'], 304, 'data')
-w('cmd', 'fork.cmd', ['issue.cmd'], 128, 'data'); w('meta', 'fork.meta', ['ret.dmeta'], 96, 'data', [[780, 290], [470, 290], [470, 870]])
-lane('rtick', 'issue.rtick', 'rob.rtick', 16, 'data', 830); lane('wtick', 'issue.wtick', 'wr.wtick', 96, 'data', 850); lane('ord', 'issue.ord', 'ret.ord', 4, 'data', 800)
-w('beat', 'rob.beat', ['wr.beat'], 129, 'data'); w('rdone', 'rob.rdone', ['ret.rdone'], 5, 'data')
-lane('daw', 'wr.aw', 'awmux.i0', 66, 'data', 1400); lane('dw', 'wr.w', 'wmux.i0', 145, 'data', 1420)
-lane('sa', 'ret.wbaw', 'awmux.i1', 66, 'data', 1440); lane('sw', 'ret.wbw', 'wmux.i1', 145, 'data', 1460)
-w('aw', 'awmux.o', ['top.aw'], 66, 'data'); w('w', 'wmux.o', ['top.w'], 145, 'data'); w('b', 'top.b', ['ret.b'], 7, 'data')
-w('done', 'ret.done', ['top.done'], 4, 'control')
-w('dne', 'ret.dne', ['issue.dne'], 1, 'control', [[440, 910], [440, 440]]); w('release', 'ret.release', ['issue.release'], 3, 'control', [[420, 935], [420, 470]])
-w('wbsel', 'ret.wbsel', ['wmux.sel'], 1, 'control', [[1520, 920], [1520, 722], [1600, 722]])
+// ---- left cluster: AR / R side
+slimMux(c, { id: 'rsplit', kind: 'demux', x: 110, y: 160, h: 110, wide: 'R', wideP: [['od', 30, 'out'], ['or', 80, 'out']], narrowP: [['r', 55, 'in']], title: 'rsplit' })
+slimMux(c, { id: 'armux', kind: 'mux', x: 110, y: 330, h: 110, wide: 'R', wideP: [['i0', 25, 'in'], ['i1', 85, 'in']], narrowP: [['o', 55, 'out']], edgeP: [['sel', 15, 'bottom', 'in']], title: 'armux' })
+ctl('arpri', 110, 480, 110, 80, 'arpri', 'desc wins', [165, 525])
+P('arpri', 'v', 110, 510, 'out'); P('arpri', 'dv', 220, 500, 'in'); P('arpri', 'rv', 220, 525, 'in'); P('arpri', 'sel', 125, 480, 'out')
+ctl('ardec', 110, 600, 110, 90, 'ardec', 'grant to source', [165, 650])
+P('ardec', 'gnt', 110, 640, 'in'); P('ardec', 'sel', 220, 620, 'in'); P('ardec', 'advd', 220, 650, 'out'); P('ardec', 'advr', 220, 672, 'out')
 
-// notes
-c.text(40, 520, 'Notes', { bold: 1, size: 14 })
-;['Not drawn: valid / grant / accept handshakes (arv, awv, wv, argnt,', 'awgnt, wacc, dgnt, rgnt, agd, ags, wad, was), busy (bz), cid.',
-  'armux: descriptor fetch AR wins over data AR (arpri).', 'awmux: status write-back AW wins over data AW (awpri).',
-  'wmux: wbsel selects status W while write-back is active.', 'rsplit: R beats by ID isDesc bit -> fetch or rob.',
-  'issue stops at the end of a descriptor until its status B', 'has returned (dne): status AW/W never interleave with data.',
-  'dq full stops descriptor fetch; ticket queue full stops issue', '(hold, not drawn).',
-  'meta (96 b) is read by ret at descriptor end; release (3 b)', 'frees one read slot per committed burst.'].forEach((t, i) => c.text(40, 545 + i * 20, t, { size: 12.5 }))
-c.raw('<line x1="40" y1="800" x2="90" y2="800" stroke="#1f5fbf" stroke-width="3.2"/>'); c.text(98, 804, 'data bus', { size: 12 })
-c.raw('<line x1="40" y1="822" x2="90" y2="822" stroke="#1a8a4a" stroke-width="3.2"/>'); c.text(98, 826, 'address', { size: 12 })
-c.raw('<line x1="40" y1="844" x2="90" y2="844" stroke="#777" stroke-width="1.3" stroke-dasharray="5 3"/>'); c.text(98, 848, 'control', { size: 12 })
+// ---- descriptor row
+mod('fetch', 360, 90, 200, 190, 'fetch', 'descriptor chain|prefetch to dq', [460, 180])
+P('fetch', 'head', 400, 90, 'in'); P('fetch', 'kick', 450, 90, 'in'); P('fetch', 'r', 360, 130, 'in', 'r', 'L'); P('fetch', 'ar', 360, 170, 'out', 'ar', 'L'); P('fetch', 'arv', 360, 210, 'out', 'arv', 'L'); P('fetch', 'gnt', 360, 250, 'in', 'gnt', 'L')
+P('fetch', 'desc', 560, 130, 'out', 'desc', 'R'); P('fetch', 'dv', 560, 160, 'out', 'dv', 'R'); P('fetch', 'full', 560, 190, 'in', 'full', 'R')
+box('dq', 'fifo', 650, 100, 130, 120, c.fifoBody(650, 100, 130, 120, 4), 'dq', '4 x 304 b', [715, 175])
+P('dq', 'in', 650, 130, 'in'); P('dq', 'push', 650, 160, 'in'); P('dq', 'full', 650, 190, 'out'); P('dq', 'out', 780, 130, 'out'); P('dq', 'empty', 780, 160, 'out'); P('dq', 'pop', 780, 190, 'in')
+box('fork', 'compute', 880, 100, 170, 120, c.rectBody(880, 100, 170, 120, '#f1f1f1'), 'fork', 'cmd, meta', [965, 150])
+P('fork', 'desc', 880, 130, 'in'); P('fork', 'cmd', 900, 220, 'out'); P('fork', 'meta', 1000, 220, 'out')
+
+// ---- issue and ret side by side
+mod('issue', 620, 360, 240, 170, 'issue', 'burst split, 8 slots|stops at descriptor end', [740, 450])
+for (const [n, x] of [['ce', 640], ['cmd', 675]]) P('issue', n, x, 360, 'in'); P('issue', 'pop', 710, 360, 'out'); P('issue', 'rtick', 745, 360, 'out'); P('issue', 'wtick', 780, 360, 'out'); P('issue', 'hold', 815, 360, 'in')
+P('issue', 'ar', 620, 390, 'out', 'ar', 'L'); P('issue', 'arv', 620, 420, 'out', 'arv', 'L'); P('issue', 'gnt', 620, 450, 'in', 'gnt', 'L')
+P('issue', 'ord', 860, 400, 'out', 'ord', 'R'); P('issue', 'release', 860, 440, 'in', 'rel', 'R'); P('issue', 'rv', 860, 470, 'in', 'rv', 'R'); P('issue', 'dne', 860, 500, 'in', 'dne', 'R')
+mod('ret', 960, 360, 280, 600, 'ret', 'scoreboard, slot release|status write-back', [1100, 640])
+P('ret', 'dmeta', 1000, 360, 'in'); P('ret', 'mv', 1100, 360, 'in'); P('ret', 'tfull', 1200, 360, 'out')
+P('ret', 'ord', 960, 400, 'in', 'ord', 'L'); P('ret', 'release', 960, 440, 'out', 'rel', 'L'); P('ret', 'rv', 960, 470, 'out', 'rv', 'L'); P('ret', 'dne', 960, 500, 'out', 'dne', 'L'); P('ret', 'done', 960, 880, 'out', 'done', 'L')
+P('ret', 'rdone', 1240, 460, 'in', 'rdone', 'R'); P('ret', 'b', 1240, 760, 'in', 'b', 'R'); P('ret', 'wbaw', 1240, 790, 'out', 'wbaw', 'R'); P('ret', 'wbawv', 1240, 812, 'out', 'wbawv', 'R')
+P('ret', 'wbw', 1240, 885, 'out', 'wbw', 'R'); P('ret', 'wbwv', 1240, 910, 'out', 'wbwv', 'R'); P('ret', 'wbsel', 1240, 945, 'out', 'wbsel', 'R')
+P('ret', 'sgnt', 1100, 960, 'in'); P('ret', 'swadv', 1160, 960, 'in')
+
+// ---- rob (opaque here; see rob.svg) and wr
+mod('rob', 1360, 360, 220, 180, 'rob', 'reorder buffer|(see rob.svg)', [1470, 450])
+P('rob', 'r', 1360, 380, 'in', 'r', 'L'); P('rob', 'rtick', 1360, 420, 'in', 'rtick', 'L'); P('rob', 'rdone', 1360, 460, 'out', 'rdone', 'L')
+P('rob', 'tfull', 1450, 360, 'out'); P('rob', 'beat', 1420, 540, 'out'); P('rob', 'stall', 1500, 540, 'in')
+mod('wr', 1360, 620, 200, 130, 'wr', 'AW + W generator|data buffer', [1450, 690])
+P('wr', 'beat', 1420, 620, 'in'); P('wr', 'dfull', 1500, 620, 'out'); P('wr', 'tfull', 1540, 620, 'out'); P('wr', 'wtick', 1360, 660, 'in', 'wtick', 'L')
+for (const [n, y, d] of [['agn', 640, 'in'], ['aw', 660, 'out'], ['awv', 680, 'out'], ['w', 700, 'out'], ['wv', 720, 'out'], ['wadv', 740, 'in']]) P('wr', n, 1560, y, d, n, 'R')
+// hold OR
+ctl('hor', 1560, 200, 120, 100, 'hor', 'any ticket Q full', [1620, 255])
+P('hor', 'rf', 1560, 230, 'in'); P('hor', 'tf', 1560, 255, 'in'); P('hor', 'wf', 1600, 300, 'in'); P('hor', 'hold', 1620, 200, 'out')
+
+// ---- right cluster: AW / W side
+ctl('awdec', 1760, 360, 110, 90, 'awdec', 'grant to source', [1810, 410])
+P('awdec', 'gnt', 1870, 390, 'in'); P('awdec', 'sel', 1830, 450, 'in'); P('awdec', 'advd', 1760, 400, 'out'); P('awdec', 'advs', 1760, 430, 'out')
+ctl('awpri', 1760, 470, 110, 80, 'awpri', 'status wins', [1815, 515])
+P('awpri', 'vd', 1760, 490, 'in'); P('awpri', 'vs', 1760, 520, 'in'); P('awpri', 'v', 1870, 495, 'out'); P('awpri', 'sel', 1870, 525, 'out')
+slimMux(c, { id: 'awmux', kind: 'mux', x: 1760, y: 600, h: 100, wide: 'L', wideP: [['i0', 25, 'in'], ['i1', 75, 'in']], narrowP: [['o', 50, 'out']], edgeP: [['sel', 15, 'top', 'in']], title: 'awmux' })
+slimMux(c, { id: 'wmux', kind: 'mux', x: 1760, y: 800, h: 130, wide: 'L', wideP: [['i0', 30, 'in'], ['v0', 55, 'in'], ['i1', 85, 'in'], ['v1', 110, 'in']], narrowP: [['o', 65, 'out'], ['vo', 90, 'out']], edgeP: [['sel', 15, 'bottom', 'in']], title: 'wmux', titleBelow: 1 })
+ctl('wdec', 1760, 975, 110, 100, 'wdec', 'accept to source', [1815, 1025])
+P('wdec', 'sel', 1760, 1000, 'in'); P('wdec', 'advd', 1760, 1030, 'out'); P('wdec', 'advs', 1760, 1055, 'out'); P('wdec', 'vo', 1870, 1020, 'in'); P('wdec', 'acc', 1870, 1060, 'in')
+
+// ---- nets: boundary
+W('head', [[[400, 50]]]); W('kick', [[[450, 68]]]); W('r'); W('ar'); W('arvo'); W('argnt'); W('done'); W('awgnt'); W('awvo'); W('aw'); W('b'); W('w'); W('wvo', [null, [[1900, 890], [1900, 1020]]]); W('wacc')
+// ---- AR side
+W('rd', [[[280, 190], [280, 130]]]); W('dar', [[[310, 170], [310, 355]]]); W('rar', [[[560, 390], [560, 415]]])
+W('dvf', [[[290, 210], [290, 500]]]); W('rvf', [[[540, 420], [540, 525]]])
+W('arsel', [null, [[125, 462], [250, 462], [250, 620]]])
+W('dgnt', [[[270, 650], [270, 250]]]); W('rgnt', [[[330, 672], [330, 450]]])
+// ---- descriptor row
+W('desc'); W('dv'); W('dfull'); W('dout'); W('cmd', [[[900, 240], [675, 240]]]); W('meta')
+W('dqe', [[[795, 160], [795, 265], [640, 265]], 'skip'])
+W('ldp', [[[710, 255], [830, 255], [830, 190]], [[710, 345], [1100, 345]]])
+W('rr', [[[230, 240], [230, 295], [1330, 295], [1330, 380]]])
+W('hold', [[[1620, 75], [815, 75]]])
+// ---- issue / ret / rob / wr
+W('ord'); W('release'); W('rvr'); W('dne')
+W('rtick', [[[745, 329], [1345, 329], [1345, 420]]]); W('wtick', [[[780, 312], [1315, 312], [1315, 660]]])
+W('rdone'); W('beat'); W('stall')
+W('tfr', [[[1450, 230]]]); W('tfw', [[[1540, 580], [1600, 580]]]); W('tft', [[[1200, 255]]])
+// ---- write side
+W('daw', [[[1700, 660], [1700, 625]]]); W('sa', [[[1690, 790], [1690, 675]]])
+W('awvd', [[[1625, 680], [1625, 490]]]); W('awvs', [[[1670, 812], [1670, 520]]])
+W('awsel', [[[1895, 525], [1895, 580], [1775, 580]], [[1895, 525], [1895, 462], [1830, 462]]])
+W('agd', [[[1640, 400], [1640, 640]]]); W('ags', [[[1660, 430], [1660, 1000], [1100, 1000]]])
+W('dw', [[[1720, 700], [1720, 830]]]); W('sw'); W('wvd', [[[1710, 720], [1710, 855]]]); W('wvs')
+W('wbsel', [[[1775, 945]], [[1700, 945], [1700, 1000]]])
+W('wad', [[[1650, 1030], [1650, 740]]]); W('was', [[[1160, 1055]]])
+
+c.omit('tkv', 'ticket valid strobe of rtick/wtick/ord (3 sinks); travels with the three ticket buses')
+c.omit('bvn', 'beat valid of rob.beat into wr; travels with beat')
+c.omit('cidn,inst:cid', 'constant channel id (parameter chan_id) fan-out to fetch/issue/wr/ret')
+c.omit('fb,rb,busy,dqe:bz.de,inst:bz', 'busy status reduction (fetch busy, queue not empty, retire busy) to top busy; not structural')
+
+c.text(40, 1135, 'Notes', { bold: 1, size: 14 })
+;['rsplit: R beats by ID bit isDesc: descriptor beats to fetch (rd), data beats to rob (rr).   armux: arpri picks descriptor AR over data AR; ardec returns the grant (dgnt / rgnt).',
+  'awmux: awpri picks status AW over data AW; awdec returns the grant (agd / ags).   wmux: wbsel (ret) selects status W while write-back runs; wdec returns accepted beats (wad / was).',
+  'hor: OR of the three ticket-queue full flags (tfr, tfw, tft) stops issue (hold).   issue stops at the end of a descriptor until ret returns dne (status B seen).   rv strobes a slot release; release carries the slot.',
+  'Omitted (declared in the SVG): ticket valid tkv, beat valid bvn, constant channel id cidn, busy chain.'].forEach((t, i) => c.text(40, 1158 + i * 20, t, { size: 12.5 }))
 writeFileSync(new URL('./chan.svg', import.meta.url), c.done())

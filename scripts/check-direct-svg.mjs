@@ -10,6 +10,7 @@
 //       <polygon class="arrow" data-tip="x,y" points="tip,b1,b2"/>   one per sink, tip = sink pin, pointing along the last segment
 //       <text class="wlabel">... N</text>        last number = width
 //   </g>
+//   <g class="omitted" data-items="net,net:inst.port,inst:id" data-reason="..."/>  every IR control net / control sink / instance that is NOT drawn must be declared here with a reason
 //   optional <circle class="junction" cx cy>: a dot is allowed only where the wires meeting are the same net.
 // Non-control IR nets must all be drawn (exact endpoints/widths). Drawn control nets are verified but not required.
 import { readFileSync } from 'node:fs'
@@ -23,7 +24,7 @@ const svg = readFileSync(svgPath, 'utf8')
 
 // ---- tiny XML scan (flat, well-formed SVG)
 const attrs = s => { const a = {}; for (const m of s.matchAll(/([\w:-]+)="([^"]*)"/g)) a[m[1]] = m[2]; return a }
-const nets = [], insts = [], ports = {}, texts = [], junctions = []
+const nets = [], insts = [], ports = {}, texts = [], junctions = [], omits = []
 let curNet = null, curInst = null
 const re = /<(\/?)([A-Za-z]+)([^>]*?)(\/?)>|([^<]+)/g
 let mm, lastText = null
@@ -33,6 +34,7 @@ while ((mm = re.exec(svg))) {
   if (tag === 'text') { if (close) { lastText = null } else { lastText = { a, content: '', net: curNet && curNet.id }; texts.push(lastText); if (self) lastText = null } continue }
   if (close) { if (tag === 'g') { if (curNet && curNet.depth-- === 0) curNet = null; else if (curInst && curInst.depth-- === 0) curInst = null } continue }
   if (tag === 'g') {
+    if ((a.class || '') === 'omitted') { omits.push(a); continue }
     if (a['data-net'] !== undefined) curNet = { id: a['data-net'], a, wires: [], arrows: [], depth: 0 }, nets.push(curNet)
     else if (a['data-inst'] !== undefined) curInst = { id: a['data-inst'], a, depth: 0 }, insts.push(curInst)
     else if (curNet) curNet.depth++; else if (curInst) curInst.depth++
@@ -188,10 +190,21 @@ for (const j of junctions) {
 for (const t of texts) { const fs = +(t.a['font-size'] || 16); if (fs < 12) err(`text "${t.content.trim().slice(0, 30)}" has font-size ${fs} < 12`) }
 
 // ---- report
+const omitted = new Set(), omitReason = {}
+for (const o of omits) { const items = (o['data-items'] || '').split(',').map(x => x.trim()).filter(Boolean); if (!(o['data-reason'] || '').trim()) err('omitted declaration without reason: ' + o['data-items']); for (const i of items) { omitted.add(i); omitReason[i] = o['data-reason'] } }
+for (const r of mod.nets) {
+  if (r.kind !== 'control') continue
+  const n = nets.find(q => q.id === r.id)
+  if (!n) { if (!omitted.has(r.id)) err(`control net ${r.id} neither drawn nor declared omitted`); continue }
+  const to = (n.a['data-to'] || '').split(',')
+  for (const t of r.sinks.map(ep)) if (!to.includes(t) && !omitted.has(r.id + ':' + t) && !omitted.has(r.id)) err(`control net ${r.id}: sink ${t} neither drawn nor declared omitted`)
+}
+for (const it of mod.instances) if (!boxes.some(b => b.id === it.id) && !omitted.has('inst:' + it.id)) err(`instance ${it.id} neither drawn nor declared omitted`)
+for (const o of omitted) if (!o.startsWith('inst:') && !o.includes(':')) { if (drawn.includes(o)) notes.push(`${o} is declared omitted but drawn`) }
 const ctlNot = mod.nets.filter(n => n.kind === 'control' && !drawn.includes(n.id)).map(n => n.id)
 console.log(`module ${modId}: ${required.length} required non-control nets, ${drawn.length} drawn (${drawn.filter(d => irNets[d] && irNets[d].kind === 'control').length} control), ${boxes.length} boxes, ${Object.keys(ports).length} pins`)
-console.log(`control nets not drawn (not required, NOT_CHECKED): ${ctlNot.length}${ctlNot.length ? ' -> ' + ctlNot.join(' ') : ''}`)
-console.log('NOT_CHECKED: visual quality (label overlap on text, readability), semantic correctness of the circuit, wire crossing count');
+console.log(`control nets declared omitted: ${ctlNot.filter(x => omitted.has(x)).length} of ${ctlNot.length} undrawn${ctlNot.length ? ' -> ' + ctlNot.join(' ') : ''}`)
+console.log('NOT_CHECKED: visual quality (label/text overlap, readability), semantic correctness of the circuit, crossing count, whether declared omissions are acceptable');
 for (const n of notes) console.log('note: ' + n)
 if (errors.length) { console.log(`ERRORS: ${errors.length}`); for (const e of errors) console.log('  ' + e); process.exit(1) }
 console.log('ERRORS: 0')

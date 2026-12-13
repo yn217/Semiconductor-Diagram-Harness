@@ -41,3 +41,37 @@ Concept-level redesign would be: expand Chan with sub-module internals as one-le
 - Hidden control (valid/grant/handshake) must be said in a note; otherwise readers assume back-pressure does not exist.
 - Mechanical geometry checking (pin = wire end, arrow at sink, no collinear overlap, symbol vs IR type) finds drawing mistakes the eye misses (the arg1/r0 overlap) but cannot judge readability; label collisions and symbol choice stay with the image review.
 - Direct drawing by hand scales to ~10 boxes and ~30 nets per view; Chan with its 11 boxes took as long as the top. A third level (Fetch/Issue/Rob/WrGen/Retire) would need the bundle representation.
+
+# Review-1 response (rounds 4-5, Designer decisions)
+Before images kept: `rounds/top-r3-before-slim.png` (top before slim muxes), `rounds/chan-r3-old-concept.png` (old Chan concept). Current: top.png, chan.png, rob.png.
+
+## Round 4 - level decisions
+| Finding | Level | Action |
+|---|---|---|
+| Chan omits hold-OR, arpri/arsel, ardec, rv, awmux select driver | blocks + view | Chan cold restart: all control blocks drawn (arpri, ardec, awpri, awdec, wdec, hor) with their nets (arsel, dgnt, rgnt, awsel, agd, ags, wad, was, hold, tfr/tfw/tft, rvr, awvd/awvs/awvo, wvd/wvs/wvo, dvf, rvf). 58 of 64 Chan nets drawn. |
+| `release . 3` vs IR | checker + drawing | Analysis: the IR has BOTH `Chan:release` (ret.release -> issue.release, 3 bit slot id) and `Chan:rvr` (ret.rv -> issue.rv, 1 bit strobe). The old picture drew release=3 correctly (checker verified the width), but did NOT draw rvr: control nets were optional in the checker, so an omitted one passed. Fix: checker is now strict about control nets and instances: each must be drawn or declared in `<g class="omitted" data-items=... data-reason=...>` with a reason (negative tests: removing rvr, or an undeclared tkv, now fails). Drawing: both release (3) and rvr (1) drawn. |
+| Rob opaque | view | new `rob.svg` (8 instances, 23 nets, checker 0 errors): rdec, rob RAM, valid bits, order Q, drain, pack, skid, xfer; shows what clears the complete bit (drain.pop/rslot -> valid.clv/clr). |
+| meta/dne/release run the whole left side | grouping/concept | issue and ret are now side by side; ord/release/rv/dne are 100 px straight horizontals; fork sits above both so cmd and meta are short drops; descriptor row left-to-right; read-side blocks (rsplit/armux/arpri/ardec) left, write-side (awpri/awdec/awmux/wmux/wdec) right. |
+| Labels on wires, grants along buses | wire | top: grant and data verticals kept apart as before; label offsets per net. |
+| oversized boxes top | blocks | channel boxes 170 -> 110 high; w_ord narrowed. |
+| wbsel loop long | wire | wbsel now leaves ret bottom-right directly under the wmux. |
+
+Rule from the coordinator (docs/38 section 7): slim mux/demux. Done at symbol level in one shared module `symbols.mjs` (`slimMux`, fixed width 30, height follows pins, title beside the symbol); used by top (w_mux, r_dmx, b_dmx) and Chan (rsplit, armux, awmux, wmux). Port circles are invisible now (data-port elements kept for the checker). Demux convention also fixed: input on the narrow side (the first top.svg drew demuxes with the input on the wide side).
+
+## Round 5 (check + readback of own pictures)
+All three checkers 0 errors. Self-readback of chan.png: doorbell kick->fetch, hold from hor to issue top, priority sel from arpri to armux, rv strobe ret->issue, Rob drain.pop -> valid.clv/clr in rob.svg: all traceable.
+
+## Remaining weaknesses (honest)
+- Chan is dense (58 nets); about 25 crossings; control labels collide in the lower right (awvd/awvs/agd/ags/wad lanes at x=1620-1670 are 10 px apart).
+- `ret` is a tall, mostly empty box (pins spread over 600 px); `rob` is still opaque inside chan.svg (its detail is the separate rob.svg); wr hides its data buffer and the AW/W generators.
+- Channel boxes in top are still 700 px wide because their 7 AXI pins are spread to match the block staircase.
+- Declared omissions (reviewer to judge): tkv, bvn (valid strobes of ticket/beat buses), cidn, busy chain; top: arv/awv/wv/wa, bz.
+- dqe has one of two sinks drawn (bz omitted).
+- Checker cannot see label collisions or judge crossings.
+
+## Transferable lessons (additions)
+- If a checker treats a class of items as optional, omissions pass silently; make omission an explicit, reasoned declaration in the artifact so a reviewer can audit it.
+- A feedback loop (issue -> ... -> ret -> issue) should be drawn with the two ends adjacent; put the producer of the bundle that fans out (fork) above both so neither crosses the other.
+- Split by side of the interface (read side / write side) when two groups of control blocks mirror each other; it keeps each decoder next to the mux it serves.
+- Opaque boxes with an internal loop (ROB) need their own view; do not try to inline them.
+- Symbols belong in one shared module; fixing the demux convention or width once fixed all pictures.
