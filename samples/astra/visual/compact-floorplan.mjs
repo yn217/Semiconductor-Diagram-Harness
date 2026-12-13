@@ -156,17 +156,18 @@ function build(plan, gap, pitch, reverseOrder) {
     f.queues.forEach((q, i) => {
       const { w, h } = nodes[q]
       const tangent = plan.adjacentQueues && f.queues.length === 1
+      const queueGap = plan.queueGap?.[key] ?? 53
       const step = (i - (f.queues.length - 1) / 2) * ((ns ? w : h) + 22)
       const originX = tangent
         ? cx +
           (side === 'N' || side === 'E' ? -1 : 1) * (hub.w / 2 + w / 2 + 45)
         : ns
           ? cx + step
-          : cx + dir * (hub.w / 2 + w / 2 + 53)
+          : cx + dir * (hub.w / 2 + w / 2 + queueGap)
       const originY = tangent
         ? cy
         : ns
-          ? cy + dir * (hub.h / 2 + h / 2 + 53)
+          ? cy + dir * (hub.h / 2 + h / 2 + queueGap)
           : cy + step
       place(q, originX, originY)
     })
