@@ -33,3 +33,18 @@ The probe isolates multiple handoff gaps rather than one “bad router” cause.
 These findings support a Diagram Architect → Visual Planner → Executor boundary, but they do not demonstrate autonomous Agent planning. The C1 coordinates were hand-authored and this probe uses targeted view transforms. They also do not justify replacing the source Circuit IR or hiding logical groups globally.
 
 Next required work: a general view adapter that separates concise visible labels from engineering metadata; allows group frames to be split/omitted per view while retaining group membership; passes ordered array and bundle-member maps to an Engine that can reserve shared trunks/taps; and returns routing-capacity diagnostics to the Visual Planner for structural replanning. Compare the resulting PNG to direct R7 and require independent image readback plus endpoint/width checks.
+
+
+## Targeted router diagnosis: two refill routes
+
+A four-waypoint explicit route was added for `t_b2fill` while leaving all other Nets to the current auto-router. The Engine accepted that path and proceeded to fail later at `t_b3fill`. A second four-waypoint route was then placed on a separate channel for `t_b3fill`; the Engine accepted both and proceeded to fail later at `t_b1req`. Reproduce the two-route probe from a fresh copy with:
+
+```powershell
+node samples/astra/l2c-v2-r4/prepare-current-engine-plan-probe.mjs
+node samples/astra/l2c-v2-r4/add-explicit-fill-route-probes.mjs
+node harness/cli.js generate samples/astra/l2c-v2-r4/artifacts/plan-engine-c1/repro-input samples/astra/l2c-v2-r4/artifacts/plan-engine-c1/current-main-explicit-fills-r2
+```
+
+The exact endpoint anchors and independent waypoints are in [`explicit-fill-route-probe.json`](explicit-fill-route-probe.json); the captured run is [`current-main-explicit-fills-r2/validation.json`](current-main-explicit-fills-r2/validation.json). `findRoute` in `harness/router.js` enumerates candidates with at most three intermediate waypoints. These accepted refill paths each have four intermediate waypoints (four orthogonal bends). This establishes that the selected candidate geometry needs route complexity outside the current search shape for those two refill Nets, while the Engine accepts explicit paths that fit around the Bank obstacles and preserve Net separation. The next automatic failure (`t_b1req`) means this diagnostic did not yield a complete image.
+
+The two source corridors cannot be drawn as an overlapping common electrical segment: the route validator treats the separate Net IDs independently, and would reject overlapping same-direction wires. A visual indexed-bundle spine therefore needs an explicit non-electrical grouping/expansion model; simply drawing one line and branching it would misstate the circuit. No SVG/PNG or visual verdict is claimed for this partial-route experiment.

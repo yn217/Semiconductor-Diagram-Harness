@@ -1,0 +1,70 @@
+{
+  "base_variant": "prepare-current-engine-plan-probe.mjs",
+  "router": "current main orthogonal Engine; auto-route all unspecified Nets",
+  "explicit_routes": {
+    "t_b2fill": {
+      "source": "fdemux.o2",
+      "sink": "b2.fill",
+      "source_pin": [
+        712,
+        110
+      ],
+      "sink_pin": [
+        1120,
+        738
+      ],
+      "waypoints": [
+        [
+          712,
+          130
+        ],
+        [
+          1220,
+          130
+        ],
+        [
+          1220,
+          700
+        ],
+        [
+          1120,
+          700
+        ]
+      ],
+      "bends": 4
+    },
+    "t_b3fill": {
+      "source": "fdemux.o3",
+      "sink": "b3.fill",
+      "source_pin": [
+        736,
+        110
+      ],
+      "sink_pin": [
+        1120,
+        968
+      ],
+      "waypoints": [
+        [
+          736,
+          150
+        ],
+        [
+          1260,
+          150
+        ],
+        [
+          1260,
+          930
+        ],
+        [
+          1120,
+          930
+        ]
+      ],
+      "bends": 4
+    }
+  },
+  "separate_net_corridors": true,
+  "reason": "Keep each independent Net on a distinct source corridor; no shared electrical junction is introduced."
+}
