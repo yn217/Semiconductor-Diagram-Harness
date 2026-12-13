@@ -1,0 +1,294 @@
+[
+  {
+    "module_id": "NOC5",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 10,
+      "parallel": 2,
+      "shared": 1,
+      "mux_tree": 0,
+      "bank_array": 2,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 1,
+      "hierarchy": 2
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "oN",
+        "boundary_txN"
+      ],
+      [
+        "oS",
+        "boundary_txS"
+      ],
+      [
+        "oW",
+        "boundary_txW"
+      ],
+      [
+        "oE",
+        "boundary_txE"
+      ],
+      [
+        "oL",
+        "boundary_txL"
+      ],
+      [
+        "boundary_rxN",
+        "iN"
+      ],
+      [
+        "boundary_rxS",
+        "iS"
+      ],
+      [
+        "boundary_rxW",
+        "iW"
+      ],
+      [
+        "boundary_rxE",
+        "iE"
+      ],
+      [
+        "boundary_rxL",
+        "iL"
+      ]
+    ],
+    "parallel": [
+      {
+        "kind": "chain",
+        "signature": "module/boundary",
+        "lanes": [
+          "oN..boundary_txN",
+          "oS..boundary_txS",
+          "oW..boundary_txW",
+          "oE..boundary_txE",
+          "oL..boundary_txL"
+        ]
+      },
+      {
+        "kind": "chain",
+        "signature": "boundary/module",
+        "lanes": [
+          "boundary_rxN..iN",
+          "boundary_rxS..iS",
+          "boundary_rxW..iW",
+          "boundary_rxE..iE",
+          "boundary_rxL..iL"
+        ]
+      }
+    ],
+    "shared": [
+      {
+        "id": "x",
+        "consumers": [
+          "oE",
+          "oL",
+          "oN",
+          "oS",
+          "oW"
+        ]
+      }
+    ],
+    "merge_nodes": [
+      "x"
+    ],
+    "branch_nodes": [
+      "x"
+    ],
+    "mux_tree": [],
+    "bank_array": [
+      {
+        "module": "Ingress",
+        "instances": [
+          "iN",
+          "iS",
+          "iW",
+          "iE",
+          "iL"
+        ]
+      },
+      {
+        "module": "Egress",
+        "instances": [
+          "oN",
+          "oS",
+          "oW",
+          "oE",
+          "oL"
+        ]
+      }
+    ],
+    "cdc_nets": [],
+    "many_to_many": [
+      "x"
+    ],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "Ingress",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 1,
+      "shared": 1,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 2,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_rx",
+        "ff"
+      ]
+    ],
+    "parallel": [
+      {
+        "kind": "group",
+        "signature": "fifo/compute",
+        "lanes": [
+          "lane0",
+          "lane1"
+        ]
+      }
+    ],
+    "shared": [
+      {
+        "id": "demux",
+        "consumers": [
+          "q0",
+          "q1"
+        ]
+      }
+    ],
+    "merge_nodes": [
+      "mux"
+    ],
+    "branch_nodes": [
+      "demux",
+      "q0",
+      "q1"
+    ],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "Egress",
+    "kinds": {
+      "feedback": 2,
+      "broadcast": 2,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 1,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [
+        [
+          "add0",
+          "cnt0"
+        ],
+        [
+          "add1",
+          "cnt1"
+        ]
+      ],
+      "nets": [
+        "count0>add0.count0",
+        "count1>add1.count1"
+      ]
+    },
+    "broadcast": [
+      {
+        "net": "count0",
+        "sinks": [
+          "add0",
+          "nz0"
+        ]
+      },
+      {
+        "net": "count1",
+        "sinks": [
+          "add1",
+          "nz1"
+        ]
+      }
+    ],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_out",
+        "pipe",
+        "boundary_tx"
+      ]
+    ],
+    "parallel": [
+      {
+        "kind": "group",
+        "signature": "compute/register/compute",
+        "lanes": [
+          "vc0",
+          "vc1"
+        ]
+      }
+    ],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [
+      "cnt0",
+      "cnt1"
+    ],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  }
+]

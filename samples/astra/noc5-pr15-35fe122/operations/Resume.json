@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1",
+  "id": "Resume",
+  "operation": "Resume",
+  "base_layout_hash": "18aa2eb79a4feb8ad03fce5e12ce41fd03abe9ca76c378d42ce3777648f149bc",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "headL"
+      ],
+      "text": "Held until credit returns",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "outE"
+      ],
+      "text": "Grant local",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "txE"
+      ],
+      "text": "Consume returned credit",
+      "predecessors": [
+        "s2"
+      ]
+    }
+  ]
+}
