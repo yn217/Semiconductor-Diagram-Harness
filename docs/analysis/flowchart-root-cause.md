@@ -32,6 +32,19 @@
 | MAC “Two parallel lanes” | main `examples/mac/circuit.json`, `examples/mac/operations.json`, `docs/previews/mac.svg` | `source` と `assumptions` はsynthetic/illustrativeを明記。RAM、FF、MACのlaneとreductionが主で、制御・選択、詳細な乗算器構造などは示されない。従って図が簡略なpipeline説明に見える一部は、入力抽象度・情報範囲の選択による。添付画像のrun metadataは未特定。 |
 | AXI Crossbar / DMA2 / L2C / NOC5 | Claude branch `7db6dc7` とPR #15の例、`examples/{axi-xbar,dma2-v2,l2c-v2,noc5-v2}` | `understanding.md`と新IRがあるが、これらはmain `8a59010`には含まれない。添付画像と1:1対応するrun/PNG/IR hashは今のところ特定できない。AXI XbarではDesigner候補c1-c3の計画ファイルは存在し、コミット時ログには3案unroutableとある。 |
 
+### Claude候補 `7db6dc7` の追加照合（P0比較）
+
+これは最新候補の既存成果物を読み直したもので、独立に生成・検査を再実行した結果ではない。
+
+| 回路／画像 | 同定できた情報 | 視覚上の読み取りと含意 |
+|---|---|---|
+| L2C-1 Detail / Indexed | [独立評価記録](../../samples/astra/l2c-review-7db6dc7/review-2026-12-13.md)、同一IRコピー、Detail/IndexedのSVG/PNG/Layout/quality/validationあり。CLIは`examples/l2c`に対し`--auto`と`--view indexed`。indexed mono画像も保存。 | DetailはBankを横一列に置き、4転送系統をそれぞれ個別配線。Bankと共有仲裁器の物理的関係は現れるが、中央通路の配線密度・幅ラベルの反復で追跡しづらい。IndexedはBank列、BundleのN×Wとmember indexを持つが、トランク交差・長経路・図面積が増加。配置差だけで「フローチャート」問題を解くのではなく、View粒度・共有資源・信号群の同時設計が必要。これは実施済みのD（同一IRでDetail/Indexedを比較）に該当する。 |
+| NOC5 top `after-selected.png` | `examples/noc5-v2`は5-port/2-VC、92 netsの階層IR。画像は5行のRX→Input Unit→Crossbar→Output Unit→TXを中心とするoverview。`understanding.md`はVA/SAを独立2段構造として強調対象に指定。 | 概要図としての行構造は合理的だが、画像ではCrossbarが中央の大箱、Output RRが単一箱となり、VA/SA段・VC別状態・credit帰還が見えない。図タイトルが「Mesh router」なので、詳細設計図として読むと欠落に見える。全階層生成と階層内部図の品質は別々にレビューすべき。標準図のcontrol非表示が、見せたい資源関係も間接的に隠している。 |
+| DMA2 `top.png` | PR #15のCLI sample。2-channel、16 outstandingの概要図。`samples/dma2/`には`issue/stream/retire`等のoperation PNGもある。 | Descriptor/AGU、R/B ID経路、Stream、Read/Write RR、Retireの関係を保ち、単純な一本鎖ではない。ただし複数の処理名が横方向に並び、上位overviewだけでは実機資源の内部構成は分からない。operation overlay/下位module図と合わせれば目的を定義できる。 |
+| MAC `mac-auto.png` | mainのsynthetic 2-lane例。 | SRAM→FF→MAC→shared add→sum FFの直列は、このfixtureが実際に表すデータ経路として正しい。一方、詳細MAC subsystemの目標を満たす複雑度はない。資源が実在して直列なら直列図をフローチャートと呼ぶべきでなく、問題は共有・帰還・選択・状態の欠落と抽象度の不一致である。 |
+
+この追加確認により、前節の「添付画像と完全な生成記録がない」という限界は変わらないが、候補版の評価PNG・入力はPR内のAstra archiveで特定できる例がある。個々のユーザー添付画像とのSHA256対応は依然として未確認。
+
 **注意:** mainのNOC例、H1例、MAC例は合成fixtureであり、実設計RTLの自動抽出結果ではない。そこに現れる簡略化を直ちに「LLMのCircuit IR生成能力」と解釈してはならない。逆に、実務品質の複雑回路を代表するGoldenとして扱うこともできない。
 
 ## 3. 層別の原因と根拠
@@ -58,11 +71,11 @@
 
 | 実験 | 状態 | 証拠／結果 | 次の有効な実験 |
 |---|---|---|---|
-| A 現行IR＋現行配置 | 一部実施済 | main NOC runとmain H1手置き/autoの既存PNG、IR、layoutを確認。NoCは入力部分のみ。H1のautoは縦長に資源bankを反復。 | 添付画像それぞれのmanifest/IR hashを結び、同一commitで再生成してbaseline固定。 |
-| B 現行IR＋AI直接配置 | 不成立 | mainにDesigner直接配置機能なし。Claude branchにはLayout Plan契約がある。AXI候補3つは `samples/axi-xbar/best-designer.png` と計画/ログ上でunroutable。これは配置契約PoCの失敗であり、回路理解の成否を直接測る可視比較ではない。 | 同一IR・同一viewの実render成功候補を作り、plan/Executorの差分を記録する。 |
-| C 現行IR＋別記号/描画 | 未実施 | Rendererのコードで矩形中心を確認。既存 gate例は別回路・別IRで、同じCircuit IRの比較にはならない。 | L2/NoC同じIRのままsymbol mapのみ差し替え、接続・寸法・Layout固定で画像比較。 |
-| D 現行IR＋別View/階層 | 一部資料のみ | H1 partial/full SVGと階層仕様はあるが、実行manifestと対応するview/layout hashの同一IR比較を取得できていない。 | 同一IRのBase/expanded/collapsed Viewを保存し、collapse枠の実寸と視認性を比較。 |
-| E 制御依存をLayoutへ保持 | 未実施（コード上の欠落は確認） | `visible`がcontrolをplacer/structure graphから除外する。比較画像がないため視覚改善量は未測定。 | model全体では保持し、描画フィルタだけcontrolを隠す変更候補を別ブランチで比較。ただし今回は実装しない。 |
+| A 現行IR＋現行配置 | 実施済（既存成果物） | main NoC/H1とClaude `7db6dc7` のL2C Detail、NOC5、DMA2画像を確認。現行候補のL2C詳細比較は`../../samples/astra/l2c-review-7db6dc7/`に保存。各PNGの候補ブランチでの最新出所はPR #15。 | 添付画像ごとのハッシュ・run manifestと対応づけ、同一commitで必要例を再生成する。 |
+| B 現行IR＋AI直接配置 | 部分実施 | mainにDesigner直接配置機能なし。Claude branchにはLayout Plan契約があり、AXI Designer候補c1-c3は生成されたが、保存ログで3案unroutable。これは計画→Executor経路の失敗で、同一IRの成功画像比較ではない。 | 同一IR・同一viewのrender成功候補を作り、plan/Executorの差分を記録。 |
+| C 現行IR＋別記号/描画 | 未実施（色のみ部分比較） | indexed color/monoは同一回路の配色比較だが、symbol mapのみを変えた実験ではない。Rendererの矩形偏重はコードから確認。 | L2/NoC同じIR・Layoutのままsymbol mapのみ差し替え、接続・寸法・配置固定で比較。 |
+| D 現行IR＋別View/階層 | 実施済（View比較、階層比較は不足） | Claude L2C-1のDetail/Indexedは同一IRでPNG/SVG/Layout/quality reportを保存。IndexedはDetailよりbendは減るが、交差・長さ・面積は悪化し、Hard Gateは両方FAIL。折畳み階層については同一IR/manifest hash付きの完全な比較を未特定。 | 同一IRのBase/expanded/collapsed Viewを保存し、collapse枠の実寸と内部詳細の発見性を比較。 |
+| E 制御依存をLayoutへ保持 | 未実施（コード上の欠落を2版で確認） | main `8a59010`とClaude `7db6dc7`双方で`visible`はdata/address/(View IRのbundle)のみ。control NetはCircuit/Projected IRに残っていても`edgesOf`および構造認識の入力から除外。画像比較は未実施。 | semantic/control graphを保ったままrendererだけwireをfilterする候補を別ブランチで比較。ただし今回の調査では実装しない。 |
 | F 独立レビュー済み修正IR＋同じ作図 | 未実施 | H1は仕様上限定fixture。Claude L2C2/NOC5は新しいunderstanding/IRだが、RTL検証のない仮定があり、独立修正Goldenと同義ではない。 | RTL/一次資料で独立確認し、資源・接続差分をレビューしたGolden IRを用意してAと同一rendererで比較。 |
 
 **原因切り分け上の要点:** Aの入力Graphが期待構成から異なる場合、A–Eで配置のみ変えても回路知識の不足は評価できない。Fは意味IRの修正を含むので、Aと同一IRの幾何比較とは別枠で評価する。
@@ -93,6 +106,9 @@
 
 - main NOC run: `node harness/cli.js generate examples/noc runs/astra-p2-noc-current-main-8a59010 --auto`（記録済み成果物、再実行はしていない）。Git revision `8a59010`; outputに `circuit.json`, `layout.json`, `placement.json`, `structure.json`, `manifest.json`, `preview.png`, `validation.json`あり。
 - H1比較画像: `samples/placement/h1-auto.png`, `h1-hand.png`; source `examples/h1/circuit.json`, `placement.json`; generator `examples/build-h1.js`; 本調査中に再生成していない。
+- Claude candidate P0 L2C-1: `../../samples/astra/l2c-review-7db6dc7/`（PR #24）。CLI command とinput copyは隣接する`review-2026-12-13.md`にあり。Detail/Indexed双方はBLOCKED、視覚不合格。7db6dc7の後続コミットで作られた`after-indexed.png`（コミット46f45af）は配色変更用の追補で、P0 archiveのrun outputsと同じartifactとはみなさない。
+- Claude candidate overview PNG: `../../samples/dma2/{top,issue,stream,retire}.png` と `../../samples/noc5/after-selected.png` (NOC5 selected after `bd329f`, source commit `examples/noc5-v2`). PNGを見た。これらに対応する完全なrun manifestはsamplesディレクトリに残っていない。`samples/noc5/before-no-feasible-placement.txt` は失敗ログ。
+- MAC: `../../samples/placement/mac-auto.png`; main fixture `examples/mac`. 最新Claude 7dbで実行した複雑Vector/MAC/Gateのrun別レビューは`../../samples/astra/p0-vector-mac-gates-7db6dc7/`にある。
 - 公開資料: 上記リンク。OpenPiton/XiangShan/NoC/AMD資料は抽象度と目的を記録。画像のピクセル単位指標は測定していない。
 - 未確認: 添付3画像の各SHA256、生成commit、manifest、IR hash、View/operation選択、実行CLI、Renderer版。Claude branch新4作例の生成run記録とReviewer readbackの完全な紐付け。実RTLとの回路接続照合。
 - 検査: フルテストは未実行。静的コードと既存画像/JSONを限定確認。実装変更なし。
