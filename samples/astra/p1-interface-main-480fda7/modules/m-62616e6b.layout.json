@@ -1,0 +1,549 @@
+{
+  "schema_version": "0.1",
+  "id": "automatic",
+  "circuit_revision": "h1-v1",
+  "units": "px",
+  "view_kind": "datapath",
+  "node_rects": {
+    "lookup": {
+      "x": 163,
+      "y": 8,
+      "w": 46,
+      "h": 152
+    },
+    "service": {
+      "x": 161.5,
+      "y": 192,
+      "w": 49,
+      "h": 32
+    },
+    "context": {
+      "x": 161.5,
+      "y": 505,
+      "w": 49,
+      "h": 32
+    },
+    "boundary_intag": {
+      "x": 7,
+      "y": -1,
+      "w": 58,
+      "h": 34
+    },
+    "boundary_outtag": {
+      "x": 268,
+      "y": 9,
+      "w": 64,
+      "h": 34
+    },
+    "boundary_indata": {
+      "x": 7,
+      "y": 57,
+      "w": 58,
+      "h": 34
+    },
+    "boundary_outdata": {
+      "x": 262,
+      "y": 67,
+      "w": 76,
+      "h": 34
+    },
+    "boundary_inmiss": {
+      "x": 7,
+      "y": 115,
+      "w": 58,
+      "h": 34
+    },
+    "boundary_outmiss": {
+      "x": 265,
+      "y": 125,
+      "w": 70,
+      "h": 34
+    },
+    "boundary_inrefill": {
+      "x": 4,
+      "y": 173,
+      "w": 64,
+      "h": 34
+    },
+    "boundary_outrefill": {
+      "x": 262,
+      "y": 183,
+      "w": 76,
+      "h": 34
+    },
+    "boundary_inwriteback": {
+      "x": 0.5,
+      "y": 231,
+      "w": 71,
+      "h": 34
+    },
+    "boundary_outwriteback": {
+      "x": 261,
+      "y": 241,
+      "w": 78,
+      "h": 34
+    },
+    "boundary_inticket": {
+      "x": 7,
+      "y": 454,
+      "w": 58,
+      "h": 34
+    },
+    "boundary_outticket": {
+      "x": 265,
+      "y": 454,
+      "w": 70,
+      "h": 34
+    },
+    "boundary_inaddress": {
+      "x": 4.5,
+      "y": 512,
+      "w": 63,
+      "h": 34
+    },
+    "boundary_outaddress": {
+      "x": 265,
+      "y": 512,
+      "w": 70,
+      "h": 34
+    }
+  },
+  "group_rects": {},
+  "heading_rects": {},
+  "port_positions": {
+    "service.outrefill": [
+      210.5,
+      200
+    ],
+    "boundary_outrefill.outrefill": [
+      262,
+      200
+    ],
+    "boundary_inwriteback.inwriteback": [
+      71.5,
+      248
+    ],
+    "service.inwriteback": [
+      161.5,
+      216
+    ],
+    "lookup.outdata": [
+      209,
+      84
+    ],
+    "boundary_outdata.outdata": [
+      262,
+      84
+    ],
+    "boundary_inrefill.inrefill": [
+      68,
+      190
+    ],
+    "service.inrefill": [
+      161.5,
+      200
+    ],
+    "service.outwriteback": [
+      210.5,
+      216
+    ],
+    "boundary_outwriteback.outwriteback": [
+      261,
+      258
+    ],
+    "lookup.outmiss": [
+      209,
+      142
+    ],
+    "boundary_outmiss.outmiss": [
+      265,
+      142
+    ],
+    "boundary_intag.intag": [
+      65,
+      16
+    ],
+    "lookup.intag": [
+      163,
+      16
+    ],
+    "boundary_inmiss.inmiss": [
+      65,
+      132
+    ],
+    "lookup.inmiss": [
+      163,
+      132
+    ],
+    "boundary_inaddress.inaddress": [
+      67.5,
+      529
+    ],
+    "context.inaddress": [
+      161.5,
+      529
+    ],
+    "context.outaddress": [
+      210.5,
+      529
+    ],
+    "boundary_outaddress.outaddress": [
+      265,
+      529
+    ],
+    "boundary_inticket.inticket": [
+      65,
+      471
+    ],
+    "context.inticket": [
+      161.5,
+      513
+    ],
+    "context.outticket": [
+      210.5,
+      513
+    ],
+    "boundary_outticket.outticket": [
+      265,
+      471
+    ],
+    "boundary_indata.indata": [
+      65,
+      74
+    ],
+    "lookup.indata": [
+      163,
+      74
+    ],
+    "lookup.outtag": [
+      209,
+      26
+    ],
+    "boundary_outtag.outtag": [
+      268,
+      26
+    ]
+  },
+  "routes": [
+    {
+      "net_id": "service_outrefill",
+      "points": [
+        [
+          210.5,
+          200
+        ],
+        [
+          262,
+          200
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 225.75,
+        "y": 181,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "in_inwriteback",
+      "points": [
+        [
+          71.5,
+          248
+        ],
+        [
+          116.5,
+          248
+        ],
+        [
+          116.5,
+          216
+        ],
+        [
+          161.5,
+          216
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 83.5,
+        "y": 253,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "lookup_outdata",
+      "points": [
+        [
+          209,
+          84
+        ],
+        [
+          262,
+          84
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 225,
+        "y": 65,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "in_inrefill",
+      "points": [
+        [
+          68,
+          190
+        ],
+        [
+          114.75,
+          190
+        ],
+        [
+          114.75,
+          200
+        ],
+        [
+          161.5,
+          200
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 80.875,
+        "y": 171,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "service_outwriteback",
+      "points": [
+        [
+          210.5,
+          216
+        ],
+        [
+          235.75,
+          216
+        ],
+        [
+          235.75,
+          258
+        ],
+        [
+          261,
+          258
+        ]
+      ],
+      "stroke": 6,
+      "label": {
+        "x": 208.75,
+        "y": 230,
+        "w": 21,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "lookup_outmiss",
+      "points": [
+        [
+          209,
+          142
+        ],
+        [
+          265,
+          142
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 229.5,
+        "y": 123,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "in_intag",
+      "points": [
+        [
+          65,
+          16
+        ],
+        [
+          163,
+          16
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 106.5,
+        "y": -3,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "in_inmiss",
+      "points": [
+        [
+          65,
+          132
+        ],
+        [
+          163,
+          132
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 106.5,
+        "y": 113,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "in_inaddress",
+      "points": [
+        [
+          67.5,
+          529
+        ],
+        [
+          161.5,
+          529
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 107,
+        "y": 534,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "context_outaddress",
+      "points": [
+        [
+          210.5,
+          529
+        ],
+        [
+          265,
+          529
+        ]
+      ],
+      "stroke": 3.5,
+      "label": {
+        "x": 230.25,
+        "y": 534,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "in_inticket",
+      "points": [
+        [
+          65,
+          471
+        ],
+        [
+          113.25,
+          471
+        ],
+        [
+          113.25,
+          513
+        ],
+        [
+          161.5,
+          513
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 81.625,
+        "y": 452,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "context_outticket",
+      "points": [
+        [
+          210.5,
+          513
+        ],
+        [
+          237.75,
+          513
+        ],
+        [
+          237.75,
+          471
+        ],
+        [
+          265,
+          471
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 216.75,
+        "y": 485,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "in_indata",
+      "points": [
+        [
+          65,
+          74
+        ],
+        [
+          163,
+          74
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 106.5,
+        "y": 55,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "lookup_outtag",
+      "points": [
+        [
+          209,
+          26
+        ],
+        [
+          268,
+          26
+        ]
+      ],
+      "stroke": 1.7,
+      "label": {
+        "x": 234,
+        "y": 7,
+        "w": 9,
+        "h": 14
+      }
+    }
+  ]
+}

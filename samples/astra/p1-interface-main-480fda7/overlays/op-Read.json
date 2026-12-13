@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.1",
+  "id": "Read",
+  "operation": "Read",
+  "base_layout_hash": "bf35610c1310151f8b30e3595d743c6892c871c12e2576703351ff51da37b070",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "issue_bank0_tag",
+        "issue_bank0_data"
+      ],
+      "text": "Issue bank request",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "bank0_outtag",
+        "bank0_outdata"
+      ],
+      "text": "Present response candidates",
+      "predecessors": [
+        "s1"
+      ]
+    }
+  ]
+}
