@@ -25,7 +25,7 @@ Selecting `--event` renders one time point/state while retaining its original se
 
 The legacy `operations.json` / overlay path remains compatible.
 
-The existing DMA2 examples include bounded executable reference models: v2 models shared AW arbitration and W-order FIFO behavior; the earlier fixture models the documented two-beat write-grant lock. These are reference models, not RTL simulations, and do not model the complete DMA. An end-to-end replay is saved at `samples/dma2/operation-overlays/write-pair/`; its earlier fixture base currently validates `BLOCKED`, so the overlay proves replay behavior only, not drawing acceptance. Reproduce a selected state with:
+The existing DMA2 examples include bounded executable reference models: v2 models shared AW arbitration and W-order FIFO behavior; the earlier fixture models the documented two-beat write-grant lock. These are reference models, not RTL simulations, and do not model the complete DMA. A CLI replay is saved at `samples/dma2/operation-overlays/write-pair/`; that earlier generated base validates `BLOCKED`, so it proves replay behavior only, not drawing acceptance. Reproduce a selected state with:
 
 ```text
 node harness/cli.js generate examples/dma2 RUN_DIR
@@ -40,7 +40,20 @@ The v2 reference model currently has no renderable base candidate in this checko
 
 After `validate` in an `agent` session, the Designer may call the `operation_overlay` tool with an `id`, a trace JSON path, and a bindings JSON path relative to the circuit input directory. An optional `event_id` creates one state image. The Coordinator writes the Operation IR and overlay below the current rendered candidate and returns the PNG path and base-layout hash. The tool is unavailable until a rendered candidate exists and refuses paths outside the circuit input directory. Traces remain optional: without simulator/model evidence, the Designer must not invent event states.
 
+The DMA2 fixture now exercises the standard Agent Core CLI end to end, not only the registry helper:
+
+```powershell
+$root = Join-Path $env:TEMP ('dma2-agent-overlay-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $root | Out-Null
+$run = Join-Path $root 'run'
+node harness/cli.js agent examples/dma2 $run --model fixture --script examples/dma2/model/agent-operation-script.json --max 3 --max-calls 10
+```
+
+The fixture emits an Agent Core candidate and a `cycle_0` overlay. The overlay step is `OK` with `placement_recomputed: false`. The CLI's final verdict is expected to be `FAIL` because the base plan fails `LAY-002` (`ack1>c1.ack`, route length 577 px vs. 431 px Manhattan distance); this is not an accepted diagram. The execution and image are preserved in `samples/dma2/operation-overlays/agent-core/`. The plan replays saved block centers but plan execution performs routing again, so it is a new candidate rather than a byte-identical frozen-base reload.
+
+The same Operation IR was applied to two different generated bases: the earlier auto layout (`cf1e...` / `e4c0...` for layout/diagram) and this Agent Core plan (`d948...` / `9773...`). The Operation IR SHA-256 is identical (`05f422...`). This confirms layout-independent IR reuse across candidates; it does not establish that either base is visually accepted. An independent image-only review has not been run for this fixture.
+
 ## Current limits
 
-The generic trace compiler and frozen renderer do not infer a simulator's signal mapping. A project must provide a bindings crosswalk. A requested hidden control net must be routable against the saved geometry or the overlay fails explicitly; hidden controls on module boundary ports without saved route anchors are not yet supported. The current code proves fixed-layout top- and child-module rendering, selectable event views, and the Agent Core tool path on a small FIFO fixture. The older DMA2 reference model compiles and renders against a base with `BLOCKED` validation; this is a second-circuit replay but not a passing complex-design demonstration. NoC's prior synthetic trace conversion is not yet committed as a reproducible standard-run artifact, and DMA2 Agent Core execution remains unverified.
+The generic trace compiler and frozen renderer do not infer a simulator's signal mapping. A project must provide a bindings crosswalk. A requested hidden control net must be routable against the saved geometry or the overlay fails explicitly; hidden controls on module boundary ports without saved route anchors are not yet supported. The DMA2 Agent Core run now demonstrates event-time and resource-state mapping for an arbiter grant/lock/wait state and FIFO occupancy on a complex Circuit IR, but its base diagram fails a MUST rule and has no independent image-only review. NoC credit, stall, and backpressure still lack a committed, reproducible simulator/model trace through Agent Core. NoC plus a second complex circuit with the same generic IR/overlay mechanism remains outstanding.
 
