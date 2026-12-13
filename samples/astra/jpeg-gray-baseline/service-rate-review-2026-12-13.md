@@ -6,6 +6,8 @@ The prior throughput model used 70 cycles/block (entropy symbol service) as the 
 
 At the stated 1080p60 target, the average budget is 128.6008 cycles/block. The conservative service interval yields 0.812592 utilization and an analytical ceiling of 73.84 frames/s. It therefore retains nominal headroom for 60 fps, but the headroom is materially smaller than the previously reported 0.544361 utilization. Continuous one-pixel-per-cycle ingress still requires backpressure.
 
+The proposed output FIFO in `resource-table.json` is 512 words × 36 bits (32 data bits plus four byte enables), or 2,048 data bytes. One 418-byte block envelope fits with 1,630 bytes remaining. This does not prove multi-block burst tolerance because marker bytes, producer timing, FIFO occupancy at burst start, and ready-low duration are not modeled.
+
 This is a targeted arithmetic audit of the model, not cycle simulation. The 418-byte bound may not be achievable by a legal block under the chosen Huffman tables, and the report does not establish FIFO depth, marker overhead, simultaneous buffer ownership, or stall propagation. The circuit remains BLOCKED pending those checks and independent design review.
 
 ## Reproduction
