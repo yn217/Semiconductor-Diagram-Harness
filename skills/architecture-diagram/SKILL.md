@@ -60,3 +60,7 @@ FIFO、Handshake、JPEG、FFT等の実用回路評価はdocs/22を参照。実�
 
 
 配置時はdocs/25を必読。直列一律配置を避け、共有資源・bank・feedback・分岐合流に応じた候補を比較。局所階層名、コンパクトな折畳み、規則的な幹線、動作対象のみ強調を徹底する。
+
+
+## 要求原文・設計意図の必須参照
+作図・仕様改訂・レビュー前に [要求原文](../../docs/user-requirements/original-discussions.md)、[設計意図](../../docs/user-requirements/design-intent.md)、[不採用事例](../../docs/user-requirements/rejected-approaches.md)、[作図ハンドブック](../../docs/drawing-handbook/README.md)、[要求トレーサビリティ](../../docs/traceability/requirements-matrix.md) を確認する。原文を短い規則で置き換えない。回路理解と機能分類を配置より先に行い、機械検査と画像レビューとユーザー承認を区別する。既存規範との矛盾は明示し、独断で緩和しない。変更ごとに要求IDと受入証拠を記録する。
