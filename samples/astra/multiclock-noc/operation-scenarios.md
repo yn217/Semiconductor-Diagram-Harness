@@ -47,6 +47,16 @@ These are expected-behavior vectors for the synthetic integration contract in [c
 
 This is a composed fixed-Local-path evaluation. It does not model N/E route traversal, physical crossbar conflicts, or the production router implementation.
 
+## MCS-OP08 — N/E credit forwarding continues during Local VC0 backpressure
+
+1. Host submits 24 VC0 flits addressed to Local and 24 VC1 flits on the same alternating host stream. VC1's first 12 flits target E and its next 12 target N.
+2. Hold `host_rx_ready[0]` low until 85 ns. VC0's Local egress queue should fill. The router's Local ingress selector must bypass a blocked Local VC0 head when VC1 is eligible for E or N.
+3. Each N/E output VC starts with four credits. This vector schedules its downstream sink to return each used credit 16 router edges after launch; the existing one-edge credit counter register adds its stated delay. This timing is test stimulus only, not a system latency guarantee.
+4. Expected: each N/E launch consumes exactly its own output/VC credit; a zero-credit request holds its head; a return updates only the matching output/VC; VC0 Local delivery resumes when host ready returns.
+5. Acceptance: all input flits are accounted for exactly once in route-specific outputs; N/E credit + downstream occupancy + registered returns equals four for each output/VC; no-credit heads later grant without changing identity or order.
+
+The vector uses only the HostBridge Local input and has no competing W/N/E router input queues. It tests routing and credit behavior on the composed Local-origin path, not multi-input crossbar conflict resolution.
+
 ## Required event-model log
 
 Bind these scenarios to two declared edge schedules, with 5-bit binary/Gray pointers, two synchronizer stages, explicit full/empty updates, fall-through memory reads, arbiter priority, and common-reset release. Record each accepted read/write, occupancy, binary/Gray and synchronized pointers, full/empty/busy, per-VC credit, route, grant, and emitted flit. The model must include positive and negative cases for simultaneous edges, wrap, full/empty stalls, reset release skew, VC isolation, and N/E parallelism.

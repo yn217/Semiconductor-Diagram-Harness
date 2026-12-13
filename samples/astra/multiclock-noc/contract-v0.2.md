@@ -26,7 +26,7 @@ The reduced N/E/Local router has an explicit Local ready/valid adapter; it does 
 - Host→router: each `h2r_vcN.r_valid/r_data` feeds Local input VC N. A router-domain round-robin selector may assert `r_ready` for at most one eligible VC per router cycle. The selected flit is accepted only on that VC's `r_valid && r_ready` event. A blocked or empty VC cannot pop.
 - Router→host: the Local output arbiter may emit at most one flit per router cycle. `local_out_valid[vc]` and data feed `r2h_vcN.w_valid/w_data`; `w_ready` for each VC comes from that queue's router-domain full state. A full VC cannot accept or consume the flit; another VC remains eligible.
 - Host egress: the host-domain adapter presents one `host_rx_data`, `host_rx_vc`, and scalar `host_rx_valid`; `host_rx_ready[vc]` advertises whether that VC may transfer. A round-robin selector chooses one nonempty, ready VC. Transfer is `host_rx_valid && host_rx_ready[host_rx_vc]`, and advances exactly the selected queue. At most one flit is offered per host cycle; cross-VC order is unspecified.
-- N/E router links retain the NOC5 credit-event contract and can transfer in parallel with Local when they do not contend for a shared input/output. Their credit state is separate from Local's ready/valid queues.
+- N/E router links retain the repository NOC5 credit-event contract: four downstream slots per output/VC at reset, one credit consumed per launch, and a returned credit advances through its one-stage Credit FF. Their credit state is separate from Local's ready/valid queues. MCS-OP08 supplies a deterministic sink-return stimulus after 16 router edges so a zero-credit hold and recovery are observable; this delay is not a system latency guarantee.
 
 ## 4. Reset contract
 

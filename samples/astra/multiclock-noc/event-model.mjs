@@ -155,7 +155,7 @@ function simulate(name, options) {
       }
       if (readEdge) {
         read = options.read?.({ fifo, edge: readEdge, timePs, valid: !oldEmpty && !readBusy,
-          data: readData, state, routerReady: routerReady() }) ?? false
+          data: readData, state, routerReady: routerReady(), log }) ?? false
       }
       const writeTake = Boolean(writeEdge && routerReady() && !writeBusy && !oldFull && write !== null && write !== false)
       const readTake = Boolean(readEdge && routerReady() && !readBusy && !oldEmpty && read && read !== false)
@@ -178,6 +178,7 @@ function simulate(name, options) {
         assert.equal(popcount(oldRgray ^ fifo.rgray), 1, `${fifo.id}: read Gray pointer changed by more than one bit`)
         log.push({ timePs, event: 'read_take', fifo: fifo.id, value: readValue,
           vc: readValue.vc, route: decodeRoute(readValue.raw), grant: read === true ? null : read.grant,
+          credit: read === true ? null : read.credit ?? null,
           rbin: fifo.rbin, rgray: fifo.rgray })
       }
 
@@ -217,7 +218,7 @@ function runScenario(name, options) {
   const summary = Object.fromEntries(Object.entries(run.result).map(([id, v]) => [id, {
     writes: v.acceptedWrites, reads: v.acceptedReads, occupancy: v.finalOccupancy,
   }]))
-  process.stdout.write(`${JSON.stringify({ scenario: name, status: 'PASS', summary })}\n`)
+  process.stdout.write(`${JSON.stringify({ scenario: name, status: 'PASS', summary, ...(options.summary?.() ?? {}) })}\n`)
   if (logDir) {
     fs.mkdirSync(logDir, { recursive: true })
     const filename = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.jsonl'
@@ -360,6 +361,59 @@ runScenario('MCS-OP07 composed host-to-local-NoC-to-host flow under VC backpress
   },
 }))
 
+const mixedRouteFlow = makeIntegratedLocalFlow({
+  flitsPerVc: 24,
+  blockVc0UntilPs: 85_000,
+  creditReturnDelayEdges: 16,
+  routeOf: (vc, index) => vc === 0 ? 'Local' : index < 12 ? 'E' : 'N',
+})
+runScenario('MCS-OP08 Local stall with composed N/E credit-controlled forwarding', resetOptions(allClocks(), {
+  endPs: 300_000,
+  ...mixedRouteFlow,
+  summary: () => ({
+    directionalLaunches: Object.fromEntries(Object.entries(mixedRouteFlow.stats.outputs).map(([port, flits]) => [port, flits.length])),
+    finalCredits: mixedRouteFlow.stats.credits,
+  }),
+  check: ({ result, log }) => {
+    const vc0Input = result.h2r_vc0.writes
+    const vc1Input = result.h2r_vc1.writes
+    assert.equal(vc0Input.length, 24)
+    assert.equal(vc1Input.length, 24)
+    assert.equal(result.h2r_vc0.acceptedReads, 24)
+    assert.equal(result.h2r_vc1.acceptedReads, 24)
+    assert.equal(result.r2h_vc0.acceptedWrites, 24)
+    assert.equal(result.r2h_vc0.acceptedReads, 24)
+    assert.equal(result.r2h_vc1.acceptedWrites, 0)
+    assert.deepEqual(result.r2h_vc0.reads.map((flit) => flit.id),
+      vc0Input.filter((flit) => decodeRoute(flit.raw) === 'Local').map((flit) => flit.id))
+    for (const vc of [0, 1]) for (const port of ['E', 'N']) {
+      const expected = result[`h2r_vc${vc}`].writes.filter((flit) => decodeRoute(flit.raw) === port).map((flit) => flit.id)
+      const launched = mixedRouteFlow.stats.outputs[port].filter((flit) => flit.vc === vc).map((flit) => flit.id)
+      assert.deepEqual(launched, expected, `${port}/VC${vc}: route and transaction identity`)
+    }
+    assert.equal(mixedRouteFlow.stats.outputs.E.filter((flit) => flit.vc === 1).length, 12)
+    assert.equal(mixedRouteFlow.stats.outputs.N.filter((flit) => flit.vc === 1).length, 12)
+    for (const port of ['E', 'N']) for (const vc of [0, 1]) {
+      assert.equal(mixedRouteFlow.stats.credits[port][vc], mixedRouteFlow.stats.capacity[port][vc], `${port}/VC${vc}: returned credit`)
+      assert.equal(mixedRouteFlow.stats.downstreamOccupied[port][vc], 0)
+      assert.equal(mixedRouteFlow.stats.creditFf[port][vc], 0)
+    }
+    const localFullAt = log.find((row) => row.event === 'fifo_state' && row.fifo === 'r2h_vc0' && row.full)?.timePs
+    assert(localFullAt < 85_000, 'Local VC0 must become backpressured before release')
+    assert(log.some((row) => row.event === 'read_take' && row.fifo === 'h2r_vc1' && ['E', 'N'].includes(row.route)
+      && row.timePs > localFullAt && row.timePs < 85_000), 'N/E VC1 must still advance while Local VC0 is full')
+    const blockedHeads = log.filter((row) => row.event === 'no_credit_hold' && row.fifo === 'h2r_vc1')
+    assert(blockedHeads.length > 0, 'N/E request must hold when its output VC has no credits')
+    for (const blocked of blockedHeads) {
+      const nextGrant = log.find((row) => row.event === 'read_take' && row.fifo === 'h2r_vc1'
+        && row.value.id === blocked.headId && row.timePs > blocked.timePs)
+      assert(nextGrant, `${blocked.headId}: no-credit head must later grant without being lost`)
+    }
+    assert(log.some((row) => row.event === 'downstream_credit_return')
+      && log.some((row) => row.event === 'credit_count_update'), 'exercise delayed registered credit return')
+  },
+}))
+
 runRouterCreditScenarios()
 
 function makeHostEgressRead(readyByVc) {
@@ -375,9 +429,9 @@ function makeHostEgressRead(readyByVc) {
   }
 }
 
-function makeIntegratedLocalFlow({ flitsPerVc, blockVc0UntilPs }) {
+function makeIntegratedLocalFlow({ flitsPerVc, blockVc0UntilPs, routeOf = () => 'local', creditReturnDelayEdges = 6 }) {
   const hostStream = Array.from({ length: flitsPerVc }, (_, index) => [0, 1]
-    .map((vc) => makeFlit(`RT-${index}-vc${vc}`, vc, 'local', index))).flat()
+    .map((vc) => makeFlit(`RT-${index}-vc${vc}`, vc, routeOf(vc, index), index))).flat()
   let hostStreamIndex = 0
   let hostPending = null
   let hostPreparedAt = -1
@@ -388,15 +442,55 @@ function makeIntegratedLocalFlow({ flitsPerVc, blockVc0UntilPs }) {
   let hostSelectedAt = -1
   let hostSelectedVc = -1
   let hostGrant = 1
+  const capacity = { E: [4, 4], N: [4, 4] }
+  const credits = { E: [4, 4], N: [4, 4] }
+  const downstreamOccupied = { E: [0, 0], N: [0, 0] }
+  const creditFf = { E: [0, 0], N: [0, 0] }
+  const pendingCreditReturns = []
+  const outputs = { E: [], N: [] }
+  const stats = { capacity, credits, downstreamOccupied, creditFf, outputs }
 
-  const selectRouterVc = (timePs, state, routerReady) => {
+  const serviceCreditReturns = (edge, timePs, log) => {
+    for (const port of ['E', 'N']) for (const vc of [0, 1]) {
+      if (creditFf[port][vc]) {
+        credits[port][vc] += creditFf[port][vc]
+        log.push({ timePs, event: 'credit_count_update', port, vc, returned: creditFf[port][vc], available: credits[port][vc] })
+        creditFf[port][vc] = 0
+      }
+    }
+    for (let index = pendingCreditReturns.length - 1; index >= 0; index--) {
+      const pending = pendingCreditReturns[index]
+      if (pending.dueEdge > edge.index) continue
+      downstreamOccupied[pending.port][pending.vc]--
+      creditFf[pending.port][pending.vc]++
+      pendingCreditReturns.splice(index, 1)
+      log.push({ timePs, event: 'downstream_credit_return', port: pending.port, vc: pending.vc,
+        flitId: pending.flit.id, creditFf: creditFf[pending.port][pending.vc] })
+    }
+    for (const port of ['E', 'N']) for (const vc of [0, 1])
+      assert.equal(credits[port][vc] + downstreamOccupied[port][vc] + creditFf[port][vc], capacity[port][vc],
+        `${port}/VC${vc}: credit + occupied + return pipeline must equal capacity`)
+  }
+
+  const selectRouterVc = (edge, timePs, state, routerReady, log) => {
     if (routerSelectedAt === timePs) return routerSelectedVc
     routerSelectedAt = timePs
     routerSelectedVc = -1
+    serviceCreditReturns(edge, timePs, log)
     if (!routerReady) return routerSelectedVc
     for (let offset = 1; offset <= 2; offset++) {
       const vc = (routerGrant + offset) % 2
-      if (!state[`h2r_vc${vc}`].rempty && !state[`r2h_vc${vc}`].wfull) {
+      const input = state[`h2r_vc${vc}`]
+      if (input.rempty) continue
+      const head = input.memory[input.rbin & (DEPTH - 1)]
+      const route = decodeRoute(head.raw)
+      const eligible = route === 'Local'
+        ? !state[`r2h_vc${vc}`].wfull
+        : (route === 'E' || route === 'N') && credits[route][vc] > 0
+      if (!eligible && (route === 'E' || route === 'N') && credits[route][vc] === 0) {
+        log.push({ timePs, event: 'no_credit_hold', fifo: input.id, vc, route, headId: head.id })
+      }
+      if (eligible) {
         routerSelectedVc = vc
         break
       }
@@ -443,13 +537,25 @@ function makeIntegratedLocalFlow({ flitsPerVc, blockVc0UntilPs }) {
       }
       return null
     },
-    read: ({ fifo, edge, timePs, valid, data, state, routerReady }) => {
+    read: ({ fifo, edge, timePs, valid, data, state, routerReady, log }) => {
       if (fifo.id.startsWith('h2r_') && edge.domain === 'router') {
         const vc = fifo.id.endsWith('vc0') ? 0 : 1
-        if (valid && vc === selectRouterVc(timePs, state, routerReady)) {
-          routerForwarded = data
+        const selected = selectRouterVc(edge, timePs, state, routerReady, log)
+        if (valid && vc === selected) {
+          const route = decodeRoute(data.raw)
           routerGrant = vc
-          return { data, grant: `NOC3.Local input / VC${vc}` }
+          if (route === 'Local') routerForwarded = data
+          else {
+            assert(credits[route][vc] > 0, `${route}/VC${vc}: grant without credit`)
+            credits[route][vc]--
+            downstreamOccupied[route][vc]++
+            pendingCreditReturns.push({ port: route, vc, flit: data, dueEdge: edge.index + creditReturnDelayEdges })
+            outputs[route].push(data)
+            assert.equal(credits[route][vc] + downstreamOccupied[route][vc] + creditFf[route][vc], capacity[route][vc],
+              `${route}/VC${vc}: launch must conserve credits`)
+          }
+          return { data, grant: `NOC3.Local input / ${route} output / VC${vc}`,
+            credit: route === 'Local' ? null : { port: route, vc, available: credits[route][vc] } }
         }
         return false
       }
@@ -463,6 +569,7 @@ function makeIntegratedLocalFlow({ flitsPerVc, blockVc0UntilPs }) {
       }
       return false
     },
+    stats,
   }
 }
 
