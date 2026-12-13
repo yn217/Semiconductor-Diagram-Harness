@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { planApply } from '../planapi.js'
 import { measure } from '../measure.js'
+import { analyze, compact } from '../analyze.js'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
@@ -53,6 +54,15 @@ export function createRegistry() {
     if (!m) return { status: 'REFUSED', reason: 'unknown module ' + id }
     const first = Object.values(m.instances)[0]
     return { status: 'OK', module: id, note: r.note, margins: first?.min_margin, instances: Object.fromEntries(Object.entries(m.instances).map(([k, v]) => [k, { w: v.w, h: v.h, symbol: v.symbol, drawn_ports: v.drawn_ports, driver: v.driver, pin_capacity_per_side: v.pin_capacity_per_side, ...(i.plan ? { pins: Object.fromEntries(Object.entries(v.pins).filter(([, q]) => q.side).map(([pk, q]) => [pk, q.side + '@' + q.offset])) } : {}) }])) }
+  })
+  reg('analyze', 'Wiring facts per module BEFORE placing (harness/analyze.js; never places or routes): connections per instance pair, interface CANDIDATES (payload + companions; you decide), repeated instance sets with net-per-index mapping, hubs (pins vs capacity), feedback edges, wire demand individual vs interface, and with "plan" the nets crossing cuts between placed boxes vs free lanes. Call BEFORE measure/planning. Optional "module" (default top).', { properties: { module: { type: 'string' }, plan: { type: 'object' } } }, (i, c) => {
+    const dir = join(c.runDir, 'analyze', String(c.analyses = (c.analyses ?? 0) + 1))
+    let planFile
+    if (i.plan) { mkdirSync(dir, { recursive: true }); planFile = join(dir, 'draft-plan.json'); writeFileSync(planFile, JSON.stringify(i.plan)) }
+    const r = analyze(c.circuitDir, dir, planFile)
+    const m = compact(r, i.module)
+    if (!m) return { status: 'REFUSED', reason: 'unknown module ' + i.module }
+    return { status: 'OK', file: join(dir, 'analysis.json'), ...m }
   })
   reg('write_concept', 'Record the drawing concept (docs/38 section 2).', { required: ['text'], properties: { text: { type: 'string' } } }, (i, c) => {
     mkdirSync(c.runDir, { recursive: true })
