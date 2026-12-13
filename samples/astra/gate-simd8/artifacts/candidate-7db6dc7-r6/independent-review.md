@@ -57,4 +57,26 @@ The generated 1-slice diagnostic is [`slice-scale-probe-v3/1-slice/run/preview.p
 
 ### Visual reading of the one-slice projection
 
+### Recheck against main-derived evaluator (commit `5de4350a61f08fe5665dcd3913f64f09589a0807`)
+
+The earlier v3 probe summary was not a clean rerun: the probe script targeted an already populated output directory and the CLI refused to overwrite it. To avoid using that stale summary as current-engine evidence, the saved projected inputs were rerun into fresh `slice-scale-probe-v4` output folders with the CLI from the main-derived evaluation branch (`harness` version `0.10.0`, Node `v24.18.0`). No harness source files were changed by this task.
+
+| Slices | Input SHA-256 | Fresh CLI result | Image |
+|---:|---|---|---|
+| 1 | `296d5bda6c8d707fa83a59cd78fdbf74acdba2706fa372b0a2de2da684731ce9` | `FAIL`; one MUST RT-006, 102 unresolved rules | Yes |
+| 2 | `9f87cb8d7d47c1268a166bf26880b1124638b40972a82724fb14ab66dd4ca3ab` | `FAIL`; no feasible placement, routes `a_q0` / `b_in0` / `b_in1` and label space `b_q0` among failures | No |
+| 4 | `06914c6601bde254db37a2ec20a30953cea8a24762b8149e7f6e5a53bc3f4c0c` | `FAIL`; no feasible placement, routes `a_q0` / `b_in0` / `b_in3` and label space `b_q0` among failures | No |
+| 8 | `01631f335b794fd44e3b3f757b8c5f8225af7ca9bbc56d47f624719cc949d79c` | `FAIL`; no feasible placement, routes `a_q0` / `b_in0` / `b_in1` and label space `b_q0` among failures | No |
+
+Fresh artifacts are in [`slice-scale-probe-v4/`](../slice-scale-probe-v4/). Reproduce each projection with:
+
+```sh
+node harness/cli.js generate samples/astra/gate-simd8/artifacts/slice-scale-probe-v3/1-slice/input samples/astra/gate-simd8/artifacts/slice-scale-probe-v4/1-slice/run --auto
+node harness/cli.js generate samples/astra/gate-simd8/artifacts/slice-scale-probe-v3/2-slice/input samples/astra/gate-simd8/artifacts/slice-scale-probe-v4/2-slice/run --auto
+node harness/cli.js generate samples/astra/gate-simd8/artifacts/slice-scale-probe-v3/4-slice/input samples/astra/gate-simd8/artifacts/slice-scale-probe-v4/4-slice/run --auto
+node harness/cli.js generate samples/astra/gate-simd8/artifacts/slice-scale-probe-v3/8-slice/input samples/astra/gate-simd8/artifacts/slice-scale-probe-v4/8-slice/run --auto
+```
+
+The full fixture's structural checker still passes (114 instances, 130 Nets, 8 isolated slices, selector truth table, and three DFF boundaries). The one-slice PNG is a topology/layout diagnostic only and is visually rejected: its title still claims “8-bit” although only bit 0 is present; the operation-select controls are omitted from the visible connections, so the complete selection function cannot be recovered from the image. No image exists for two or more slices, so there is no visual quality pass for the requested full fixture. This fresh rerun supports that the placement/routing failure persists on current main-derived code; it does not identify the specific internal route conflict or prove a general slice-count threshold.
+
 The PNG clearly shows the Boolean gate symbols, candidate DFFs, two MUX levels, and output DFF. It is not acceptable as the target design because it depicts only bit 0 while its title claims an 8-bit datapath, and its hard review still fails. No visual-quality judgment is made for 2/4/8 slices because no image was generated.

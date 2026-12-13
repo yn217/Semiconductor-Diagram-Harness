@@ -1,0 +1,101 @@
+[
+  {
+    "module_id": "alu8",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 2,
+      "reduction": 0,
+      "serial_pipeline": 2,
+      "parallel": 0,
+      "shared": 2,
+      "mux_tree": 1,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [
+      {
+        "net": "a_q0",
+        "sinks": [
+          "and0",
+          "or0",
+          "xor0",
+          "not0"
+        ]
+      },
+      {
+        "net": "b_q0",
+        "sinks": [
+          "and0",
+          "or0",
+          "xor0"
+        ]
+      }
+    ],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "not0",
+        "not_ff0"
+      ],
+      [
+        "y_ff0",
+        "Sink"
+      ]
+    ],
+    "parallel": [],
+    "shared": [
+      {
+        "id": "a_ff0",
+        "consumers": [
+          "and0",
+          "not0",
+          "or0",
+          "xor0"
+        ]
+      },
+      {
+        "id": "b_ff0",
+        "consumers": [
+          "and0",
+          "or0",
+          "xor0"
+        ]
+      }
+    ],
+    "merge_nodes": [
+      "and0",
+      "or0",
+      "xor0",
+      "muxlo0",
+      "muxhi0",
+      "muxfinal0"
+    ],
+    "branch_nodes": [
+      "Launch",
+      "a_ff0",
+      "b_ff0"
+    ],
+    "mux_tree": [
+      "muxlo0",
+      "muxhi0",
+      "muxfinal0"
+    ],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  }
+]

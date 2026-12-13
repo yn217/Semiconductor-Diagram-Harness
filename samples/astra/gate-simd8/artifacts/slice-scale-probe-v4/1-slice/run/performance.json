@@ -1,0 +1,352 @@
+{
+  "schema_version": "0.1",
+  "circuit_hash": "296d5bda6c8d707fa83a59cd78fdbf74acdba2706fa372b0a2de2da684731ce9",
+  "source": "Synthetic 8-bit bit-sliced logic pipeline evaluation fixture; not RTL verified",
+  "assumptions": [
+    "8 explicit one-bit slices form one 8-bit logical word; slice index is the bit position.",
+    "Each slice computes AND, OR, XOR, and NOT A in parallel, registers all four candidates, selects one result through two MUX levels, and captures the output.",
+    "Three data-register boundaries: input A/B capture, Boolean result capture, and selected output capture. Operation controls are external and stable for the transaction.",
+    "Positive-edge core clock; no reset port and no clock-enable. Pipeline contents are undefined after power-up; consumer must ignore output until the pipeline is primed with valid inputs.",
+    "Truth-table select: op1=0 selects AND/OR group, op1=1 selects XOR/NOT group; op0=0 selects AND or XOR, op0=1 selects OR or NOT.",
+    "All logic is bitwise and slices are independent; cross-bit carry/shift logic is intentionally absent. This is a gate-level layout probe, not a general ALU."
+  ],
+  "modules": [
+    {
+      "id": "alu8",
+      "nets": [
+        {
+          "id": "a_in0",
+          "source": "Launch.a0",
+          "sinks": [
+            "a_ff0.d"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "b_in0",
+          "source": "Launch.b0",
+          "sinks": [
+            "b_ff0.d"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "a_q0",
+          "source": "a_ff0.q",
+          "sinks": [
+            "and0.a",
+            "or0.a",
+            "xor0.a",
+            "not0.d"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "b_q0",
+          "source": "b_ff0.q",
+          "sinks": [
+            "and0.b",
+            "or0.b",
+            "xor0.b"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "and_d0",
+          "source": "and0.q",
+          "sinks": [
+            "and_ff0.d"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "or_d0",
+          "source": "or0.q",
+          "sinks": [
+            "or_ff0.d"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "xor_d0",
+          "source": "xor0.q",
+          "sinks": [
+            "xor_ff0.d"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "not_d0",
+          "source": "not0.q",
+          "sinks": [
+            "not_ff0.d"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "and_q0",
+          "source": "and_ff0.q",
+          "sinks": [
+            "muxlo0.zero"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "or_q0",
+          "source": "or_ff0.q",
+          "sinks": [
+            "muxlo0.one"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "xor_q0",
+          "source": "xor_ff0.q",
+          "sinks": [
+            "muxhi0.zero"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "not_q0",
+          "source": "not_ff0.q",
+          "sinks": [
+            "muxhi0.one"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "lo_q0",
+          "source": "muxlo0.q",
+          "sinks": [
+            "muxfinal0.zero"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "hi_q0",
+          "source": "muxhi0.q",
+          "sinks": [
+            "muxfinal0.one"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "y_d0",
+          "source": "muxfinal0.q",
+          "sinks": [
+            "y_ff0.d"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "y_out0",
+          "source": "y_ff0.q",
+          "sinks": [
+            "Sink.y0"
+          ],
+          "payload_bits": 1,
+          "physical_bits": 1,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        }
+      ]
+    }
+  ],
+  "merges": [],
+  "round_trips": [],
+  "physical": null,
+  "warnings": [],
+  "logical_hashes": {
+    "alu8": "08507adc220e0c13aa0de5a495aea7c89591e418894e8aceedfc584cd3481b8b"
+  }
+}
