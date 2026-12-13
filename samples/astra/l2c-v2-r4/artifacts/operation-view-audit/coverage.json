@@ -1,0 +1,1453 @@
+{
+  "audit_id": "l2c-r4-operation-view-coverage-v1",
+  "source": {
+    "path": "samples/astra/l2c-v2-r4/circuit.json",
+    "sha256": "851fb76bc62ca87e485888ff67c3c8222b8df1bd928403b991883b361944a28a",
+    "revision": "l2cv2-r4",
+    "modules": [
+      {
+        "id": "L2C2",
+        "instances": 24,
+        "nets": 110
+      },
+      {
+        "id": "Bank2",
+        "instances": 15,
+        "nets": 64
+      },
+      {
+        "id": "Arrays2",
+        "instances": 13,
+        "nets": 32
+      },
+      {
+        "id": "Lookup2",
+        "instances": 14,
+        "nets": 32
+      },
+      {
+        "id": "Mshr2",
+        "instances": 9,
+        "nets": 28
+      },
+      {
+        "id": "WbBuf",
+        "instances": 3,
+        "nets": 12
+      },
+      {
+        "id": "Refill2",
+        "instances": 8,
+        "nets": 25
+      }
+    ]
+  },
+  "view_plan": {
+    "path": "samples/astra/l2c-v2-r4/overview-plan.json",
+    "sha256": "6817da6532fbd88800b050928716f94859a6782901f1b30745f43554732919c3",
+    "scope": "Accepted l2c-v2-r4 top module only (24 instances, 110 Nets); Bank2 internals are represented by the four Bank2 instances and are expanded in a separate detail view.",
+    "top_module": "L2C2",
+    "top_visible_net_count": 44,
+    "hidden_control_net_count": 66
+  },
+  "operations": {
+    "path": "samples/astra/l2c-v2-r4/operations.json",
+    "sha256": "e1407e47613bf509280a33184b31879a60143ce9100fe24d6c52116b58b8b7e9",
+    "scenario_count": 8,
+    "step_count": 97,
+    "unique_net_ids": 79,
+    "exact_unique_module_resolution": true
+  },
+  "scenario_results": [
+    {
+      "scenario": "Read hit",
+      "step_count": 15,
+      "top_overview_visible_steps": 5,
+      "hidden_control_steps": 0,
+      "hierarchical_steps": 10,
+      "overview_visible_fraction": 0.333,
+      "status": "BLOCKED_SINGLE_OVERVIEW_SCOPE",
+      "unresolved": [],
+      "steps": [
+        {
+          "index": 0,
+          "net_id": "t_req0",
+          "description": "Client 0 request",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "@.req0",
+          "sinks": [
+            "rq0.in"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "t_q0",
+          "description": "Queue head",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "rq0.out",
+          "sinks": [
+            "issue.in0",
+            "bs0.req"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "t_b1req",
+          "description": "Bank 1 chosen by PA[7:6]",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "issue.req1",
+          "sinks": [
+            "b1.req"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "bk_req",
+          "description": "Bank request",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "@.req",
+          "sinks": [
+            "s0.input"
+          ]
+        },
+        {
+          "index": 4,
+          "net_id": "bk_query",
+          "description": "S0 to arrays",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "s0.query",
+          "sinks": [
+            "array.query",
+            "ifs.q0",
+            "sscmp.q0",
+            "rcmp.q0",
+            "miss.chk"
+          ]
+        },
+        {
+          "index": 5,
+          "net_id": "ar_set",
+          "description": "Set decode PA[15:8]",
+          "module_id": "Arrays2",
+          "scope": "hierarchical_detail_required",
+          "kind": "address",
+          "width_bits": 8,
+          "source": "split.set",
+          "sinks": [
+            "tag0.ra",
+            "tag1.ra",
+            "data0.ra",
+            "data1.ra",
+            "vd.ra",
+            "lru.ra",
+            "pnd.ra"
+          ]
+        },
+        {
+          "index": 6,
+          "net_id": "bk_ways",
+          "description": "Tags, data, V/D, LRU, pending read",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 1279,
+          "source": "array.ways",
+          "sinks": [
+            "probe.record"
+          ]
+        },
+        {
+          "index": 7,
+          "net_id": "lk_eq0",
+          "description": "Tag compare",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "cmp0.eq",
+          "sinks": [
+            "choose.eq0"
+          ]
+        },
+        {
+          "index": 8,
+          "net_id": "lk_hit",
+          "description": "Hit",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "choose.hit",
+          "sinks": [
+            "merge.hit",
+            "result.hit"
+          ]
+        },
+        {
+          "index": 9,
+          "net_id": "lk_word",
+          "description": "Word select",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "word.word",
+          "sinks": [
+            "result.word"
+          ]
+        },
+        {
+          "index": 10,
+          "net_id": "lk_hitrsp",
+          "description": "Hit response",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "result.hitrsp",
+          "sinks": [
+            "@.hit"
+          ]
+        },
+        {
+          "index": 11,
+          "net_id": "bk_hit",
+          "description": "To reply arb",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "probe.hit",
+          "sinks": [
+            "reply.hit"
+          ]
+        },
+        {
+          "index": 12,
+          "net_id": "bk_ret",
+          "description": "Response Q",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "reply.return",
+          "sinks": [
+            "rsq.in"
+          ]
+        },
+        {
+          "index": 13,
+          "net_id": "t_b1rsp",
+          "description": "To response arb",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "b1.rsp",
+          "sinks": [
+            "reply.rsp1"
+          ]
+        },
+        {
+          "index": 14,
+          "net_id": "t_rsp0",
+          "description": "Back to client 0",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "rs0.out",
+          "sinks": [
+            "@.rsp0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "Read miss with refill",
+      "step_count": 21,
+      "top_overview_visible_steps": 8,
+      "hidden_control_steps": 1,
+      "hierarchical_steps": 12,
+      "overview_visible_fraction": 0.381,
+      "status": "BLOCKED_SINGLE_OVERVIEW_SCOPE",
+      "unresolved": [],
+      "steps": [
+        {
+          "index": 0,
+          "net_id": "t_req1",
+          "description": "Client 1 request",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "@.req1",
+          "sinks": [
+            "rq1.in"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "t_b2req",
+          "description": "Bank 2",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "issue.req2",
+          "sinks": [
+            "b2.req"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "bk_ways",
+          "description": "Array read",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 1279,
+          "source": "array.ways",
+          "sinks": [
+            "probe.record"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "lk_ms",
+          "description": "No tag match",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "choose.ms",
+          "sinks": [
+            "mrec.ms"
+          ]
+        },
+        {
+          "index": 4,
+          "net_id": "lk_rsv",
+          "description": "Victim way reserved",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 10,
+          "source": "rsvg.rsv",
+          "sinks": [
+            "@.rsv"
+          ]
+        },
+        {
+          "index": 5,
+          "net_id": "bk_miss",
+          "description": "Miss record to MSHR",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 208,
+          "source": "probe.miss",
+          "sinks": [
+            "miss.alloc"
+          ]
+        },
+        {
+          "index": 6,
+          "net_id": "ms_alloc",
+          "description": "CAM and allocate slot",
+          "module_id": "Mshr2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 208,
+          "source": "@.alloc",
+          "sinks": [
+            "cam.alloc",
+            "table.alloc",
+            "pack.alloc"
+          ]
+        },
+        {
+          "index": 7,
+          "net_id": "ms_cmd",
+          "description": "Pack read command",
+          "module_id": "Mshr2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 48,
+          "source": "pack.cmd",
+          "sinks": [
+            "rq.in"
+          ]
+        },
+        {
+          "index": 8,
+          "net_id": "ms_read",
+          "description": "Read Q to bank port",
+          "module_id": "Mshr2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 48,
+          "source": "rq.out",
+          "sinks": [
+            "@.read"
+          ]
+        },
+        {
+          "index": 9,
+          "net_id": "t_b2mrq",
+          "description": "To memory read arbiter",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 48,
+          "source": "b2.mrq",
+          "sinks": [
+            "mrd.i2"
+          ]
+        },
+        {
+          "index": 10,
+          "net_id": "t_b2rdg",
+          "description": "Grant pops Read Q",
+          "module_id": "L2C2",
+          "scope": "top_overview_hidden_control",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mrd.g2",
+          "sinks": [
+            "b2.rd_gnt"
+          ]
+        },
+        {
+          "index": 11,
+          "net_id": "t_memrd",
+          "description": "Line read to memory",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 48,
+          "source": "mrd.o",
+          "sinks": [
+            "@.mem_rd"
+          ]
+        },
+        {
+          "index": 12,
+          "net_id": "t_memfill",
+          "description": "Line returns",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 520,
+          "source": "@.mem_fill",
+          "sinks": [
+            "fdemux.in"
+          ]
+        },
+        {
+          "index": 13,
+          "net_id": "t_b2fill",
+          "description": "Fill demux to bank 2",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 520,
+          "source": "fdemux.o2",
+          "sinks": [
+            "b2.fill"
+          ]
+        },
+        {
+          "index": 14,
+          "net_id": "rf_slot",
+          "description": "Fill ID gives MSHR slot",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 3,
+          "source": "dec.slot",
+          "sinks": [
+            "@.slot"
+          ]
+        },
+        {
+          "index": 15,
+          "net_id": "bk_pending",
+          "description": "Waiters read",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 416,
+          "source": "miss.pending",
+          "sinks": [
+            "install.pending"
+          ]
+        },
+        {
+          "index": 16,
+          "net_id": "rf_upd",
+          "description": "Install line",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 547,
+          "source": "m1.write",
+          "sinks": [
+            "word.write",
+            "@.write"
+          ]
+        },
+        {
+          "index": 17,
+          "net_id": "bk_commit",
+          "description": "Write arrays",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 547,
+          "source": "update.commit",
+          "sinks": [
+            "array.write"
+          ]
+        },
+        {
+          "index": 18,
+          "net_id": "bk_refrsp",
+          "description": "Replay response",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "install.rsp",
+          "sinks": [
+            "reply.refilled"
+          ]
+        },
+        {
+          "index": 19,
+          "net_id": "t_b2rsp",
+          "description": "To response arb",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "b2.rsp",
+          "sinks": [
+            "reply.rsp2"
+          ]
+        },
+        {
+          "index": 20,
+          "net_id": "t_rsp1",
+          "description": "Back to client 1",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "rs1.out",
+          "sinks": [
+            "@.rsp1"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "Eviction with writeback",
+      "step_count": 13,
+      "top_overview_visible_steps": 6,
+      "hidden_control_steps": 0,
+      "hierarchical_steps": 7,
+      "overview_visible_fraction": 0.462,
+      "status": "BLOCKED_SINGLE_OVERVIEW_SCOPE",
+      "unresolved": [],
+      "steps": [
+        {
+          "index": 0,
+          "net_id": "t_req0",
+          "description": "Client 0 store miss",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "@.req0",
+          "sinks": [
+            "rq0.in"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "t_b0req",
+          "description": "Bank 0",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "issue.req0",
+          "sinks": [
+            "b0.req"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "lk_evict",
+          "description": "Victim is valid and dirty",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "choose.evict",
+          "sinks": [
+            "@.vvalid"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "lk_victim",
+          "description": "Victim line",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 552,
+          "source": "vaddr.victim",
+          "sinks": [
+            "@.victim"
+          ]
+        },
+        {
+          "index": 4,
+          "net_id": "bk_victim",
+          "description": "Push to WB buffer",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 552,
+          "source": "probe.victim",
+          "sinks": [
+            "wbuf.victim"
+          ]
+        },
+        {
+          "index": 5,
+          "net_id": "bk_maddr",
+          "description": "Miss PA checked against WB buffer",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "address",
+          "width_bits": 40,
+          "source": "probe.maddr",
+          "sinks": [
+            "wbuf.chk"
+          ]
+        },
+        {
+          "index": 6,
+          "net_id": "bk_wbhit",
+          "description": "Same line pending: wait tag in Read Q entry",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 3,
+          "source": "wbuf.hit",
+          "sinks": [
+            "miss.wbw"
+          ]
+        },
+        {
+          "index": 7,
+          "net_id": "bk_wb",
+          "description": "Writeback from buffer",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 560,
+          "source": "wbuf.wb",
+          "sinks": [
+            "@.mwb"
+          ]
+        },
+        {
+          "index": 8,
+          "net_id": "t_b0mwb",
+          "description": "To memory write arbiter",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 560,
+          "source": "b0.mwb",
+          "sinks": [
+            "mwr.i0"
+          ]
+        },
+        {
+          "index": 9,
+          "net_id": "t_memwr",
+          "description": "Writeback to memory",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 560,
+          "source": "mwr.o",
+          "sinks": [
+            "@.mem_wr"
+          ]
+        },
+        {
+          "index": 10,
+          "net_id": "t_memack",
+          "description": "Memory ack with entry index",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 8,
+          "source": "@.mem_ack",
+          "sinks": [
+            "akdemux.in"
+          ]
+        },
+        {
+          "index": 11,
+          "net_id": "t_b0ack",
+          "description": "Ack to bank 0",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 8,
+          "source": "akdemux.o0",
+          "sinks": [
+            "b0.ack"
+          ]
+        },
+        {
+          "index": 12,
+          "net_id": "wb_fx",
+          "description": "Frees WB entry and clears wait tags",
+          "module_id": "WbBuf",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 3,
+          "source": "ackd.fx",
+          "sinks": [
+            "ent.fx",
+            "wcam.fx",
+            "@.fidx"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "Refill with two waiters, program order",
+      "step_count": 9,
+      "top_overview_visible_steps": 1,
+      "hidden_control_steps": 0,
+      "hierarchical_steps": 8,
+      "overview_visible_fraction": 0.111,
+      "status": "BLOCKED_SINGLE_OVERVIEW_SCOPE",
+      "unresolved": [],
+      "steps": [
+        {
+          "index": 0,
+          "net_id": "t_b2fill",
+          "description": "Fill to bank 2",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 520,
+          "source": "fdemux.o2",
+          "sinks": [
+            "b2.fill"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "rf_slot",
+          "description": "Slot from fill ID",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 3,
+          "source": "dec.slot",
+          "sinks": [
+            "@.slot"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "rf_w0",
+          "description": "Waiter 0 (load)",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 208,
+          "source": "replay.w0",
+          "sinks": [
+            "m0.w0",
+            "m1.w0",
+            "word.w0"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "rf_w1",
+          "description": "Waiter 1 (store to same word)",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 208,
+          "source": "replay.w1",
+          "sinks": [
+            "m1.w1",
+            "word.w1"
+          ]
+        },
+        {
+          "index": 4,
+          "net_id": "rf_l0",
+          "description": "Line after store 0 only: snapshot for waiter 0",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 512,
+          "source": "m0.l0",
+          "sinks": [
+            "m1.l0",
+            "word.l0"
+          ]
+        },
+        {
+          "index": 5,
+          "net_id": "rf_upd",
+          "description": "Line after stores 0 and 1: installed, answers waiter 1",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 547,
+          "source": "m1.write",
+          "sinks": [
+            "word.write",
+            "@.write"
+          ]
+        },
+        {
+          "index": 6,
+          "net_id": "rf_sel",
+          "description": "Waiter select",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rctl.sel",
+          "sinks": [
+            "word.sel"
+          ]
+        },
+        {
+          "index": 7,
+          "net_id": "rf_word",
+          "description": "Waiter word",
+          "module_id": "Refill2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "word.word",
+          "sinks": [
+            "fillff.word"
+          ]
+        },
+        {
+          "index": 8,
+          "net_id": "bk_refrsp",
+          "description": "Response to reply arb",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "install.rsp",
+          "sinks": [
+            "reply.refilled"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "Stalled request released by refill",
+      "step_count": 9,
+      "top_overview_visible_steps": 0,
+      "hidden_control_steps": 0,
+      "hierarchical_steps": 9,
+      "overview_visible_fraction": 0,
+      "status": "BLOCKED_SINGLE_OVERVIEW_SCOPE",
+      "unresolved": [],
+      "steps": [
+        {
+          "index": 0,
+          "net_id": "bk_query",
+          "description": "Request held at S0",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "s0.query",
+          "sinks": [
+            "array.query",
+            "ifs.q0",
+            "sscmp.q0",
+            "rcmp.q0",
+            "miss.chk"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "bk_pq",
+          "description": "Both ways pending (npend)",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 2,
+          "source": "array.pq",
+          "sinks": [
+            "adm.npend"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "bk_stall",
+          "description": "Admission stalled",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "adm.stall",
+          "sinks": [
+            "s0.hold",
+            "@.full"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "bk_ents",
+          "description": "In-flight entries (S1..S3 only)",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 36,
+          "source": "ifs.ents",
+          "sinks": [
+            "sscmp.ents",
+            "rbcmp.ents"
+          ]
+        },
+        {
+          "index": 4,
+          "net_id": "bk_blk",
+          "description": "Refill block compares entries only, not S0",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rbcmp.rblk",
+          "sinks": [
+            "install.blk"
+          ]
+        },
+        {
+          "index": 5,
+          "net_id": "bk_rfire",
+          "description": "Refill beat 0 fires",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "install.f0",
+          "sinks": [
+            "update.f0",
+            "rcmp.f0"
+          ]
+        },
+        {
+          "index": 6,
+          "net_id": "ar_pclr",
+          "description": "Pending bit cleared",
+          "module_id": "Arrays2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 10,
+          "source": "steer.pclr",
+          "sinks": [
+            "pnd.sclr"
+          ]
+        },
+        {
+          "index": 7,
+          "net_id": "bk_rcf",
+          "description": "S0 waits one cycle for the refill write",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rcmp.rcf",
+          "sinks": [
+            "adm.rcf"
+          ]
+        },
+        {
+          "index": 8,
+          "net_id": "bk_go",
+          "description": "S0 admitted",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "adm.go",
+          "sinks": [
+            "ifs.ins"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "LRU write with two writers",
+      "step_count": 7,
+      "top_overview_visible_steps": 0,
+      "hidden_control_steps": 0,
+      "hierarchical_steps": 7,
+      "overview_visible_fraction": 0,
+      "status": "BLOCKED_SINGLE_OVERVIEW_SCOPE",
+      "unresolved": [],
+      "steps": [
+        {
+          "index": 0,
+          "net_id": "bk_lruupd",
+          "description": "Touch of the finished request",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 9,
+          "source": "probe.lruupd",
+          "sinks": [
+            "array.lruw"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "ar_lruw",
+          "description": "Into LRU touch Q",
+          "module_id": "Arrays2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 9,
+          "source": "@.lruw",
+          "sinks": [
+            "lq.in"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "ar_lqo",
+          "description": "Queued touch to LRU arbiter",
+          "module_id": "Arrays2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 9,
+          "source": "lq.out",
+          "sinks": [
+            "lrua.tq"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "bk_commit",
+          "description": "Array write (refill or store) wins the port",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 547,
+          "source": "update.commit",
+          "sinks": [
+            "array.write"
+          ]
+        },
+        {
+          "index": 4,
+          "net_id": "ar_lwr",
+          "description": "LRU field of the write",
+          "module_id": "Arrays2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 547,
+          "source": "steer.lwr",
+          "sinks": [
+            "lrua.wr"
+          ]
+        },
+        {
+          "index": 5,
+          "net_id": "ar_lqp",
+          "description": "Touch popped only when no array write",
+          "module_id": "Arrays2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "lrua.tp",
+          "sinks": [
+            "lq.pop"
+          ]
+        },
+        {
+          "index": 6,
+          "net_id": "ar_lwe",
+          "description": "LRU write enable",
+          "module_id": "Arrays2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "lrua.we",
+          "sinks": [
+            "lru.we"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "Secondary miss, merge, no second reservation",
+      "step_count": 15,
+      "top_overview_visible_steps": 1,
+      "hidden_control_steps": 0,
+      "hierarchical_steps": 14,
+      "overview_visible_fraction": 0.067,
+      "status": "BLOCKED_SINGLE_OVERVIEW_SCOPE",
+      "unresolved": [],
+      "steps": [
+        {
+          "index": 0,
+          "net_id": "t_req0",
+          "description": "Second request to a line in flight",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "@.req0",
+          "sinks": [
+            "rq0.in"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "bk_pq",
+          "description": "One way pending: admitted",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 2,
+          "source": "array.pq",
+          "sinks": [
+            "adm.npend"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "lk_eq0",
+          "description": "Pending way cannot match",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "cmp0.eq",
+          "sinks": [
+            "choose.eq0"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "lk_ms",
+          "description": "Tag miss",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "choose.ms",
+          "sinks": [
+            "mrec.ms"
+          ]
+        },
+        {
+          "index": 4,
+          "net_id": "bk_miss",
+          "description": "Miss record to MSHR CAM",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "data",
+          "width_bits": 208,
+          "source": "probe.miss",
+          "sinks": [
+            "miss.alloc"
+          ]
+        },
+        {
+          "index": 5,
+          "net_id": "ms_hit",
+          "description": "CAM hit: secondary",
+          "module_id": "Mshr2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "cam.hit",
+          "sinks": [
+            "allocr.hit"
+          ]
+        },
+        {
+          "index": 6,
+          "net_id": "ms_merge",
+          "description": "Merge: waiter count +1, sec",
+          "module_id": "Mshr2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "allocr.merge",
+          "sinks": [
+            "wc.inc",
+            "@.sec"
+          ]
+        },
+        {
+          "index": 7,
+          "net_id": "bk_sec",
+          "description": "sec to Lookup",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "miss.sec",
+          "sinks": [
+            "probe.sec"
+          ]
+        },
+        {
+          "index": 8,
+          "net_id": "lk_sec",
+          "description": "Gates the victim logic",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "@.sec",
+          "sinks": [
+            "choose.sec",
+            "lrupd.sec"
+          ]
+        },
+        {
+          "index": 9,
+          "net_id": "lk_pm",
+          "description": "Primary miss = 0",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "choose.pm",
+          "sinks": [
+            "rsvg.pm"
+          ]
+        },
+        {
+          "index": 10,
+          "net_id": "lk_rsv",
+          "description": "No second way reserved",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 10,
+          "source": "rsvg.rsv",
+          "sinks": [
+            "@.rsv"
+          ]
+        },
+        {
+          "index": 11,
+          "net_id": "lk_evict",
+          "description": "No dirty victim pushed",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "choose.evict",
+          "sinks": [
+            "@.vvalid"
+          ]
+        },
+        {
+          "index": 12,
+          "net_id": "bk_vvalid",
+          "description": "WB push suppressed",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "probe.vvalid",
+          "sinks": [
+            "wbuf.push"
+          ]
+        },
+        {
+          "index": 13,
+          "net_id": "lk_tchv",
+          "description": "No LRU touch",
+          "module_id": "Lookup2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "lrupd.tchv",
+          "sinks": [
+            "@.tchv"
+          ]
+        },
+        {
+          "index": 14,
+          "net_id": "ar_pclr",
+          "description": "Refill later clears the one pending bit",
+          "module_id": "Arrays2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 10,
+          "source": "steer.pclr",
+          "sinks": [
+            "pnd.sclr"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "MSHR full stall",
+      "step_count": 8,
+      "top_overview_visible_steps": 2,
+      "hidden_control_steps": 4,
+      "hierarchical_steps": 2,
+      "overview_visible_fraction": 0.25,
+      "status": "BLOCKED_SINGLE_OVERVIEW_SCOPE",
+      "unresolved": [],
+      "steps": [
+        {
+          "index": 0,
+          "net_id": "t_req0",
+          "description": "Client 0 request",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "@.req0",
+          "sinks": [
+            "rq0.in"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "t_b3req",
+          "description": "Bank 3",
+          "module_id": "L2C2",
+          "scope": "top_overview_visible",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "issue.req3",
+          "sinks": [
+            "b3.req"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "bk_mfull",
+          "description": "No free MSHR credit",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "miss.full",
+          "sinks": [
+            "adm.mfull"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "bk_stall",
+          "description": "Stall at S0, bank full",
+          "module_id": "Bank2",
+          "scope": "hierarchical_detail_required",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "adm.stall",
+          "sinks": [
+            "s0.hold",
+            "@.full"
+          ]
+        },
+        {
+          "index": 4,
+          "net_id": "t_b3full",
+          "description": "Dispatch blocks bank 3",
+          "module_id": "L2C2",
+          "scope": "top_overview_hidden_control",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b3.full",
+          "sinks": [
+            "issue.busy3"
+          ]
+        },
+        {
+          "index": 5,
+          "net_id": "t_pop0",
+          "description": "Queue 0 not popped",
+          "module_id": "L2C2",
+          "scope": "top_overview_hidden_control",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "issue.pop0",
+          "sinks": [
+            "rq0.pop"
+          ]
+        },
+        {
+          "index": 6,
+          "net_id": "t_full0",
+          "description": "Queue full",
+          "module_id": "L2C2",
+          "scope": "top_overview_hidden_control",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rq0.full",
+          "sinks": [
+            "rdy0.a"
+          ]
+        },
+        {
+          "index": 7,
+          "net_id": "t_rdy0",
+          "description": "Upstream ready drops",
+          "module_id": "L2C2",
+          "scope": "top_overview_hidden_control",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rdy0.y",
+          "sinks": [
+            "@.req0_rdy"
+          ]
+        }
+      ]
+    }
+  ],
+  "conclusion": "All listed operation steps resolve to a unique source Net, but the architecture overview is scoped to L2C2 and cannot show the internal steps. This audit does not prove sequence adjacency or cycle-accurate behavior, and it does not create operation images."
+}

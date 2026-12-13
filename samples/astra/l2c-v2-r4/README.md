@@ -88,3 +88,13 @@ The evaluation copy was downloaded from the Git blob with LF bytes (Git-blob SHA
 R2 and R3 overview candidates were rejected by independent blind image review. R4 is the first accepted macro-level architecture overview: it shows the four-Bank array and six indexed interface families, with each member mapped to the exact source Net, endpoint ports and width. It also checks ten additional displayed data edges. The renderer now consumes the coordinate-free Plan, but positions, labels, colors and routes remain a hand-authored L2-specific presentation template. See [`direct-overview-r4`](artifacts/direct-overview-r4/README.md); its reviewer accepted it specifically as an overview paired with the six endpoint-expanded sheets, not as a pin-expanded schematic.
 
 The 66 hidden control Nets are inventoried in [`control-topology.json`](control-topology.json), reproducible with `node samples/astra/l2c-v2-r4/build-control-topology.mjs`. The check classifies every control Net exactly once and verifies endpoint ports, directions, kinds and widths. It does not draw or visually validate a control view. Readiness/backpressure, pointer feedback, arbitration grants and Bank internals remain outside the overview/detail set. Hand-authored Plan-overview passes already exist for DMA2 and NoC5, but this fixture's view contract has not been consumed by a shared executor on them. Production Engine/Router code remains unchanged.
+
+## Operation-view coverage audit (r4)
+
+The current operation narratives resolve uniquely to the r4 hierarchy but are not complete views. Reproduce with:
+
+```powershell
+node samples/astra/l2c-v2-r4/audit-operation-view-coverage.mjs
+```
+
+The audit found 97/97 Net IDs uniquely mapped across seven modules. Each scenario has only 0–8 of its steps visible in the R7 top-level overview; the remaining 2–14 steps are in child modules, and some scenarios require hidden control Nets. See [`operation-view-audit`](artifacts/operation-view-audit/README.md). It does not claim operation-image acceptance or validate ordered causality/timing. R4 still needs a machine-checked cross-hierarchy operation-view Plan and fixed-base overlays on relevant overview/detail sheets; older L2C-1 overlays use a different Circuit IR and do not satisfy this requirement.
