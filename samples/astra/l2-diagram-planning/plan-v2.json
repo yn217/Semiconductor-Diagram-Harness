@@ -1,0 +1,20 @@
+{
+  "revision": "l2c-overview-plan-v2",
+  "source": "samples/results/L2C/circuit.json",
+  "purpose": "Architecture overview for the four-bank L2 interface, shared resources and requester/completion boundaries",
+  "audience": "SoC architects and RTL reviewers",
+  "scope": "L2C top module only. Bank internals and per-bank endpoint expansion are a linked detail scope; do not read this view as complete leaf wiring.",
+  "abstraction": "Keep all 14 top-level resources visible. Represent each regular four-Bank interface family as a visual-only indexed bundle at the Bank Array boundary; retain the exact four Net IDs and Bank endpoints in the adjacent member table.",
+  "bank_array": { "members": ["b0", "b1", "b2", "b3"], "module_ref": "Bank", "member_order": "generate_index ascending", "arrangement": "2x2 regular array", "capacity_per_bank": "32 KiB", "mshr_per_bank": 8 },
+  "bundle_families": [
+    { "id": "request", "net_ids": ["req0", "req1", "req2", "req3"], "source": "issue", "target": "Bank Array", "width_bits_each": 200, "count": 4, "color": "#376b9b", "not_electrically_joined": true },
+    { "id": "refill", "net_ids": ["fill0", "fill1", "fill2", "fill3"], "source": "fill", "target": "Bank Array", "width_bits_each": 520, "count": 4, "color": "#278579", "not_electrically_joined": true },
+    { "id": "memory_command", "net_ids": ["cmd0", "cmd1", "cmd2", "cmd3"], "source": "Bank Array", "target": "mem", "width_bits_each": 560, "count": 4, "color": "#795b91", "not_electrically_joined": true },
+    { "id": "bank_response", "net_ids": ["rsp0", "rsp1", "rsp2", "rsp3"], "source": "Bank Array", "target": "reply", "width_bits_each": 144, "count": 4, "color": "#a45e37", "not_electrically_joined": true }
+  ],
+  "singleton_nets": ["response", "memory", "in0", "in1", "out0", "out1"],
+  "symbols": { "fill": "DEMUX; one input to four indexed Bank outputs", "issue": "round-robin Bank arbiter", "reply": "round-robin response arbiter", "mem": "shared four-input memory arbiter/switch; internals unspecified", "bank": "four generated instances of Bank" },
+  "label_policy": "Show each repeated width once in the legend/table. Place no width labels on routes. Keep singleton Net IDs beside their endpoints.",
+  "electrical_policy": "Bundle glyphs indicate indexed sets only and never electrically join member Nets. The member map is bijective against the original 22 top-level Nets.",
+  "required_companion_view": "Top-level individual-Net detail and expanded Bank module"
+}

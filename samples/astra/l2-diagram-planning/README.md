@@ -27,3 +27,15 @@ The four fixed-port/libavoid sketches in `samples/results/L2C/visual/L2C/` are e
 The PR #15 Indexed Bundle result is a separate same-Circuit-IR comparison with an endpoint/member bijection audit: 16 crossings and 40 bends for individual Nets versus 8 crossings and 20 bends for Indexed Bundles in the reported comb layout. That is a real reduction in route clutter, but the reviewed overview still needs route-index and label-association work and does not complete the full L2 hierarchy.
 
 The engine-free overview here changes the representation level. Compare it with the engine detail image and the indexed rendering as **different view purposes**, not as geometry-only candidates. Do not call it a design-ready detailed schematic until an independent reader can recover its scope, four transfer families, member mapping, shared-resource roles, and singleton links, and can open the Bank detail view for internal logic.
+
+## Plan v2 and same-source comparison
+
+`plan-v2.json` makes the audience, top-level scope, 2×2 Bank array, visual-only four-family bundles, singleton links, symbol evidence, and label policy explicit. `render-plan-v2.mjs` checks the exact same L2C-1 Circuit IR hash and emits a direct SVG/PNG plus bijective `view-map.json` and `validation.json` under `artifacts/direct-overview-v2/`.
+
+Reproduce with:
+
+```powershell
+node samples/astra/l2-diagram-planning/render-plan-v2.mjs
+```
+
+The independent image-only review accepts the result conditionally as a top-level overview. The bundle map is recoverable from the table, but Request/Refill bank-side branches are not drawn; this is not a detailed wiring diagram. The production CLI was also run on the same IR and current engine commit; all 21 candidates fail before emitting an image. `comparison-v2.md` records the provenance, image review, CLI failures and the reason an Engine-executed Diagram Plan (candidate C) is currently unsupported by the placement schema/API. Do not claim a matched visual bake-off or generic Diagram Planning support from these experiments.
