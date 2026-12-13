@@ -349,3 +349,18 @@ VMACの`acc_feedback_i`はlane iのAccumulator Qから、同一laneの`accaddi.f
 VMAC8の8 feedback Netは`acc_feedback_i`ごとに`acc_i.q`と`accadd_i.feedback`を同一lane indexへ、`reduce_l0_floor(i/2).a|b`をpair indexと該当portへ個別に対応づけた。Plan内の`mapping_note`は説明文であり、式自体をvalidatorが解釈するわけではない。`check.mjs`がfixture固有の隣接lane/reduction期待値を独立に確認し、Plan validatorは宣言値と実Net/array endpointを照合する、という責務分離である。4 fixtureの全matrix validationとVMAC8 topological checkerはpassした。再現・成果は[`diagram-planning-contract`](../../samples/astra/diagram-planning-contract/README.md)。
 
 この拡張はcoordinate-free contractとendpoint mapの検査能力を広げるが、production layoutへPlanを渡していない。したがって、feedback bundleを正しく理解して表示できること、図面が読みやすくなること、index formulaの意味が任意設計でも正しいことまでは証明しない。production Plan executor、同じmapからのoverview/expanded detail生成、独立画像レビュー、AXI適用は残る。
+
+## 17. VMAC8で表現抽象度の異なる図を対にした評価（2026-12-13）
+
+VMAC8の同一Circuit IR (`vmac8-v1`, SHA-256 `a4443b2bd7cf829560026d65842ccd1eeb5774fffdf005723c3e4d2d939b236e`)から、相対Planを参照する直接作図のarchitecture overviewを追加した。production CLI/Engine出力との抽象度差を明記し、図の目的である概要把握と個別端点確認を分けて評価した。overviewは8つのlane tileを反復配列として示し、共有Weight FF、Scheduler、activation/residual SRAM array、同一lane feedbackの存在、(0,1)/(2,3)/(4,5)/(6,7)のpair sum、2段のgroup sum、final 43-bit sum、scale/saturate、Result FIFOを配置した。production detailは67資源と全laneを個別展開する。
+
+作図scriptはPlanの7 indexed family (56 Net)、11 singleton、3 hidden control Netを照合し、sourceの全70 Netを1回ずつcoverageする。sidecarは各Net ID、幅、source/sinks、endpoint index mapを保存する。独立image-only reviewはoverviewを**architecture overviewとして採用可**とし、lane反復、共有Weight、balanced reduction、retire pathが一読できるとした。ただしAccumulator feedbackは名前だけでloopが描かれず、個別Mux/Multiplier/FF端点やlane配線は画像から追えないため、pin-level detailの代替にはできない。レビューは[`direct-plan-overview/image-only-review.md`](../../samples/astra/complex-vector-mac/artifacts/direct-plan-overview/image-only-review.md)。
+
+同じレビュー文脈でproduction detail画像は**Conditional accept as detail**。全8 laneのSRAM/MUX/MUL/Product FF/Accumulator ADD/FFとfeedback、reduction treeは表示されるが、非常に大きいcanvas、繰返しの長いlane行、右側の収束配線により個別reduction枝を追うのに労力が要る。機械結果も206規則中41 pass、MUST 1件 (`LAY-002` weight_broadcast→mul1.weight detour)、SHOULD 2件 (`RT-010`, `LC-001`)、17 crossing、83 bend、14,079 px wire。両者は目的と情報量が異なり、同等条件の品質比較ではない。レビューと画像は[`direct-plan-overview`](../../samples/astra/complex-vector-mac/artifacts/direct-plan-overview/README.md)に保存した。
+
+### 原因分離への意味と残り
+
+- 同一topologyを、expanded instance-per-resource viewとrepeat-array architecture viewの双方で表現可能であり、画像が処理工程だけに限定されるわけではないという例を得た。意味的な表示抽象化が、膨大なlane繰り返しを概要向けに圧縮しつつ、回路詳細viewを別に残せることを示す。
+- ただし直接作図は手設計SVGであり、generic rendererやproduction Diagram Plan executorが同じView IRから複数抽象度を生成できる証拠ではない。現在のPlan自体もscope/abstractionの多くが自由記述で、arrayを一つのdrawableに集約する具体的な可逆展開契約を持たない。
+- Overview側はAccumulator feedbackの図示を欠く。次の改良では、loopを見せて概念図が意味を過度に省いていないか再確認する。detailの17 crossingと83 bendsはrouting/placement協調の問題であり、overview採用をもって解決済みと扱わない。
+- 次の比較は同一scopeのdetailを固定し、production engine、直接作図、Plan-guided renderingでNet/endpoint preservationとimage qualityを別採点する。さらにNoC/DMAまたはAXIに同じrepeat-array abstractionを適用し、VMAC/L2固有の手調整を排除する。

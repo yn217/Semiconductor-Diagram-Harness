@@ -51,3 +51,7 @@ node harness/cli.js generate samples/astra/complex-vector-mac runs/astra-vmac8-<
 ```
 
 `runs/` is intentionally not committed by this fixture. Archive the selected engine revision, command, input hashes, output summary, validation status, and independent visual review beside the evaluation artifacts before treating this as evidence.
+
+## Architecture-view experiment
+
+The direct-authored, Plan-guided overview and its paired image-only review are in [`artifacts/direct-plan-overview/`](artifacts/direct-plan-overview/README.md). This is an alternate overview abstraction of the same source topology, not a replacement for the expanded detail diagram. It preserves the source Net mapping in a sidecar and reports the limits of image-only endpoint tracing.
