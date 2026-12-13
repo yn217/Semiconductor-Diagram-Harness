@@ -794,3 +794,13 @@ This is not the same connection defect as L2 (`t_b3mwb`/`t_memwr`), but both fix
 The accepted synthetic Gate-SIMD8 fixture was copied to isolated negative-case directories and the sample checker was run against three deliberately malformed IR variants. Reproduce with `node samples/astra/gate-simd8/reproduce-connection-defects.mjs`, followed by `node samples/astra/gate-simd8/check.mjs` for the unchanged positive fixture. Outcomes: cross-slice A-net fanout into `and1` is rejected by the bit-index isolation assertion; a width change on `a_q0` is rejected by source-port width comparison; removing `and_q0 → muxlo0.zero` is rejected as an unconnected MUX input. All three expected negative cases were caught, while the baseline passes at 114 instances/130 Nets. Mutated hashes and exact diagnostics are in [`connection-defect-reproduction`](../../samples/astra/gate-simd8/artifacts/connection-defect-reproduction/README.md).
 
 This meets a narrow P0 fixture-checker defect-reproduction item. It is **not** evidence that the production Validator rejects these defects, because the mutations were tested against the sample `check.mjs` and the production CLI does not produce a Gate-SIMD8 image at this scale. The existing direct-authored schematic and five fixed-base overlays have independent image-only PASS reviews, but are not production output or RTL verification. The remaining Gate gap is production-level negative validation and automatic generation of the full repeated circuit.
+
+## 43. Current-main Gate-SIMD8 automatic-generation recheck (2026-12-14)
+
+The full 8-slice Gate-SIMD8 input (`114` instances, `130` Nets; source SHA `de8737f2ffebdbc60f472d3222db770c8859b5030f99e2fd94b4026b701e4a25`) was run through the production CLI at current-main merge base `8a59010`:
+
+```powershell
+node harness/cli.js generate samples/astra/gate-simd8 samples/astra/gate-simd8/artifacts/engine-auto-8a59010 --auto
+```
+
+Outcome: **FAIL, no SVG/PNG**. Center/grid/columns cannot route `a_q0`; right/fold and most structured candidates cannot route `b_in0`; some structured candidates fail `b_in1`, with a spread candidate also failing `b_q0` label space. The preserved report is [`Gate-SIMD8 current-main failure`](../../samples/astra/gate-simd8/artifacts/engine-auto-8a59010/validation.json). This confirms the production-path limitation independently from the three sample-checker negative cases (§42). The readable direct schematic and five overlays do not establish current Engine generation.
