@@ -1,6 +1,6 @@
 ﻿// Shared generic symbol module: slim mux / demux. Width is fixed (never grows with text or routing);
 // height follows the pin count. Title is written beside the symbol, not inside.
-import { FILL } from './lib.mjs'
+import { FILL, PATHS } from './lib.mjs'
 export const MUX_W = 30
 // o: {id, kind:'mux'|'demux', x, y, h, wide:'L'|'R' (face with the many ports), wideP:[[name,dy,dir]], narrowP:[[name,dy,dir]],
 //     edgeP:[[name,dx,'top'|'bottom',dir]] (dx from x), title}
@@ -20,7 +20,7 @@ export function slimMux(c, o) {
 
 // Shared legend (identical on every sheet): box colours / symbols, wire styles. Returns the height used.
 // Placed by the drawing script at the bottom-left, below the frame.
-export function legend(c, x, y) {
+export function legend(c, x, y, paths) {
   c.text(x, y, 'Legend', { bold: 1, size: 14 })
   const sw = (cx, cy, fill, label, extra = '') => {
     c.raw(`<rect x="${cx}" y="${cy}" width="30" height="16" rx="4" fill="${fill}" stroke="#222" stroke-width="1.3"${extra}/>`)
@@ -50,8 +50,22 @@ export function legend(c, x, y) {
   ln(X[1], '#1f5fbf', 1.8, 0, 'data signal < 8 bit')
   ln(X[2], '#1a8a4a', 3.2, 0, 'address', 1)
   ln(X[3], '#777', 1.3, 1, 'control / flow signal')
-  c.text(X[4], r3 + 4, 'label = net . bits; no dot = no connection', { size: 12 })
-  return 88
+  c.text(X[4], r3 + 4, 'label = net . bits; crossing without dot = no connection', { size: 12 })
+  // dotted stub = wire drawn on the other sheet
+  c.raw(`<line x1="${X[4]}" y1="${r3 + 22}" x2="${X[4] + 22}" y2="${r3 + 22}" stroke="#555" stroke-width="2.2" stroke-dasharray="1.5 3.5" stroke-linecap="round"/><circle cx="${X[4] + 22}" cy="${r3 + 22}" r="2.6" fill="#fff" stroke="#555" stroke-width="1.4"/>`)
+  c.text(X[4] + 32, r3 + 26, 'stub: wire is on the other sheet', { size: 12 })
+  let h = 88
+  if (paths) {
+    // colour = data path; the net names make the code readable without colour
+    c.text(x, y + 104, 'Wire colour = data path (nets of the path in the same colour; solid = data, dashed = control)', { size: 12, bold: 1 })
+    Object.entries(paths).forEach(([p, nets], i) => {
+      const yy = y + 124 + i * 18, col = PATHS[p]
+      c.raw(`<line x1="${x}" y1="${yy - 4}" x2="${x + 34}" y2="${yy - 4}" stroke="${col[0]}" stroke-width="3.2"/>`)
+      c.text(x + 44, yy, `${col[2]}: ${nets}`, { size: 12, fill: col[1] })
+    })
+    h = 124 + Object.keys(paths).length * 18
+  }
+  return h
 }
 
 

@@ -3,11 +3,16 @@
 // Shared fill palette (also used by the legend in symbols.mjs)
 export const FILL = { module: '#ffffff', instance: '#eef3fb', compute: '#f1f1f1', control: '#fdf3d8', fifo: '#fffbe8', memory: '#f3ecff', arbiter: '#fdeee3', mux: '#e9f2e3', group: '#f6f8fb' }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+// Colour by data path (also named in the legend; the net names listed there make the encoding non-colour-only).
+export const PATHS = {
+  descriptor: ['#0072B2', '#00436b', 'descriptor fetch'], read: ['#009E73', '#005c43', 'read data'], write: ['#D55E00', '#8a3a00', 'write data'],
+  status: ['#CC79A7', '#7d2e5a', 'status write-back'], release: ['#8a7400', '#5a4b00', 'slot release / ticket'], flow: ['#555555', '#222222', 'flow control']
+}
 export function canvas(W, H) {
   const o = []; const ports = {}
   const C = { data: '#1f5fbf', address: '#1a8a4a', control: '#777' }
   const api = {
-    o, ports,
+    o, ports, pathMap: {},
     raw: s => o.push(s),
     text(x, y, s, o2 = {}) {
       o.push(`<text x="${x}" y="${y}" font-size="${o2.size || 13}" font-weight="${o2.bold ? 700 : 400}" text-anchor="${o2.anchor || 'start'}" fill="${o2.fill || '#222'}">${esc(s)}</text>`)
@@ -58,18 +63,20 @@ export function canvas(W, H) {
     // tos: array of sink port ids (single route `via` shared) -- or [[sink, via], ...]
     wire(net, from, tos, width, kind, via, label) {
       const f = ports[from]; if (!f) throw new Error('no port ' + from)
-      const col = C[kind] || C.data, wide = width >= 8
+      const pth = PATHS[api.pathMap[net]]
+      const col = pth ? pth[0] : (C[kind] || C.data), tcol = pth ? pth[1] : col, wide = width >= 8
       const sw = kind === 'control' ? 1.3 : wide ? 3.2 : 1.8
       const dash = kind === 'control' ? ' stroke-dasharray="5 3"' : ''
       const multi = Array.isArray(tos[0])
       const sinks = tos.map(t => (multi ? t[0] : t)), vias = tos.map(t => (multi ? t[1] : via))
-      o.push(`<g data-net="${net}" data-from="${from}" data-to="${sinks.join(',')}" data-width="${width}" data-kind="${kind}">`)
-      let best = null
+      o.push(`<g data-net="${net}" data-from="${from}" data-to="${sinks.join(',')}" data-width="${width}" data-kind="${kind}"${pth ? ` data-path="${api.pathMap[net]}"` : ''}>`)
+      let best = null; const allp = []
       sinks.forEach((s, i) => {
         const t = ports[s]; if (!t) throw new Error('no port ' + s)
         let p = [[f.x, f.y], ...(vias[i] || []), [t.x, t.y]]
         p = p.filter((q, j) => j === 0 || q[0] !== p[j - 1][0] || q[1] !== p[j - 1][1])
         p = p.filter((q, j) => j === 0 || j === p.length - 1 || !((p[j - 1][0] === q[0] && q[0] === p[j + 1][0]) || (p[j - 1][1] === q[1] && q[1] === p[j + 1][1])))
+        allp.push(p)
         o.push(`<polyline class="wire" points="${p.map(q => q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}"${dash} stroke-linejoin="round"/>`)
         const a = p[p.length - 2], b = p[p.length - 1]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]]
         const A = 11, W = 5
@@ -83,9 +90,34 @@ export function canvas(W, H) {
         const lab = Array.isArray(label) ? label : [label]
         let lx = (vert ? mx + 7 : mx) + (lab[1] || 0), ly = (vert ? my + 4 : my - 8) + (lab[2] || 0)
         if (lab[4]) { lx = lab[4][0]; ly = lab[4][1] }   // absolute label position [x, y]
-        o.push(`<text class="wlabel" data-for="${net}" x="${lx}" y="${ly}" font-size="12" text-anchor="${lab[3] || (vert ? 'start' : 'middle')}" fill="${col}" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(lab[0] || net)} · ${width}</text>`)
+        o.push(`<text class="wlabel" data-for="${net}" x="${lx}" y="${ly}" font-size="12" text-anchor="${lab[3] || (vert ? 'start' : 'middle')}" fill="${tcol}" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(lab[0] || net)} · ${width}</text>`)
+      }
+      // junction dots at real branches (not at the source pin)
+      const on = (q, w) => { for (let i = 0; i + 1 < w.length; i++) { const [a, b] = [w[i], w[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)); if (Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy) <= 0.6) return true } return false }
+      const seen = new Set()
+      for (const w of allp) for (const v of allp) {
+        if (w === v) continue
+        let last = null, left = false
+        for (let i = 0; i + 1 < w.length && !left; i++) { const L = Math.max(1, Math.round(Math.hypot(w[i + 1][0] - w[i][0], w[i + 1][1] - w[i][1]))); for (let k = 0; k <= L; k++) { const q = [w[i][0] + (w[i + 1][0] - w[i][0]) * k / L, w[i][1] + (w[i + 1][1] - w[i][1]) * k / L]; if (on(q, v)) last = q; else { left = true; break } } }
+        if (!left || !last || Math.hypot(last[0] - w[0][0], last[1] - w[0][1]) <= 1.5) continue
+        const key = Math.round(last[0]) + ',' + Math.round(last[1]); if (seen.has(key)) continue; seen.add(key)
+        o.push(`<circle class="junction" cx="${Math.round(last[0])}" cy="${Math.round(last[1])}" r="3.5" fill="${col}"/>`)
       }
       o.push('</g>')
+    },
+    // short stub on a mux/demux (or any) pin whose wire is drawn on another sheet: dotted line + net name, italic.
+    // dir: 'l' | 'r' | 'u' | 'd' = direction the stub points away from the pin; note = text after the net label
+    stub(port, net, dir, note) {
+      const p = ports[port]; if (!p) throw new Error('no port ' + port)
+      const n = api.mod.nets.find(x => x.id === net); if (!n) throw new Error('no IR net ' + net)
+      const pth = PATHS[api.pathMap[net]], col = pth ? pth[0] : '#777', tcol = pth ? pth[1] : '#333'
+      const [dx, dy] = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir], Ls = 22
+      const q = [p.x + dx * Ls, p.y + dy * Ls]
+      const anchor = dir === 'l' ? 'end' : dir === 'r' ? 'start' : 'middle'
+      const tx = dir === 'l' ? p.x : dir === 'r' ? p.x : q[0], ty = dir === 'u' ? q[1] - 5 : dir === 'd' ? q[1] + 14 : p.y - 6
+      o.push(`<g class="stub" data-port="${port}" data-net="${net}"><line x1="${p.x}" y1="${p.y}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="2.2" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>`)
+      o.push(`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="#fff" stroke="${col}" stroke-width="1.4"/>`)
+      o.push(`<text x="${tx}" y="${ty}" font-size="12" font-style="italic" text-anchor="${anchor}" fill="${tcol}">${esc(net)} · ${n.payload_width_bits}${note ? ' ' + esc(note) : ''}</text></g>`)
     },
     useIR(mod) { api.mod = mod },
     // W: wire a net by IR id; vias[i] = route for IR sink i (array of waypoints), 'skip' = sink not drawn
