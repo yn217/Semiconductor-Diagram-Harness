@@ -1,0 +1,375 @@
+{
+  "schema": "layout-plan/0.1",
+  "circuit_revision": "l2cv2-1",
+  "module": "L2C2",
+  "candidate_id": "c2",
+  "parent": null,
+  "restart": "cold",
+  "strategy": "grid",
+  "intent": "Banks as a 2x2 grid (b0 b1 over b2 b3) so each bank is equidistant from the centre dispatch and the response arbiter; requesters enter from the top, memory arbiters sit below the grid and share one memory-side channel (understanding 4: four identical banks, shared memory read/write arbiters 4 to 1). Responses leave on the left.",
+  "risk": "Dispatch fan-out to four banks and four response returns share the middle gap of the grid; routes b0->b3 and b1->b2 may cross.",
+  "blocks": {
+    "boundary_req0": {
+      "x": 100,
+      "y": -460
+    },
+    "boundary_req1": {
+      "x": 400,
+      "y": -460
+    },
+    "rq0": {
+      "x": 100,
+      "y": -360
+    },
+    "rq1": {
+      "x": 400,
+      "y": -360
+    },
+    "bs0": {
+      "x": 100,
+      "y": -260
+    },
+    "bs1": {
+      "x": 400,
+      "y": -260
+    },
+    "issue": {
+      "x": 400,
+      "y": -160
+    },
+    "b0": {
+      "x": 200,
+      "y": 0
+    },
+    "b1": {
+      "x": 600,
+      "y": 0
+    },
+    "b2": {
+      "x": 200,
+      "y": 300
+    },
+    "b3": {
+      "x": 600,
+      "y": 300
+    },
+    "reply": {
+      "x": -250,
+      "y": 150
+    },
+    "rs0": {
+      "x": -550,
+      "y": 100
+    },
+    "rs1": {
+      "x": -550,
+      "y": 200
+    },
+    "boundary_rsp0": {
+      "x": -850,
+      "y": 100
+    },
+    "boundary_rsp1": {
+      "x": -850,
+      "y": 200
+    },
+    "mrd": {
+      "x": 100,
+      "y": 560
+    },
+    "mwr": {
+      "x": 300,
+      "y": 640
+    },
+    "fdemux": {
+      "x": 500,
+      "y": 560
+    },
+    "akdemux": {
+      "x": 700,
+      "y": 640
+    },
+    "boundary_mem_rd": {
+      "x": 100,
+      "y": 740
+    },
+    "boundary_mem_wr": {
+      "x": 300,
+      "y": 820
+    },
+    "boundary_mem_fill": {
+      "x": 500,
+      "y": 740
+    },
+    "boundary_mem_ack": {
+      "x": 700,
+      "y": 820
+    }
+  },
+  "ports": {
+    "issue.in0": {
+      "side": "top",
+      "order": 0
+    },
+    "issue.in1": {
+      "side": "top",
+      "order": 1
+    },
+    "issue.req0": {
+      "side": "bottom",
+      "order": 0
+    },
+    "issue.req1": {
+      "side": "bottom",
+      "order": 1
+    },
+    "issue.req2": {
+      "side": "bottom",
+      "order": 2
+    },
+    "issue.req3": {
+      "side": "bottom",
+      "order": 3
+    },
+    "reply.rsp0": {
+      "side": "right",
+      "order": 0
+    },
+    "reply.rsp1": {
+      "side": "right",
+      "order": 1
+    },
+    "reply.rsp2": {
+      "side": "right",
+      "order": 2
+    },
+    "reply.rsp3": {
+      "side": "right",
+      "order": 3
+    },
+    "reply.out0": {
+      "side": "left",
+      "order": 0
+    },
+    "reply.out1": {
+      "side": "left",
+      "order": 1
+    },
+    "b0.req": {
+      "side": "top",
+      "order": 0
+    },
+    "b0.rsp": {
+      "side": "left",
+      "order": 0
+    },
+    "b0.mrq": {
+      "side": "bottom",
+      "order": 0
+    },
+    "b0.mwb": {
+      "side": "bottom",
+      "order": 1
+    },
+    "b0.fill": {
+      "side": "bottom",
+      "order": 2
+    },
+    "b0.ack": {
+      "side": "bottom",
+      "order": 3
+    },
+    "b1.req": {
+      "side": "top",
+      "order": 0
+    },
+    "b1.rsp": {
+      "side": "left",
+      "order": 0
+    },
+    "b1.mrq": {
+      "side": "bottom",
+      "order": 0
+    },
+    "b1.mwb": {
+      "side": "bottom",
+      "order": 1
+    },
+    "b1.fill": {
+      "side": "bottom",
+      "order": 2
+    },
+    "b1.ack": {
+      "side": "bottom",
+      "order": 3
+    },
+    "b2.req": {
+      "side": "top",
+      "order": 0
+    },
+    "b2.rsp": {
+      "side": "left",
+      "order": 0
+    },
+    "b2.mrq": {
+      "side": "bottom",
+      "order": 0
+    },
+    "b2.mwb": {
+      "side": "bottom",
+      "order": 1
+    },
+    "b2.fill": {
+      "side": "bottom",
+      "order": 2
+    },
+    "b2.ack": {
+      "side": "bottom",
+      "order": 3
+    },
+    "b3.req": {
+      "side": "top",
+      "order": 0
+    },
+    "b3.rsp": {
+      "side": "left",
+      "order": 0
+    },
+    "b3.mrq": {
+      "side": "bottom",
+      "order": 0
+    },
+    "b3.mwb": {
+      "side": "bottom",
+      "order": 1
+    },
+    "b3.fill": {
+      "side": "bottom",
+      "order": 2
+    },
+    "b3.ack": {
+      "side": "bottom",
+      "order": 3
+    },
+    "mrd.i0": {
+      "side": "top",
+      "order": 0
+    },
+    "mrd.i1": {
+      "side": "top",
+      "order": 1
+    },
+    "mrd.i2": {
+      "side": "top",
+      "order": 2
+    },
+    "mrd.i3": {
+      "side": "top",
+      "order": 3
+    },
+    "mwr.i0": {
+      "side": "top",
+      "order": 0
+    },
+    "mwr.i1": {
+      "side": "top",
+      "order": 1
+    },
+    "mwr.i2": {
+      "side": "top",
+      "order": 2
+    },
+    "mwr.i3": {
+      "side": "top",
+      "order": 3
+    },
+    "mrd.o": {
+      "side": "bottom",
+      "order": 0
+    },
+    "mwr.o": {
+      "side": "bottom",
+      "order": 0
+    },
+    "fdemux.in": {
+      "side": "bottom",
+      "order": 0
+    },
+    "fdemux.o0": {
+      "side": "top",
+      "order": 0
+    },
+    "fdemux.o1": {
+      "side": "top",
+      "order": 1
+    },
+    "fdemux.o2": {
+      "side": "top",
+      "order": 2
+    },
+    "fdemux.o3": {
+      "side": "top",
+      "order": 3
+    },
+    "akdemux.in": {
+      "side": "bottom",
+      "order": 0
+    },
+    "akdemux.o0": {
+      "side": "top",
+      "order": 0
+    },
+    "akdemux.o1": {
+      "side": "top",
+      "order": 1
+    },
+    "akdemux.o2": {
+      "side": "top",
+      "order": 2
+    },
+    "akdemux.o3": {
+      "side": "top",
+      "order": 3
+    },
+    "rq0.in": {
+      "side": "top",
+      "order": 0
+    },
+    "rq0.out": {
+      "side": "bottom",
+      "order": 0
+    },
+    "rq1.in": {
+      "side": "top",
+      "order": 0
+    },
+    "rq1.out": {
+      "side": "bottom",
+      "order": 0
+    },
+    "bs0.req": {
+      "side": "top",
+      "order": 0
+    },
+    "bs1.req": {
+      "side": "top",
+      "order": 0
+    },
+    "rs0.in": {
+      "side": "right",
+      "order": 0
+    },
+    "rs0.out": {
+      "side": "left",
+      "order": 0
+    },
+    "rs1.in": {
+      "side": "right",
+      "order": 0
+    },
+    "rs1.out": {
+      "side": "left",
+      "order": 0
+    }
+  }
+}
