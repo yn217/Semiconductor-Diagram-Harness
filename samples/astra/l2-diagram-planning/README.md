@@ -18,7 +18,7 @@ The script reads `samples/results/L2C/circuit.json`, verifies every top-level Ne
 - The four interface families aggregate 16 independently checked Nets. The member table maps every Net ID to its bank and the sidecar includes endpoint ports and widths. A bundle edge is not an electrical join.
 - The source IR explicitly marks `b0..b3` as generated instances of the same `Bank` module, with `generate_index` 0 through 3. The overview uses that existing repeated structure.
 - `Fill DEMUX` follows the documented one-input/four-bank mapping. Dispatch and Response are labeled round-robin arbiters from their stated contracts. Memory arbitration policy and selector internals are unspecified; the diagram does not draw a MUX implementation that the IR cannot prove.
-- This manual plan is a one-off experiment. It is not evidence that a generic Diagram Architect, Visual Planner, or automatic renderer has been implemented.
+- This Codex-authored fixed plan and direct SVG renderer is a one-off experiment. It is not an autonomous Agent Core run and is not evidence that a generic Diagram Architect, Visual Planner, or automatic renderer has been implemented.
 
 ## Current comparisons
 

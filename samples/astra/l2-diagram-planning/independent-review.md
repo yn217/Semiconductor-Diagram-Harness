@@ -3,7 +3,7 @@
 Date: 2026-12-13
 Source repository revision: `8a59010b66d24c9a681e4c7a4c39b48729492add`
 Source Circuit IR: `samples/results/L2C/circuit.json`
-Experiment: `direct-overview-v1` (manual plan; no production layout engine)
+Experiment: `direct-overview-v1` (Codex-authored fixed view plan and SVG; no production layout engine)
 
 ## Result
 
@@ -26,7 +26,7 @@ The IR identifies `b0..b3` as generated instances of `Bank` with ascending `gene
 | Indexed Bundle view (PR #15 artifact) | Repeated edges are grouped while member identity is retained | Prior audit reports fewer crossings/bends for the reported layout, but it is not a complete L2 hierarchy and still needs route-index/label association review. |
 | Direct architecture overview (this experiment) | View purpose, array abstraction, bundle families, and exact member table are explicit | Topology bijection passes; rendered image visually fails as described above. |
 
-These are different experiments and image provenance is not interchangeable. The old fixed-port sketches are not the same as a production engine run; the direct overview is a one-off hand-authored SVG plan, not an AI model’s autonomous output and not a generic Diagram Planning implementation. No claim is made that all three systems have been fairly benchmarked under identical scope.
+These are different experiments and image provenance is not interchangeable. The old fixed-port sketches are not the same as a production engine run; the direct overview is Codex-authored SVG and view data, but it was not run as an autonomous Agent Core session and is not a generic Diagram Planning implementation. No claim is made that all three systems have been fairly benchmarked under identical scope.
 
 ## Root-cause implications
 
