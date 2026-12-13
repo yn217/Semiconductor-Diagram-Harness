@@ -20,6 +20,29 @@ This behavior matches the candidate source at commit `7db6dc70fee68006b1a4e4ccb3
 
 The renderer also emits long hidden-control relationships in footer text; hiding wires is not currently equivalent to retaining control relations as placement-only constraints. Separately, the candidate's saved operations file is empty, so this finding does not establish any simulation-to-IR binding.
 
+## Exact local affinity evidence
+
+The audit now preserves each hidden control Net's exact source/sink instance and port, sink fanout, and a conservative `point_to_point` versus `shared_or_external` classification. This distinguishes useful local affinity evidence from broadcast/control fanout that must not pull the entire design into one cluster.
+
+The Circuit IR's point-to-point relations identify these local placement pairs:
+
+| Resource | Point-to-point peers in the IR |
+| --- | --- |
+| `n_ingress_credit_return` | `north_input_vc_rr` |
+| `e_ingress_credit_return` | `east_input_vc_rr` |
+| `north_output_rr` | `north_route_decode`, `east_route_decode`, `local_route_decode`, `north_output_credit_bank` |
+| `east_output_rr` | `north_route_decode`, `east_route_decode`, `local_route_decode`, `east_output_credit_bank` |
+| `local_output_rr` | `north_route_decode`, `east_route_decode`, `local_route_decode`, `local_output_vc_demux`, `local_ready_pack` |
+| `north_output_credit_bank` | `north_output_rr` |
+| `east_output_credit_bank` | `east_output_rr` |
+| `local_ready_pack` | `local_output_rr` |
+| `grant_accept_merge` | `north_input_vc_rr`, `east_input_vc_rr`, `local_input_vc_rr` |
+| `router_reset_qualifier` | No point-to-point peer; only shared reset/fanout relations |
+
+Shared-grant Nets add real relationships between each output arbiter and both `crossbar_3x3` and `grant_accept_merge`; their multi-sink classification remains explicit. The large `router_reset_busy_fanout` is marked shared rather than used as a local proximity edge. `audit.json` records all Net IDs and endpoint port IDs, including these shared relationships. These are verified Circuit IR adjacency facts, not a complete floorplan prescription: a placement implementation still needs to balance shared resources, port grouping, and data-route channels.
+
+Reproduction remains `node samples/astra/multiclock-noc/artifacts/control-placement-audit-7db6dc7/audit.mjs` from the repository root. The report is specifically about the saved proposal IR/layout and does not assert RTL behavior.
+
 ## Generalizable implementation request
 
 Preserve all typed Circuit IR relations for planning. Give the planner a separate relation graph or typed placement constraints, distinct from visible routed nets. Use local control dependencies to cluster/tether control resources with their affected FIFO, selector, credit state, grant logic, and data-path endpoint. Model truly global clock/reset/fanout nets as shared/global constraints so they do not collapse the layout into a hairball. The normal datapath renderer may still suppress control wires; a Control View or Operation Overlay can reveal selected relations without changing base coordinates. Add a layout regression on this NOC3 fixture and at least one non-NoC fixture (Cache/DMA/AXI) that checks placement relations independently from rendered route presence.

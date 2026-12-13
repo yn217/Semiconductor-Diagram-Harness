@@ -1,5 +1,5 @@
 {
-  "schema": "control-placement-audit/1",
+  "schema": "control-placement-audit/2",
   "candidate_commit": "7db6dc70fee68006b1a4e4ccb353d70f0f5a9ed8",
   "fixture_revision": "mcs1-hierarchical-proposal-0.1",
   "view_kind": "datapath",
@@ -36,7 +36,143 @@
         "active_router_reset_n",
         "router_reset_busy_fanout"
       ],
-      "incident_control_net_count": 6
+      "incident_control_net_count": 6,
+      "control_endpoint_relations": [
+        {
+          "net_id": "n_vc0_fifo_accepted_pop",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "vc0_take"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "vc0_pop"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_input_vc_rr"
+          ]
+        },
+        {
+          "net_id": "n_vc1_fifo_accepted_pop",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "vc1_take"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "vc1_pop"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_input_vc_rr"
+          ]
+        },
+        {
+          "net_id": "n_ingress_credit_return_by_vc",
+          "fanout": 1,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "credit_by_vc"
+            },
+            {
+              "instance_id": null,
+              "port_id": "north_ingress_credit_return_by_vc"
+            }
+          ],
+          "peer_instance_ids": []
+        },
+        {
+          "net_id": "router_reset_busy_fanout",
+          "fanout": 12,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_busy"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc0_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc1_busy"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "reset_busy"
+            }
+          ],
+          "peer_instance_ids": [
+            "e_ingress_credit_return",
+            "north_input_vc_rr",
+            "east_input_vc_rr",
+            "local_input_vc_rr",
+            "north_output_rr",
+            "east_output_rr",
+            "local_output_rr",
+            "north_output_credit_bank",
+            "east_output_credit_bank"
+          ]
+        }
+      ],
+      "global_clock_reset_relations": [
+        {
+          "kind": "clock",
+          "net_id": "router_clk_fanout",
+          "fanout": 14
+        },
+        {
+          "kind": "reset",
+          "net_id": "active_router_reset_n",
+          "fanout": 14
+        }
+      ]
     },
     {
       "instance_id": "e_ingress_credit_return",
@@ -55,7 +191,143 @@
         "active_router_reset_n",
         "router_reset_busy_fanout"
       ],
-      "incident_control_net_count": 6
+      "incident_control_net_count": 6,
+      "control_endpoint_relations": [
+        {
+          "net_id": "e_vc0_fifo_accepted_pop",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "vc0_take"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "vc0_pop"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_input_vc_rr"
+          ]
+        },
+        {
+          "net_id": "e_vc1_fifo_accepted_pop",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "vc1_take"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "vc1_pop"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_input_vc_rr"
+          ]
+        },
+        {
+          "net_id": "e_ingress_credit_return_by_vc",
+          "fanout": 1,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "credit_by_vc"
+            },
+            {
+              "instance_id": null,
+              "port_id": "east_ingress_credit_return_by_vc"
+            }
+          ],
+          "peer_instance_ids": []
+        },
+        {
+          "net_id": "router_reset_busy_fanout",
+          "fanout": 12,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_busy"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc0_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc1_busy"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "reset_busy"
+            }
+          ],
+          "peer_instance_ids": [
+            "n_ingress_credit_return",
+            "north_input_vc_rr",
+            "east_input_vc_rr",
+            "local_input_vc_rr",
+            "north_output_rr",
+            "east_output_rr",
+            "local_output_rr",
+            "north_output_credit_bank",
+            "east_output_credit_bank"
+          ]
+        }
+      ],
+      "global_clock_reset_relations": [
+        {
+          "kind": "clock",
+          "net_id": "router_clk_fanout",
+          "fanout": 14
+        },
+        {
+          "kind": "reset",
+          "net_id": "active_router_reset_n",
+          "fanout": 14
+        }
+      ]
     },
     {
       "instance_id": "north_output_rr",
@@ -81,7 +353,310 @@
         "active_router_reset_n",
         "router_reset_busy_fanout"
       ],
-      "incident_control_net_count": 13
+      "incident_control_net_count": 13,
+      "control_endpoint_relations": [
+        {
+          "net_id": "north_request_to_north",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_route_decode",
+              "port_id": "req_north"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "req_north"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_route_decode"
+          ]
+        },
+        {
+          "net_id": "east_request_to_north",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_route_decode",
+              "port_id": "req_north"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "req_east"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_route_decode"
+          ]
+        },
+        {
+          "net_id": "local_request_to_north",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "req_north"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "req_local"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_route_decode"
+          ]
+        },
+        {
+          "net_id": "north_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "north_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_north"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_north"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_north"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_route_decode",
+            "east_output_rr",
+            "local_output_rr"
+          ]
+        },
+        {
+          "net_id": "east_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "east_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_east"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_east"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_east"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_route_decode",
+            "east_output_rr",
+            "local_output_rr"
+          ]
+        },
+        {
+          "net_id": "local_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_local"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_local"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_local"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_route_decode",
+            "east_output_rr",
+            "local_output_rr"
+          ]
+        },
+        {
+          "net_id": "north_grant_to_crossbar",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "grant_by_input"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "north_grant"
+            },
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "north_grants"
+            }
+          ],
+          "peer_instance_ids": [
+            "crossbar_3x3",
+            "grant_accept_merge"
+          ]
+        },
+        {
+          "net_id": "north_selected_valid",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "valid"
+            },
+            {
+              "instance_id": null,
+              "port_id": "north_tx_valid"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "launch"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_output_credit_bank"
+          ]
+        },
+        {
+          "net_id": "north_egress_credit_available",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "available_by_vc"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_output_credit_bank"
+          ]
+        },
+        {
+          "net_id": "north_egress_launch_vc",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "selected_vc"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "launch_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_output_credit_bank"
+          ]
+        },
+        {
+          "net_id": "router_reset_busy_fanout",
+          "fanout": 12,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_busy"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc0_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc1_busy"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "reset_busy"
+            }
+          ],
+          "peer_instance_ids": [
+            "n_ingress_credit_return",
+            "e_ingress_credit_return",
+            "north_input_vc_rr",
+            "east_input_vc_rr",
+            "local_input_vc_rr",
+            "east_output_rr",
+            "local_output_rr",
+            "north_output_credit_bank",
+            "east_output_credit_bank"
+          ]
+        }
+      ],
+      "global_clock_reset_relations": [
+        {
+          "kind": "clock",
+          "net_id": "router_clk_fanout",
+          "fanout": 14
+        },
+        {
+          "kind": "reset",
+          "net_id": "active_router_reset_n",
+          "fanout": 14
+        }
+      ]
     },
     {
       "instance_id": "east_output_rr",
@@ -107,7 +682,310 @@
         "active_router_reset_n",
         "router_reset_busy_fanout"
       ],
-      "incident_control_net_count": 13
+      "incident_control_net_count": 13,
+      "control_endpoint_relations": [
+        {
+          "net_id": "north_request_to_east",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_route_decode",
+              "port_id": "req_east"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "req_north"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_route_decode"
+          ]
+        },
+        {
+          "net_id": "east_request_to_east",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_route_decode",
+              "port_id": "req_east"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "req_east"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_route_decode"
+          ]
+        },
+        {
+          "net_id": "local_request_to_east",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "req_east"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "req_local"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_route_decode"
+          ]
+        },
+        {
+          "net_id": "north_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "north_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_north"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_north"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_north"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_route_decode",
+            "north_output_rr",
+            "local_output_rr"
+          ]
+        },
+        {
+          "net_id": "east_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "east_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_east"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_east"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_east"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_route_decode",
+            "north_output_rr",
+            "local_output_rr"
+          ]
+        },
+        {
+          "net_id": "local_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_local"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_local"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_local"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_route_decode",
+            "north_output_rr",
+            "local_output_rr"
+          ]
+        },
+        {
+          "net_id": "east_grant_to_crossbar",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "grant_by_input"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "east_grant"
+            },
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "east_grants"
+            }
+          ],
+          "peer_instance_ids": [
+            "crossbar_3x3",
+            "grant_accept_merge"
+          ]
+        },
+        {
+          "net_id": "east_selected_valid",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "valid"
+            },
+            {
+              "instance_id": null,
+              "port_id": "east_tx_valid"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "launch"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_output_credit_bank"
+          ]
+        },
+        {
+          "net_id": "east_egress_credit_available",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "available_by_vc"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_output_credit_bank"
+          ]
+        },
+        {
+          "net_id": "east_egress_launch_vc",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "selected_vc"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "launch_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_output_credit_bank"
+          ]
+        },
+        {
+          "net_id": "router_reset_busy_fanout",
+          "fanout": 12,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_busy"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc0_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc1_busy"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "reset_busy"
+            }
+          ],
+          "peer_instance_ids": [
+            "n_ingress_credit_return",
+            "e_ingress_credit_return",
+            "north_input_vc_rr",
+            "east_input_vc_rr",
+            "local_input_vc_rr",
+            "north_output_rr",
+            "local_output_rr",
+            "north_output_credit_bank",
+            "east_output_credit_bank"
+          ]
+        }
+      ],
+      "global_clock_reset_relations": [
+        {
+          "kind": "clock",
+          "net_id": "router_clk_fanout",
+          "fanout": 14
+        },
+        {
+          "kind": "reset",
+          "net_id": "active_router_reset_n",
+          "fanout": 14
+        }
+      ]
     },
     {
       "instance_id": "local_output_rr",
@@ -133,7 +1011,306 @@
         "active_router_reset_n",
         "router_reset_busy_fanout"
       ],
-      "incident_control_net_count": 13
+      "incident_control_net_count": 13,
+      "control_endpoint_relations": [
+        {
+          "net_id": "north_request_to_local",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_route_decode",
+              "port_id": "req_local"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "req_north"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_route_decode"
+          ]
+        },
+        {
+          "net_id": "east_request_to_local",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_route_decode",
+              "port_id": "req_local"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "req_east"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_route_decode"
+          ]
+        },
+        {
+          "net_id": "local_request_to_local",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "req_local"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "req_local"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_route_decode"
+          ]
+        },
+        {
+          "net_id": "north_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "north_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_north"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_north"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_north"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_route_decode",
+            "north_output_rr",
+            "east_output_rr"
+          ]
+        },
+        {
+          "net_id": "east_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "east_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_east"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_east"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_east"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_route_decode",
+            "north_output_rr",
+            "east_output_rr"
+          ]
+        },
+        {
+          "net_id": "local_vc_fanout",
+          "fanout": 3,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "vc_out"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "vc_local"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "vc_local"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "vc_local"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_route_decode",
+            "north_output_rr",
+            "east_output_rr"
+          ]
+        },
+        {
+          "net_id": "local_grant_to_crossbar",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "grant_by_input"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "local_grant"
+            },
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "local_grants"
+            }
+          ],
+          "peer_instance_ids": [
+            "crossbar_3x3",
+            "grant_accept_merge"
+          ]
+        },
+        {
+          "net_id": "local_selected_valid",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "valid"
+            },
+            {
+              "instance_id": "local_output_vc_demux",
+              "port_id": "valid_in"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_output_vc_demux"
+          ]
+        },
+        {
+          "net_id": "local_output_selected_vc",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "selected_vc"
+            },
+            {
+              "instance_id": "local_output_vc_demux",
+              "port_id": "vc_in"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_output_vc_demux"
+          ]
+        },
+        {
+          "net_id": "local_ready_by_vc",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "local_ready_pack",
+              "port_id": "ready_by_vc"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_ready_pack"
+          ]
+        },
+        {
+          "net_id": "router_reset_busy_fanout",
+          "fanout": 12,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_busy"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc0_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc1_busy"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "reset_busy"
+            }
+          ],
+          "peer_instance_ids": [
+            "n_ingress_credit_return",
+            "e_ingress_credit_return",
+            "north_input_vc_rr",
+            "east_input_vc_rr",
+            "local_input_vc_rr",
+            "north_output_rr",
+            "east_output_rr",
+            "north_output_credit_bank",
+            "east_output_credit_bank"
+          ]
+        }
+      ],
+      "global_clock_reset_relations": [
+        {
+          "kind": "clock",
+          "net_id": "router_clk_fanout",
+          "fanout": 14
+        },
+        {
+          "kind": "reset",
+          "net_id": "active_router_reset_n",
+          "fanout": 14
+        }
+      ]
     },
     {
       "instance_id": "north_output_credit_bank",
@@ -153,7 +1330,165 @@
         "active_router_reset_n",
         "router_reset_busy_fanout"
       ],
-      "incident_control_net_count": 7
+      "incident_control_net_count": 7,
+      "control_endpoint_relations": [
+        {
+          "net_id": "north_selected_valid",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "valid"
+            },
+            {
+              "instance_id": null,
+              "port_id": "north_tx_valid"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "launch"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_output_rr"
+          ]
+        },
+        {
+          "net_id": "north_egress_credit_return",
+          "fanout": 1,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "north_egress_credit_return_by_vc"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "credit_return_by_vc"
+            }
+          ],
+          "peer_instance_ids": []
+        },
+        {
+          "net_id": "north_egress_credit_available",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "available_by_vc"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_output_rr"
+          ]
+        },
+        {
+          "net_id": "north_egress_launch_vc",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "selected_vc"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "launch_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_output_rr"
+          ]
+        },
+        {
+          "net_id": "router_reset_busy_fanout",
+          "fanout": 12,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_busy"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc0_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc1_busy"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "reset_busy"
+            }
+          ],
+          "peer_instance_ids": [
+            "n_ingress_credit_return",
+            "e_ingress_credit_return",
+            "north_input_vc_rr",
+            "east_input_vc_rr",
+            "local_input_vc_rr",
+            "north_output_rr",
+            "east_output_rr",
+            "local_output_rr",
+            "east_output_credit_bank"
+          ]
+        }
+      ],
+      "global_clock_reset_relations": [
+        {
+          "kind": "clock",
+          "net_id": "router_clk_fanout",
+          "fanout": 14
+        },
+        {
+          "kind": "reset",
+          "net_id": "active_router_reset_n",
+          "fanout": 14
+        }
+      ]
     },
     {
       "instance_id": "east_output_credit_bank",
@@ -173,7 +1508,165 @@
         "active_router_reset_n",
         "router_reset_busy_fanout"
       ],
-      "incident_control_net_count": 7
+      "incident_control_net_count": 7,
+      "control_endpoint_relations": [
+        {
+          "net_id": "east_selected_valid",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "valid"
+            },
+            {
+              "instance_id": null,
+              "port_id": "east_tx_valid"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "launch"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_output_rr"
+          ]
+        },
+        {
+          "net_id": "east_egress_credit_return",
+          "fanout": 1,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "east_egress_credit_return_by_vc"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "credit_return_by_vc"
+            }
+          ],
+          "peer_instance_ids": []
+        },
+        {
+          "net_id": "east_egress_credit_available",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "available_by_vc"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_output_rr"
+          ]
+        },
+        {
+          "net_id": "east_egress_launch_vc",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "selected_vc"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "launch_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_output_rr"
+          ]
+        },
+        {
+          "net_id": "router_reset_busy_fanout",
+          "fanout": 12,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "router_reset_busy"
+            },
+            {
+              "instance_id": "n_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "e_ingress_credit_return",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc0_busy"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "vc1_busy"
+            },
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "north_output_credit_bank",
+              "port_id": "reset_busy"
+            },
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "reset_busy"
+            }
+          ],
+          "peer_instance_ids": [
+            "n_ingress_credit_return",
+            "e_ingress_credit_return",
+            "north_input_vc_rr",
+            "east_input_vc_rr",
+            "local_input_vc_rr",
+            "north_output_rr",
+            "east_output_rr",
+            "local_output_rr",
+            "north_output_credit_bank"
+          ]
+        }
+      ],
+      "global_clock_reset_relations": [
+        {
+          "kind": "clock",
+          "net_id": "router_clk_fanout",
+          "fanout": 14
+        },
+        {
+          "kind": "reset",
+          "net_id": "active_router_reset_n",
+          "fanout": 14
+        }
+      ]
     },
     {
       "instance_id": "local_ready_pack",
@@ -189,7 +1682,60 @@
         "local_out_vc0_ready",
         "local_out_vc1_ready"
       ],
-      "incident_control_net_count": 3
+      "incident_control_net_count": 3,
+      "control_endpoint_relations": [
+        {
+          "net_id": "local_ready_by_vc",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "local_ready_pack",
+              "port_id": "ready_by_vc"
+            },
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_output_rr"
+          ]
+        },
+        {
+          "net_id": "local_out_vc0_ready",
+          "fanout": 1,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "local_out_vc0_ready"
+            },
+            {
+              "instance_id": "local_ready_pack",
+              "port_id": "vc0_ready"
+            }
+          ],
+          "peer_instance_ids": []
+        },
+        {
+          "net_id": "local_out_vc1_ready",
+          "fanout": 1,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": null,
+              "port_id": "local_out_vc1_ready"
+            },
+            {
+              "instance_id": "local_ready_pack",
+              "port_id": "vc1_ready"
+            }
+          ],
+          "peer_instance_ids": []
+        }
+      ],
+      "global_clock_reset_relations": []
     },
     {
       "instance_id": "grant_accept_merge",
@@ -208,7 +1754,133 @@
         "east_grant_accept",
         "local_grant_accept"
       ],
-      "incident_control_net_count": 6
+      "incident_control_net_count": 6,
+      "control_endpoint_relations": [
+        {
+          "net_id": "north_grant_to_crossbar",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "grant_by_input"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "north_grant"
+            },
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "north_grants"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_output_rr",
+            "crossbar_3x3"
+          ]
+        },
+        {
+          "net_id": "east_grant_to_crossbar",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "grant_by_input"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "east_grant"
+            },
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "east_grants"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_output_rr",
+            "crossbar_3x3"
+          ]
+        },
+        {
+          "net_id": "local_grant_to_crossbar",
+          "fanout": 2,
+          "relation_class": "shared_or_external",
+          "endpoints": [
+            {
+              "instance_id": "local_output_rr",
+              "port_id": "grant_by_input"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "local_grant"
+            },
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "local_grants"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_output_rr",
+            "crossbar_3x3"
+          ]
+        },
+        {
+          "net_id": "north_grant_accept",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "north_accept"
+            },
+            {
+              "instance_id": "north_input_vc_rr",
+              "port_id": "selected_ready"
+            }
+          ],
+          "peer_instance_ids": [
+            "north_input_vc_rr"
+          ]
+        },
+        {
+          "net_id": "east_grant_accept",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "east_accept"
+            },
+            {
+              "instance_id": "east_input_vc_rr",
+              "port_id": "selected_ready"
+            }
+          ],
+          "peer_instance_ids": [
+            "east_input_vc_rr"
+          ]
+        },
+        {
+          "net_id": "local_grant_accept",
+          "fanout": 1,
+          "relation_class": "point_to_point",
+          "endpoints": [
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "local_accept"
+            },
+            {
+              "instance_id": "local_input_vc_rr",
+              "port_id": "selected_ready"
+            }
+          ],
+          "peer_instance_ids": [
+            "local_input_vc_rr"
+          ]
+        }
+      ],
+      "global_clock_reset_relations": []
     },
     {
       "instance_id": "router_reset_qualifier",
@@ -224,7 +1896,25 @@
         "router_reset_n",
         "active_router_reset_n"
       ],
-      "incident_control_net_count": 3
+      "incident_control_net_count": 3,
+      "control_endpoint_relations": [],
+      "global_clock_reset_relations": [
+        {
+          "kind": "reset",
+          "net_id": "common_reset_n",
+          "fanout": 1
+        },
+        {
+          "kind": "reset",
+          "net_id": "router_reset_n",
+          "fanout": 1
+        },
+        {
+          "kind": "reset",
+          "net_id": "active_router_reset_n",
+          "fanout": 14
+        }
+      ]
     }
   ],
   "limitation": "Saved placement evidence only; inferred from module IR and candidate layout. Does not establish RTL correctness or generalize to other fixtures."

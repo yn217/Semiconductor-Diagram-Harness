@@ -22,17 +22,38 @@ const records = controlOnly.map((instance) => {
   const rect = layout.node_rects[instance.id]
   if (!rect) throw new Error(`layout omitted control-only resource ${instance.id}`)
   const connectedControlNets = module.nets.filter((net) => !visibleKinds.has(net.kind) && incident(net, instance.id))
+  const controlRelations = connectedControlNets.filter((net) => net.kind === 'control').map((net) => ({
+    net_id: net.id,
+    fanout: net.sinks.length,
+    relation_class: net.source.instance_id && net.sinks.length === 1 && net.sinks[0].instance_id
+      ? 'point_to_point'
+      : 'shared_or_external',
+    endpoints: [net.source, ...net.sinks].map((endpoint) => ({
+      instance_id: endpoint.instance_id,
+      port_id: endpoint.port_id,
+    })),
+    peer_instance_ids: [...new Set([net.source, ...net.sinks]
+      .filter((endpoint) => endpoint.instance_id && endpoint.instance_id !== instance.id)
+      .map((endpoint) => endpoint.instance_id))],
+  }))
+  const globalRelations = connectedControlNets.filter((net) => ['clock', 'reset'].includes(net.kind)).map((net) => ({
+    kind: net.kind,
+    net_id: net.id,
+    fanout: net.sinks.length,
+  }))
   return {
     instance_id: instance.id,
     label: instance.label,
     rect,
     incident_control_nets: connectedControlNets.map((net) => net.id),
     incident_control_net_count: connectedControlNets.length,
+    control_endpoint_relations: controlRelations,
+    global_clock_reset_relations: globalRelations,
   }
 })
 const ys = [...new Set(records.map((r) => r.rect.y))]
 const result = {
-  schema: 'control-placement-audit/1',
+  schema: 'control-placement-audit/2',
   candidate_commit: '7db6dc70fee68006b1a4e4ccb353d70f0f5a9ed8',
   fixture_revision: circuit.revision,
   view_kind: layout.view_kind,
