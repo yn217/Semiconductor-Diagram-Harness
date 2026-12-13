@@ -111,3 +111,33 @@ The new checks found real defects in the first draft of the new sheets (dozens o
 - Top keeps 700 px wide channel boxes with 9 pins in a row; b0/b1/r0/r1 still cross without hops; arrowheads on short control wires are small.
 - The checker uses an estimated text width, so a legible but tight label can be flagged and an unusually wide glyph run can pass.
 
+
+## Review-3 follow-up: Chan cold restart (rounds 1-2 of 4 used), top and rob fixes
+
+Net plan (Chan, both sheets): descriptor fetch head/kick -> fetch -> dq -> fork -> cmd/meta; read issue cmd -> issue -> ar/arsel -> armux; read data r -> rsplit -> rd/rr -> fetch / rob; write data aw/w via awmux/wmux; status write-back sa/sw/b via ret; release/ticket ord, rtick, wtick, rdone; flow control dqe/ldp/hold/stall/tf/tw. Feedback nets (hold, stall, tf, dqe) were planned together with the forward nets before any coordinates were set.
+
+Causes of the three review-3 majors (from connection analysis):
+1. top wlast/emp/wa0/wa1 shared one corridor: pins level (wlast, a0, a1 were all on the narrow side of w_mux in an order that forced them to go "up" together) plus wire level. Fix: narrow-side order wlast, a0, o, a1 (nests without crossings), wlast is a short L to w_ord.pop, emp stays on the top edge, a0/a1 leave to the channels. Result: wlast, emp, wa0 and wa1 no longer share a corridor.
+2. chan-data meta/wtick: wire level, riser of wtick ran parallel to meta. Now meta is a straight vertical fork.meta -> ret.dmeta.
+3. chan-flow lanes: blocks level, rob sat between dq and issue. Now issue and ret sit directly under dq/fork; dqe and ldp are short verticals; ldp is a straight horizontal to ret.mv with a junction dot and a branch to dq.pop; hor sits at the centroid of its partners.
+
+Numbers (measure-direct-svg, before = rounds/base2-metrics.txt, after = rounds/chan-r2-planC2-metrics.txt):
+- chan-data: wire length 7721 -> 8028, bends 21 -> 15, crossings 8 -> 3, straight share 0.565 -> 0.652, min lane gap 20 -> 18, unconnected pins 6 -> 0, placeholder boxes removed (17 -> 11 boxes).
+- chan-flow: wire length 14826 -> 13291, bends 56 -> 38, crossings 35 -> 26, straight share 0.40 -> 0.50, min lane gap 14 -> 16, unconnected pins 12 -> 0.
+- top: crossings 25 -> 23, bends 23 -> 21. rob: measured only after.
+- Page area grew (2087500 -> 2175000) because the control blocks now live on the flow sheet with stubs.
+
+Technique log (situation / action / effect / applies when / does not apply):
+- Box size from content: boxes were 85-90 % empty; size = text width + pin-name widths + pin pitch. Empty-area mean 0.906/0.893 -> 0.89/0.84. Applies when boxes are black boxes; does not shrink boxes whose pins need long alignment runs (ret, issue still tall).
+- Selector stubs: mux/demux pins whose wires are on the other sheet get a dotted stub with the net name; checker requires each pin wired, stubbed or declared. Removes "unconnected" look. Applies to split sheets; not needed when all wires fit on one sheet.
+- Selectors next to the muxes they control and stacked vertically: arpri/ardec stacked left of armux, awpri/awdec/wdec beside awmux/wmux. Shortens sel lanes. Fails when one selector controls two distant muxes (wbsel).
+- Colour by data path plus a legend block listing nets per path: separates descriptor/read/write/status/release without relying on colour alone (dash style carries control vs data).
+- Automatic label placement scored against boxes, frames, foreign wires and own-versus-foreign distance, same attribution rule as the checker; manual positions kept only when forced (AF). Removes label nudging by hand; still needs a forced position when two parallel wires are 10 px apart.
+- Junction dots drawn automatically at real branch points; the checker flags a branch of a multi-sink net without a dot.
+- Wire-order experiment: with explicit waypoints, the order of W() calls does not change geometry. The meaningful variable was which nets get straight lanes first (control to the muxes last); moving wbsel and was to outer lanes cut two crossings but not more.
+
+Honest caveats:
+- Only two floorplans were compared (previous placement versus plan C); the third structurally different plan B was not built.
+- chan-flow right zone (was, wvs, wbsel, agd, awvd lanes) still has about 26 crossings and long detours. The compaction pass was limited to column widths and lane pitch, not a second rework.
+- Round budget: 2 of 4 used for Chan; checker 0 errors on all four sheets.
+- Not implemented: semantic readability judgement remains with the reviewer; no self-approval.

@@ -4,7 +4,7 @@ import { canvas } from './lib.mjs'
 import { legend } from './symbols.mjs'
 const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
 const mod = ir.modules.find(m => m.id === 'Rob')
-const c = canvas(1500, 1010); c.useIR(mod)
+const c = canvas(1500, 1010); c.useIR(mod); c.autoLabels = true
 const L = [8, 4, 'start'], Rr = [-8, 4, 'end'], DN = [0, -8, 'middle']
 c.raw('<rect x="20" y="20" width="1460" height="730" rx="12" fill="#fff" stroke="#333" stroke-width="2.2"/>')
 c.title('Rob: reorder buffer (internals of the rob block in Chan)', 'R beats are stored by slot; complete bits and an issue-order queue let the drain emit whole bursts in issue order.')
@@ -26,7 +26,7 @@ c.pin('pack', 'beat', 780, 150, 'in'); c.pin('pack', 'o', 890, 150, 'out')
 box('skid', 'fifo', 1080, 120, 170, 100, c.fifoBody(1080, 120, 170, 100, 2), 'skid', '2 x 129 b', [1165, 165])
 c.pin('skid', 'in', 1080, 150, 'in'); c.pin('skid', 'push', 1080, 185, 'in'); c.pin('skid', 'pop', 1130, 220, 'in'); c.pin('skid', 'out', 1250, 150, 'out'); c.pin('skid', 'full', 1250, 185, 'out'); c.pin('skid', 'empty', 1250, 205, 'out')
 box('drain', 'control', 740, 300, 200, 170, c.ctlBody(740, 300, 200, 170), 'drain', 'head slot complete|and skid not full', [840, 385])
-for (const [n, y] of [['head', 340], ['ready', 375], ['oe', 410], ['sfull', 445]]) c.pin('drain', n, 740, y, 'in', n, L)
+for (const [n, y] of [['ready', 330], ['head', 365], ['oe', 400], ['sfull', 435]]) c.pin('drain', n, 740, y, 'in', n, L)
 for (const [n, y] of [['rslot', 330], ['re', 360], ['pop', 390], ['done', 420]]) c.pin('drain', n, 940, y, 'out', n, Rr)
 box('order', 'fifo', 140, 520, 170, 90, c.fifoBody(140, 520, 170, 90, 8), 'order', 'issue order Q 8 x 16 b', [225, 560])
 c.pin('order', 'in', 140, 545, 'in'); c.pin('order', 'push', 140, 575, 'in'); c.pin('order', 'pop', 250, 610, 'in'); c.pin('order', 'out', 310, 545, 'out'); c.pin('order', 'empty', 310, 570, 'out'); c.pin('order', 'full', 310, 595, 'out')
@@ -37,10 +37,9 @@ const W = c.W
 const A = (x, y, a = 'middle') => [null, 0, 0, a, [x, y]]
 W('r'); W('rtick'); W('tkv'); W('tfull', [[[330, 595], [330, 640]]])
 W('entry'); W('slot', [null, [[350, 150], [350, 320]]], A(343, 235, 'end')); W('we', [], A(305, 172)); W('rlast', [[[380, 210], [380, 360]]], A(387, 285, 'start'))
-W('ready', [[[650, 330], [650, 375]]], A(655, 322, 'start'))
-W('head', [[[680, 545], [680, 340]]]); W('oe', [[[705, 570], [705, 410]]]); W('sfull', [[[1300, 185], [1300, 660], [725, 660], [725, 445]]], A(1100, 652))
+W('ready')
+W('head', [[[680, 545], [680, 365]]]); W('oe', [[[705, 570], [705, 400]]]); W('sfull', [[[1300, 185], [1300, 660], [725, 660], [725, 435]]], A(1100, 652))
 W('pop', [[[1010, 390], [1010, 680], [250, 680]], [[975, 390], [975, 705], [540, 705]]])
-c.raw('<circle class="junction" cx="975" cy="390" r="3.5" fill="#777"/>')
 W('rslot', [[[960, 330], [960, 250], [470, 250]], [[960, 330], [960, 480], [470, 480]]])
 W('re', [[[990, 360], [990, 230], [540, 230]], [[990, 360], [990, 185]]])
 W('rbeat'); W('pk'); W('se', [[[1280, 205], [1280, 470], [1060, 470], [1060, 510]]], A(1273, 337, 'end'))
