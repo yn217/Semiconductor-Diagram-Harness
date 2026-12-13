@@ -1,0 +1,607 @@
+{
+  "circuit_revision": "NOC5-1",
+  "top_module": "NOC5",
+  "operation_source_sha256": "b426b420161a193d09505ed3bf5904276076d40bcf619a66f27b83adc43b9a34",
+  "top_net_count": 51,
+  "top_routed_net_count": 20,
+  "operations": {
+    "Transit": [
+      {
+        "step": 1,
+        "text": "Receive VC0",
+        "nets": [
+          {
+            "net_id": "rxW",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": null,
+              "port_id": "rxW"
+            },
+            "sinks": [
+              {
+                "instance_id": "iW",
+                "port_id": "rx"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 2,
+        "text": "Win east",
+        "nets": [
+          {
+            "net_id": "headW",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "iW",
+              "port_id": "head"
+            },
+            "sinks": [
+              {
+                "instance_id": "x",
+                "port_id": "headW"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 3,
+        "text": "Cross W to E",
+        "nets": [
+          {
+            "net_id": "outE",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "x",
+              "port_id": "outE"
+            },
+            "sinks": [
+              {
+                "instance_id": "oE",
+                "port_id": "out"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 4,
+        "text": "Launch",
+        "nets": [
+          {
+            "net_id": "txE",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "oE",
+              "port_id": "tx"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "txE"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      }
+    ],
+    "Parallel": [
+      {
+        "step": 1,
+        "text": "Disjoint requests",
+        "nets": [
+          {
+            "net_id": "headW",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "iW",
+              "port_id": "head"
+            },
+            "sinks": [
+              {
+                "instance_id": "x",
+                "port_id": "headW"
+              }
+            ]
+          },
+          {
+            "net_id": "headN",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "iN",
+              "port_id": "head"
+            },
+            "sinks": [
+              {
+                "instance_id": "x",
+                "port_id": "headN"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 2,
+        "text": "Two grants",
+        "nets": [
+          {
+            "net_id": "outE",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "x",
+              "port_id": "outE"
+            },
+            "sinks": [
+              {
+                "instance_id": "oE",
+                "port_id": "out"
+              }
+            ]
+          },
+          {
+            "net_id": "outS",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "x",
+              "port_id": "outS"
+            },
+            "sinks": [
+              {
+                "instance_id": "oS",
+                "port_id": "out"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": true
+      },
+      {
+        "step": 3,
+        "text": "Concurrent launch",
+        "nets": [
+          {
+            "net_id": "txE",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "oE",
+              "port_id": "tx"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "txE"
+              }
+            ]
+          },
+          {
+            "net_id": "txS",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "oS",
+              "port_id": "tx"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "txS"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      }
+    ],
+    "Contest": [
+      {
+        "step": 1,
+        "text": "Both want east",
+        "nets": [
+          {
+            "net_id": "headW",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "iW",
+              "port_id": "head"
+            },
+            "sinks": [
+              {
+                "instance_id": "x",
+                "port_id": "headW"
+              }
+            ]
+          },
+          {
+            "net_id": "headL",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "iL",
+              "port_id": "head"
+            },
+            "sinks": [
+              {
+                "instance_id": "x",
+                "port_id": "headL"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 2,
+        "text": "West wins, local waits",
+        "nets": [
+          {
+            "net_id": "outE",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "x",
+              "port_id": "outE"
+            },
+            "sinks": [
+              {
+                "instance_id": "oE",
+                "port_id": "out"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": true
+      },
+      {
+        "step": 3,
+        "text": "Send west flit",
+        "nets": [
+          {
+            "net_id": "txE",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "oE",
+              "port_id": "tx"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "txE"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      }
+    ],
+    "Resume": [
+      {
+        "step": 1,
+        "text": "Held until credit returns",
+        "nets": [
+          {
+            "net_id": "headL",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "iL",
+              "port_id": "head"
+            },
+            "sinks": [
+              {
+                "instance_id": "x",
+                "port_id": "headL"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": true
+      },
+      {
+        "step": 2,
+        "text": "Grant local",
+        "nets": [
+          {
+            "net_id": "outE",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "x",
+              "port_id": "outE"
+            },
+            "sinks": [
+              {
+                "instance_id": "oE",
+                "port_id": "out"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": true
+      },
+      {
+        "step": 3,
+        "text": "Consume returned credit",
+        "nets": [
+          {
+            "net_id": "txE",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "NOC5",
+            "routed_in_base_layout": true,
+            "source": {
+              "instance_id": "oE",
+              "port_id": "tx"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "txE"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": true
+      }
+    ],
+    "Ingress/VC1": [
+      {
+        "step": 1,
+        "text": "Capture",
+        "nets": [
+          {
+            "net_id": "rx",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "Ingress",
+            "routed_in_base_layout": null,
+            "source": {
+              "instance_id": null,
+              "port_id": "rx"
+            },
+            "sinks": [
+              {
+                "instance_id": "ff",
+                "port_id": "rx"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 2,
+        "text": "Enqueue VC1",
+        "nets": [
+          {
+            "net_id": "push1",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "Ingress",
+            "routed_in_base_layout": null,
+            "source": {
+              "instance_id": "demux",
+              "port_id": "push1"
+            },
+            "sinks": [
+              {
+                "instance_id": "q1",
+                "port_id": "push1"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 3,
+        "text": "Decode XY",
+        "nets": [
+          {
+            "net_id": "peek1",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "Ingress",
+            "routed_in_base_layout": null,
+            "source": {
+              "instance_id": "q1",
+              "port_id": "peek1"
+            },
+            "sinks": [
+              {
+                "instance_id": "mux",
+                "port_id": "peek1"
+              },
+              {
+                "instance_id": "xy1",
+                "port_id": "peek1"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 4,
+        "text": "Select VC1",
+        "nets": [
+          {
+            "net_id": "head",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "Ingress",
+            "routed_in_base_layout": null,
+            "source": {
+              "instance_id": "mux",
+              "port_id": "head"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "head"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      }
+    ],
+    "Egress/Count": [
+      {
+        "step": 1,
+        "text": "Sample available slots",
+        "nets": [
+          {
+            "net_id": "count0",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "Egress",
+            "routed_in_base_layout": null,
+            "source": {
+              "instance_id": "cnt0",
+              "port_id": "count0"
+            },
+            "sinks": [
+              {
+                "instance_id": "add0",
+                "port_id": "count0"
+              },
+              {
+                "instance_id": "nz0",
+                "port_id": "count0"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      },
+      {
+        "step": 2,
+        "text": "Commit new capacity",
+        "nets": [
+          {
+            "net_id": "next0",
+            "resolved": true,
+            "kind": "data",
+            "scope_module": "Egress",
+            "routed_in_base_layout": null,
+            "source": {
+              "instance_id": "add0",
+              "port_id": "next0"
+            },
+            "sinks": [
+              {
+                "instance_id": "cnt0",
+                "port_id": "next0"
+              }
+            ]
+          }
+        ],
+        "control_claim_without_control_reference": false
+      }
+    ]
+  },
+  "unresolved_refs": [],
+  "warnings": [
+    {
+      "operation": "Parallel",
+      "step": 2,
+      "text": "Two grants",
+      "refs": [
+        "outE",
+        "outS"
+      ],
+      "reason": "control/arbitration claim has no referenced non-data Net or explicit state reference"
+    },
+    {
+      "operation": "Contest",
+      "step": 2,
+      "text": "West wins, local waits",
+      "refs": [
+        "outE"
+      ],
+      "reason": "control/arbitration claim has no referenced non-data Net or explicit state reference"
+    },
+    {
+      "operation": "Resume",
+      "step": 1,
+      "text": "Held until credit returns",
+      "refs": [
+        "headL"
+      ],
+      "reason": "control/arbitration claim has no referenced non-data Net or explicit state reference"
+    },
+    {
+      "operation": "Resume",
+      "step": 2,
+      "text": "Grant local",
+      "refs": [
+        "outE"
+      ],
+      "reason": "control/arbitration claim has no referenced non-data Net or explicit state reference"
+    },
+    {
+      "operation": "Resume",
+      "step": 3,
+      "text": "Consume returned credit",
+      "refs": [
+        "txE"
+      ],
+      "reason": "control/arbitration claim has no referenced non-data Net or explicit state reference"
+    }
+  ],
+  "summary": {
+    "unresolved_reference_count": 0,
+    "control_claim_without_control_reference_count": 5,
+    "all_referenced_nets_exist": true
+  }
+}

@@ -45,3 +45,7 @@ The cycle/event fixture is not an RTL simulation. No credit count, grant, FIFO o
 ## Artifacts
 
 The Circuit IR, operations, validation, layout, manifest, module images, and operation SVG/PNG files in this directory are copied from the candidate run. Source hashes: circuit `898A3322859119B40FE4F1FCD48E477748A76D4FEBC9966845BE533698453A3A`; operations `B426B420161A193D09505ED3BF5904276076D40BCF619A66F27B83ADC43B9A34`.
+
+## Reproducible Net-binding audit
+
+Run `node samples/astra/noc5-pr15-35fe122/audit-operation-bindings.mjs`. It resolves every operation reference in its top-level or named child-module scope against that module's Circuit IR: 0 unresolved references. It then flags control/arbitration claim text that has no referenced non-data Net or explicit state reference: 5 steps (`Parallel` grant, `Contest` winner/wait, and all three `Resume` credit/grant claims). This phrase-based pass is a screening aid, not a semantic proof or a production validator; the image review and exact endpoint comparison remain necessary. See `operation-binding-audit.json` for Net kind, endpoints, scope, top-layout route presence, and source hash.
