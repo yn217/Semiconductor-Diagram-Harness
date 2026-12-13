@@ -22,10 +22,21 @@ export function createRegistry() {
   const log = []
   const reg = (name, description, schema, handler, state = null) => tools.set(name, { name, description, input_schema: { type: 'object', ...schema }, handler, state })
 
-  reg('read_circuit', 'Summarise circuit.json (modules, instances, ports).', { properties: {} }, (_, c) => {
+  reg('read_circuit', 'Summarise circuit.json. Optional "module" (default: top) adds that module\'s instances (type, label, ports), nets (from/to/width) and boundary block ids.', { properties: { module: { type: 'string' } } }, (i, c) => {
     const bytes = readFileSync(join(c.circuitDir, 'circuit.json'))
     const ir = JSON.parse(bytes)
-    return { status: 'OK', revision: ir.revision, top: ir.top_module_id, ir_sha256: sha(bytes), modules: (ir.modules ?? []).map((m) => ({ id: m.id, instances: (m.instances ?? []).map((i) => i.id) })) }
+    const mod = (ir.modules ?? []).find((m) => m.id === (i.module ?? ir.top_module_id))
+    const ep = (e) => (e?.instance_id ? e.instance_id + '.' + e.port_id : e?.port_id + ' (boundary)')
+    return {
+      status: 'OK', revision: ir.revision, top: ir.top_module_id, ir_sha256: sha(bytes),
+      modules: (ir.modules ?? []).map((m) => ({ id: m.id, instances: (m.instances ?? []).map((x) => x.id) })),
+      detail: mod ? {
+        module: mod.id,
+        boundary_blocks: (mod.ports ?? []).map((p) => 'boundary_' + p.id),
+        instances: (mod.instances ?? []).map((x) => ({ id: x.id, type: x.type, module_ref: x.module_ref, label: x.label, ports: (x.ports ?? []).map((p) => p.id + ':' + p.direction + ':' + (p.width_bits ?? '')) })),
+        nets: (mod.nets ?? []).map((n) => ({ id: n.id, kind: n.kind, width: n.payload_width_bits, from: ep(n.source), to: (n.sinks ?? []).map(ep) })),
+      } : null,
+    }
   })
   reg('read_understanding', 'Read understanding.md of the circuit, if present.', { properties: {} }, (_, c) => {
     const p = join(c.circuitDir, 'understanding.md')

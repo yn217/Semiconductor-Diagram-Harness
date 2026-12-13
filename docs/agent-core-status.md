@@ -51,3 +51,10 @@ Suggested order: #35, then #36/#37/#38 in parallel, then #39/#40, then #43 (P0 c
 - The audit counts only committed code. Work on other branches (e.g. Astra evaluation or unmerged PRs #13/#16/#17/#27) was not inspected beyond the issue bodies.
 - "Partial" for Agent Loop and Circuit Understanding Gate means a reusable skeleton exists, not that any SAC acceptance criterion is met.
 - No validators were run for this audit; no code was changed.
+
+## Update: real-model command and Subagent Manager (harness-launched reviewer)
+
+- `scripts/model-claude.mjs` (HARNESS_AI_COMMAND): drives the installed `claude` CLI in print mode. Designer calls run with `--tools ""` and no session persistence; reviewer calls get only `Read`, cwd = a temp directory holding `preview.png` and `questions.json`, `--permission-mode dontAsk`. No permission-bypass flag; sign-in is the CLI's own. Exit 3 = not signed in, 4 = CLI error, 5 = timeout, 6 = malformed output after one retry.
+- `harness/agent/subagents.js`: roles with declared inputs/outputs and tool allowlists; the reviewer sees only the image and question texts (ids q1..), enforced and logged with sha256; scoring against readback.json and `preview_sha256` are computed by the harness. Approve with readback accuracy below 0.8 (assumption, `READBACK_THRESHOLD`) is downgraded to `changes`.
+- `harness/agent/loop.js`: launches the reviewer after `validate`, feeds findings back, keeps the best candidate, counts every model call (`model_calls` in manifest.json), enforces `maxModelCalls` and the wall-clock budget.
+- Still not implemented: parallel candidates in separate snapshots (SAC-005 criterion), child Tasks with their own budget, research/cause-analysis roles, `measure`. Subagent Manager is therefore Partial.

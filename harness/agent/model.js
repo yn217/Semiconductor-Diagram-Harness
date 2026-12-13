@@ -9,20 +9,24 @@ export function fixtureModel(script) {
   let i = 0
   return {
     name: 'fixture', real_ai: false,
-    complete() { return i < turns.length ? { text: '', tool_calls: [], ...turns[i++] } : { text: 'script exhausted', tool_calls: [] } },
+    complete(messages, tools, opts) {
+      if (i >= turns.length) return { text: 'script exhausted', tool_calls: [] }
+      const t = turns[i++]
+      return { text: '', tool_calls: [], ...(typeof t === 'function' ? t(messages, tools, opts) : t) }
+    },
   }
 }
 
-export function commandModel(command = process.env.HARNESS_AI_COMMAND, timeoutMs = 300000) {
+export function commandModel(command = process.env.HARNESS_AI_COMMAND, timeoutMs = 480000) {
   return {
     name: 'command', real_ai: true,
-    complete(messages, tools) {
+    complete(messages, tools, opts = {}) {
       if (!command) throw new Error('command model: set HARNESS_AI_COMMAND')
-      const r = spawnSync(command, { shell: true, input: JSON.stringify({ messages, tools }), encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 << 20 })
+      const r = spawnSync(command, { shell: true, input: JSON.stringify({ messages, tools, role: opts.role ?? 'designer', sandbox_dir: opts.sandbox_dir ?? null, timeout_ms: opts.timeout_ms ?? null }), encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 << 20 })
       if (r.error || r.status !== 0) throw new Error('command model failed: ' + (r.error?.message ?? 'exit ' + r.status + ' ' + (r.stderr ?? '').slice(0, 200)))
       let out
       try { out = JSON.parse(r.stdout) } catch { throw new Error('command model: stdout is not JSON') }
-      return { text: String(out.text ?? ''), tool_calls: Array.isArray(out.tool_calls) ? out.tool_calls : [] }
+      return { text: String(out.text ?? ''), tool_calls: Array.isArray(out.tool_calls) ? out.tool_calls : [], meta: out.meta ?? null }
     },
   }
 }

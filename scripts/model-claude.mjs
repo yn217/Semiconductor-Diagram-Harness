@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// Model command for the harness (HARNESS_AI_COMMAND): stdin {messages, tools,
+// role, sandbox_dir, timeout_ms} -> stdout {text, tool_calls, meta}.
+//
+// Calls the installed `claude` CLI in print mode with the CLI's existing
+// sign-in. No credentials are read or stored here, no permission-bypassing
+// flag is ever passed.
+//   designer: --tools "" (no built-in tools at all; it acts only through the
+//             harness Tool Registry by returning tool_calls)
+//   reviewer: --tools Read, cwd = sandbox_dir (a temp directory the harness
+//             filled with only the preview image and the question texts),
+//             --permission-mode dontAsk so nothing outside it can be read.
+// Output is parsed strictly; one retry on malformed output. Not signed in or
+// refusal -> exit 3 / 4 with a message, no retry, no workaround.
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+
+const BIN = process.env.HARNESS_CLAUDE_BIN || 'claude'
+const MODEL = process.env.HARNESS_CLAUDE_MODEL || 'sonnet'
+const PER_CALL_MS = Number(process.env.HARNESS_AI_TIMEOUT_MS || 240000)
+
+const fail = (code, msg) => { process.stderr.write(msg + '\n'); process.exit(code) }
+
+export function renderTranscript(messages) {
+  return messages.map((m) => {
+    if (m.role === 'user') return '[user]\n' + m.content
+    if (m.role === 'assistant') return '[assistant]\n' + (m.content ?? '') + (m.tool_calls?.length ? '\ntool_calls: ' + JSON.stringify(m.tool_calls) : '')
+    return '[tool result: ' + m.name + ']\n' + m.content
+  }).join('\n\n')
+}
+
+export function systemPrompt(role, tools) {
+  if (role === 'reviewer') {
+    return 'You are an independent diagram reviewer inside an automated harness. You have only the Read tool, limited to the current directory, which holds a diagram image and a questions file. Judge only what you see in the picture. Your final reply must be exactly one JSON object and nothing else (no prose, no code fence), in the format given by the user message.'
+  }
+  const specs = (tools ?? []).map((t) => '- ' + t.name + ': ' + t.description + ' input_schema=' + JSON.stringify(t.input_schema)).join('\n')
+  return 'You are the Designer model inside an automated harness. You have NO tools of your own. You act only by requesting harness tools. Reply with exactly one JSON object and nothing else (no prose, no code fence): {"text": "<short reasoning>", "tool_calls": [{"name": "<tool>", "input": {...}}]}. Tool results arrive in the next message. Available harness tools:\n' + specs
+}
+
+// Strict: one JSON object (a single ```json fence around it is tolerated).
+export function parseStrict(text, role) {
+  let t = String(text ?? '').trim()
+  const f = t.match(/^```(?:json)?\s*\n([\s\S]*?)\n```$/)
+  if (f) t = f[1].trim()
+  let o
+  try { o = JSON.parse(t) } catch { throw new Error('output is not a single JSON object') }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('output is not a JSON object')
+  if (role === 'reviewer') return { text: JSON.stringify(o), tool_calls: [] }
+  const keys = Object.keys(o).filter((k) => k !== 'text' && k !== 'tool_calls')
+  if (keys.length) throw new Error('unexpected keys: ' + keys.join(','))
+  if ('text' in o && typeof o.text !== 'string') throw new Error('"text" must be a string')
+  const calls = o.tool_calls ?? []
+  if (!Array.isArray(calls)) throw new Error('"tool_calls" must be an array')
+  for (const c of calls) {
+    if (!c || typeof c.name !== 'string' || !c.name) throw new Error('tool call without name')
+    if (!c.input || typeof c.input !== 'object' || Array.isArray(c.input)) throw new Error('tool call "' + c.name + '" input must be an object')
+  }
+  return { text: o.text ?? '', tool_calls: calls.map((c) => ({ name: c.name, input: c.input })) }
+}
+
+function once(prompt, role, tools, sandbox, timeoutMs) {
+  const args = ['-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--strict-mcp-config', '--no-chrome', '--disable-slash-commands', '--setting-sources', 'project', '--system-prompt', systemPrompt(role, tools)]
+  if (role === 'reviewer') args.push('--tools', 'Read', '--allowedTools', 'Read', '--permission-mode', 'dontAsk')
+  else args.push('--tools', '')
+  const t0 = Date.now()
+  const r = spawnSync(BIN, args, { input: prompt, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 << 20, cwd: role === 'reviewer' ? sandbox : undefined })
+  const ms = Date.now() - t0
+  if (r.error) return { err: 'cli: ' + r.error.message, fatal: r.error.code === 'ETIMEDOUT' ? 5 : 4 }
+  let j = null
+  try { j = JSON.parse(r.stdout) } catch { /* handled below */ }
+  const resText = typeof j?.result === 'string' ? j.result : ''
+  if (j?.is_error || r.status !== 0) {
+    const m = resText || (r.stderr ?? '').slice(0, 300) || 'exit ' + r.status
+    if (/authenticat|log ?in|sign ?in|oauth|401|api key/i.test(m)) return { err: 'NOT_SIGNED_IN: ' + m, fatal: 3 }
+    return { err: 'CLI_ERROR: ' + m, fatal: 4 }
+  }
+  if (!j) return { err: 'cli stdout is not JSON', fatal: 4 }
+  const u = j.usage ?? {}
+  const mu = j.modelUsage ? Object.keys(j.modelUsage)[0] : null
+  const meta = { model: mu ?? MODEL, duration_ms: ms, num_turns: j.num_turns ?? null, usage: j.usage ? { input_tokens: (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), output_tokens: u.output_tokens ?? 0 } : 'unknown' }
+  return { text: resText, meta }
+}
+
+export function run(req) {
+  const role = req.role === 'reviewer' ? 'reviewer' : 'designer'
+  if (role === 'reviewer' && !req.sandbox_dir) fail(2, 'reviewer call needs sandbox_dir')
+  const timeoutMs = Math.min(PER_CALL_MS, req.timeout_ms || PER_CALL_MS)
+  let prompt = renderTranscript(req.messages ?? [])
+  let lastErr = ''
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const r = once(prompt, role, req.tools, req.sandbox_dir, timeoutMs)
+    if (r.err) fail(r.fatal, r.err)
+    try {
+      const out = parseStrict(r.text, role)
+      return { ...out, meta: { ...r.meta, attempts: attempt } }
+    } catch (e) {
+      lastErr = e.message
+      prompt += '\n\n[harness]\nYour previous reply was rejected: ' + e.message + '. Reply with exactly one JSON object in the required format and nothing else.'
+    }
+  }
+  fail(6, 'malformed model output after one retry: ' + lastErr)
+}
+
+if (import.meta.url === 'file:///' + process.argv[1].replace(/\\/g, '/') || process.argv[1]?.endsWith('model-claude.mjs')) {
+  let req
+  try { req = JSON.parse(readFileSync(0, 'utf8')) } catch { fail(2, 'stdin is not JSON') }
+  process.stdout.write(JSON.stringify(run(req)))
+}
