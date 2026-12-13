@@ -1,0 +1,37 @@
+{
+  "id": "noc5-west-to-east-transit",
+  "provenance": {
+    "kind": "authored",
+    "tool": "examples/noc5/operations.json",
+    "scenario": "Transit"
+  },
+  "events": [
+    {
+      "id": "receive",
+      "kind": "operation_step",
+      "signals": ["rxW"],
+      "label": "Receive VC0"
+    },
+    {
+      "id": "select_east",
+      "kind": "operation_step",
+      "signals": ["headW"],
+      "predecessors": ["receive"],
+      "label": "Win east"
+    },
+    {
+      "id": "crossbar_east",
+      "kind": "operation_step",
+      "signals": ["outE"],
+      "predecessors": ["select_east"],
+      "label": "Cross W to E"
+    },
+    {
+      "id": "launch_east",
+      "kind": "operation_step",
+      "signals": ["txE"],
+      "predecessors": ["crossbar_east"],
+      "label": "Launch"
+    }
+  ]
+}

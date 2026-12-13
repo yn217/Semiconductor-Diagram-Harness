@@ -127,6 +127,33 @@ test('DMA2 reference model emits a provenance-tagged, invariant-checked pair-loc
   assert.match(stateSvg, /wa\.wait=ch1/)
 })
 
+test('Agent Core Operation IR path also maps an authored NoC operation without inventing runtime state', () => {
+  const nocBase = join(root, 'noc5-agent-base')
+  cpSync('samples/noc5/operation-overlays/agent-core/base-run', nocBase, { recursive: true })
+  const beforeSvg = readFileSync(join(nocBase, 'diagram.svg'), 'utf8')
+  const beforeLayout = readFileSync(join(nocBase, 'layout.json'), 'utf8')
+  const registry = createRegistry()
+  const context = {
+    circuitDir: 'examples/noc5', runDir: root,
+    current: { id: 'noc5-authored', dir: nocBase, status: 'RENDERED' },
+  }
+  const validation = registry.call('validate', {}, context)
+  assert.equal(validation.status, 'OK')
+  assert.equal(validation.validation_status, 'BLOCKED')
+  const result = registry.call('operation_overlay', {
+    trace: 'model/transit-trace.json', bindings: 'model/transit-bindings.json', id: 'noc-transit',
+  }, context)
+  assert.equal(result.status, 'OK', result.reason)
+  assert.equal(result.placement_recomputed, false)
+  const ir = json(result.operation_ir)
+  assert.equal(ir.provenance.kind, 'authored')
+  assert.deepEqual(ir.events.map((e) => e.net_refs), [['rxW'], ['headW'], ['outE'], ['txE']])
+  assert.ok(ir.events.every((e) => !('time' in e) && !e.resource_states?.length))
+  assert.equal(readFileSync(join(nocBase, 'diagram.svg'), 'utf8'), beforeSvg)
+  assert.equal(readFileSync(join(nocBase, 'layout.json'), 'utf8'), beforeLayout)
+  assert.ok(readFileSync(result.overlay_png).length > 0)
+})
+
 test('render a submodule Operation IR on the exact saved hierarchical base', () => {
   const base = join(root, 'tile-base')
   const generated = cli('generate', 'examples/tile', base)
