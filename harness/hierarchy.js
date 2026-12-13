@@ -16,6 +16,8 @@ export function makeView(top, plan) {
   const attempts = [],
     comparison = {}
   let l
+  // docs/33: generation time per view (placement search, routing, evaluation).
+  const t0 = performance.now()
   if (plan.auto) l = choose(top, plan, attempts, comparison)
   else
     for (const spacing of [0, 2, 4]) {
@@ -37,7 +39,9 @@ export function makeView(top, plan) {
     comparison.baseline = comparison.report
     comparison.before = l
   }
-  return { l, view: render(top, l), attempts, comparison }
+  const view = render(top, l)
+  // Kept out of the hashed outputs (reproducibility): run.js writes timing.json.
+  return { l, view, attempts, comparison, ms: Math.round(performance.now() - t0) }
 }
 export const automatic = (revision) => ({
   schema_version: '0.1',
@@ -63,6 +67,7 @@ function connection(module, instance_id, port_id) {
 export function markOperationNets(top, nets) {
   if (nets?.size) Object.defineProperty(top, 'op_nets', { value: nets, configurable: true })
 }
+export const timing = {}
 export function hierarchy(circuit, plan, root, files, drawings, opNets = new Map()) {
   const modules = new Map(circuit.modules.map((m) => [m.id, m]))
   const records = new Map()
@@ -97,6 +102,7 @@ export function hierarchy(circuit, plan, root, files, drawings, opNets = new Map
         )
         markOperationNets(top, opNets.get(id))
         current = makeView(top, sub)
+        timing[id] = current.ms
       } catch (e) {
         throw new Error('module ' + id + ': ' + e.message)
       }

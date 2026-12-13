@@ -1,4 +1,4 @@
-import { automatic, makeView, hierarchy, markOperationNets } from './hierarchy.js'
+import { automatic, makeView, hierarchy, markOperationNets, timing } from './hierarchy.js'
 import { viewer } from './viewer.js'
 import { expandedFiles } from './expanded.js'
 import { pipelineReport } from './pipeline.js'
@@ -121,7 +121,10 @@ export function build(dir, operationFile, placement = modeOf(dir), viewText = vi
   }
   files['preview.png'] = png(files['diagram.svg'])
   const drawings = new Map()
+  for (const k of Object.keys(timing)) delete timing[k]
+  timing[circuit.top_module_id] = current.ms
   const tree = hierarchy(circuit, plan, current, files, drawings, opNets)
+  files['timing.json'] = json({ note: 'generation time per module view in ms (not hashed, varies by machine)', ms: { ...timing } })
   if (top.view_ir)
     // VIEW-001: planning, placement and rendering left the Circuit IR intact.
     top.view_ir.circuit_hash_unchanged = hash(json(circuit)) === circuitHash
