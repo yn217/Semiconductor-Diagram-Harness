@@ -45,3 +45,6 @@ run/ に circuit.json, layout.json, assumptions.json, diagram.svg, preview.png, 
 
 ## 安全性
 修正は候補上で実施し、元仕様や固定基本図を上書きしない。論理接続変更、物理制約緩和、推定値の確定扱いは承認を要求。外部AIへ機密RTLを送る場合は明示許可。既存Editorを破壊的変更しない。
+
+## Agent Core拡張提案
+`docs/semiconductor-agent-core.md`（SAC-001〜008）参照。回路理解Gateを作図前に置き、Agent Loop、独立レビュー、自律再計画、検証付きSkill改善を既存機能に統合する。仕様提案を実装済みと扱わない。
