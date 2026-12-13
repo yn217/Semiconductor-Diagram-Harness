@@ -1,0 +1,231 @@
+{
+  "plan_id": "l2c-bank-array-overview",
+  "source_sha256": "74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3",
+  "view_scope": "L2C top module; Bank internals are a linked detail view",
+  "net_count": 22,
+  "visible_bundles": [
+    {
+      "id": "bank_request",
+      "purpose": "Dispatch to each matching Bank",
+      "electrical_join": false,
+      "members": [
+        {
+          "index": 0,
+          "net_id": "req0",
+          "width_bits": 200,
+          "source": "issue.req0",
+          "sinks": [
+            "b0.req"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "req1",
+          "width_bits": 200,
+          "source": "issue.req1",
+          "sinks": [
+            "b1.req"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "req2",
+          "width_bits": 200,
+          "source": "issue.req2",
+          "sinks": [
+            "b2.req"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "req3",
+          "width_bits": 200,
+          "source": "issue.req3",
+          "sinks": [
+            "b3.req"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_refill",
+      "purpose": "Refill to each matching Bank",
+      "electrical_join": false,
+      "members": [
+        {
+          "index": 0,
+          "net_id": "fill0",
+          "width_bits": 520,
+          "source": "fill.fill0",
+          "sinks": [
+            "b0.fill"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "fill1",
+          "width_bits": 520,
+          "source": "fill.fill1",
+          "sinks": [
+            "b1.fill"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "fill2",
+          "width_bits": 520,
+          "source": "fill.fill2",
+          "sinks": [
+            "b2.fill"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "fill3",
+          "width_bits": 520,
+          "source": "fill.fill3",
+          "sinks": [
+            "b3.fill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory_command",
+      "purpose": "Each Bank command to the shared memory arbiter",
+      "electrical_join": false,
+      "members": [
+        {
+          "index": 0,
+          "net_id": "cmd0",
+          "width_bits": 560,
+          "source": "b0.cmd",
+          "sinks": [
+            "mem.cmd0"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "cmd1",
+          "width_bits": 560,
+          "source": "b1.cmd",
+          "sinks": [
+            "mem.cmd1"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "cmd2",
+          "width_bits": 560,
+          "source": "b2.cmd",
+          "sinks": [
+            "mem.cmd2"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "cmd3",
+          "width_bits": 560,
+          "source": "b3.cmd",
+          "sinks": [
+            "mem.cmd3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_response",
+      "purpose": "Each Bank response to response arbitration",
+      "electrical_join": false,
+      "members": [
+        {
+          "index": 0,
+          "net_id": "rsp0",
+          "width_bits": 144,
+          "source": "b0.rsp",
+          "sinks": [
+            "reply.rsp0"
+          ]
+        },
+        {
+          "index": 1,
+          "net_id": "rsp1",
+          "width_bits": 144,
+          "source": "b1.rsp",
+          "sinks": [
+            "reply.rsp1"
+          ]
+        },
+        {
+          "index": 2,
+          "net_id": "rsp2",
+          "width_bits": 144,
+          "source": "b2.rsp",
+          "sinks": [
+            "reply.rsp2"
+          ]
+        },
+        {
+          "index": 3,
+          "net_id": "rsp3",
+          "width_bits": 144,
+          "source": "b3.rsp",
+          "sinks": [
+            "reply.rsp3"
+          ]
+        }
+      ]
+    }
+  ],
+  "singleton_nets": [
+    {
+      "net_id": "in0",
+      "width_bits": 200,
+      "source": "req0.in0",
+      "sinks": [
+        "issue.in0"
+      ]
+    },
+    {
+      "net_id": "in1",
+      "width_bits": 200,
+      "source": "req1.in1",
+      "sinks": [
+        "issue.in1"
+      ]
+    },
+    {
+      "net_id": "out0",
+      "width_bits": 144,
+      "source": "reply.out0",
+      "sinks": [
+        "out0.out0"
+      ]
+    },
+    {
+      "net_id": "out1",
+      "width_bits": 144,
+      "source": "reply.out1",
+      "sinks": [
+        "out1.out1"
+      ]
+    },
+    {
+      "net_id": "memory",
+      "width_bits": 560,
+      "source": "mem.memory",
+      "sinks": [
+        "cmd.memory"
+      ]
+    },
+    {
+      "net_id": "response",
+      "width_bits": 520,
+      "source": "ret.response",
+      "sinks": [
+        "fill.response"
+      ]
+    }
+  ],
+  "note": "Overview aggregation only: every member keeps its independent Net ID and endpoints. No electrical joining is implied."
+}

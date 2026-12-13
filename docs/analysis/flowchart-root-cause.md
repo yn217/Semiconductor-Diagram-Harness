@@ -290,3 +290,25 @@ Gate SIMDの計測スクリプトをL2C fixtureにも適用し、使い捨てコ
 
 失敗route searchは`cmd3`が5回、`cmd1`が15回。全placement candidateが失敗し、画像は生成されなかった。spread structured案の一つでは別途`node overlap ret mem`も起きた。Gate SIMDでもobstacle collisionが最大要因だったため、異なる合成fixtureで「配置後にRouterが利用可能な経路候補を見つけられない」現象は再現した。一方、これはplacementとfinite-candidate routerの協調状態を計測したもので、placement単独またはrouter単独の根因を証明しない。Group境界の占有予約や既存wireも障害物側の条件に含まれる。RTL由来の回路への一般化、画像品質の評価、候補経路数と品質の関係は未確認である。したがって視覚品質の結論には使わず、現行実装では作図まで到達できない再現可能な失敗として扱う。
 
+
+## 14. Direct-authored L2C overview from a coordinate-free Plan（2026-12-13）
+
+Production Engineの座標・Routerを使用せず、既存の相対Diagram Planから独立してSVGを直接作図した。これは明示的に**overview abstraction**を選択し、4個のBankをascending-indexのBank Arrayとして表示、4種類のtransfer familyをArray境界に集約する実験である。PlanやCircuit IR、production sourceは変更していない。画像・再現方法・制約は[`direct-plan-overview/README.md`](../../samples/astra/l2-diagram-planning/artifacts/direct-plan-overview/README.md)に記録した。
+
+作図scriptはplanの全22 Netを照合し、4 indexed familyに16 Net、6 singletonに残り6 Netを割り当てて、合計22/22のonce-only coverageを検査した。各bundle memberのBank endpoint index、Net ID、source/sinks、widthをsidecar JSONに保存した。入力Circuit IRのhashは既存Planのhashと一致する。これは**sidecarと作図入力の対応検査**であって、imageそのものからNet接続を機械的に証明するものではない。
+
+別のreview contextでPNGだけを見た独立レビューは、architecture overviewとしてCONDITIONAL PASS。Requester queue/Dispatch、4 Bank、Return Q/Fill demux、Memory arb/Mem Q、Response arb/2 requester outputsを読み取れ、4系統はBank Arrayの別面に分離されていた。一方、bundle内の個々のlaneがBank iのどの端子へ終端するかは画像のみでは確認できず、Bank内部回路、Memory arbのpolicy、RTL正確性も判断できない。記号も機能名テキストへの依存が残る。reviewerが見た画像のSHA-256は`42138c7c78c4a81c73ce37d691e602ad258a7a0fce2db014ea37a698313ad0c1`。初回の直接作図はラベル干渉を起こし、採用画像は再作図後の版である。この失敗も、画像生成後の視認性レビューが必要な実例として保持した。
+
+### 現行Engineとの比較の限界
+
+同一fixture hashのL2C top-levelは、`fa5a4c2`に基づく現行production flowで`cmd1`/`cmd3`のroute失敗があり、SVG/PNGを生成できなかった。直接作図では図面が生成できたが、Bank internalsを省いたoverviewであり、既存Engineの失敗出力と等しい詳細度の比較ではない。従って「直接作図の方が品質が高い」と一般化せず、次の限定結論とする。**Planで目的・抽象度・配列を明示して直接合成すると、現在のRouterに制約されず、意味のある上位構成図を生成できる。これをproduction Plan-guided Engineへ接続する契約は未実装であり、詳細回路図への有効性は未検証。**
+
+### 次の切り分け要件
+
+- Circuit IRとlayoutの間でPlanが配置・端子・配線に実効的に使われるproduction pathが必要。coordinate-free validationだけでは配置構想が実行されない。
+- OverviewでBank Arrayへ集約したmember/index/Net ID対応を保持し、リンクしたexpanded viewへ可逆展開する必要がある。
+- image-only reviewerが追えないendpointをsidecarだけで補えると判定せず、overviewと詳細図で別の受入条件を設ける。
+- MUX/DEMUX/Arbiter/Switch/Queueの意味証拠がない場合、名前から確定記号を推測せずneutral symbolを使う。
+- 同一Circuit IR・同一scopeでEngine直出力、直接作図、Plan-guided Engineを比較し、endpoint一致と視覚評価を別々に実施する。
+
+この実験ではproduction Engine、Issue #32の完了条件、またはハーネス全体の目的は完了していない。特にAI direct drawingとproduction outputの同等条件比較、NoC/DMA/AXI/Vector MACへの共通方式適用、L2の詳細図評価は残る。
