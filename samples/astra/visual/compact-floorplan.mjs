@@ -80,10 +80,8 @@ function symbolSize(node, pins, pitch) {
   const extent = (...s) =>
     2 * (Math.max(0, ...s.map(count).map((n) => ((n - 1) / 2) * pitch)) + 8)
   const padding = 10 + (node.type === 'fifo' ? 8 : 0)
-  const textWidth = Math.max(width(node.label, 15), width(node.sub, 13)) + padding
-  // The prototype renders two centered lines with 15px and 13px glyphs.
-  // Keep the layout box just large enough for their actual line spacing.
-  const lineHeight = node.sub ? 39 : 20
+  const textWidth = Math.max(width(node.label), width(node.sub, 11)) + padding
+  const lineHeight = node.sub ? 34 : 20
   return {
     w: Math.ceil(Math.max(textWidth, extent('N', 'S'))),
     h: Math.ceil(Math.max(lineHeight, extent('W', 'E'))),
@@ -312,15 +310,18 @@ function labelRoutes(layout) {
   const wires = layout.routes.flatMap((r) =>
     edges(r).map((e) => ({ route: r, e, box: strokeBox(e, 2 + r.stroke / 2) })),
   )
+  const missing = []
   for (const g of layout.groups) {
     const { x, y, w, h } = g
+    const rightEdge = { x: x + w, y, w: 1, h }
     boxes.push(
       { x, y, w, h: 1 },
       { x, y: y + h, w, h: 1 },
       { x, y, w: 1, h },
-      { x: x + w, y, w: 1, h },
+      rightEdge,
     )
     if (!g.label) continue
+    let headingPlaced = false
     for (
       let start = x + 8;
       start + width(g.label, 13) + 4 < x + w;
@@ -330,12 +331,29 @@ function labelRoutes(layout) {
       if (wires.some((q) => overlaps(q.box, heading))) continue
       g.heading = [start, y + 19]
       boxes.push(heading)
+      headingPlaced = true
       break
     }
+    if (!headingPlaced) {
+      // Reserve a dedicated title lane when all array-edge pins occupy the
+      // normal header strip. Extend only as far as the measured title needs.
+      const oldW = g.w
+      const start = x + oldW + 8
+      const heading = inkRect(g.label, start, y + 15, 13, 'left')
+      if (
+        !rects.some((r) => overlaps(r, heading)) &&
+        !wires.some((q) => overlaps(q.box, heading))
+      ) {
+        g.w = oldW + heading.w + 20
+        rightEdge.x = x + g.w
+        g.heading = [start, y + 19]
+        boxes.push(heading)
+        layout.W = Math.max(layout.W, x + g.w + 36)
+        headingPlaced = true
+      }
+    }
+    if (!headingPlaced) missing.push(g.label)
   }
-  const missing = layout.groups
-    .filter((g) => g.label && !g.heading)
-    .map((g) => g.label)
   for (const route of layout.routes) {
     const segs = edges(route),
       options = []

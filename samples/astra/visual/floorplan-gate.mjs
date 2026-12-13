@@ -73,10 +73,11 @@ function convert(source, mode) {
       }
     }
     group_rects[g.id] = dimensions(frame)
+    const headingWidth = g.label.length * 8
     heading_rects[g.id] = {
-      x: (frame.heading?.[0] ?? frame.x + 12) - 1,
+      x: frame.heading?.[0] ?? frame.x + frame.w - headingWidth - 12,
       y: frame.y + 2,
-      w: g.label.length * 8,
+      w: headingWidth,
       h: 15,
     }
   }
@@ -108,6 +109,27 @@ function convert(source, mode) {
     port_positions,
     routes,
   }
+  // If an ingress route occupies the whole top label slot, grow the frame's
+  // right header lane and slide the label there. Keep the title inside its
+  // group and let the same hard gate reject any new collision.
+  for (const g of view.groups) {
+    let gate = drawingGate(view, layout)
+    const titleCollision = () =>
+      gate.violations.some(
+        (v) =>
+          v.rule === 'HG-008' &&
+          v.message.includes('文字「' + g.label + '」'),
+      )
+    for (let extra = 0; titleCollision() && extra < 192; extra += 16) {
+      const candidate = structuredClone(layout)
+      candidate.group_rects[g.id].w += 16
+      candidate.heading_rects[g.id].x += 16
+      const next = drawingGate(view, candidate)
+      if (next.violations.length >= gate.violations.length) break
+      Object.assign(layout, candidate)
+      gate = next
+    }
+  }
   validate('layout', layout)
   return { layout, view }
 }
@@ -117,9 +139,12 @@ function adjustAnnotations(view, initial) {
   const changes = []
   const lower = layout.group_rects.lower
   if (lower) {
-    // Preserve the circuit group. Keep its enclosing edge clear of the
-    // dispatch symbol, which is outside the group's membership.
-    const x = Math.min(lower.x, layout.node_rects.issue.x - 14)
+    // Keep the lower group outside the front group and clear of dispatch.
+    // Its left edge may move right while all of its members remain enclosed.
+    const x = Math.max(
+      lower.x,
+      layout.node_rects.issue.x + layout.node_rects.issue.w + 14,
+    )
     changes.push({ group: 'lower', from: lower.x, to: x })
     lower.w += lower.x - x
     lower.x = x

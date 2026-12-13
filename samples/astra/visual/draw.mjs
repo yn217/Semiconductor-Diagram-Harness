@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import { Resvg } from '@resvg/resvg-js'
+import { width } from '../../../harness/layout.js'
 const base = 'samples/results/'
 const fontFiles = [
   'C:/Windows/Fonts/arial.ttf',
@@ -313,7 +314,8 @@ export function render(data, file, op = '', steps = []) {
         port: '#f1f5f9',
       }[type] || '#eef4fa'
     if (symbolType === 'selector' || symbolType === 'distributor') {
-      const inset = 9
+      const textSpan = Math.max(width(label, 12), width(sub, 11))
+      const inset = Math.max(0, Math.min(9, (w - textSpan - 10) / 2))
       const side = longSide ?? (symbolType === 'selector' ? 'W' : 'E')
       const bevel = {
         W: [
@@ -433,8 +435,8 @@ export function render(data, file, op = '', steps = []) {
         : !symbolType && (type === 'switch' || type === 'control') && h <= 76
           ? 11
           : 0)
-    text(cx, Y + (sub ? -2 : 5), label, 15, ink, 700)
-    if (sub) text(cx, Y + 17, sub, 13, '#35506c')
+    text(cx, Y + (sub ? -7 : 4), label, 12, ink, 700)
+    if (sub) text(cx, Y + 7, sub, 11, '#35506c')
     svg += '</g>'
   }
   const badges = []
