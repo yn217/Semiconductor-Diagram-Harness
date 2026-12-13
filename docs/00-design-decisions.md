@@ -23,3 +23,7 @@ OpenSPARC T1 Microarchitecture Specification、XiangShanの設計資料、ELK La
 
 ## 未決定
 実装言語、既存EditorとのAPI互換性、レイアウトエンジン、配色最終値、物理技術DB、標準図の承認基準。初期提案はユーザー要求と区別して扱う。
+
+
+## 要求原文・設計意図の必須参照
+作図・仕様改訂・レビュー前に [要求原文](user-requirements/original-discussions.md)、[設計意図](user-requirements/design-intent.md)、[不採用事例](user-requirements/rejected-approaches.md)、[作図ハンドブック](drawing-handbook/README.md)、[要求トレーサビリティ](traceability/requirements-matrix.md) を確認する。原文を短い規則で置き換えない。回路理解と機能分類を配置より先に行い、機械検査と画像レビューとユーザー承認を区別する。既存規範との矛盾は明示し、独断で緩和しない。変更ごとに要求IDと受入証拠を記録する。
