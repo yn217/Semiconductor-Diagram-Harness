@@ -63,3 +63,13 @@ This cross-circuit check supports a generic Diagram Plan schema/API request, but
 ## Limits and next step
 
 This uses existing saved images and route artifacts; it is not a fresh regeneration on the current branch, an RTL/protocol proof, or an independent reviewer session. The current machine-readable endpoint audit passed; the production automatic DMA hierarchy remains blocked in the preserved candidate report. Next work is to file this as a generic Diagram Planning acceptance case for Claude, then re-evaluate against the first production Engine/API that accepts declarative planning data.
+
+## Current main automatic generation recheck (2026-12-14)
+
+The current checkout based on main `8a59010` was run on the exact DMA2 input under `input/`:
+
+```powershell
+node harness/cli.js generate samples/astra/dma2-7db6dc7/input samples/astra/dma2-7db6dc7/artifacts/engine-auto-8a59010-r2 --auto
+```
+
+Outcome: **FAIL, no SVG/PNG**. The report is `artifacts/engine-auto-8a59010-r2/validation.json`. Center/columns fail on `hd0`, right/fold on `aw0`, grid on `m_w`; structured candidates hit `g_axi`/`csr` group overlap or `ch1`/`ch0` node overlap. This differs from L2's failed Net IDs but shares both infeasible routing and pre-render structural overlap. The separate hand-authored DMA2 overview and its conditional R2 remain visual experiments, not proof of current production auto-generation.
