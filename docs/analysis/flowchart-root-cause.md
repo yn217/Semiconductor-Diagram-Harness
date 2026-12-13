@@ -177,3 +177,18 @@
 - Reviewerには画像だけを渡し、主要resource・共有・bank index・parallelism・feedback・外部endpointを読み戻させる。別工程でreadbackをCircuit IR/仕様と照合する。
 
 これらは未実施であり、今回の直接描画結果をもって汎用Diagram Architect、Visual Planner、production planning supportが存在すると扱わない。
+
+## 10. 座標なしDiagram Planの横断契約チェック（2026-12-13）
+
+前節の次の実験として、同じ形式の宣言PlanをL2とDMAに作成し、ソースIR参照を検証した。契約と手順は [`samples/astra/diagram-planning-contract/`](../../samples/astra/diagram-planning-contract/) に保存している。
+
+| Circuit | 構造意図 | IRとの対応検査 | 描画 |
+|---|---|---|---|
+| L2C | 14資源、4-bank反復配列、4種類のindexed interface、shared memory/response resource、相対的な機能Group/配線領域 | 22/22 Netを重複なしで表現。bundle memberのBank index、source/sink、widthをL2C-1 IRから解決。 | 未実行 |
+| DMA2 | 18資源、2並列channel、5種類の反復資源、shared read/write fabric、channel単位の個別interface | 20/20 Netを重複なしで表現。ticketの2 sink、channel index、widthをDMA2-1 IRから解決。2本のrelease control Netはhidden semanticとして保持。 | 未実行 |
+
+両Planはx/y座標を持たず、同じJSON Schemaと検査コードで `PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY` となった。これは「同じ宣言契約を2つの異なるfixtureへ適用し、Net同一性・端点・幅・indexを保持できる」という限定的な証拠である。構造上の関係や`layout_intent`が妥当か、配置可能か、図が読みやすくなるかは検査していない。資源roleもfixture名/portに基づく記述で、RTL/protocol確認ではない。
+
+この結果はIssue #32 Acceptanceの「個別座標なしでL2と別回路に再現」のPlan schema段階を部分的に満たす。一方、同Issueの「構造的に異なるfloorplanを生成・比較」「production Hard Gateと独立画像readback」は未達のまま。production CLIにPlan inputがなく、今回作成したPlanをplacement、pin assignment、router、rendererへ渡せていない。よって、前節の直接作図候補と合わせても、AI構想＋Engine方式の成功や汎用性は証明していない。
+
+再現コマンド: `node samples/astra/diagram-planning-contract/validate-plans.mjs`。結果は [`artifacts/relative-plan-validation.json`](../../samples/astra/diagram-planning-contract/artifacts/relative-plan-validation.json)。

@@ -1,0 +1,750 @@
+{
+  "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
+  "cases": [
+    {
+      "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
+      "plan_id": "l2c-bank-array-overview",
+      "plan_sha256": "0477a15b21df95cf2e07e1de10975fd5da8e2fcb5456a755197ae92ca9ac1be8",
+      "source_path": "samples/results/L2C/circuit.json",
+      "source_sha256": "74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3",
+      "module": "L2C",
+      "source_instances": 14,
+      "source_nets": 22,
+      "resource_roles_resolved": 14,
+      "functional_groups": 4,
+      "repeated_arrays": [
+        {
+          "id": "bank_array",
+          "members": [
+            [
+              "b0",
+              0
+            ],
+            [
+              "b1",
+              1
+            ],
+            [
+              "b2",
+              2
+            ],
+            [
+              "b3",
+              3
+            ]
+          ]
+        }
+      ],
+      "interface_families": [
+        {
+          "id": "bank_request",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "req0",
+              "index": 0,
+              "width_bits": 200,
+              "source": "issue.req0",
+              "sinks": [
+                "b0.req"
+              ]
+            },
+            {
+              "net_id": "req1",
+              "index": 1,
+              "width_bits": 200,
+              "source": "issue.req1",
+              "sinks": [
+                "b1.req"
+              ]
+            },
+            {
+              "net_id": "req2",
+              "index": 2,
+              "width_bits": 200,
+              "source": "issue.req2",
+              "sinks": [
+                "b2.req"
+              ]
+            },
+            {
+              "net_id": "req3",
+              "index": 3,
+              "width_bits": 200,
+              "source": "issue.req3",
+              "sinks": [
+                "b3.req"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bank_refill",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "fill0",
+              "index": 0,
+              "width_bits": 520,
+              "source": "fill.fill0",
+              "sinks": [
+                "b0.fill"
+              ]
+            },
+            {
+              "net_id": "fill1",
+              "index": 1,
+              "width_bits": 520,
+              "source": "fill.fill1",
+              "sinks": [
+                "b1.fill"
+              ]
+            },
+            {
+              "net_id": "fill2",
+              "index": 2,
+              "width_bits": 520,
+              "source": "fill.fill2",
+              "sinks": [
+                "b2.fill"
+              ]
+            },
+            {
+              "net_id": "fill3",
+              "index": 3,
+              "width_bits": 520,
+              "source": "fill.fill3",
+              "sinks": [
+                "b3.fill"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "memory_command",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "cmd0",
+              "index": 0,
+              "width_bits": 560,
+              "source": "b0.cmd",
+              "sinks": [
+                "mem.cmd0"
+              ]
+            },
+            {
+              "net_id": "cmd1",
+              "index": 1,
+              "width_bits": 560,
+              "source": "b1.cmd",
+              "sinks": [
+                "mem.cmd1"
+              ]
+            },
+            {
+              "net_id": "cmd2",
+              "index": 2,
+              "width_bits": 560,
+              "source": "b2.cmd",
+              "sinks": [
+                "mem.cmd2"
+              ]
+            },
+            {
+              "net_id": "cmd3",
+              "index": 3,
+              "width_bits": 560,
+              "source": "b3.cmd",
+              "sinks": [
+                "mem.cmd3"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bank_response",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "rsp0",
+              "index": 0,
+              "width_bits": 144,
+              "source": "b0.rsp",
+              "sinks": [
+                "reply.rsp0"
+              ]
+            },
+            {
+              "net_id": "rsp1",
+              "index": 1,
+              "width_bits": 144,
+              "source": "b1.rsp",
+              "sinks": [
+                "reply.rsp1"
+              ]
+            },
+            {
+              "net_id": "rsp2",
+              "index": 2,
+              "width_bits": 144,
+              "source": "b2.rsp",
+              "sinks": [
+                "reply.rsp2"
+              ]
+            },
+            {
+              "net_id": "rsp3",
+              "index": 3,
+              "width_bits": 144,
+              "source": "b3.rsp",
+              "sinks": [
+                "reply.rsp3"
+              ]
+            }
+          ]
+        }
+      ],
+      "singleton_or_hidden_nets": [
+        {
+          "class": "singleton",
+          "net_id": "in0",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "req0.in0",
+          "sinks": [
+            "issue.in0"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "in1",
+          "kind": "data",
+          "width_bits": 200,
+          "source": "req1.in1",
+          "sinks": [
+            "issue.in1"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "out0",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "reply.out0",
+          "sinks": [
+            "out0.out0"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "out1",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "reply.out1",
+          "sinks": [
+            "out1.out1"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "memory",
+          "kind": "data",
+          "width_bits": 560,
+          "source": "mem.memory",
+          "sinks": [
+            "cmd.memory"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "response",
+          "kind": "data",
+          "width_bits": 520,
+          "source": "ret.response",
+          "sinks": [
+            "fill.response"
+          ]
+        }
+      ],
+      "relative_relations": [
+        {
+          "kind": "left_of",
+          "subject": "admission",
+          "object": "bank_array",
+          "reason": "Requests enter each Bank from the admission fabric"
+        },
+        {
+          "kind": "right_of",
+          "subject": "memory_interface",
+          "object": "bank_array",
+          "reason": "Bank command outputs approach the shared memory port"
+        },
+        {
+          "kind": "above",
+          "subject": "fill",
+          "object": "bank_array",
+          "reason": "Refill data fans into the indexed Bank members"
+        },
+        {
+          "kind": "below",
+          "subject": "completion",
+          "object": "bank_array",
+          "reason": "Responses collect from Bank outputs"
+        },
+        {
+          "kind": "near",
+          "subject": "mem",
+          "object": "bank_array",
+          "reason": "Shared command arbitration is adjacent to its four Bank requesters"
+        }
+      ],
+      "route_zones": [
+        {
+          "interface_id": "bank_request",
+          "between": [
+            "admission",
+            "bank_array"
+          ],
+          "intent": "Reserve a request corridor from dispatch to each indexed Bank endpoint"
+        },
+        {
+          "interface_id": "bank_refill",
+          "between": [
+            "memory_interface",
+            "bank_array"
+          ],
+          "intent": "Keep refill lanes separate from command and response paths"
+        },
+        {
+          "interface_id": "memory_command",
+          "between": [
+            "bank_array",
+            "memory_interface"
+          ],
+          "intent": "Converge four independent commands near the shared arbiter without joining them"
+        },
+        {
+          "interface_id": "bank_response",
+          "between": [
+            "bank_array",
+            "completion"
+          ],
+          "intent": "Reserve a separate response corridor to the response arbiter"
+        }
+      ],
+      "absolute_coordinates": "none",
+      "rendering": "NOT_RUN: production CLI has no Diagram Plan input contract; this experiment validates declarative relative intent only",
+      "limitations": [
+        "does not prove the proposed relations are optimal",
+        "does not generate placement, pins, or routes",
+        "does not prove circuit protocol correctness or visual readability",
+        "resource roles are plan claims with stated evidence basis, not independent RTL verification"
+      ]
+    },
+    {
+      "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
+      "plan_id": "dma2-shared-read-write-overview",
+      "plan_sha256": "b6d895726abe57aa6f6a51516cef5a3650699c668b8367da3785a03378575f1e",
+      "source_path": "samples/results/DMA2/circuit.json",
+      "source_sha256": "394fdb406f494544b141b6b61cc7569213799e023f36bfcfe5c5b6fe94015a9e",
+      "module": "DMA2",
+      "source_instances": 18,
+      "source_nets": 20,
+      "resource_roles_resolved": 18,
+      "functional_groups": 5,
+      "repeated_arrays": [
+        {
+          "id": "descriptor_array",
+          "members": [
+            [
+              "desc0",
+              0
+            ],
+            [
+              "desc1",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "issue_array",
+          "members": [
+            [
+              "a0",
+              0
+            ],
+            [
+              "a1",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "stream_array",
+          "members": [
+            [
+              "s0",
+              0
+            ],
+            [
+              "s1",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "retire_array",
+          "members": [
+            [
+              "c0",
+              0
+            ],
+            [
+              "c1",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "completion_array",
+          "members": [
+            [
+              "done0",
+              0
+            ],
+            [
+              "done1",
+              1
+            ]
+          ]
+        }
+      ],
+      "interface_families": [
+        {
+          "id": "descriptor",
+          "display": "individual_nets",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "desc0",
+              "index": 0,
+              "width_bits": 128,
+              "source": "desc0.desc0",
+              "sinks": [
+                "a0.desc"
+              ]
+            },
+            {
+              "net_id": "desc1",
+              "index": 1,
+              "width_bits": 128,
+              "source": "desc1.desc1",
+              "sinks": [
+                "a1.desc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "read_address",
+          "display": "individual_nets",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "read0",
+              "index": 0,
+              "width_bits": 48,
+              "source": "a0.read",
+              "sinks": [
+                "ar.read0"
+              ]
+            },
+            {
+              "net_id": "read1",
+              "index": 1,
+              "width_bits": 48,
+              "source": "a1.read",
+              "sinks": [
+                "ar.read1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ticket",
+          "display": "individual_nets",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "ticket0",
+              "index": 0,
+              "width_bits": 64,
+              "source": "a0.ticket",
+              "sinks": [
+                "s0.ticket",
+                "c0.ticket"
+              ]
+            },
+            {
+              "net_id": "ticket1",
+              "index": 1,
+              "width_bits": 64,
+              "source": "a1.ticket",
+              "sinks": [
+                "s1.ticket",
+                "c1.ticket"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "read_data",
+          "display": "individual_nets",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "data0",
+              "index": 0,
+              "width_bits": 264,
+              "source": "rd.data0",
+              "sinks": [
+                "s0.data"
+              ]
+            },
+            {
+              "net_id": "data1",
+              "index": 1,
+              "width_bits": 264,
+              "source": "rd.data1",
+              "sinks": [
+                "s1.data"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "write_beats",
+          "display": "individual_nets",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "beat0",
+              "index": 0,
+              "width_bits": 176,
+              "source": "s0.beat",
+              "sinks": [
+                "wa.beat0"
+              ]
+            },
+            {
+              "net_id": "beat1",
+              "index": 1,
+              "width_bits": 176,
+              "source": "s1.beat",
+              "sinks": [
+                "wa.beat1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "write_ack",
+          "display": "individual_nets",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "ack0",
+              "index": 0,
+              "width_bits": 8,
+              "source": "bd.ack0",
+              "sinks": [
+                "c0.ack"
+              ]
+            },
+            {
+              "net_id": "ack1",
+              "index": 1,
+              "width_bits": 8,
+              "source": "bd.ack1",
+              "sinks": [
+                "c1.ack"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "completion",
+          "display": "individual_nets",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "done0",
+              "index": 0,
+              "width_bits": 16,
+              "source": "c0.done",
+              "sinks": [
+                "done0.done0"
+              ]
+            },
+            {
+              "net_id": "done1",
+              "index": 1,
+              "width_bits": 16,
+              "source": "c1.done",
+              "sinks": [
+                "done1.done1"
+              ]
+            }
+          ]
+        }
+      ],
+      "singleton_or_hidden_nets": [
+        {
+          "class": "singleton",
+          "net_id": "issue",
+          "kind": "data",
+          "width_bits": 48,
+          "source": "ar.issue",
+          "sinks": [
+            "rq.issue"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "returned",
+          "kind": "data",
+          "width_bits": 264,
+          "source": "r.returned",
+          "sinks": [
+            "rd.returned"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "send",
+          "kind": "data",
+          "width_bits": 176,
+          "source": "wa.send",
+          "sinks": [
+            "wq.send"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "status",
+          "kind": "data",
+          "width_bits": 8,
+          "source": "b.status",
+          "sinks": [
+            "bd.status"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "release0",
+          "kind": "control",
+          "width_bits": 3,
+          "source": "c0.release",
+          "sinks": [
+            "a0.release"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "release1",
+          "kind": "control",
+          "width_bits": 3,
+          "source": "c1.release",
+          "sinks": [
+            "a1.release"
+          ]
+        }
+      ],
+      "relative_relations": [
+        {
+          "kind": "parallel_to",
+          "subject": "channel0",
+          "object": "channel1",
+          "reason": "The two DMA channels operate independently and share only explicit port fabrics"
+        },
+        {
+          "kind": "near",
+          "subject": "read_fabric",
+          "object": "channel0",
+          "reason": "Read request and returned-data paths serve both channels"
+        },
+        {
+          "kind": "near",
+          "subject": "read_fabric",
+          "object": "channel1",
+          "reason": "Read request and returned-data paths serve both channels"
+        },
+        {
+          "kind": "near",
+          "subject": "write_fabric",
+          "object": "channel0",
+          "reason": "Write beat arbitration and response steering serve both channels"
+        },
+        {
+          "kind": "near",
+          "subject": "write_fabric",
+          "object": "channel1",
+          "reason": "Write beat arbitration and response steering serve both channels"
+        },
+        {
+          "kind": "separate_corridor",
+          "subject": "read_fabric",
+          "object": "write_fabric",
+          "reason": "Read and write transfer paths are separate shared interfaces"
+        }
+      ],
+      "route_zones": [
+        {
+          "interface_id": "read_address",
+          "between": [
+            "channels",
+            "read_fabric"
+          ],
+          "intent": "Keep both request lanes distinct until shared arbitration"
+        },
+        {
+          "interface_id": "read_data",
+          "between": [
+            "read_fabric",
+            "channels"
+          ],
+          "intent": "Preserve response ID steering and per-channel data identity"
+        },
+        {
+          "interface_id": "write_beats",
+          "between": [
+            "channels",
+            "write_fabric"
+          ],
+          "intent": "Reserve a separate write-beat corridor from the read path"
+        },
+        {
+          "interface_id": "write_ack",
+          "between": [
+            "write_fabric",
+            "channels"
+          ],
+          "intent": "Keep channel-specific acknowledgements traceable to Retire"
+        }
+      ],
+      "absolute_coordinates": "none",
+      "rendering": "NOT_RUN: production CLI has no Diagram Plan input contract; this experiment validates declarative relative intent only",
+      "limitations": [
+        "does not prove the proposed relations are optimal",
+        "does not generate placement, pins, or routes",
+        "does not prove circuit protocol correctness or visual readability",
+        "resource roles are plan claims with stated evidence basis, not independent RTL verification"
+      ]
+    }
+  ]
+}

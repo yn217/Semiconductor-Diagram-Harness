@@ -1,0 +1,71 @@
+{
+  "schema_version": "diagram-planning-experiment/0.1",
+  "id": "l2c-bank-array-overview",
+  "source": {
+    "path": "samples/results/L2C/circuit.json",
+    "sha256": "74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3",
+    "revision": "L2C-1",
+    "module_id": "L2C",
+    "origin": "fixture"
+  },
+  "view": {
+    "purpose": "Show bank-level data interfaces and shared resources",
+    "audience": "SoC architects and RTL reviewers",
+    "scope": "L2C top module; Bank internals are a linked detail view",
+    "abstraction": "Keep shared resources visible; express the four generated Banks as an indexed array and four independently mapped transfer families"
+  },
+  "resource_roles": [
+    { "instance_id": "issue", "role": "2-requester to 4-bank round-robin dispatch", "basis": "IR" },
+    { "instance_id": "reply", "role": "4-bank to 2-requester response arbitration", "basis": "IR" },
+    { "instance_id": "mem", "role": "shared 4-input memory command arbitration; internal policy unspecified", "basis": "IR" },
+    { "instance_id": "fill", "role": "one-to-four refill distribution", "basis": "IR" },
+    { "instance_id": "b0", "role": "Bank instance", "basis": "IR" },
+    { "instance_id": "b1", "role": "Bank instance", "basis": "IR" },
+    { "instance_id": "b2", "role": "Bank instance", "basis": "IR" },
+    { "instance_id": "b3", "role": "Bank instance", "basis": "IR" },
+    { "instance_id": "cmd", "role": "memory command queue", "basis": "IR" },
+    { "instance_id": "ret", "role": "memory return queue", "basis": "IR" },
+    { "instance_id": "req0", "role": "requester 0 queue", "basis": "IR" },
+    { "instance_id": "req1", "role": "requester 1 queue", "basis": "IR" },
+    { "instance_id": "out0", "role": "requester 0 response endpoint", "basis": "IR" },
+    { "instance_id": "out1", "role": "requester 1 response endpoint", "basis": "IR" }
+  ],
+  "functional_groups": [
+    { "id": "admission", "purpose": "Requester ingress and bank dispatch", "members": ["req0", "req1", "issue"] },
+    { "id": "completion", "purpose": "Bank response selection and requester egress", "members": ["reply", "out0", "out1"] },
+    { "id": "memory_interface", "purpose": "Refill and memory command interface", "members": ["ret", "fill", "mem", "cmd"] },
+    { "id": "bank_array", "purpose": "Four generated instances of one Bank module", "members": ["b0", "b1", "b2", "b3"] }
+  ],
+  "arrays": [
+    {
+      "id": "bank_array",
+      "members": [
+        { "instance_id": "b0", "index": 0 }, { "instance_id": "b1", "index": 1 },
+        { "instance_id": "b2", "index": 2 }, { "instance_id": "b3", "index": 3 }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Treat as one regular repeated resource; evaluate row, column, 2x2 and staggered alternatives without fixing coordinates"
+    }
+  ],
+  "relations": [
+    { "kind": "left_of", "subject": "admission", "object": "bank_array", "reason": "Requests enter each Bank from the admission fabric" },
+    { "kind": "right_of", "subject": "memory_interface", "object": "bank_array", "reason": "Bank command outputs approach the shared memory port" },
+    { "kind": "above", "subject": "fill", "object": "bank_array", "reason": "Refill data fans into the indexed Bank members" },
+    { "kind": "below", "subject": "completion", "object": "bank_array", "reason": "Responses collect from Bank outputs" },
+    { "kind": "near", "subject": "mem", "object": "bank_array", "reason": "Shared command arbitration is adjacent to its four Bank requesters" }
+  ],
+  "interfaces": [
+    { "id": "bank_request", "purpose": "Dispatch to each matching Bank", "display": "indexed_bundle", "electrical_join": false, "members": [{ "net_id": "req0", "index": 0 }, { "net_id": "req1", "index": 1 }, { "net_id": "req2", "index": 2 }, { "net_id": "req3", "index": 3 }] },
+    { "id": "bank_refill", "purpose": "Refill to each matching Bank", "display": "indexed_bundle", "electrical_join": false, "members": [{ "net_id": "fill0", "index": 0 }, { "net_id": "fill1", "index": 1 }, { "net_id": "fill2", "index": 2 }, { "net_id": "fill3", "index": 3 }] },
+    { "id": "memory_command", "purpose": "Each Bank command to the shared memory arbiter", "display": "indexed_bundle", "electrical_join": false, "members": [{ "net_id": "cmd0", "index": 0 }, { "net_id": "cmd1", "index": 1 }, { "net_id": "cmd2", "index": 2 }, { "net_id": "cmd3", "index": 3 }] },
+    { "id": "bank_response", "purpose": "Each Bank response to response arbitration", "display": "indexed_bundle", "electrical_join": false, "members": [{ "net_id": "rsp0", "index": 0 }, { "net_id": "rsp1", "index": 1 }, { "net_id": "rsp2", "index": 2 }, { "net_id": "rsp3", "index": 3 }] }
+  ],
+  "singleton_nets": ["in0", "in1", "out0", "out1", "memory", "response"],
+  "hidden_semantic_nets": [],
+  "route_zones": [
+    { "interface_id": "bank_request", "between": ["admission", "bank_array"], "intent": "Reserve a request corridor from dispatch to each indexed Bank endpoint" },
+    { "interface_id": "bank_refill", "between": ["memory_interface", "bank_array"], "intent": "Keep refill lanes separate from command and response paths" },
+    { "interface_id": "memory_command", "between": ["bank_array", "memory_interface"], "intent": "Converge four independent commands near the shared arbiter without joining them" },
+    { "interface_id": "bank_response", "between": ["bank_array", "completion"], "intent": "Reserve a separate response corridor to the response arbiter" }
+  ]
+}
