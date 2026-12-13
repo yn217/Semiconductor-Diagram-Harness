@@ -42,6 +42,7 @@
 | NOC5 top `after-selected.png` | `examples/noc5-v2`は5-port/2-VC、92 netsの階層IR。画像は5行のRX→Input Unit→Crossbar→Output Unit→TXを中心とするoverview。`understanding.md`はVA/SAを独立2段構造として強調対象に指定。 | 概要図としての行構造は合理的だが、画像ではCrossbarが中央の大箱、Output RRが単一箱となり、VA/SA段・VC別状態・credit帰還が見えない。図タイトルが「Mesh router」なので、詳細設計図として読むと欠落に見える。全階層生成と階層内部図の品質は別々にレビューすべき。標準図のcontrol非表示が、見せたい資源関係も間接的に隠している。 |
 | DMA2 `top.png` | PR #15のCLI sample。2-channel、16 outstandingの概要図。`samples/dma2/`には`issue/stream/retire`等のoperation PNGもある。 | Descriptor/AGU、R/B ID経路、Stream、Read/Write RR、Retireの関係を保ち、単純な一本鎖ではない。ただし複数の処理名が横方向に並び、上位overviewだけでは実機資源の内部構成は分からない。operation overlay/下位module図と合わせれば目的を定義できる。 |
 | MAC `mac-auto.png` | mainのsynthetic 2-lane例。 | SRAM→FF→MAC→shared add→sum FFの直列は、このfixtureが実際に表すデータ経路として正しい。一方、詳細MAC subsystemの目標を満たす複雑度はない。資源が実在して直列なら直列図をフローチャートと呼ぶべきでなく、問題は共有・帰還・選択・状態の欠落と抽象度の不一致である。 |
+| MCS1 dual-clock NoC subsystem | 7db6dc7 CLIで再生成。入力 `circuit.json` hash `49f6e354…f9e3515`、7 definitions、239 nets、root/7 child image artifacts。独立レビューと全runは [`candidate-7db6dc7/`](../../samples/astra/multiclock-noc/artifacts/candidate-7db6dc7/) に保存。 | 古い `4b78624` のno-feasible-placementからは改善してrootと子図を生成したが、status FAIL（LAY-002 MUST 1、SHOULD 3、66 unimplemented）。rootは数個の巨大な階層block＋長いwraparound接続で、overviewと内部図の役割が明示されない。NOC3は実資源が存在する一方、横長な反復selector/queue/crossbarとcontrol-only footerが支配。内部図はflowchart風に見え得るが、見え方の一因はcontrol View filteringと箱集約であり、信号方向だけでなくView/abstractionが原因。operations.jsonが空のため動作図未作成。 |
 
 この追加確認により、前節の「添付画像と完全な生成記録がない」という限界は変わらないが、候補版の評価PNG・入力はPR内のAstra archiveで特定できる例がある。個々のユーザー添付画像とのSHA256対応は依然として未確認。
 
@@ -71,7 +72,7 @@
 
 | 実験 | 状態 | 証拠／結果 | 次の有効な実験 |
 |---|---|---|---|
-| A 現行IR＋現行配置 | 実施済（既存成果物） | main NoC/H1とClaude `7db6dc7` のL2C Detail、NOC5、DMA2画像を確認。現行候補のL2C詳細比較は`../../samples/astra/l2c-review-7db6dc7/`に保存。各PNGの候補ブランチでの最新出所はPR #15。 | 添付画像ごとのハッシュ・run manifestと対応づけ、同一commitで必要例を再生成する。 |
+| A 現行IR＋現行配置 | 実施済（既存成果物＋MCS1 targeted recheck） | main NoC/H1とClaude `7db6dc7` のL2C Detail、NOC5、DMA2画像を確認。MCS1は7db6dc7 CLIで再生成し、hash/全階層/validation/PNGを保存。L2C詳細比較は`../../samples/astra/l2c-review-7db6dc7/`、MCS1レビューは`../../samples/astra/multiclock-noc/artifacts/candidate-7db6dc7/`。 | 添付画像ごとのハッシュ・run manifestと対応づけ、同一commitで必要例を再生成する。 |
 | B 現行IR＋AI直接配置 | 部分実施 | mainにDesigner直接配置機能なし。Claude branchにはLayout Plan契約があり、AXI Designer候補c1-c3は生成されたが、保存ログで3案unroutable。これは計画→Executor経路の失敗で、同一IRの成功画像比較ではない。 | 同一IR・同一viewのrender成功候補を作り、plan/Executorの差分を記録。 |
 | C 現行IR＋別記号/描画 | 未実施（色のみ部分比較） | indexed color/monoは同一回路の配色比較だが、symbol mapのみを変えた実験ではない。Rendererの矩形偏重はコードから確認。 | L2/NoC同じIR・Layoutのままsymbol mapのみ差し替え、接続・寸法・配置固定で比較。 |
 | D 現行IR＋別View/階層 | 実施済（View比較、階層比較は不足） | Claude L2C-1のDetail/Indexedは同一IRでPNG/SVG/Layout/quality reportを保存。IndexedはDetailよりbendは減るが、交差・長さ・面積は悪化し、Hard Gateは両方FAIL。折畳み階層については同一IR/manifest hash付きの完全な比較を未特定。 | 同一IRのBase/expanded/collapsed Viewを保存し、collapse枠の実寸と内部詳細の発見性を比較。 |
@@ -108,6 +109,7 @@
 - H1比較画像: `samples/placement/h1-auto.png`, `h1-hand.png`; source `examples/h1/circuit.json`, `placement.json`; generator `examples/build-h1.js`; 本調査中に再生成していない。
 - Claude candidate P0 L2C-1: `../../samples/astra/l2c-review-7db6dc7/`（PR #24）。CLI command とinput copyは隣接する`review-2026-12-13.md`にあり。Detail/Indexed双方はBLOCKED、視覚不合格。7db6dc7の後続コミットで作られた`after-indexed.png`（コミット46f45af）は配色変更用の追補で、P0 archiveのrun outputsと同じartifactとはみなさない。
 - Claude candidate overview PNG: `../../samples/dma2/{top,issue,stream,retire}.png` と `../../samples/noc5/after-selected.png` (NOC5 selected after `bd329f`, source commit `examples/noc5-v2`). PNGを見た。これらに対応する完全なrun manifestはsamplesディレクトリに残っていない。`samples/noc5/before-no-feasible-placement.txt` は失敗ログ。
+- MCS1 latest-candidate recheck: engine `7db6dc7`, input hash `49f6e354…f9e3515`, command/metrics/independent PNG readback in `../../samples/astra/multiclock-noc/artifacts/candidate-7db6dc7/independent-review.md`. Rendered hierarchy but failed `LAY-002` and three SHOULD rules; current run is distinct from the earlier no-feasible-placement at `4b78624`.
 - MAC: `../../samples/placement/mac-auto.png`; main fixture `examples/mac`. 最新Claude 7dbで実行した複雑Vector/MAC/Gateのrun別レビューは`../../samples/astra/p0-vector-mac-gates-7db6dc7/`にある。
 - 公開資料: 上記リンク。OpenPiton/XiangShan/NoC/AMD資料は抽象度と目的を記録。画像のピクセル単位指標は測定していない。
 - 未確認: 添付3画像の各SHA256、生成commit、manifest、IR hash、View/operation選択、実行CLI、Renderer版。Claude branch新4作例の生成run記録とReviewer readbackの完全な紐付け。実RTLとの回路接続照合。

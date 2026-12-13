@@ -1,0 +1,429 @@
+{
+  "schema_version": "0.1",
+  "id": "automatic",
+  "circuit_revision": "mcs1-hierarchical-proposal-0.1",
+  "units": "px",
+  "view_kind": "datapath",
+  "node_rects": {
+    "host_if": {
+      "x": 12,
+      "y": -385,
+      "w": 46,
+      "h": 20
+    },
+    "north_if": {
+      "x": 264.5,
+      "y": -161,
+      "w": 51,
+      "h": 20
+    },
+    "east_if": {
+      "x": 267,
+      "y": -7,
+      "w": 46,
+      "h": 20
+    },
+    "clock_reset_if": {
+      "x": 0,
+      "y": -449,
+      "w": 84,
+      "h": 20
+    },
+    "HostBridge": {
+      "x": 0,
+      "y": -231,
+      "w": 70,
+      "h": 80
+    },
+    "NOC3": {
+      "x": 160,
+      "y": -223,
+      "w": 44,
+      "h": 112
+    },
+    "ResetController": {
+      "x": 108,
+      "y": -449,
+      "w": 94,
+      "h": 20
+    }
+  },
+  "group_rects": {},
+  "heading_rects": {},
+  "port_positions": {
+    "host_if.tx_flit": [
+      58,
+      -375
+    ],
+    "HostBridge.host_tx_flit": [
+      35,
+      -231
+    ],
+    "HostBridge.host_rx_data": [
+      70,
+      -223
+    ],
+    "host_if.rx_data": [
+      12,
+      -375
+    ],
+    "HostBridge.local_in_vc0_data": [
+      70,
+      -191
+    ],
+    "NOC3.local_in_vc0_data": [
+      160,
+      -175
+    ],
+    "NOC3.local_out_vc0_data": [
+      204,
+      -215
+    ],
+    "HostBridge.local_out_vc0_data": [
+      27,
+      -151
+    ],
+    "HostBridge.local_in_vc1_data": [
+      70,
+      -159
+    ],
+    "NOC3.local_in_vc1_data": [
+      160,
+      -159
+    ],
+    "NOC3.local_out_vc1_data": [
+      204,
+      -183
+    ],
+    "HostBridge.local_out_vc1_data": [
+      43,
+      -151
+    ],
+    "north_if.tx_flit": [
+      315.5,
+      -151
+    ],
+    "NOC3.north_rx_flit": [
+      174,
+      -111
+    ],
+    "NOC3.north_tx_flit": [
+      204,
+      -151
+    ],
+    "north_if.rx_flit": [
+      264.5,
+      -151
+    ],
+    "east_if.tx_flit": [
+      313,
+      3
+    ],
+    "NOC3.east_rx_flit": [
+      190,
+      -111
+    ],
+    "NOC3.east_tx_flit": [
+      204,
+      -119
+    ],
+    "east_if.rx_flit": [
+      267,
+      3
+    ]
+  },
+  "routes": [
+    {
+      "net_id": "host_tx_flit",
+      "points": [
+        [
+          58,
+          -375
+        ],
+        [
+          74,
+          -375
+        ],
+        [
+          74,
+          -303
+        ],
+        [
+          35,
+          -303
+        ],
+        [
+          35,
+          -231
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 53,
+        "y": -346,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "host_rx_data",
+      "points": [
+        [
+          70,
+          -223
+        ],
+        [
+          86,
+          -223
+        ],
+        [
+          86,
+          -391
+        ],
+        [
+          -4,
+          -391
+        ],
+        [
+          -4,
+          -375
+        ],
+        [
+          12,
+          -375
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 92,
+        "y": -314,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_in_vc0_data",
+      "points": [
+        [
+          70,
+          -191
+        ],
+        [
+          115,
+          -191
+        ],
+        [
+          115,
+          -175
+        ],
+        [
+          160,
+          -175
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 73.75,
+        "y": -210,
+        "w": 51,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_out_vc0_data",
+      "points": [
+        [
+          204,
+          -215
+        ],
+        [
+          220,
+          -215
+        ],
+        [
+          220,
+          -81
+        ],
+        [
+          27,
+          -81
+        ],
+        [
+          27,
+          -151
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 98,
+        "y": -100,
+        "w": 51,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_in_vc1_data",
+      "points": [
+        [
+          70,
+          -159
+        ],
+        [
+          160,
+          -159
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 89.5,
+        "y": -154,
+        "w": 51,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_out_vc1_data",
+      "points": [
+        [
+          204,
+          -183
+        ],
+        [
+          232.5,
+          -183
+        ],
+        [
+          232.5,
+          -47
+        ],
+        [
+          43,
+          -47
+        ],
+        [
+          43,
+          -151
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 112.25,
+        "y": -42,
+        "w": 51,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "north_rx_flit",
+      "points": [
+        [
+          315.5,
+          -151
+        ],
+        [
+          331.5,
+          -151
+        ],
+        [
+          331.5,
+          -95
+        ],
+        [
+          174,
+          -95
+        ],
+        [
+          174,
+          -111
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 268.875,
+        "y": -114,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "north_tx_flit",
+      "points": [
+        [
+          204,
+          -151
+        ],
+        [
+          264.5,
+          -151
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 244.9,
+        "y": -170,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "east_rx_flit",
+      "points": [
+        [
+          313,
+          3
+        ],
+        [
+          329,
+          3
+        ],
+        [
+          329,
+          -64
+        ],
+        [
+          190,
+          -64
+        ],
+        [
+          190,
+          -111
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 272.85,
+        "y": -59,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "east_tx_flit",
+      "points": [
+        [
+          204,
+          -119
+        ],
+        [
+          245.5,
+          -119
+        ],
+        [
+          245.5,
+          3
+        ],
+        [
+          267,
+          3
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 251.5,
+        "y": -46.7,
+        "w": 15,
+        "h": 14
+      }
+    }
+  ]
+}
