@@ -1,0 +1,2365 @@
+{
+  "schema_version": "0.1",
+  "revision": "DMA2-1",
+  "source": "samples/results/DMA2/spec.md",
+  "assumptions": [
+    "Dual scatter/gather DMA",
+    "Synthetic design, constraints in spec.md. Peak widths include packet metadata."
+  ],
+  "top_module_id": "DMA2",
+  "modules": [
+    {
+      "id": "DMA2",
+      "name": "DMA / 2 channels, 16 outstanding",
+      "ports": [],
+      "instances": [
+        {
+          "id": "ar",
+          "type": "switch",
+          "label": "Read RR",
+          "ports": [
+            {
+              "id": "issue",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 48
+            },
+            {
+              "id": "read0",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 48
+            },
+            {
+              "id": "read1",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 48
+            }
+          ],
+          "detail": "2 to 1"
+        },
+        {
+          "id": "rq",
+          "type": "fifo",
+          "label": "Read cmd",
+          "ports": [
+            {
+              "id": "issue",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 48
+            }
+          ],
+          "detail": "4 x 48",
+          "timing": "variable"
+        },
+        {
+          "id": "r",
+          "type": "fifo",
+          "label": "R beats",
+          "ports": [
+            {
+              "id": "returned",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 264
+            }
+          ],
+          "detail": "4 x 264",
+          "timing": "variable"
+        },
+        {
+          "id": "rd",
+          "type": "switch",
+          "label": "R ID",
+          "ports": [
+            {
+              "id": "returned",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 264
+            },
+            {
+              "id": "data0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 264
+            },
+            {
+              "id": "data1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 264
+            }
+          ],
+          "detail": "1 to 2"
+        },
+        {
+          "id": "wa",
+          "type": "switch",
+          "label": "Write RR",
+          "ports": [
+            {
+              "id": "send",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 176
+            },
+            {
+              "id": "beat0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 176
+            },
+            {
+              "id": "beat1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 176
+            }
+          ],
+          "detail": "lock pair"
+        },
+        {
+          "id": "wq",
+          "type": "fifo",
+          "label": "Write cmd",
+          "ports": [
+            {
+              "id": "send",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 176
+            }
+          ],
+          "detail": "4 x 176",
+          "timing": "variable"
+        },
+        {
+          "id": "b",
+          "type": "fifo",
+          "label": "B status",
+          "ports": [
+            {
+              "id": "status",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ],
+          "detail": "4 x 8",
+          "timing": "variable"
+        },
+        {
+          "id": "bd",
+          "type": "switch",
+          "label": "B ID",
+          "ports": [
+            {
+              "id": "status",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            },
+            {
+              "id": "ack0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 8
+            },
+            {
+              "id": "ack1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ],
+          "detail": "1 to 2"
+        },
+        {
+          "id": "desc0",
+          "type": "fifo",
+          "label": "Desc 0",
+          "ports": [
+            {
+              "id": "desc0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ],
+          "detail": "4 x 128",
+          "timing": "variable"
+        },
+        {
+          "id": "a0",
+          "type": "module",
+          "label": "AGU 0",
+          "ports": [
+            {
+              "id": "desc",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "read",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 48
+            },
+            {
+              "id": "ticket",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "release",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 3
+            }
+          ],
+          "detail": "8 slots",
+          "module_ref": "Issue"
+        },
+        {
+          "id": "s0",
+          "type": "module",
+          "label": "Stream 0",
+          "ports": [
+            {
+              "id": "ticket",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "data",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 264
+            },
+            {
+              "id": "beat",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 176
+            }
+          ],
+          "detail": "256 to 128",
+          "module_ref": "Stream"
+        },
+        {
+          "id": "c0",
+          "type": "module",
+          "label": "Retire 0",
+          "ports": [
+            {
+              "id": "ticket",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "ack",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            },
+            {
+              "id": "done",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "release",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 3
+            }
+          ],
+          "detail": "join pair",
+          "module_ref": "Retire"
+        },
+        {
+          "id": "done0",
+          "type": "fifo",
+          "label": "Done 0",
+          "ports": [
+            {
+              "id": "done0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ],
+          "detail": "4 x 16",
+          "timing": "variable"
+        },
+        {
+          "id": "desc1",
+          "type": "fifo",
+          "label": "Desc 1",
+          "ports": [
+            {
+              "id": "desc1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ],
+          "detail": "4 x 128",
+          "timing": "variable"
+        },
+        {
+          "id": "a1",
+          "type": "module",
+          "label": "AGU 1",
+          "ports": [
+            {
+              "id": "desc",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "read",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 48
+            },
+            {
+              "id": "ticket",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "release",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 3
+            }
+          ],
+          "detail": "8 slots",
+          "module_ref": "Issue"
+        },
+        {
+          "id": "s1",
+          "type": "module",
+          "label": "Stream 1",
+          "ports": [
+            {
+              "id": "ticket",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "data",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 264
+            },
+            {
+              "id": "beat",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 176
+            }
+          ],
+          "detail": "256 to 128",
+          "module_ref": "Stream"
+        },
+        {
+          "id": "c1",
+          "type": "module",
+          "label": "Retire 1",
+          "ports": [
+            {
+              "id": "ticket",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "ack",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            },
+            {
+              "id": "done",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "release",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 3
+            }
+          ],
+          "detail": "join pair",
+          "module_ref": "Retire"
+        },
+        {
+          "id": "done1",
+          "type": "fifo",
+          "label": "Done 1",
+          "ports": [
+            {
+              "id": "done1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ],
+          "detail": "4 x 16",
+          "timing": "variable"
+        }
+      ],
+      "nets": [
+        {
+          "id": "issue",
+          "kind": "data",
+          "payload_width_bits": 48,
+          "physical_width_bits": 48,
+          "source": {
+            "instance_id": "ar",
+            "port_id": "issue"
+          },
+          "sinks": [
+            {
+              "instance_id": "rq",
+              "port_id": "issue"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "returned",
+          "kind": "data",
+          "payload_width_bits": 264,
+          "physical_width_bits": 264,
+          "source": {
+            "instance_id": "r",
+            "port_id": "returned"
+          },
+          "sinks": [
+            {
+              "instance_id": "rd",
+              "port_id": "returned"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "send",
+          "kind": "data",
+          "payload_width_bits": 176,
+          "physical_width_bits": 176,
+          "source": {
+            "instance_id": "wa",
+            "port_id": "send"
+          },
+          "sinks": [
+            {
+              "instance_id": "wq",
+              "port_id": "send"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "status",
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": "b",
+            "port_id": "status"
+          },
+          "sinks": [
+            {
+              "instance_id": "bd",
+              "port_id": "status"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "desc0",
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128,
+          "source": {
+            "instance_id": "desc0",
+            "port_id": "desc0"
+          },
+          "sinks": [
+            {
+              "instance_id": "a0",
+              "port_id": "desc"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "read0",
+          "kind": "address",
+          "payload_width_bits": 48,
+          "physical_width_bits": 48,
+          "source": {
+            "instance_id": "a0",
+            "port_id": "read"
+          },
+          "sinks": [
+            {
+              "instance_id": "ar",
+              "port_id": "read0"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "ticket0",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "a0",
+            "port_id": "ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0",
+              "port_id": "ticket"
+            },
+            {
+              "instance_id": "c0",
+              "port_id": "ticket"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "data0",
+          "kind": "data",
+          "payload_width_bits": 264,
+          "physical_width_bits": 264,
+          "source": {
+            "instance_id": "rd",
+            "port_id": "data0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0",
+              "port_id": "data"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "beat0",
+          "kind": "data",
+          "payload_width_bits": 176,
+          "physical_width_bits": 176,
+          "source": {
+            "instance_id": "s0",
+            "port_id": "beat"
+          },
+          "sinks": [
+            {
+              "instance_id": "wa",
+              "port_id": "beat0"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "ack0",
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": "bd",
+            "port_id": "ack0"
+          },
+          "sinks": [
+            {
+              "instance_id": "c0",
+              "port_id": "ack"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "done0",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "c0",
+            "port_id": "done"
+          },
+          "sinks": [
+            {
+              "instance_id": "done0",
+              "port_id": "done0"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "release0",
+          "kind": "control",
+          "payload_width_bits": 3,
+          "physical_width_bits": 3,
+          "source": {
+            "instance_id": "c0",
+            "port_id": "release"
+          },
+          "sinks": [
+            {
+              "instance_id": "a0",
+              "port_id": "release"
+            }
+          ]
+        },
+        {
+          "id": "desc1",
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128,
+          "source": {
+            "instance_id": "desc1",
+            "port_id": "desc1"
+          },
+          "sinks": [
+            {
+              "instance_id": "a1",
+              "port_id": "desc"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "read1",
+          "kind": "address",
+          "payload_width_bits": 48,
+          "physical_width_bits": 48,
+          "source": {
+            "instance_id": "a1",
+            "port_id": "read"
+          },
+          "sinks": [
+            {
+              "instance_id": "ar",
+              "port_id": "read1"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "ticket1",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "a1",
+            "port_id": "ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1",
+              "port_id": "ticket"
+            },
+            {
+              "instance_id": "c1",
+              "port_id": "ticket"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "data1",
+          "kind": "data",
+          "payload_width_bits": 264,
+          "physical_width_bits": 264,
+          "source": {
+            "instance_id": "rd",
+            "port_id": "data1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1",
+              "port_id": "data"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "beat1",
+          "kind": "data",
+          "payload_width_bits": 176,
+          "physical_width_bits": 176,
+          "source": {
+            "instance_id": "s1",
+            "port_id": "beat"
+          },
+          "sinks": [
+            {
+              "instance_id": "wa",
+              "port_id": "beat1"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "ack1",
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": "bd",
+            "port_id": "ack1"
+          },
+          "sinks": [
+            {
+              "instance_id": "c1",
+              "port_id": "ack"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "done1",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "c1",
+            "port_id": "done"
+          },
+          "sinks": [
+            {
+              "instance_id": "done1",
+              "port_id": "done1"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "release1",
+          "kind": "control",
+          "payload_width_bits": 3,
+          "physical_width_bits": 3,
+          "source": {
+            "instance_id": "c1",
+            "port_id": "release"
+          },
+          "sinks": [
+            {
+              "instance_id": "a1",
+              "port_id": "release"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "reader",
+          "parent_module_id": "DMA2",
+          "label": "Read port",
+          "member_ids": [
+            "ar",
+            "rq"
+          ],
+          "reason": "Read port"
+        },
+        {
+          "id": "writer",
+          "parent_module_id": "DMA2",
+          "label": "Write port",
+          "member_ids": [
+            "wa",
+            "wq"
+          ],
+          "reason": "Write port"
+        }
+      ]
+    },
+    {
+      "id": "Issue",
+      "name": "Issue / atomic ticket reservation",
+      "ports": [
+        {
+          "id": "desc",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 128
+        },
+        {
+          "id": "release",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 3
+        },
+        {
+          "id": "read",
+          "direction": "out",
+          "kind": "address",
+          "width_bits": 48
+        },
+        {
+          "id": "ticket",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "instances": [
+        {
+          "id": "ctx",
+          "type": "register",
+          "label": "Context",
+          "ports": [
+            {
+              "id": "desc",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "base",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 80
+            },
+            {
+              "id": "count",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "cookie",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "next",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 80
+            },
+            {
+              "id": "rest",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ],
+          "detail": "128 bits",
+          "clock_domain": "core"
+        },
+        {
+          "id": "inc",
+          "type": "compute",
+          "label": "Advance",
+          "ports": [
+            {
+              "id": "base",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 80
+            },
+            {
+              "id": "next",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 80
+            }
+          ],
+          "detail": "+32 B"
+        },
+        {
+          "id": "left",
+          "type": "compute",
+          "label": "Remaining",
+          "ports": [
+            {
+              "id": "count",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "rest",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ],
+          "detail": "count - 1"
+        },
+        {
+          "id": "free",
+          "type": "memory",
+          "label": "Free IDs",
+          "ports": [
+            {
+              "id": "release",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 3
+            },
+            {
+              "id": "map",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 8
+            },
+            {
+              "id": "slot",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 3
+            }
+          ],
+          "detail": "8 x 1"
+        },
+        {
+          "id": "pick",
+          "type": "control",
+          "label": "Priority",
+          "ports": [
+            {
+              "id": "map",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            },
+            {
+              "id": "slot",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 3
+            }
+          ],
+          "detail": "encode"
+        },
+        {
+          "id": "join",
+          "type": "compute",
+          "label": "Pack",
+          "ports": [
+            {
+              "id": "base",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 80
+            },
+            {
+              "id": "cookie",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "rest",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "slot",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 3
+            },
+            {
+              "id": "src",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 48
+            },
+            {
+              "id": "dst",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ],
+          "detail": "ID + PA"
+        },
+        {
+          "id": "ar",
+          "type": "register",
+          "label": "AR FF",
+          "ports": [
+            {
+              "id": "src",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 48
+            },
+            {
+              "id": "read",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 48
+            }
+          ],
+          "clock_domain": "core"
+        },
+        {
+          "id": "meta",
+          "type": "fifo",
+          "label": "Ticket Q",
+          "ports": [
+            {
+              "id": "dst",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "ticket",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ],
+          "detail": "8 x 64",
+          "timing": "variable"
+        }
+      ],
+      "nets": [
+        {
+          "id": "desc",
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128,
+          "source": {
+            "instance_id": null,
+            "port_id": "desc"
+          },
+          "sinks": [
+            {
+              "instance_id": "ctx",
+              "port_id": "desc"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "base",
+          "kind": "data",
+          "payload_width_bits": 80,
+          "physical_width_bits": 80,
+          "source": {
+            "instance_id": "ctx",
+            "port_id": "base"
+          },
+          "sinks": [
+            {
+              "instance_id": "inc",
+              "port_id": "base"
+            },
+            {
+              "instance_id": "join",
+              "port_id": "base"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "count",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "ctx",
+            "port_id": "count"
+          },
+          "sinks": [
+            {
+              "instance_id": "left",
+              "port_id": "count"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "cookie",
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32,
+          "source": {
+            "instance_id": "ctx",
+            "port_id": "cookie"
+          },
+          "sinks": [
+            {
+              "instance_id": "join",
+              "port_id": "cookie"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "next",
+          "kind": "data",
+          "payload_width_bits": 80,
+          "physical_width_bits": 80,
+          "source": {
+            "instance_id": "inc",
+            "port_id": "next"
+          },
+          "sinks": [
+            {
+              "instance_id": "ctx",
+              "port_id": "next"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "rest",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "left",
+            "port_id": "rest"
+          },
+          "sinks": [
+            {
+              "instance_id": "ctx",
+              "port_id": "rest"
+            },
+            {
+              "instance_id": "join",
+              "port_id": "rest"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "release",
+          "kind": "control",
+          "payload_width_bits": 3,
+          "physical_width_bits": 3,
+          "source": {
+            "instance_id": null,
+            "port_id": "release"
+          },
+          "sinks": [
+            {
+              "instance_id": "free",
+              "port_id": "release"
+            }
+          ]
+        },
+        {
+          "id": "map",
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": "free",
+            "port_id": "map"
+          },
+          "sinks": [
+            {
+              "instance_id": "pick",
+              "port_id": "map"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "slot",
+          "kind": "data",
+          "payload_width_bits": 3,
+          "physical_width_bits": 3,
+          "source": {
+            "instance_id": "pick",
+            "port_id": "slot"
+          },
+          "sinks": [
+            {
+              "instance_id": "join",
+              "port_id": "slot"
+            },
+            {
+              "instance_id": "free",
+              "port_id": "slot"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "src",
+          "kind": "address",
+          "payload_width_bits": 48,
+          "physical_width_bits": 48,
+          "source": {
+            "instance_id": "join",
+            "port_id": "src"
+          },
+          "sinks": [
+            {
+              "instance_id": "ar",
+              "port_id": "src"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "dst",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "join",
+            "port_id": "dst"
+          },
+          "sinks": [
+            {
+              "instance_id": "meta",
+              "port_id": "dst"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "read",
+          "kind": "address",
+          "payload_width_bits": 48,
+          "physical_width_bits": 48,
+          "source": {
+            "instance_id": "ar",
+            "port_id": "read"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "read"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "ticket",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "meta",
+            "port_id": "ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "ticket"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        }
+      ],
+      "groups": [
+        {
+          "id": "ag",
+          "parent_module_id": "Issue",
+          "label": "Address loop",
+          "member_ids": [
+            "ctx",
+            "inc",
+            "left"
+          ],
+          "reason": "Address loop"
+        }
+      ]
+    },
+    {
+      "id": "Stream",
+      "name": "Stream / reorder and downsize",
+      "ports": [
+        {
+          "id": "ticket",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "data",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 264
+        },
+        {
+          "id": "beat",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 176
+        }
+      ],
+      "instances": [
+        {
+          "id": "order",
+          "type": "fifo",
+          "label": "Order Q",
+          "ports": [
+            {
+              "id": "ticket",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "head",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ],
+          "detail": "8 x 64",
+          "timing": "variable"
+        },
+        {
+          "id": "rob",
+          "type": "memory",
+          "label": "R buffer",
+          "ports": [
+            {
+              "id": "data",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 264
+            },
+            {
+              "id": "mask",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "index",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 3
+            },
+            {
+              "id": "word",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 264
+            }
+          ],
+          "detail": "8 x 264"
+        },
+        {
+          "id": "valid",
+          "type": "control",
+          "label": "Head valid",
+          "ports": [
+            {
+              "id": "head",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "mask",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "index",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 3
+            }
+          ]
+        },
+        {
+          "id": "pair",
+          "type": "register",
+          "label": "Pair FF",
+          "ports": [
+            {
+              "id": "head",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "word",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 264
+            },
+            {
+              "id": "lo",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "hi",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "addr",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 48
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ],
+          "detail": "328 bits",
+          "clock_domain": "core"
+        },
+        {
+          "id": "sel",
+          "type": "switch",
+          "label": "Half MUX",
+          "ports": [
+            {
+              "id": "lo",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "hi",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "half",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "payload",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 128
+            }
+          ],
+          "detail": "2 to 1"
+        },
+        {
+          "id": "phase",
+          "type": "register",
+          "label": "Phase FF",
+          "ports": [
+            {
+              "id": "half",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ],
+          "clock_domain": "core"
+        },
+        {
+          "id": "add",
+          "type": "compute",
+          "label": "Write PA",
+          "ports": [
+            {
+              "id": "addr",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 48
+            },
+            {
+              "id": "half",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "pa",
+              "direction": "out",
+              "kind": "address",
+              "width_bits": 48
+            }
+          ],
+          "detail": "+0 / +16"
+        },
+        {
+          "id": "pack",
+          "type": "compute",
+          "label": "Attach ID",
+          "ports": [
+            {
+              "id": "pa",
+              "direction": "in",
+              "kind": "address",
+              "width_bits": 48
+            },
+            {
+              "id": "payload",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 128
+            },
+            {
+              "id": "packet",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 176
+            }
+          ]
+        },
+        {
+          "id": "skid",
+          "type": "fifo",
+          "label": "Skid",
+          "ports": [
+            {
+              "id": "packet",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 176
+            },
+            {
+              "id": "beat",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 176
+            },
+            {
+              "id": "space",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ],
+          "detail": "2 x 176",
+          "timing": "variable"
+        },
+        {
+          "id": "ready",
+          "type": "register",
+          "label": "Ready FF",
+          "ports": [
+            {
+              "id": "space",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "enable",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ],
+          "clock_domain": "core"
+        }
+      ],
+      "nets": [
+        {
+          "id": "ticket",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "order",
+              "port_id": "ticket"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "data",
+          "kind": "data",
+          "payload_width_bits": 264,
+          "physical_width_bits": 264,
+          "source": {
+            "instance_id": null,
+            "port_id": "data"
+          },
+          "sinks": [
+            {
+              "instance_id": "rob",
+              "port_id": "data"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "head",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "order",
+            "port_id": "head"
+          },
+          "sinks": [
+            {
+              "instance_id": "pair",
+              "port_id": "head"
+            },
+            {
+              "instance_id": "valid",
+              "port_id": "head"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "mask",
+          "kind": "control",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": "rob",
+            "port_id": "mask"
+          },
+          "sinks": [
+            {
+              "instance_id": "valid",
+              "port_id": "mask"
+            }
+          ]
+        },
+        {
+          "id": "index",
+          "kind": "control",
+          "payload_width_bits": 3,
+          "physical_width_bits": 3,
+          "source": {
+            "instance_id": "valid",
+            "port_id": "index"
+          },
+          "sinks": [
+            {
+              "instance_id": "rob",
+              "port_id": "index"
+            }
+          ]
+        },
+        {
+          "id": "word",
+          "kind": "data",
+          "payload_width_bits": 264,
+          "physical_width_bits": 264,
+          "source": {
+            "instance_id": "rob",
+            "port_id": "word"
+          },
+          "sinks": [
+            {
+              "instance_id": "pair",
+              "port_id": "word"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "lo",
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128,
+          "source": {
+            "instance_id": "pair",
+            "port_id": "lo"
+          },
+          "sinks": [
+            {
+              "instance_id": "sel",
+              "port_id": "lo"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "hi",
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128,
+          "source": {
+            "instance_id": "pair",
+            "port_id": "hi"
+          },
+          "sinks": [
+            {
+              "instance_id": "sel",
+              "port_id": "hi"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "addr",
+          "kind": "data",
+          "payload_width_bits": 48,
+          "physical_width_bits": 48,
+          "source": {
+            "instance_id": "pair",
+            "port_id": "addr"
+          },
+          "sinks": [
+            {
+              "instance_id": "add",
+              "port_id": "addr"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "half",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "phase",
+            "port_id": "half"
+          },
+          "sinks": [
+            {
+              "instance_id": "sel",
+              "port_id": "half"
+            },
+            {
+              "instance_id": "add",
+              "port_id": "half"
+            }
+          ]
+        },
+        {
+          "id": "pa",
+          "kind": "address",
+          "payload_width_bits": 48,
+          "physical_width_bits": 48,
+          "source": {
+            "instance_id": "add",
+            "port_id": "pa"
+          },
+          "sinks": [
+            {
+              "instance_id": "pack",
+              "port_id": "pa"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "payload",
+          "kind": "data",
+          "payload_width_bits": 128,
+          "physical_width_bits": 128,
+          "source": {
+            "instance_id": "sel",
+            "port_id": "payload"
+          },
+          "sinks": [
+            {
+              "instance_id": "pack",
+              "port_id": "payload"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "packet",
+          "kind": "data",
+          "payload_width_bits": 176,
+          "physical_width_bits": 176,
+          "source": {
+            "instance_id": "pack",
+            "port_id": "packet"
+          },
+          "sinks": [
+            {
+              "instance_id": "skid",
+              "port_id": "packet"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "beat",
+          "kind": "data",
+          "payload_width_bits": 176,
+          "physical_width_bits": 176,
+          "source": {
+            "instance_id": "skid",
+            "port_id": "beat"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "beat"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "space",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "skid",
+            "port_id": "space"
+          },
+          "sinks": [
+            {
+              "instance_id": "ready",
+              "port_id": "space"
+            }
+          ]
+        },
+        {
+          "id": "enable",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "ready",
+            "port_id": "enable"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase",
+              "port_id": "enable"
+            },
+            {
+              "instance_id": "pair",
+              "port_id": "enable"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "sort",
+          "parent_module_id": "Stream",
+          "label": "In-order drain",
+          "member_ids": [
+            "order",
+            "rob",
+            "valid"
+          ],
+          "reason": "In-order drain"
+        },
+        {
+          "id": "elastic",
+          "parent_module_id": "Stream",
+          "label": "Elastic output",
+          "member_ids": [
+            "skid",
+            "ready"
+          ],
+          "reason": "Elastic output"
+        }
+      ]
+    },
+    {
+      "id": "Retire",
+      "name": "Retire / completion scoreboard",
+      "ports": [
+        {
+          "id": "ticket",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "ack",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 8
+        },
+        {
+          "id": "release",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 3
+        },
+        {
+          "id": "done",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 16
+        }
+      ],
+      "instances": [
+        {
+          "id": "meta",
+          "type": "memory",
+          "label": "Cookie RAM",
+          "ports": [
+            {
+              "id": "ticket",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "index",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 3
+            },
+            {
+              "id": "cookie",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ],
+          "detail": "8 x 64"
+        },
+        {
+          "id": "decode",
+          "type": "compute",
+          "label": "Decode B",
+          "ports": [
+            {
+              "id": "ack",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            },
+            {
+              "id": "update",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "seen",
+          "type": "memory",
+          "label": "Beat mask",
+          "ports": [
+            {
+              "id": "update",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 5
+            },
+            {
+              "id": "mask",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "index",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 3
+            }
+          ],
+          "detail": "8 x 2"
+        },
+        {
+          "id": "both",
+          "type": "control",
+          "label": "Both seen",
+          "ports": [
+            {
+              "id": "mask",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "valid",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "type": "fifo",
+          "label": "Slot order",
+          "ports": [
+            {
+              "id": "ticket",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "first",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 3
+            }
+          ],
+          "detail": "8 x 3",
+          "timing": "variable"
+        },
+        {
+          "id": "head",
+          "type": "compute",
+          "label": "In-order pop",
+          "ports": [
+            {
+              "id": "valid",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "first",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 3
+            },
+            {
+              "id": "index",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 3
+            },
+            {
+              "id": "release",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 3
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "type": "register",
+          "label": "Done FF",
+          "ports": [
+            {
+              "id": "cookie",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "done",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ],
+          "clock_domain": "core"
+        }
+      ],
+      "nets": [
+        {
+          "id": "ticket",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "ticket"
+          },
+          "sinks": [
+            {
+              "instance_id": "meta",
+              "port_id": "ticket"
+            },
+            {
+              "instance_id": "order",
+              "port_id": "ticket"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "ack",
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": null,
+            "port_id": "ack"
+          },
+          "sinks": [
+            {
+              "instance_id": "decode",
+              "port_id": "ack"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "update",
+          "kind": "data",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "decode",
+            "port_id": "update"
+          },
+          "sinks": [
+            {
+              "instance_id": "seen",
+              "port_id": "update"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "mask",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "seen",
+            "port_id": "mask"
+          },
+          "sinks": [
+            {
+              "instance_id": "both",
+              "port_id": "mask"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "valid",
+          "kind": "control",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": "both",
+            "port_id": "valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "head",
+              "port_id": "valid"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "kind": "data",
+          "payload_width_bits": 3,
+          "physical_width_bits": 3,
+          "source": {
+            "instance_id": "order",
+            "port_id": "first"
+          },
+          "sinks": [
+            {
+              "instance_id": "head",
+              "port_id": "first"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "index",
+          "kind": "control",
+          "payload_width_bits": 3,
+          "physical_width_bits": 3,
+          "source": {
+            "instance_id": "head",
+            "port_id": "index"
+          },
+          "sinks": [
+            {
+              "instance_id": "meta",
+              "port_id": "index"
+            },
+            {
+              "instance_id": "seen",
+              "port_id": "index"
+            }
+          ]
+        },
+        {
+          "id": "release",
+          "kind": "control",
+          "payload_width_bits": 3,
+          "physical_width_bits": 3,
+          "source": {
+            "instance_id": "head",
+            "port_id": "release"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "release"
+            }
+          ]
+        },
+        {
+          "id": "cookie",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "meta",
+            "port_id": "cookie"
+          },
+          "sinks": [
+            {
+              "instance_id": "end",
+              "port_id": "cookie"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "done",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "end",
+            "port_id": "done"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "done"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        }
+      ],
+      "groups": []
+    }
+  ]
+}

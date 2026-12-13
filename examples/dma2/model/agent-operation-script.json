@@ -1,0 +1,172 @@
+[
+  {
+    "tool_calls": [
+      {
+        "name": "read_circuit",
+        "input": {
+          "module": "DMA2"
+        }
+      },
+      {
+        "name": "read_understanding",
+        "input": {}
+      },
+      {
+        "name": "analyze",
+        "input": {
+          "module": "DMA2"
+        }
+      },
+      {
+        "name": "measure",
+        "input": {
+          "module": "DMA2"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "write_concept",
+        "input": {
+          "text": "Reuse the existing DMA2 block geometry to exercise the generic Operation IR path in Agent Core. Reference-model evidence only; base quality gate remains unresolved."
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "write_plan",
+        "input": {
+          "plan": {
+            "schema": "layout-plan/0.1",
+            "circuit_revision": "DMA2-1",
+            "module": "DMA2",
+            "candidate_id": "dma2-agent-overlay",
+            "parent": null,
+            "restart": "cold",
+            "strategy": "reuse-reviewed-generated-geometry",
+            "intent": "Replay the saved DMA2 layout as an Agent Core candidate for Operation IR integration; this fixture preserves current placement only.",
+            "risk": "The base diagram remains validation FAIL/BLOCKED and is not a quality acceptance.",
+            "blocks": {
+              "ar": {
+                "x": 307,
+                "y": -519
+              },
+              "rq": {
+                "x": 419,
+                "y": -519
+              },
+              "r": {
+                "x": 31,
+                "y": -643
+              },
+              "rd": {
+                "x": 137,
+                "y": -643
+              },
+              "wa": {
+                "x": 550,
+                "y": -457
+              },
+              "wq": {
+                "x": 666,
+                "y": -457
+              },
+              "b": {
+                "x": 31,
+                "y": -575
+              },
+              "bd": {
+                "x": 137,
+                "y": -575
+              },
+              "desc0": {
+                "x": 31,
+                "y": -711
+              },
+              "a0": {
+                "x": 137,
+                "y": -711
+              },
+              "s0": {
+                "x": 366,
+                "y": -675
+              },
+              "c0": {
+                "x": 366,
+                "y": -607
+              },
+              "done0": {
+                "x": 611,
+                "y": -540
+              },
+              "desc1": {
+                "x": 31,
+                "y": -487
+              },
+              "a1": {
+                "x": 137,
+                "y": -487
+              },
+              "s1": {
+                "x": 366,
+                "y": -441
+              },
+              "c1": {
+                "x": 366,
+                "y": -373
+              },
+              "done1": {
+                "x": 611,
+                "y": -373
+              }
+            }
+          },
+          "candidate_id": "dma2-agent-overlay"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "plan_apply",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "validate",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/trace.json",
+          "bindings": "model/bindings.json",
+          "id": "dma2-write-pair",
+          "event_id": "cycle_0"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "finish",
+        "input": {
+          "summary": "Agent Core emitted a DMA2 fixed-layout Operation Overlay from evidence-backed reference-model trace."
+        }
+      }
+    ]
+  }
+]
