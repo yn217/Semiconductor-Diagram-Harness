@@ -1,6 +1,6 @@
 import { DFF } from './gates.js'
 import { bounds, segments, strip, overlaps } from './geometry.js'
-import { inkRect, routeLabel, trunkLabel, textDx } from './layout.js'
+import { inkRect, routeLabel, trunkLabel, textDx, boxDetail } from './layout.js'
 import { reserveAll, tipBounds } from './arrows.js'
 import { check, visible, key, json, hash } from './model.js'
 import { drawingGate } from './hardgate.js'
@@ -90,7 +90,7 @@ export function evaluate(top, l) {
               inkRect('Q', cx + (DFF.w / 2 - DFF.dq_inset), cy, 10),
             ]
           : [inkRect(n.label, cx + textDx(n), cy - (n.detail ? 7 : 0))]
-    if (n.detail) texts.push(inkRect(n.detail, cx + textDx(n), cy + 7, 11))
+    if (n.detail) texts.push(inkRect(boxDetail(n), cx + textDx(n), cy + 7, 11))
     const padding = edges(bounds(texts), box)
     if (Math.min(...padding) < 0 || (texts.length === 2 && overlaps(...texts)))
       issue('LAY-003', n.id, '文字のはみ出し、または行同士の重なり')

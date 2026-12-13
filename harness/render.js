@@ -2,7 +2,7 @@ import { netFamilies } from './families.js'
 import { overlayObstacles, reserveArrow, reserveAll, wireHighlight } from './arrows.js'
 import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
-import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel, textDx } from './layout.js'
+import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel, textDx, boxDetail, detailNotes } from './layout.js'
 import { check, validate } from './model.js'
 import { arrowPolicy } from './view.js'
 
@@ -107,7 +107,7 @@ function symbol(n, r, ports) {
   if (fp)
     return (
       `<g id="node-${n.id}" data-symbol="${funnel(n).kind}"><path d="${fp}" fill="${palette.switch}" stroke="${ink}"/>${text(c, m - (n.detail ? 7 : 0), n.label)}` +
-      (n.detail ? text(c, m + 7, n.detail, 11, 'middle', '#36485c') : '') +
+      (n.detail ? text(c, m + 7, boxDetail(n), 11, 'middle', '#36485c') : '') +
       '</g>'
     )
   // VIEW-006: an external port is a pentagon pointing along the data flow,
@@ -146,7 +146,7 @@ function symbol(n, r, ports) {
   const t = c + textDx(n)
   return (
     `<g id="node-${n.id}"${n.module_ref ? ' data-module="' + n.module_ref + '"' : ''}>${s}${text(t, m - (n.detail ? 7 : 0), n.label)}` +
-    (n.detail ? text(t, m + 7, n.detail, 11, 'middle', '#36485c') : '') +
+    (n.detail ? text(t, m + 7, boxDetail(n), 11, 'middle', '#36485c') : '') +
     '</g>'
   )
 }
@@ -223,14 +223,31 @@ export function render(top, l) {
     if (cur && width(next, 11) > frame.w - 24) legendLines.push(item)
     else legendLines[legendLines.length - 1] = next
   }
+  // Notes (label/detail split): the full detail text of boxes that show a short
+  // form. Wrapped at the drawing width, never widening the frame.
+  const noteLines = []
+  for (const note of detailNotes(top.instances)) {
+    let cur = note.label + ': '
+    let first = true
+    for (const word of note.detail.split(' ')) {
+      const next = cur + (cur.endsWith(' ') ? '' : ' ') + word
+      if (!cur.endsWith(': ') && width((first ? '' : '    ') + next, 11) > frame.w - 24) {
+        noteLines.push((first ? '' : '    ') + cur)
+        first = false
+        cur = word
+      } else cur = next
+    }
+    noteLines.push((first ? '' : '    ') + cur)
+  }
   frame.w = Math.max(frame.w, width(title, 16) + 28, ...legendLines.map((t) => width(t, 11) + 28))
   frame.y -= 34
-  frame.h += 60 + famLines * 20 + (legendLines.length - 1) * 16
+  frame.h += 60 + famLines * 20 + (legendLines.length - 1) * 16 + (noteLines.length ? 22 + noteLines.length * 14 : 0)
   const { x, y, w, h } = frame
   let s =
     '<g id="base">' + box(frame, 'white', `stroke="${ink}" stroke-width="1.5"`)
   s += text(x + 12, y + 16, title, 16, 'start')
   legendLines.forEach((t, i) => (s += text(x + 12, y + h - 14 - (legendLines.length - 1 - i) * 16, t, 11, 'start', '#495f77')))
+  noteLines.forEach((t, i) => (s += text(x + 12, y + h - 38 - (legendLines.length - 1) * 16 - famLines * 20 - (noteLines.length - 1 - i) * 14, t, 11, 'start', '#495f77')))
   // Colour legend for net families (families.js), one row above.
   famRows.forEach((row, r) => {
     let lx = x + 12

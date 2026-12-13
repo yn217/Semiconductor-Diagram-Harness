@@ -1,5 +1,6 @@
 import { generate, verify, judgeLayout } from './run.js'
 import { planApply } from './planapi.js'
+import { measure } from './measure.js'
 import { writeRegistry, checkRegistry } from './registry.js'
 import { pipeline } from './orchestrator.js'
 import { runAgent } from './agent/loop.js'
@@ -42,6 +43,12 @@ try {
     process.exitCode = { PASS: 0, FAIL: 1, BLOCKED: 2 }[m.verdict] ?? 3
     process.exit()
   }
+  if (mode === 'measure' && dir && out) {
+    // measure INPUT OUT_DIR [PLAN.json]: writes OUT_DIR/measure.json (docs/38 4)
+    const r = measure(dir, out, operations)
+    console.log('measure.json: ' + Object.keys(r.modules).length + ' modules in ' + out)
+    process.exit(0)
+  }
   if (mode === 'plan-apply' && dir && out && operations) {
     // docs/35 section 2: exit 0 PASS, 2 BLOCKED, 1 FAIL / REJECTED / UNROUTABLE.
     const r = planApply(dir, out, operations)
@@ -61,7 +68,7 @@ try {
   else if (mode === 'validate' && dir && !out) status = verify(dir)
   else
     throw Error(
-      'Usage: node harness/cli.js generate INPUT NEW_DIR [--auto] [--view detail|interface|functional[:expand=ID,...]] | validate RUN_DIR | overlay RUN_DIR NEW_DIR OPERATIONS_JSON | check-layout INPUT LAYOUT_JSON NEW_DIR | plan-apply INPUT PLAN.json NEW_DIR | registry [--check]',
+      'Usage: node harness/cli.js generate INPUT NEW_DIR [--auto] [--view detail|interface|functional[:expand=ID,...]] | validate RUN_DIR | overlay RUN_DIR NEW_DIR OPERATIONS_JSON | check-layout INPUT LAYOUT_JSON NEW_DIR | plan-apply INPUT PLAN.json NEW_DIR | measure INPUT OUT_DIR [PLAN.json] | registry [--check]',
     )
   const target = out || dir
   if (status === 'FAIL') {

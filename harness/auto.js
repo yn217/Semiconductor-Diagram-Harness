@@ -1,4 +1,4 @@
-import { layout, width } from './layout.js'
+import { layout, width, boxDetail } from './layout.js'
 import { evaluate, acceptGeometry } from './quality.js'
 import { visible, check, json, hash, key } from './model.js'
 import { structuredPlan } from './placer.js'
@@ -259,7 +259,7 @@ function place(top, plan, rows, variant, pattern) {
     104,
     ...top.instances.map(
       (n) =>
-        Math.max(width(n.label), width(n.detail || '', 11)) +
+        Math.max(width(n.label), width(boxDetail(n) || '', 11)) +
         (independent ? 52 : 80),
     ),
     ...top.groups.map((g) => width(g.label, 11) + 32),

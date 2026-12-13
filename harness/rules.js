@@ -7,7 +7,7 @@ import { width as advance, bus, inkRect, textDx } from './layout.js'
 import { recognize } from './structure.js'
 import { drawingGate } from './hardgate.js'
 import { viewCheck, bundleDrawingCheck, portDrivenShapes, arrowPolicy } from './view.js'
-import { boxSize, funnel } from './layout.js'
+import { boxSize, funnel, boxDetail } from './layout.js'
 import { render } from './render.js'
 import { laneConsistency } from './lanes.js'
 import { gateSize } from './gates.js'
@@ -316,11 +316,11 @@ function measure(id, { top, l, comparison, source, view }, reasons = {}) {
           tb = Math.max(tb, 2 * (Math.abs(x - cx) + 8))
         else lr = Math.max(lr, 2 * (Math.abs(y - cy) + 8))
       }
-      const text = Math.max(advance(inst.label), advance(inst.detail || '', 11))
+      const text = Math.max(advance(inst.label), advance(boxDetail(inst) || '', 11))
       const cxx = rect.x + rect.w / 2 + textDx(inst),
         cyy = rect.y + rect.h / 2
       const inks = [inkRect(inst.label, cxx, cyy - (inst.detail ? 7 : 0))]
-      if (inst.detail) inks.push(inkRect(inst.detail, cxx, cyy + 7, 11))
+      if (inst.detail) inks.push(inkRect(boxDetail(inst), cxx, cyy + 7, 11))
       const clip = inks.some((k) => !inside(k, rect, 0))
       const rowsOverlap = inks.length === 2 && overlaps(inks[0], inks[1])
       // Symbol parts drawn by render.js: register clock mark, memory/fifo/module inner frame.

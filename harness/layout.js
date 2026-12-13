@@ -93,11 +93,43 @@ export function funnel(n) {
 // SYM / CMP-001: a register's text sits 2 px right of the box centre, clear
 // of the clock mark in the lower left corner (right padding stays >= 3 px).
 export const textDx = (n) => (n.type === 'register' && !n.gate ? 2 : 0)
+// docs/38 appendix (label/detail split, approved 2026-12-13): the box shows the
+// name, the function and the key parameters; the rest of a long detail text goes
+// to the notes of the drawing (render.js). Derived from the IR text only: the
+// IR is unchanged. Text is never shrunk or cut inside a word: the first clause
+// that fits DETAIL_LIMIT is kept, separators tried in order at bracket depth 0
+// (; then ": " then ", " then " ("). A stage tag "[BW] " stays with the clause.
+export const DETAIL_LIMIT = 36
+function clause(text, seps) {
+  for (const sep of seps) {
+    if (text.length <= DETAIL_LIMIT) break
+    let depth = 0
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i]
+      if (depth === 0 && text.startsWith(sep, i)) {
+        text = text.slice(0, i)
+        break
+      }
+      if (c === '(' || c === '[') depth++
+      else if (c === ')' || c === ']') depth--
+    }
+  }
+  return text.trim()
+}
+export function boxDetail(n) {
+  const d = n.detail
+  if (!d || n.gate || d.length <= DETAIL_LIMIT) return d
+  const tag = /^\[[^\]]+\]\s*/.exec(d)?.[0] ?? ''
+  return tag + clause(d.slice(tag.length), [';', ': ', ', ', ' ('])
+}
+// Instances whose full detail does not fit the box: [{ id, label, detail }].
+export const detailNotes = (instances) =>
+  instances.filter((n) => n.detail && boxDetail(n) !== n.detail).map((n) => ({ id: n.id, label: n.label, detail: n.detail }))
 export function boxSize(n, pins) {
   if (n.gate) return gateSize(n)
   let w =
     (funnel(n) ? FUNNEL_INSET : 0) +
-    Math.max(width(n.label), width(n.detail || '', 11)) +
+    Math.max(width(n.label), width(boxDetail(n) || '', 11)) +
     // CMP-001 / LAY-005: 5 px each side (upper end of 3-5 px). The register
     // clock mark (4 px) and memory inner frame (2.5 px) fit inside it.
     10 +
