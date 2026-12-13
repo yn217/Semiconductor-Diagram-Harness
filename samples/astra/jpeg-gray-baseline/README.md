@@ -7,6 +7,7 @@
 - **Current decision:** BLOCKED pending independent FDCT accuracy/width validation, broader marker/byte-level checks, cycle-level stripe ownership/backpressure analysis, and independent design review.
 
 - **FDCT arithmetic check:** [`fdct-independent-check.mjs`](fdct-independent-check.mjs) computes the formula through a separate direct-cosine reference; observed results and limits are in [`fdct-accuracy-review-2026-12-13.md`](fdct-accuracy-review-2026-12-13.md) and [`fdct-independent-check.json`](fdct-independent-check.json). The check validates proposed matrix values and width bounds for a defined finite corpus; it does not satisfy T.83 compliance testing or lift the BLOCKED decision.
+- **Service-rate audit:** [`buffer-service-check.mjs`](buffer-service-check.mjs) recalculates the output service implied by the conservative byte bound. The earlier 70-cycle interval omitted the output stage; the current analytical bound is 104.5 cycles/block (0.8126 target utilization). Details and limits are in [`service-rate-review-2026-12-13.md`](service-rate-review-2026-12-13.md). This is not cycle simulation.
 
 ## Next steps
 

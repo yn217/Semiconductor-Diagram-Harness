@@ -20,8 +20,10 @@
     "note": "Estimate includes one 8x8 tile gather at one sample/cycle; 16 shared FDCT vector issues, 8 quantizer vector issues plus provisional pipeline drain; and up to 64 DC/AC symbol issues plus controller overhead. Must be confirmed by cycle model."
   },
   "pipeline_capacity": {
-    "steady_state_interval_cycles": 70,
-    "target_utilization_of_slowest_stage": 0.544361,
+    "steady_state_interval_cycles": 104.5,
+    "limiting_stage": "32-bit output service under the stated conservative 418-byte/block envelope",
+    "entropy_only_interval_cycles": 70,
+    "target_utilization_of_slowest_stage": 0.812592,
     "target_has_steady_state_headroom": true,
     "buffer_boundaries": [
       "two 8-row stripe SRAM banks",
@@ -32,7 +34,7 @@
     "stripe_pixels_per_bank": 15360,
     "stripe_fill_cycles_at_target_average": 30864.0,
     "stripe_read_cycles_per_bank": 15360,
-    "interpretation": "At the target average rate, one stripe can be read before it is reused. Continuous one-pixel-per-cycle ingress has no stripe-read margin and must be backpressured when downstream stages fall behind."
+    "interpretation": "At the target average rate, one stripe can be read before it is reused. Continuous one-pixel-per-cycle ingress has no stripe-read margin and must be backpressured when downstream stages fall behind. The previous 70-cycle estimate omitted the downstream output service; at the conservative output envelope, 418 bytes require 104.5 cycles at four bytes/cycle."
   },
   "conservative_output_bound": {
     "dc_max_bits": 20,
@@ -42,6 +44,9 @@
     "maximum_stuffed_bytes_per_block": 418,
     "target_output_bytes_per_second_bound": 812592000,
     "output_bus_bytes_per_second_if_always_ready": 1000000000,
+    "output_cycles_per_block_at_four_bytes_per_cycle": 104.5,
+    "target_cycles_per_block": 128.6008230452675,
+    "worst_case_bound_utilization": 0.812592,
     "under_bound_has_capacity": true,
     "assumptions": [
       "One baseline DC code is bounded by 9 Huffman bits plus 11 amplitude bits.",
