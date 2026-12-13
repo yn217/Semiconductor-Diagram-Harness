@@ -193,3 +193,21 @@
 この結果はIssue #32 Acceptanceの「個別座標なしでL2と別回路に再現」のPlan schema段階を部分的に満たす。一方、同Issueの「構造的に異なるfloorplanを生成・比較」「production Hard Gateと独立画像readback」は未達のまま。production CLIにPlan inputがなく、今回作成したPlanをplacement、pin assignment、router、rendererへ渡せていない。よって、前節の直接作図候補と合わせても、AI構想＋Engine方式の成功や汎用性は証明していない。
 
 再現コマンド: `node samples/astra/diagram-planning-contract/validate-plans.mjs`。結果は [`artifacts/relative-plan-validation.json`](../../samples/astra/diagram-planning-contract/artifacts/relative-plan-validation.json)。
+
+## 11. VMAC8描画後のNet経路照合（2026-12-13）
+
+最新のVMAC8候補 `candidate-245352e-r3` について、Circuit IRのNet端点と生成 `layout.json` のroute sink/端点座標を個別に照合した。これは画像から電気接続を推測する検査ではなく、描画レイアウトがIRのデータNet endpointを保持しているかを調べる限定監査である。
+
+| 検査 | 結果 |
+|---|---:|
+| Circuit IR data Net | 67 |
+| 期待される独立route segment（fanout sinkごと） | 82 |
+| layout.json route segment | 82 |
+| route endpoint座標不一致・欠落 | 0 |
+| datapath viewで非表示のcontrol Net | 3 (`lane_enable`, `bank_select`, `acc_clear`) |
+
+fanout Netはsinkのinstance/port IDとroute終点を、単一sink Netは両端のport座標を照合した。外部boundary portは`boundary_<port-id>.<port-id>`の座標キーに解決した。結果として、この成果物について**電気接続の欠落・誤接続は再現できなかった**。従って、視覚上の交差・追跡困難を接続不良と断定しない。3本のcontrol Netが表示されないのはこのdatapath viewの可視化方針であり、Circuit IRから消えたわけではない。ただし、それらの依存関係が配置にどう反映されているかは、この照合だけでは分からない。
+
+画像評価の不合格は別に残る。独立レビュー記録どおり17 crossing、83 bends、route length 14,079 px、`weight_broadcast>mul1.weight`の158 px対126 px detour、反復lane score 0であり、特に共有係数配布と右側のreduction/feedbackが追いにくい。この実験は「現行描画に接続欠陥がある」という主張を支持せず、「トポロジーを保っても図の構想・配置・配線が読みにくさを生む」という原因候補を強める。
+
+再現入力: `samples/astra/complex-vector-mac/artifacts/candidate-245352e-r3/circuit.json` と `layout.json`。集計はNode.jsでNetごとのroute数・sink ID・port座標を照合した。固定スクリプト化・自動回帰化は未実施。なお、これは合成VMAC8 fixtureの自己整合性検査であり、RTLや独立Goldenに対する回路意味の正確性を証明しない。
