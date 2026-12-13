@@ -1,4 +1,4 @@
-# Diagram concept: dma2-v2-r2 (Diagram Architect, docs/38 section 2)
+﻿# Diagram concept: dma2-v2-r2 (Diagram Architect, docs/38 section 2)
 
 Written before drawing, from `understanding.md` (sections 1, 4) and `docs/circuit-review-r2-dma2-l2c.md`. Net ids are `Module:net`.
 
@@ -18,7 +18,7 @@ Structural detail view, two levels: **top** (`DMA2V2`) expanded to CSR, two `Cha
 
 ## 3. Representation decisions
 
-- Identical instances: ch0/ch1 are two boxes, same size, with an array tag `[Chan x2]`; their detail lives only in chan.svg.
+- Identical instances: ch0/ch1 are two boxes, same size, with an array tag `[Chan x2]`; their detail lives only on the chan sheets (section 8).
 - Shared resources: arbiter = rectangle with round-robin glyph, mux/demux = trapezoid (wide side = many ports), FIFO = box with cell ticks. The symbol must match the IR type (checked).
 - Bus widths: labelled on every wire (66/136/145/7 ...), thick wires for >= 8 bits, thin for 1-bit; address green, control thin dashed.
 - Control dependencies drawn (thin dashed, labelled): the W order loop (`awpush`, `awhold`, `wemp`, `wlast`, `gch`/`wsel` as 1-bit data), AR/AW grants (`arg*`, `awg*`), doorbell `k*`, done `dn*`, irq. In Chan: `dfull`, `dne`, `release`, `wbsel`, `kick`, `done`. Not drawn: valid/accept/busy handshakes; listed in notes.
@@ -43,6 +43,28 @@ Chosen: B, because question 2 (W follows AW) is answered by one compact red-bord
 ## 7. Risks
 
 - Pin order on the channel boxes is an invention of the diagram (the IR has no pin order); a designer may expect AR, AW, W, B, R.
-- The big mostly-empty channel boxes waste area; they could carry the array tag only. Kept large so chan.svg is visibly "the inside".
+- The big mostly-empty channel boxes waste area; they could carry the array tag only. Kept large so the chan sheets are visibly "the inside".
 - Chan view: the descriptor chain runs right to left (against reading direction) to keep R-in near the AXI column; the data buffer inside WrGen and the ticket queues are hidden in boxes (`Chan:tkv`, `hold` not drawn).
 - Control nets not drawn (35 in Chan, 10 in top) are NOT_CHECKED by the checker.
+
+## 8. View decomposition after review-2 (supersedes the single-sheet Chan of section 2)
+
+Finding (review-2, level = VIEW): Chan on one sheet carried about 64 nets, ten dashed control lanes overlapped in the lower right and at x 250-330, labels collided, `ret` was oversized and the IR groups were dropped. Wires and placement had already been reworked once, so more rerouting was the wrong level.
+
+**Decision: Chan is drawn on two sheets with identical block positions.**
+- Sheet 1/2 `chan-data.svg` (datapath): all 23 data/address nets (head, r, ar, aw, w, b, rd, rr, dar, rar, desc, dout, cmd, meta, rtick, wtick, ord, rdone, beat, daw, sa, dw, sw). Control blocks (arpri, ardec, awpri, awdec, wdec, hor) appear only as dashed placeholders at their final position.
+- Sheet 2/2 `chan-flow.svg` (flow control): 35 control nets (grant, valid, select, hold, stall, tickets-full, accept, done, kick). Control blocks are real boxes; datapath blocks are drawn as plain boxes without their buses.
+- Every IR net is drawn on at least one sheet or declared omitted with a reason (tkv, bvn, cidn, fb/rb/busy, dqe to bz; instance cid, bz). The checker verifies the union.
+- Each sheet states in a red note what the other sheet contains; both carry the same title block, legend (including box colours) and groups (Descriptor path, Read path, Write path = IR g_front, g_rd, g_wr). Boxes are sized to their content (`ret` 340 x 220 instead of 280 x 600).
+- Top and Rob use the same title/legend modules. Top draws the W-accept return (wa0/wa1) and makes w0/w1 two distinct verticals that enter `w_mux` at different x (640 and 672). Rob gets the IR group `In-order release` and a pop path without a T.
+
+Rejected alternatives for the Chan view:
+- **R1. One sheet, all nets (previous design).** Rejected by review-2: density, label collisions, untraceable control lanes.
+- **R2. Split by side (read side / write side).** Each sheet would carry its own data AND control nets (about 32 each). Sheets would be balanced, but the cross-cutting loops (issue -> rob -> wr -> ret -> issue, hold-OR over rob/wr/ret) would be cut in two, and control lanes and data buses would still mix on each sheet. The reader question "what does control do" would have no single place to look.
+- **R3. Split by function into three sheets (datapath / read-side flow / write-side flow).** Lowest density, but hold, stall and the ticket-full flags span both sides and would need to be repeated or cut. Held in reserve if the two-sheet flow sheet is still judged too dense.
+- **R4. Collapse nets into bundles (ticket bundle rtick/wtick/ord, AXI bundles) on one sheet.** Reduces line count but hides exactly the members the reviewers asked to trace (rslot, release, rv); rejected for this view.
+- **R5. Layer toggle in one SVG (CSS classes).** Not usable in a printed specification; rejected.
+
+Why the data/flow split: the review questions about data (where does R go, how is a descriptor fetched) and about flow (what stops issue, who wins AR) are different questions with different readers' paths, and the two kinds of net almost never need the same corridors. Identical positions let a reader overlay the sheets mentally.
+
+Risks of this decomposition (to be judged by the next reviewer): a reader must flip between two sheets to follow a handshake against its data; flow sheet still has about 20 crossings in the right hand corridor; datapath blocks on the flow sheet are drawn without their buses and may look disconnected.

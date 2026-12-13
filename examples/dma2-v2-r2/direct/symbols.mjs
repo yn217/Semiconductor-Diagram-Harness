@@ -1,5 +1,6 @@
-// Shared generic symbol module: slim mux / demux. Width is fixed (never grows with text or routing);
+﻿// Shared generic symbol module: slim mux / demux. Width is fixed (never grows with text or routing);
 // height follows the pin count. Title is written beside the symbol, not inside.
+import { FILL } from './lib.mjs'
 export const MUX_W = 30
 // o: {id, kind:'mux'|'demux', x, y, h, wide:'L'|'R' (face with the many ports), wideP:[[name,dy,dir]], narrowP:[[name,dy,dir]],
 //     edgeP:[[name,dx,'top'|'bottom',dir]] (dx from x), title}
@@ -7,7 +8,7 @@ export function slimMux(c, o) {
   const { id, x, y, h } = o, w = MUX_W, k = Math.round(0.2 * h)
   const xw = o.wide === 'L' ? x : x + w, xn = o.wide === 'L' ? x + w : x
   const pts = [[xw, y], [xn, y + k], [xn, y + h - k], [xw, y + h]]
-  const body = `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="#e9f2e3" stroke="#222" stroke-width="1.8"/>`
+  const body = `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${FILL.mux}" stroke="#222" stroke-width="1.8"/>`
   c.inst(id, o.kind, x, y, w, h, body, o.title || id, '', [o.titleBelow ? x + w + 22 : x + w / 2, o.titleBelow ? y + h + 16 : y - 8])
   for (const [n, dy, d] of o.wideP) c.pin(id, n, xw, y + dy, d)
   for (const [n, dy, d] of o.narrowP) c.pin(id, n, xn, y + dy, d)
@@ -16,3 +17,41 @@ export function slimMux(c, o) {
     c.pin(id, n, x + dx, +(side === 'top' ? y + off : y + h - off).toFixed(2), d)
   }
 }
+
+// Shared legend (identical on every sheet): box colours / symbols, wire styles. Returns the height used.
+// Placed by the drawing script at the bottom-left, below the frame.
+export function legend(c, x, y) {
+  c.text(x, y, 'Legend', { bold: 1, size: 14 })
+  const sw = (cx, cy, fill, label, extra = '') => {
+    c.raw(`<rect x="${cx}" y="${cy}" width="30" height="16" rx="4" fill="${fill}" stroke="#222" stroke-width="1.3"${extra}/>`)
+    c.text(cx + 38, cy + 13, label, { size: 12 })
+  }
+  const r1 = y + 14, r2 = y + 38, X = [0, 215, 470, 700, 960].map(v => x + v)
+  sw(X[0], r1, FILL.module, 'module / sub-module')
+  sw(X[1], r1, FILL.instance, 'expanded instance')
+  sw(X[2], r1, FILL.compute, 'compute / logic block')
+  sw(X[3], r1, FILL.control, 'control logic')
+  sw(X[4], r1, FILL.fifo, 'FIFO / queue')
+  sw(X[0], r2, FILL.memory, 'memory / RAM')
+  sw(X[1], r2, FILL.arbiter, 'arbiter (round-robin glyph)')
+  c.raw(`<polygon points="${X[2]},${r2} ${X[2] + 20},${r2 + 4} ${X[2] + 20},${r2 + 12} ${X[2]},${r2 + 16}" fill="${FILL.mux}" stroke="#222" stroke-width="1.3"/>`)
+  c.text(X[2] + 38, r2 + 13, 'mux / demux (slim)', { size: 12 })
+  c.raw(`<rect x="${X[3]}" y="${r2}" width="30" height="16" rx="8" fill="none" stroke="#aaa" stroke-width="1.3" stroke-dasharray="4 3"/>`)
+  c.text(X[3] + 38, r2 + 13, 'drawn on other sheet', { size: 12 })
+  c.raw(`<rect x="${X[4]}" y="${r2}" width="30" height="16" rx="6" fill="${FILL.group}" stroke="#9aa5b5" stroke-dasharray="5 3"/>`)
+  c.text(X[4] + 38, r2 + 13, 'functional group', { size: 12 })
+  const r3 = y + 72
+  const ln = (cx, color, w, dash, label, tick) => {
+    c.raw(`<line x1="${cx}" y1="${r3}" x2="${cx + 40}" y2="${r3}" stroke="${color}" stroke-width="${w}"${dash ? ' stroke-dasharray="5 3"' : ''}/>`)
+    if (tick) c.raw(`<line x1="${cx + 16}" y1="${r3 + 6}" x2="${cx + 24}" y2="${r3 - 6}" stroke="${color}" stroke-width="2"/>`)
+    c.text(cx + 48, r3 + 4, label, { size: 12 })
+  }
+  ln(X[0], '#1f5fbf', 3.2, 0, 'data bus >= 8 bit', 1)
+  ln(X[1], '#1f5fbf', 1.8, 0, 'data signal < 8 bit')
+  ln(X[2], '#1a8a4a', 3.2, 0, 'address', 1)
+  ln(X[3], '#777', 1.3, 1, 'control / flow signal')
+  c.text(X[4], r3 + 4, 'label = net . bits; no dot = no connection', { size: 12 })
+  return 88
+}
+
+
