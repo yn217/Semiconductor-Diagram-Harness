@@ -159,7 +159,9 @@ export function findRoute(
       ])
   }
   if (parent) return best && { via: best, cost }
-  check(best, 'no automatic route ' + id)
+  // Diagnostic (#30): the failing ends, obstacles and wires so far ride on
+  // the error; a diagnostic drawing is never a generation result.
+  if (!best) throw Object.assign(new Error('no automatic route ' + id), { diag: { id, start, end, obstacles, wires } })
   return best
 }
 
@@ -214,6 +216,6 @@ export function branchRoute(end, dst, obstacles, wires, stroke, id, extended = f
   }
   search(false)
   if (!best && extended) search(true)
-  check(best, 'no junction for ' + id)
+  if (!best) throw Object.assign(new Error('no junction for ' + id), { diag: { id, start: end, end: dst, obstacles, wires } })
   return best
 }

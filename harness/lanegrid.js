@@ -99,21 +99,41 @@ export function laneGridPlan(top, plan, opt = {}) {
     const s = size(n.id)
     // Boundary ports and the lanes' common source sit level with the lanes;
     // shared resources go to the band (lane wires pass above them).
-    const feedsHeads = lanes.every((l) => pred(l[0]).includes(n.id))
+    // (one net per lane head, not a broadcast of one net to all heads)
+    const headNets = new Set(nets.filter((x) => x.source.instance_id === n.id && x.sinks.some((t) => lanes.some((l) => l[0] === t.instance_id))).map((x) => x.id))
+    const feedsHeads = lanes.every((l) => pred(l[0]).includes(n.id)) && headNets.size === lanes.length
     if ((type(n.id) === 'boundary' || feedsHeads) && !lanes.some((l) => l.some((id) => layer.get(id) === k))) {
       centers[n.id] = [colX[k], lanesMid]
       continue
     }
     // split: shared steps before the first lane stage go to a band above.
     if (opt.split && k < layer.get(lanes[0][0])) {
-      const y = top_.get(k) ?? -rowH / 2 - bandGap
-      centers[n.id] = [colX[k], y - s.h / 2]
-      top_.set(k, y - s.h - rowGap)
+      top_.set(k, [...(top_.get(k) ?? []), n.id])
       continue
     }
     const y = bottom.get(k) ?? laneBottom + bandGap
     centers[n.id] = [colX[k], y + s.h / 2]
     bottom.set(k, y + s.h + rowGap)
+  }
+  // The band above keeps lane order: its first member at the top, so the
+  // wires from the lanes' source climb without crossing.
+  for (const [k, ids] of top_) {
+    const total = ids.reduce((t, id) => t + size(id).h, 0) + rowGap * (ids.length - 1)
+    let y = -rowH / 2 - bandGap - total
+    for (const id of ids) {
+      centers[id] = [colX[k], y + size(id).h / 2]
+      y += size(id).h + rowGap
+    }
+  }
+  // Tree alignment: a band resource alone in its column, fed only by band
+  // resources, sits at the mean height of its inputs (the root between its
+  // leaves), in column order so chains follow (root -> register -> 1/x).
+  const band = (id) => !inLane.has(id) && type(id) !== 'boundary' && centers[id]
+  const order = top.instances.map((n) => n.id).filter(band).sort((a, b) => layer.get(a) - layer.get(b))
+  for (const id of order) {
+    const ps = pred(id).filter((p) => !back.has(edges.find((e) => e.from === p && e.to === id)))
+    const alone = order.filter((o) => layer.get(o) === layer.get(id)).length === 1
+    if (alone && ps.length && ps.every(band)) centers[id][1] = ps.reduce((t, p) => t + centers[p][1], 0) / ps.length
   }
   // Pins: side from relative position; on one side, ordered by the peer's
   // coordinate across that side (16 px pitch).
@@ -145,7 +165,24 @@ export function laneGridPlan(top, plan, opt = {}) {
     }
     keys.sort((a, b) => at(a) - at(b))
     keys.forEach((k, i) => (pins[k].offset = keys.length > 1 ? (i - (keys.length - 1) / 2) * 16 : 0))
+    // A lane wire stays straight along its row (offset 0); the one other
+    // input on that side (a broadcast) moves 16 px toward its source.
+    const id = kk.split('|')[0]
+    const peerOf = (k) => {
+      const e = edges.find((x) => key(x.s) === k) ?? edges.find((x) => key(x.n.source) === k)
+      return key(e.s) === k ? e.from : e.to
+    }
+    const laneKey = keys.find((k) => inLane.has(id) && inLane.has(peerOf(k)) && inLane.get(peerOf(k))[0] === inLane.get(id)[0])
+    if (laneKey && keys.length === 2 && ['left', 'right'].includes(s)) {
+      const other = keys.find((k) => k !== laneKey)
+      pins[laneKey].offset = 0
+      pins[other].offset = centers[peerOf(other)][1] > centers[id][1] ? 16 : -16
+    }
   }
   const round = Object.fromEntries(Object.entries(centers).map(([id, [a, b]]) => [id, [Math.round(a), Math.round(b)]]))
-  return { ...plan, centers: round, pins: { ...pins, ...(plan.pins ?? {}) }, lanegrid: { lanes } }
+  // Nets inside a band (between shared resources) are routed first: short
+  // and boxed in, they must not lose their path to the lanes' branch wires.
+  const shared = (id) => !inLane.has(id) && type(id) !== 'boundary'
+  const route_first = nets.filter((x) => shared(x.source.instance_id) && x.sinks.every((t) => shared(t.instance_id))).map((x) => x.id)
+  return { ...plan, centers: round, pins: { ...pins, ...(plan.pins ?? {}) }, route_first: [...(plan.route_first ?? []), ...route_first], lanegrid: { lanes } }
 }
