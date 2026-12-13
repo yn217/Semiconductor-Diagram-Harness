@@ -127,3 +127,4 @@ node --test tests/*.test.js
 - [FIFOモジュール内部マップ](samples/astra/multiclock-noc/fifo-module-maps.json) — 非同期/同期FIFO再利用定義の端子・Net対応監査。HostBridge子マップ内で4個を結合済みだが、MCS1全体には未elaborate。
 - [HostBridge内部マップ](samples/astra/multiclock-noc/hostbridge-internal-map.json) — 4個の非同期FIFOとVC選択・Local入出力アダプタを56本のNetで接続。NOC3内部と完全なMCS1 Circuit IRは未完成。
 - [ResetController内部マップ](samples/astra/multiclock-noc/reset-controller-map.json) — 共通リセット要求とhost/router別リリース同期の階層を監査。NOC3内部と完全なMCS1 Circuit IRは未完成。
+- [NOC3内部マップ](samples/astra/multiclock-noc/noc3-internal-map.json) — N/E入力、Local経路、VC別FIFO、仲裁、route decode、3×3クロスバー、creditを接続した構造草案。プロトコル同値性と完全なMCS1 Circuit IRは未確認。
