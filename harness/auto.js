@@ -5,6 +5,7 @@ import { structuredPlan } from './placer.js'
 import { combPlan, arrayOf } from './comb.js'
 import { treePlan } from './tree.js'
 import { parallelPlan } from './parallel.js'
+import { mirrorPlan } from './mirror.js'
 import { xbarPlan } from './xbar.js'
 import { labelReport } from './labels.js'
 import { layoutMetrics } from './metrics.js'
@@ -475,6 +476,24 @@ export function choose(top, plan, attempts, comparison = {}) {
           }
         }
   }
+  // Mirror candidates (mirror.js, #21): two groups of the same make-up
+  // exchanging nets (e.g. clock domains of an async FIFO).
+  if (variants[0] !== 'fixed')
+    for (const colGap of [48, 64])
+      for (const midGap of [80, 110]) {
+        const params = { colGap, midGap }
+        try {
+          const candidate = mirrorPlan(top, plan, params)
+          if (!candidate) break
+          const l = layout(top, candidate)
+          const report = acceptGeometry(evaluate(top, l))
+          const entry = { variant: 'mirror', params, ...report.metrics, centers: candidate.centers }
+          attempts.push(entry)
+          solutions.push({ l, entry, report })
+        } catch (e) {
+          attempts.push({ variant: 'mirror', params, error: e.message.slice(0, 120) })
+        }
+      }
   // Parallel lane candidates (parallel.js): split -> lanes -> merge.
   if (variants[0] !== 'fixed')
     for (const laneGap of [26, 40])
