@@ -13,6 +13,20 @@
     "zrl_code": "11111111001",
     "run0_size1_code": "00",
     "injected_ac_scan_bits": "DC0 + AC(0/1,+1) + EOB",
+    "zrl_run16_scan_bits": "00111111110010011010",
+    "zrl_run16_scan_bytes_hex": "3FC9AF",
+    "synthetic_entropy_stuffing_input_hex": "12FF34",
+    "synthetic_entropy_stuffing_output_hex": "12FF0034",
+    "final_partial_word_byte_enables_low_lane_first": [
+      {
+        "lane_bytes_hex": "11223344",
+        "byte_enable": 15
+      },
+      {
+        "lane_bytes_hex": "55",
+        "byte_enable": 1
+      }
+    ],
     "constant_130_dc_q16": 1048533,
     "constant_130_quantized_dc": 1
   },
@@ -31,9 +45,13 @@
       "entropy_bytes_hex": "5A",
       "jpeg_bytes": 309
     },
-    "JG_T02": {
+    "JG_T02_INJECTED": {
       "entropy_bytes_hex": "0D7F",
       "jpeg_bytes": 310
+    },
+    "JG_T02_ZRL_RUN16": {
+      "entropy_bytes_hex": "3FC9AF",
+      "jpeg_bytes": 311
     }
   }
 }

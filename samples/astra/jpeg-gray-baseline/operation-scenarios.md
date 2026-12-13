@@ -18,6 +18,8 @@ The byte expectation depends on selected tables and the one-bit end padding rule
 
 Inject a post-quantizer block: DC=0; zig-zag AC positions 1..16 zero; position 17 is +1; positions 18..63 zero. Expected symbols: DC category 0, one ZRL, AC run/size 0/1 with positive amplitude bit 1, then EOB. This tests the run counter at exactly 16; it does not test FDCT.
 
+The generated reference stream is [`golden-vectors/JG-T02-ZRL-run16-8x8.jpg`](golden-vectors/JG-T02-ZRL-run16-8x8.jpg), entropy bytes `3F C9 AF` using the selected tables. It was decoded by Pillow 10.4.0 as an 8×8 grayscale JPEG. This validates reference syntax and symbol serialization only; the injected coefficients are not produced by the proposed FDCT/quantizer.
+
 ## JG-T03: DC differential state
 
 Inject consecutive quantized DC values 5, 5, -2 in one scan, all AC zero. Expected differences are 5, 0, -7. Predictor resets to zero at a new scan/frame and is not shared with another component.

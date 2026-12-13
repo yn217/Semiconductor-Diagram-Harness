@@ -61,10 +61,18 @@ const scanBytesT01 = packBits(dcBits + eobBits)
 const dcCategory1 = dcCodes.get(1)
 const scanBytesT08 = packBits(dcCategory1 + '1' + eobBits)
 const scanBytesT02 = packBits(dcBits + acCodes.get(0x01) + '1' + eobBits)
+const scanBitsT02Zrl = dcBits + acCodes.get(0xf0) + acCodes.get(0x01) + '1' + eobBits
+const scanBytesT02Zrl = packBits(scanBitsT02Zrl)
 if (scanBytesT01.length !== 1 || scanBytesT01[0] !== 0x2b) throw new Error('Neutral block scan byte mismatch')
 if (scanBytesT08.length !== 1 || scanBytesT08[0] !== 0x5a) throw new Error('Constant nonzero block scan byte mismatch')
 if (scanBytesT02.length !== 2 || scanBytesT02[0] !== 0x0d || scanBytesT02[1] !== 0x7f) {
   throw new Error('Injected nonzero AC scan bytes mismatch')
+}
+if (scanBitsT02Zrl !== '00' + acCodes.get(0xf0) + '00' + '1' + eobBits) {
+  throw new Error('Run-16 ZRL entropy symbol sequence mismatch')
+}
+if (Buffer.from(scanBytesT02Zrl).toString('hex').toUpperCase() !== '3FC9AF') {
+  throw new Error('Run-16 ZRL reference byte vector mismatch')
 }
 
 const dqt = segment(0xdb, [q.table_id, ...q.dqt_payload_values_zigzag])
@@ -86,6 +94,7 @@ function makeJpeg(scanBytes) {
 const jpegT01 = makeJpeg(scanBytesT01)
 const jpegT08 = makeJpeg(scanBytesT08)
 const jpegT02 = makeJpeg(scanBytesT02)
+const jpegT02Zrl = makeJpeg(scanBytesT02Zrl)
 const fdct = JSON.parse(fs.readFileSync(`${root}/fdct-profile.json`, 'utf8'))
 const constantFirstPass = 8 * 2 * fdct.weight_matrix_q15[0][0]
 const constantSecondPass = 8 * constantFirstPass * fdct.weight_matrix_q15[0][0]
@@ -99,6 +108,35 @@ const out = `${root}/golden-vectors`
 fs.writeFileSync(`${out}/JG-T01-neutral-8x8.jpg`, jpegT01)
 fs.writeFileSync(`${out}/JG-T08-constant-130-8x8.jpg`, jpegT08)
 fs.writeFileSync(`${out}/JG-T02-AC-plus1-injected-8x8.jpg`, jpegT02)
+fs.writeFileSync(`${out}/JG-T02-ZRL-run16-8x8.jpg`, jpegT02Zrl)
+
+function stuffEntropyBytes(bytes) {
+  const stuffed = []
+  for (const byte of bytes) {
+    stuffed.push(byte)
+    if (byte === 0xff) stuffed.push(0x00)
+  }
+  return stuffed
+}
+const syntheticStuffingInput = [0x12, 0xff, 0x34]
+const syntheticStuffingOutput = stuffEntropyBytes(syntheticStuffingInput)
+if (syntheticStuffingOutput.join(',') !== '18,255,0,52') throw new Error('Entropy FF stuffing mismatch')
+function groupOutputBytes(bytes) {
+  const words = []
+  for (let at = 0; at < bytes.length; at += 4) {
+    const lanes = bytes.slice(at, at + 4)
+    words.push({
+      lane_bytes_hex: Buffer.from(lanes).toString('hex').toUpperCase(),
+      byte_enable: (1 << lanes.length) - 1,
+    })
+  }
+  return words
+}
+const partialWordChecks = groupOutputBytes([0x11, 0x22, 0x33, 0x44, 0x55])
+if (JSON.stringify(partialWordChecks) !== JSON.stringify([
+  { lane_bytes_hex: '11223344', byte_enable: 0x0f },
+  { lane_bytes_hex: '55', byte_enable: 0x01 },
+])) throw new Error('Final partial word byte enable mismatch')
 const result = {
   status: 'REFERENCE_VECTOR_GENERATED',
   generator: 'generate-JG-vectors.mjs; not hardware/harness output',
@@ -114,6 +152,11 @@ const result = {
     zrl_code: acCodes.get(0xf0),
     run0_size1_code: acCodes.get(0x01),
     injected_ac_scan_bits: 'DC0 + AC(0/1,+1) + EOB',
+    zrl_run16_scan_bits: scanBitsT02Zrl,
+    zrl_run16_scan_bytes_hex: Buffer.from(scanBytesT02Zrl).toString('hex').toUpperCase(),
+    synthetic_entropy_stuffing_input_hex: Buffer.from(syntheticStuffingInput).toString('hex').toUpperCase(),
+    synthetic_entropy_stuffing_output_hex: Buffer.from(syntheticStuffingOutput).toString('hex').toUpperCase(),
+    final_partial_word_byte_enables_low_lane_first: partialWordChecks,
     constant_130_dc_q16: constantDcQ16,
     constant_130_quantized_dc: constantDcQuantized,
   },
@@ -126,7 +169,8 @@ const result = {
   vectors: {
     JG_T01: { entropy_bytes_hex: Buffer.from(scanBytesT01).toString('hex').toUpperCase(), jpeg_bytes: jpegT01.length },
     JG_T08: { entropy_bytes_hex: Buffer.from(scanBytesT08).toString('hex').toUpperCase(), jpeg_bytes: jpegT08.length },
-    JG_T02: { entropy_bytes_hex: Buffer.from(scanBytesT02).toString('hex').toUpperCase(), jpeg_bytes: jpegT02.length },
+    JG_T02_INJECTED: { entropy_bytes_hex: Buffer.from(scanBytesT02).toString('hex').toUpperCase(), jpeg_bytes: jpegT02.length },
+    JG_T02_ZRL_RUN16: { entropy_bytes_hex: Buffer.from(scanBytesT02Zrl).toString('hex').toUpperCase(), jpeg_bytes: jpegT02Zrl.length },
   },
 }
 fs.writeFileSync(`${out}/generator-profile-check.json`, JSON.stringify(result, null, 2) + '\n')
