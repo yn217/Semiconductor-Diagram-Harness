@@ -117,9 +117,9 @@ for(let vc=0;vc<2;vc++){
 // Selected input flits feed both the shared crossbar inputs and route decoders.
 for(const side of ['north','east','local']){
   const arb=`${side}_input_vc_rr`,route=`${side}_route_decode`
-  wire(`${side}_selected_data`,'data',64,i(arb,'selected_data'),i(route,'flit'),i('crossbar_3x3',`${side}_data`))
-  wire(`${side}_selected_valid`,'control',1,i(arb,'selected_valid'),i(route,'valid'))
-  wire(`${side}_selected_vc`,'control',1,i(arb,'selected_vc'),i(route,'vc'))
+  wire(`${side}_input_selected_data`,'data',64,i(arb,'selected_data'),i(route,'flit'),i('crossbar_3x3',`${side}_data`))
+  wire(`${side}_input_selected_valid`,'control',1,i(arb,'selected_valid'),i(route,'valid'))
+  wire(`${side}_input_selected_vc`,'control',1,i(arb,'selected_vc'),i(route,'vc'))
 }
 
 // Route requests and VC identity are presented to each independent output arbiter.

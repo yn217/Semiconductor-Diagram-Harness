@@ -63,9 +63,16 @@
     {
       "id": "MCS-D09",
       "severity": "OPEN",
-      "finding": "No MCS1 output has been generated or visually evaluated through the standard harness.",
-      "evidence": "There is no MCS1 circuit.json, generated SVG/PNG, layout manifest, CLI validation report, or visual review artifact.",
-      "required": "After the IR and protocol review, run standard CLI generation/validation and independently review base/detail/operation views."
+      "finding": "The structurally assembled MCS1 Circuit IR has not produced a diagram through the standard harness.",
+      "evidence": "build-mcs1-circuit.mjs passes nested module/endpoint inspection, but `node harness/cli.js generate samples/astra/multiclock-noc runs/mcs1-structural-01 --auto` fails with no feasible placement. All 186 rule results remain NOT_CHECKED; no SVG/PNG, layout manifest or visual review exists. See generation-review-2026-12-13.md and runs/mcs1-structural-01/validation.json (local ignored run output).",
+      "required": "Fix hierarchical boundary route planning for the exact Circuit IR, regenerate base/detail/operation views, inspect Hard Gate output, and independently review rendered images."
+    },
+    {
+      "id": "MCS-D10",
+      "severity": "BLOCKER",
+      "finding": "All 21 automatic placement candidates fail to route at least one inter-module data path; 15 fail on the top-level host_rx_data boundary route.",
+      "evidence": "generation-review-2026-12-13.md records the exact Circuit IR hash, command, candidate failure distribution and structural inspection result. The current run has no feasible layout and therefore no visual evidence.",
+      "required": "Add hierarchy-aware route planning that carries a parent-boundary Net through child module ports and reserves a continuous legal route; rerun the exact IR and compare against a non-hierarchical complex circuit before treating the fix as general."
     }
   ],
   "decision": "The original AFIFO/NOC5 gaps are resolved or narrowed by a synthetic contract and scoped reference-model cases, but this does not approve that contract. Keep MCS1 not-ready for approved Circuit IR until the full hierarchical port/Net map and independent protocol review are recorded. No diagram or quality PASS is claimed.",

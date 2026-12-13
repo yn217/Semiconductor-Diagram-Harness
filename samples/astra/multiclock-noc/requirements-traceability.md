@@ -26,9 +26,9 @@
 | Full resource and Net inventory | PARTIAL | `hierarchy-boundary-map.json` maps 40 parent nets/86 endpoints. FIFO, HostBridge and ResetController child maps are audited; `noc3-internal-map.json` covers 24 instances/96 Nets/247 endpoints. Protocol behavior remains abstracted and the separate modules are not yet elaborated into one complete subsystem Circuit IR. |
 | Combined event/cycle model | PARTIAL | OP01–10 cover selected isolated and composed paths; OP09/OP10 are not composed with the async FIFO model. |
 | Invariants | PARTIAL | Local FIFO and selected N/E credit invariants are checked; full subsystem conservation is not. |
-| Circuit IR and standard CLI views | NOT CHECKED | No `circuit.json`, generated SVG/PNG, layout, or validation result exists. |
+| Circuit IR and standard CLI views | FAIL | `circuit.json` passes nested module/endpoint inspection; standard auto generation fails with no feasible placement. No SVG/PNG/layout exists and all 186 rule results are NOT_CHECKED. See `generation-review-2026-12-13.md`. |
 | Independent visual review | NOT CHECKED | There is no MCS1 rendered diagram to review. |
 
 ## Decision
 
-MCS1 remains a useful synthetic design contract and model-development target, but it is not a complete complex-diagram sample yet. Do not report a generated diagram, Hard Gate pass, visual pass, or Circuit IR acceptance. Parent boundaries and separate FIFO, HostBridge, ResetController and NOC3 child maps are recorded. The next evidence-bearing step is to verify module-to-module bindings, replace/expand behavioral abstractions as needed, elaborate a single Circuit IR, reconcile resource counts, integrate protocol checks and then exercise that exact IR through the standard CLI after independent review.
+MCS1 remains a useful synthetic design contract and model-development target, but it is not a complete complex-diagram sample yet. Do not report a generated diagram, Hard Gate pass, visual pass, or protocol acceptance. The assembled `circuit.json` passes nested structural inspection, but the standard auto placer/autorouter fails on hierarchical routes. Fix hierarchy-aware route planning, verify module-to-module behavior and resource counts, integrate protocol checks, then rerun the exact IR through the standard CLI and independent image review.
