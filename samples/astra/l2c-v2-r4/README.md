@@ -98,3 +98,13 @@ node samples/astra/l2c-v2-r4/audit-operation-view-coverage.mjs
 ```
 
 The audit found 97/97 Net IDs uniquely mapped across seven modules. Each scenario has only 0–8 of its steps visible in the R7 top-level overview; the remaining 2–14 steps are in child modules, and some scenarios require hidden control Nets. See [`operation-view-audit`](artifacts/operation-view-audit/README.md). It does not claim operation-image acceptance or validate ordered causality/timing. R4 still needs a machine-checked cross-hierarchy operation-view Plan and fixed-base overlays on relevant overview/detail sheets; older L2C-1 overlays use a different Circuit IR and do not satisfy this requirement.
+
+## Current production CLI result (8a59010)
+
+The accepted r4 source was also run through the current checkout's production CLI, from this branch whose merge base is main `8a59010`:
+
+```powershell
+node harness/cli.js generate samples/astra/l2c-v2-r4 samples/astra/l2c-v2-r4/artifacts/engine-auto-8a59010 --auto
+```
+
+Outcome: **FAIL, no SVG/PNG**. The preserved report is `artifacts/engine-auto-8a59010/validation.json`. Center/right/fold/grid candidates fail `t_b3mwb`; columns fails `t_memwr`; structured candidates reject on `g_front`/`rsv0` group overlap or `issue`/`bs0` node overlap. This current-main run confirms the r4 operation-overlay gap is not solved by the production automatic path: there is no newly emitted stable geometry to overlay. The direct R7 overview and direct Bank2 sheets remain separate artifacts, not production CLI output.
