@@ -44,6 +44,10 @@ Each client has an independent request input and write-data input:
 
 Each accepted write request consumes exactly one 256-bit write line from the same requester in request order. Reads do not consume a write line. The adapter must preserve this association under backpressure. Response returns the tag and one 256-bit data line for reads, or a 2-bit completion status for writes. A client may have up to 16 outstanding tags. The evaluation does not define AXI channels or AXI ID semantics.
 
+For deterministic model vectors only, the synthetic address map is: `addr[4:0]=0` (32-byte alignment), `addr[6:5]=PC index`, `addr[10:7]=bank slot` (16 slots in this evaluation only), `addr[22:11]=column`, `addr[38:23]=row`, `addr[47:39]=0` (single-stack restricted range). These field positions and the 16-slot table are evaluation choices, not HBM2 address-map requirements. A future vendor/device case must replace them with its selected configuration.
+
+The internal response envelope is 272 bits: `{reserved[3:0], status[1:0], kind, requester_id, tag[7:0], read_line[255:0]}`. `kind=read` carries `read_line`; `kind=write-completion` carries status and leaves the line field zero. The reserved field is zero. The one-bit requester identity is appended to each queued request internally, making the per-PC request envelope 97 bits. These packed widths are evaluation-IR conventions, not external interface standards.
+
 ### Controller / pseudo-channel side
 
 Each pseudo-channel has a request queue, write-line queue, return tag queue, read-return queue, bank-state lookup/update path, timing eligibility state, refresh state, command queue, BL4 serializer/deserializer, and status path. Each two-PC controller slice has one shared CAC arbiter/encoder and independent per-PC DQ paths. A grant on the CAC path must identify the selected pseudo-channel; it must not electrically merge the two PC command streams.
