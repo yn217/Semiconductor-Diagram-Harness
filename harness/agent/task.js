@@ -57,7 +57,16 @@ export class Task {
     this.history.push({ state: to, at_ms: this.elapsed() })
     return { ok: true }
   }
+  // Resume from a snapshot: elapsed time and counters of the earlier segment still count.
+  restore(sn) {
+    this.state = TERMINAL.includes(sn.state) ? 'DIAGNOSE' : sn.state
+    this.iterations = sn.iterations
+    this.candidates = new Set(sn.candidates)
+    this.fixes = sn.fixes ?? {}
+    this.lastCause = sn.lastCause ?? null
+    this.t0 = this.clock() - sn.elapsed_ms
+  }
   snapshot() {
-    return { state: this.state, iterations: this.iterations, candidates: [...this.candidates], fixes: this.fixes, elapsed_ms: this.elapsed(), budget: this.budget }
+    return { lastCause: this.lastCause, state: this.state, iterations: this.iterations, candidates: [...this.candidates], fixes: this.fixes, elapsed_ms: this.elapsed(), budget: this.budget }
   }
 }

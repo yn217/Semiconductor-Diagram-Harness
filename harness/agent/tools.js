@@ -60,7 +60,16 @@ export function createRegistry() {
     writeFileSync(join(c.runDir, 'concept-' + c.concepts + '.md'), i.text)
     return { status: 'OK', concept: c.concepts }
   }, 'CONCEPT')
-  reg('write_plan', 'Write a Layout Plan (docs/35) for a candidate.', { required: ['plan'], properties: { plan: { type: 'object' }, candidate_id: { type: 'string' } } }, (i, c) => {
+  reg('plan_patch', 'Build a plan in small steps: merge fields into the draft plan (objects such as blocks/ports/groups are merged by key; arrays such as relative/channels/route_order are appended; scalars replace). {reset:true} starts a new draft. Then call write_plan with {} to use the draft.', { required: ['patch'], properties: { patch: { type: 'object' }, reset: { type: 'boolean' }, candidate_id: { type: 'string' } } }, (i, c) => {
+    const d = i.reset || !c.draft ? {} : c.draft
+    for (const [k, v] of Object.entries(i.patch)) d[k] = Array.isArray(v) ? [...(d[k] ?? []), ...v] : v && typeof v === 'object' ? { ...(d[k] ?? {}), ...v } : v
+    if (i.candidate_id) d.candidate_id = i.candidate_id
+    c.draft = d
+    return { status: 'OK', draft_keys: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : typeof v])) }
+  }, 'PLAN')
+  reg('write_plan', 'Write a Layout Plan (docs/35) for a candidate: {plan} in one piece, or {} to use the draft built with plan_patch.', { properties: { plan: { type: 'object' }, candidate_id: { type: 'string' } } }, (i, c) => {
+    i = { ...i, plan: i.plan ?? c.draft }
+    if (!i.plan) return { status: 'REFUSED', reason: 'no plan: give {plan} or build a draft with plan_patch' }
     const id = safeId(i.candidate_id ?? i.plan.candidate_id ?? 'cand-' + ((c.plans ?? 0) + 1))
     c.plans = (c.plans ?? 0) + 1
     mkdirSync(join(c.runDir, 'plans'), { recursive: true })
