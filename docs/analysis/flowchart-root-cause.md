@@ -1,0 +1,102 @@
+# フローチャート化の根本原因：独立調査（初版）
+
+調査日: 2026-12-13  
+調査ブランチ: `astra/complex-evaluation` (`9e24859`)  
+比較対象: GitHub `main` `8a59010`; Claude開発ブランチ `harness-v0.12-view` `7db6dc7`  
+範囲: 静的コード・入力IR・既存のPNG/JSON記録を確認。全回路の再生成・全テストは実施していない。
+
+## 結論
+
+現時点で最も強い証拠は、**図のフローチャート的な見え方が一層だけで生じていない**ことを示す。
+
+1. 入力例が、回路設計ではなく説明したい処理・信号経路を軸に構成されている例がある（Circuit IR／サンプル作成）。
+2. 配置エンジンは表示対象のデータ・アドレスNetからDAG状の層を作り、左から右へ配置する。フィードバック辺を除いた最長路で層を決める（Layout）。
+3.制御Netは描画だけでなく、配置・構造認識に渡すNet集合からも除外される（View／配置入力）。
+4. Rendererは専用記号の一部を除き、`switch`、`compute` 等も色付き矩形で描く（記号／Renderer）。
+5. 現行のHard Gateと大半の自動規則は接続・幅・重なり・幾何を検査するが、「共有ハードウェア資源の関係を設計者が読めるか」「処理工程を資源に誤変換していないか」は自動判定しない（Validator／Reviewer）。
+
+従って、配線の色や折点を直すだけでは根本解決にならない。ただし、提供されたスクリーンショットすべてについて元IR・実行記録・対象コミットまで復元できていないため、各画像の直接原因を断定する段階ではない。以下では、確認済みのコード・fixtureと、画像からの仮説を分離する。
+
+## 1. フローチャートとハードウェア構成図の判別
+
+フローチャートは処理順・条件分岐を主語にし、各段階を箱と矢印で並べる。ハードウェア構成図は、実在する記憶素子・演算器・MUX・仲裁器・共有資源・ポート・状態保持・階層と、それらの接続・並列性・帰還を主語にする。データ経路が実回路として直列なら直列表示は妥当であり、直列配置そのものを不合格とはしない。
+
+論理ゲート図は機能記号・端子・論理接続を具体化する。データパス図は幅・選択・演算・保持の流れを抽象化する。動作Overlayは同じ静的構成の上に特定動作を重ねる。これらと、処理順だけを図示するフローチャートは、目的・抽象度・保持する情報を明示して区別する必要がある。
+
+## 2. 画像／入力の由来と観察
+
+| 対象 | 確認できた証拠 | 確認結果と限界 |
+|---|---|---|
+| NoC “Four directional inputs” | main `8a59010` の `examples/noc/circuit.json`、`runs/astra-p2-noc-current-main-8a59010/`（IR、layout、SVG、PNG、manifest、validation） | 図は4方向RX→FIFO→中央switchまでの部分図。IR switchには4本の入力データPortだけがあり、出力Portがない。Router全体図ではなく、入力部分図であることがタイトルからしか分からない。VC、RC、VA/SA、出力port、credit loopもIRにない。生成条件は `runs/.../manifest.json` に `placement:auto` と記録。Validationは186項目中40 PASS、71未実装、30 manual、21 input_missing等でBLOCKED。 |
+| L2 “partial / depth 5” | main `docs/25-h1.md`、`examples/build-h1.js`、`examples/h1/circuit.json`、`examples/h1/placement.json`、`samples/placement/h1-auto.png` / `h1-hand.png`、`docs/previews/h1-partial.svg` | H1仕様は明示的に「仮想構成」「完全な機能モデルではない」とする。Bank内tag/data/miss/refill/writeback等の各channelを一つの直列leaf pathとして生成し、親ではissue→bank→arbを接続。画像は非常に縦長の反復帯で、資源の並列関係・内部Bank機能を隠し、flow-like に見える。これはfixtureのモデル化と表示階層の影響が強い。ただし添付のL2スクリーンショットがこのH1画像そのものかは確認できない。 |
+| MAC “Two parallel lanes” | main `examples/mac/circuit.json`, `examples/mac/operations.json`, `docs/previews/mac.svg` | `source` と `assumptions` はsynthetic/illustrativeを明記。RAM、FF、MACのlaneとreductionが主で、制御・選択、詳細な乗算器構造などは示されない。従って図が簡略なpipeline説明に見える一部は、入力抽象度・情報範囲の選択による。添付画像のrun metadataは未特定。 |
+| AXI Crossbar / DMA2 / L2C / NOC5 | Claude branch `7db6dc7` とPR #15の例、`examples/{axi-xbar,dma2-v2,l2c-v2,noc5-v2}` | `understanding.md`と新IRがあるが、これらはmain `8a59010`には含まれない。添付画像と1:1対応するrun/PNG/IR hashは今のところ特定できない。AXI XbarではDesigner候補c1-c3の計画ファイルは存在し、コミット時ログには3案unroutableとある。 |
+
+**注意:** mainのNOC例、H1例、MAC例は合成fixtureであり、実設計RTLの自動抽出結果ではない。そこに現れる簡略化を直ちに「LLMのCircuit IR生成能力」と解釈してはならない。逆に、実務品質の複雑回路を代表するGoldenとして扱うこともできない。
+
+## 3. 層別の原因と根拠
+
+| 層 | 確認済み事実 | 原因判定 |
+|---|---|---|
+| 回路理解／Circuit IR | main NOCとMACのsource/assumptionsはsynthetic。H1 builderは信号channelごとの直列パスを構成。H1はissue、bank、arbの間の幅変換や共有動作の詳細モデルではない。 | **高確度（作例に限る）:** 入力に書かれていない資源・仲裁・選択・状態は、配置器が正しく復元できない。生成例の不十分さをIR生成AIに帰属させる証拠はない。 |
+| IRスキーマ／意味 | `docs/16-data-schema-spec.md` はInstanceのtype、ports、nets、groups等を定義する一方、resource role/protocol operation/shared ownershipや、概念上のprocessing stageと物理資源を区別する意味モデルは限定的。H1の `type` はmemory/register/compute/fifo等の基本区分。 | **有力仮説:** Graphの形は保持しても、そのノードがどのRTL資源で、どの機能を共有するかを十分強制できない。 |
+| View／制御接続 | `harness/model.js` の `visible(net)` はdata/addressのみ。`harness/placer.js` の `edgesOf()` もvisibleを使い、`structure.js`も同様。 | **確認済みの構造的欠落:** control Netは表示だけでなく配置・構造認識のグラフからも消える。制御専用資源は孤立扱いとなりheaderに移される場合がある。制御線を隠す要件と、資源の意味関係を捨てる実装が混同されている。 |
+| Layout Planning／placer | `harness/placer.js` はvisibleな非feedback辺から有向層を構成し、層の順にx列を割り当て、層内重心法と端子整列でy位置を決める。 | **高確度（既定自動配置）:** 処理順を視覚的に強く表す力学が組み込まれている。共有・bank・入出力方向を認識する構造解析は存在するが、main `docs/27-validator-status.md` は構造認識を現状layout strategyに使わないと記す。 |
+| 配線最適化 | `docs/28-placement-engine.md` と `harness/auto.js` はwire length、bend、crossing、area等の目的関数/候補探索を説明。 | **副次要因:** 配線・幾何の改善は読みやすさの一部だが、誤ったresource graphやrank制約を修正しない。 |
+| 記号／Renderer | `harness/render.js` は一般ノードを矩形描画し、memory/fifo/moduleに内枠等を付ける。専用回路記号は `n.gate` の一部に限定され、`switch`や`compute`が資源機能別の専用記号とは限らない。 | **確認済み:** 箱と矢印の見た目を強めるが、単独では主因でない。むしろMUX/arbiter/crossbar等を抽象箱のまま描くと理解材料が減る。 |
+| Skill | repo `skills/architecture-diagram/SKILL.md` とAGENTS/docsには「処理順のために資源を直列化しない」「no flowchart」等がある。 | **確認済み:** ルールは存在するが、入力fixtureとlayout codeが強制しない。指示を足すだけでは実装結果に反映された保証がない。 |
+| Validator／Reviewer | Hard Gateは描画接続のIR一致、短絡、衝突等を主に判定。`docs/27-validator-status.md` に意味的な多くの手動・未実装規則が残る。NOC runはBLOCKED。 | **確認済み:** 接続正常・幾何品質と、図がどの回路資源を意味しているかの読解品質は別問題。現状の検査はフローチャート性を不合格にするものではない。 |
+
+### L2の指摘別仮説
+
+- Tag/Data、Miss/Refill/Writebackが横列に見える: H1 fixtureでは異なるchannelを同じ7-port bank module内に並べ、親で独立Netを対応付ける。情報はあるが、並列アクセス・way選択・write arbitration等の関係を見せるネットワークではない。
+- Issue/Arbiterが巨大に見える: H1のrootには文字ラベル付きswitch型資源が各1個ある。実装内部の具体的port数に応じた内部回路ではなく、抽象の共有端点として描画される。実際のハードウェアがこの抽象度でよいかは設計意図次第。
+- Bank 2/3などの折畳み空白: mainのH1文書には、collapsed instance縮小・階層横断の協調配置が未実装と記録される。該当画像のlayout JSON未特定のため当該空白への直接因果は未確定。
+- 過剰な階層枠: H1は複数のwrap階層（lookup/arrays/tag等）を実際のModuleとして生成。仕様上の階層はあるが、視覚的に全階層を同時に枠描画することが適切かは別のView決定。
+
+## 4. 原因切り分け実験 A–F
+
+| 実験 | 状態 | 証拠／結果 | 次の有効な実験 |
+|---|---|---|---|
+| A 現行IR＋現行配置 | 一部実施済 | main NOC runとmain H1手置き/autoの既存PNG、IR、layoutを確認。NoCは入力部分のみ。H1のautoは縦長に資源bankを反復。 | 添付画像それぞれのmanifest/IR hashを結び、同一commitで再生成してbaseline固定。 |
+| B 現行IR＋AI直接配置 | 不成立 | mainにDesigner直接配置機能なし。Claude branchにはLayout Plan契約がある。AXI候補3つは `samples/axi-xbar/best-designer.png` と計画/ログ上でunroutable。これは配置契約PoCの失敗であり、回路理解の成否を直接測る可視比較ではない。 | 同一IR・同一viewの実render成功候補を作り、plan/Executorの差分を記録する。 |
+| C 現行IR＋別記号/描画 | 未実施 | Rendererのコードで矩形中心を確認。既存 gate例は別回路・別IRで、同じCircuit IRの比較にはならない。 | L2/NoC同じIRのままsymbol mapのみ差し替え、接続・寸法・Layout固定で画像比較。 |
+| D 現行IR＋別View/階層 | 一部資料のみ | H1 partial/full SVGと階層仕様はあるが、実行manifestと対応するview/layout hashの同一IR比較を取得できていない。 | 同一IRのBase/expanded/collapsed Viewを保存し、collapse枠の実寸と視認性を比較。 |
+| E 制御依存をLayoutへ保持 | 未実施（コード上の欠落は確認） | `visible`がcontrolをplacer/structure graphから除外する。比較画像がないため視覚改善量は未測定。 | model全体では保持し、描画フィルタだけcontrolを隠す変更候補を別ブランチで比較。ただし今回は実装しない。 |
+| F 独立レビュー済み修正IR＋同じ作図 | 未実施 | H1は仕様上限定fixture。Claude L2C2/NOC5は新しいunderstanding/IRだが、RTL検証のない仮定があり、独立修正Goldenと同義ではない。 | RTL/一次資料で独立確認し、資源・接続差分をレビューしたGolden IRを用意してAと同一rendererで比較。 |
+
+**原因切り分け上の要点:** Aの入力Graphが期待構成から異なる場合、A–Eで配置のみ変えても回路知識の不足は評価できない。Fは意味IRの修正を含むので、Aと同一IRの幾何比較とは別枠で評価する。
+
+## 5. 外部の公開図との比較
+
+以下は図面のライセンス取り込みではなく、構造表現を比較する参照。高位アーキテクチャ図、バックエンド構成図、NoCマイクロアーキテクチャ図は抽象度が異なるため、単純に見た目を模倣しない。
+
+- OpenPiton論文のシステム図はtile、cache、DRAM、memory controller、NoCの接続関係を高位で示し、別図でL2 cache内部を説明する。システム接続と内部構造を1枚に混ぜず、階層の表示目的を分ける参考になる。[OpenPiton paper](https://mmatl.github.io/files/2016-open-piton.pdf)
+- XiangShanのBackend overviewはDecode/Rename/Dispatch/Schedule/Issue/Execute/Writeback/RetireとROB等を設計資料内で説明する。処理段を示しながら、ROB、Issue Queue、RegFile、Function Unitsなど実資源名を保持する点が比較対象。[XiangShan Backend design](https://docs.xiangshan.cc/projects/design/en/kunminghu-v3/backend/)
+- NoC router論文はinput buffers、VC allocator、switch allocator、crossbarとcredit/flow-controlの責務を別資源として説明する。四入力を中央switchに束ねた図は、これらの内部関係を表現するrouter図とは目的範囲が異なる。[NoC router architecture paper](https://www.mdpi.com/2079-9268/9/1/11)
+- AMD AXI Interconnect Product Guideはcore diagramを通じてAXI interconnectの構成を提示する公式資料。図が高位interface図か内部設計図かを明示して比較する。[AMD PG059](https://docs.amd.com/r/en-US/axi_interconnect/Product-Specification?contentId=wMj6Va6m5pILqykkO0Y4PQ)
+
+参照図の用途・表示範囲は当該文書の説明を基に記録した。図面のデータ抽出・再利用はしていない。
+
+## 6. 根本改善要求の優先順位
+
+1. **P0: 回路理解とIRの出所を識別する。** AI生成IR、RTL/論文検証済みIR、fixtureを別ラベルにする。各Instanceに実資源role/source_ref、Netにmeaning/parallelism/control-dependency、共有関係とstate retentionを持たせ、understanding→IRの対応・不足・仮定を検査可能にする。処理概念を物理資源として生成する前に、RTL module/instance/register/memory/operator/mux/arbiter/controllerのどれか明示する。
+2. **P0: 制御依存をgraphから消さない。** Viewは表示Net集合と配置・意味解析用全Net集合を分ける。隠れたcontrol netもMUX/Arbiter/Schedulerの位置・resource relation・group決定に利用可能にする。制御線非表示を資源・関係の消失にしない。
+3. **P0: Layout rankの支配を抑える。** DAG最長路で作る列を既定真実にせず、主要資源、bank array、shared resource、feedback、fan-in/out、物理近接、端子・route channelを使った異なるfloorplan候補を生成する。Graph structure recognitionの結果を配置方針へ接続し、構造別候補がどう選ばれたかログに残す。
+4. **P1: 表示Viewを複数の設計目的に分ける。** System context、functional datapath、internal detail、control/operation overlay、RTL hierarchyを切替可能にし、表示レベルと含まれる/畳まれる資源数を明記。階層枠はresource roleを補助する時だけ表示する。
+5. **P1: Symbol libraryを役割と端子形状に結ぶ。** MUX/DEMUX、Arbiter、Crossbar、RAM、FIFO、Comparator、Adder/Multiplier、Registerの記号とport semanticsを型別に定義。generic boxは明示的な抽象ブロックとしてラベルし、内部構造を示すと誤認させない。
+6. **P0: 意味と読解を独立レビューする。** 画像のみのReviewerに実資源・共有・並列・feedback・bank index・Net endpointを読み取らせ、IRと照合して誤答を記録。Crossing/bend/area scoreやHard Gate PASSを、hardware-diagram品質PASSの代理にしない。
+
+受入条件: 同一仕様について (a) fixture/AI/RTL由来が明確、(b) 資源・接続・非表示制御依存を保持、(c) 複数の構造的floorplanを同一IRから比較、(d) 画像のみReviewerが主要共有・並列・帰還を正しくreadback、(e) review指摘に応じて配置レベルを戻して再計画、を確認する。個別図への座標埋込みだけで合格にしない。
+
+## 7. 再現情報と未確認事項
+
+- main NOC run: `node harness/cli.js generate examples/noc runs/astra-p2-noc-current-main-8a59010 --auto`（記録済み成果物、再実行はしていない）。Git revision `8a59010`; outputに `circuit.json`, `layout.json`, `placement.json`, `structure.json`, `manifest.json`, `preview.png`, `validation.json`あり。
+- H1比較画像: `samples/placement/h1-auto.png`, `h1-hand.png`; source `examples/h1/circuit.json`, `placement.json`; generator `examples/build-h1.js`; 本調査中に再生成していない。
+- 公開資料: 上記リンク。OpenPiton/XiangShan/NoC/AMD資料は抽象度と目的を記録。画像のピクセル単位指標は測定していない。
+- 未確認: 添付3画像の各SHA256、生成commit、manifest、IR hash、View/operation選択、実行CLI、Renderer版。Claude branch新4作例の生成run記録とReviewer readbackの完全な紐付け。実RTLとの回路接続照合。
+- 検査: フルテストは未実行。静的コードと既存画像/JSONを限定確認。実装変更なし。
+
+## 8. ClaudeへのIssue要求
+
+本書の結論を元に、実装側ではまず (1) 全Net意味グラフをView filteringから独立させる設計、(2) 構造解析をLayout candidate generationにつなぐ契約、(3) resource-roleを含むIR source traceability、(4) image-only reviewer readbackとIR照合、の実装案と互換影響をIssueで合意する。配置・配線の重み調整や個別L2座標編集は、この根本層の計画後に評価する。
