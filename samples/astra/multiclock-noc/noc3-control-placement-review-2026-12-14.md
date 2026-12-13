@@ -56,6 +56,19 @@ Existing model evidence in `model-logs` includes the OP08 credit wait/update/res
 
 Next implementation/evaluation steps: (a) connect event production to Circuit IR IDs rather than a manual crosswalk; (b) make operation overlays represent state-only events and selectively visible control Nets; (c) generate multiple states from one reproducible base run and compare geometry hashes; (d) visually review fixed-base overlays; (e) rerun against a post-improvement NOC3 base without custom coordinates. Current standard CLI generation is already documented as failing for the complete MCS1 and NOC3; this blocks visual overlay acceptance and must not be obscured by a hand-composed OP08 sheet.
 
+## Saved-layout renderer experiment (2026-12-14)
+
+To separate the overlay renderer from the current placement failure, `render-op08-saved-layout-overlay.mjs` calls the existing exported production `render()` and `overlay()` functions against the saved NOC3 `layout.json`. It generated a base plus two data-transfer states without changing node coordinates. This is an API-level diagnostic replay, not a successful standard CLI run and not an accepted drawing.
+
+- Reproduction: `node samples/astra/multiclock-noc/render-op08-saved-layout-overlay.mjs`.
+- Artifacts: [`artifacts/op08-saved-layout-renderer-overlay/`](artifacts/op08-saved-layout-renderer-overlay/) (SVG/PNG, manifest, hashes).
+- The replayed base differs from the historical candidate SVG. Current renderer viewBox is `-23.5 -421 2344.5 466`; saved SVG is `-23.5 -421 2344.5 598`, with 132 extra vertical units reserved for the historical control-only footer. The manifest records both hashes and this mismatch; do not claim byte-exact historical reproduction.
+- Visual review of the generated 31 ns state confirms that non-target nets are dimmed and the selected two-stage path is highlighted on unchanged saved coordinates. However, the path is a long horizontal run, the design remains extremely wide and sparse, and controllers remain isolated in a top row. The highlight does not show the credit-update control relationship. Visual quality: **REJECTED**.
+- The 74 ns state is likewise a candidate-only overlay. The 30 ns credit-wait/no-transfer state still cannot be represented by the current overlay input schema. Operation event-to-IR aliases remain analyst-proposed from a synthetic model, not RTL-sourced IDs.
+- The saved base's validation remains `FAIL`; neither the renderer replay nor the overlay changes this verdict.
+
+This experiment confirms the lower-level renderer can apply a data-path overlay to a saved layout without rerunning placement. It does not establish that the CLI can reuse the run, that Operation IR is generated from the trace, or that hidden control nets can be overlaid. The saved SVG mismatch also exposes renderer-version provenance that must be explicit in future comparisons.
+
 ## Verdict
 
-**Base diagram: REJECTED visually. Operation Overlay: BLOCKED as a standard-harness demonstration.** The primary root cause for controller isolation is confirmed in placement topology filtering. The proposed MCS1/NOC3 protocol remains synthetic and not independently approved. This note does not claim a corrected diagram or completed NOC3 fixture.
+**Base diagram: REJECTED visually. Operation Overlay: API-level data-path replay demonstrated, standard-harness demonstration still BLOCKED, visual quality REJECTED.** The primary root cause for controller isolation is confirmed in placement topology filtering. The proposed MCS1/NOC3 protocol remains synthetic and not independently approved. This note does not claim a corrected diagram or completed NOC3 fixture.
