@@ -40,4 +40,6 @@ These are expected-behavior vectors for the synthetic integration contract in [c
 
 ## Required event-model log
 
-Bind these scenarios to two declared edge schedules, with 5-bit binary/Gray pointers, two synchronizer stages, explicit full/empty updates, fall-through memory reads, arbiter priority, and common-reset release. Record each accepted read/write, occupancy, binary/Gray and synchronized pointers, full/empty/busy, per-VC credit, route, grant, and emitted flit. The model must include positive and negative cases for simultaneous edges, wrap, full/empty stalls, reset release skew, VC isolation, and N/E parallelism. Until this model and its invariants are checked, this document remains expected behavior, not a result.
+Bind these scenarios to two declared edge schedules, with 5-bit binary/Gray pointers, two synchronizer stages, explicit full/empty updates, fall-through memory reads, arbiter priority, and common-reset release. Record each accepted read/write, occupancy, binary/Gray and synchronized pointers, full/empty/busy, per-VC credit, route, grant, and emitted flit. The model must include positive and negative cases for simultaneous edges, wrap, full/empty stalls, reset release skew, VC isolation, and N/E parallelism.
+
+`event-model.mjs` now exercises the FIFO/CDC cases and two isolated router-credit vectors. [`model-results.md`](model-results.md) records what passed and the limits. OP05 and OP06 are not yet integrated with the four queue state machines or a complete router cycle model, so these cases remain expected behavior at subsystem level.

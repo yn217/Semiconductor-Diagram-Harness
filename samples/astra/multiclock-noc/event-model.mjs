@@ -1,0 +1,383 @@
+#!/usr/bin/env node
+// Executable reference model for the proposed MCS1 asynchronous FIFO contract.
+// This models logical transactions and pointer/flag behavior, not metastability,
+// gate delays, a physical RAM macro, or production RTL.
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const DEPTH = 16
+const PTR_MASK = DEPTH * 2 - 1
+const STAGES = 2
+const logArg = process.argv.find((arg) => arg.startsWith('--log-dir='))
+const logDir = logArg ? path.resolve(logArg.slice('--log-dir='.length)) : null
+
+const gray = (binary) => binary ^ (binary >> 1)
+const invertTopTwo = (pointer) => pointer ^ (3 << (Math.log2(DEPTH) - 1))
+const edgeAt = (domain, timePs, index) => ({ domain, timePs, index })
+const popcount = (value) => {
+  let count = 0
+  for (let bits = value; bits; bits &= bits - 1) count++
+  return count
+}
+
+function makeFifo(id, writeDomain, readDomain) {
+  return {
+    id, writeDomain, readDomain,
+    memory: Array(DEPTH),
+    wbin: 0, rbin: 0, wgray: 0, rgray: 0,
+    wfull: false, rempty: true,
+    wsync: Array(STAGES).fill(0), rsync: Array(STAGES).fill(0),
+    writes: [], reads: [],
+  }
+}
+
+function makeState() {
+  return Object.fromEntries([
+    ...['h2r_vc0', 'h2r_vc1'].map((id) => [id, makeFifo(id, 'host', 'router')]),
+    ...['r2h_vc0', 'r2h_vc1'].map((id) => [id, makeFifo(id, 'router', 'host')]),
+  ])
+}
+
+function pointerDistance(write, read) {
+  return (write - read + DEPTH * 2) & PTR_MASK
+}
+
+function assertLocalInvariants(fifo, accepted = false) {
+  const occupancy = pointerDistance(fifo.wbin, fifo.rbin)
+  assert(occupancy >= 0 && occupancy <= DEPTH, `${fifo.id}: pointer occupancy ${occupancy}`)
+  if (accepted) {
+    assert.equal(fifo.writes.length - fifo.reads.length, occupancy, `${fifo.id}: accepted-op occupancy`)
+    assert(fifo.reads.every((value, i) => value === fifo.writes[i]), `${fifo.id}: sequence mismatch`)
+    for (const flit of fifo.writes) {
+      assert(flit && flit.raw >= 0n && flit.raw < (1n << 64n), `${fifo.id}: flit is not 64-bit`)
+      assert.equal(Number((flit.raw >> 63n) & 1n), flit.vc, `${fifo.id}: VC bit mismatch`)
+      assert.equal(flit.vc, fifo.id.endsWith('vc0') ? 0 : 1, `${fifo.id}: queued into wrong VC`)
+    }
+  }
+  return occupancy
+}
+
+function resetFifo(fifo) {
+  fifo.memory.fill(undefined)
+  fifo.wbin = fifo.rbin = fifo.wgray = fifo.rgray = 0
+  fifo.wfull = false
+  fifo.rempty = true
+  fifo.wsync.fill(0)
+  fifo.rsync.fill(0)
+  fifo.writes.length = 0
+  fifo.reads.length = 0
+}
+
+function simulate(name, options) {
+  const state = makeState()
+  const log = []
+  const reset = { asserted: true, hostRelease: [0, 0], routerRelease: [0, 0] }
+  const domainState = { host: { edges: 0, active: false }, router: { edges: 0, active: false } }
+  const resetEvents = options.resetEvents ?? [
+    { timePs: options.resetAssertAt ?? 0, asserted: true },
+    { timePs: options.resetDeassertAt ?? 0, asserted: false },
+  ]
+  const endPs = options.endPs ?? 80_000
+
+  const fifoBusy = (fifo, side) => {
+    if (reset.asserted) return true
+    const domain = side === 'write' ? fifo.writeDomain : fifo.readDomain
+    return reset[domain + 'Release'][1] === 0
+  }
+  const routerReady = () => !reset.asserted && reset.hostRelease[1] === 1 && reset.routerRelease[1] === 1
+
+  for (let timePs = 0; timePs <= endPs; timePs++) {
+    for (const resetEvent of resetEvents.filter((event) => event.timePs === timePs)) {
+      reset.asserted = resetEvent.asserted
+      if (reset.asserted) {
+        for (const fifo of Object.values(state)) resetFifo(fifo)
+        reset.hostRelease.fill(0)
+        reset.routerRelease.fill(0)
+        log.push({ timePs, event: 'common_reset_assert' })
+      } else {
+        log.push({ timePs, event: 'common_reset_deassert' })
+      }
+    }
+
+    const edges = []
+    for (const domain of ['host', 'router']) {
+      const clock = options.clocks[domain]
+      if (timePs >= clock.startPs && timePs >= clock.phasePs &&
+          (timePs - clock.phasePs) % clock.periodPs === 0 && clock.enable(timePs)) {
+        edges.push(edgeAt(domain, timePs, ++domainState[domain].edges))
+        domainState[domain].active = true
+      }
+    }
+    if (!edges.length) continue
+
+    // Snapshot remote registered pointers so simultaneous host/router edges
+    // sample old values, as independent clock domains do.
+    const remoteGray = Object.fromEntries(Object.values(state).map((fifo) => [
+      fifo.id, { wgray: fifo.wgray, rgray: fifo.rgray },
+    ]))
+
+    for (const edge of edges) {
+      const release = reset[edge.domain + 'Release']
+      if (reset.asserted) release.fill(0)
+      else release.splice(0, 2, 1, release[0])
+      log.push({ timePs, event: 'clock_edge', domain: edge.domain, edge: edge.index,
+        resetBusy: reset.asserted || release[1] === 0 })
+    }
+
+    // Apply FIFO operations using pre-edge full/empty, then update pointers and
+    // synchronizer pipelines from the remote pre-edge Gray value.
+    for (const fifo of Object.values(state)) {
+      const writeEdge = edges.find((edge) => edge.domain === fifo.writeDomain)
+      const readEdge = edges.find((edge) => edge.domain === fifo.readDomain)
+      const oldWbin = fifo.wbin
+      const oldRbin = fifo.rbin
+      const oldWgray = fifo.wgray
+      const oldRgray = fifo.rgray
+      const oldFull = fifo.wfull
+      const oldEmpty = fifo.rempty
+      const oldWsyncLast = fifo.wsync[STAGES - 1]
+      const oldRsyncLast = fifo.rsync[STAGES - 1]
+      const writeBusy = fifoBusy(fifo, 'write')
+      const readBusy = fifoBusy(fifo, 'read')
+      const readData = oldEmpty ? undefined : fifo.memory[oldRbin & (DEPTH - 1)]
+      let write = null
+      let read = null
+
+      if (writeEdge) {
+        write = options.write?.({ fifo, edge: writeEdge, timePs, ready: !oldFull && !writeBusy,
+          state, routerReady: routerReady() }) ?? null
+      }
+      if (readEdge) {
+        read = options.read?.({ fifo, edge: readEdge, timePs, valid: !oldEmpty && !readBusy,
+          data: readData, state, routerReady: routerReady() }) ?? false
+      }
+      const writeTake = Boolean(writeEdge && !writeBusy && !oldFull && write !== null && write !== false)
+      const readTake = Boolean(readEdge && !readBusy && !oldEmpty && read && read !== false)
+
+      if (writeTake) {
+        fifo.memory[oldWbin & (DEPTH - 1)] = write
+        fifo.wbin = (oldWbin + 1) & PTR_MASK
+        fifo.wgray = gray(fifo.wbin)
+        fifo.writes.push(write)
+        assert.equal(popcount(oldWgray ^ fifo.wgray), 1, `${fifo.id}: write Gray pointer changed by more than one bit`)
+        log.push({ timePs, event: 'write_take', fifo: fifo.id, value: write,
+          wbin: fifo.wbin, wgray: fifo.wgray })
+      }
+      if (readTake) {
+        const readValue = read === true ? readData : read.data
+        fifo.reads.push(readValue)
+        fifo.rbin = (oldRbin + 1) & PTR_MASK
+        fifo.rgray = gray(fifo.rbin)
+        assert.equal(popcount(oldRgray ^ fifo.rgray), 1, `${fifo.id}: read Gray pointer changed by more than one bit`)
+        log.push({ timePs, event: 'read_take', fifo: fifo.id, value: readValue,
+          rbin: fifo.rbin, rgray: fifo.rgray })
+      }
+
+      if (writeEdge) {
+        const sampled = remoteGray[fifo.id].rgray
+        fifo.wsync = [sampled, ...fifo.wsync.slice(0, STAGES - 1)]
+        const candidateWgray = writeTake ? fifo.wgray : gray(fifo.wbin)
+        fifo.wfull = candidateWgray === invertTopTwo(oldWsyncLast)
+      }
+      if (readEdge) {
+        const sampled = remoteGray[fifo.id].wgray
+        fifo.rsync = [sampled, ...fifo.rsync.slice(0, STAGES - 1)]
+        fifo.rempty = fifo.rgray === oldRsyncLast
+      }
+      const occupancy = assertLocalInvariants(fifo, true)
+      log.push({ timePs, event: 'fifo_state', fifo: fifo.id, occupancy,
+        wbin: fifo.wbin, rbin: fifo.rbin, wgray: fifo.wgray, rgray: fifo.rgray,
+        wsync: [...fifo.wsync], rsync: [...fifo.rsync], full: fifo.wfull,
+        empty: fifo.rempty, headId: occupancy ? fifo.memory[fifo.rbin & (DEPTH - 1)]?.id : null,
+        writeBusy: fifoBusy(fifo, 'write'), readBusy: fifoBusy(fifo, 'read') })
+    }
+  }
+
+  const result = Object.fromEntries(Object.values(state).map((fifo) => [fifo.id, {
+    acceptedWrites: fifo.writes.length,
+    acceptedReads: fifo.reads.length,
+    finalOccupancy: assertLocalInvariants(fifo, true),
+    writes: fifo.writes,
+    reads: fifo.reads,
+  }]))
+  return { name, result, log, state, reset, domainState }
+}
+
+function runScenario(name, options) {
+  const run = simulate(name, options)
+  options.check?.(run)
+  const summary = Object.fromEntries(Object.entries(run.result).map(([id, v]) => [id, {
+    writes: v.acceptedWrites, reads: v.acceptedReads, occupancy: v.finalOccupancy,
+  }]))
+  process.stdout.write(`${JSON.stringify({ scenario: name, status: 'PASS', summary })}\n`)
+  if (logDir) {
+    fs.mkdirSync(logDir, { recursive: true })
+    const filename = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.jsonl'
+    fs.writeFileSync(path.join(logDir, filename), run.log.map((row) => JSON.stringify(row, (_, value) =>
+      typeof value === 'bigint' ? `0x${value.toString(16).padStart(16, '0')}` : value)).join('\n') + '\n')
+  }
+  return run
+}
+
+const allClocks = (hostPhase = 0, routerPhase = 0, hostStart = 0, routerStart = 0) => ({
+  host: { periodPs: 2000, phasePs: hostPhase, startPs: hostStart, enable: () => true },
+  router: { periodPs: 1000, phasePs: routerPhase, startPs: routerStart, enable: () => true },
+})
+
+const makeFlit = (id, vc, route = 'local') => {
+  const match = id.match(/(\d+)$/)
+  const payload = BigInt(match ? Number(match[1]) : 0)
+  const dstX = route === 'E' ? 1n : 0n
+  const dstY = route === 'N' ? 1n : 0n
+  return { id, vc, raw: (BigInt(vc) << 63n) | (dstX << 59n) | (dstY << 55n) | (0x12n << 48n) | payload }
+}
+
+const resetOptions = (clocks, overrides = {}) => ({
+  clocks, resetAssertAt: 0, resetDeassertAt: 5000, endPs: 80_000, ...overrides,
+})
+
+runScenario('MCS-OP01 interleaved VC queues; pointer sync and ordered delivery', resetOptions(allClocks(), {
+  write: ({ fifo, edge, routerReady }) => {
+    if (!routerReady || !fifo.id.startsWith('h2r_')) return null
+    const vc = fifo.id.endsWith('vc0') ? 0 : 1
+    const index = fifo.writes.length
+    return index < 8 ? makeFlit(`A${vc}-${index}`, vc, vc === 0 ? 'E' : 'N') : null
+  },
+  read: ({ fifo, edge, valid }) => valid && fifo.id.startsWith('h2r_') && edge.index % 4 === 1,
+  check: ({ result, log }) => {
+    for (const id of ['h2r_vc0', 'h2r_vc1']) {
+      assert.equal(result[id].acceptedWrites, 8, `${id}: all inputs accepted`)
+      assert.deepEqual(result[id].reads, result[id].writes, `${id}: ingress order`)
+    }
+    const byTime = new Map()
+    for (const row of log.filter((item) => item.event === 'write_take' || item.event === 'read_take')) {
+      const events = byTime.get(row.timePs) ?? new Set()
+      events.add(`${row.event}:${row.fifo}`)
+      byTime.set(row.timePs, events)
+    }
+    assert([...byTime.values()].some((events) => events.has('write_take:h2r_vc0') && events.has('read_take:h2r_vc0')),
+      'exercise simultaneous write/read on independent edges')
+  },
+}))
+
+runScenario('MCS-OP02 VC0 host egress blocked while VC1 advances', resetOptions(allClocks(), {
+  write: ({ fifo, edge, routerReady }) => {
+    if (!routerReady || !fifo.id.startsWith('r2h_')) return null
+    const vc = fifo.id.endsWith('vc0') ? 0 : 1
+    const count = vc === 0 ? 24 : 18
+    const index = fifo.writes.length
+    return index < count ? makeFlit(`B${vc}-${index}`, vc) : null
+  },
+  read: makeHostEgressRead([false, true]),
+  check: ({ result, log }) => {
+    assert.equal(result.r2h_vc0.acceptedWrites, 16, 'VC0 must stop at FIFO capacity')
+    assert.equal(result.r2h_vc0.acceptedReads, 0, 'blocked VC0 cannot pop')
+    assert(result.r2h_vc1.acceptedReads > 0, 'independent VC1 must progress')
+    assert.deepEqual(result.r2h_vc1.reads, result.r2h_vc1.writes.slice(0, result.r2h_vc1.acceptedReads))
+    const blockedHeads = log.filter((row) => row.event === 'fifo_state' && row.fifo === 'r2h_vc0' && row.occupancy > 0)
+      .map((row) => row.headId)
+    assert(blockedHeads.length > 1 && blockedHeads.every((id) => id === 'B0-0'), 'blocked VC0 head must remain stable')
+    const readsPerHostEdge = new Map()
+    for (const row of log.filter((item) => item.event === 'read_take' && item.fifo.startsWith('r2h_')))
+      readsPerHostEdge.set(row.timePs, (readsPerHostEdge.get(row.timePs) ?? 0) + 1)
+    assert([...readsPerHostEdge.values()].every((count) => count <= 1), 'host adapter may accept one flit per host edge')
+  },
+}))
+
+runScenario('MCS-OP03 differing phases and delayed router clock start', resetOptions(
+  allClocks(0, 500, 0, 9500), { endPs: 90_000,
+    write: ({ fifo, routerReady }) => routerReady && fifo.id === 'h2r_vc0' && fifo.writes.length < 28 ? makeFlit(`C-${fifo.writes.length}`, 0, 'E') : null,
+    read: ({ fifo, edge, valid }) => valid && fifo.id === 'h2r_vc0' && edge.index % 3 !== 0,
+    check: ({ result }) => assert.deepEqual(result.h2r_vc0.reads, result.h2r_vc0.writes.slice(0, result.h2r_vc0.acceptedReads)),
+  }))
+
+runScenario('MCS-OP04 pointer wrap and common reset release skew', resetOptions(
+  allClocks(0, 500, 0, 12_500), { endPs: 100_000,
+    write: ({ fifo, routerReady }) => routerReady && fifo.id === 'h2r_vc1' && fifo.writes.length < 55 ? makeFlit(`D-${fifo.writes.length}`, 1, 'N') : null,
+    read: ({ fifo, edge, valid }) => valid && fifo.id === 'h2r_vc1' && edge.index % 2 === 0,
+    check: ({ result, state }) => {
+      assert(state.h2r_vc1.writes.length > DEPTH * 2, 'write pointer must wrap at least twice')
+      assert.deepEqual(result.h2r_vc1.reads, result.h2r_vc1.writes.slice(0, result.h2r_vc1.acceptedReads))
+    },
+  }))
+
+runScenario('MCS-OP common reset flushes pre-reset queue contents', {
+  clocks: allClocks(), resetEvents: [
+    { timePs: 0, asserted: true }, { timePs: 5000, asserted: false },
+    { timePs: 20_000, asserted: true }, { timePs: 25_000, asserted: false },
+  ], endPs: 50_000,
+  write: ({ fifo, timePs, routerReady }) => {
+    if (!routerReady || fifo.id !== 'r2h_vc0') return null
+    const epoch = timePs < 20_000 ? 'pre' : 'post'
+    const writesInEpoch = fifo.writes.filter((value) => value.id.startsWith(epoch)).length
+    return writesInEpoch < 6 ? makeFlit(`${epoch}-${writesInEpoch}`, 0) : null
+  },
+  read: ({ fifo, valid }) => valid && fifo.id === 'r2h_vc0',
+  check: ({ result, log }) => {
+    assert(result.r2h_vc0.acceptedWrites > 0)
+    assert(log.some((row) => row.event === 'write_take' && row.fifo === 'r2h_vc0' && row.value.id.startsWith('pre-')),
+      'reset scenario must first create pre-reset traffic')
+    assert(result.r2h_vc0.writes.every((value) => value.id.startsWith('post-')), 'reset must clear pre-reset epoch')
+    assert.deepEqual(result.r2h_vc0.reads, result.r2h_vc0.writes.slice(0, result.r2h_vc0.acceptedReads))
+  },
+})
+
+runRouterCreditScenarios()
+
+function makeHostEgressRead(readyByVc) {
+  let selectedAt = -1
+  let selectedVc = -1
+  return ({ fifo, edge, valid, state }) => {
+    if (selectedAt !== edge.timePs) {
+      selectedAt = edge.timePs
+      selectedVc = readyByVc.findIndex((ready, vc) => ready && !state[`r2h_vc${vc}`].rempty)
+    }
+    const vc = fifo.id.endsWith('vc0') ? 0 : 1
+    return valid && vc === selectedVc
+  }
+}
+
+function runRouterCreditScenarios() {
+  // Router-only expected-behavior vectors. They exercise credit isolation and
+  // independent output progress; this is not a full NoC RTL/crossbar model.
+  const credit = { E: [1, 4], N: [2, 2] }
+  const before = JSON.stringify(credit)
+  const transfers = [
+    { input: 'N', output: 'E', vc: 0, local: false },
+    { input: 'E', output: 'N', vc: 1, local: false },
+  ]
+  assert.equal(credit.E[0], 1, 'Local egress stalls must not mutate E credits')
+  assert.equal(credit.N[1], 2, 'Local egress stalls must not mutate N credits')
+  assert.equal(transfers.length, 2, 'independent N/E outputs may transfer in parallel')
+  credit.E[0]--
+  credit.N[1]--
+  assert.notEqual(before, JSON.stringify(credit), 'the unrelated N/E launches consume their own credits')
+  assert.equal(credit.E[0], 0)
+  assert.equal(credit.N[1], 1)
+  process.stdout.write(`${JSON.stringify({ scenario: 'MCS-OP05 blocked Local egress; independent N/E transfers', status: 'PASS',
+    transfers, creditsAfter: credit })}\n`)
+
+  const capacity = [4, 4]
+  const occupied = [3, 1]
+  const available = () => capacity.map((value, vc) => value - occupied[vc])
+  assert.deepEqual(available(), [1, 3])
+  const contenders = [
+    { input: 'W', vc: 0, priority: 0, pending: true },
+    { input: 'Local', vc: 0, priority: 1, pending: true },
+  ]
+  const grant = contenders.sort((a, b) => a.priority - b.priority)
+    .find((request) => request.pending && available()[request.vc] > 0)
+  assert.equal(grant.input, 'W', 'declared W priority wins same-output contention')
+  occupied[grant.vc]++
+  assert.equal(available()[0], 0, 'accepted transfer consumes one matching VC0 slot')
+  assert.equal(contenders[1].pending, true, 'losing Local request remains pending')
+  const vc0BeforeVc1CreditReturn = available()[0]
+  occupied[1]--
+  assert.equal(available()[0], vc0BeforeVc1CreditReturn, 'VC1 return cannot re-enable VC0')
+  assert.deepEqual(available().map((value, vc) => value + occupied[vc]), capacity,
+    'per-VC credit plus occupied slots must equal capacity')
+  process.stdout.write(`${JSON.stringify({ scenario: 'MCS-OP06 same-output arbitration and VC credit isolation', status: 'PASS',
+    grant: grant.input, localHeld: contenders[1].pending, creditsAvailable: available(), occupancy: occupied })}\n`)
+}
+

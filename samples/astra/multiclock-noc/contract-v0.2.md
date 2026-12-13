@@ -55,7 +55,7 @@ The two-stage Gray-pointer synchronizer, local full/empty generation, and accept
 This contract resolves the proposed interface/data/reset choices only. Remaining work before Circuit IR:
 
 - independently review the stated Local ready/valid adapter against the NOC5 credit boundary and check that the reduced-router behavior is internally consistent;
-- build an event-level reference model for both clocks, Gray pointer synchronization, reset-busy, FIFO occupancy, and router grants; verify the six cases above;
+- extend the current [`event-model.mjs`](event-model.mjs) from FIFO/CDC cases and isolated credit vectors into one composed route/arbitration/FIFO event model, then verify all six cases above;
 - expand the complete resource and per-Net inventory, then verify the planned leaf count rather than relying on the old ~129 estimate;
 - generate bridge-detail, N/E/Local-router-detail, top-level subsystem, and combined operation views with the standard CLI; report validator coverage and visual review separately;
 - keep CDC MTBF, RAM macro choice, physical dimensions, and timing closure explicitly outside this synthetic result until implementation-specific parameters exist.

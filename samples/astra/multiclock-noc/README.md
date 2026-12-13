@@ -21,10 +21,12 @@ The candidate is informed by the repository's synthetic NOC5 design and the AFIF
 - [`resource-table.json`](resource-table.json): planned inventory and unverified counts.
 - [`connectivity.json`](connectivity.json): interface-level nets; full internal hierarchy is still pending.
 - [`operation-scenarios.md`](operation-scenarios.md): required combined traffic and backpressure cases.
+- [`event-model.mjs`](event-model.mjs): executable reference model for the selected logical FIFO/CDC contract and limited router-credit vectors.
+- [`model-results.md`](model-results.md): scope, reproduction command, observed results, and coverage gaps.
 - [`assumptions.json`](assumptions.json): selected proposal values and remaining evidence gaps.
 - [`references.md`](references.md): repository sources and external design references.
 - [`design-review.json`](design-review.json): blockers preventing Circuit IR and diagram generation.
 
 ## Reproduction state
 
-There is no generation command yet because there is no `circuit.json`. Next, independently review the Local adapter, build and check the two-clock event model, then produce a complete hierarchy/Net inventory. Any later generated artifact must record the then-current harness commit, exact input hash, and separate correctness, rule-coverage and visual judgments.
+There is no generation command yet because there is no `circuit.json`. Re-run the scoped reference model with `node samples/astra/multiclock-noc/event-model.mjs --log-dir=samples/astra/multiclock-noc/model-logs`; results are summarized in `model-results.md`. The model covers FIFO/CDC transactions and isolated N/E credit vectors, but not a complete router/crossbar cycle implementation. Independent protocol review of the Local adapter and full router behavior remain pending before producing Circuit IR. Any later generated artifact must record the then-current harness commit, exact input hash, and separate correctness, rule-coverage and visual judgments.
