@@ -11,7 +11,7 @@
 
 1. 入力例が、回路設計ではなく説明したい処理・信号経路を軸に構成されている例がある（Circuit IR／サンプル作成）。
 2. 配置エンジンは表示対象のデータ・アドレスNetからDAG状の層を作り、左から右へ配置する。フィードバック辺を除いた最長路で層を決める（Layout）。
-3.制御Netは描画だけでなく、配置・構造認識に渡すNet集合からも除外される（View／配置入力）。
+3. 制御Netは描画だけでなく、配置・構造認識に渡すNet集合からも除外される（View／配置入力）。
 4. Rendererは専用記号の一部を除き、`switch`、`compute` 等も色付き矩形で描く（記号／Renderer）。
 5. 現行のHard Gateと大半の自動規則は接続・幅・重なり・幾何を検査するが、「共有ハードウェア資源の関係を設計者が読めるか」「処理工程を資源に誤変換していないか」は自動判定しない（Validator／Reviewer）。
 
@@ -99,4 +99,4 @@
 
 ## 8. ClaudeへのIssue要求
 
-本書の結論を元に、実装側ではまず (1) 全Net意味グラフをView filteringから独立させる設計、(2) 構造解析をLayout candidate generationにつなぐ契約、(3) resource-roleを含むIR source traceability、(4) image-only reviewer readbackとIR照合、の実装案と互換影響をIssueで合意する。配置・配線の重み調整や個別L2座標編集は、この根本層の計画後に評価する。
+実装追跡Issue: [#32](https://github.com/yn217/Semiconductor-Diagram-Harness/issues/32)。まず (1) 全Net意味グラフをView filteringから独立させる設計、(2) 構造解析をLayout candidate generationにつなぐ契約、(3) resource-roleを含むIR source traceability、(4) image-only reviewer readbackとIR照合、の実装案と互換影響を合意する。配置・配線の重み調整や個別L2座標編集は、この根本層の計画後に評価する。
