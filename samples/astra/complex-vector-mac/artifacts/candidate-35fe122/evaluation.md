@@ -35,20 +35,26 @@ The geometry score is 19.42/35 with 17 crossings, 83 bends, area 2,957,262, aspe
 
 ## Independent visual review
 
-This is a separate image review from generation, performed against the emitted PNGs. It is not a second-model review.
+A separate reviewer received only the four PNGs and no source, IR, or specification. From pixels alone, the reviewer correctly identified the eight lane datapaths, shared weight path, per-lane accumulation feedback, four/two/one reduction stages, result queue and output. This is a meaningful readback of the visible architecture, not proof of electrical correctness.
 
-- The base diagram identifies the 8 parallel MAC lanes, both local operand stores per lane, lane-local multiply/accumulate feedback, balanced reduction tree, quantize/result queue, and external result path.
-- It is extremely wide and has large blank margins. At overview scale, lane labels and bus widths are small; reading an individual lane requires zooming.
+- `IssueOperands`: the 1/2/3 transfer phases are mostly traceable, though the shared coefficient broadcast is less clear where its trunk fans out to the multiplier lanes.
+- `MultiplyAccumulate`: product register, accumulator adder/write and prior-state feedback are traceable in the lane rows. The repeated markers show a common phase order, not per-lane timing.
+- `ReduceRetire`: reduction and retirement order is identifiable. The reviewer noted the densest attribution region is where accumulator routes converge on the pair-sum leaves and where step markers approach labels.
+- Across all views, base datapath topology and relative placement appear consistent; operation canvases are taller because captions/step lists are appended below. The reviewer found no obvious block clipping. At whole-canvas scale, bus labels/footer are small; shared-weight and accumulator-to-reduction paths require extra visual search.
+
+This independent image-only readback is stronger than the generator's own review, but it does not satisfy RTL or source-IR semantic review.
+
+- The base is extremely wide with large blank margins. At whole-canvas fit, lane labels, bus widths, and the footer become small, although the reviewer could reconstruct the architecture from the images.
 - Shared weight routing and lane feedback create long trunks and many bends. Lane rows are not fully identical in route geometry, consistent with the `LC-001` failure.
-- `IssueOperands` is comprehensible at overview scale as three numbered phases, but most of the circuit is intentionally faded and the numbered annotations are detached from a precise timeline.
-- `MultiplyAccumulate` highlights product, feedback, and accumulator-write paths on the same background, but the orange numbered markers repeat across eight lanes. The shared phase order is visible; per-lane state/timing is not represented.
-- `ReduceRetire` makes the reduction tree and output chain easier to follow, but its numbered markers and highlighted routes are crowded around lane 3/4 and the tree boundary.
-- The operation descriptions are rendered below the base diagram, increasing total image height and separating captions from the circuitry. The background is fixed, but these are still explanatory overlays rather than trace-bound simulation views.
+- `IssueOperands` communicates the three phases; the shared coefficient broadcast fanout is the least direct path to follow.
+- `MultiplyAccumulate` keeps the accumulator-feedback cycle visible and is relatively easy to trace, though repeated step numbers are phase labels rather than lane-specific sampled timing.
+- `ReduceRetire` shows the output reduction order, with the greatest visual density around accumulator fan-in and the pair/group boundary.
+- Operation descriptions below the base increase total canvas height but remain visible. The fixed geometry is useful; the content remains an explanatory sequence rather than a trace-bound simulation view.
 
 Images: [base preview](preview.png), [IssueOperands](overlays/op-IssueOperands.png), [MultiplyAccumulate](overlays/op-MultiplyAccumulate.png), [ReduceRetire](overlays/op-ReduceRetire.png). Source: [Circuit IR](circuit.json), [Operation IR input](operations.json), [layout](layout.json), [validator report](review.md), [full validation](validation.json), [run manifest](manifest.json).
 
 ## Limits and follow-up
 
-This evaluation uses the saved VMAC8 fixture and candidate generator. It is not a new simulation run and proves no RTL timing/state values. Overlay events are generic transfer steps identified by Net IDs, without timestamps, sampled register/FIFO values, or trace provenance. A future layout replacement must retain the semantic references and regenerate overlays from the same Operation IR; only the current candidate's fixed-layout render has been observed. A second independent reviewer and a layout-change replay remain outstanding.
+This evaluation uses the saved VMAC8 fixture and candidate generator. It is not a new simulation run and proves no RTL timing/state values. Overlay events are generic transfer steps identified by Net IDs, without timestamps, sampled register/FIFO values, or trace provenance. A future layout replacement must retain the semantic references and regenerate overlays from the same Operation IR; only the current candidate's fixed-layout render has been observed. A layout-change replay remains outstanding.
 
 Reusable finding: keep Operation IR bound to semantic identifiers and a layout identity; render visual state changes on a shared base without restating circuit structure. Next improvements should address typed/time-stamped trace mapping, repeated-lane layout consistency, density/scale and marker placement, then rerun the same fixture and review the same three states.
