@@ -11,6 +11,10 @@ const validateSchema = ajv.compile(schema)
 const endpoint = (e) => `${e.instance_id ?? '@'}.${e.port_id}`
 const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
 const outputs = []
+const requestedPlans = process.argv.slice(2)
+const planPaths = requestedPlans.length
+  ? requestedPlans.map((file) => path.resolve(root, file))
+  : fs.readdirSync(dir).filter((file) => file.endsWith('.json') && file !== 'plan.schema.json').sort().map((file) => path.join(dir, file))
 
 function assert(ok, message) {
   if (!ok) throw new Error(message)
@@ -24,8 +28,8 @@ function walkCoordinates(value, trail = '$') {
   }
 }
 
-for (const filename of ['l2-overview.json', 'dma-overview.json']) {
-  const planPath = path.join(dir, filename)
+for (const planPath of planPaths) {
+  const filename = path.relative(root, planPath)
   const planBytes = fs.readFileSync(planPath)
   const plan = JSON.parse(planBytes)
   assert(validateSchema(plan), `${filename}: schema errors ${JSON.stringify(validateSchema.errors)}`)
@@ -53,6 +57,14 @@ for (const filename of ['l2-overview.json', 'dma-overview.json']) {
     for (const id of group.members) assert(instances.has(id), `${filename}: group ${group.id} references unknown instance ${id}`)
   }
 
+  const boundaryIds = new Set()
+  const modulePortIds = new Set(module.ports.map((port) => port.id))
+  for (const group of plan.boundary_groups) {
+    assert(!boundaryIds.has(group.id), `${filename}: duplicate boundary group ${group.id}`)
+    boundaryIds.add(group.id)
+    for (const id of group.port_ids) assert(modulePortIds.has(id), `${filename}: boundary group ${group.id} references unknown module port ${id}`)
+  }
+
   const arrays = new Map()
   const arrayIndex = new Map()
   for (const array of plan.arrays) {
@@ -72,7 +84,7 @@ for (const filename of ['l2-overview.json', 'dma-overview.json']) {
     assert(types.size === 1, `${filename}: ${array.id} contains unlike resource types ${[...types].join(', ')}`)
   }
 
-  const knownLayoutRefs = new Set([...instances.keys(), ...groupIds, ...arrays.keys()])
+  const knownLayoutRefs = new Set([...instances.keys(), ...groupIds, ...arrays.keys(), ...boundaryIds])
   for (const relation of plan.relations) {
     assert(knownLayoutRefs.has(relation.subject), `${filename}: relation has unknown subject ${relation.subject}`)
     assert(knownLayoutRefs.has(relation.object), `${filename}: relation has unknown object ${relation.object}`)
@@ -114,7 +126,9 @@ for (const filename of ['l2-overview.json', 'dma-overview.json']) {
   }
 
   const resolvedNets = []
-  for (const [className, ids] of [['singleton', plan.singleton_nets], ['hidden_semantic', plan.hidden_semantic_nets]]) {
+  const hiddenByKind = module.nets.filter((net) => (plan.hidden_semantic_kinds ?? []).includes(net.kind)).map((net) => net.id)
+  const allHiddenIds = [...plan.hidden_semantic_nets, ...hiddenByKind]
+  for (const [className, ids] of [['singleton', plan.singleton_nets], ['hidden_semantic', allHiddenIds]]) {
     for (const id of ids) {
       const net = nets.get(id)
       assert(net, `${filename}: ${className} references unknown Net ${id}`)
@@ -136,6 +150,7 @@ for (const filename of ['l2-overview.json', 'dma-overview.json']) {
     source_nets: module.nets.length,
     resource_roles_resolved: roleIds.length,
     functional_groups: plan.functional_groups.length,
+    boundary_groups: plan.boundary_groups.map((group) => ({ id: group.id, port_ids: group.port_ids })),
     repeated_arrays: plan.arrays.map((array) => ({ id: array.id, members: array.members.map((m) => [m.instance_id, m.index]) })),
     interface_families: resolvedFamilies,
     singleton_or_hidden_nets: resolvedNets,

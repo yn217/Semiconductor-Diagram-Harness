@@ -4,7 +4,7 @@
   "title": "Diagram Planning experiment contract",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "id", "source", "view", "resource_roles", "functional_groups", "arrays", "relations", "interfaces", "singleton_nets", "hidden_semantic_nets", "route_zones"],
+  "required": ["schema_version", "id", "source", "view", "resource_roles", "functional_groups", "boundary_groups", "arrays", "relations", "interfaces", "singleton_nets", "hidden_semantic_nets", "route_zones"],
   "properties": {
     "schema_version": { "const": "diagram-planning-experiment/0.1" },
     "id": { "type": "string", "minLength": 1 },
@@ -39,6 +39,13 @@
         "type": "object", "additionalProperties": false,
         "required": ["id", "purpose", "members"],
         "properties": { "id": { "type": "string" }, "purpose": { "type": "string" }, "members": { "type": "array", "items": { "type": "string" }, "minItems": 2 } }
+      }
+    },
+    "boundary_groups": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "purpose", "port_ids"],
+        "properties": { "id": { "type": "string" }, "purpose": { "type": "string" }, "port_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 } }
       }
     },
     "arrays": {
@@ -83,6 +90,7 @@
     },
     "singleton_nets": { "type": "array", "items": { "type": "string" } },
     "hidden_semantic_nets": { "type": "array", "items": { "type": "string" } },
+    "hidden_semantic_kinds": { "type": "array", "items": { "enum": ["data", "address", "control", "clock", "reset"] } },
     "route_zones": {
       "type": "array", "items": {
         "type": "object", "additionalProperties": false,

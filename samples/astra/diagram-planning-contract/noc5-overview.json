@@ -1,0 +1,73 @@
+{
+  "schema_version": "diagram-planning-experiment/0.1",
+  "id": "noc5-router-overview",
+  "source": {
+    "path": "samples/astra/noc5-7db6dc7/artifacts/top/circuit.json",
+    "sha256": "cd9678652e8e1cab4a0a776da37aabb57f76ee87c38eb022f8ec0f54572dc921",
+    "revision": "noc5v2-1",
+    "module_id": "NOC5",
+    "origin": "ai-authored"
+  },
+  "view": {
+    "purpose": "Show five directional ports, repeated input/output units, and the shared allocation and switch traversal core",
+    "audience": "NoC architecture and RTL reviewers",
+    "scope": "NOC5 top module; allocator and InputUnit/OutputUnit internals are separate detail views",
+    "abstraction": "Keep the data plane as four indexed five-port interface families; retain all control Nets in the semantic graph while hiding their wires in this view"
+  },
+  "resource_roles": [
+    { "instance_id": "coord", "role": "coordinate register", "basis": "IR" },
+    { "instance_id": "va", "role": "shared virtual-channel allocation stage", "basis": "IR" },
+    { "instance_id": "sa", "role": "shared switch allocation stage", "basis": "IR" },
+    { "instance_id": "xbar", "role": "five-input by five-output switch traversal crossbar", "basis": "IR" },
+    { "instance_id": "iuN", "role": "north input unit", "basis": "IR" },
+    { "instance_id": "iuE", "role": "east input unit", "basis": "IR" },
+    { "instance_id": "iuS", "role": "south input unit", "basis": "IR" },
+    { "instance_id": "iuW", "role": "west input unit", "basis": "IR" },
+    { "instance_id": "iuL", "role": "local input unit", "basis": "IR" },
+    { "instance_id": "ouN", "role": "north output unit", "basis": "IR" },
+    { "instance_id": "ouE", "role": "east output unit", "basis": "IR" },
+    { "instance_id": "ouS", "role": "south output unit", "basis": "IR" },
+    { "instance_id": "ouW", "role": "west output unit", "basis": "IR" },
+    { "instance_id": "ouL", "role": "local output unit", "basis": "IR" }
+  ],
+  "functional_groups": [
+    { "id": "input_units", "purpose": "Per-direction receive, buffering and route computation", "members": ["iuN", "iuE", "iuS", "iuW", "iuL"] },
+    { "id": "output_units", "purpose": "Per-direction transmit, VC state and credit counters", "members": ["ouN", "ouE", "ouS", "ouW", "ouL"] },
+    { "id": "allocation_and_traversal", "purpose": "Shared VA/SA allocation and crossbar traversal", "members": ["coord", "va", "sa", "xbar"] }
+  ],
+  "boundary_groups": [
+    { "id": "receive_ports", "purpose": "Flit ingress from all five directions", "port_ids": ["rxN", "rxE", "rxS", "rxW", "rxL"] },
+    { "id": "transmit_ports", "purpose": "Flit egress to all five directions", "port_ids": ["txN", "txE", "txS", "txW", "txL"] },
+    { "id": "credit_inputs", "purpose": "Neighbor credit availability", "port_ids": ["cinN", "cinE", "cinS", "cinW", "cinL"] },
+    { "id": "credit_outputs", "purpose": "Returned credits to neighbors", "port_ids": ["coutN", "coutE", "coutS", "coutW", "coutL"] },
+    { "id": "coordinate_input", "purpose": "Router coordinate input", "port_ids": ["coord_in"] }
+  ],
+  "arrays": [
+    { "id": "input_array", "members": [{ "instance_id": "iuN", "index": 0 }, { "instance_id": "iuE", "index": 1 }, { "instance_id": "iuS", "index": 2 }, { "instance_id": "iuW", "index": 3 }, { "instance_id": "iuL", "index": 4 }], "order": "explicit_member_order", "layout_intent": "Preserve compass/local port order and align each member with its boundary and crossbar input" },
+    { "id": "output_array", "members": [{ "instance_id": "ouN", "index": 0 }, { "instance_id": "ouE", "index": 1 }, { "instance_id": "ouS", "index": 2 }, { "instance_id": "ouW", "index": 3 }, { "instance_id": "ouL", "index": 4 }], "order": "explicit_member_order", "layout_intent": "Preserve matching output index and align each member with its crossbar output and boundary" }
+  ],
+  "relations": [
+    { "kind": "left_of", "subject": "input_units", "object": "xbar", "reason": "Flits enter the shared crossbar from the input units" },
+    { "kind": "right_of", "subject": "output_units", "object": "xbar", "reason": "Crossbar outputs feed the corresponding output units" },
+    { "kind": "near", "subject": "va", "object": "input_units", "reason": "VC requests originate from input units" },
+    { "kind": "near", "subject": "sa", "object": "xbar", "reason": "Switch grants select crossbar traversal" },
+    { "kind": "near", "subject": "output_units", "object": "sa", "reason": "Credit availability participates in switch allocation" },
+    { "kind": "align_with", "subject": "input_units", "object": "output_units", "reason": "Maintain the port index mapping while allowing a two-dimensional router floorplan" },
+    { "kind": "near", "subject": "coordinate_input", "object": "va", "reason": "Coordinate state informs route computation and VC allocation" }
+  ],
+  "interfaces": [
+    { "id": "flit_ingress", "purpose": "Five independent external receive flits to matching InputUnits", "display": "indexed_bundle", "electrical_join": false, "members": [{ "net_id": "rxN", "index": 0 }, { "net_id": "rxE", "index": 1 }, { "net_id": "rxS", "index": 2 }, { "net_id": "rxW", "index": 3 }, { "net_id": "rxL", "index": 4 }] },
+    { "id": "crossbar_inputs", "purpose": "Per-port buffered flits into matching crossbar inputs", "display": "indexed_bundle", "electrical_join": false, "members": [{ "net_id": "xinN", "index": 0 }, { "net_id": "xinE", "index": 1 }, { "net_id": "xinS", "index": 2 }, { "net_id": "xinW", "index": 3 }, { "net_id": "xinL", "index": 4 }] },
+    { "id": "crossbar_outputs", "purpose": "Per-output crossbar flits to matching OutputUnits", "display": "indexed_bundle", "electrical_join": false, "members": [{ "net_id": "xoN", "index": 0 }, { "net_id": "xoE", "index": 1 }, { "net_id": "xoS", "index": 2 }, { "net_id": "xoW", "index": 3 }, { "net_id": "xoL", "index": 4 }] },
+    { "id": "flit_egress", "purpose": "OutputUnit flits to matching external transmit ports", "display": "indexed_bundle", "electrical_join": false, "members": [{ "net_id": "txN", "index": 0 }, { "net_id": "txE", "index": 1 }, { "net_id": "txS", "index": 2 }, { "net_id": "txW", "index": 3 }, { "net_id": "txL", "index": 4 }] }
+  ],
+  "singleton_nets": [],
+  "hidden_semantic_nets": [],
+  "hidden_semantic_kinds": ["control"],
+  "route_zones": [
+    { "interface_id": "flit_ingress", "between": ["receive_ports", "input_array"], "intent": "Keep the five external ingress lanes ordered and distinct" },
+    { "interface_id": "crossbar_inputs", "between": ["input_array", "xbar"], "intent": "Reserve five separately indexed paths into the shared crossbar" },
+    { "interface_id": "crossbar_outputs", "between": ["xbar", "output_array"], "intent": "Reserve five separately indexed paths out of the shared crossbar" },
+    { "interface_id": "flit_egress", "between": ["output_array", "transmit_ports"], "intent": "Keep the output direction and external port index explicit" }
+  ]
+}

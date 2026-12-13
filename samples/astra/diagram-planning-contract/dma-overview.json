@@ -41,6 +41,7 @@
     { "id": "read_fabric", "purpose": "Shared read request, command, return queue and response steering", "members": ["ar", "rq", "r", "rd"] },
     { "id": "write_fabric", "purpose": "Shared write beat arbitration, command and response steering", "members": ["wa", "wq", "b", "bd"] }
   ],
+  "boundary_groups": [],
   "arrays": [
     { "id": "descriptor_array", "members": [{ "instance_id": "desc0", "index": 0 }, { "instance_id": "desc1", "index": 1 }], "order": "ascending_index", "layout_intent": "Align repeated descriptor queues with their own channel resources" },
     { "id": "issue_array", "members": [{ "instance_id": "a0", "index": 0 }, { "instance_id": "a1", "index": 1 }], "order": "ascending_index", "layout_intent": "Keep each address generator adjacent to its descriptor and channel datapath" },
