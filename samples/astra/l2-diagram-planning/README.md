@@ -28,6 +28,10 @@ The PR #15 Indexed Bundle result is a separate same-Circuit-IR comparison with a
 
 The engine-free overview here changes the representation level. Compare it with the engine detail image and the indexed rendering as **different view purposes**, not as geometry-only candidates. Do not call it a design-ready detailed schematic until an independent reader can recover its scope, four transfer families, member mapping, shared-resource roles, and singleton links, and can open the Bank detail view for internal logic.
 
+`artifacts/direct-array-macro-overview-v1/` adds a second architecture overview representation using one Bank Array macro glyph with indexed rows, alongside `artifacts/direct-plan-overview/`, which shows four Bank cards. Its source Net/member/index coverage is exact (22/22), and it received an independent image-only conditional pass for overview use. The image alone does not identify each member endpoint; the sidecar does. This is a representation comparison, not a side-by-side ranking or proof that the harness can choose/execute such views.
+
+[`representation-comparison.md`](representation-comparison.md) compares those two overview abstractions with the existing individual-Net grid, including a separate blind readback of that grid. It records differences in visible scope and why routing metrics cannot rank an overview against a detailed individual-Net image.
+
 ## Plan v2 and same-source comparison
 
 `plan-v2.json` makes the audience, top-level scope, 2×2 Bank array, visual-only four-family bundles, singleton links, symbol evidence, and label policy explicit. `render-plan-v2.mjs` checks the exact same L2C-1 Circuit IR hash and emits a direct SVG/PNG plus bijective `view-map.json` and `validation.json` under `artifacts/direct-overview-v2/`.

@@ -456,3 +456,13 @@ Production auto placerは21 candidateすべてでroute/overlap failureしPNGを�
 ### 現時点で未実施
 
 上記は比較・受入仕様であり、4画像の生成metadata再取得、同一scopeの複数表現生成、AI直接作図とPlan-guided Engineのmatched comparison、あるいは自律的な表現選択の実装を意味しない。既存L2 direct overviewは一つのarchitecture overview候補、既存Engineは当該top-level回路をrenderできず、同条件の品質比較は未成立である。Issue #32/#34の実装追跡へこの表現選択段階と受入条件を引き渡す。
+
+## 22. Bank Array macroと個別カードのoverview表現比較（2026-12-13）
+
+同一L2C-1 Circuit IR（SHA-256 `74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3`）から、4 Bankを一つのBank Array macro glyphと4つのindexed rowで表すoverview候補を追加した。Generator: `samples/astra/l2-diagram-planning/render-bank-array-macro-overview.mjs`; artifact: [`direct-array-macro-overview-v1`](../../samples/astra/l2-diagram-planning/artifacts/direct-array-macro-overview-v1/README.md)。候補画像 SHA-256 `CA952171C62771E0D8C26BC6B6CF54412A768666FC7288B658D77E9787AA3E7A`。
+
+Rendererのtargeted auditは全22 source Netを一度ずつ対応付け（16 members across four indexed families、6 singleton Nets）、family member indexがBank 0..3と一致することを確認した。`net-mapping.json`はNet ID/source/sinks/widthを保持し、bundle strokesは電気的joinではない。これはsource/endpoint照合であって、RTL/protocol correctness証明ではない。
+
+盲検のimage-only reviewは**conditional pass as architecture overview**。Bank 0..3と主要resource/転送方向が把握でき、明白な重なりはないが、各NetのBank端点・個別port配線は図だけでは復元できずsidecarが要る。幅表記`4 × 520`等はmember countとbits/memberの意味を一読で明確にする余地がある。したがってimplementation detail viewの合格ではない。
+
+この候補は既存の4-card indexed-bundle overviewと同じL2C-1/22 Net/overview purposeに対する表現差（4 resource cards対macro glyph）を追加する。既存個別Net配置候補は同じtop-level graphを個別配線する第三の表現として比較資料に残るが、layout reportのcrossing/length数値を異なる抽象図の品質順位に混ぜない。3候補のいずれも単独PNGのblind reviewを記録したが、同一Reviewerによるpairwise blind rankingや、AI選択・Plan-guided production renderingはまだない。既存Engineのtop-level失敗も解消していない。[比較記録](../../samples/astra/l2-diagram-planning/representation-comparison.md)ではscope差、readbackと不確実性を分けている。三方式を同一source/Net集合から比較したが、個別Net図とoverviewは異なる情報粒度であり、完全な同scope bake-offとはみなさない。
