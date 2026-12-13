@@ -18,6 +18,7 @@ const reply = (result, extra = {}) => process.stdout.write(JSON.stringify({ type
 if (mode === 'auth') { reply('Failed to authenticate: OAuth session expired', { is_error: true }); process.exit(1) }
 if (mode === 'hang') setTimeout(() => {}, 60000)
 else if (mode === 'malformed-once') reply(n === 1 ? 'sorry, here you go' : '{"text":"ok","tool_calls":[{"name":"finish","input":{}}]}')
+else if (mode === 'usage') { reply('Claude usage limit reached. Your limit will reset at 5pm.', { is_error: true }); process.exit(1) }
 else if (mode === 'malformed') reply('nope')
 else if (mode === 'reviewer') reply('{"verdict":"changes","answers":[],"findings":[]}')
 else reply('{"text":"ok","tool_calls":[{"name":"finish","input":{}}]}')
@@ -83,4 +84,19 @@ test('malformed output: one retry then success; two failures exit 6', () => {
 test('per-call timeout: exit 5', () => {
   const { r } = run('hang', { ...designer, timeout_ms: 1500 }, { HARNESS_AI_TIMEOUT_MS: '1500' })
   assert.equal(r.status, 5)
+})
+
+test('usage limit of the service: exit 7, own cause, no retry, attempt log on stdout', () => {
+  const { r, calls } = run('usage', designer)
+  assert.equal(r.status, 7)
+  assert.match(r.stderr, /USAGE_LIMIT/)
+  assert.equal(calls.length, 1)
+  assert.equal(JSON.parse(r.stdout).meta.attempt_log.length, 1)
+})
+
+test('effort option is passed only when set and recorded', () => {
+  assert.ok(!run('ok', designer).calls[0].args.includes('--effort'))
+  const { calls, r } = run('ok', designer, { HARNESS_CLAUDE_EFFORT: 'medium' })
+  assert.equal(calls[0].args[calls[0].args.indexOf('--effort') + 1], 'medium')
+  assert.equal(JSON.parse(r.stdout).meta.effort, 'medium')
 })

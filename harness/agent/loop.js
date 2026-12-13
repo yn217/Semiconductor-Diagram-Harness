@@ -2,7 +2,7 @@
 // states and limits, every step is persisted to OUT/manifest.json. The verdict
 // is never PASS (state DONE) without an independent review matching the
 // preview sha (orchestrator.independentReview). human_interventions is 0.
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { existsSync } from 'node:fs'
 import { Task } from './task.js'
@@ -11,23 +11,47 @@ import { independentReview } from '../orchestrator.js'
 import { toolAllowed, runReviewer } from './subagents.js'
 
 const DESIGNER_BRIEF = [
-  'You are the Designer. Draw the circuit with harness tools only. Order: read_circuit (also with {module} for detail), read_understanding, analyze (wiring facts before placing: connections, interface CANDIDATES you decide on, repeated sets with net-per-index mapping, hubs, feedback, congestion cuts when given {plan}; it never places or routes), measure (REAL box sizes w,h in px, symbol, margins; call it before planning and space boxes from these numbers: centre pitch >= w/2 + neighbour w/2 + gap, gap >= 40 plus free wire tracks of 8 px), write_concept, write_plan, plan_apply, validate, then (if rejected/unroutable) read_diagnostic and write_plan again, or finish.',
+  'You are the Designer. Draw the circuit with harness tools only. Order: read_circuit (also with {module} for detail), read_understanding, analyze (wiring facts before placing: connections, interface CANDIDATES you decide on, repeated sets with net-per-index mapping, hubs, feedback, congestion cuts when given {plan}; it never places or routes), measure (REAL box sizes w,h in px, symbol, margins; call it before planning and space boxes from these numbers: centre pitch >= w/2 + neighbour w/2 + gap, gap >= 40 plus free wire tracks of 8 px), write_concept, plan_patch (build the plan in SMALL steps: first {reset:true, patch:{schema,circuit_revision,module,strategy,intent,risk,blocks:{...}}}, then patches for relative, ports; one patch per reply, at most about 10 blocks per patch so the JSON stays short and balanced; use ONLY ids from read_circuit detail.plan_block_ids), write_plan with {} (uses the draft; or {plan} for a small plan), plan_apply, validate, then (if rejected/unroutable) read_diagnostic and write_plan again, or finish.',
   'write_plan input: {plan, candidate_id}. plan = {schema:"layout-plan/0.1", circuit_revision, module (top), candidate_id, parent:null, restart:"cold", strategy, intent, risk, blocks:{<instance id or boundary_<port id>>:{x,y} centre px}, relative:[{a,rel:"left_of|right_of|above|below|aligned_x|aligned_y",b,gap}], ports:{"<inst>.<port>":{side:"left|right|top|bottom",order:0}}}. Never put nets, widths or hierarchy in a plan (rejected). Use the measure sizes; overlaps are REJECTED with ids. measure with {plan} gives pin positions for a draft plan.',
+  'Keep every reply short (a few sentences of text, one or a few tool calls); a reply that takes too long is aborted and wastes budget.',
   'After validate, an independent reviewer (separate context, sees only the picture) may answer with findings; revise the plan accordingly or finish. Only the Coordinator issues the verdict.',
 ].join('\n')
 
 export function runAgent(circuitDir, out, opt = {}) {
-  const { model, budget = {}, review = null, maxSteps = 40, clock, reviewerModel = null, maxModelCalls = 40, modelName = null, readbackPath = join(circuitDir, 'readback.json') } = opt
-  const task = new Task(budget, clock)
-  const registry = createRegistry()
+  const { model, budget = {}, review = null, maxSteps = 40, clock, reviewerModel = null, maxModelCalls: maxCallsOpt, modelName = null, callTimeoutMs = null, resume = false, effort = null, maxConsecutiveErrors = 2, readbackPath = join(circuitDir, 'readback.json') } = opt
   mkdirSync(out, { recursive: true })
-  const ctx = { circuitDir, runDir: out, executions: 0 }
-  const t0 = Date.now()
+  const statePath = join(out, 'state.json')
+  const loaded = resume && existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : null
+  if (resume && !loaded) throw new Error('resume: no state.json in ' + out)
+  const maxModelCalls = maxCallsOpt ?? loaded?.manifest.limits.max_model_calls ?? 40
+  const task = new Task({ ...(loaded?.manifest.budget ?? {}), ...budget }, clock)
+  if (loaded) task.restore(loaded.task)
+  const registry = createRegistry()
+  if (loaded && existsSync(join(out, 'tool-log.json'))) registry.log.push(...JSON.parse(readFileSync(join(out, 'tool-log.json'), 'utf8')))
+  const ctx = { circuitDir, runDir: out, executions: 0, ...(loaded?.ctx ?? {}) }
+  const t0 = Date.now() - (loaded?.manifest.duration_ms ?? 0)
   const reviewing = !!reviewerModel && existsSync(readbackPath)
-  const cands = []
-  const manifest = { schema_version: '0.1', kind: 'agent', circuit_dir: circuitDir, model: { name: modelName ?? model.name, real_ai: model.real_ai, reported: [] }, real_ai: model.real_ai, human_interventions: 0, budget: task.budget, limits: { max_model_calls: maxModelCalls, time_ms: task.budget.time_ms }, model_calls: [], subagents: [], steps: [], candidates: [], verdict: null, reasons: [] }
-  const save = () => { manifest.task = task.snapshot(); manifest.tool_calls = registry.log.length; manifest.duration_ms = Date.now() - t0; writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n') }
+  const cands = loaded?.cands ?? []
+  const manifest = loaded?.manifest ?? { schema_version: '0.1', kind: 'agent', circuit_dir: circuitDir, model: { name: modelName ?? model.name, real_ai: model.real_ai, reported: [], effort: effort ?? 'cli-default' }, real_ai: model.real_ai, human_interventions: 0, budget: task.budget, limits: { max_model_calls: maxModelCalls, time_ms: task.budget.time_ms }, model_calls: [], errors: [], subagents: [], steps: [], candidates: [], verdict: null, reasons: [] }
+  const persist = () => writeFileSync(statePath, JSON.stringify({ manifest, task: task.snapshot(), ctx: { executions: ctx.executions, concepts: ctx.concepts, plans: ctx.plans, measures: ctx.measures, pending: ctx.pending, current: ctx.current, draft: ctx.draft }, cands, messages, finishRefusals }))
+  const save = () => { persist(); saveManifest() }
+  const saveManifest = () => { manifest.task = task.snapshot(); manifest.tool_calls = registry.log.length; manifest.duration_ms = Date.now() - t0; writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n') }
+  let messages, finishRefusals = 0
   // Every model call (designer or reviewer) goes through here: counted, timed, logged by role.
+  // Per-attempt record (also for failures): usage, duration, effort, raw reply saved size-capped (model-claude redacts paths).
+  const logAttempts = (rec, meta) => {
+    if (!meta?.attempt_log) return
+    mkdirSync(join(out, 'model-attempts'), { recursive: true })
+    rec.effort = meta.effort ?? 'unknown'
+    rec.attempts = meta.attempt_log.map((a) => {
+      const f = 'call-' + String(rec.n).padStart(2, '0') + '-attempt-' + a.attempt + '.txt'
+      writeFileSync(join(out, 'model-attempts', f), a.raw ?? '')
+      const { raw, ...rest } = a
+      return { ...rest, raw_file: 'model-attempts/' + f }
+    })
+    const u = rec.attempts.map((a) => a.usage).filter((x) => x && x !== 'unknown')
+    if (u.length) rec.tokens = { input_tokens: u.reduce((n, x) => n + x.input_tokens, 0), output_tokens: u.reduce((n, x) => n + x.output_tokens, 0) }
+  }
   const callModel = (role, m, msgs, tools, o = {}) => {
     if (manifest.model_calls.length >= maxModelCalls) throw new Error('model call limit reached (' + maxModelCalls + ')')
     const left = task.budget.time_ms - task.elapsed()
@@ -36,21 +60,37 @@ export function runAgent(circuitDir, out, opt = {}) {
     const rec = { n: manifest.model_calls.length + 1, role, duration_ms: 0, tokens: 'unknown', outcome: 'ok' }
     manifest.model_calls.push(rec)
     try {
-      const r = m.complete(msgs, tools, { ...o, role, timeout_ms: left })
+      const r = m.complete(msgs, tools, { ...o, role, timeout_ms: callTimeoutMs ? Math.min(callTimeoutMs, left) : left })
+      logAttempts(rec, r.meta)
       rec.duration_ms = Date.now() - t
       if (r.meta?.usage && r.meta.usage !== 'unknown') rec.tokens = r.meta.usage
       if (r.meta?.model && !manifest.model.reported.includes(r.meta.model)) manifest.model.reported.push(r.meta.model)
       if (r.meta?.attempts > 1) rec.cli_attempts = r.meta.attempts
       return r
-    } catch (e) { rec.duration_ms = Date.now() - t; rec.outcome = 'error: ' + e.message.slice(0, 200); throw e }
+    } catch (e) { rec.duration_ms = Date.now() - t; rec.outcome = 'error: ' + e.message.slice(0, 200); logAttempts(rec, e.meta); throw e }
   }
-  const messages = [{ role: 'user', content: 'Draw the circuit in ' + circuitDir + ' following the task states CONCEPT, PLAN, EXECUTE, REVIEW, DIAGNOSE.\n\n' + DESIGNER_BRIEF }]
-  let finishRefusals = 0
+  messages = loaded?.messages ?? [{ role: 'user', content: 'Draw the circuit in ' + circuitDir + ' following the task states CONCEPT, PLAN, EXECUTE, REVIEW, DIAGNOSE.\n\n' + DESIGNER_BRIEF }]
+  if (loaded) { finishRefusals = loaded.finishRefusals ?? 0; manifest.resumes = (manifest.resumes ?? 0) + 1; manifest.previous_stops = [...(manifest.previous_stops ?? []), { verdict: manifest.verdict, reasons: manifest.reasons }]; manifest.verdict = null; manifest.reasons = []; manifest.final_state = undefined }
+  let consecutiveErrors = 0
   let finished = false, lastValidation = null
   for (let n = 1; n <= maxSteps && !finished; n++) {
     let reply
     if (task.elapsed() > task.budget.time_ms) { manifest.reasons.push('wall-clock limit reached'); break }
-    try { reply = callModel('designer', model, messages, registry.specs()) } catch (e) { manifest.reasons.push('model error: ' + e.message); break }
+    try { reply = callModel('designer', model, messages, registry.specs()); consecutiveErrors = 0 } catch (e) {
+      // Fatal: not signed in, call/time limits. Anything else (timeout, malformed, CLI error) is recorded and the designer is told to work in smaller steps; stop after maxConsecutiveErrors in a row.
+      if (e.code === 7) { // usage limit of the model service: not the designer's fault; end resumable
+        manifest.errors.push({ call: manifest.model_calls.length, role: 'designer', kind: 'usage_limit', resumable: true, message: e.message.slice(0, 300) })
+        manifest.reasons.push('usage limit of the model service (resumable with --resume): ' + e.message.slice(0, 200))
+        break
+      }
+      const fatal = e.code === 3 || /call limit|wall-clock/.test(e.message)
+      manifest.errors.push({ call: manifest.model_calls.length, role: 'designer', kind: e.code === 5 ? 'timeout' : e.code === 6 ? 'malformed' : e.code === 3 ? 'not_signed_in' : 'error', message: e.message.slice(0, 300) })
+      consecutiveErrors++
+      if (fatal || consecutiveErrors >= maxConsecutiveErrors) { manifest.reasons.push((fatal ? 'model error: ' : consecutiveErrors + ' consecutive model errors, last: ') + e.message); break }
+      messages.push({ role: 'user', content: '[harness] Your last reply failed (' + manifest.errors.at(-1).kind + '; it was discarded). Reply much shorter and work in smaller steps: one small tool call per reply (e.g. plan_patch with only blocks, then one with relative, then ports, then write_plan {}); keep text to one sentence. [Remaining: model calls ' + (maxModelCalls - manifest.model_calls.length) + ']' })
+      save()
+      continue
+    }
     if (!reply.tool_calls.length) { manifest.reasons.push('model made no tool call'); break }
     messages.push({ role: 'assistant', content: reply.text, tool_calls: reply.tool_calls })
     const notes = []
@@ -102,6 +142,7 @@ export function runAgent(circuitDir, out, opt = {}) {
     }
     for (const n of notes) messages.push({ role: 'user', content: n })
   }
+  persist() // resumable state is the last non-terminal one
   // Final verdict by the Coordinator, never by the model. Best candidate: fewest
   // MUST failures, then reviewer approval, then readback accuracy, then latest.
   let verdict = 'BLOCKED'
@@ -125,6 +166,6 @@ export function runAgent(circuitDir, out, opt = {}) {
   manifest.verdict = verdict
   task.state = verdict === 'PASS' ? 'DONE' : verdict
   manifest.final_state = task.state
-  save()
+  saveManifest()
   return manifest
 }

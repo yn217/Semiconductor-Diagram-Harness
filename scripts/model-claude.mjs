@@ -14,20 +14,26 @@
 // refusal -> exit 3 / 4 with a message, no retry, no workaround.
 import { spawnSync } from 'node:child_process'
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { tmpdir, homedir } from 'node:os'
 import { join } from 'node:path'
 
 const BIN = process.env.HARNESS_CLAUDE_BIN || 'claude'
 const BIN_ARGS = process.env.HARNESS_CLAUDE_BIN_ARGS ? JSON.parse(process.env.HARNESS_CLAUDE_BIN_ARGS) : [] // test stubs only
 const MODEL = process.env.HARNESS_CLAUDE_MODEL || 'sonnet'
-const PER_CALL_MS = Number(process.env.HARNESS_AI_TIMEOUT_MS || 240000)
+const PER_CALL_MS = Number(process.env.HARNESS_AI_TIMEOUT_MS || 420000) // whole call incl. retry; req.timeout_ms wins
+const EFFORT = process.env.HARNESS_CLAUDE_EFFORT || '' // '' = CLI default (never lowered silently)
+const SCHEMA = process.env.HARNESS_CLAUDE_JSON_SCHEMA === '1' // opt-in structured output (--json-schema)
+const CAP = 20000
 
-const fail = (code, msg) => { process.stderr.write(msg + '\n'); process.exit(code) }
+// Failure: message on stderr, {error, meta} (with every attempt) on stdout, exit code.
+let ATTEMPTS = []
+const redact = (t) => String(t ?? '').split(homedir()).join('<home>').split(process.cwd()).join('<cwd>').replace(/[A-Za-z]:[\\/][^\s"']*/g, '<path>')
+const fail = (code, msg) => { process.stderr.write(msg + '\n'); process.stdout.write(JSON.stringify({ error: msg, code, meta: { effort: EFFORT || 'cli-default', attempt_log: ATTEMPTS } })); process.exit(code) }
 
 export function renderTranscript(messages) {
   return messages.map((m) => {
     if (m.role === 'user') return '[user]\n' + m.content
-    if (m.role === 'assistant') return '[assistant]\n' + (m.content ?? '') + (m.tool_calls?.length ? '\ntool_calls: ' + JSON.stringify(m.tool_calls) : '')
+    if (m.role === 'assistant') return '[assistant]\n' + (m.tool_calls ? JSON.stringify({ text: m.content ?? '', tool_calls: m.tool_calls }) : (m.content ?? ''))
     return '[tool result: ' + m.name + ']\n' + m.content
   }).join('\n\n')
 }
@@ -40,13 +46,15 @@ export function systemPrompt(role, tools) {
   return 'You are the Designer model inside an automated harness. You have NO tools of your own. You act only by requesting harness tools. Reply with exactly one JSON object and nothing else (no prose, no code fence): {"text": "<short reasoning>", "tool_calls": [{"name": "<tool>", "input": {...}}]}. Tool results arrive in the next message. Available harness tools:\n' + specs
 }
 
+export const DESIGNER_SCHEMA = { type: 'object', properties: { text: { type: 'string' }, tool_calls: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, input: { type: 'object' } }, required: ['name', 'input'] } } }, required: ['tool_calls'] }
+
 // Strict: one JSON object (a single ```json fence around it is tolerated).
 export function parseStrict(text, role) {
   let t = String(text ?? '').trim()
   const f = t.match(/^```(?:json)?\s*\n([\s\S]*?)\n```$/)
   if (f) t = f[1].trim()
   let o
-  try { o = JSON.parse(t) } catch { throw new Error('output is not a single JSON object') }
+  try { o = JSON.parse(t) } catch (e) { throw new Error('output is not a single JSON object (' + e.message.slice(0, 90) + '; reply ends with ' + JSON.stringify(t.slice(-40)) + '). Check that every bracket is closed and keep the reply SHORT: fewer blocks per tool call') }
   if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('output is not a JSON object')
   if (role === 'reviewer') return { text: JSON.stringify(o), tool_calls: [] }
   const keys = Object.keys(o).filter((k) => k !== 'text' && k !== 'tool_calls')
@@ -63,6 +71,8 @@ export function parseStrict(text, role) {
 
 function once(prompt, role, tools, sandbox, timeoutMs) {
   const args = ['-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--strict-mcp-config', '--no-chrome', '--disable-slash-commands', '--setting-sources', 'local', '--system-prompt', systemPrompt(role, tools)]
+  if (EFFORT) args.push('--effort', EFFORT)
+  if (SCHEMA && role !== 'reviewer') args.push('--json-schema', JSON.stringify(DESIGNER_SCHEMA))
   if (role === 'reviewer') args.push('--tools', 'Read', '--allowedTools', 'Read', '--permission-mode', 'dontAsk')
   else args.push('--tools', '')
   const t0 = Date.now()
@@ -72,12 +82,13 @@ function once(prompt, role, tools, sandbox, timeoutMs) {
   const r = spawnSync(BIN, [...BIN_ARGS, ...args], { input: prompt, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 << 20, cwd })
   if (role !== 'reviewer') rmSync(cwd, { recursive: true, force: true })
   const ms = Date.now() - t0
-  if (r.error) return { err: 'cli: ' + r.error.message, fatal: r.error.code === 'ETIMEDOUT' ? 5 : 4 }
+  if (r.error) return { err: 'cli: ' + r.error.message, fatal: r.error.code === 'ETIMEDOUT' ? 5 : 4, ms }
   let j = null
   try { j = JSON.parse(r.stdout) } catch { /* handled below */ }
   const resText = typeof j?.result === 'string' ? j.result : ''
   if (j?.is_error || r.status !== 0) {
     const m = resText || (r.stderr ?? '').slice(0, 300) || 'exit ' + r.status
+    if (/usage limit|rate limit|limit reached|quota|too many requests|429|overloaded/i.test(m) && !/authenticat/i.test(m)) return { err: 'USAGE_LIMIT: ' + m, fatal: 7 }
     if (/authenticat|log ?in|sign ?in|oauth|401|api key/i.test(m)) return { err: 'NOT_SIGNED_IN: ' + m, fatal: 3 }
     return { err: 'CLI_ERROR: ' + m, fatal: 4 }
   }
@@ -85,30 +96,38 @@ function once(prompt, role, tools, sandbox, timeoutMs) {
   const u = j.usage ?? {}
   const mu = j.modelUsage ? Object.keys(j.modelUsage)[0] : null
   const meta = { model: mu ?? MODEL, duration_ms: ms, num_turns: j.num_turns ?? null, usage: j.usage ? { input_tokens: (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), output_tokens: u.output_tokens ?? 0 } : 'unknown' }
-  return { text: resText, meta }
+  const structured = j.structured_output && typeof j.structured_output === 'object' ? JSON.stringify(j.structured_output) : null
+  return { text: structured ?? resText, raw: resText, meta }
 }
 
 export function run(req) {
   const role = req.role === 'reviewer' ? 'reviewer' : 'designer'
   if (role === 'reviewer' && !req.sandbox_dir) fail(2, 'reviewer call needs sandbox_dir')
-  const timeoutMs = Math.min(PER_CALL_MS, req.timeout_ms || PER_CALL_MS)
+  const total = req.timeout_ms || PER_CALL_MS
+  const deadline = Date.now() + total
+  ATTEMPTS = []
   let prompt = renderTranscript(req.messages ?? [])
   let lastErr = ''
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const r = once(prompt, role, req.tools, req.sandbox_dir, timeoutMs)
+    const left = deadline - Date.now()
+    if (attempt > 1 && left < 15000) break
+    const r = once(prompt, role, req.tools, req.sandbox_dir, left)
+    const rec = { attempt, duration_ms: r.meta?.duration_ms ?? r.ms ?? null, effort: EFFORT || 'cli-default', structured: SCHEMA && role !== 'reviewer', usage: r.meta?.usage ?? 'unknown', raw_chars: (r.raw ?? r.text ?? '').length, raw: redact((r.raw ?? r.text ?? r.err ?? '').slice(0, CAP)), error: r.err ?? null }
+    ATTEMPTS.push(rec)
     if (r.err) fail(r.fatal, r.err)
     try {
       const out = parseStrict(r.text, role)
-      return { ...out, meta: { ...r.meta, attempts: attempt } }
+      return { ...out, meta: { ...r.meta, attempts: attempt, effort: EFFORT || 'cli-default', attempt_log: ATTEMPTS } }
     } catch (e) {
       lastErr = e.message
+      rec.error = 'malformed: ' + e.message
       prompt += '\n\n[harness]\nYour previous reply was rejected: ' + e.message + '. Reply with exactly one JSON object in the required format and nothing else.'
     }
   }
   fail(6, 'malformed model output after one retry: ' + lastErr)
 }
 
-if (import.meta.url === 'file:///' + process.argv[1].replace(/\\/g, '/') || process.argv[1]?.endsWith('model-claude.mjs')) {
+if (process.argv[1]?.endsWith('model-claude.mjs')) {
   let req
   try { req = JSON.parse(readFileSync(0, 'utf8')) } catch { fail(2, 'stdin is not JSON') }
   process.stdout.write(JSON.stringify(run(req)))

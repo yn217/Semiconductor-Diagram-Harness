@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { planApply } from '../planapi.js'
 import { measure } from '../measure.js'
+import { project } from '../model.js'
 import { analyze, compact } from '../analyze.js'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
@@ -24,7 +25,7 @@ export function createRegistry() {
   const log = []
   const reg = (name, description, schema, handler, state = null) => tools.set(name, { name, description, input_schema: { type: 'object', ...schema }, handler, state })
 
-  reg('read_circuit', 'Summarise circuit.json. Optional "module" (default: top) adds that module\'s instances (type, label, ports), nets (from/to/width) and boundary block ids.', { properties: { module: { type: 'string' } } }, (i, c) => {
+  reg('read_circuit', 'Summarise circuit.json. Optional "module" (default: top) adds that module\'s instances (type, label, ports), nets (from/to/width) and plan_block_ids (the only ids a plan may use in blocks).', { properties: { module: { type: 'string' } } }, (i, c) => {
     const bytes = readFileSync(join(c.circuitDir, 'circuit.json'))
     const ir = JSON.parse(bytes)
     const mod = (ir.modules ?? []).find((m) => m.id === (i.module ?? ir.top_module_id))
@@ -34,7 +35,8 @@ export function createRegistry() {
       modules: (ir.modules ?? []).map((m) => ({ id: m.id, instances: (m.instances ?? []).map((x) => x.id) })),
       detail: mod ? {
         module: mod.id,
-        boundary_blocks: (mod.ports ?? []).map((p) => 'boundary_' + p.id),
+        // exactly the ids a plan accepts in blocks (planapi): ports on hidden control nets have no boundary block
+        plan_block_ids: project(mod).instances.map((x) => x.id),
         instances: (mod.instances ?? []).map((x) => ({ id: x.id, type: x.type, module_ref: x.module_ref, label: x.label, ports: (x.ports ?? []).map((p) => p.id + ':' + p.direction + ':' + (p.width_bits ?? '')) })),
         nets: (mod.nets ?? []).map((n) => ({ id: n.id, kind: n.kind, width: n.payload_width_bits, from: ep(n.source), to: (n.sinks ?? []).map(ep) })),
       } : null,
@@ -70,7 +72,16 @@ export function createRegistry() {
     writeFileSync(join(c.runDir, 'concept-' + c.concepts + '.md'), i.text)
     return { status: 'OK', concept: c.concepts }
   }, 'CONCEPT')
-  reg('write_plan', 'Write a Layout Plan (docs/35) for a candidate.', { required: ['plan'], properties: { plan: { type: 'object' }, candidate_id: { type: 'string' } } }, (i, c) => {
+  reg('plan_patch', 'Build a plan in small steps: merge fields into the draft plan (objects such as blocks/ports/groups are merged by key; arrays such as relative/channels/route_order are appended; scalars replace). {reset:true} starts a new draft. Then call write_plan with {} to use the draft.', { required: ['patch'], properties: { patch: { type: 'object' }, reset: { type: 'boolean' }, candidate_id: { type: 'string' } } }, (i, c) => {
+    const d = i.reset || !c.draft ? {} : c.draft
+    for (const [k, v] of Object.entries(i.patch)) d[k] = Array.isArray(v) ? [...(d[k] ?? []), ...v] : v && typeof v === 'object' ? { ...(d[k] ?? {}), ...v } : v
+    if (i.candidate_id) d.candidate_id = i.candidate_id
+    c.draft = d
+    return { status: 'OK', draft_keys: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : typeof v])) }
+  }, 'PLAN')
+  reg('write_plan', 'Write a Layout Plan (docs/35) for a candidate: {plan} in one piece, or {} to use the draft built with plan_patch.', { properties: { plan: { type: 'object' }, candidate_id: { type: 'string' } } }, (i, c) => {
+    i = { ...i, plan: i.plan ?? c.draft }
+    if (!i.plan) return { status: 'REFUSED', reason: 'no plan: give {plan} or build a draft with plan_patch' }
     const id = safeId(i.candidate_id ?? i.plan.candidate_id ?? 'cand-' + ((c.plans ?? 0) + 1))
     c.plans = (c.plans ?? 0) + 1
     mkdirSync(join(c.runDir, 'plans'), { recursive: true })
