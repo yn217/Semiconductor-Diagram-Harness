@@ -1,4 +1,4 @@
-import { automatic, makeView, hierarchy } from './hierarchy.js'
+import { automatic, makeView, hierarchy, markOperationNets } from './hierarchy.js'
 import { viewer } from './viewer.js'
 import { expandedFiles } from './expanded.js'
 import { pipelineReport } from './pipeline.js'
@@ -72,6 +72,19 @@ const modeOf = (dir) =>
 // View mode (docs/32), kept in manifest.json like the placement mode.
 const viewOf = (dir) =>
   existsSync(join(dir, 'manifest.json')) ? (read(dir, 'manifest.json').view ?? null) : null
+function operationNets(circuit, operations) {
+  const out = new Map()
+  if (!operations || typeof operations !== 'object' || Array.isArray(operations)) return out
+  for (const [name, rows] of Object.entries(operations)) {
+    const parts = name.split('/')
+    parts.pop()
+    const id = parts.length ? parts[0] : circuit.top_module_id
+    if (!out.has(id)) out.set(id, new Set())
+    for (const row of Array.isArray(rows) ? rows : [])
+      for (const ref of String(row[0] ?? '').split(/\s+/).filter(Boolean)) out.get(id).add(ref.split('@')[0])
+  }
+  return out
+}
 export function build(dir, operationFile, placement = modeOf(dir), viewText = viewOf(dir)) {
   const spec = parseView(viewText)
   const circuit = read(dir, 'circuit.json')
@@ -91,6 +104,10 @@ export function build(dir, operationFile, placement = modeOf(dir), viewText = vi
     source = inspect(circuit, plan)
     top = planView(circuit, source, spec)
   }
+  // OP-003 / OVL-002: the nets each module's operations reference need room
+  // for an offset arrow; placement counts the ones without (docs/33).
+  const opNets = operationNets(circuit, operationFile ? JSON.parse(readFileSync(operationFile)) : existsSync(join(dir, 'operations.json')) ? read(dir, 'operations.json') : {})
+  markOperationNets(top, opNets.get(circuit.top_module_id))
   const current = makeView(top, plan)
   current.top = top
   current.source = source
@@ -104,7 +121,7 @@ export function build(dir, operationFile, placement = modeOf(dir), viewText = vi
   }
   files['preview.png'] = png(files['diagram.svg'])
   const drawings = new Map()
-  const tree = hierarchy(circuit, plan, current, files, drawings)
+  const tree = hierarchy(circuit, plan, current, files, drawings, opNets)
   if (top.view_ir)
     // VIEW-001: planning, placement and rendering left the Circuit IR intact.
     top.view_ir.circuit_hash_unchanged = hash(json(circuit)) === circuitHash

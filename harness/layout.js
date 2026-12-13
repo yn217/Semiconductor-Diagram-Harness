@@ -90,6 +90,9 @@ export function funnel(n) {
   if (count(o) === 1 && count(i) >= 3) return { kind: 'arbiter', single: o[0].id }
   return null
 }
+// SYM / CMP-001: a register's text sits 2 px right of the box centre, clear
+// of the clock mark in the lower left corner (right padding stays >= 3 px).
+export const textDx = (n) => (n.type === 'register' && !n.gate ? 2 : 0)
 export function boxSize(n, pins) {
   if (n.gate) return gateSize(n)
   let w =
@@ -393,6 +396,21 @@ export function layout(top, plan, spacing = 0) {
           })
         }
     }
+    // LBL-001: further places along every segment, tried only after all the
+    // places above (so a label that fits there keeps its place).
+    if (plan.auto && !netById.get(id).indexed)
+      for (const [[x, y], [u, v]] of ordered)
+        for (const f of [0.2, 0.8, 0.12, 0.88])
+          for (const sign of [-1, 1]) {
+            const cx = x + (u - x) * f,
+              cy = y + (v - y) * f
+            candidates.push({
+              x: cx - w / 2 + (x === u ? sign * (w / 2 + 6 + spacing) : 0),
+              y: cy - h / 2 + (y === v ? sign * (h / 2 + 5 + spacing) : 0),
+              w,
+              h,
+            })
+          }
     // RT-006: the label's nearest wire must be its own net.
     const own = routes
         .filter((o) => o.net_id === id)

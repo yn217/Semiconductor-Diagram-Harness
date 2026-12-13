@@ -3,7 +3,7 @@
 // PASS requires a measured value compared with an expected value.
 import { key, visible, json } from './model.js'
 import { segments, strip, overlaps } from './geometry.js'
-import { width as advance, bus, inkRect } from './layout.js'
+import { width as advance, bus, inkRect, textDx } from './layout.js'
 import { recognize } from './structure.js'
 import { drawingGate } from './hardgate.js'
 import { viewCheck, bundleDrawingCheck, portDrivenShapes, arrowPolicy } from './view.js'
@@ -317,7 +317,7 @@ function measure(id, { top, l, comparison, source, view }, reasons = {}) {
         else lr = Math.max(lr, 2 * (Math.abs(y - cy) + 8))
       }
       const text = Math.max(advance(inst.label), advance(inst.detail || '', 11))
-      const cxx = rect.x + rect.w / 2,
+      const cxx = rect.x + rect.w / 2 + textDx(inst),
         cyy = rect.y + rect.h / 2
       const inks = [inkRect(inst.label, cxx, cyy - (inst.detail ? 7 : 0))]
       if (inst.detail) inks.push(inkRect(inst.detail, cxx, cyy + 7, 11))

@@ -29,3 +29,15 @@ test('DMA2 Issue: two loops on one register and a parallel-bus branch place and 
   const lab = r.l.routes.filter((x) => x.net_id === 'base').map((x) => x.sink?.instance_id)
   assert.ok(lab.includes('inc'))
 })
+
+test('DMA2 Issue: with the Reserve operation nets marked, the selected layout leaves no MUST-level arrow or label failure', async () => {
+  const { markOperationNets } = await import('../harness/hierarchy.js')
+  const c = JSON.parse(readFileSync('examples/dma2/circuit.json'))
+  const ops = JSON.parse(readFileSync('examples/dma2/operations.json'))
+  const top = project(c.modules.find((x) => x.id === 'Issue'))
+  markOperationNets(top, new Set(ops['Issue/Reserve'].flatMap(([refs]) => refs.split(/\s+/))))
+  const r = makeView(top, automatic(c.revision))
+  assert.equal(r.comparison.selected.missingOpArrows, 0)
+  assert.equal(r.comparison.selected.ambiguousLabels, 0)
+  assert.equal(r.comparison.selected.crossings, 0)
+})

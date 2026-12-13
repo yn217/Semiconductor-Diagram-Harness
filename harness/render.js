@@ -2,7 +2,7 @@ import { netFamilies } from './families.js'
 import { overlayObstacles, reserveArrow, reserveAll, wireHighlight } from './arrows.js'
 import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
-import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel } from './layout.js'
+import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel, textDx } from './layout.js'
 import { check, validate } from './model.js'
 import { arrowPolicy } from './view.js'
 
@@ -143,9 +143,10 @@ function symbol(n, r, ports) {
       ink,
       false,
     )
+  const t = c + textDx(n)
   return (
-    `<g id="node-${n.id}"${n.module_ref ? ' data-module="' + n.module_ref + '"' : ''}>${s}${text(c, m - (n.detail ? 7 : 0), n.label)}` +
-    (n.detail ? text(c, m + 7, n.detail, 11, 'middle', '#36485c') : '') +
+    `<g id="node-${n.id}"${n.module_ref ? ' data-module="' + n.module_ref + '"' : ''}>${s}${text(t, m - (n.detail ? 7 : 0), n.label)}` +
+    (n.detail ? text(t, m + 7, n.detail, 11, 'middle', '#36485c') : '') +
     '</g>'
   )
 }

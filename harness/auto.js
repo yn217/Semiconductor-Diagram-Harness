@@ -336,6 +336,7 @@ export function placementCost(top, l, report) {
   const w = CONFIG.weights
   return (
     w.missing_arrow * m.missingArrows +
+    (w.missing_operation_arrow ?? 0) * ((m.missingOpArrows ?? 0) + (m.ambiguousLabels ?? 0)) +
     m.cost +
     x.area / w.area_divisor +
     w.excess_bend * Math.max(0, x.max_bends - 2) +
@@ -408,6 +409,16 @@ function optimise(top, plan, attempts, budget = { evals: CONFIG.budget.evaluatio
       }
     if (!improved) break
   }
+  // OVL-002 rescue: when the best still lacks an arrow on a net an operation
+  // references, try wider columns and pin pitch together (a single move of
+  // the descent above cannot find both).
+  if (best.report?.metrics.missingOpArrows || best.report?.metrics.ambiguousLabels)
+    for (const gapX of [60, 76, 92])
+      for (const pitch of [32, 48]) {
+        if (Date.now() - t0 > budget.ms) break
+        const r = run({ ...best.params, gapX, pitch })
+        if (r.cost < best.cost - 1e-6) best = r
+      }
   const ranked = [...seen.values()].filter((r) => r.l).sort((a, b) => a.cost - b.cost)
   const distinct = []
   for (const r of ranked)
@@ -616,6 +627,7 @@ export function choose(top, plan, attempts, comparison = {}) {
     'area',
     'aspectPenalty',
     'missingArrows',
+    'missingOpArrows',
     'closeGroups',
     'ambiguousLabels',
     'detours',
@@ -633,7 +645,10 @@ export function choose(top, plan, attempts, comparison = {}) {
   // over the one that dominates it; the weighted cost breaks ties on the
   // front. The clean radial star (LAY-001) keeps its priority.
   const front = (s) => (s.entry.pareto ? 0 : 1)
-  const best = solutions.sort((a, b) => Number(clean(b.entry)) - Number(clean(a.entry)) || front(a) - front(b) || a.entry.detours - b.entry.detours || a.entry.repeatMismatch - b.entry.repeatMismatch || a.entry.objective - b.entry.objective)[0]
+  // MUST-level drawing failures a candidate would cause (OVL-002 arrows on
+  // operation nets, LBL-001 attribution) come before the Pareto front.
+  const mustFails = (e) => (e.missingOpArrows ?? 0) + (e.ambiguousLabels ?? 0)
+  const best = solutions.sort((a, b) => Number(clean(b.entry)) - Number(clean(a.entry)) || mustFails(a.entry) - mustFails(b.entry) || front(a) - front(b) || a.entry.detours - b.entry.detours || a.entry.repeatMismatch - b.entry.repeatMismatch || a.entry.objective - b.entry.objective)[0]
   best.entry.selected = true
   comparison.selected = best.entry
   comparison.report = best.report

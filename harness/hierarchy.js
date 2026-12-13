@@ -59,7 +59,11 @@ function connection(module, instance_id, port_id) {
 
 // Store one drawing per definition. The viewer resolves instance paths on
 // demand, so a reused module cannot multiply the number of generated files.
-export function hierarchy(circuit, plan, root, files, drawings) {
+// Nets referenced by operations (display metadata, kept off the IR's JSON).
+export function markOperationNets(top, nets) {
+  if (nets?.size) Object.defineProperty(top, 'op_nets', { value: nets, configurable: true })
+}
+export function hierarchy(circuit, plan, root, files, drawings, opNets = new Map()) {
   const modules = new Map(circuit.modules.map((m) => [m.id, m]))
   const records = new Map()
   function visit(id) {
@@ -91,6 +95,7 @@ export function hierarchy(circuit, plan, root, files, drawings) {
           top.instances.length,
           'empty definition, declare black_box if unknown',
         )
+        markOperationNets(top, opNets.get(id))
         current = makeView(top, sub)
       } catch (e) {
         throw new Error('module ' + id + ': ' + e.message)

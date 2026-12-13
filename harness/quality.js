@@ -1,6 +1,6 @@
 import { DFF } from './gates.js'
 import { bounds, segments, strip, overlaps } from './geometry.js'
-import { inkRect, routeLabel, trunkLabel } from './layout.js'
+import { inkRect, routeLabel, trunkLabel, textDx } from './layout.js'
 import { reserveAll, tipBounds } from './arrows.js'
 import { check, visible, key, json, hash } from './model.js'
 import { drawingGate } from './hardgate.js'
@@ -60,7 +60,8 @@ export function evaluate(top, l) {
     issues.push({ rule, id, message })
   }
   const arrows = reserveAll(l),
-    missing = []
+    missing = [],
+    missingNets = []
   for (const n of top.instances) {
     const box = l.node_rects[n.id],
       cx = box.x + box.w / 2,
@@ -86,8 +87,8 @@ export function evaluate(top, l) {
               inkRect('D', cx - (DFF.w / 2 - DFF.dq_inset), cy, 10),
               inkRect('Q', cx + (DFF.w / 2 - DFF.dq_inset), cy, 10),
             ]
-          : [inkRect(n.label, cx, cy - (n.detail ? 7 : 0))]
-    if (n.detail) texts.push(inkRect(n.detail, cx, cy + 7, 11))
+          : [inkRect(n.label, cx + textDx(n), cy - (n.detail ? 7 : 0))]
+    if (n.detail) texts.push(inkRect(n.detail, cx + textDx(n), cy + 7, 11))
     const padding = edges(bounds(texts), box)
     if (Math.min(...padding) < 0 || (texts.length === 2 && overlaps(...texts)))
       issue('LAY-003', n.id, '文字のはみ出し、または行同士の重なり')
@@ -116,7 +117,7 @@ export function evaluate(top, l) {
     })
     if (r.bundle_label)
       labels.push({ id, box: inkRect(trunkLabel(nets.get(id)), r.bundle_label.x + r.bundle_label.w / 2, r.bundle_label.y + r.bundle_label.h / 2, 11) })
-    if (!arrows.has(r)) missing.push(id + (r.sink ? '.' + key(r.sink) : ''))
+    if (!arrows.has(r)) missing.push(id + (r.sink ? '.' + key(r.sink) : '')), missingNets.push(id)
     const tip = tipBounds(r)
     tips.push({ id, box: tip })
     bends += r.points.length - 2
@@ -235,6 +236,8 @@ export function evaluate(top, l) {
     aspect,
     aspectPenalty: Math.abs(Math.log(aspect / 1.45)),
     missingArrows: missing.length,
+    // OVL-002 / OP-002: arrows missing on nets an operation references.
+    missingOpArrows: top.op_nets ? missingNets.filter((id) => top.op_nets.has(id)).length : 0,
     closeGroups: closeGroups.length,
     fill: round(fill),
     subtotal,
