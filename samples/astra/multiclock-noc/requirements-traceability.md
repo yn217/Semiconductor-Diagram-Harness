@@ -23,7 +23,7 @@
 |---|---|---|
 | Independent protocol review | NOT CHECKED | No independent reviewer has accepted the Local adapter, N/E credit boundary, or selected output RR policy. |
 | Router/VC boundary mapping | PARTIAL | `contract-v0.2.md` defines Local ready/valid and N/E credit semantics; complete parent/child port bindings are absent. |
-| Full resource and Net inventory | PARTIAL | `resource-table.json` has architectural resource groups; `hierarchy-boundary-map.json` maps 40 parent nets/86 endpoints. `fifo-module-maps.json` structurally audits reusable async/sync FIFO definitions (31 internal Nets, 70 endpoints); parent instantiation bindings and HostBridge/NOC3/ResetController child internals remain pending. |
+| Full resource and Net inventory | PARTIAL | `hierarchy-boundary-map.json` maps 40 parent nets/86 endpoints. `fifo-module-maps.json` audits async/sync FIFO definitions (31 internal Nets, 70 endpoints); `hostbridge-internal-map.json` binds four async FIFO instances through 56 Nets/128 endpoints. Adapter behavior is abstracted; NOC3/ResetController internals and complete subsystem elaboration remain pending. |
 | Combined event/cycle model | PARTIAL | OP01–10 cover selected isolated and composed paths; OP09/OP10 are not composed with the async FIFO model. |
 | Invariants | PARTIAL | Local FIFO and selected N/E credit invariants are checked; full subsystem conservation is not. |
 | Circuit IR and standard CLI views | NOT CHECKED | No `circuit.json`, generated SVG/PNG, layout, or validation result exists. |
@@ -31,4 +31,4 @@
 
 ## Decision
 
-MCS1 remains a useful synthetic design contract and model-development target, but it is not a complete complex-diagram sample yet. Do not report a generated diagram, Hard Gate pass, visual pass, or Circuit IR acceptance. Parent boundaries and reusable FIFO definitions are mapped; the next evidence-bearing step is to bind FIFO definitions to their parent instances, define HostBridge/NOC3/ResetController child-internal Nets, reconcile the module/resource inventory, and then exercise that exact Circuit IR through the standard CLI after protocol review.
+MCS1 remains a useful synthetic design contract and model-development target, but it is not a complete complex-diagram sample yet. Do not report a generated diagram, Hard Gate pass, visual pass, or Circuit IR acceptance. Parent boundaries, reusable FIFO definitions and HostBridge FIFO bindings are mapped. The next evidence-bearing step is to replace/expand behavioral adapter abstractions as needed, define NOC3 and ResetController child internals, elaborate all hierarchy into a single Circuit IR, reconcile resource counts and then exercise that exact IR through the standard CLI after protocol review.

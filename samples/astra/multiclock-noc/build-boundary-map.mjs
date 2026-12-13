@@ -156,7 +156,7 @@ const output = {
   status: 'PARENT_BOUNDARIES_AUDITED_CHILD_INTERNAL_NETS_PENDING',
   contract: 'contract-v0.2.md',
   source_revision: 'f898baba2794fb5aff498bb7ef9ce8213b02aae7',
-  scope_note: 'This map proves only the MCS1 parent-to-child and external interface boundaries. Child module instances/internal Nets are not defined and must not be represented as complete Circuit IR.',
+  scope_note: 'This map proves only the MCS1 parent-to-child and external interface boundaries. Partial FIFO and HostBridge child maps are maintained as separate artifacts; NOC3, ResetController and complete subsystem elaboration remain pending.',
   modules: moduleDefs,
   top_connections: nets,
   audit: {
@@ -165,7 +165,7 @@ const output = {
     parent_nets: nets.length,
     mapped_parent_ports: used.size,
     unmapped_parent_ports: unused,
-    internal_net_inventory: 'NOT_PRESENT',
+    internal_net_inventory: 'NOT_IN_THIS_ARTIFACT',
   },
 }
 const outPath = path.join(here, 'hierarchy-boundary-map.json')
@@ -226,7 +226,7 @@ connectivity.parent_boundary_audit = {
     renamed_interfaces: [...parentAliases].map(([old_id, new_id]) => ({ old_id, new_id })),
     unclassified: unclassified.map((net) => net.id),
   },
-  child_internal_net_inventory: 'PARTIAL_FIFO_MODULE_DEFINITIONS_ONLY',
+  child_internal_net_inventory: 'PARTIAL_FIFO_DEFINITIONS_AND_HOSTBRIDGE_BINDINGS',
 }
 fs.writeFileSync(connectivityPath, `${JSON.stringify(connectivity, null, 2)}\n`)
 process.stdout.write(`${JSON.stringify(output.audit)}\n`)

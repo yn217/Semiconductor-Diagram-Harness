@@ -148,10 +148,10 @@ const syncModule = makeModule('sync_fifo4x64', 'Router ingress FIFO / depth 4 ×
 
 const generated = {
   schema_version: 'proposal-0.1',
-  status: 'FIFO_MODULE_INTERNALS_AUDITED_PARENT_INSTANTIATION_PENDING',
+  status: 'FIFO_MODULE_AND_HOSTBRIDGE_BINDINGS_AUDITED_SUBSYSTEM_IR_PENDING',
   source_revision: 'f898baba2794fb5aff498bb7ef9ce8213b02aae7',
   contract: 'contract-v0.2.md',
-  scope_note: 'Reusable FIFO module endpoint maps only. They are not yet instantiated in MCS1 Circuit IR; HostBridge/NOC3/ResetController child internals remain undefined.',
+  scope_note: 'Reusable FIFO module definitions are separately audited and instantiated four times in the audited HostBridge child map. Neither artifact is yet elaborated into a complete MCS1 Circuit IR; NOC3 and ResetController child internals remain undefined.',
   modules: [asyncModule, syncModule],
   audit: {
     fifo_module_definitions: 2,

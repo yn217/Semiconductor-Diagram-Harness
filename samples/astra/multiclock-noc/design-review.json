@@ -49,8 +49,8 @@
     {
       "id": "MCS-D07",
       "severity": "PARTIALLY_RESOLVED",
-      "finding": "MCS1 now has an audited parent boundary map and block-level FIFO module maps, but the FIFO modules are not instantiated in a complete subsystem Circuit IR and other child internals remain absent.",
-      "evidence": "hierarchy-boundary-map.json maps 40 parent Nets and all 86 parent instance ports. fifo-module-maps.json and build-fifo-module-maps.mjs audit async_fifo16x64 and sync_fifo4x64: 21 boundary ports, 7 internal instances, 31 internal Nets, 70 checked endpoints, no unconnected endpoints, and model schema PASS. The definitions are not yet bound to repeated parent instances; HostBridge/NOC3/ResetController internals and samples/astra/multiclock-noc/circuit.json are absent.",
+      "finding": "MCS1 now has an audited parent boundary map, reusable FIFO definitions, and a HostBridge map with four bound async FIFO instances, but the complete subsystem Circuit IR and NOC3/ResetController child internals remain absent.",
+      "evidence": "hierarchy-boundary-map.json maps 40 parent Nets and all 86 parent instance ports. fifo-module-maps.json audits async_fifo16x64 and sync_fifo4x64: 21 boundary ports, 7 internal instances, 31 internal Nets and 70 endpoints. hostbridge-internal-map.json binds four async_fifo16x64 instances inside HostBridge and maps the HostBridge boundary, adapters and clock/reset distribution: 9 instances, 56 Nets, 128 endpoints, no unconnected endpoints, Circuit schema PASS. Adapter blocks remain behavioral abstractions; these maps are not yet elaborated into samples/astra/multiclock-noc/circuit.json. NOC3 and ResetController internals remain absent.",
       "required": "Define and structurally audit the child module internals and reconcile every boundary port, repeated FIFO, per-VC path, clock/reset and crossbar connection in complete Circuit IR."
     },
     {
