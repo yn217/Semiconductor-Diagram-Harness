@@ -1,0 +1,1100 @@
+{
+  "schema_version": "0.1",
+  "revision": "softmax1",
+  "source": "Synthetic P2 smoke fixture (Softmax) / Claude",
+  "assumptions": [
+    "Illustrative: 4 lanes of FP16, row length 64, 1 GHz placeholder clock; no accuracy or timing is claimed.",
+    "Two passes over the buffered row: pass 1 finds the row max, pass 2 forms exp(x - max), sums and scales.",
+    "The running max and running sum registers are loaded and cleared by control (not drawn)."
+  ],
+  "top_module_id": "softmax",
+  "modules": [
+    {
+      "id": "softmax",
+      "name": "Softmax   /   4 lanes, FP16",
+      "instances": [
+        {
+          "id": "buf",
+          "type": "memory",
+          "label": "Score buffer",
+          "detail": "64 x 4 x FP16",
+          "ports": [
+            {
+              "id": "in",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "x0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "x1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "x2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "x3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mx01",
+          "type": "compute",
+          "label": "Max",
+          "detail": "0,1",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mx23",
+          "type": "compute",
+          "label": "Max",
+          "detail": "2,3",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mxr",
+          "type": "compute",
+          "label": "Max",
+          "detail": "running",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mreg",
+          "type": "register",
+          "label": "Row max",
+          "detail": "FP16",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "sub0",
+          "type": "compute",
+          "label": "Subtract",
+          "detail": "x - max",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "m",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "exp0",
+          "type": "compute",
+          "label": "Exp",
+          "detail": "LUT + poly",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mul0",
+          "type": "compute",
+          "label": "Scale",
+          "detail": "e x 1/sum",
+          "ports": [
+            {
+              "id": "e",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "r",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "sub1",
+          "type": "compute",
+          "label": "Subtract",
+          "detail": "x - max",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "m",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "exp1",
+          "type": "compute",
+          "label": "Exp",
+          "detail": "LUT + poly",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mul1",
+          "type": "compute",
+          "label": "Scale",
+          "detail": "e x 1/sum",
+          "ports": [
+            {
+              "id": "e",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "r",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "sub2",
+          "type": "compute",
+          "label": "Subtract",
+          "detail": "x - max",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "m",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "exp2",
+          "type": "compute",
+          "label": "Exp",
+          "detail": "LUT + poly",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mul2",
+          "type": "compute",
+          "label": "Scale",
+          "detail": "e x 1/sum",
+          "ports": [
+            {
+              "id": "e",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "r",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "sub3",
+          "type": "compute",
+          "label": "Subtract",
+          "detail": "x - max",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "m",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "exp3",
+          "type": "compute",
+          "label": "Exp",
+          "detail": "LUT + poly",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "mul3",
+          "type": "compute",
+          "label": "Scale",
+          "detail": "e x 1/sum",
+          "ports": [
+            {
+              "id": "e",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "r",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "ad01",
+          "type": "compute",
+          "label": "Add",
+          "detail": "0,1",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "ad23",
+          "type": "compute",
+          "label": "Add",
+          "detail": "2,3",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        },
+        {
+          "id": "acc",
+          "type": "compute",
+          "label": "Accumulate",
+          "detail": "running sum",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 16
+            },
+            {
+              "id": "y",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "sreg",
+          "type": "register",
+          "label": "Row sum",
+          "detail": "FP32",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "rcp",
+          "type": "compute",
+          "label": "Reciprocal",
+          "detail": "1 / sum",
+          "ports": [
+            {
+              "id": "s",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "r",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 16
+            }
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "id": "scores",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "p0",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 16
+        },
+        {
+          "id": "p1",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 16
+        },
+        {
+          "id": "p2",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 16
+        },
+        {
+          "id": "p3",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 16
+        }
+      ],
+      "nets": [
+        {
+          "id": "scores",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "scores"
+          },
+          "sinks": [
+            {
+              "instance_id": "buf",
+              "port_id": "in"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "x0",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "buf",
+            "port_id": "x0"
+          },
+          "sinks": [
+            {
+              "instance_id": "mx01",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "sub0",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "x1",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "buf",
+            "port_id": "x1"
+          },
+          "sinks": [
+            {
+              "instance_id": "mx01",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "sub1",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "x2",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "buf",
+            "port_id": "x2"
+          },
+          "sinks": [
+            {
+              "instance_id": "mx23",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "sub2",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "x3",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "buf",
+            "port_id": "x3"
+          },
+          "sinks": [
+            {
+              "instance_id": "mx23",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "sub3",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "m01",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "mx01",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "mxr",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "m23",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "mx23",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "mxr",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "mnext",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "mxr",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "mreg",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "max",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "mreg",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sub0",
+              "port_id": "m"
+            },
+            {
+              "instance_id": "sub1",
+              "port_id": "m"
+            },
+            {
+              "instance_id": "sub2",
+              "port_id": "m"
+            },
+            {
+              "instance_id": "sub3",
+              "port_id": "m"
+            }
+          ]
+        },
+        {
+          "id": "d0",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "sub0",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp0",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "d1",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "sub1",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp1",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "sub2",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp2",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "sub3",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp3",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "e0",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "exp0",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "ad01",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "mul0",
+              "port_id": "e"
+            }
+          ]
+        },
+        {
+          "id": "e1",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "exp1",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "ad01",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "mul1",
+              "port_id": "e"
+            }
+          ]
+        },
+        {
+          "id": "e2",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "exp2",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "ad23",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "mul2",
+              "port_id": "e"
+            }
+          ]
+        },
+        {
+          "id": "e3",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "exp3",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "ad23",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "mul3",
+              "port_id": "e"
+            }
+          ]
+        },
+        {
+          "id": "s01",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "ad01",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "s23",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "ad23",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "snext",
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32,
+          "source": {
+            "instance_id": "acc",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": "sreg",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "sum",
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32,
+          "source": {
+            "instance_id": "sreg",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "rcp",
+              "port_id": "s"
+            }
+          ]
+        },
+        {
+          "id": "inv",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "rcp",
+            "port_id": "r"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul0",
+              "port_id": "r"
+            },
+            {
+              "instance_id": "mul1",
+              "port_id": "r"
+            },
+            {
+              "instance_id": "mul2",
+              "port_id": "r"
+            },
+            {
+              "instance_id": "mul3",
+              "port_id": "r"
+            }
+          ]
+        },
+        {
+          "id": "p0",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "mul0",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "p0"
+            }
+          ],
+          "clock_frequency_mhz": 1000,
+          "transfers_per_cycle": 1,
+          "parallel_channels": 1
+        },
+        {
+          "id": "p1",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "mul1",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "p1"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "mul2",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "p2"
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "kind": "data",
+          "payload_width_bits": 16,
+          "physical_width_bits": 16,
+          "source": {
+            "instance_id": "mul3",
+            "port_id": "y"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "p3"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "maxred",
+          "label": "Max reduction",
+          "reason": "Row maximum (pass 1)",
+          "member_ids": [
+            "mx01",
+            "mx23",
+            "mxr",
+            "mreg"
+          ],
+          "parent_module_id": "softmax"
+        },
+        {
+          "id": "sumred",
+          "label": "Sum reduction",
+          "reason": "Sum of exponentials",
+          "member_ids": [
+            "ad01",
+            "ad23",
+            "acc",
+            "sreg",
+            "rcp"
+          ],
+          "parent_module_id": "softmax"
+        }
+      ]
+    }
+  ]
+}
