@@ -1,33 +1,56 @@
 {
-  "schema_version": "proposal-1",
-  "status": "UNVERIFIED_ESTIMATE",
-  "scope": "MCS1 dual-clock NoC local-port subsystem",
-  "resources": [
-    {"id":"NOC3","count":1,"kind":"hierarchical router","basis":"N/E/Local, two VCs; reduced from repository NOC5 topology; not yet built or checked"},
-    {"id":"NOC3_ingress","count":3,"kind":"hierarchical module","basis":"N, E, Local; each has two VC queues, route decode and input selection"},
-    {"id":"NOC3_egress","count":3,"kind":"hierarchical module","basis":"N/E use per-VC credit state; Local uses independent per-VC ready/valid queue readiness"},
-    {"id":"NOC3_crossbar","count":1,"kind":"switch","detail":"3 x 3 64-bit"},
-    {"id":"NOC3_output_rr","count":1,"kind":"control","detail":"one grant per physical output; N/E grants require VC-specific credit, Local grants require selected r2h FIFO ready"},
-    {"id":"async_fifo","count":4,"kind":"hierarchical dual-clock queue","detail":"16 x 64 bits each; one per direction and VC"},
-    {"id":"gray_pointer_synchronizers","count":8,"kind":"register chains","detail":"two 5-bit Gray-pointer chains per FIFO, each with two destination-clock stages; expanded register count and placement pending IR"},
-    {"id":"host_vc_decode","count":1,"kind":"compute","detail":"decode and validate VC identity per contract-v0.2; reject queue-index/flit-VC mismatch"},
-    {"id":"local_input_select","count":1,"kind":"arbiter","detail":"router-clock ready/valid selection; at most one eligible non-empty VC pop per cycle"},
-    {"id":"local_output_select","count":1,"kind":"arbiter","detail":"router-clock Local output selection; one flit maximum and per-VC r2h FIFO ready gating"},
-    {"id":"host_output_select","count":1,"kind":"arbiter","detail":"host-clock merge of r2h queues using host_rx_ready[vc]; at most one accepted flit per cycle"},
-    {"id":"reset_release_sync","count":2,"kind":"synchronizer","detail":"two-stage release synchronizer, one per host/router clock domain; common asynchronous assertion"}
+  "schema_version": "proposal-0.3",
+  "status": "PLANNED_HIERARCHY_NOT_ELABORATED",
+  "scope": "Synthetic MCS1 3-port N/E/Local NoC subsystem",
+  "clock_domains": [
+    {"id":"host","frequency_mhz":500,"relationship":"independent phase and jitter from router"},
+    {"id":"router","frequency_mhz":1000,"relationship":"N/E links and NOC3 synchronous; independent from host"}
   ],
-  "estimated_expanded_leaf_resources": {
-    "router": 62,
-    "four_async_fifos": 60,
-    "bridge_and_reset_logic": 7,
-    "total": 129,
-    "confidence": "low; source AFIFO is incomplete and proposed synchronizer stage counts are not fixed"
+  "hierarchy": [
+    {"module_id":"MCS1","instances":["HostBridge","NOC3","ResetController"]},
+    {"module_id":"HostBridge","instances":["h2r_vc0","h2r_vc1","r2h_vc0","r2h_vc1","host_vc_decode","host_output_rr"]},
+    {"module_id":"NOC3","instances":["N_ingress","E_ingress","Local_ingress","N_egress","E_egress","Local_egress","crossbar_3x3"]},
+    {"module_id":"N_ingress","instances":["n_fifo_vc0","n_fifo_vc1","n_route_decode","n_vc_rr"]},
+    {"module_id":"E_ingress","instances":["e_fifo_vc0","e_fifo_vc1","e_route_decode","e_vc_rr"]},
+    {"module_id":"Local_ingress","instances":["local_vc_rr"]},
+    {"module_id":"N_egress","instances":["n_output_rr","n_credit_vc0","n_credit_vc1"]},
+    {"module_id":"E_egress","instances":["e_output_rr","e_credit_vc0","e_credit_vc1"]},
+    {"module_id":"Local_egress","instances":["local_output_rr"]},
+    {"module_id":"async_fifo16x64","instances":["data_store","wbin","rbin","wgray","rgray","wgray_sync_2stage","rgray_sync_2stage","full_empty"]},
+    {"module_id":"sync_fifo4x64","instances":["data_store","wr_ptr","rd_ptr","full_empty"]}
+  ],
+  "resources": [
+    {"id":"async_fifo16x64","count":4,"kind":"hierarchical dual-clock FIFO","instances":["h2r_vc0","h2r_vc1","r2h_vc0","r2h_vc1"],"detail":"depth 16, width 64; one independent queue per direction and VC"},
+    {"id":"sync_fifo4x64","count":4,"kind":"hierarchical router ingress FIFO","instances":["n_fifo_vc0","n_fifo_vc1","e_fifo_vc0","e_fifo_vc1"],"detail":"depth 4, width 64; router clock domain"},
+    {"id":"dual_clock_data_store","count":4,"kind":"logical dual-port storage","detail":"16 x 64 bits per async FIFO; total 4096 data bits; fall-through head read"},
+    {"id":"router_data_store","count":4,"kind":"synchronous FIFO storage","detail":"4 x 64 bits per N/E ingress VC; total 1024 data bits"},
+    {"id":"binary_pointer_registers","count":8,"kind":"5-bit pointer registers","detail":"write and read pointer per async FIFO"},
+    {"id":"gray_pointer_registers","count":8,"kind":"5-bit Gray registers","detail":"registered write and read Gray pointer per async FIFO"},
+    {"id":"gray_pointer_sync_chains","count":8,"kind":"two-stage CDC synchronizers","detail":"two 5-bit chains per async FIFO; 80 synchronizer bit registers total"},
+    {"id":"fifo_full_empty_flags","count":16,"kind":"status registers","detail":"two flags for each of four async FIFOs and four synchronous FIFOs; exact reset behavior in contract"},
+    {"id":"reset_controller","count":1,"kind":"control","detail":"common asynchronous assertion from host/router reset requests and common reset distribution"},
+    {"id":"reset_release_sync","count":2,"kind":"two-stage reset synchronizer","detail":"one host-domain and one router-domain release chain"},
+    {"id":"host_vc_decode","count":1,"kind":"VC decode and consistency check","detail":"flit VC bit must agree with selected h2r queue"},
+    {"id":"host_output_rr","count":1,"kind":"arbiter","detail":"one host output flit per host edge; independent ready per VC"},
+    {"id":"input_vc_rr","count":3,"kind":"arbiter","detail":"one VC selected per N, E, or Local input each router edge"},
+    {"id":"route_decode","count":3,"kind":"route decoder","detail":"one per input; XY routing with explicit MCS1 coordinate convention"},
+    {"id":"output_rr","count":3,"kind":"arbiter","detail":"N/E credit-gated output arbiters and Local ready/valid output arbiter"},
+    {"id":"noc3_crossbar","count":1,"kind":"switch","detail":"3 x 3, 64-bit datapaths; one input and output use per grant; disjoint transfers may run in parallel"},
+    {"id":"ne_output_credit_counters","count":4,"kind":"credit counter","detail":"N/E x VC0/VC1; four downstream credits at empty reset; one decrement per launch"},
+    {"id":"ne_input_credit_return_ff","count":4,"kind":"registered credit return","detail":"N/E ingress x VC0/VC1; one-stage return after input FIFO pop"}
+  ],
+  "memory_bits": {
+    "async_fifo_data": 4096,
+    "router_fifo_data": 1024,
+    "total_data_storage": 5120,
+    "calculation": "4 x 16 x 64 + 4 x 4 x 64"
   },
-  "memory_bits": {"fifo_data_storage": 4096,"calculation":"4 queues x 16 entries x 64 bits"},
+  "not_a_leaf_count": "The counts above are architectural modules/register groups, not elaborated primitive leaves or standard-cell area.",
   "open_checks": [
-    "Reconcile all expanded submodule instances and helper resources with Circuit IR.",
-    "Confirm the proposed logical dual-clock storage and fall-through read semantics against the chosen circuit-IR memory representation.",
-    "Expand all Local ready/valid adapters, host output selection, reset synchronizers, N/E credit state and protocol resources before accepting the count.",
-    "Do not interpret the 129-resource estimate as a verified count or standard-cell area."
+    "Elaborate this module plan into Circuit IR and reconcile every child instance, port binding, and Net endpoint.",
+    "Independently verify N/E ingress valid and credit-return behavior and all 3x3 crossbar grant constraints against an event model.",
+    "Confirm the synchronous N/E FIFO read/write latency and FIFO flags before claiming cycle accuracy.",
+    "Keep OP08's 16-router-edge sink return as scenario stimulus, not a link latency specification.",
+    "Do not report a total resource leaf count, physical area, timing closure, or memory macro implementation before those are defined."
   ]
 }

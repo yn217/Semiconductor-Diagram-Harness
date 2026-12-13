@@ -1,6 +1,6 @@
 # MCS1 combined operation scenarios
 
-These are expected-behavior vectors for the synthetic integration contract in [contract-v0.2.md](contract-v0.2.md), not simulation or RTL results. Exact edge counts remain pending an event-level model.
+These are expected-behavior vectors for the synthetic integration contract in [contract-v0.2.md](contract-v0.2.md), not simulation or RTL results unless explicitly listed in [model-results.md](model-results.md). Cases requiring N/E ingress and multi-input crossbar behavior remain unmodeled.
 
 ## MCS-OP01 — interleaved VC ingress and independent routing
 
@@ -57,8 +57,18 @@ This is a composed fixed-Local-path evaluation. It does not model N/E route trav
 
 The vector uses only the HostBridge Local input and has no competing W/N/E router input queues. It tests routing and credit behavior on the composed Local-origin path, not multi-input crossbar conflict resolution.
 
+## MCS-OP09 — competing physical inputs and disjoint crossbar grants (not yet modeled)
+
+1. Present simultaneous eligible flits on N, E, and Local inputs. Include two requests for the same output/VC and requests to distinct outputs.
+2. Keep the competing same-output request pending; allow disjoint input/output pairs to transfer concurrently, subject to output VC credit and Local FIFO readiness.
+3. Pop N/E ingress entries only for granted inputs; return exactly one credit for each popped VC through the one-stage registered return path.
+4. Expected: at most one grant per physical input and output in a cycle; no input is consumed twice; same-output arbitration is deterministic and losers retain their head flit; disjoint grants may proceed together; all per-VC credit and queue conservation invariants hold.
+5. Add negative vectors for duplicate grants, wrong-VC credit return, credit underflow/overflow, and a pop without a grant.
+
+Status: required before Circuit IR acceptance. OP05/OP06 are isolated vectors and OP08 uses only Local input; none satisfy this scenario.
+
 ## Required event-model log
 
 Bind these scenarios to two declared edge schedules, with 5-bit binary/Gray pointers, two synchronizer stages, explicit full/empty updates, fall-through memory reads, arbiter priority, and common-reset release. Record each accepted read/write, occupancy, binary/Gray and synchronized pointers, full/empty/busy, per-VC credit, route, grant, and emitted flit. The model must include positive and negative cases for simultaneous edges, wrap, full/empty stalls, reset release skew, VC isolation, and N/E parallelism.
 
-`event-model.mjs` now exercises the FIFO/CDC cases and two isolated router-credit vectors. [`model-results.md`](model-results.md) records what passed and the limits. OP05 and OP06 are not yet integrated with the four queue state machines or a complete router cycle model, so these cases remain expected behavior at subsystem level.
+`event-model.mjs` exercises FIFO/CDC cases, a composed Local-origin route/credit path, and two isolated router-credit vectors. [`model-results.md`](model-results.md) records what passed and the limits. OP05 and OP06 are not integrated with the FIFO state machines; OP08 does not include N/E ingress queues or multi-input crossbar arbitration. Those behaviors remain expected behavior at subsystem level.

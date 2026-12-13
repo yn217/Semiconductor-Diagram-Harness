@@ -1,6 +1,6 @@
 {
-  "schema_version": "proposal-0.2",
-  "status": "INTERFACE_MAP_ONLY_FULL_HIERARCHY_PENDING",
+  "schema_version": "proposal-0.3",
+  "status": "TOP_INTERFACE_MAP_HIERARCHY_INTERNAL_NETS_PENDING",
   "contract": "contract-v0.2.md",
   "clock_domains": [
     {"id":"host","frequency_mhz":500,"relationship":"asynchronous to router; phase/jitter unconstrained"},
@@ -40,7 +40,19 @@
     {"id":"r2h_vc0_wgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc0.wgray","sink":"r2h_vc0.wgray_sync_host[0]","domain":"router-to-host","encoding":"registered Gray, 2 destination stages"},
     {"id":"r2h_vc0_rgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc0.rgray","sink":"r2h_vc0.rgray_sync_router[0]","domain":"host-to-router","encoding":"registered Gray, 2 destination stages"},
     {"id":"r2h_vc1_wgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc1.wgray","sink":"r2h_vc1.wgray_sync_host[0]","domain":"router-to-host","encoding":"registered Gray, 2 destination stages"},
-    {"id":"r2h_vc1_rgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc1.rgray","sink":"r2h_vc1.rgray_sync_router[0]","domain":"host-to-router","encoding":"registered Gray, 2 destination stages"}
+    {"id":"r2h_vc1_rgray","kind":"CDC pointer","width_bits":5,"source":"r2h_vc1.rgray","sink":"r2h_vc1.rgray_sync_router[0]","domain":"host-to-router","encoding":"registered Gray, 2 destination stages"},
+    {"id":"north_rx_flit","kind":"data","width_bits":64,"source":"north_neighbor.tx_flit","sink":"NOC3.N_ingress.rx_flit","domain":"router","crossing":"none; explicit MCS1 rx_valid qualifies transfer"},
+    {"id":"north_rx_valid","kind":"control","width_bits":1,"source":"north_neighbor.tx_valid","sink":"NOC3.N_ingress.rx_valid","domain":"router","crossing":"none"},
+    {"id":"north_ingress_credit_return","kind":"control","width_bits":2,"source":"NOC3.N_ingress.credit_return","sink":"north_neighbor.rx_credit_return_by_vc","domain":"router","crossing":"none; one-stage register after per-VC FIFO pop"},
+    {"id":"north_tx_flit","kind":"data","width_bits":64,"source":"NOC3.N_egress.tx_flit","sink":"north_neighbor.rx_flit","domain":"router","crossing":"none"},
+    {"id":"north_tx_valid","kind":"control","width_bits":1,"source":"NOC3.N_egress.tx_valid","sink":"north_neighbor.rx_valid","domain":"router","crossing":"none"},
+    {"id":"north_egress_credit_return","kind":"control","width_bits":2,"source":"north_neighbor.tx_credit_return_by_vc","sink":"NOC3.N_egress.credit_return_by_vc","domain":"router","crossing":"none"},
+    {"id":"east_rx_flit","kind":"data","width_bits":64,"source":"east_neighbor.tx_flit","sink":"NOC3.E_ingress.rx_flit","domain":"router","crossing":"none; explicit MCS1 rx_valid qualifies transfer"},
+    {"id":"east_rx_valid","kind":"control","width_bits":1,"source":"east_neighbor.tx_valid","sink":"NOC3.E_ingress.rx_valid","domain":"router","crossing":"none"},
+    {"id":"east_ingress_credit_return","kind":"control","width_bits":2,"source":"NOC3.E_ingress.credit_return","sink":"east_neighbor.rx_credit_return_by_vc","domain":"router","crossing":"none; one-stage register after per-VC FIFO pop"},
+    {"id":"east_tx_flit","kind":"data","width_bits":64,"source":"NOC3.E_egress.tx_flit","sink":"east_neighbor.rx_flit","domain":"router","crossing":"none"},
+    {"id":"east_tx_valid","kind":"control","width_bits":1,"source":"NOC3.E_egress.tx_valid","sink":"east_neighbor.rx_valid","domain":"router","crossing":"none"},
+    {"id":"east_egress_credit_return","kind":"control","width_bits":2,"source":"east_neighbor.tx_credit_return_by_vc","sink":"NOC3.E_egress.credit_return_by_vc","domain":"router","crossing":"none"}
   ],
   "invariants": [
     "For each FIFO: accepted_writes - accepted_reads = occupancy and 0 <= occupancy <= 16.",
@@ -48,6 +60,9 @@
     "A rejected write/read does not alter RAM contents, pointer, or occupancy.",
     "Only registered Gray pointers cross domains through two destination-clock stages; flit data crosses through dual-clock storage.",
     "Common reset flushes all queues. No transfer is accepted before every involved endpoint leaves reset-busy.",
-    "N/E credit count changes do not consume or create Local ready/valid FIFO slots."
+    "N/E credit count changes do not consume or create Local ready/valid FIFO slots.",
+    "N/E outputs have four credits per VC at empty reset; credit + downstream occupied entries + registered return events = 4.",
+    "N/E ingress per-VC upstream credit returns occur only on FIFO pop and pass through one router-clock register.",
+    "N/E rx_valid is explicit for this synthetic MCS1 subsystem boundary; this differs from NOC5's implicit-valid interface."
   ]
 }

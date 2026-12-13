@@ -6,18 +6,20 @@
     {"id":"MCS-A01","value":"Synthetic 3-port N/E/Local corner router, 2 VCs, 64-bit single-flit packets; field positions and XY routing are defined in contract-v0.2.md","basis":"Focused subsystem derived from the repository's synthetic NOC5; not production RTL","status":"proposed"},
     {"id":"MCS-A02","value":"Host nominal 500 MHz and router nominal 1 GHz, independent phase/jitter","basis":"Evaluation point only; not a measured requirement","status":"proposed"},
     {"id":"MCS-A03","value":"Four independent 16-entry × 64-bit dual-clock queues, one per direction and VC","basis":"Enables exact per-VC occupancy and ordering","status":"proposed"},
-    {"id":"MCS-A04","value":"Five-bit local binary pointers, registered Gray pointers, two destination-domain synchronizer stages; local-domain full/empty","basis":"Classic asynchronous FIFO method; exact implementation still needs event-model checking","status":"proposed"},
+    {"id":"MCS-A04","value":"Five-bit local binary pointers, registered Gray pointers, two destination-domain synchronizer stages; local-domain full/empty","basis":"Checked by the scoped deterministic FIFO model for pointer wrap, stalls, phase offsets and sequence preservation; independent implementation review still pending","status":"modeled_not_independently_reviewed"},
     {"id":"MCS-A05","value":"Logical dual-clock memory with one synchronous write port and a fall-through head read","basis":"Selected transaction contract for the synthetic model; physical SRAM mapping and timing are not claimed","status":"proposed"},
     {"id":"MCS-A06","value":"FIFO write and read acceptance are w_valid && w_ready and r_valid && r_ready at their local clock edges","basis":"Explicit transaction boundary for rejected operations and occupancy accounting","status":"proposed"},
-    {"id":"MCS-A07","value":"Router Local uses per-VC ready/valid adapters; N/E retain the source NOC5 credit-event protocol","basis":"Avoids ambiguous local credit pulse CDC; changed Local port is a new synthetic interface","status":"proposed"},
+    {"id":"MCS-A07","value":"Router Local uses per-VC ready/valid adapters; N/E use four-slot per-VC credits and one-stage credit-return registers; MCS1 makes N/E rx_valid explicit","basis":"Local avoids asynchronous credit pulses; N/E credit behavior follows the repository's synthetic NOC5 contract, while explicit rx_valid is an MCS1 boundary change","status":"proposed"},
     {"id":"MCS-A08","value":"Common subsystem reset assertion; independent host/router two-stage synchronous release; either domain reset request asserts the common reset","basis":"Avoids unilateral live-FIFO pointer reset; queued flits are flushed and replayed after reset","status":"proposed"},
     {"id":"MCS-A09","value":"Per-VC ordering is required; global order across VCs is not guaranteed","basis":"Independent virtual channels and queues","status":"proposed"},
-    {"id":"MCS-A10","value":"No CDC MTBF, physical macro, wire-delay, area, or timing-closure claim","basis":"No cell library, process, voltage, temperature, clock uncertainty, or macro specification supplied","status":"fixed evaluation limit"}
+    {"id":"MCS-A10","value":"No CDC MTBF, physical macro, wire-delay, area, or timing-closure claim","basis":"No cell library, process, voltage, temperature, clock uncertainty, or macro specification supplied","status":"fixed evaluation limit"},
+    {"id":"MCS-A11","value":"N/E ingress storage is two synchronous depth-4, 64-bit queues per physical input; credit returns when a VC queue entry is popped and pass through one router-clock register","basis":"MCS1 architectural reduction of NOC5's 5-port/2-VC FIFO and one-stage credit-return design","status":"proposed_pending_integrated_model"},
+    {"id":"MCS-A12","value":"N/E sink returns in MCS-OP08 are stimulated 16 router edges after launch, before the one-stage counter update","basis":"Deterministic test stimulus used to force credit exhaustion and recovery; not a design latency requirement","status":"scenario_only"}
   ],
   "remaining_evidence": [
-    "Independently review the changed Local ready/valid adapter and route/grant mapping.",
-    "Build an event-level two-clock model and verify all operation scenarios, occupancy, Gray-pointer visibility, reset release, and sequence preservation.",
-    "Expand the complete hierarchy, then recount resources and enumerate every Net/port/domain/crossing.",
+    "Independently review Local ready/valid behavior, N/E input validity, ingress credit return, and route/grant mapping.",
+    "Integrate N/E ingress queues and multiple physical inputs into the event model; verify shared crossbar grants, same-output contention, per-input one-pop, and credit conservation.",
+    "Expand the hierarchy into Circuit IR, then reconcile all resources and enumerate every Net/port/domain/crossing.",
     "Generate standard CLI views and report hard-gate coverage and visual review separately.",
     "Confirm the async memory representation is acceptable as a logical schematic; physical macro realization is outside this proposal."
   ]
