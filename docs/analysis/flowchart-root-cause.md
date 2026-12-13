@@ -466,3 +466,23 @@ Rendererのtargeted auditは全22 source Netを一度ずつ対応付け（16 mem
 盲検のimage-only reviewは**conditional pass as architecture overview**。Bank 0..3と主要resource/転送方向が把握でき、明白な重なりはないが、各NetのBank端点・個別port配線は図だけでは復元できずsidecarが要る。幅表記`4 × 520`等はmember countとbits/memberの意味を一読で明確にする余地がある。したがってimplementation detail viewの合格ではない。
 
 この候補は既存の4-card indexed-bundle overviewと同じL2C-1/22 Net/overview purposeに対する表現差（4 resource cards対macro glyph）を追加する。既存個別Net配置候補は同じtop-level graphを個別配線する第三の表現として比較資料に残るが、layout reportのcrossing/length数値を異なる抽象図の品質順位に混ぜない。3候補のいずれも単独PNGのblind reviewを記録したが、同一Reviewerによるpairwise blind rankingや、AI選択・Plan-guided production renderingはまだない。既存Engineのtop-level失敗も解消していない。[比較記録](../../samples/astra/l2-diagram-planning/representation-comparison.md)ではscope差、readbackと不確実性を分けている。三方式を同一source/Net集合から比較したが、個別Net図とoverviewは異なる情報粒度であり、完全な同scope bake-offとはみなさない。
+
+## 23. Gate-SIMD8をEngine外で直接作図した比較（2026-12-13）
+
+Gate-SIMD8 synthetic fixture（`gate-simd8-v1`、Circuit IR SHA `de8737f2ffebdbc60f472d3222db770c8859b5030f99e2fd94b4026b701e4a25`）は114 instances/130 Nets/8 independent bit slices。Production CLI on `7db6dc7` は2+ slicesで自動配置・配線不能となりPNGを出さなかった（`a_q0`/`b_in0`など）。縮小scale probeも2/4/8 slicesでno-image、1 sliceだけの画像はタイトル誤記と非表示select controlにより不合格。詳細はGateの既存evaluationを参照。
+
+同じ全8-slice IRからproduction Engineを通さず、8行の反復回路図を直接構想した。14 resources/bit（A/B FF、AND/OR/XOR/NOT、4 candidate FF、3 SEL、output FF）、各bitのローカルfanout、shared `op0`/`op1` alias、posedge FFを表示。renderer auditは114/114 instance、130/130 Net、128 data Netのsource/sink座標、fanout branch端点を確認し、既存`check.mjs`はport方向/width、bit isolation、selector topology/truth table等をPASSした。2 control Netは24 SEL端点へ同名aliasで表現し、source hashと全端点は`net-map.json`に残す。PNG SHA `7CE5B4375FE40ABF4055A5DF8828E4925F786117B6C8CE2CBC9DE78F5F602AE9`。
+
+盲検image-only reviewerは**PASS for readability as an 8-bit repeated Boolean pipeline schematic**。8 slices、FF、4 Boolean gates、2 selector levels、output FFを読み取れ、切れや重大な重なりはない。SEL alias/NOT operandの小ささは残る。これは既知のsynthetic IRを使った直接構成図がEngine失敗時にも読める画像を作れる実例であり、個別route配置だけが唯一の作図手段ではない。一方、固定手書き座標であり自動Diagram Architect/Plan-executor比較ではないため、回路理解品質や汎用性の証拠ではない。RTL照合、動作overlay、別fixture適用も未実施。出力、画像レビュー、targeted reproductionは[`direct-schematic-v1`](../../samples/astra/gate-simd8/artifacts/direct-schematic-v1/README.md)。
+
+### 5段階への限定的な因果更新
+
+| 段階 | Gate-SIMD8から言えること | なお不明なこと |
+|---|---|---|
+| Circuit IR | fixtureに8独立bit topology、14資源/bit、shared selectorsが明示され、構造check可能。 | これはsynthetic authoringであり、実RTL由来の理解精度を示さない。 |
+| View/Diagram Plan | bit-slice array＋局所回路を選ぶと全候補を一画像内で読める。 | その表現選択をAIが自動決定したわけではない。 |
+| Layout/Executor | 手設計相対配置では全経路を収容。既存auto pathはno-image。 | Engine内の一因はsource-level route failureだが、他回路へ同じ配置を一般化できるかは未確認。 |
+| Renderer | AND/OR/XOR/NOT/FF/SELの形を分けることで単純矩形列を避けた。 | 標準シンボル準拠度とSymbol Library統合は未評価。 |
+| Reviewer | 画像only readbackで概略回路が読めた。 | 画像読解だけではNet exactness/RTL correctnessを検証しない。 |
+
+次はこの繰返しslice＋function-array表現を座標指定なしのPlanで記述し、別のbit-sliced/parallel datapathへ渡せるか確認する。直後の合格条件はPlanから同じbaseを再生成し、動作ごとのoverlayが固定座標・全Net対応を崩さないこと。fixture固有のrendererをハーネスの完成とは扱わない。
