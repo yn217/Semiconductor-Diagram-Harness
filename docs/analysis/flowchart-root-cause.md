@@ -545,4 +545,26 @@ This is direct code-and-runtime evidence that explanation text in the IR affects
 
 This is not a completed A/B/C comparison. Method B direct SVG for accepted r4 is still missing; A and C emitted no reviewable image, no blind image readback was possible, and no visual pass is claimed. The prior L2 direct overview was based on L2C-1 and is not same-revision evidence. The next implementation request should fix detail-driven dimensions and add a regression fixture for the exact measured resources; then repeat C, capture B for this exact IR/scope, and obtain independent image-only readback. Production source remains unchanged by this evaluation.
 
-The Windows-linked test worktree also had git ls-files --eol result i/lf w/crlf for xamples/l2c-v2-r4/circuit.json: Git-blob SHA-256 851fb76b… and physical-worktree SHA-256 d8ea25ec… differ from line-ending conversion. The C1 plan-result.json records the latter. The evaluation copy preserves the Git blob bytes. Reproduction records both commit and checkout byte policy; do not mistake this hash delta for a semantic IR edit.
+The Windows-linked test worktree also had `git ls-files --eol` result `i/lf w/crlf` for `examples/l2c-v2-r4/circuit.json`: Git-blob SHA-256 851fb76b… and physical-worktree SHA-256 d8ea25ec… differ because of line-ending conversion. The C1 plan-result.json records the latter. The evaluation copy preserves Git blob bytes. Reproduction records both commit and byte policy; do not mistake this hash delta for a semantic IR edit.
+
+## 27. Method B direct-SVG probe and blind readback (2026-12-13)
+
+`render-direct-overview.mjs` authored an SVG directly from the accepted r4 IR and coordinate-free Diagram Plan, bypassing the production placement Engine and router. Reproduce from repository root with `node samples/astra/l2c-v2-r4/render-direct-overview.mjs`. The artifacts, hashes, exact Net sidecar, limited validation and review are in [direct-overview-r1](../../samples/astra/l2c-v2-r4/artifacts/direct-overview-r1/README.md). This is an evaluation probe, not production code.
+
+### Mechanical checks
+
+- 24/24 source resources represented; no resource-box overlaps.
+- 110/110 source Nets partitioned once: 30 family members, 14 singleton Nets, 66 hidden control Nets.
+- These checks do **not** validate visible route endpoint geometry. Bundle paths are conceptual group-boundary glyphs; several do not trace mapped source Nets to actual pins. Validation explicitly records this limitation and rejection.
+
+### Independent image-only review
+
+The reviewer received only `diagram.png`, without source IR, sidecar, plan or task context. Result: **REJECTED**. The grouped hardware sections and repeated Banks read clearly as architecture, but individual indexed destinations are not traceable, the dispatch glyph terminates at the array boundary, bank-select connections are absent, Response arbiter-to-FIFO appears bidirectional, and FIFO-to-output paths are unclear. Crossings and labels clutter memory/response sections; substantial top whitespace compresses the architecture. This shows a source Net partition PASS and non-overlapping resource boxes can coexist with a visually misleading, incomplete schematic.
+
+### Updated A/B/C inference
+
+- A (production automatic) fails in routing and emits no image.
+- B (direct SVG) emits an image but fails independent visual/connectivity readback.
+- C (concept + Layout Plan + Executor) is rejected during geometry validation before routing/rendering.
+
+This is not a side-by-side visual comparison because A and C have no images. The one B failure rules out the simple claim that removing the current Engine is sufficient. It does **not** determine whether circuit interpretation, planning, pin-level geometry, direct drawing discipline, or reviewer feedback caused B's failure. Future evaluation must check Net-ID-to-endpoint route geometry separately from IR coverage and require blind image review before acceptance. No production code was changed.

@@ -50,12 +50,18 @@ A targeted read of the production `boxSize` function in `harness/layout.js` plus
 
 The automatic baseline and C1 fail at different layers: A reaches routing and fails on `t_memwr`; C is rejected at symbol/group geometry because of oversized detail-driven boxes. This supports investigating resource-to-diagram text/dimension modeling alongside routing, rather than treating both failures as Router defects.
 
-## What is still needed for a true A/B/C comparison
+## Method B — direct SVG overview without the production placement Engine
 
-- Method B (direct SVG) has not yet been rendered for this accepted r4 revision. An earlier direct L2C macro overview used the much smaller `L2C-1` fixture and cannot substitute for this comparison.
+`render-direct-overview.mjs` consumes the accepted r4 Circuit IR and the coordinate-free Diagram Plan, but authors SVG primitives and coordinates directly with no production layout/router. Reproduce with `node samples/astra/l2c-v2-r4/render-direct-overview.mjs`; the image, source Net map and limited geometry validation are under [`direct-overview-r1`](artifacts/direct-overview-r1/README.md).
+
+The script represents 24/24 top-level resources and partitions 110/110 source Nets (30 indexed-family members, 14 singleton data/state Nets, 66 hidden controls). Those checks do **not** prove visible paths reach the correct endpoint pins. Independent blind image-only review **rejected** the image: the dispatch family stops at the array boundary, bank-select relations are not drawn, response direction is ambiguous, output routes are unclear, and long crossings/labels plus excess whitespace reduce readability. This was a conceptual glyph experiment, not a net-accurate schematic. Method B shows that bypassing the Engine alone does not solve the problem; it does not isolate whether the remaining cause is understanding, Diagram Planning, geometry implementation, or review iteration.
+
+## Comparison status and remaining work
+
 - Method C needs a compact symbol display contract, a fresh complete coordinate plan, successful `plan-apply`, and exact IR/endpoint/width geometry checks.
-- For every rendered candidate, run hard gates and obtain blind image readback from an independent reviewer. No image exists for A or C in this checkpoint, so no image-quality pass is claimed.
+- A and C emitted no image, so the three methods do not yet form a visual side-by-side comparison. Method B emitted an image but failed independent readback; no candidate has a visual pass.
 - Compare representation variants (Bank Array macro, four Bank cards with indexed bundles, expanded per-Net detail) separately from geometry variants. Keep overview and implementation detail as a complementary view set, not a single ranking.
+- For any next candidate, require exact source endpoint geometry checks and blind readback. Net partition coverage alone must not be reported as connectivity correctness.
 
 The reproducible `plan-apply` path also requires staging the candidate file into the development worktree input directory:
 
