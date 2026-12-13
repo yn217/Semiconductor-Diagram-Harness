@@ -1,0 +1,883 @@
+{
+  "diagram_id": "noc5-shared-crossbar-overview-direct",
+  "plan_id": "noc5-router-overview",
+  "plan_sha256": "95b42a5f20f8de89392dc5e81543ba10b475b6788164f9f48fef14f730e5d614",
+  "source_revision": "noc5v2-1",
+  "source_sha256": "cd9678652e8e1cab4a0a776da37aabb57f76ee87c38eb022f8ec0f54572dc921",
+  "source_origin": "ai-authored",
+  "source_assumptions": [
+    "5 ports N/E/S/W/L, 2 VCs per port, 4-flit buffer per VC, 64-bit flits with header fields: type (2 b), VC (1 b), destination x,y (assumed 4 b each).",
+    "Deterministic XY routing; router coordinate arrives on port coord_in as an 8-bit strap (x,y). No lookahead routing.",
+    "Input-first separable VC allocator and switch allocator, non-speculative. Pipeline BW/RC, VA, SA, ST, LT (stage tags are in instance detail and groups); VA is head-flit only, SA per flit.",
+    "Credit flow control: one credit (2 b, one-hot VC) per flit leaving an input buffer; output unit counters start at 4 per VC.",
+    "Packet-level VC hold: VC state keeps output port and output VC until the tail flit leaves; VA stage 2 offers only free output VCs.",
+    "Control nets (requests, grants, selects, credits, state) exist with widths and are hidden in drawings. Clock and reset are omitted. Output VC is stamped into the flit VC field at the input unit.",
+    "Not shown: speculative switch allocation, bypass, injection/ejection logic beyond the local port, SA lock to keep the crossbar for a whole packet (SA is per-flit)."
+  ],
+  "view_purpose": "Show five directional ports, repeated input/output units, and the shared allocation and switch traversal core",
+  "view_scope": "NOC5 top module; allocator and InputUnit/OutputUnit internals are separate detail views",
+  "instance_count": 14,
+  "net_count": 92,
+  "data_net_count": 20,
+  "control_net_count": 72,
+  "direction_order": [
+    {
+      "index": 0,
+      "input": "iuN",
+      "output": "ouN",
+      "label": "N"
+    },
+    {
+      "index": 1,
+      "input": "iuE",
+      "output": "ouE",
+      "label": "E"
+    },
+    {
+      "index": 2,
+      "input": "iuS",
+      "output": "ouS",
+      "label": "S"
+    },
+    {
+      "index": 3,
+      "input": "iuW",
+      "output": "ouW",
+      "label": "W"
+    },
+    {
+      "index": 4,
+      "input": "iuL",
+      "output": "ouL",
+      "label": "L"
+    }
+  ],
+  "visible_indexed_families": [
+    {
+      "id": "flit_ingress",
+      "purpose": "Five independent external receive flits to matching InputUnits",
+      "electrical_join": false,
+      "members": [
+        {
+          "index": 0,
+          "direction": "N",
+          "net_id": "rxN",
+          "width_bits": 64,
+          "source": "@.rxN",
+          "sinks": [
+            "iuN.rx"
+          ]
+        },
+        {
+          "index": 1,
+          "direction": "E",
+          "net_id": "rxE",
+          "width_bits": 64,
+          "source": "@.rxE",
+          "sinks": [
+            "iuE.rx"
+          ]
+        },
+        {
+          "index": 2,
+          "direction": "S",
+          "net_id": "rxS",
+          "width_bits": 64,
+          "source": "@.rxS",
+          "sinks": [
+            "iuS.rx"
+          ]
+        },
+        {
+          "index": 3,
+          "direction": "W",
+          "net_id": "rxW",
+          "width_bits": 64,
+          "source": "@.rxW",
+          "sinks": [
+            "iuW.rx"
+          ]
+        },
+        {
+          "index": 4,
+          "direction": "L",
+          "net_id": "rxL",
+          "width_bits": 64,
+          "source": "@.rxL",
+          "sinks": [
+            "iuL.rx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossbar_inputs",
+      "purpose": "Per-port buffered flits into matching crossbar inputs",
+      "electrical_join": false,
+      "members": [
+        {
+          "index": 0,
+          "direction": "N",
+          "net_id": "xinN",
+          "width_bits": 64,
+          "source": "iuN.xin",
+          "sinks": [
+            "xbar.in0"
+          ]
+        },
+        {
+          "index": 1,
+          "direction": "E",
+          "net_id": "xinE",
+          "width_bits": 64,
+          "source": "iuE.xin",
+          "sinks": [
+            "xbar.in1"
+          ]
+        },
+        {
+          "index": 2,
+          "direction": "S",
+          "net_id": "xinS",
+          "width_bits": 64,
+          "source": "iuS.xin",
+          "sinks": [
+            "xbar.in2"
+          ]
+        },
+        {
+          "index": 3,
+          "direction": "W",
+          "net_id": "xinW",
+          "width_bits": 64,
+          "source": "iuW.xin",
+          "sinks": [
+            "xbar.in3"
+          ]
+        },
+        {
+          "index": 4,
+          "direction": "L",
+          "net_id": "xinL",
+          "width_bits": 64,
+          "source": "iuL.xin",
+          "sinks": [
+            "xbar.in4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossbar_outputs",
+      "purpose": "Per-output crossbar flits to matching OutputUnits",
+      "electrical_join": false,
+      "members": [
+        {
+          "index": 0,
+          "direction": "N",
+          "net_id": "xoN",
+          "width_bits": 64,
+          "source": "xbar.out0",
+          "sinks": [
+            "ouN.flit"
+          ]
+        },
+        {
+          "index": 1,
+          "direction": "E",
+          "net_id": "xoE",
+          "width_bits": 64,
+          "source": "xbar.out1",
+          "sinks": [
+            "ouE.flit"
+          ]
+        },
+        {
+          "index": 2,
+          "direction": "S",
+          "net_id": "xoS",
+          "width_bits": 64,
+          "source": "xbar.out2",
+          "sinks": [
+            "ouS.flit"
+          ]
+        },
+        {
+          "index": 3,
+          "direction": "W",
+          "net_id": "xoW",
+          "width_bits": 64,
+          "source": "xbar.out3",
+          "sinks": [
+            "ouW.flit"
+          ]
+        },
+        {
+          "index": 4,
+          "direction": "L",
+          "net_id": "xoL",
+          "width_bits": 64,
+          "source": "xbar.out4",
+          "sinks": [
+            "ouL.flit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flit_egress",
+      "purpose": "OutputUnit flits to matching external transmit ports",
+      "electrical_join": false,
+      "members": [
+        {
+          "index": 0,
+          "direction": "N",
+          "net_id": "txN",
+          "width_bits": 64,
+          "source": "ouN.tx",
+          "sinks": [
+            "@.txN"
+          ]
+        },
+        {
+          "index": 1,
+          "direction": "E",
+          "net_id": "txE",
+          "width_bits": 64,
+          "source": "ouE.tx",
+          "sinks": [
+            "@.txE"
+          ]
+        },
+        {
+          "index": 2,
+          "direction": "S",
+          "net_id": "txS",
+          "width_bits": 64,
+          "source": "ouS.tx",
+          "sinks": [
+            "@.txS"
+          ]
+        },
+        {
+          "index": 3,
+          "direction": "W",
+          "net_id": "txW",
+          "width_bits": 64,
+          "source": "ouW.tx",
+          "sinks": [
+            "@.txW"
+          ]
+        },
+        {
+          "index": 4,
+          "direction": "L",
+          "net_id": "txL",
+          "width_bits": 64,
+          "source": "ouL.tx",
+          "sinks": [
+            "@.txL"
+          ]
+        }
+      ]
+    }
+  ],
+  "summarized_control_nets": [
+    {
+      "net_id": "coord_in",
+      "width_bits": 8,
+      "source": "@.coord_in",
+      "sinks": [
+        "coord.d"
+      ]
+    },
+    {
+      "net_id": "coord",
+      "width_bits": 8,
+      "source": "coord.q",
+      "sinks": [
+        "iuN.coord",
+        "iuE.coord",
+        "iuS.coord",
+        "iuW.coord",
+        "iuL.coord"
+      ]
+    },
+    {
+      "net_id": "cinN",
+      "width_bits": 2,
+      "source": "@.cinN",
+      "sinks": [
+        "ouN.credit_in"
+      ]
+    },
+    {
+      "net_id": "coutN",
+      "width_bits": 2,
+      "source": "iuN.credit_out",
+      "sinks": [
+        "@.coutN"
+      ]
+    },
+    {
+      "net_id": "vareqN_0",
+      "width_bits": 5,
+      "source": "iuN.va_req0",
+      "sinks": [
+        "va.rq0_0"
+      ]
+    },
+    {
+      "net_id": "vareqN_1",
+      "width_bits": 5,
+      "source": "iuN.va_req1",
+      "sinks": [
+        "va.rq0_1"
+      ]
+    },
+    {
+      "net_id": "vagntN_0",
+      "width_bits": 2,
+      "source": "va.gnt0_0",
+      "sinks": [
+        "iuN.va_gnt0"
+      ]
+    },
+    {
+      "net_id": "vagntN_1",
+      "width_bits": 2,
+      "source": "va.gnt0_1",
+      "sinks": [
+        "iuN.va_gnt1"
+      ]
+    },
+    {
+      "net_id": "sareqN_0",
+      "width_bits": 7,
+      "source": "iuN.sa_req0",
+      "sinks": [
+        "sa.rq0_0"
+      ]
+    },
+    {
+      "net_id": "sareqN_1",
+      "width_bits": 7,
+      "source": "iuN.sa_req1",
+      "sinks": [
+        "sa.rq0_1"
+      ]
+    },
+    {
+      "net_id": "vfreeN",
+      "width_bits": 2,
+      "source": "ouN.vc_free",
+      "sinks": [
+        "va.free0"
+      ]
+    },
+    {
+      "net_id": "vallocN",
+      "width_bits": 2,
+      "source": "va.alloc0",
+      "sinks": [
+        "ouN.alloc"
+      ]
+    },
+    {
+      "net_id": "crokN",
+      "width_bits": 2,
+      "source": "ouN.cred_ok",
+      "sinks": [
+        "sa.cr0"
+      ]
+    },
+    {
+      "net_id": "sagntN",
+      "width_bits": 2,
+      "source": "sa.gnt0",
+      "sinks": [
+        "iuN.sa_gnt"
+      ]
+    },
+    {
+      "net_id": "xselN",
+      "width_bits": 5,
+      "source": "sa.xsel0",
+      "sinks": [
+        "xbar.s0"
+      ]
+    },
+    {
+      "net_id": "gvN",
+      "width_bits": 1,
+      "source": "sa.gv0",
+      "sinks": [
+        "ouN.grant"
+      ]
+    },
+    {
+      "net_id": "cinE",
+      "width_bits": 2,
+      "source": "@.cinE",
+      "sinks": [
+        "ouE.credit_in"
+      ]
+    },
+    {
+      "net_id": "coutE",
+      "width_bits": 2,
+      "source": "iuE.credit_out",
+      "sinks": [
+        "@.coutE"
+      ]
+    },
+    {
+      "net_id": "vareqE_0",
+      "width_bits": 5,
+      "source": "iuE.va_req0",
+      "sinks": [
+        "va.rq1_0"
+      ]
+    },
+    {
+      "net_id": "vareqE_1",
+      "width_bits": 5,
+      "source": "iuE.va_req1",
+      "sinks": [
+        "va.rq1_1"
+      ]
+    },
+    {
+      "net_id": "vagntE_0",
+      "width_bits": 2,
+      "source": "va.gnt1_0",
+      "sinks": [
+        "iuE.va_gnt0"
+      ]
+    },
+    {
+      "net_id": "vagntE_1",
+      "width_bits": 2,
+      "source": "va.gnt1_1",
+      "sinks": [
+        "iuE.va_gnt1"
+      ]
+    },
+    {
+      "net_id": "sareqE_0",
+      "width_bits": 7,
+      "source": "iuE.sa_req0",
+      "sinks": [
+        "sa.rq1_0"
+      ]
+    },
+    {
+      "net_id": "sareqE_1",
+      "width_bits": 7,
+      "source": "iuE.sa_req1",
+      "sinks": [
+        "sa.rq1_1"
+      ]
+    },
+    {
+      "net_id": "vfreeE",
+      "width_bits": 2,
+      "source": "ouE.vc_free",
+      "sinks": [
+        "va.free1"
+      ]
+    },
+    {
+      "net_id": "vallocE",
+      "width_bits": 2,
+      "source": "va.alloc1",
+      "sinks": [
+        "ouE.alloc"
+      ]
+    },
+    {
+      "net_id": "crokE",
+      "width_bits": 2,
+      "source": "ouE.cred_ok",
+      "sinks": [
+        "sa.cr1"
+      ]
+    },
+    {
+      "net_id": "sagntE",
+      "width_bits": 2,
+      "source": "sa.gnt1",
+      "sinks": [
+        "iuE.sa_gnt"
+      ]
+    },
+    {
+      "net_id": "xselE",
+      "width_bits": 5,
+      "source": "sa.xsel1",
+      "sinks": [
+        "xbar.s1"
+      ]
+    },
+    {
+      "net_id": "gvE",
+      "width_bits": 1,
+      "source": "sa.gv1",
+      "sinks": [
+        "ouE.grant"
+      ]
+    },
+    {
+      "net_id": "cinS",
+      "width_bits": 2,
+      "source": "@.cinS",
+      "sinks": [
+        "ouS.credit_in"
+      ]
+    },
+    {
+      "net_id": "coutS",
+      "width_bits": 2,
+      "source": "iuS.credit_out",
+      "sinks": [
+        "@.coutS"
+      ]
+    },
+    {
+      "net_id": "vareqS_0",
+      "width_bits": 5,
+      "source": "iuS.va_req0",
+      "sinks": [
+        "va.rq2_0"
+      ]
+    },
+    {
+      "net_id": "vareqS_1",
+      "width_bits": 5,
+      "source": "iuS.va_req1",
+      "sinks": [
+        "va.rq2_1"
+      ]
+    },
+    {
+      "net_id": "vagntS_0",
+      "width_bits": 2,
+      "source": "va.gnt2_0",
+      "sinks": [
+        "iuS.va_gnt0"
+      ]
+    },
+    {
+      "net_id": "vagntS_1",
+      "width_bits": 2,
+      "source": "va.gnt2_1",
+      "sinks": [
+        "iuS.va_gnt1"
+      ]
+    },
+    {
+      "net_id": "sareqS_0",
+      "width_bits": 7,
+      "source": "iuS.sa_req0",
+      "sinks": [
+        "sa.rq2_0"
+      ]
+    },
+    {
+      "net_id": "sareqS_1",
+      "width_bits": 7,
+      "source": "iuS.sa_req1",
+      "sinks": [
+        "sa.rq2_1"
+      ]
+    },
+    {
+      "net_id": "vfreeS",
+      "width_bits": 2,
+      "source": "ouS.vc_free",
+      "sinks": [
+        "va.free2"
+      ]
+    },
+    {
+      "net_id": "vallocS",
+      "width_bits": 2,
+      "source": "va.alloc2",
+      "sinks": [
+        "ouS.alloc"
+      ]
+    },
+    {
+      "net_id": "crokS",
+      "width_bits": 2,
+      "source": "ouS.cred_ok",
+      "sinks": [
+        "sa.cr2"
+      ]
+    },
+    {
+      "net_id": "sagntS",
+      "width_bits": 2,
+      "source": "sa.gnt2",
+      "sinks": [
+        "iuS.sa_gnt"
+      ]
+    },
+    {
+      "net_id": "xselS",
+      "width_bits": 5,
+      "source": "sa.xsel2",
+      "sinks": [
+        "xbar.s2"
+      ]
+    },
+    {
+      "net_id": "gvS",
+      "width_bits": 1,
+      "source": "sa.gv2",
+      "sinks": [
+        "ouS.grant"
+      ]
+    },
+    {
+      "net_id": "cinW",
+      "width_bits": 2,
+      "source": "@.cinW",
+      "sinks": [
+        "ouW.credit_in"
+      ]
+    },
+    {
+      "net_id": "coutW",
+      "width_bits": 2,
+      "source": "iuW.credit_out",
+      "sinks": [
+        "@.coutW"
+      ]
+    },
+    {
+      "net_id": "vareqW_0",
+      "width_bits": 5,
+      "source": "iuW.va_req0",
+      "sinks": [
+        "va.rq3_0"
+      ]
+    },
+    {
+      "net_id": "vareqW_1",
+      "width_bits": 5,
+      "source": "iuW.va_req1",
+      "sinks": [
+        "va.rq3_1"
+      ]
+    },
+    {
+      "net_id": "vagntW_0",
+      "width_bits": 2,
+      "source": "va.gnt3_0",
+      "sinks": [
+        "iuW.va_gnt0"
+      ]
+    },
+    {
+      "net_id": "vagntW_1",
+      "width_bits": 2,
+      "source": "va.gnt3_1",
+      "sinks": [
+        "iuW.va_gnt1"
+      ]
+    },
+    {
+      "net_id": "sareqW_0",
+      "width_bits": 7,
+      "source": "iuW.sa_req0",
+      "sinks": [
+        "sa.rq3_0"
+      ]
+    },
+    {
+      "net_id": "sareqW_1",
+      "width_bits": 7,
+      "source": "iuW.sa_req1",
+      "sinks": [
+        "sa.rq3_1"
+      ]
+    },
+    {
+      "net_id": "vfreeW",
+      "width_bits": 2,
+      "source": "ouW.vc_free",
+      "sinks": [
+        "va.free3"
+      ]
+    },
+    {
+      "net_id": "vallocW",
+      "width_bits": 2,
+      "source": "va.alloc3",
+      "sinks": [
+        "ouW.alloc"
+      ]
+    },
+    {
+      "net_id": "crokW",
+      "width_bits": 2,
+      "source": "ouW.cred_ok",
+      "sinks": [
+        "sa.cr3"
+      ]
+    },
+    {
+      "net_id": "sagntW",
+      "width_bits": 2,
+      "source": "sa.gnt3",
+      "sinks": [
+        "iuW.sa_gnt"
+      ]
+    },
+    {
+      "net_id": "xselW",
+      "width_bits": 5,
+      "source": "sa.xsel3",
+      "sinks": [
+        "xbar.s3"
+      ]
+    },
+    {
+      "net_id": "gvW",
+      "width_bits": 1,
+      "source": "sa.gv3",
+      "sinks": [
+        "ouW.grant"
+      ]
+    },
+    {
+      "net_id": "cinL",
+      "width_bits": 2,
+      "source": "@.cinL",
+      "sinks": [
+        "ouL.credit_in"
+      ]
+    },
+    {
+      "net_id": "coutL",
+      "width_bits": 2,
+      "source": "iuL.credit_out",
+      "sinks": [
+        "@.coutL"
+      ]
+    },
+    {
+      "net_id": "vareqL_0",
+      "width_bits": 5,
+      "source": "iuL.va_req0",
+      "sinks": [
+        "va.rq4_0"
+      ]
+    },
+    {
+      "net_id": "vareqL_1",
+      "width_bits": 5,
+      "source": "iuL.va_req1",
+      "sinks": [
+        "va.rq4_1"
+      ]
+    },
+    {
+      "net_id": "vagntL_0",
+      "width_bits": 2,
+      "source": "va.gnt4_0",
+      "sinks": [
+        "iuL.va_gnt0"
+      ]
+    },
+    {
+      "net_id": "vagntL_1",
+      "width_bits": 2,
+      "source": "va.gnt4_1",
+      "sinks": [
+        "iuL.va_gnt1"
+      ]
+    },
+    {
+      "net_id": "sareqL_0",
+      "width_bits": 7,
+      "source": "iuL.sa_req0",
+      "sinks": [
+        "sa.rq4_0"
+      ]
+    },
+    {
+      "net_id": "sareqL_1",
+      "width_bits": 7,
+      "source": "iuL.sa_req1",
+      "sinks": [
+        "sa.rq4_1"
+      ]
+    },
+    {
+      "net_id": "vfreeL",
+      "width_bits": 2,
+      "source": "ouL.vc_free",
+      "sinks": [
+        "va.free4"
+      ]
+    },
+    {
+      "net_id": "vallocL",
+      "width_bits": 2,
+      "source": "va.alloc4",
+      "sinks": [
+        "ouL.alloc"
+      ]
+    },
+    {
+      "net_id": "crokL",
+      "width_bits": 2,
+      "source": "ouL.cred_ok",
+      "sinks": [
+        "sa.cr4"
+      ]
+    },
+    {
+      "net_id": "sagntL",
+      "width_bits": 2,
+      "source": "sa.gnt4",
+      "sinks": [
+        "iuL.sa_gnt"
+      ]
+    },
+    {
+      "net_id": "xselL",
+      "width_bits": 5,
+      "source": "sa.xsel4",
+      "sinks": [
+        "xbar.s4"
+      ]
+    },
+    {
+      "net_id": "gvL",
+      "width_bits": 1,
+      "source": "sa.gv4",
+      "sinks": [
+        "ouL.grant"
+      ]
+    }
+  ],
+  "drawing_semantics": {
+    "indexed_bundles_are_independent_nets": true,
+    "5x5_crossbar_crosspoints_are_switch_elements_not_permanent_wire_joins": true,
+    "allocator_links_in_image_are_relation_summaries_not_individual_control_net_routes": true,
+    "exact_control_endpoints_are_listed_in_this_sidecar": true,
+    "detail_image": "engine-detail-preview.png"
+  },
+  "limits": [
+    "The circuit is an AI-authored synthetic proposal, not an RTL-verified or protocol-approved router.",
+    "This is an architecture view; allocator internals, per-VC arbitration matrix, queue internals, and each individual control route are not expanded in the image.",
+    "The image preserves the direction/index relation and data endpoint IDs in this sidecar; image-only review cannot prove electrical or protocol correctness."
+  ],
+  "diagram_artifacts": {
+    "svg_sha256": "67f3e4db18a3878055bc166761a81abd98f2f6f19d95d1ba8354b47670814623",
+    "png_sha256": "6bdbfa8008bd8dbc18caca6472ff4d8e715752743fdd66430e82f39613954d40"
+  }
+}

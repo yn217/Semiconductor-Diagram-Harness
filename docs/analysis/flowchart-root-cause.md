@@ -364,3 +364,24 @@ VMAC8の同一Circuit IR (`vmac8-v1`, SHA-256 `a4443b2bd7cf829560026d65842ccd1ee
 - ただし直接作図は手設計SVGであり、generic rendererやproduction Diagram Plan executorが同じView IRから複数抽象度を生成できる証拠ではない。現在のPlan自体もscope/abstractionの多くが自由記述で、arrayを一つのdrawableに集約する具体的な可逆展開契約を持たない。
 - Overview側はAccumulator feedbackの図示を欠く。次の改良では、loopを見せて概念図が意味を過度に省いていないか再確認する。detailの17 crossingと83 bendsはrouting/placement協調の問題であり、overview採用をもって解決済みと扱わない。
 - 次の比較は同一scopeのdetailを固定し、production engine、直接作図、Plan-guided renderingでNet/endpoint preservationとimage qualityを別採点する。さらにNoC/DMAまたはAXIに同じrepeat-array abstractionを適用し、VMAC/L2固有の手調整を排除する。
+
+## 18. NoC5で共有Switchと方向配列のOverview表現を試す（2026-12-13）
+
+L2/VMACで作成したcoordinate-free Diagram Planの考え方を5-port NoC Routerへ適用した。Planの`input_array`/`output_array`と4 indexed flit families（ingress、crossbar input、crossbar output、egress）を参照する独立SVGを直接作図し、N/E/S/W/Localの5方向lane、共有5×5 Crossbar、別枠のVA/SA/credit/coordinate関係要約を示す。rendererと成果は[`NoC5 direct overview`](../../samples/astra/noc5-7db6dc7/artifacts/direct-plan-overview/README.md)。
+
+### Source mappingとprovenance
+
+Planは`noc5v2-1`、14 instance/92 top-level Netの保存済みartifact Circuit IRを参照し、SHA-256は`cd9678652e8e1cab4a0a776da37aabb57f76ee87c38eb022f8ec0f54572dc921`。既存CLIレビューは元入力`examples/noc5-v2/circuit.json`のhashを`719c383f...`と記録するが、その元ソースは現在のcheckoutにない。直接作図は保存artifact IRをsource of truthとしており、original inputからの再生成ではない点を明記した。
+
+作図scriptは全92 Netを一度ずつcoverageし、20 data Netを4つの5-member/64-bit indexed familiesに割当て、72 control Netの全endpointをsidecarに保持する。4方向port familyのsource/sinkとindex対応を確認した。四方向のdata mappingは個別に図示されるのではなく、方向順laneとarray-family labelで表現し、厳密なNet ID対応はsidecarにある。これはartifact IRとの対応検査であり、RTL/Protocol正当性の証明ではない。Synthetic assumption（2 VC、4-flit input buffer、allocator方針等）も前提として表示/記録し、sign-offを主張しない。
+
+### 独立image-only判定と比較範囲
+
+別review contextでPNGだけを見た独立reviewはdirect overviewを**PASS as overview**、保存されたproduction Engine previewを**CONDITIONAL as detail**とした。ReviewerはN/E/S/W/Lのingressから対応InputUnit、shared crossbar、対応OutputUnit、egressまでの順序を読み取れ、5×5 selectable crosspoint matrixを恒久接続ではないとする注記も理解した。制御/creditの役割要約も確認できたが、個別crossbar選択配線、VC/arbitrationとcreditの正確なsignal pathはどちらの画像でも視覚的に追えない。Engine図は機能stage/resource labelが多い一方、制御配線は隠れ、allocatorは離れた位置にある。両画像は抽象scopeが異なるため品質の優劣比較ではない。reviewed PNG hashesと詳細は[`image-only review`](../../samples/astra/noc5-7db6dc7/artifacts/direct-plan-overview/image-only-review.md)。
+
+### 原因切り分けへの意味と残課題
+
+- 同一のpreserved Circuit IRを、全Netを独立配線する方式以外に、repeat-port arraysとshared switch resourceを中心とするarchitecture overviewとして表現できた。よって回路情報を保持しつつ図面表現の抽象度を選ぶ実験はNoCにも転用可能である。
+- 現在はSVGを直接構成した手作業scriptで、production Diagram Plan executorではない。Planはproduction rendererに配置/端子/route-zoneの構想を実行させていない。Diagram Architect/Visual Plannerの責務が汎用ハーネスで自動化された証拠ではない。
+- control viewはrole-level relation summaryであり、72本それぞれの物理wire表示ではない。crossbar matrixも選択可能素子の概念記号で、内部結線/VC muxingを表示しない。機械coverageとimage-only reviewを合わせてもRTL correctness、arbitration policy、deadlock/timing/physical correctnessを確定できない。
+- 次はNoCのcontrol/detail viewで各要求・grant・credit endpointを画像から辿れるかを別scopeで試し、Plan-guided production executorとの契約を定義する。あわせてDMA/AXIでも同一のarray abstractionを試し、NoC固有の図手書きによる成功を汎用性と混同しない。

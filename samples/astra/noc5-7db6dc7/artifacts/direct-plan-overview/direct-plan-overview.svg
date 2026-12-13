@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1220" viewBox="0 0 1800 1220"><defs><marker id="arrow-173450" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#173450"/></marker><marker id="arrow-3971a6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#3971a6"/></marker><marker id="arrow-248780" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#248780"/></marker><marker id="arrow-43835e" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#43835e"/></marker><marker id="arrow-7a6595" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7a6595"/></marker></defs><rect width="1800" height="1220" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="94" rx="0" fill="#edf3f9" stroke="none" stroke-width="0" />
+<text x="36" y="40" text-anchor="start" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="#173450">5-port VC mesh router · shared crossbar architecture</text>
+<text x="36" y="72" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="500" fill="#536e88">N / E / S / W / Local · 64-bit flits · assumed: 2 VCs per port · 4 flits per input VC</text>
+<text x="1765" y="37" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#536e88">OVERVIEW</text>
+<text x="1765" y="66" text-anchor="end" font-family="Arial,sans-serif" font-size="13" font-weight="500" fill="#536e88">14 instances · 92 Nets</text>
+<rect x="455" y="112" width="805" height="140" rx="11" fill="#f8f6fb" stroke="#9c8caf" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="475" y="133" text-anchor="start" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#536e88">SHARED ALLOCATION / ROUTING CONTROL</text>
+<rect x="530" y="154" width="275" height="68" rx="7" fill="#eee9f6" stroke="#173450" stroke-width="1.8" />
+<text x="667.5" y="178" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">VC allocator · input-first</text>
+<text x="667.5" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">head-flit VC allocation</text>
+<rect x="900" y="154" width="275" height="68" rx="7" fill="#eee9f6" stroke="#173450" stroke-width="1.8" />
+<text x="1037.5" y="178" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Switch allocator · per flit</text>
+<text x="1037.5" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">grant + crossbar select</text>
+<rect x="80" y="140" width="270" height="92" rx="7" fill="#e7f3ec" stroke="#173450" stroke-width="1.8" />
+<text x="215" y="164" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Router coordinate register</text>
+<text x="215" y="184" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#536e88">coord_in · 8-bit x/y strap</text>
+<text x="860" y="262" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">Control links below are role summaries; exact Net endpoints are in the sidecar.</text>
+<rect x="35" y="280" width="200" height="468" rx="11" fill="#f8fafc" stroke="#8ea6bd" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="52" y="305" text-anchor="start" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#536e88">FLIT IN</text>
+<rect x="260" y="280" width="300" height="468" rx="11" fill="#f8fafc" stroke="#8ea6bd" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="277" y="305" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#536e88">INPUT UNIT ARRAY · N / E / S / W / L</text>
+<rect x="625" y="280" width="550" height="468" rx="11" fill="#f8fafc" stroke="#8ea6bd" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="650" y="305" text-anchor="start" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#536e88">SWITCH TRAVERSAL</text>
+<rect x="1215" y="280" width="300" height="468" rx="11" fill="#f8fafc" stroke="#8ea6bd" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="1232" y="305" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#536e88">OUTPUT UNIT ARRAY · N / E / S / W / L</text>
+<rect x="1545" y="280" width="220" height="468" rx="11" fill="#f8fafc" stroke="#8ea6bd" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="1562" y="305" text-anchor="start" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#536e88">FLIT OUT</text>
+<rect x="670" y="326" width="460" height="370" rx="9" fill="#e8eff8" stroke="#456482" stroke-width="2" />
+<polyline points="175,380 280,380" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="540,380 620,380" fill="none" stroke="#248780" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-248780)"/>
+<polyline points="1180,380 1230,380" fill="none" stroke="#43835e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-43835e)"/>
+<polyline points="1500,380 1565,380" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="175,455 280,455" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="540,455 620,455" fill="none" stroke="#248780" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-248780)"/>
+<polyline points="1180,455 1230,455" fill="none" stroke="#43835e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-43835e)"/>
+<polyline points="1500,455 1565,455" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="175,530 280,530" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="540,530 620,530" fill="none" stroke="#248780" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-248780)"/>
+<polyline points="1180,530 1230,530" fill="none" stroke="#43835e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-43835e)"/>
+<polyline points="1500,530 1565,530" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="175,605 280,605" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="540,605 620,605" fill="none" stroke="#248780" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-248780)"/>
+<polyline points="1180,605 1230,605" fill="none" stroke="#43835e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-43835e)"/>
+<polyline points="1500,605 1565,605" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="175,680 280,680" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<polyline points="540,680 620,680" fill="none" stroke="#248780" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-248780)"/>
+<polyline points="1180,680 1230,680" fill="none" stroke="#43835e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-43835e)"/>
+<polyline points="1500,680 1565,680" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#arrow-3971a6)"/>
+<rect x="55" y="356" width="120" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="115" y="380" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">rxN</text>
+<text x="115" y="400" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="280" y="353" width="260" height="54" rx="7" fill="#e5f2ef" stroke="#173450" stroke-width="1.8" />
+<text x="410" y="377" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">N InputUnit</text>
+<text x="410" y="397" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">2 VC × 4-flit input buffers</text>
+<rect x="1235" y="353" width="265" height="54" rx="7" fill="#f2ecdf" stroke="#173450" stroke-width="1.8" />
+<text x="1367.5" y="377" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">N OutputUnit</text>
+<text x="1367.5" y="397" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">VC state · credit counters · LT reg</text>
+<rect x="1570" y="356" width="155" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="1647.5" y="380" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">txN</text>
+<text x="1647.5" y="400" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="55" y="431" width="120" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="115" y="455" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">rxE</text>
+<text x="115" y="475" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="280" y="428" width="260" height="54" rx="7" fill="#e5f2ef" stroke="#173450" stroke-width="1.8" />
+<text x="410" y="452" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">E InputUnit</text>
+<text x="410" y="472" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">2 VC × 4-flit input buffers</text>
+<rect x="1235" y="428" width="265" height="54" rx="7" fill="#f2ecdf" stroke="#173450" stroke-width="1.8" />
+<text x="1367.5" y="452" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">E OutputUnit</text>
+<text x="1367.5" y="472" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">VC state · credit counters · LT reg</text>
+<rect x="1570" y="431" width="155" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="1647.5" y="455" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">txE</text>
+<text x="1647.5" y="475" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="55" y="506" width="120" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="115" y="530" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">rxS</text>
+<text x="115" y="550" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="280" y="503" width="260" height="54" rx="7" fill="#e5f2ef" stroke="#173450" stroke-width="1.8" />
+<text x="410" y="527" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">S InputUnit</text>
+<text x="410" y="547" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">2 VC × 4-flit input buffers</text>
+<rect x="1235" y="503" width="265" height="54" rx="7" fill="#f2ecdf" stroke="#173450" stroke-width="1.8" />
+<text x="1367.5" y="527" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">S OutputUnit</text>
+<text x="1367.5" y="547" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">VC state · credit counters · LT reg</text>
+<rect x="1570" y="506" width="155" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="1647.5" y="530" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">txS</text>
+<text x="1647.5" y="550" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="55" y="581" width="120" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="115" y="605" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">rxW</text>
+<text x="115" y="625" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="280" y="578" width="260" height="54" rx="7" fill="#e5f2ef" stroke="#173450" stroke-width="1.8" />
+<text x="410" y="602" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">W InputUnit</text>
+<text x="410" y="622" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">2 VC × 4-flit input buffers</text>
+<rect x="1235" y="578" width="265" height="54" rx="7" fill="#f2ecdf" stroke="#173450" stroke-width="1.8" />
+<text x="1367.5" y="602" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">W OutputUnit</text>
+<text x="1367.5" y="622" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">VC state · credit counters · LT reg</text>
+<rect x="1570" y="581" width="155" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="1647.5" y="605" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">txW</text>
+<text x="1647.5" y="625" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="55" y="656" width="120" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="115" y="680" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">rxL</text>
+<text x="115" y="700" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="280" y="653" width="260" height="54" rx="7" fill="#e5f2ef" stroke="#173450" stroke-width="1.8" />
+<text x="410" y="677" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">L InputUnit</text>
+<text x="410" y="697" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">2 VC × 4-flit input buffers</text>
+<rect x="1235" y="653" width="265" height="54" rx="7" fill="#f2ecdf" stroke="#173450" stroke-width="1.8" />
+<text x="1367.5" y="677" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">L OutputUnit</text>
+<text x="1367.5" y="697" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">VC state · credit counters · LT reg</text>
+<rect x="1570" y="656" width="155" height="48" rx="7" fill="#e4eff8" stroke="#173450" stroke-width="1.8" />
+<text x="1647.5" y="680" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">txL</text>
+<text x="1647.5" y="700" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">64-bit flit</text>
+<rect x="670" y="326" width="460" height="370" rx="9" fill="#e8eff8" stroke="#456482" stroke-width="2" />
+<text x="900" y="356" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#173450">5 × 5 CROSSBAR</text>
+<text x="900" y="379" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#536e88">input port → selected output port · 64-bit flit</text>
+<text x="765" y="385" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">IN</text>
+<text x="1035" y="385" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#43835e">ON</text>
+<text x="765" y="460" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">IE</text>
+<text x="1035" y="460" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#43835e">OE</text>
+<text x="765" y="535" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">IS</text>
+<text x="1035" y="535" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#43835e">OS</text>
+<text x="765" y="610" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">IW</text>
+<text x="1035" y="610" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#43835e">OW</text>
+<text x="765" y="685" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">IL</text>
+<text x="1035" y="685" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#43835e">OL</text>
+<rect x="787" y="372" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="795" y="384" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="833" y="372" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="841" y="384" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="879" y="372" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="887" y="384" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="925" y="372" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="933" y="384" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="971" y="372" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="979" y="384" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="787" y="447" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="795" y="459" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="833" y="447" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="841" y="459" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="879" y="447" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="887" y="459" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="925" y="447" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="933" y="459" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="971" y="447" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="979" y="459" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="787" y="522" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="795" y="534" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="833" y="522" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="841" y="534" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="879" y="522" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="887" y="534" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="925" y="522" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="933" y="534" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="971" y="522" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="979" y="534" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="787" y="597" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="795" y="609" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="833" y="597" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="841" y="609" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="879" y="597" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="887" y="609" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="925" y="597" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="933" y="609" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="971" y="597" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="979" y="609" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="787" y="672" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="795" y="684" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="833" y="672" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="841" y="684" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="879" y="672" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="887" y="684" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="925" y="672" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="933" y="684" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<rect x="971" y="672" width="16" height="16" rx="3" fill="#ffffff" stroke="#566f8b" stroke-width="1.4" />
+<text x="979" y="684" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#566f8b">×</text>
+<text x="900" y="715" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">Crosspoints are selectable switch elements, not permanent wire joins.</text>
+<text x="205" y="335" text-anchor="end" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#3971a6">rx[ N E S W L ] · 5 × 64 bit</text>
+<text x="615" y="335" text-anchor="end" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#248780">xin[0..4] · 5 × 64 bit</text>
+<text x="1185" y="335" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#43835e">xo[0..4] · 5 × 64 bit</text>
+<text x="1535" y="335" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#3971a6">tx[ N E S W L ] · 5 × 64 bit</text>
+<rect x="35" y="790" width="1730" height="345" rx="13" fill="#fbf9fd" stroke="#9c8caf" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="58" y="820" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#536e88">CONTROL / CREDIT RELATION VIEW</text>
+<text x="58" y="845" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#536e88">Role-level relationship summaries; they do not replace or electrically join the 72 individual control Nets listed in net-mapping.json.</text>
+<rect x="65" y="884" width="390" height="160" rx="7" fill="#e7f3ec" stroke="#173450" stroke-width="1.8" />
+<text x="260" y="908" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">ROUTE COORDINATE</text>
+<text x="260" y="928" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">coord_in → coordinate register</text>
+<text x="260" y="943" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">coordinate register → all five InputUnits</text>
+<rect x="485" y="884" width="390" height="160" rx="7" fill="#eee9f6" stroke="#173450" stroke-width="1.8" />
+<text x="680" y="908" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">VC ALLOCATION</text>
+<text x="680" y="928" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">InputUnit va_req[10] + OutputUnit vfree[5]</text>
+<text x="680" y="943" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">→ VA → InputUnit vagnt[10] / OutputUnit valloc[5]</text>
+<rect x="905" y="884" width="405" height="160" rx="7" fill="#eee9f6" stroke="#173450" stroke-width="1.8" />
+<text x="1107.5" y="908" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">SWITCH ALLOCATION</text>
+<text x="1107.5" y="928" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">InputUnit sa_req[10] + OutputUnit crok[5]</text>
+<text x="1107.5" y="943" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">→ SA → sagnt[5], gv[5], Crossbar xsel[5]</text>
+<rect x="1340" y="884" width="385" height="160" rx="7" fill="#eef5f0" stroke="#173450" stroke-width="1.8" />
+<text x="1532.5" y="908" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#173450">CREDIT FLOW · 2 bit × 5</text>
+<text x="1532.5" y="928" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">cin[5] → OutputUnit credit_in</text>
+<text x="1532.5" y="943" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#536e88">InputUnit credit_out → cout[5]</text>
+<text x="900" y="1085" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#536e88">Synthetic AI-authored router proposal · no RTL / protocol sign-off · child module internals are separate detail views</text>
+<text x="900" y="1110" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#536e88">Base data plane: four independent 5-Net flit families · control endpoints retained in the sidecar · no operation overlay in this image</text>
+</svg>
