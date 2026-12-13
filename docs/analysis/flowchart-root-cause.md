@@ -236,3 +236,7 @@ L2Cの `spec.md`、Circuit IR、production symbol rendererを照合した。こ�
 - 受入では image-only readbackだけでなく、読戻した資源クラス・共有関係・配列index・Net対応を元IRと照合する。Overviewと展開図の責務を別に評価する。
 
 この結果は「Circuit IRの生成品質が十分」という意味ではない。`spec.md`を元にこのIRを作ったagent/手順・ログは今回特定しておらず、`switch` typeへの集約がIR生成時に起きたのか、fixtureのモデル制約で起きたのかは未確定。従って原因は**IR schema/meaning loss と generic renderer の組合せ**まで確認、生成過程の帰属は未確認、と判定する。再現・参照箇所は `samples/results/L2C/spec.md`、`samples/results/L2C/circuit.json`（ids `issue`, `reply`, `mem`, `fill`）、`harness/render.js` の `symbol()`、`harness/gates.js` の `symbolPlan()`/`gateSymbol()`。
+
+### 他fixtureへの波及確認
+
+同じIR `type: switch` の過負荷はL2固有ではない。DMA2 topにも `Read RR`/`Write RR`（仲裁）と `R ID`/`B ID`（ID steering）が同じ型で存在する。NoC5の `Crossbar 5x5` も `switch` 型で、同一の汎用矩形描画へ到達する。3 fixtureのtop-levelでswitch型はL2C 4/14、DMA2 4/18、NoC5 1/14。これは各回路仕様全体に対する網羅調査ではなく、比較用top fixture内の数である。機能の異なる仲裁・steering・crossbar・分配資源が一つのtype/renderer branchへ流れるため、L2専用座標修正ではなく、IRのsemantic classとevidence付きsymbol/view contractを汎用化する必要がある。DMA2の仕様根拠は `samples/results/DMA2/spec.md`、NoC5の設計前提は `samples/astra/noc5-7db6dc7/artifacts/top/circuit.json` の `source`/`assumptions` にあるが、こちらはresearch-based synthetic fixtureである。
