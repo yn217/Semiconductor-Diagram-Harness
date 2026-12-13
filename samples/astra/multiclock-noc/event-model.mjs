@@ -800,6 +800,31 @@ function runRouterMultiInputScenario() {
   }
   assert.equal(topologyCreditConfigurations, 5488, 'enumerate 7^3 request patterns × 16 N/E VC-credit masks')
 
+  const fairnessState = { N: 2, E: 2, Local: 2 }
+  const fairnessCredits = { N: [4, 4], E: [4, 4] }
+  const fairnessOccupied = { N: [0, 0], E: [0, 0] }
+  const fairnessInputs = ['N', 'E', 'Local'].map((input) => ({ input, vc: 0, output: 'E',
+    flit: { id: `fair-${input}-0` } }))
+  const fairnessOrder = []
+  for (let cycle = 0; cycle < 4; cycle++) {
+    const requests = fairnessInputs.map((request) => ({ ...request, flit: { id: `fair-${request.input}-${cycle}` } }))
+    const [grant] = arbitrateRequests(requests, fairnessCredits, fairnessState)
+    assert(grant, `fairness cycle ${cycle}: an eligible requester should win`)
+    assert.equal(requests.filter((request) => request.output === 'E' && fairnessCredits.E[request.vc] > 0).length, 3)
+    fairnessOrder.push(grant.input)
+    rows.push({ cycle: `fairness-${cycle + 1}`, event: 'crossbar_grant', input: grant.input,
+      output: grant.output, vc: grant.vc, flit: grant.flit.id })
+    fairnessCredits.E[grant.vc]--
+    fairnessOccupied.E[grant.vc]++
+    assert.equal(fairnessCredits.E[grant.vc] + fairnessOccupied.E[grant.vc], 4,
+      'fairness vector preserves downstream credit capacity')
+  }
+  assert.deepEqual(fairnessOrder, ['N', 'E', 'Local', 'N'], 'persistent contenders rotate fairly per output')
+  const noCreditGrants = arbitrateRequests(fairnessInputs, fairnessCredits, fairnessState)
+  assert.equal(noCreditGrants.length, 0,
+    'a zero-credit output must hold every remaining request')
+  rows.push({ cycle: 'fairness-5', event: 'zero_credit_hold', requests: fairnessInputs.map((request) => request.input) })
+
   const cycle1 = runCycle(1)
   assert.deepEqual(cycle1.map(({ input, output, vc }) => ({ input, output, vc })), [
     { input: 'E', output: 'N', vc: 0 },
@@ -833,7 +858,7 @@ function runRouterMultiInputScenario() {
 
   process.stdout.write(`${JSON.stringify({ scenario: 'MCS-OP09 multi-input arbitration and crossbar grants',
     status: 'PASS', grantsByCycle: [cycle1, cycle2, cycle3, cycle4].map((grants) => grants.map(({ input, output, vc }) => `${input}->${output}/VC${vc}`)),
-    upstreamCredits, outputCredits, negativeGuards: 6, topologyCreditConfigurations,
+    upstreamCredits, outputCredits, negativeGuards: 6, topologyCreditConfigurations, fairnessOrder,
     remainingQueues: Object.fromEntries(ports.map((port) => [port, inputs[port].map((queue) => queue.length)])) })}\n`)
   if (logDir) {
     fs.mkdirSync(logDir, { recursive: true })

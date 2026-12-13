@@ -4,6 +4,11 @@
 {"cycle":0,"event":"ingress_accept","port":"E","vc":1,"flit":"OP09-E-vc1-Local","output":"Local"}
 {"cycle":0,"event":"ingress_accept","port":"Local","vc":0,"flit":"OP09-L-vc0-Local","output":"Local"}
 {"cycle":0,"event":"ingress_accept","port":"Local","vc":1,"flit":"OP09-L-vc1-E","output":"E"}
+{"cycle":"fairness-1","event":"crossbar_grant","input":"N","output":"E","vc":0,"flit":"fair-N-0"}
+{"cycle":"fairness-2","event":"crossbar_grant","input":"E","output":"E","vc":0,"flit":"fair-E-1"}
+{"cycle":"fairness-3","event":"crossbar_grant","input":"Local","output":"E","vc":0,"flit":"fair-Local-2"}
+{"cycle":"fairness-4","event":"crossbar_grant","input":"N","output":"E","vc":0,"flit":"fair-N-3"}
+{"cycle":"fairness-5","event":"zero_credit_hold","requests":["N","E","Local"]}
 {"cycle":1,"event":"input_request","input":"N","vc":0,"output":"E","flit":"OP09-N-vc0-E"}
 {"cycle":1,"event":"input_request","input":"E","vc":0,"output":"N","flit":"OP09-E-vc0-N"}
 {"cycle":1,"event":"input_request","input":"Local","vc":0,"output":"Local","flit":"OP09-L-vc0-Local"}

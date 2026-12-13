@@ -65,7 +65,7 @@ The vector uses only the HostBridge Local input and has no competing W/N/E route
 4. Expected: at most one grant per physical input and output in a cycle; no input is consumed twice; same-output arbitration is deterministic and losers retain their head flit; disjoint grants may proceed together; all per-VC credit and queue conservation invariants hold.
 5. Add negative vectors for duplicate grants, wrong-VC credit return, credit underflow/overflow, and a pop without a grant.
 
-Status: a router-cycle abstraction is implemented and reported in [`model-results.md`](model-results.md), including exhaustive one-cycle request/credit-availability combinations and negative guards. It is not yet integrated with the async FIFO clock model, and it does not replace independent review or the missing full hierarchy/Net inventory.
+Status: a router-cycle abstraction is implemented and reported in [`model-results.md`](model-results.md), including exhaustive one-cycle request/credit-availability combinations, negative guards, and a simple persistent-contender RR sequence. It is not yet integrated with the async FIFO clock model, and it does not replace independent review or the missing full hierarchy/Net inventory.
 
 ## Required event-model log
 
