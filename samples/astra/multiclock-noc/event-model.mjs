@@ -648,6 +648,21 @@ function runRouterMultiInputScenario() {
     'credit return VC mismatch')
   const assertAuthorizedPop = (request, grants) => assert(grants.some((grant) => grant.input === request.input
     && grant.vc === request.vc && grant.flit.id === request.flit.id), 'pop without matching crossbar grant')
+  const arbitrateRequests = (requests, creditView, rrState) => {
+    const grants = []
+    for (const output of ports) {
+      const eligible = requests.filter((request) => request.output === output &&
+        (output === 'Local' || creditView[output][request.vc] > 0))
+      if (!eligible.length) continue
+      const orderedInputs = ports.map((_, offset) => (rrState[output] + 1 + offset) % ports.length)
+      const winner = orderedInputs.map((index) => eligible.find((request) => ports.indexOf(request.input) === index))
+        .find(Boolean)
+      if (!winner) continue
+      grants.push(winner)
+      rrState[output] = ports.indexOf(winner.input)
+    }
+    return grants
+  }
 
   const checkInvariants = (cycle) => {
     for (const port of ['N', 'E']) for (const vc of vcs) {
@@ -715,18 +730,7 @@ function runRouterMultiInputScenario() {
       rows.push({ cycle, event: 'input_request', input, vc: selectedVc, output, flit: flit.id })
     }
 
-    const grants = []
-    for (const output of ports) {
-      const eligible = requests.filter((request) => request.output === output &&
-        (output === 'Local' || outputCredits[output][request.vc] > 0))
-      if (!eligible.length) continue
-      const orderedInputs = ports.map((_, offset) => (outputLastGrant[output] + 1 + offset) % ports.length)
-      const winner = orderedInputs.map((index) => eligible.find((request) => ports.indexOf(request.input) === index))
-        .find(Boolean)
-      if (!winner) continue
-      grants.push(winner)
-      outputLastGrant[output] = ports.indexOf(winner.input)
-    }
+    const grants = arbitrateRequests(requests, outputCredits, outputLastGrant)
 
     assertGrantConstraints(grants, `cycle ${cycle}`)
 
@@ -769,6 +773,33 @@ function runRouterMultiInputScenario() {
   assert.throws(() => assertAuthorizedPop({ input: 'N', vc: 0, flit: { id: 'ungranted' } }, []),
     /pop without matching crossbar grant/)
 
+  const requestChoices = [null, ...vcs.flatMap((vc) => ports.map((output) => ({ vc, output })))]
+  let topologyCreditConfigurations = 0
+  for (const nRequest of requestChoices) for (const eRequest of requestChoices) for (const lRequest of requestChoices) {
+    const requests = [nRequest, eRequest, lRequest].flatMap((choice, index) => choice ? [{
+      input: ports[index], vc: choice.vc, output: choice.output,
+      flit: { id: `enum-${ports[index]}-vc${choice.vc}-${choice.output}` },
+    }] : [])
+    for (let creditMask = 0; creditMask < 16; creditMask++) {
+      const creditView = {
+        N: [creditMask & 1, (creditMask >> 1) & 1],
+        E: [(creditMask >> 2) & 1, (creditMask >> 3) & 1],
+      }
+      const grants = arbitrateRequests(requests, creditView, { N: 2, E: 2, Local: 2 })
+      assertGrantConstraints(grants, `exhaustive topology ${topologyCreditConfigurations}`)
+      for (const grant of grants) if (grant.output !== 'Local')
+        assert(creditView[grant.output][grant.vc] > 0, 'exhaustive arbitration cannot grant without output credit')
+      for (const output of ports) {
+        const eligibleCount = requests.filter((request) => request.output === output &&
+          (output === 'Local' || creditView[output][request.vc] > 0)).length
+        assert.equal(grants.filter((grant) => grant.output === output).length, eligibleCount ? 1 : 0,
+          `${output}: every output with an eligible request grants exactly once`)
+      }
+      topologyCreditConfigurations++
+    }
+  }
+  assert.equal(topologyCreditConfigurations, 5488, 'enumerate 7^3 request patterns × 16 N/E VC-credit masks')
+
   const cycle1 = runCycle(1)
   assert.deepEqual(cycle1.map(({ input, output, vc }) => ({ input, output, vc })), [
     { input: 'E', output: 'N', vc: 0 },
@@ -802,7 +833,7 @@ function runRouterMultiInputScenario() {
 
   process.stdout.write(`${JSON.stringify({ scenario: 'MCS-OP09 multi-input arbitration and crossbar grants',
     status: 'PASS', grantsByCycle: [cycle1, cycle2, cycle3, cycle4].map((grants) => grants.map(({ input, output, vc }) => `${input}->${output}/VC${vc}`)),
-    upstreamCredits, outputCredits, negativeGuards: 6,
+    upstreamCredits, outputCredits, negativeGuards: 6, topologyCreditConfigurations,
     remainingQueues: Object.fromEntries(ports.map((port) => [port, inputs[port].map((queue) => queue.length)])) })}\n`)
   if (logDir) {
     fs.mkdirSync(logDir, { recursive: true })
