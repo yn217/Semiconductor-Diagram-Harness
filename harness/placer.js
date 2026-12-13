@@ -272,10 +272,14 @@ function layered(items, edges, opt) {
 
 // Pin sides and offsets. Inputs are ordered by the y of their drivers when
 // known (second pass), otherwise by declaration order.
-function assignPins(top, edges, feedback, place = null, header = new Set(), prev = null, spread = false, wide = 32) {
+function assignPins(top, edges, feedback, place = null, header = new Set(), prev = null, spread = false, wide = 32, cap = false) {
   // The wide-pitch candidates (48) also space a pair of pins by 32, leaving
   // room for an operation arrow between the two wires.
   const pitch = (count) => (count > 2 ? wide : wide >= 48 ? 32 : 16)
+  // capPitch (a search option, VIEW-004): a pin column never stretches its
+  // box beyond 4:1 against the text-only width (pitch not below 16 px).
+  const pitchOf = (n, count) =>
+    !cap || count < 2 ? pitch(count) : Math.min(pitch(count), Math.max(16, Math.floor((4 * boxSize(n, {}).w - 16) / (count - 1))))
   const pins = {}
   // Port alignment: a side whose pins reach 2+ different nodes takes the
   // heights of the pins at the other ends (min pitch 16), so the wires run
@@ -323,7 +327,7 @@ function assignPins(top, edges, feedback, place = null, header = new Set(), prev
       const e = ins.find((x) => x.toKey === k)
       return { id: e.from, key: e.fromKey }
     })
-    left.forEach((k, i) => (pins[k] = { side: 'left', offset: leftAt ? leftAt[i] : left.length > 1 ? (i - (left.length - 1) / 2) * pitch(left.length) : 0 }))
+    left.forEach((k, i) => (pins[k] = { side: 'left', offset: leftAt ? leftAt[i] : left.length > 1 ? (i - (left.length - 1) / 2) * pitchOf(n, left.length) : 0 }))
     // A feedback input whose driver sits above the node enters from the top
     // (its return runs over the node), the others from the bottom.
     const above = (k) => {
@@ -348,7 +352,7 @@ function assignPins(top, edges, feedback, place = null, header = new Set(), prev
         const e = edges.find((x) => x.fromKey === k)
         return { id: e.to, key: e.toKey }
       })
-      outs.forEach((k, i) => (pins[k] = { side: 'right', offset: outAt ? outAt[i] : outs.length > 1 ? (i - (outs.length - 1) / 2) * pitch(outs.length) : 0 }))
+      outs.forEach((k, i) => (pins[k] = { side: 'right', offset: outAt ? outAt[i] : outs.length > 1 ? (i - (outs.length - 1) / 2) * pitchOf(n, outs.length) : 0 }))
     }
   }
   return pins
@@ -439,7 +443,7 @@ export function structuredPlan(top, plan, opt = {}) {
       .map((n) => n.id),
   )
   const inFb = new Set(s.feedback.sccs.flat())
-  let pins = assignPins(top, edges, feedback, null, header, null, false, opt.pitch)
+  let pins = assignPins(top, edges, feedback, null, header, null, false, opt.pitch, opt.capPitch)
   let centers, margins
   for (let pass = 0; pass < 4; pass++) {
     const size = (id) => boxSize(inst.get(id), pins)
@@ -602,7 +606,7 @@ export function structuredPlan(top, plan, opt = {}) {
     }
     // Second pass re-orders input pins by the placed driver positions.
     const ys = new Map(Object.entries(centers).map(([id, c]) => [id, c[1]]))
-    const next = assignPins(top, edges, feedback, ys, header, pins, opt.spread, opt.pitch)
+    const next = assignPins(top, edges, feedback, ys, header, pins, opt.spread, opt.pitch, opt.capPitch)
     if (JSON.stringify(next) === JSON.stringify(pins)) break
     pins = next
   }

@@ -5,6 +5,8 @@ import { reserveAll, tipBounds } from './arrows.js'
 import { check, visible, key, json, hash } from './model.js'
 import { drawingGate } from './hardgate.js'
 import { visualMetrics } from './visual.js'
+import { portDrivenShapes } from './view.js'
+import { boxSize } from './layout.js'
 
 const area = (r) => r.w * r.h
 const edges = (inner, outer) => [
@@ -243,6 +245,8 @@ export function evaluate(top, l) {
     subtotal,
     maximum: (paths ? 35 : 20) - (labeled.length ? 0 : 5),
     ...visualMetrics(l, top),
+    // VIEW-004: boxes stretched beyond 4:1 by their pin column.
+    stretched: portDrivenShapes(top, l, (n) => boxSize(n, null)).length,
   }
   metrics.cost =
     length +

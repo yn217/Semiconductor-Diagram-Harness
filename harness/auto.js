@@ -337,7 +337,7 @@ export function placementCost(top, l, report) {
   const w = CONFIG.weights
   return (
     w.missing_arrow * m.missingArrows +
-    (w.missing_operation_arrow ?? 0) * ((m.missingOpArrows ?? 0) + (m.ambiguousLabels ?? 0)) +
+    (w.missing_operation_arrow ?? 0) * ((m.missingOpArrows ?? 0) + (m.ambiguousLabels ?? 0) + (m.stretched ?? 0)) +
     m.cost +
     x.area / w.area_divisor +
     w.excess_bend * Math.max(0, x.max_bends - 2) +
@@ -361,6 +361,7 @@ const SPACE = {
 const START = {
   spread: false,
   pitch: 32,
+  capPitch: false,
   fold: false,
   gapX: 44,
   multiGap: 96,
@@ -420,6 +421,12 @@ function optimise(top, plan, attempts, budget = { evals: CONFIG.budget.evaluatio
         const r = run({ ...best.params, gapX, pitch })
         if (r.cost < best.cost - 1e-6) best = r
       }
+  // VIEW-004 rescue: a box stretched beyond 4:1 by its pin column; retry
+  // with the pin pitch capped per box (placer.js capPitch).
+  if (best.report?.metrics.stretched && Date.now() - t0 <= budget.ms) {
+    const r = run({ ...best.params, capPitch: true })
+    if (r.cost < best.cost - 1e-6) best = r
+  }
   const ranked = [...seen.values()].filter((r) => r.l).sort((a, b) => a.cost - b.cost)
   const distinct = []
   for (const r of ranked)
@@ -652,6 +659,7 @@ export function choose(top, plan, attempts, comparison = {}) {
     'detours',
     'ink',
     'repeatMismatch',
+    'stretched',
     'asymmetry',
   ]
   for (const { entry } of solutions)
