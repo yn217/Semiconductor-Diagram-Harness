@@ -16,6 +16,8 @@ The candidate is informed by the repository's synthetic NOC5 design and the AFIF
 ## Files
 
 - [`requirements.md`](requirements.md): user-visible correctness and acceptance conditions.
+- [`requirements-traceability.md`](requirements-traceability.md): requirement-by-requirement evidence and unverified gaps.
+- [`design-review.json`](design-review.json): current blockers, partial resolutions, and explicit independent-review status.
 - [`architecture.md`](architecture.md): hierarchy and placement intent; detailed interface semantics are superseded by the contract below.
 - [`contract-v0.2.md`](contract-v0.2.md): selected synthetic interfaces, FIFO, reset and routing assumptions.
 - [`resource-table.json`](resource-table.json): planned inventory and unverified counts.
