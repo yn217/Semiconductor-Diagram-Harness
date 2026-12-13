@@ -804,3 +804,10 @@ node harness/cli.js generate samples/astra/gate-simd8 samples/astra/gate-simd8/a
 ```
 
 Outcome: **FAIL, no SVG/PNG**. Center/grid/columns cannot route `a_q0`; right/fold and most structured candidates cannot route `b_in0`; some structured candidates fail `b_in1`, with a spread candidate also failing `b_q0` label space. The preserved report is [`Gate-SIMD8 current-main failure`](../../samples/astra/gate-simd8/artifacts/engine-auto-8a59010/validation.json). This confirms the production-path limitation independently from the three sample-checker negative cases (§42). The readable direct schematic and five overlays do not establish current Engine generation.
+
+
+## 44. VMAC fixed-base operation overlays (2026-12-14)
+
+Added missing VMAC operation references for the registered product-to-ACC-ADD links (`product_q0..7`), accumulator feedback at reduction leaves (`acc_feedback0..7`), and result FIFO output (`result_output`). The three operation narratives now resolve 25/32/17 unique top-level Net IDs respectively; the sidecar binds each selected ID to source, sinks, kind, and width. `node samples/astra/complex-vector-mac/check.mjs` passes at 67 instances/70 Nets.
+
+Reproduction, image hashes, and independent image-only verdicts are in [`VMAC fixed-base overlays`](../../samples/astra/complex-vector-mac/artifacts/operation-overlays-r1/README.md). The reviewer saw only the rendered PNGs. After one review cycle, the MultiplyAccumulate overlay removed numbered markers that hid lane text and now receives PASS. IssueOperands and ReduceRetire remain CONDITIONAL due to clipped indexed-width notes / overly prominent outlines and outline overlap with paths. No view is represented as a production Engine result or a verified execution trace. The direct-authored overlays keep the base geometry fixed and preserve exact Net identity in the JSON sidecar; these are still prototypes, not general operation-planning capability.

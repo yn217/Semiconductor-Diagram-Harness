@@ -19,6 +19,10 @@
       "Pipeline signed products"
     ],
     [
+      "product_q0 product_q1 product_q2 product_q3 product_q4 product_q5 product_q6 product_q7",
+      "Registered product to lane accumulator adder"
+    ],
+    [
       "acc_feedback0 acc_feedback1 acc_feedback2 acc_feedback3 acc_feedback4 acc_feedback5 acc_feedback6 acc_feedback7",
       "Return prior accumulator state"
     ],
@@ -28,6 +32,10 @@
     ]
   ],
   "ReduceRetire": [
+    [
+      "acc_feedback0 acc_feedback1 acc_feedback2 acc_feedback3 acc_feedback4 acc_feedback5 acc_feedback6 acc_feedback7",
+      "Current accumulator values feed the reduction leaves"
+    ],
     [
       "partial_l0_0 partial_l0_1 partial_l0_2 partial_l0_3",
       "Combine adjacent lane pairs"
@@ -39,6 +47,10 @@
     [
       "reduced_sum quantized",
       "Scale, saturate, enqueue result"
+    ],
+    [
+      "result_output",
+      "Dequeued result to external result_out"
     ]
   ]
 }

@@ -1,0 +1,1121 @@
+{
+  "view_id": "vmac8-direct-operation-overlays-r1",
+  "source_revision": "vmac8-v1",
+  "source_sha256": "a4443b2bd7cf829560026d65842ccd1eeb5774fffdf005723c3e4d2d939b236e",
+  "operations_sha256": "decdbe0f4716309f768f5216451e83c52ce70ab39ad502acacf95333fe0ad25e",
+  "base_image": "../direct-plan-overview-r2/direct-plan-overview.png",
+  "base_image_sha256": "68ac08cf78b63c7c812e1846e533996e47e9a9ecbba5077eca96e25b977c7c17",
+  "overlays": {
+    "IssueOperands": {
+      "operation": "IssueOperands",
+      "selected_net_ids": [
+        "act0",
+        "resid0",
+        "act1",
+        "resid1",
+        "act2",
+        "resid2",
+        "act3",
+        "resid3",
+        "act4",
+        "resid4",
+        "act5",
+        "resid5",
+        "act6",
+        "resid6",
+        "act7",
+        "resid7",
+        "operand0",
+        "operand1",
+        "operand2",
+        "operand3",
+        "operand4",
+        "operand5",
+        "operand6",
+        "operand7",
+        "weight_broadcast"
+      ],
+      "source_net_map": [
+        {
+          "net_id": "act0",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "act0.q",
+          "sinks": [
+            "opmux0.a"
+          ]
+        },
+        {
+          "net_id": "resid0",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "resid0.q",
+          "sinks": [
+            "opmux0.b"
+          ]
+        },
+        {
+          "net_id": "act1",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "act1.q",
+          "sinks": [
+            "opmux1.a"
+          ]
+        },
+        {
+          "net_id": "resid1",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "resid1.q",
+          "sinks": [
+            "opmux1.b"
+          ]
+        },
+        {
+          "net_id": "act2",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "act2.q",
+          "sinks": [
+            "opmux2.a"
+          ]
+        },
+        {
+          "net_id": "resid2",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "resid2.q",
+          "sinks": [
+            "opmux2.b"
+          ]
+        },
+        {
+          "net_id": "act3",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "act3.q",
+          "sinks": [
+            "opmux3.a"
+          ]
+        },
+        {
+          "net_id": "resid3",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "resid3.q",
+          "sinks": [
+            "opmux3.b"
+          ]
+        },
+        {
+          "net_id": "act4",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "act4.q",
+          "sinks": [
+            "opmux4.a"
+          ]
+        },
+        {
+          "net_id": "resid4",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "resid4.q",
+          "sinks": [
+            "opmux4.b"
+          ]
+        },
+        {
+          "net_id": "act5",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "act5.q",
+          "sinks": [
+            "opmux5.a"
+          ]
+        },
+        {
+          "net_id": "resid5",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "resid5.q",
+          "sinks": [
+            "opmux5.b"
+          ]
+        },
+        {
+          "net_id": "act6",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "act6.q",
+          "sinks": [
+            "opmux6.a"
+          ]
+        },
+        {
+          "net_id": "resid6",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "resid6.q",
+          "sinks": [
+            "opmux6.b"
+          ]
+        },
+        {
+          "net_id": "act7",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "act7.q",
+          "sinks": [
+            "opmux7.a"
+          ]
+        },
+        {
+          "net_id": "resid7",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "resid7.q",
+          "sinks": [
+            "opmux7.b"
+          ]
+        },
+        {
+          "net_id": "operand0",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "opmux0.q",
+          "sinks": [
+            "mul0.operand"
+          ]
+        },
+        {
+          "net_id": "operand1",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "opmux1.q",
+          "sinks": [
+            "mul1.operand"
+          ]
+        },
+        {
+          "net_id": "operand2",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "opmux2.q",
+          "sinks": [
+            "mul2.operand"
+          ]
+        },
+        {
+          "net_id": "operand3",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "opmux3.q",
+          "sinks": [
+            "mul3.operand"
+          ]
+        },
+        {
+          "net_id": "operand4",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "opmux4.q",
+          "sinks": [
+            "mul4.operand"
+          ]
+        },
+        {
+          "net_id": "operand5",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "opmux5.q",
+          "sinks": [
+            "mul5.operand"
+          ]
+        },
+        {
+          "net_id": "operand6",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "opmux6.q",
+          "sinks": [
+            "mul6.operand"
+          ]
+        },
+        {
+          "net_id": "operand7",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "opmux7.q",
+          "sinks": [
+            "mul7.operand"
+          ]
+        },
+        {
+          "net_id": "weight_broadcast",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "coeff.q",
+          "sinks": [
+            "mul0.weight",
+            "mul1.weight",
+            "mul2.weight",
+            "mul3.weight",
+            "mul4.weight",
+            "mul5.weight",
+            "mul6.weight",
+            "mul7.weight"
+          ]
+        }
+      ],
+      "highlight_groups": [
+        {
+          "role": "operand_storage",
+          "box": {
+            "x": 35,
+            "y": 290,
+            "w": 250,
+            "h": 310
+          },
+          "net_ids": [
+            "act0",
+            "resid0",
+            "act1",
+            "resid1",
+            "act2",
+            "resid2",
+            "act3",
+            "resid3",
+            "act4",
+            "resid4",
+            "act5",
+            "resid5",
+            "act6",
+            "resid6",
+            "act7",
+            "resid7"
+          ]
+        },
+        {
+          "role": "shared_weight_register",
+          "box": {
+            "x": 70,
+            "y": 150,
+            "w": 180,
+            "h": 76
+          },
+          "net_ids": [
+            "weight_broadcast"
+          ]
+        },
+        {
+          "role": "lane_array",
+          "box": {
+            "x": 350,
+            "y": 264,
+            "w": 1010,
+            "h": 390
+          },
+          "net_ids": [
+            "operand0",
+            "operand1",
+            "operand2",
+            "operand3",
+            "operand4",
+            "operand5",
+            "operand6",
+            "operand7",
+            "weight_broadcast"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "label": "ACT[i] · 8 × 16-bit independent Nets",
+          "net_ids": [
+            "act0",
+            "act1",
+            "act2",
+            "act3",
+            "act4",
+            "act5",
+            "act6",
+            "act7"
+          ],
+          "points": [
+            [
+              285,
+              388
+            ],
+            [
+              348,
+              388
+            ]
+          ]
+        },
+        {
+          "label": "RESID[i] · 8 × 16-bit independent Nets",
+          "net_ids": [
+            "resid0",
+            "resid1",
+            "resid2",
+            "resid3",
+            "resid4",
+            "resid5",
+            "resid6",
+            "resid7"
+          ],
+          "points": [
+            [
+              285,
+              488
+            ],
+            [
+              348,
+              488
+            ]
+          ]
+        },
+        {
+          "label": "weight_broadcast · 16-bit fanout to 8 MULs",
+          "net_ids": [
+            "weight_broadcast"
+          ],
+          "points": [
+            [
+              250,
+              188
+            ],
+            [
+              285,
+              188
+            ],
+            [
+              285,
+              245
+            ],
+            [
+              855,
+              245
+            ],
+            [
+              855,
+              264
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "ACT[i] and RESID[i]: eight distinct 16-bit Nets per family; bundle strokes are visual grouping only.",
+        "One shared 16-bit weight_broadcast Net fans out to eight MULs; operand MUX → MUL members are listed in operation-map.json."
+      ],
+      "image_sha256": "016ab564c8483e73263874164a6049fc1943e424592569095383386439d433a9",
+      "svg_sha256": "8e00f51e76d1ffc5284e01ed0ac3dc3dd2d1e45d3f3c2455f335bd9a39a0e960",
+      "base_image_sha256": "68ac08cf78b63c7c812e1846e533996e47e9a9ecbba5077eca96e25b977c7c17",
+      "base_geometry_unchanged": true,
+      "net_route_limit": "Group-level route overlays are used where the base view abstracts indexed members; exact member identities and endpoints are preserved in source_net_map."
+    },
+    "MultiplyAccumulate": {
+      "operation": "MultiplyAccumulate",
+      "selected_net_ids": [
+        "product0",
+        "product1",
+        "product2",
+        "product3",
+        "product4",
+        "product5",
+        "product6",
+        "product7",
+        "product_q0",
+        "product_q1",
+        "product_q2",
+        "product_q3",
+        "product_q4",
+        "product_q5",
+        "product_q6",
+        "product_q7",
+        "acc_feedback0",
+        "acc_feedback1",
+        "acc_feedback2",
+        "acc_feedback3",
+        "acc_feedback4",
+        "acc_feedback5",
+        "acc_feedback6",
+        "acc_feedback7",
+        "acc_next0",
+        "acc_next1",
+        "acc_next2",
+        "acc_next3",
+        "acc_next4",
+        "acc_next5",
+        "acc_next6",
+        "acc_next7"
+      ],
+      "source_net_map": [
+        {
+          "net_id": "product0",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "mul0.q",
+          "sinks": [
+            "prod0.d"
+          ]
+        },
+        {
+          "net_id": "product1",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "mul1.q",
+          "sinks": [
+            "prod1.d"
+          ]
+        },
+        {
+          "net_id": "product2",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "mul2.q",
+          "sinks": [
+            "prod2.d"
+          ]
+        },
+        {
+          "net_id": "product3",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "mul3.q",
+          "sinks": [
+            "prod3.d"
+          ]
+        },
+        {
+          "net_id": "product4",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "mul4.q",
+          "sinks": [
+            "prod4.d"
+          ]
+        },
+        {
+          "net_id": "product5",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "mul5.q",
+          "sinks": [
+            "prod5.d"
+          ]
+        },
+        {
+          "net_id": "product6",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "mul6.q",
+          "sinks": [
+            "prod6.d"
+          ]
+        },
+        {
+          "net_id": "product7",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "mul7.q",
+          "sinks": [
+            "prod7.d"
+          ]
+        },
+        {
+          "net_id": "product_q0",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "prod0.q",
+          "sinks": [
+            "accadd0.product"
+          ]
+        },
+        {
+          "net_id": "product_q1",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "prod1.q",
+          "sinks": [
+            "accadd1.product"
+          ]
+        },
+        {
+          "net_id": "product_q2",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "prod2.q",
+          "sinks": [
+            "accadd2.product"
+          ]
+        },
+        {
+          "net_id": "product_q3",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "prod3.q",
+          "sinks": [
+            "accadd3.product"
+          ]
+        },
+        {
+          "net_id": "product_q4",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "prod4.q",
+          "sinks": [
+            "accadd4.product"
+          ]
+        },
+        {
+          "net_id": "product_q5",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "prod5.q",
+          "sinks": [
+            "accadd5.product"
+          ]
+        },
+        {
+          "net_id": "product_q6",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "prod6.q",
+          "sinks": [
+            "accadd6.product"
+          ]
+        },
+        {
+          "net_id": "product_q7",
+          "kind": "data",
+          "width_bits": 32,
+          "source": "prod7.q",
+          "sinks": [
+            "accadd7.product"
+          ]
+        },
+        {
+          "net_id": "acc_feedback0",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc0.q",
+          "sinks": [
+            "accadd0.feedback",
+            "reduce_l0_0.a"
+          ]
+        },
+        {
+          "net_id": "acc_feedback1",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc1.q",
+          "sinks": [
+            "accadd1.feedback",
+            "reduce_l0_0.b"
+          ]
+        },
+        {
+          "net_id": "acc_feedback2",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc2.q",
+          "sinks": [
+            "accadd2.feedback",
+            "reduce_l0_1.a"
+          ]
+        },
+        {
+          "net_id": "acc_feedback3",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc3.q",
+          "sinks": [
+            "accadd3.feedback",
+            "reduce_l0_1.b"
+          ]
+        },
+        {
+          "net_id": "acc_feedback4",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc4.q",
+          "sinks": [
+            "accadd4.feedback",
+            "reduce_l0_2.a"
+          ]
+        },
+        {
+          "net_id": "acc_feedback5",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc5.q",
+          "sinks": [
+            "accadd5.feedback",
+            "reduce_l0_2.b"
+          ]
+        },
+        {
+          "net_id": "acc_feedback6",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc6.q",
+          "sinks": [
+            "accadd6.feedback",
+            "reduce_l0_3.a"
+          ]
+        },
+        {
+          "net_id": "acc_feedback7",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc7.q",
+          "sinks": [
+            "accadd7.feedback",
+            "reduce_l0_3.b"
+          ]
+        },
+        {
+          "net_id": "acc_next0",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "accadd0.q",
+          "sinks": [
+            "acc0.d"
+          ]
+        },
+        {
+          "net_id": "acc_next1",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "accadd1.q",
+          "sinks": [
+            "acc1.d"
+          ]
+        },
+        {
+          "net_id": "acc_next2",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "accadd2.q",
+          "sinks": [
+            "acc2.d"
+          ]
+        },
+        {
+          "net_id": "acc_next3",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "accadd3.q",
+          "sinks": [
+            "acc3.d"
+          ]
+        },
+        {
+          "net_id": "acc_next4",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "accadd4.q",
+          "sinks": [
+            "acc4.d"
+          ]
+        },
+        {
+          "net_id": "acc_next5",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "accadd5.q",
+          "sinks": [
+            "acc5.d"
+          ]
+        },
+        {
+          "net_id": "acc_next6",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "accadd6.q",
+          "sinks": [
+            "acc6.d"
+          ]
+        },
+        {
+          "net_id": "acc_next7",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "accadd7.q",
+          "sinks": [
+            "acc7.d"
+          ]
+        }
+      ],
+      "highlight_groups": [
+        {
+          "role": "lane_0",
+          "box": {
+            "x": 375,
+            "y": 330,
+            "w": 220,
+            "h": 132
+          },
+          "net_ids": [
+            "product0",
+            "product_q0",
+            "acc_feedback0",
+            "acc_next0"
+          ]
+        },
+        {
+          "role": "lane_1",
+          "box": {
+            "x": 375,
+            "y": 490,
+            "w": 220,
+            "h": 132
+          },
+          "net_ids": [
+            "product1",
+            "product_q1",
+            "acc_feedback1",
+            "acc_next1"
+          ]
+        },
+        {
+          "role": "lane_2",
+          "box": {
+            "x": 615,
+            "y": 330,
+            "w": 220,
+            "h": 132
+          },
+          "net_ids": [
+            "product2",
+            "product_q2",
+            "acc_feedback2",
+            "acc_next2"
+          ]
+        },
+        {
+          "role": "lane_3",
+          "box": {
+            "x": 615,
+            "y": 490,
+            "w": 220,
+            "h": 132
+          },
+          "net_ids": [
+            "product3",
+            "product_q3",
+            "acc_feedback3",
+            "acc_next3"
+          ]
+        },
+        {
+          "role": "lane_4",
+          "box": {
+            "x": 855,
+            "y": 330,
+            "w": 220,
+            "h": 132
+          },
+          "net_ids": [
+            "product4",
+            "product_q4",
+            "acc_feedback4",
+            "acc_next4"
+          ]
+        },
+        {
+          "role": "lane_5",
+          "box": {
+            "x": 855,
+            "y": 490,
+            "w": 220,
+            "h": 132
+          },
+          "net_ids": [
+            "product5",
+            "product_q5",
+            "acc_feedback5",
+            "acc_next5"
+          ]
+        },
+        {
+          "role": "lane_6",
+          "box": {
+            "x": 1095,
+            "y": 330,
+            "w": 220,
+            "h": 132
+          },
+          "net_ids": [
+            "product6",
+            "product_q6",
+            "acc_feedback6",
+            "acc_next6"
+          ]
+        },
+        {
+          "role": "lane_7",
+          "box": {
+            "x": 1095,
+            "y": 490,
+            "w": 220,
+            "h": 132
+          },
+          "net_ids": [
+            "product7",
+            "product_q7",
+            "acc_feedback7",
+            "acc_next7"
+          ]
+        }
+      ],
+      "routes": [],
+      "notes": [
+        "Eight parallel lane pipelines: product register → 40-bit ACC ADD → ACC state.",
+        "ACC feedback is 40-bit and shared with that lane’s reduction leaf; symbols summarize relations, not pin-level routes."
+      ],
+      "image_sha256": "e55eae1d1e675c2f69dc3fc8ed900a25a89c3a96623a848482f0a358d9e2a531",
+      "svg_sha256": "85d491f5ce4cce7ac1f90631daafbdddd91c9e22d20a2f0dd09d5424b2a15759",
+      "base_image_sha256": "68ac08cf78b63c7c812e1846e533996e47e9a9ecbba5077eca96e25b977c7c17",
+      "base_geometry_unchanged": true,
+      "net_route_limit": "Group-level route overlays are used where the base view abstracts indexed members; exact member identities and endpoints are preserved in source_net_map."
+    },
+    "ReduceRetire": {
+      "operation": "ReduceRetire",
+      "selected_net_ids": [
+        "acc_feedback0",
+        "acc_feedback1",
+        "acc_feedback2",
+        "acc_feedback3",
+        "acc_feedback4",
+        "acc_feedback5",
+        "acc_feedback6",
+        "acc_feedback7",
+        "partial_l0_0",
+        "partial_l0_1",
+        "partial_l0_2",
+        "partial_l0_3",
+        "partial_l1_0",
+        "partial_l1_1",
+        "reduced_sum",
+        "quantized",
+        "result_output"
+      ],
+      "source_net_map": [
+        {
+          "net_id": "acc_feedback0",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc0.q",
+          "sinks": [
+            "accadd0.feedback",
+            "reduce_l0_0.a"
+          ]
+        },
+        {
+          "net_id": "acc_feedback1",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc1.q",
+          "sinks": [
+            "accadd1.feedback",
+            "reduce_l0_0.b"
+          ]
+        },
+        {
+          "net_id": "acc_feedback2",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc2.q",
+          "sinks": [
+            "accadd2.feedback",
+            "reduce_l0_1.a"
+          ]
+        },
+        {
+          "net_id": "acc_feedback3",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc3.q",
+          "sinks": [
+            "accadd3.feedback",
+            "reduce_l0_1.b"
+          ]
+        },
+        {
+          "net_id": "acc_feedback4",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc4.q",
+          "sinks": [
+            "accadd4.feedback",
+            "reduce_l0_2.a"
+          ]
+        },
+        {
+          "net_id": "acc_feedback5",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc5.q",
+          "sinks": [
+            "accadd5.feedback",
+            "reduce_l0_2.b"
+          ]
+        },
+        {
+          "net_id": "acc_feedback6",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc6.q",
+          "sinks": [
+            "accadd6.feedback",
+            "reduce_l0_3.a"
+          ]
+        },
+        {
+          "net_id": "acc_feedback7",
+          "kind": "data",
+          "width_bits": 40,
+          "source": "acc7.q",
+          "sinks": [
+            "accadd7.feedback",
+            "reduce_l0_3.b"
+          ]
+        },
+        {
+          "net_id": "partial_l0_0",
+          "kind": "data",
+          "width_bits": 41,
+          "source": "reduce_l0_0.q",
+          "sinks": [
+            "reduce_l1_0.a"
+          ]
+        },
+        {
+          "net_id": "partial_l0_1",
+          "kind": "data",
+          "width_bits": 41,
+          "source": "reduce_l0_1.q",
+          "sinks": [
+            "reduce_l1_0.b"
+          ]
+        },
+        {
+          "net_id": "partial_l0_2",
+          "kind": "data",
+          "width_bits": 41,
+          "source": "reduce_l0_2.q",
+          "sinks": [
+            "reduce_l1_1.a"
+          ]
+        },
+        {
+          "net_id": "partial_l0_3",
+          "kind": "data",
+          "width_bits": 41,
+          "source": "reduce_l0_3.q",
+          "sinks": [
+            "reduce_l1_1.b"
+          ]
+        },
+        {
+          "net_id": "partial_l1_0",
+          "kind": "data",
+          "width_bits": 42,
+          "source": "reduce_l1_0.q",
+          "sinks": [
+            "reduce_l2.a"
+          ]
+        },
+        {
+          "net_id": "partial_l1_1",
+          "kind": "data",
+          "width_bits": 42,
+          "source": "reduce_l1_1.q",
+          "sinks": [
+            "reduce_l2.b"
+          ]
+        },
+        {
+          "net_id": "reduced_sum",
+          "kind": "data",
+          "width_bits": 43,
+          "source": "reduce_l2.q",
+          "sinks": [
+            "quant.x"
+          ]
+        },
+        {
+          "net_id": "quantized",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "quant.q",
+          "sinks": [
+            "outq.d"
+          ]
+        },
+        {
+          "net_id": "result_output",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "outq.q",
+          "sinks": [
+            "@.result_out"
+          ]
+        }
+      ],
+      "highlight_groups": [
+        {
+          "role": "reduction_tree",
+          "box": {
+            "x": 360,
+            "y": 690,
+            "w": 900,
+            "h": 240
+          },
+          "net_ids": [
+            "partial_l0_0",
+            "partial_l0_1",
+            "partial_l0_2",
+            "partial_l0_3",
+            "partial_l1_0",
+            "partial_l1_1"
+          ]
+        },
+        {
+          "role": "retire_path",
+          "box": {
+            "x": 790,
+            "y": 950,
+            "w": 980,
+            "h": 100
+          },
+          "net_ids": [
+            "reduced_sum",
+            "quantized",
+            "result_output"
+          ]
+        }
+      ],
+      "routes": [],
+      "notes": [
+        "acc_feedback[i] is a shared 40-bit Net with two sinks: lane-local ACC ADD and reduction leaf.",
+        "Reduction Net widths grow 40 → 41 → 42 → 43 bits; quantized output is 16 bits."
+      ],
+      "image_sha256": "fb8c6ce59fb9cf41b26d4a1626d26b5ae8b79c961101c40a8744f1dae8cdb0a4",
+      "svg_sha256": "4aa9353bed06a21b1a6b6d40d066089b1eeea390f4ae3e5c1471db11421812a5",
+      "base_image_sha256": "68ac08cf78b63c7c812e1846e533996e47e9a9ecbba5077eca96e25b977c7c17",
+      "base_geometry_unchanged": true,
+      "net_route_limit": "Group-level route overlays are used where the base view abstracts indexed members; exact member identities and endpoints are preserved in source_net_map."
+    }
+  },
+  "limitations": [
+    "Direct-authored operation emphasis, not production Engine output.",
+    "Base geometry is a fixed PNG underlay; no resource positions or dimensions are changed.",
+    "Grouped bundle strokes do not depict each independent member route; sidecars retain the exact member endpoint maps.",
+    "The operation narratives identify source Nets, not cycle-accurate waveform values or RTL-verified behavior."
+  ]
+}
