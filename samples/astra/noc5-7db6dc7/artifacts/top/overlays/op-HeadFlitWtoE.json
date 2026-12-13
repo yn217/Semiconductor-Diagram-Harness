@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1",
+  "id": "HeadFlitWtoE",
+  "operation": "HeadFlitWtoE",
+  "base_layout_hash": "70c0c7bfcce8930d0f1ce32a88278ec36496f49a31570f6c41d06a535ae86a94",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "rxW"
+      ],
+      "text": "Head flit enters W input (BW; RC, VA, SA run on hidden control nets)",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "xinW"
+      ],
+      "text": "Flit to crossbar input (ST)",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "xoE"
+      ],
+      "text": "Crossbar output E",
+      "predecessors": [
+        "s2"
+      ]
+    },
+    {
+      "id": "s4",
+      "net_refs": [
+        "txE"
+      ],
+      "text": "Link traversal (LT)",
+      "predecessors": [
+        "s3"
+      ]
+    }
+  ]
+}
