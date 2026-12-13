@@ -494,3 +494,26 @@ Generated `samples/astra/diagram-planning-contract/gate-simd8-overview.json` fro
 This confirms the current Plan contract can state repeated-bit-slice intent without coordinates and retain exact Net identities/indexes. It also exposes a modeling limit: one heterogeneous slice contains 14 unlike resource types, but the schema requires each `array` to contain one resource type. The representation therefore needs fourteen per-resource arrays plus eight independently declared functional groups; the concepts overlap in membership but there is no first-class `repeated_heterogeneous_group` construct. Route-zone declarations express relative channel intent only and do not solve pin assignment or geometry.
 
 This is not Plan-driven rendering, a production Engine input, image-quality evidence, or proof that an AI selected this abstraction. The readable direct schematic remains manually planned and fixture-specific. The next experiment should consume this Plan to emit the same base diagram and fixed-geometry operation overlays, then use another source circuit to test generality. Do not count this contract-only PASS as Diagram Planning or harness completion.
+
+## 25. Coordinate-free Diagram PlanとClaude Layout Planの実行境界（2026-12-13）
+
+`origin/harness-v0.12-view`（確認時tip `7bbc388`）のDiagram Architect仕様とExecutor入口を、評価branch `5006b12`の座標なしPlan contractと照合した。
+
+### 確認事実
+
+- Claude側 `docs/38-diagram-architect.md` は、Layout Plan作成前に `diagram-concept.md` を作るDiagram Architectと、A（自動Engine）、B（AI直接SVG）、C（concept + Layout Plan + Executor）の比較を定義する。L2Cは独立Circuit Understanding accept後の評価対象として記載。
+- Claude側 `docs/35-ai-layout-plan.md` と `harness/planapi.js` の `layout-plan/0.1` は、各Instanceの中心座標 `blocks`、relative constraints、端子 `ports` 等を持つ実行可能な幾何配置Plan。CLIには `plan-apply INPUT PLAN.json NEW_DIR` がある。
+- 本評価の `diagram-planning-experiment/0.1` は view purpose/scope/abstraction、resource roles、functional groups、homogeneous arrays、indexed interfaces、相対relation、route zonesを座標なしで宣言する。検査器はsource Net mappingと契約を検査するだけで、production CLIのplan-apply入力ではない。
+
+### 判定
+
+二つのPlanは別の層・別のschemaである。座標なしPlanから `layout-plan/0.1` を作るadapter/translator、またはExecutorへDiagram Planを直接渡すCLI入口は、今回確認したbranchの仕様・code pathには見当たらなかった。したがって、Diagram Architect conceptやcoordinate-free PlanがLayout Plan/Executor/Routerを制約しているという統合証拠はない。これは「描画の品質が必ず悪い」という判定ではなく、現行証拠で上流の抽象度/Bundle/配線領域の意図が実行層まで伝わったと主張できない、という契約の切れ目である。
+
+### Claudeへの実装要求（優先）
+
+1. `diagram-concept`/coordinate-free Diagram Planから実行可能なLayout Planを導くschema/versioned adapterを定義する。図のscope、抽象化、同型Instance/array、Bundle membership/index、symbol evidence、function group、hidden semantic/control relationを失わず、必要な配置・端子・channel案へ展開する。
+2. 変換結果にsource IR hash、元Plan hash、生成Layout Plan hash、変換診断を記録する。変換が曖昧・未対応の意味を黙って捨てずBLOCKED/REJECTEDとする。
+3. A/B/Cを同一accept済みIR、同一view purpose/scopeで実行し、各経路の機械的Net/endpoint/width検査とblind image readbackを分ける。CでPlanが無視された候補を検出する差分証跡を設ける。
+4. L2Cでは少なくともoverview（Bank Array/Bundle）とexpanded detail（個別端点）を同じIRから生成し、可逆なmember対応を検査する。Bank arrangement差だけでなく表現思想の違いを含める。
+
+この調査はbranch上のschema/CLI/document inspectionであり、plan-applyへ座標なしJSONを実行投入するnegative runtime testではない。次の実証はadapterなし入力の明示的拒否、およびadapter経由PlanがExecutorの配置・端子・配線に効くpositive traceの両方である。Production codeは変更していない。
