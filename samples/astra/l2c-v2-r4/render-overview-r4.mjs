@@ -5,20 +5,45 @@ import { Resvg } from '@resvg/resvg-js'
 const base = 'samples/astra/l2c-v2-r4'
 const bytes = fs.readFileSync(`${base}/circuit.json`)
 const circuit = JSON.parse(bytes)
+const planPath = `${base}/overview-plan.json`
+const planBytes = fs.readFileSync(planPath)
+const plan = JSON.parse(planBytes)
 const module = circuit.modules.find(m => m.id === 'L2C2')
 const instances = new Map(module.instances.map(i => [i.id, i]))
 const nets = new Map(module.nets.map(n => [n.id, n]))
 const sourceHash = crypto.createHash('sha256').update(bytes).digest('hex')
+if (plan.source.sha256 !== sourceHash || plan.source.revision !== circuit.revision || plan.source.module_id !== module.id) throw new Error('Diagram Plan provenance does not match the rendered Circuit IR')
 const C = { ink: '#18324d', muted: '#536f8b', line: '#426582', request: '#2b6b9d', fill: '#278477', ack: '#9a754e', read: '#725a9a', write: '#b06c36', response: '#a1446d', bg: '#f5f8fb', bank: '#e1f0ed', control: '#eff2f6' }
 
-const families = [
-  { id: 'request', color: C.request, label: 'Bank request', width: 200, ids: Array.from({ length: 4 }, (_, i) => `t_b${i}req`), source: i => `issue.req${i}`, sink: i => `b${i}.req`, detail: 'D1' },
-  { id: 'refill', color: C.fill, label: 'Refill data', width: 520, ids: Array.from({ length: 4 }, (_, i) => `t_b${i}fill`), source: i => `fdemux.o${i}`, sink: i => `b${i}.fill`, detail: 'D2' },
-  { id: 'ack', color: C.ack, label: 'Writeback ack', width: 8, ids: Array.from({ length: 4 }, (_, i) => `t_b${i}ack`), source: i => `akdemux.o${i}`, sink: i => `b${i}.ack`, detail: 'D3' },
-  { id: 'read', color: C.read, label: 'Memory read', width: 48, ids: Array.from({ length: 4 }, (_, i) => `t_b${i}mrq`), source: i => `b${i}.mrq`, sink: i => `mrd.i${i}`, detail: 'D4' },
-  { id: 'write', color: C.write, label: 'Writeback data', width: 560, ids: Array.from({ length: 4 }, (_, i) => `t_b${i}mwb`), source: i => `b${i}.mwb`, sink: i => `mwr.i${i}`, detail: 'D5' },
-  { id: 'response', color: C.response, label: 'Bank response', width: 144, ids: Array.from({ length: 4 }, (_, i) => `t_b${i}rsp`), source: i => `b${i}.rsp`, sink: i => `reply.rsp${i}`, detail: 'D6' },
+const interfaceById = new Map(plan.interfaces.map(family => [family.id, family]))
+const bankArray = plan.arrays.find(array => array.id === 'bank_array')
+if (!bankArray) throw new Error('Diagram Plan has no bank_array')
+const bankIndex = new Map(bankArray.members.map(member => [member.instance_id, member.index]))
+const presentations = [
+  { plan_id: 'bank_requests', id: 'request', color: C.request, label: 'Bank request', detail: 'D1', source: i => `issue.req${i}`, sink: i => `b${i}.req` },
+  { plan_id: 'bank_refill_data', id: 'refill', color: C.fill, label: 'Refill data', detail: 'D2', source: i => `fdemux.o${i}`, sink: i => `b${i}.fill` },
+  { plan_id: 'bank_writeback_ack', id: 'ack', color: C.ack, label: 'Writeback ack', detail: 'D3', source: i => `akdemux.o${i}`, sink: i => `b${i}.ack` },
+  { plan_id: 'bank_read_requests', id: 'read', color: C.read, label: 'Memory read', detail: 'D4', source: i => `b${i}.mrq`, sink: i => `mrd.i${i}` },
+  { plan_id: 'bank_writebacks', id: 'write', color: C.write, label: 'Writeback data', detail: 'D5', source: i => `b${i}.mwb`, sink: i => `mwr.i${i}` },
+  { plan_id: 'bank_responses', id: 'response', color: C.response, label: 'Bank response', detail: 'D6', source: i => `b${i}.rsp`, sink: i => `reply.rsp${i}` },
 ]
+const families = presentations.map(presentation => {
+  const declared = interfaceById.get(presentation.plan_id)
+  if (!declared || declared.display !== 'indexed_bundle' || declared.electrical_join !== false || declared.members.length !== 4) throw new Error(`Plan interface ${presentation.plan_id} is missing or not a four-member independent bundle`)
+  const members = [...declared.members].sort((a, b) => a.index - b.index)
+  if (members.some((member, index) => member.index !== index)) throw new Error(`Plan interface ${presentation.plan_id} has non-contiguous Bank indices`)
+  const widths = new Set(members.map(member => {
+    const net = nets.get(member.net_id)
+    if (!net || net.kind !== 'data' || net.sinks.length !== 1) throw new Error(`Invalid Plan member ${presentation.plan_id}/${member.net_id}`)
+    const bankEndpoint = [net.source, ...net.sinks].find(endpoint => bankIndex.has(endpoint.instance_id))
+    if (!bankEndpoint || bankIndex.get(bankEndpoint.instance_id) !== member.index) throw new Error(`Plan member ${member.net_id} does not map to Bank ${member.index}`)
+    return net.physical_width_bits ?? net.payload_width_bits
+  }))
+  if (widths.size !== 1) throw new Error(`Plan family ${presentation.plan_id} has mixed bus widths`)
+  return { ...presentation, plan_members: members, ids: members.map(member => member.net_id), width: [...widths][0] }
+})
+const classifiedIds = [...plan.interfaces.flatMap(family => family.members.map(member => member.net_id)), ...plan.singleton_nets, ...plan.hidden_semantic_nets]
+if (new Set(classifiedIds).size !== module.nets.length || classifiedIds.length !== module.nets.length || module.nets.some(net => !classifiedIds.includes(net.id))) throw new Error('Diagram Plan does not classify every source Net exactly once')
 const ref = ep => `${ep.instance_id ?? '@'}.${ep.port_id}`
 const checkNet = (id, source, sinks, width) => {
   const net = nets.get(id)
@@ -42,13 +67,16 @@ for (const [id, source, sinks, width] of [
   ['t_rsp0', 'rs0.out', ['@.rsp0'], 144], ['t_rsp1', 'rs1.out', ['@.rsp1'], 144],
   ['t_memfill', '@.mem_fill', ['fdemux.in'], 520], ['t_memack', '@.mem_ack', ['akdemux.in'], 8],
   ['t_memrd', 'mrd.o', ['@.mem_rd'], 48], ['t_memwr', 'mwr.o', ['@.mem_wr'], 560],
-]) checkNet(id, source, sinks, width)
+]) {
+  if (![...plan.interfaces.flatMap(family => family.members.map(member => member.net_id)), ...plan.singleton_nets].includes(id)) throw new Error(`Displayed edge ${id} is omitted from the Diagram Plan`)
+  checkNet(id, source, sinks, width)
+}
 const map = []
 for (const f of families) for (let i = 0; i < 4; i++) {
   const n = nets.get(f.ids[i])
   if (!n || n.kind !== 'data' || n.sinks.length !== 1) throw new Error(`Invalid family member ${f.ids[i]}`)
   const source = ref(n.source), sink = ref(n.sinks[0]), width = n.physical_width_bits ?? n.payload_width_bits
-  if (source !== f.source(i) || sink !== f.sink(i) || width !== f.width) throw new Error(`Endpoint/index/width mismatch ${f.ids[i]}: ${source} -> ${sink}, ${width}`)
+  if (source !== f.source(i) || sink !== f.sink(i) || width !== f.width || f.plan_members[i].net_id !== n.id) throw new Error(`Endpoint/index/width mismatch ${f.ids[i]}: ${source} -> ${sink}, ${width}`)
   const [si, sp] = source.split('.'), [di, dp] = sink.split('.')
   const sourcePort = instances.get(si)?.ports.find(p => p.id === sp)
   const sinkPort = instances.get(di)?.ports.find(p => p.id === dp)
@@ -141,12 +169,12 @@ fs.writeFileSync(`${out}/diagram.svg`, svg)
 const png = new Resvg(svg).render().asPng()
 fs.writeFileSync(`${out}/diagram.png`, png)
 const imageHash = crypto.createHash('sha256').update(png).digest('hex')
-const netMap = { source_revision: circuit.revision, source_sha256: sourceHash, image_sha256: imageHash, abstraction: 'four-Bank macro; six indexed interface families expanded by D1-D6', bundles: families.map(f => ({ family: f.id, label: f.label, detail_view: f.detail, width_bits_per_member: f.width, member_count: 4, members: map.filter(n => n.family === f.id) })) }
+const netMap = { source_revision: circuit.revision, source_sha256: sourceHash, plan_path: planPath, plan_sha256: crypto.createHash('sha256').update(planBytes).digest('hex'), image_sha256: imageHash, abstraction: 'four-Bank macro; six indexed interface families expanded by D1-D6', bundles: families.map(f => ({ family: f.id, label: f.label, detail_view: f.detail, width_bits_per_member: f.width, member_count: 4, members: map.filter(n => n.family === f.id) })) }
 fs.writeFileSync(`${out}/net-map.json`, JSON.stringify(netMap, null, 2) + '\n')
 const reviewPath = `${out}/review.json`
 const review = fs.existsSync(reviewPath) ? JSON.parse(fs.readFileSync(reviewPath, 'utf8')) : null
-const checks = { status: 'PASS_MACRO_BUNDLES_AND_DISPLAYED_DATA_EDGES_MATCH_SOURCE_NET_ENDPOINTS_WIDTHS_AND_PORTS', source_sha256: sourceHash, image_sha256: imageHash, indexed_member_mappings: map.length, additional_displayed_edges_checked: 10, family_count: families.length, resource_geometry_overlap_check: 'NOT_RUN', control_net_count: module.nets.filter(n => n.kind === 'control').length, control_view: 'NOT_RENDERED', visual_review: review?.image_sha256 === imageHash ? review.result : 'PENDING' }
+const checks = { status: 'PASS_PLAN_DRIVEN_BUNDLE_SELECTION_AND_SOURCE_ENDPOINT_WIDTH_PORT_CHECKS', plan_path: planPath, plan_sha256: crypto.createHash('sha256').update(planBytes).digest('hex'), source_sha256: sourceHash, image_sha256: imageHash, indexed_member_mappings: map.length, additional_displayed_edges_checked: 10, source_net_plan_coverage: classifiedIds.length, family_count: families.length, resource_geometry_overlap_check: 'NOT_RUN', control_net_count: module.nets.filter(n => n.kind === 'control').length, control_view: 'NOT_RENDERED', visual_review: review?.image_sha256 === imageHash ? review.result : 'PENDING' }
 fs.writeFileSync(`${out}/validation.json`, JSON.stringify(checks, null, 2) + '\n')
 const reviewStatus = review?.image_sha256 === imageHash ? `Independent blind review: ${review.result}.` : 'Independent blind image review pending.'
-fs.writeFileSync(`${out}/README.md`, `# L2C r4 architecture overview R4\n\nReproduce with \`node samples/astra/l2c-v2-r4/render-overview-r4.mjs\`. Source SHA-256: ${sourceHash}; PNG SHA-256: ${imageHash}.\n\nThe central four-Bank macro is a declared overview abstraction. Six indexed interface bundles are source-checked against 24 independent Net IDs, exact endpoints and widths; ten additional displayed data edges are checked against source port contracts. D1–D6 expand the indexed members. This is not a pin-expanded schematic and does not claim control coverage.\n\n${reviewStatus}\n\nLimitations: control/state routes are not drawn (their 66 source Nets are inventoried separately), external request boundary arrows are omitted, and automated box-overlap checks are not part of this generator. See validation.json and net-map.json.\n`)
+fs.writeFileSync(`${out}/README.md`, `# L2C r4 architecture overview R4\n\nReproduce with \`node samples/astra/l2c-v2-r4/render-overview-r4.mjs\`. Source SHA-256: ${sourceHash}; Plan SHA-256: ${crypto.createHash('sha256').update(planBytes).digest('hex')}; PNG SHA-256: ${imageHash}.\n\nThe renderer consumes overview-plan.json: it derives the six indexed family memberships, checks the 110-Net partition and resolves every family member against the declared Bank array and Circuit IR endpoints/widths. Ten additional displayed data edges are checked against source port contracts. D1–D6 expand the indexed members. Positions, symbols, labels, colors, family presentation roles and route coordinates remain an L2-specific template; this is not a generic Plan executor or pin-expanded schematic.\n\n${reviewStatus}\n\nLimitations: control/state routes are not drawn (their 66 source Nets are inventoried separately), external request boundary arrows are omitted, and automated box-overlap checks are not part of this generator. See validation.json and net-map.json.\n`)
 console.log(JSON.stringify({ ...checks, output: out }, null, 2))
