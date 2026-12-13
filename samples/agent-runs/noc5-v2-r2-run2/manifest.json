@@ -1,0 +1,516 @@
+{
+  "schema_version": "0.1",
+  "kind": "agent",
+  "circuit_dir": "examples/noc5-v2-r2",
+  "model": {
+    "name": "claude-cli:sonnet",
+    "real_ai": true,
+    "reported": [
+      "claude-sonnet-5"
+    ],
+    "effort": "medium"
+  },
+  "real_ai": true,
+  "human_interventions": 0,
+  "budget": {
+    "max_iterations": 2,
+    "max_candidates": 6,
+    "time_ms": 2400000,
+    "max_fixes_per_cause": 2
+  },
+  "limits": {
+    "max_model_calls": 12,
+    "time_ms": 2400000
+  },
+  "model_calls": [
+    {
+      "n": 1,
+      "role": "designer",
+      "duration_ms": 7169,
+      "tokens": {
+        "input_tokens": 2011,
+        "output_tokens": 46
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 6924,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 2011,
+            "output_tokens": 46
+          },
+          "raw_chars": 103,
+          "error": null,
+          "raw_file": "model-attempts/call-01-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "role": "designer",
+      "duration_ms": 6822,
+      "tokens": {
+        "input_tokens": 11222,
+        "output_tokens": 57
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 6593,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 11222,
+            "output_tokens": 57
+          },
+          "raw_chars": 95,
+          "error": null,
+          "raw_file": "model-attempts/call-02-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "role": "designer",
+      "duration_ms": 6917,
+      "tokens": {
+        "input_tokens": 18585,
+        "output_tokens": 74
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 6709,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 18585,
+            "output_tokens": 74
+          },
+          "raw_chars": 111,
+          "error": null,
+          "raw_file": "model-attempts/call-03-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "role": "designer",
+      "duration_ms": 23501,
+      "tokens": {
+        "input_tokens": 45776,
+        "output_tokens": 1604
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 23291,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 45776,
+            "output_tokens": 1604
+          },
+          "raw_chars": 118,
+          "error": null,
+          "raw_file": "model-attempts/call-04-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "role": "designer",
+      "duration_ms": 115297,
+      "tokens": {
+        "input_tokens": 26253,
+        "output_tokens": 9946
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 115123,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 26253,
+            "output_tokens": 9946
+          },
+          "raw_chars": 1051,
+          "error": null,
+          "raw_file": "model-attempts/call-05-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "role": "designer",
+      "duration_ms": 127534,
+      "tokens": {
+        "input_tokens": 53481,
+        "output_tokens": 12264
+      },
+      "outcome": "error: command model failed: exit 6 malformed model output after one retry: output is not a single JSON object",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 80869,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 26716,
+            "output_tokens": 7737
+          },
+          "raw_chars": 2582,
+          "error": "malformed: output is not a single JSON object",
+          "raw_file": "model-attempts/call-06-attempt-1.txt"
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 46534,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 26765,
+            "output_tokens": 4527
+          },
+          "raw_chars": 2488,
+          "error": "malformed: output is not a single JSON object",
+          "raw_file": "model-attempts/call-06-attempt-2.txt"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "role": "designer",
+      "duration_ms": 49751,
+      "tokens": {
+        "input_tokens": 26822,
+        "output_tokens": 5261
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 49590,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 26822,
+            "output_tokens": 5261
+          },
+          "raw_chars": 2280,
+          "error": null,
+          "raw_file": "model-attempts/call-07-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "role": "designer",
+      "duration_ms": 6356,
+      "tokens": {
+        "input_tokens": 28250,
+        "output_tokens": 60
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 6171,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 28250,
+            "output_tokens": 60
+          },
+          "raw_chars": 91,
+          "error": null,
+          "raw_file": "model-attempts/call-08-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "role": "designer",
+      "duration_ms": 6444,
+      "tokens": {
+        "input_tokens": 28375,
+        "output_tokens": 54
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 6256,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 28375,
+            "output_tokens": 54
+          },
+          "raw_chars": 100,
+          "error": null,
+          "raw_file": "model-attempts/call-09-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "role": "designer",
+      "duration_ms": 86260,
+      "tokens": {
+        "input_tokens": 28802,
+        "output_tokens": 4249
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 41283,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 28753,
+            "output_tokens": 3503
+          },
+          "raw_chars": 33,
+          "error": "malformed: output is not a single JSON object",
+          "raw_file": "model-attempts/call-10-attempt-1.txt"
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 44771,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 28802,
+            "output_tokens": 4249
+          },
+          "raw_chars": 1399,
+          "error": null,
+          "raw_file": "model-attempts/call-10-attempt-2.txt"
+        }
+      ],
+      "cli_attempts": 2
+    },
+    {
+      "n": 11,
+      "role": "designer",
+      "duration_ms": 6232,
+      "tokens": {
+        "input_tokens": 29664,
+        "output_tokens": 54
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 6012,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 29664,
+            "output_tokens": 54
+          },
+          "raw_chars": 87,
+          "error": null,
+          "raw_file": "model-attempts/call-11-attempt-1.txt"
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "role": "designer",
+      "duration_ms": 6033,
+      "tokens": {
+        "input_tokens": 29788,
+        "output_tokens": 40
+      },
+      "outcome": "ok",
+      "effort": "medium",
+      "attempts": [
+        {
+          "attempt": 1,
+          "duration_ms": 5856,
+          "effort": "medium",
+          "structured": false,
+          "usage": {
+            "input_tokens": 29788,
+            "output_tokens": 40
+          },
+          "raw_chars": 77,
+          "error": null,
+          "raw_file": "model-attempts/call-12-attempt-1.txt"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "call": 6,
+      "role": "designer",
+      "kind": "malformed",
+      "message": "command model failed: exit 6 malformed model output after one retry: output is not a single JSON object"
+    },
+    {
+      "call": 12,
+      "role": "designer",
+      "kind": "error",
+      "message": "model call limit reached (12)"
+    }
+  ],
+  "subagents": [],
+  "steps": [
+    {
+      "step": 1,
+      "state_before": "CONCEPT",
+      "tool": "read_circuit",
+      "state_after": "CONCEPT",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 2,
+      "state_before": "CONCEPT",
+      "tool": "read_understanding",
+      "state_after": "CONCEPT",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 3,
+      "state_before": "CONCEPT",
+      "tool": "analyze",
+      "state_after": "CONCEPT",
+      "input_sha256": "c5f707bdf469906612114d10d292b1f3ba2644de00ee585be8e2eb0aabc44f39",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 4,
+      "state_before": "CONCEPT",
+      "tool": "measure",
+      "state_after": "CONCEPT",
+      "input_sha256": "c5f707bdf469906612114d10d292b1f3ba2644de00ee585be8e2eb0aabc44f39",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 5,
+      "state_before": "CONCEPT",
+      "tool": "write_concept",
+      "state_after": "CONCEPT",
+      "input_sha256": "e6217e41d707563621140c37c8d2675a979263b3b7b68e6833fb7aa9280de754",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 6,
+      "state_before": "CONCEPT",
+      "tool": "plan_patch",
+      "state_after": "PLAN",
+      "input_sha256": "4c69b53606bf3f3347327ebd7331db857267e5f2d8b57be35c7cbe07fb9afe1c",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 7,
+      "state_before": "PLAN",
+      "tool": "write_plan",
+      "state_after": "PLAN",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": "cand-1",
+      "verdict": null
+    },
+    {
+      "step": 8,
+      "state_before": "PLAN",
+      "tool": "plan_apply",
+      "state_after": "DIAGNOSE",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "REJECTED",
+      "candidate_id": "cand-1",
+      "verdict": null
+    },
+    {
+      "step": 9,
+      "state_before": "DIAGNOSE",
+      "tool": "plan_patch",
+      "state_after": "PLAN",
+      "input_sha256": "14de932e85ba1d589ea1e8695a1704ad7f72d07332cc8c02bce590fe15ce309c",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 10,
+      "state_before": "PLAN",
+      "tool": "write_plan",
+      "state_after": "PLAN",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": "cand-2",
+      "verdict": null
+    },
+    {
+      "step": 11,
+      "state_before": "PLAN",
+      "tool": "plan_apply",
+      "state_after": "DIAGNOSE",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "REJECTED",
+      "candidate_id": "cand-2",
+      "verdict": null
+    }
+  ],
+  "candidates": [],
+  "verdict": "BLOCKED",
+  "reasons": [
+    "model error: model call limit reached (12)",
+    "no candidate rendered"
+  ],
+  "task": {
+    "lastCause": null,
+    "state": "BLOCKED",
+    "iterations": 2,
+    "candidates": [],
+    "fixes": {},
+    "elapsed_ms": 449224,
+    "budget": {
+      "max_iterations": 2,
+      "max_candidates": 6,
+      "time_ms": 2400000,
+      "max_fixes_per_cause": 2
+    }
+  },
+  "tool_calls": 11,
+  "duration_ms": 449223,
+  "final_state": "BLOCKED"
+}

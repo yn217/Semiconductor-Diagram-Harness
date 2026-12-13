@@ -54,7 +54,7 @@ export function parseStrict(text, role) {
   const f = t.match(/^```(?:json)?\s*\n([\s\S]*?)\n```$/)
   if (f) t = f[1].trim()
   let o
-  try { o = JSON.parse(t) } catch { throw new Error('output is not a single JSON object') }
+  try { o = JSON.parse(t) } catch (e) { throw new Error('output is not a single JSON object (' + e.message.slice(0, 90) + '; reply ends with ' + JSON.stringify(t.slice(-40)) + '). Check that every bracket is closed and keep the reply SHORT: fewer blocks per tool call') }
   if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('output is not a JSON object')
   if (role === 'reviewer') return { text: JSON.stringify(o), tool_calls: [] }
   const keys = Object.keys(o).filter((k) => k !== 'text' && k !== 'tool_calls')

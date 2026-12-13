@@ -83,3 +83,11 @@ test('transcript renders assistant turns in the exact reply envelope', () => {
   const t = renderTranscript([{ role: 'assistant', content: 'hi', tool_calls: [{ name: 'a', input: {} }] }])
   assert.equal(t, '[assistant]\n{"text":"hi","tool_calls":[{"name":"a","input":{}}]}')
 })
+
+test('read_circuit lists only the block ids a plan accepts (no boundary ids of hidden control ports)', async () => {
+  const { createRegistry } = await import('../harness/agent/tools.js')
+  const o = createRegistry().call('read_circuit', {}, { circuitDir: 'examples/noc5-v2-r2', runDir: join(tmp(), 'r') })
+  const ids = o.detail.plan_block_ids
+  assert.ok(ids.includes('boundary_rxN') && !ids.includes('boundary_rxvN'))
+  assert.ok(ids.includes('iuN'))
+})
