@@ -19,3 +19,13 @@ test('DMA2 Stream: a control-only group member is placed inside its group', () =
     }
   }
 })
+
+test('DMA2 Issue: two loops on one register and a parallel-bus branch place and route (was: no automatic route rest)', () => {
+  const c = JSON.parse(readFileSync('examples/dma2/circuit.json'))
+  const top = project(c.modules.find((x) => x.id === 'Issue'))
+  const r = makeView(top, automatic(c.revision))
+  assert.equal(r.comparison.selected.crossings, 0)
+  // The branch base -> Advance is not parallel to another bus: width only.
+  const lab = r.l.routes.filter((x) => x.net_id === 'base').map((x) => x.sink?.instance_id)
+  assert.ok(lab.includes('inc'))
+})

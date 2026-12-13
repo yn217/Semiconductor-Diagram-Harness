@@ -59,7 +59,11 @@ export const bus = (n) =>
     : (n.label_name ? n.label_name + ' ' : '') + String(n.physical_width_bits)
 // IFB-007: the label of one route; an indexed bundle's tap names its channel.
 export function routeLabel(n, route) {
-  if (!n.indexed) return bus(n)
+  if (!n.indexed) {
+    const sink = route.sink ?? n.sinks[0]
+    if (n.label_sinks && n.sinks.length > 1 && !n.label_sinks.includes(sink.instance_id)) return bus({ ...n, label_name: undefined })
+    return bus(n)
+  }
   const sink = route.sink ?? n.sinks[0]
   return '[' + n.sinks.findIndex((s) => s.instance_id === sink.instance_id && s.port_id === sink.port_id) + ']'
 }
@@ -127,10 +131,10 @@ export function layout(top, plan, spacing = 0) {
       g.member_ids.map((id) => nodes[id]),
       7,
     )
-    r.y -= 15
     // Reserved room inside the frame (feedback return tracks and junctions).
     const margin = plan.group_margin?.[g.id] ?? {}
-    r.h += 15 + (margin.bottom ?? 0)
+    r.y -= 15 + (margin.top ?? 0)
+    r.h += 15 + (margin.top ?? 0) + (margin.bottom ?? 0)
     r.w += margin.right ?? 0
     r.w = Math.max(r.w, width(g.label, 11) + 14)
     for (const o of obstacles)

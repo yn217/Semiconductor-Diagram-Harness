@@ -273,7 +273,9 @@ function layered(items, edges, opt) {
 // Pin sides and offsets. Inputs are ordered by the y of their drivers when
 // known (second pass), otherwise by declaration order.
 function assignPins(top, edges, feedback, place = null, header = new Set(), prev = null, spread = false, wide = 32) {
-  const pitch = (count) => (count > 2 ? wide : 16)
+  // The wide-pitch candidates (48) also space a pair of pins by 32, leaving
+  // room for an operation arrow between the two wires.
+  const pitch = (count) => (count > 2 ? wide : wide >= 48 ? 32 : 16)
   const pins = {}
   // Port alignment: a side whose pins reach 2+ different nodes takes the
   // heights of the pins at the other ends (min pitch 16), so the wires run
@@ -315,9 +317,25 @@ function assignPins(top, edges, feedback, place = null, header = new Set(), prev
       return { id: e.from, key: e.fromKey }
     })
     left.forEach((k, i) => (pins[k] = { side: 'left', offset: leftAt ? leftAt[i] : left.length > 1 ? (i - (left.length - 1) / 2) * pitch(left.length) : 0 }))
-    fb.forEach((k, i) => (pins[k] = { side: 'bottom', offset: fb.length > 1 ? (i - (fb.length - 1) / 2) * 16 : 0 }))
+    // A feedback input whose driver sits above the node enters from the top
+    // (its return runs over the node), the others from the bottom.
+    const above = (k) => {
+      const e = ins.find((x) => x.toKey === k)
+      return !!place && place.has(e.from) && place.get(e.from) < place.get(n.id) - 1
+    }
+    for (const [side, ks] of [['top', fb.filter(above)], ['bottom', fb.filter((k) => !above(k))]])
+      ks.forEach((k, i) => (pins[k] = { side, offset: ks.length > 1 ? (i - (ks.length - 1) / 2) * 16 : 0 }))
     if (header.has(n.id)) outs.forEach((k) => (pins[k] = { side: 'bottom', offset: 0 }))
     else {
+      // Outputs ordered by the mean height of their sinks (as inputs are by
+      // their drivers), so wires to upper sinks leave from the upper pins.
+      if (place) {
+        const yOut = (k) => {
+          const ys = edges.filter((x) => x.fromKey === k && place.has(x.to)).map((x) => place.get(x.to))
+          return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0
+        }
+        outs.sort((a, b) => yOut(a) - yOut(b))
+      }
       // An output feeding several sinks aligns with the first sink only.
       const outAt = align(n, outs, (k) => {
         const e = edges.find((x) => x.fromKey === k)
@@ -426,11 +444,17 @@ export function structuredPlan(top, plan, opt = {}) {
       if (p.side === 'right') return [w / 2, p.offset]
       return [p.offset, p.side === 'top' ? -h / 2 : h / 2]
     }
+    const fbInputs = (id) => {
+      const scc = s.feedback.sccs.find((c) => c.includes(id)) ?? [id]
+      return new Set(edges.filter((e) => e.feedback && scc.includes(e.to)).map((e) => e.toKey)).size
+    }
     const atom = (id) => ({
       id,
       ...size(id),
       pin: pinOf(id),
-      below: inFb.has(id) ? opt.fbReserve : 0,
+      // One return track per feedback input of the node's loop (SCC): the
+      // returns of every loop pass below its lowest member.
+      below: inFb.has(id) ? opt.fbReserve + 20 * Math.max(0, fbInputs(id) - 1) : 0,
       external: edges.some((e) => e.to === id && blockOf(e.from) !== blockOf(id)) && owner.has(id),
       multi: Object.entries(pins).filter(([k, p]) => k.startsWith(id + '.') && p.side === 'left' && edges.some((e) => e.toKey === k && !e.feedback)).length > 1,
     })
@@ -457,9 +481,14 @@ export function structuredPlan(top, plan, opt = {}) {
         y0 = Math.min(y0, r.y.get(it.id) - it.h / 2)
         y1 = Math.max(y1, r.y.get(it.id) + it.h / 2)
       }
+      // Returns entering a member from the top run between the heading and
+      // the content: one track each.
+      const topReturns = Object.entries(pins).filter(([k, p]) => p.side === 'top' && members.some((id) => k.startsWith(id + '.')) && edges.some((e) => e.feedback && e.toKey === k)).length
+      const topRoom = topReturns ? 12 + 16 * topReturns : 0
+      y0 -= topRoom
       // Return tracks of feedback loops stay inside the frame (directive
       // item 7): reserve only what the loop needs below the content.
-      const loopBottom = Math.max(-Infinity, ...items.filter((it) => inFb.has(it.id)).map((it) => r.y.get(it.id) + it.h / 2 + opt.fbReserve))
+      const loopBottom = Math.max(-Infinity, ...items.filter((it) => inFb.has(it.id)).map((it) => r.y.get(it.id) + it.h / 2 + it.below))
       const margin = hasFb ? Math.max(0, loopBottom - y1) : 0
       const right = hasFb ? opt.fbRight : 0
       x1 += right
@@ -470,7 +499,7 @@ export function structuredPlan(top, plan, opt = {}) {
         cyTop = y0 - GROUP_PAD - HEADING
       const rel = new Map(items.map((it) => [it.id, [r.x.get(it.id) - cx, r.y.get(it.id) - cyTop - h / 2]]))
       local.set(g.id, { rel, margin })
-      margins[g.id] = { bottom: margin, right }
+      margins[g.id] = { bottom: margin, right, ...(topRoom ? { top: topRoom } : {}) }
       blocks.push({
         id: g.id,
         w: Math.max(w, width(g.label, 11) + 14),
@@ -570,7 +599,7 @@ export function structuredPlan(top, plan, opt = {}) {
     if (JSON.stringify(next) === JSON.stringify(pins)) break
     pins = next
   }
-  const group_margin = Object.fromEntries(Object.entries(margins).filter(([, v]) => v.bottom || v.right))
+  const group_margin = Object.fromEntries(Object.entries(margins).filter(([, v]) => v.bottom || v.right || v.top))
   if (!Object.keys(plan.centers ?? {}).length) straighten(top, centers, { ...pins, ...plan.pins }, edges)
   const round = (v) => Math.round(v)
   // LAY-007: user-fixed centres stay where they are. Translate the computed

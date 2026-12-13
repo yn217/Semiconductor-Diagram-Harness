@@ -142,7 +142,7 @@ function nameParallel(nets) {
     for (const s of n.sinks) {
       const k = n.source.instance_id + '>' + s.instance_id
       if (!pairs.has(k)) pairs.set(k, [])
-      pairs.get(k).push([n, s.port_id])
+      pairs.get(k).push([n, s.port_id, s.instance_id])
     }
   for (const list of pairs.values()) {
     if (list.length < 2) continue
@@ -150,7 +150,12 @@ function nameParallel(nets) {
     let prefix = ids[0]
     for (const id of ids) while (!id.startsWith(prefix)) prefix = prefix.slice(0, -1)
     const cut = ids.every((id) => id.length > prefix.length) ? prefix.length : 0
-    for (const [n, p] of list) n.label_name ??= p.slice(cut)
+    for (const [n, p, s] of list) {
+      n.label_name ??= p.slice(cut)
+      // The name tells apart parallel buses of one resource pair; a branch to
+      // another sink with no parallel bus needs the width only.
+      ;(n.label_sinks ??= []).push(s)
+    }
   }
 }
 export function project(m) {

@@ -61,7 +61,10 @@ export function reserveArrow(route, blocked) {
 export function reserveAll(l) {
   const blocked = overlayObstacles(l),
     arrows = new Map()
-  for (const route of l.routes) {
+  // Shortest routes first: they have the fewest places for an arrow, and a
+  // longer neighbour's arrow could otherwise take the only one.
+  const len = (r) => segments(r.points).reduce((t, [[a, b], [c, d]]) => t + Math.abs(c - a) + Math.abs(d - b), 0)
+  for (const route of [...l.routes].sort((p, q) => len(p) - len(q))) {
     const arrow = reserveArrow(route, blocked)
     if (arrow) arrows.set(route, arrow)
   }
