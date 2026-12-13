@@ -16,6 +16,8 @@
 
 ## 再現と判定範囲
 
+追加のPNG目視レビュー（base/Contest）は [DMA2・NOC5独立画像レビュー](../../astra/dma-noc-visual-review-2026-12-13.md) を参照。
+
 評価元は main 8a59010。評価ブランチのルートで依存導入後、未使用の出力先で実行する。
 
 ```powershell
