@@ -36,7 +36,7 @@ export function visualMetrics(l, top) {
   }).length
   // Port alignment: share of routes drawn as one straight segment.
   const straight = routes.length ? round(routes.filter((r) => r.points.length === 2).length / routes.length) : 1
-  return { ink: Math.round(ink), ambiguousLabels: ambiguous, peakDensity, detours, straight, repeatMismatch: top ? repeatMismatch(l, top) : 0 }
+  return { ink: Math.round(ink), ambiguousLabels: ambiguous, peakDensity, detours, straight, repeatMismatch: top ? repeatMismatch(l, top) : 0, asymmetry: top ? asymmetry(l, top) : 0 }
 }
 
 // Repetition consistency: groups with the same member types (in declaration
@@ -69,5 +69,37 @@ function repeatMismatch(l, top) {
     const first = sig(gs[0])
     for (const g of gs.slice(1)) if (sig(g) !== first) bad++
   }
+  return bad
+}
+
+// Symmetry (docs/33): pairs of groups with the same member types whose
+// placements are neither a translated copy nor a left/right mirror image of
+// each other (member type and box position relative to the group frame,
+// 2 px tolerance). Wires are not compared.
+function asymmetry(l, top) {
+  const inst = new Map(top.instances.map((n) => [n.id, n]))
+  // Box centres relative to the group's mean centre, 8 px cells; sizes are
+  // not compared (labels such as Full / Empty compare differ in width).
+  const shape = (g, mirror) => {
+    const rs = g.member_ids.map((id) => l.node_rects[id])
+    if (rs.some((r) => !r)) return 'missing'
+    const cs = rs.map((r) => [r.x + r.w / 2, r.y + r.h / 2])
+    const mx = cs.reduce((t, c) => t + c[0], 0) / cs.length, my = cs.reduce((t, c) => t + c[1], 0) / cs.length
+    return g.member_ids
+      .map((id, i) => [inst.get(id)?.type, Math.round(((mirror ? -1 : 1) * (cs[i][0] - mx)) / 8), Math.round((cs[i][1] - my) / 8)].join(':'))
+      .sort()
+      .join('|')
+  }
+  const kinds = new Map()
+  for (const g of top.groups) {
+    const k = g.member_ids.map((id) => inst.get(id)?.type).sort().join(',')
+    kinds.set(k, [...(kinds.get(k) ?? []), g])
+  }
+  let bad = 0
+  for (const gs of kinds.values())
+    for (let i = 1; i < gs.length; i++) {
+      const a = shape(gs[0], false)
+      if (shape(gs[i], false) !== a && shape(gs[i], true) !== a) bad++
+    }
   return bad
 }

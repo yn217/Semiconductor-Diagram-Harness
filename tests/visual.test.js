@@ -40,3 +40,17 @@ test('visual metrics: repeated groups that differ are counted (repeatMismatch)',
   moved.node_rects.xy1.x += 8
   assert.equal(visualMetrics(moved, top).repeatMismatch, 1)
 })
+
+test('visual metrics: asymmetry is 0 for a mirrored or translated group pair and 1 otherwise', async () => {
+  const { project } = await import('../harness/model.js')
+  const { automatic } = await import('../harness/hierarchy.js')
+  const { mirrorPlan } = await import('../harness/mirror.js')
+  const { layout } = await import('../harness/layout.js')
+  const c = JSON.parse(readFileSync('examples/afifo/circuit.json'))
+  const top = project(c.modules[0])
+  const l = layout(top, mirrorPlan(top, automatic(c.revision)))
+  assert.equal(visualMetrics(l, top).asymmetry, 0)
+  const moved = structuredClone(l)
+  moved.node_rects.empty.y += 40
+  assert.equal(visualMetrics(moved, top).asymmetry, 1)
+})

@@ -89,7 +89,8 @@ export function mirrorPlan(top, plan, opt = {}) {
     // Chains toward the centre first (top), synchronisers below.
     rows.sort((a, b) => Number(a.outward) - Number(b.outward))
 
-    const colW = Math.max(...g.member_ids.map((id) => size(id).w))
+    // One column width for both groups, so the two sides mirror exactly.
+    const colW = Math.max(...[...A.member_ids, ...B.member_ids].map((id) => size(id).w))
     let y = 0
     for (const row of rows) {
       // Room above each row for wires leaving upward (and the group heading).

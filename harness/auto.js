@@ -652,6 +652,7 @@ export function choose(top, plan, attempts, comparison = {}) {
     'detours',
     'ink',
     'repeatMismatch',
+    'asymmetry',
   ]
   for (const { entry } of solutions)
     entry.pareto = !solutions.some(
