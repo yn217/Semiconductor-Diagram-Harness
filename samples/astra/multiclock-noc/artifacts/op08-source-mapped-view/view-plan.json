@@ -1,0 +1,894 @@
+{
+  "schema": "diagram-operation-crosswalk/0.1",
+  "status": "CANDIDATE_SYNTHETIC_MODEL_TO_IR_CROSSWALK",
+  "provenance": {
+    "circuit_revision": "mcs1-hierarchical-proposal-0.1",
+    "circuit_sha256": "49f6e354aa6c2da24ec9bd01ea94526eea23aa9d103f548327c7376f1f9e3515",
+    "event_model_sha256": "133fa9a0ea76e43a6d30ebffa2c63df135a9c435b64540af315253bf6672ddde",
+    "event_log_sha256": "82e9b4d024ccc21d4898d45cec91ce5edadcd3afdcbe489eb1670c4aed0627f4",
+    "candidate_operations_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "operations_entries": 0,
+    "production_layout": "candidate-7db6dc7 output; operation overlay absent; full top route generation is not accepted"
+  },
+  "view_contract": {
+    "id": "MCS-OP08",
+    "purpose": "Explain Local VC0 egress backpressure while HostBridge Local-input VC1 continues to E/N subject to per-output/per-VC credits.",
+    "scope": [
+      "HostBridge",
+      "MCS1 boundary",
+      "NOC3"
+    ],
+    "geometry_policy": "This image is one dedicated operation sheet. Its resource positions form the fixed base for future MCS operation overlays; operation state changes highlights and annotations only.",
+    "relation_kinds": [
+      "ir_data_path_summary",
+      "ir_control_net_reference",
+      "model_event_annotation"
+    ],
+    "limitations": [
+      "Synthetic reference model, not RTL or protocol sign-off.",
+      "Event model is handwritten and does not load Circuit IR.",
+      "Arrows summarize source-mapped resource connectivity, not physical pin routes.",
+      "No inferred cycle timing beyond event timestamps in the saved model log."
+    ]
+  },
+  "trace_facts": {
+    "vc1_east_head": "RT-4-vc1",
+    "no_credit_hold_ps": 30000,
+    "returned_credit": {
+      "flit_id": "RT-0-vc1",
+      "port": "E",
+      "vc": 1,
+      "time_ps": 30000
+    },
+    "counter_update": {
+      "port": "E",
+      "vc": 1,
+      "available": 1,
+      "time_ps": 31000
+    },
+    "same_head_resumed": {
+      "flit_id": "RT-4-vc1",
+      "route": "E",
+      "time_ps": 31000
+    },
+    "local_vc0_egress_full_first_ps": 72000,
+    "vc1_forwarded_while_local_vc0_full": {
+      "route": "N",
+      "flit_id": "RT-15-vc1",
+      "time_ps": 74000
+    },
+    "local_vc0_egress_read_after_ready_release": {
+      "flit_id": "RT-0-vc0",
+      "time_ps": 86000
+    }
+  },
+  "event_to_ir_crosswalk": [
+    {
+      "event": "no_credit_hold",
+      "resource_path": "HostBridge.h2r_vc1 → NOC3.local_input_vc_rr → NOC3.east_output_rr",
+      "net_ids": [
+        "HostBridge.h2r_vc1_r_data",
+        "HostBridge.local_in_vc1_data",
+        "MCS1.local_in_vc1_data",
+        "NOC3.local_in_vc1_data",
+        "NOC3.local_input_selected_data",
+        "NOC3.local_request_to_east",
+        "NOC3.east_egress_credit_available"
+      ],
+      "claim": "Model event is annotated against this candidate source path; the model did not emit IR net events."
+    },
+    {
+      "event": "downstream_credit_return_and_update",
+      "resource_path": "MCS1.east_if → NOC3.east_output_credit_bank → NOC3.east_output_rr",
+      "net_ids": [
+        "MCS1.east_egress_credit_return_by_vc",
+        "NOC3.east_egress_credit_return",
+        "NOC3.east_egress_credit_available"
+      ],
+      "claim": "IR endpoints and widths checked; relation is semantically mapped, not a routed overlay."
+    },
+    {
+      "event": "same_head_resumed",
+      "resource_path": "NOC3.east_output_rr → NOC3.crossbar_3x3 → east output",
+      "net_ids": [
+        "NOC3.east_grant_to_crossbar",
+        "NOC3.east_grant_accept",
+        "NOC3.east_transmit_flit"
+      ],
+      "claim": "The simulator log records identity and route, not these Net IDs. They are the proposed source map for review."
+    },
+    {
+      "event": "local_vc0_backpressure",
+      "resource_path": "NOC3.local output → HostBridge.r2h_vc0 → host receive",
+      "net_ids": [
+        "NOC3.local_crossbar_data",
+        "NOC3.local_out_vc0_data",
+        "MCS1.local_out_vc0_data",
+        "HostBridge.local_out_vc0_data",
+        "HostBridge.r2h_vc0_r_data",
+        "HostBridge.host_rx_ready_by_vc"
+      ],
+      "claim": "Model queue state and IR relation are cross-referenced; no state-to-Net equivalence is proven."
+    }
+  ],
+  "represented_resources": {
+    "HostBridge": [
+      "h2r_vc0",
+      "h2r_vc1",
+      "local_ingress_vc_rr",
+      "r2h_vc0",
+      "host_rx_vc_rr"
+    ],
+    "NOC3": [
+      "local_input_vc_rr",
+      "local_route_decode",
+      "crossbar_3x3",
+      "east_output_rr",
+      "north_output_rr",
+      "local_output_rr",
+      "local_output_vc_demux",
+      "east_output_credit_bank",
+      "north_output_credit_bank"
+    ]
+  },
+  "rendered_data_relations": [
+    {
+      "id": "ingress-vc0",
+      "source": "HostBridge.h2r_vc0",
+      "target": "HostBridge.local_ingress_vc_rr",
+      "net_ids": [
+        "HostBridge.h2r_vc0_r_data",
+        "HostBridge.h2r_vc0_r_valid"
+      ],
+      "payload_width_bits": 64
+    },
+    {
+      "id": "ingress-vc1",
+      "source": "HostBridge.h2r_vc1",
+      "target": "HostBridge.local_ingress_vc_rr",
+      "net_ids": [
+        "HostBridge.h2r_vc1_r_data",
+        "HostBridge.h2r_vc1_r_valid"
+      ],
+      "payload_width_bits": 64
+    },
+    {
+      "id": "local-in-vc0",
+      "source": "HostBridge.local_ingress_vc_rr",
+      "target": "NOC3.local_input_vc_rr",
+      "net_ids": [
+        "HostBridge.local_in_vc0_data",
+        "MCS1.local_in_vc0_data",
+        "NOC3.local_in_vc0_data"
+      ],
+      "payload_width_bits": 64
+    },
+    {
+      "id": "local-in-vc1",
+      "source": "HostBridge.local_ingress_vc_rr",
+      "target": "NOC3.local_input_vc_rr",
+      "net_ids": [
+        "HostBridge.local_in_vc1_data",
+        "MCS1.local_in_vc1_data",
+        "NOC3.local_in_vc1_data"
+      ],
+      "payload_width_bits": 64
+    },
+    {
+      "id": "local-input-to-crossbar",
+      "source": "NOC3.local_input_vc_rr",
+      "target": "NOC3.crossbar_3x3",
+      "net_ids": [
+        "NOC3.local_input_selected_data"
+      ],
+      "payload_width_bits": 64
+    },
+    {
+      "id": "crossbar-to-east",
+      "source": "NOC3.crossbar_3x3",
+      "target": "MCS1.east_if",
+      "net_ids": [
+        "NOC3.east_transmit_flit",
+        "MCS1.east_tx_flit"
+      ],
+      "payload_width_bits": 64
+    },
+    {
+      "id": "crossbar-to-north",
+      "source": "NOC3.crossbar_3x3",
+      "target": "MCS1.north_if",
+      "net_ids": [
+        "NOC3.north_transmit_flit",
+        "MCS1.north_tx_flit"
+      ],
+      "payload_width_bits": 64
+    },
+    {
+      "id": "crossbar-local-output",
+      "source": "NOC3.crossbar_3x3",
+      "target": "HostBridge.r2h_vc0",
+      "net_ids": [
+        "NOC3.local_crossbar_data",
+        "NOC3.local_out_vc0_data",
+        "MCS1.local_out_vc0_data",
+        "HostBridge.local_out_vc0_data",
+        "HostBridge.r2h_vc0_r_data"
+      ],
+      "payload_width_bits": 64
+    },
+    {
+      "id": "local-output-to-host",
+      "source": "HostBridge.r2h_vc0",
+      "target": "HostBridge.host_rx_data",
+      "net_ids": [
+        "HostBridge.r2h_vc0_r_data",
+        "HostBridge.host_rx_data"
+      ],
+      "payload_width_bits": 64
+    }
+  ],
+  "circuit_net_map": {
+    "MCS1": {
+      "local_in_vc0_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "HostBridge",
+          "port_id": "local_in_vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "NOC3",
+            "port_id": "local_in_vc0_data"
+          }
+        ]
+      },
+      "local_in_vc0_valid": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "HostBridge",
+          "port_id": "local_in_vc0_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "NOC3",
+            "port_id": "local_in_vc0_valid"
+          }
+        ]
+      },
+      "local_in_vc1_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "HostBridge",
+          "port_id": "local_in_vc1_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "NOC3",
+            "port_id": "local_in_vc1_data"
+          }
+        ]
+      },
+      "local_in_vc1_valid": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "HostBridge",
+          "port_id": "local_in_vc1_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "NOC3",
+            "port_id": "local_in_vc1_valid"
+          }
+        ]
+      },
+      "local_out_vc0_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "NOC3",
+          "port_id": "local_out_vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "HostBridge",
+            "port_id": "local_out_vc0_data"
+          }
+        ]
+      },
+      "local_out_vc0_valid": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "NOC3",
+          "port_id": "local_out_vc0_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "HostBridge",
+            "port_id": "local_out_vc0_valid"
+          }
+        ]
+      },
+      "local_out_vc0_ready": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "HostBridge",
+          "port_id": "local_out_vc0_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "NOC3",
+            "port_id": "local_out_vc0_ready"
+          }
+        ]
+      },
+      "host_rx_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "HostBridge",
+          "port_id": "host_rx_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "host_if",
+            "port_id": "rx_data"
+          }
+        ]
+      },
+      "east_tx_flit": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "NOC3",
+          "port_id": "east_tx_flit"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_if",
+            "port_id": "rx_flit"
+          }
+        ]
+      },
+      "north_tx_flit": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "NOC3",
+          "port_id": "north_tx_flit"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_if",
+            "port_id": "rx_flit"
+          }
+        ]
+      },
+      "east_egress_credit_return_by_vc": {
+        "kind": "control",
+        "width_bits": 2,
+        "source": {
+          "instance_id": "east_if",
+          "port_id": "tx_credit_return_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "NOC3",
+            "port_id": "east_egress_credit_return_by_vc"
+          }
+        ]
+      },
+      "north_egress_credit_return_by_vc": {
+        "kind": "control",
+        "width_bits": 2,
+        "source": {
+          "instance_id": "north_if",
+          "port_id": "tx_credit_return_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "NOC3",
+            "port_id": "north_egress_credit_return_by_vc"
+          }
+        ]
+      }
+    },
+    "HostBridge": {
+      "h2r_vc0_r_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "h2r_vc0",
+          "port_id": "r_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_ingress_vc_rr",
+            "port_id": "vc0_data"
+          }
+        ]
+      },
+      "h2r_vc0_r_valid": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "h2r_vc0",
+          "port_id": "r_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_ingress_vc_rr",
+            "port_id": "vc0_valid"
+          }
+        ]
+      },
+      "h2r_vc0_r_ready": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "local_ingress_vc_rr",
+          "port_id": "vc0_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "h2r_vc0",
+            "port_id": "r_ready"
+          }
+        ]
+      },
+      "h2r_vc1_r_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "h2r_vc1",
+          "port_id": "r_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_ingress_vc_rr",
+            "port_id": "vc1_data"
+          }
+        ]
+      },
+      "h2r_vc1_r_valid": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "h2r_vc1",
+          "port_id": "r_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_ingress_vc_rr",
+            "port_id": "vc1_valid"
+          }
+        ]
+      },
+      "h2r_vc1_r_ready": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "local_ingress_vc_rr",
+          "port_id": "vc1_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "h2r_vc1",
+            "port_id": "r_ready"
+          }
+        ]
+      },
+      "local_in_vc0_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "local_ingress_vc_rr",
+          "port_id": "local_vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_in_vc0_data"
+          }
+        ]
+      },
+      "local_in_vc0_valid": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "local_ingress_vc_rr",
+          "port_id": "local_vc0_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_in_vc0_valid"
+          }
+        ]
+      },
+      "local_in_vc1_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "local_ingress_vc_rr",
+          "port_id": "local_vc1_data"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_in_vc1_data"
+          }
+        ]
+      },
+      "local_in_vc1_valid": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "local_ingress_vc_rr",
+          "port_id": "local_vc1_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_in_vc1_valid"
+          }
+        ]
+      },
+      "local_out_vc0_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": null,
+          "port_id": "local_out_vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "r2h_vc0",
+            "port_id": "w_data"
+          }
+        ]
+      },
+      "r2h_vc0_r_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "r2h_vc0",
+          "port_id": "r_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "host_rx_vc_rr",
+            "port_id": "vc0_data"
+          }
+        ]
+      },
+      "host_rx_ready_by_vc": {
+        "kind": "control",
+        "width_bits": 2,
+        "source": {
+          "instance_id": null,
+          "port_id": "host_rx_ready_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "host_rx_vc_rr",
+            "port_id": "host_ready_by_vc"
+          }
+        ]
+      },
+      "host_rx_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "host_rx_vc_rr",
+          "port_id": "host_data"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "host_rx_data"
+          }
+        ]
+      }
+    },
+    "NOC3": {
+      "local_in_vc0_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": null,
+          "port_id": "local_in_vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "vc0_data"
+          }
+        ]
+      },
+      "local_in_vc1_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": null,
+          "port_id": "local_in_vc1_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "vc1_data"
+          }
+        ]
+      },
+      "local_input_selected_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "local_input_vc_rr",
+          "port_id": "selected_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_route_decode",
+            "port_id": "flit"
+          },
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "local_data"
+          }
+        ]
+      },
+      "local_input_selected_valid": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "local_input_vc_rr",
+          "port_id": "selected_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_route_decode",
+            "port_id": "valid"
+          }
+        ]
+      },
+      "local_input_selected_vc": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "local_input_vc_rr",
+          "port_id": "selected_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_route_decode",
+            "port_id": "vc"
+          }
+        ]
+      },
+      "local_request_to_east": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "local_route_decode",
+          "port_id": "req_east"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "req_local"
+          }
+        ]
+      },
+      "local_request_to_north": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "local_route_decode",
+          "port_id": "req_north"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "req_local"
+          }
+        ]
+      },
+      "east_egress_credit_return": {
+        "kind": "control",
+        "width_bits": 2,
+        "source": {
+          "instance_id": null,
+          "port_id": "east_egress_credit_return_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "credit_return_by_vc"
+          }
+        ]
+      },
+      "east_egress_credit_available": {
+        "kind": "control",
+        "width_bits": 2,
+        "source": {
+          "instance_id": "east_output_credit_bank",
+          "port_id": "available_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "available_by_vc"
+          }
+        ]
+      },
+      "north_egress_credit_return": {
+        "kind": "control",
+        "width_bits": 2,
+        "source": {
+          "instance_id": null,
+          "port_id": "north_egress_credit_return_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_credit_bank",
+            "port_id": "credit_return_by_vc"
+          }
+        ]
+      },
+      "north_egress_credit_available": {
+        "kind": "control",
+        "width_bits": 2,
+        "source": {
+          "instance_id": "north_output_credit_bank",
+          "port_id": "available_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "available_by_vc"
+          }
+        ]
+      },
+      "east_grant_to_crossbar": {
+        "kind": "control",
+        "width_bits": 3,
+        "source": {
+          "instance_id": "east_output_rr",
+          "port_id": "grant_by_input"
+        },
+        "sinks": [
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "east_grant"
+          },
+          {
+            "instance_id": "grant_accept_merge",
+            "port_id": "east_grants"
+          }
+        ]
+      },
+      "north_grant_to_crossbar": {
+        "kind": "control",
+        "width_bits": 3,
+        "source": {
+          "instance_id": "north_output_rr",
+          "port_id": "grant_by_input"
+        },
+        "sinks": [
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "north_grant"
+          },
+          {
+            "instance_id": "grant_accept_merge",
+            "port_id": "north_grants"
+          }
+        ]
+      },
+      "east_grant_accept": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "grant_accept_merge",
+          "port_id": "east_accept"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "selected_ready"
+          }
+        ]
+      },
+      "north_grant_accept": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": "grant_accept_merge",
+          "port_id": "north_accept"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "selected_ready"
+          }
+        ]
+      },
+      "east_transmit_flit": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "crossbar_3x3",
+          "port_id": "east_data_out"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "east_tx_flit"
+          }
+        ]
+      },
+      "north_transmit_flit": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "crossbar_3x3",
+          "port_id": "north_data_out"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "north_tx_flit"
+          }
+        ]
+      },
+      "local_crossbar_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "crossbar_3x3",
+          "port_id": "local_data_out"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_output_vc_demux",
+            "port_id": "data_in"
+          }
+        ]
+      },
+      "local_out_vc0_data": {
+        "kind": "data",
+        "width_bits": 64,
+        "source": {
+          "instance_id": "local_output_vc_demux",
+          "port_id": "vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_out_vc0_data"
+          }
+        ]
+      },
+      "local_out_vc0_ready": {
+        "kind": "control",
+        "width_bits": 1,
+        "source": {
+          "instance_id": null,
+          "port_id": "local_out_vc0_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_ready_pack",
+            "port_id": "vc0_ready"
+          }
+        ]
+      }
+    }
+  }
+}
