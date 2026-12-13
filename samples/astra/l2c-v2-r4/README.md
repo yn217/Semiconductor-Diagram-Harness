@@ -82,3 +82,9 @@ The evaluation copy was downloaded from the Git blob with LF bytes (Git-blob SHA
 
 
 `box-size-measurements.json` is produced by `measure-production-box-sizes.mjs`, which imports the exact `boxSize` and `project` functions from the development checkout, records its current commit's Circuit JSON bytes hash, and measures the five named resource boxes. Reproduce from the repository root with `node samples/astra/l2c-v2-r4/measure-production-box-sizes.mjs <path-to-development-worktree>` after its locked dependencies are installed.
+
+## Accepted overview and control inventory
+
+R2 and R3 overview candidates were rejected by independent blind image review. R4 is the first accepted macro-level architecture overview: it shows the four-Bank array and six indexed interface families, with each member mapped to the exact source Net, endpoint ports and width. It also checks ten additional displayed data edges. See [`direct-overview-r4`](artifacts/direct-overview-r4/README.md); its reviewer accepted it specifically as an overview paired with the six endpoint-expanded sheets, not as a pin-expanded schematic.
+
+The 66 hidden control Nets are inventoried in [`control-topology.json`](control-topology.json), reproducible with `node samples/astra/l2c-v2-r4/build-control-topology.mjs`. The check classifies every control Net exactly once and verifies endpoint ports, directions, kinds and widths. It does not draw or visually validate a control view. Readiness/backpressure, pointer feedback, arbitration grants and Bank internals remain outside the overview/detail set. The package still needs those views and validation on another circuit family before harness generality can be claimed. Production Engine/Router code remains unchanged.
