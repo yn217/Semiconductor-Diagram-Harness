@@ -91,7 +91,8 @@ export function laneGridPlan(top, plan, opt = {}) {
   const laneBottom = (lanes.length - 1) * rowH + rowH / 2
   // Everything else: per column, stacked under the lanes in DFS order.
   const lanesMid = ((lanes.length - 1) * rowH) / 2
-  const bottom = new Map()
+  const bottom = new Map(),
+    top_ = new Map()
   for (const n of top.instances) {
     if (inLane.has(n.id)) continue
     const k = layer.get(n.id)
@@ -101,6 +102,13 @@ export function laneGridPlan(top, plan, opt = {}) {
     const feedsHeads = lanes.every((l) => pred(l[0]).includes(n.id))
     if ((type(n.id) === 'boundary' || feedsHeads) && !lanes.some((l) => l.some((id) => layer.get(id) === k))) {
       centers[n.id] = [colX[k], lanesMid]
+      continue
+    }
+    // split: shared steps before the first lane stage go to a band above.
+    if (opt.split && k < layer.get(lanes[0][0])) {
+      const y = top_.get(k) ?? -rowH / 2 - bandGap
+      centers[n.id] = [colX[k], y - s.h / 2]
+      top_.set(k, y - s.h - rowGap)
       continue
     }
     const y = bottom.get(k) ?? laneBottom + bandGap
