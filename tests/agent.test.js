@@ -2,7 +2,7 @@
 // limits are enforced; no PASS without an independent review.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, readFileSync, existsSync, cpSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { runAgent } from '../harness/agent/loop.js'
@@ -46,6 +46,37 @@ test('a validated candidate with a MUST failure is FAIL; never PASS without an i
   assert.equal(m.verdict, 'FAIL')
   assert.ok(m.reasons.some((r) => /LAY-002/.test(r)))
   assert.equal(m.steps.find((s) => s.tool === 'validate').state_after, 'REVIEW')
+})
+
+test('Agent Core renders a trace overlay on the candidate after validate without placement rerun', () => {
+  const input = join(tmp(), 'input')
+  cpSync('examples/afifo', input, { recursive: true })
+  writeFileSync(join(input, 'model-trace.json'), JSON.stringify({
+    id: 'fifo-smoke', timebase: 'cycle', events: [
+      { id: 'write', time: 7, kind: 'transfer', instances: ['ram'], resource_states: [{ instance: 'ram', values: { occupancy: 3, full: false } }], label: 'Write accepted' },
+    ],
+  }))
+  writeFileSync(join(input, 'trace-bindings.json'), JSON.stringify({
+    module_id: 'afifo', instances: { ram: 'ram' }, nets: {}, ports: {},
+  }))
+  const out = join(tmp(), 'run')
+  const model = fixtureModel([
+    { tool_calls: [call('read_circuit'), call('read_understanding'), call('measure')] },
+    { tool_calls: [call('write_concept', { text: 'fixed layout overlay smoke' })] },
+    { tool_calls: [call('write_plan', { plan, candidate_id: 'operation' })] },
+    { tool_calls: [call('plan_apply')] },
+    { tool_calls: [call('validate')] },
+    { tool_calls: [call('operation_overlay', { trace: 'model-trace.json', bindings: 'trace-bindings.json', id: 'fifo-write' })] },
+    { tool_calls: [call('finish', { summary: 'overlay emitted' })] },
+  ])
+  const result = runAgent(input, out, { model })
+  const step = result.steps.find((s) => s.tool === 'operation_overlay')
+  assert.equal(step?.tool_status, 'OK', step?.reason)
+  const candidate = JSON.parse(readFileSync(join(out, 'manifest.json'))).candidates[0].dir
+  const overlay = join(candidate, 'operation-overlays', 'fifo-write')
+  assert.equal(JSON.parse(readFileSync(join(overlay, 'manifest.json'))).placement_recomputed, false)
+  assert.ok(existsSync(join(overlay, 'overlay.png')))
+  assert.match(readFileSync(join(overlay, 'overlay.svg'), 'utf8'), /ram\.occupancy=3/)
 })
 
 test('over-limit fix for the same cause is refused, whatever the model calls it', () => {

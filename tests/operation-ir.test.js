@@ -54,7 +54,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
 
   const registry = createRegistry()
-  assert.equal(registry.stateOf('operation_overlay'), 'REVIEW')
+  assert.equal(registry.stateOf('operation_overlay'), null)
   assert.equal(toolAllowed('designer', 'operation_overlay'), true)
   const agentResult = registry.call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'agent-replay' }, {
     circuitDir, runDir: base, current: { id: 'test-candidate', dir: base, status: 'RENDERED' },

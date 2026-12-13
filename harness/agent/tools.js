@@ -126,7 +126,7 @@ export function createRegistry() {
     generateFrozenOverlay(c.current.dir, out, ir)
     const manifest = readJson(join(out, 'manifest.json'))
     return { status: 'OK', candidate_id: c.current.id, operation_ir: ir, overlay_dir: out, base_layout_hash: manifest.base_layout_hash, overlay_png: join(out, 'overlay.png'), placement_recomputed: manifest.placement_recomputed }
-  }, 'REVIEW')
+  })
   reg('read_diagnostic', 'Structured failure of the current candidate (errors, routing_failure).', { properties: {} }, (_, c) => {
     if (!c.current) return { status: 'REFUSED', reason: 'no executed candidate' }
     const r = readJson(join(c.current.dir, 'plan-result.json'))
