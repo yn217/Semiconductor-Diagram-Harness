@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, mkdtempSync, cpSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -93,12 +94,28 @@ test('DMA2 reference model emits a provenance-tagged, invariant-checked pair-loc
   const model = spawnSync(process.execPath, ['examples/dma2/model/run-reference-model.mjs', trace], { encoding: 'utf8' })
   assert.equal(model.status, 0, model.stderr)
   const log = json(trace)
+  assert.deepEqual(log, json('examples/dma2/model/trace.json'))
   assert.equal(log.provenance.kind, 'reference_model')
+  assert.equal(log.provenance.tool_sha256, createHash('sha256').update(readFileSync('examples/dma2/model/run-reference-model.mjs')).digest('hex'))
   assert.equal(log.events.length, 4)
   assert.deepEqual(log.events.map((e) => e.time), [0, 1, 2, 3])
   assert.equal(log.events[0].resource_states.find((r) => r.instance === 'write_arbiter').values.grant, 'ch0')
-  assert.equal(log.events[1].resource_states.find((r) => r.instance === 'write_arbiter').values.pair_locked, false)
+  assert.equal(log.events[0].resource_states.find((r) => r.instance === 'write_arbiter').values.wait, 'ch1')
+  assert.deepEqual(log.events[0].signals, ['channel0_pair', 'write_command'])
+  assert.ok(!log.events[0].instances.includes('stream1'))
+  assert.equal(log.events[1].resource_states.find((r) => r.instance === 'write_arbiter').values.lock, false)
   assert.equal(log.events[2].resource_states.find((r) => r.instance === 'write_arbiter').values.grant, 'ch1')
+  const operation = json('examples/dma2/model/operation-ir.json')
+  assert.deepEqual(operation.events[0].net_refs, ['beat0', 'send'])
+  assert.equal(operation.events[0].resource_states[0].values.wait, 'ch1')
+  const manifests = [0, 1, 2, 3].map((cycle) => json(`samples/dma2/operation-overlays/write-pair/cycle_${cycle}/manifest.json`))
+  assert.equal(new Set(manifests.map((m) => m.base_layout_hash)).size, 1)
+  assert.equal(new Set(manifests.map((m) => m.base_diagram_hash)).size, 1)
+  assert.ok(manifests.every((m, cycle) => m.placement_recomputed === false && m.selected_event_id === `cycle_${cycle}`))
+  const stateSvg = readFileSync('samples/dma2/operation-overlays/write-pair/cycle_0/overlay.svg', 'utf8')
+  assert.match(stateSvg, /data-net="beat0"/)
+  assert.doesNotMatch(stateSvg, /data-net="beat1"/)
+  assert.match(stateSvg, /wa\.wait=ch1/)
 })
 
 test('render a submodule Operation IR on the exact saved hierarchical base', () => {

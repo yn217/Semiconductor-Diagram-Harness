@@ -7,9 +7,10 @@
   "provenance": {
     "kind": "reference_model",
     "tool": "dma2-write-pair-reference-model",
-    "version": "1.0.0",
+    "version": "1.1.0",
+    "tool_sha256": "bd69a6caa5b9b587a84c346c397826466e2cf186cf4d307c8bf755c36588f9d8",
     "scenario": "channel 0 and channel 1 contend; the two-beat grant is held through pair completion",
-    "artifact_sha256": "1c706a9706c7efdb66d7e0df5b747afa8e5291a0cc044d59372036845704f8c3"
+    "artifact_sha256": "127280035f64a466594d4744a613d14260e779b6f82d4bb2420a0b6c1e84ce91"
   },
   "timebase": "model-cycle",
   "events": [
@@ -20,13 +21,11 @@
       "instance_refs": [
         "wa",
         "s0",
-        "wq",
-        "s1"
+        "wq"
       ],
       "net_refs": [
         "beat0",
-        "send",
-        "beat1"
+        "send"
       ],
       "port_refs": [],
       "control_net_refs": [],
@@ -37,18 +36,19 @@
           "instance_ref": "wa",
           "values": {
             "grant": "ch0",
-            "pair_locked": true,
-            "beats_remaining": 1
+            "lock": true,
+            "beats_left": 1,
+            "wait": "ch1"
           }
         },
         {
           "instance_ref": "wq",
           "values": {
-            "occupancy": 1
+            "level": 1
           }
         }
       ],
-      "label": "W pair 1/2 from channel 0"
+      "label": "W pair 1/2 ch0"
     },
     {
       "id": "cycle_1",
@@ -74,18 +74,19 @@
           "instance_ref": "wa",
           "values": {
             "grant": "ch0",
-            "pair_locked": false,
-            "beats_remaining": 0
+            "lock": false,
+            "beats_left": 0,
+            "wait": "ch1"
           }
         },
         {
           "instance_ref": "wq",
           "values": {
-            "occupancy": 1
+            "level": 1
           }
         }
       ],
-      "label": "W pair 2/2 from channel 0"
+      "label": "W pair 2/2 ch0"
     },
     {
       "id": "cycle_2",
@@ -111,18 +112,19 @@
           "instance_ref": "wa",
           "values": {
             "grant": "ch1",
-            "pair_locked": true,
-            "beats_remaining": 1
+            "lock": true,
+            "beats_left": 1,
+            "wait": "none"
           }
         },
         {
           "instance_ref": "wq",
           "values": {
-            "occupancy": 1
+            "level": 1
           }
         }
       ],
-      "label": "W pair 1/2 from channel 1"
+      "label": "W pair 1/2 ch1"
     },
     {
       "id": "cycle_3",
@@ -148,18 +150,19 @@
           "instance_ref": "wa",
           "values": {
             "grant": "ch1",
-            "pair_locked": false,
-            "beats_remaining": 0
+            "lock": false,
+            "beats_left": 0,
+            "wait": "none"
           }
         },
         {
           "instance_ref": "wq",
           "values": {
-            "occupancy": 1
+            "level": 1
           }
         }
       ],
-      "label": "W pair 2/2 from channel 1"
+      "label": "W pair 2/2 ch1"
     }
   ]
 }
