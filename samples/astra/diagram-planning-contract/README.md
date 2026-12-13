@@ -18,7 +18,7 @@ node samples/astra/diagram-planning-contract/validate-plans.mjs
 
 Pass optional Plan paths to evaluate selected cases. Without arguments, the script evaluates every Plan JSON beside the schema.
 
-The validator checks the common schema, source hash/revision/module, resource/group/boundary/array references, repeated-array type/index consistency, relative-relation and route-zone references, exact all-Net coverage with no duplicates, each planned interface's source/sink endpoint mapping, consistent widths within each family, and member-index correspondence when an endpoint belongs to a declared repeated array. It rejects absolute geometry fields.
+The validator checks the common schema, source hash/revision/module, resource/group/boundary/array references, repeated-array type/index consistency, relative-relation and route-zone references, exact all-Net coverage with no duplicates, each planned interface's source/sink endpoint mapping, consistent widths within each family, and matching member indices at **every** repeated-array or grouped-boundary endpoint. It also checks all external endpoints—including hidden control Nets—against module-port direction, kind, and width. It rejects absolute geometry fields.
 
 Captured output: `artifacts/relative-plan-validation.json`.
 

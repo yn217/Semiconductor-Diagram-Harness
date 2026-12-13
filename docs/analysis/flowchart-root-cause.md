@@ -188,7 +188,7 @@
 | DMA2 | 18資源、2並列channel、5種類の反復資源、shared read/write fabric、channel単位の個別interface | 20/20 Netを重複なしで表現。ticketの2 sink、channel index、widthをDMA2-1 IRから解決。2本のrelease control Netはhidden semanticとして保持。 | 未実行 |
 | NoC5 | 14資源、N/E/S/W/Localの5 input/output unit、共有VA/SA/Crossbar、外部boundary-port group | 92/92 Netを重複なしで表現。20 data Netを4 indexed family、72 control Netをhidden semanticで保持。方向index、端点、幅をnoc5v2-1 IRから解決。 | 未実行 |
 
-三つのPlanはx/y座標を持たず、同じJSON Schemaと検査コードで `PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY` となった。これは「同じ宣言契約を三種類のfixtureへ適用し、Net同一性・端点・幅・index・外部境界portを保持できる」という限定的な証拠である。構造上の関係や`layout_intent`が妥当か、配置可能か、図が読みやすくなるかは検査していない。資源roleもfixture名/portに基づく記述で、RTL/protocol確認ではない。
+三つのPlanはx/y座標を持たず、同じJSON Schemaと検査コードで `PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY` となった。Index検査はmemberが接続する**すべての**反復配列endpointとboundary group endpointに適用し、外部endpointはhidden controlを含む全Netでport direction/kind/widthと照合する。これは「同じ宣言契約を三種類のfixtureへ適用し、Net同一性・端点・幅・index・外部境界portを保持できる」という限定的な証拠である。構造上の関係や`layout_intent`が妥当か、配置可能か、図が読みやすくなるかは検査していない。資源roleもfixture名/portに基づく記述で、RTL/protocol確認ではない。
 
 この結果はIssue #32 Acceptanceの「個別座標なしでL2と別回路に再現」のPlan schema段階を部分的に満たす。一方、同Issueの「構造的に異なるfloorplanを生成・比較」「production Hard Gateと独立画像readback」は未達のまま。production CLIにPlan inputがなく、今回作成したPlanをplacement、pin assignment、router、rendererへ渡せていない。よって、前節の直接作図候補と合わせても、AI構想＋Engine方式の成功や汎用性は証明していない。
 

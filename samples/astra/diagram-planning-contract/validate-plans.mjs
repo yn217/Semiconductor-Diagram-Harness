@@ -59,10 +59,29 @@ for (const planPath of planPaths) {
 
   const boundaryIds = new Set()
   const modulePortIds = new Set(module.ports.map((port) => port.id))
+  const modulePorts = new Map(module.ports.map((port) => [port.id, port]))
+  const validateExternalTerminals = (net) => {
+    const width = net.physical_width_bits ?? net.width_bits
+    const check = (terminal, expectedDirection) => {
+      if (terminal.instance_id !== null) return
+      const port = modulePorts.get(terminal.port_id)
+      assert(port, `${filename}: ${net.id} references unknown boundary port ${terminal.port_id}`)
+      assert(port.direction === expectedDirection, `${filename}: ${net.id} boundary ${terminal.port_id} direction ${port.direction} != ${expectedDirection}`)
+      assert(port.width_bits === width, `${filename}: ${net.id} boundary ${terminal.port_id} width ${port.width_bits} != ${width}`)
+      assert(port.kind === net.kind, `${filename}: ${net.id} boundary ${terminal.port_id} kind ${port.kind} != ${net.kind}`)
+    }
+    check(net.source, 'in')
+    for (const sink of net.sinks) check(sink, 'out')
+  }
+  const boundaryIndex = new Map()
   for (const group of plan.boundary_groups) {
     assert(!boundaryIds.has(group.id), `${filename}: duplicate boundary group ${group.id}`)
     boundaryIds.add(group.id)
-    for (const id of group.port_ids) assert(modulePortIds.has(id), `${filename}: boundary group ${group.id} references unknown module port ${id}`)
+    for (const [index, id] of group.port_ids.entries()) {
+      assert(modulePortIds.has(id), `${filename}: boundary group ${group.id} references unknown module port ${id}`)
+      assert(!boundaryIndex.has(id), `${filename}: module port ${id} occurs in multiple boundary groups`)
+      boundaryIndex.set(id, { group_id: group.id, index })
+    }
   }
 
   const arrays = new Map()
@@ -102,6 +121,7 @@ for (const planPath of planPaths) {
     const members = family.members.map((member) => {
       const net = nets.get(member.net_id)
       assert(net, `${filename}: ${family.id} references unknown Net ${member.net_id}`)
+      validateExternalTerminals(net)
       const width = net.physical_width_bits ?? net.width_bits
       return {
         net_id: net.id,
@@ -109,6 +129,7 @@ for (const planPath of planPaths) {
         width_bits: width,
         source: endpoint(net.source),
         sinks: net.sinks.map(endpoint),
+        boundary_ports: [net.source, ...net.sinks].filter((terminal) => terminal.instance_id === null).map((terminal) => terminal.port_id),
       }
     })
     const widths = new Set(members.map((member) => member.width_bits))
@@ -116,9 +137,15 @@ for (const planPath of planPaths) {
     assert(new Set(members.map((member) => member.index)).size === members.length, `${filename}: ${family.id} has duplicate member index`)
     if (members.every((member) => member.index >= 0)) {
       for (const member of members) {
-        const endpointRefs = [member.source, ...member.sinks].map((item) => item.split('.')[0])
-        const indexedRefs = endpointRefs.flatMap((id) => arrayIndex.has(id) ? [{ id, indices: arrayIndex.get(id) }] : [])
-        if (indexedRefs.length) assert(indexedRefs.some((entry) => entry.indices.includes(member.index)), `${filename}: ${family.id}/${member.net_id} index does not match any endpoint array`)
+        const net = nets.get(member.net_id)
+        const indexedRefs = [net.source, ...net.sinks].flatMap((terminal) => {
+          if (terminal.instance_id === null) {
+            const boundary = boundaryIndex.get(terminal.port_id)
+            return boundary ? [{ id: `@.${terminal.port_id}`, indices: [boundary.index] }] : []
+          }
+          return arrayIndex.has(terminal.instance_id) ? [{ id: terminal.instance_id, indices: arrayIndex.get(terminal.instance_id) }] : []
+        })
+        if (indexedRefs.length) assert(indexedRefs.every((entry) => entry.indices.includes(member.index)), `${filename}: ${family.id}/${member.net_id} index does not match every indexed endpoint: ${JSON.stringify(indexedRefs)}`)
       }
     }
     assigned.push(...members.map((member) => member.net_id))
@@ -132,6 +159,7 @@ for (const planPath of planPaths) {
     for (const id of ids) {
       const net = nets.get(id)
       assert(net, `${filename}: ${className} references unknown Net ${id}`)
+      validateExternalTerminals(net)
       assigned.push(id)
       resolvedNets.push({ class: className, net_id: id, kind: net.kind, width_bits: net.physical_width_bits ?? net.width_bits, source: endpoint(net.source), sinks: net.sinks.map(endpoint) })
     }
