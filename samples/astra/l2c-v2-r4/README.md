@@ -68,4 +68,3 @@ The evaluation copy was downloaded from the Git blob with LF bytes (Git-blob SHA
 
 
 `box-size-measurements.json` is produced by `measure-production-box-sizes.mjs`, which imports the exact `boxSize` and `project` functions from the development checkout, records its current commit's Circuit JSON bytes hash, and measures the five named resource boxes. Reproduce from the repository root with `node samples/astra/l2c-v2-r4/measure-production-box-sizes.mjs <path-to-development-worktree>` after its locked dependencies are installed.
-
