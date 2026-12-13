@@ -1,0 +1,14 @@
+{
+  "circuit": "dma2-v2",
+  "note": "Answers are derived from circuit.json (top module DMA2V2 unless a module is named). A reviewer must answer each question from the picture alone. 'from'/'to' are instance.port (or the boundary port).",
+  "questions": [
+    { "q": "Which wire carries the doorbell (start) signal for channel 0 and where does it end?", "module": "DMA2V2", "net": "k0", "from": "csr.k0", "to": "ch0.kick", "width": 1 },
+    { "q": "What feeds the AR arbiter input for channel 1, and how wide is it?", "module": "DMA2V2", "net": "ar1", "from": "ch1.ar", "to": "ar_arb.i1", "width": 66 },
+    { "q": "What drives the W order queue push input?", "module": "DMA2V2", "net": "awgnt", "from": "aw_arb.gnt", "to": "w_ord.push", "width": 1 },
+    { "q": "What does the W order queue head select, and what does the W mux send back to the queue?", "module": "DMA2V2", "net": "wsel / wlast", "from": "w_ord.sel -> w_mux.sel ; w_mux.wlast -> w_ord.pop", "to": "w_mux.sel ; w_ord.pop", "width": 1 },
+    { "q": "Where does the R channel from memory go first, and where do the two outputs end?", "module": "DMA2V2", "net": "m_r", "from": "m_r (boundary)", "to": "r_dmx.r; outputs r0 -> ch0.r, r1 -> ch1.r", "width": 136 },
+    { "q": "Inside a channel, what receives the descriptor fetch AR and what else feeds the same block?", "module": "Chan", "net": "dar", "from": "fetch.ar", "to": "armux.i0 (armux.i1 is the data read AR from issue)", "width": 66 },
+    { "q": "Inside a channel, which block releases a slot back to the burst splitter and over how many bits?", "module": "Chan", "net": "release", "from": "ret.release", "to": "issue.release", "width": 3 },
+    { "q": "Where does the done event of channel 0 go and what does the CSR do with it?", "module": "DMA2V2", "net": "dn0", "from": "ch0.done", "to": "csr.dn0 (feeds Status, then IRQ combine and irq output)", "width": 4 }
+  ]
+}
