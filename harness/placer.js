@@ -295,8 +295,15 @@ function assignPins(top, edges, feedback, place = null, header = new Set(), prev
       out[i] = Math.max(want[i], last + pitch(keys.length))
       last = out[i]
     }
+    // VIEW-004: alignment must not stretch the box far beyond its compact
+    // pin column (a shared resource is not lengthened for the wiring); see
+    // the check below.
     const shift = Math.round(((out[order[0]] + out[order.at(-1)]) / 2 - (want[order[0]] + want[order.at(-1)]) / 2))
-    return out.map((v) => Math.round(v - Math.max(0, shift)))
+    const res = out.map((v) => Math.round(v - Math.max(0, shift)))
+    // The box is symmetric about its centre: its height follows the pin
+    // farthest from the centre.
+    if (2 * Math.max(...res.map(Math.abs)) > 1.5 * (keys.length - 1) * pitch(keys.length)) return null
+    return res
   }
   for (const n of top.instances) {
     if (n.gate) {

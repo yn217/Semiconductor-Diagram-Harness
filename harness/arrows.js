@@ -87,7 +87,8 @@ export function wireHighlight(route, blocked) {
   const others = blocked.filter((o) => !own.some((s) => same(s, o)))
   const length = ([[a, b], [c, d]]) => Math.abs(c - a) + Math.abs(d - b)
   for (const [[a, b], [c, d]] of segments(route.points).sort((p, q) => length(q) - length(p)))
-    for (const t of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+    // Preferred places first, then every pixel along the segment.
+    for (const t of [0.5, 0.35, 0.65, 0.2, 0.8, ...Array.from({ length: Math.floor(length([[a, b], [c, d]])) + 1 }, (_, i) => i / Math.max(1, length([[a, b], [c, d]])))]) {
       const u = a + (c - a) * t, v = b + (d - b) * t
       const badge = { x: u - 7, y: v - 7, w: 14, h: 14 }
       if (others.some((o) => overlaps(o, badge))) continue
