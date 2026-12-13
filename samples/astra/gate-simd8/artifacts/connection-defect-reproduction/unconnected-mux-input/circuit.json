@@ -1,0 +1,5642 @@
+{
+  "schema_version": "0.1",
+  "revision": "gate-simd8-v1",
+  "source": "Synthetic 8-bit bit-sliced logic pipeline evaluation fixture; not RTL verified",
+  "assumptions": [
+    "8 explicit one-bit slices form one 8-bit logical word; slice index is the bit position.",
+    "Each slice computes AND, OR, XOR, and NOT A in parallel, registers all four candidates, selects one result through two MUX levels, and captures the output.",
+    "Three data-register boundaries: input A/B capture, Boolean result capture, and selected output capture. Operation controls are external and stable for the transaction.",
+    "Positive-edge core clock; no reset port and no clock-enable. Pipeline contents are undefined after power-up; consumer must ignore output until the pipeline is primed with valid inputs.",
+    "Truth-table select: op1=0 selects AND/OR group, op1=1 selects XOR/NOT group; op0=0 selects AND or XOR, op0=1 selects OR or NOT.",
+    "All logic is bitwise and slices are independent; cross-bit carry/shift logic is intentionally absent. This is a gate-level layout probe, not a general ALU."
+  ],
+  "top_module_id": "alu8",
+  "modules": [
+    {
+      "id": "alu8",
+      "name": "8-bit bit-sliced Boolean pipeline",
+      "instances": [
+        {
+          "id": "Launch",
+          "type": "interface",
+          "label": "Input / operation controls",
+          "ports": [
+            {
+              "id": "a0",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b0",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "a1",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b1",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "a2",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b2",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "a3",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b3",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "a4",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b4",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "a5",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b5",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "a6",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b6",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "a7",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b7",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "op0",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "op1",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "Sink",
+          "type": "interface",
+          "label": "Result bits",
+          "ports": [
+            {
+              "id": "y0",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "y1",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "y2",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "y3",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "y4",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "y5",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "y6",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "y7",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "a_ff0",
+          "type": "register",
+          "label": "A[0] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "b_ff0",
+          "type": "register",
+          "label": "B[0] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "and0",
+          "type": "compute",
+          "label": "AND[0]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "or0",
+          "type": "compute",
+          "label": "OR[0]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "xor0",
+          "type": "compute",
+          "label": "XOR[0]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "not0",
+          "type": "compute",
+          "label": "NOT A[0]",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "and_ff0",
+          "type": "register",
+          "label": "AND[0] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "or_ff0",
+          "type": "register",
+          "label": "OR[0] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "xor_ff0",
+          "type": "register",
+          "label": "XOR[0] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "not_ff0",
+          "type": "register",
+          "label": "NOT[0] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "muxlo0",
+          "type": "switch",
+          "label": "low op select[0]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxhi0",
+          "type": "switch",
+          "label": "high op select[0]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxfinal0",
+          "type": "switch",
+          "label": "operation group select[0]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op1_control",
+            "meaning": "1 selects XOR / NOT group; 0 selects AND / OR group",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "y_ff0",
+          "type": "register",
+          "label": "Y[0] stage 2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "a_ff1",
+          "type": "register",
+          "label": "A[1] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "b_ff1",
+          "type": "register",
+          "label": "B[1] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "and1",
+          "type": "compute",
+          "label": "AND[1]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "or1",
+          "type": "compute",
+          "label": "OR[1]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "xor1",
+          "type": "compute",
+          "label": "XOR[1]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "not1",
+          "type": "compute",
+          "label": "NOT A[1]",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "and_ff1",
+          "type": "register",
+          "label": "AND[1] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "or_ff1",
+          "type": "register",
+          "label": "OR[1] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "xor_ff1",
+          "type": "register",
+          "label": "XOR[1] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "not_ff1",
+          "type": "register",
+          "label": "NOT[1] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "muxlo1",
+          "type": "switch",
+          "label": "low op select[1]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxhi1",
+          "type": "switch",
+          "label": "high op select[1]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxfinal1",
+          "type": "switch",
+          "label": "operation group select[1]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op1_control",
+            "meaning": "1 selects XOR / NOT group; 0 selects AND / OR group",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "y_ff1",
+          "type": "register",
+          "label": "Y[1] stage 2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "a_ff2",
+          "type": "register",
+          "label": "A[2] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "b_ff2",
+          "type": "register",
+          "label": "B[2] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "and2",
+          "type": "compute",
+          "label": "AND[2]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "or2",
+          "type": "compute",
+          "label": "OR[2]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "xor2",
+          "type": "compute",
+          "label": "XOR[2]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "not2",
+          "type": "compute",
+          "label": "NOT A[2]",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "and_ff2",
+          "type": "register",
+          "label": "AND[2] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "or_ff2",
+          "type": "register",
+          "label": "OR[2] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "xor_ff2",
+          "type": "register",
+          "label": "XOR[2] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "not_ff2",
+          "type": "register",
+          "label": "NOT[2] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "muxlo2",
+          "type": "switch",
+          "label": "low op select[2]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxhi2",
+          "type": "switch",
+          "label": "high op select[2]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxfinal2",
+          "type": "switch",
+          "label": "operation group select[2]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op1_control",
+            "meaning": "1 selects XOR / NOT group; 0 selects AND / OR group",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "y_ff2",
+          "type": "register",
+          "label": "Y[2] stage 2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "a_ff3",
+          "type": "register",
+          "label": "A[3] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "b_ff3",
+          "type": "register",
+          "label": "B[3] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "and3",
+          "type": "compute",
+          "label": "AND[3]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "or3",
+          "type": "compute",
+          "label": "OR[3]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "xor3",
+          "type": "compute",
+          "label": "XOR[3]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "not3",
+          "type": "compute",
+          "label": "NOT A[3]",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "and_ff3",
+          "type": "register",
+          "label": "AND[3] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "or_ff3",
+          "type": "register",
+          "label": "OR[3] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "xor_ff3",
+          "type": "register",
+          "label": "XOR[3] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "not_ff3",
+          "type": "register",
+          "label": "NOT[3] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "muxlo3",
+          "type": "switch",
+          "label": "low op select[3]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxhi3",
+          "type": "switch",
+          "label": "high op select[3]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxfinal3",
+          "type": "switch",
+          "label": "operation group select[3]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op1_control",
+            "meaning": "1 selects XOR / NOT group; 0 selects AND / OR group",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "y_ff3",
+          "type": "register",
+          "label": "Y[3] stage 2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "a_ff4",
+          "type": "register",
+          "label": "A[4] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "b_ff4",
+          "type": "register",
+          "label": "B[4] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "and4",
+          "type": "compute",
+          "label": "AND[4]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "or4",
+          "type": "compute",
+          "label": "OR[4]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "xor4",
+          "type": "compute",
+          "label": "XOR[4]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "not4",
+          "type": "compute",
+          "label": "NOT A[4]",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "and_ff4",
+          "type": "register",
+          "label": "AND[4] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "or_ff4",
+          "type": "register",
+          "label": "OR[4] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "xor_ff4",
+          "type": "register",
+          "label": "XOR[4] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "not_ff4",
+          "type": "register",
+          "label": "NOT[4] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "muxlo4",
+          "type": "switch",
+          "label": "low op select[4]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxhi4",
+          "type": "switch",
+          "label": "high op select[4]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxfinal4",
+          "type": "switch",
+          "label": "operation group select[4]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op1_control",
+            "meaning": "1 selects XOR / NOT group; 0 selects AND / OR group",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "y_ff4",
+          "type": "register",
+          "label": "Y[4] stage 2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "a_ff5",
+          "type": "register",
+          "label": "A[5] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "b_ff5",
+          "type": "register",
+          "label": "B[5] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "and5",
+          "type": "compute",
+          "label": "AND[5]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "or5",
+          "type": "compute",
+          "label": "OR[5]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "xor5",
+          "type": "compute",
+          "label": "XOR[5]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "not5",
+          "type": "compute",
+          "label": "NOT A[5]",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "and_ff5",
+          "type": "register",
+          "label": "AND[5] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "or_ff5",
+          "type": "register",
+          "label": "OR[5] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "xor_ff5",
+          "type": "register",
+          "label": "XOR[5] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "not_ff5",
+          "type": "register",
+          "label": "NOT[5] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "muxlo5",
+          "type": "switch",
+          "label": "low op select[5]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxhi5",
+          "type": "switch",
+          "label": "high op select[5]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxfinal5",
+          "type": "switch",
+          "label": "operation group select[5]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op1_control",
+            "meaning": "1 selects XOR / NOT group; 0 selects AND / OR group",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "y_ff5",
+          "type": "register",
+          "label": "Y[5] stage 2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "a_ff6",
+          "type": "register",
+          "label": "A[6] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "b_ff6",
+          "type": "register",
+          "label": "B[6] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "and6",
+          "type": "compute",
+          "label": "AND[6]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "or6",
+          "type": "compute",
+          "label": "OR[6]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "xor6",
+          "type": "compute",
+          "label": "XOR[6]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "not6",
+          "type": "compute",
+          "label": "NOT A[6]",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "and_ff6",
+          "type": "register",
+          "label": "AND[6] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "or_ff6",
+          "type": "register",
+          "label": "OR[6] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "xor_ff6",
+          "type": "register",
+          "label": "XOR[6] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "not_ff6",
+          "type": "register",
+          "label": "NOT[6] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "muxlo6",
+          "type": "switch",
+          "label": "low op select[6]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxhi6",
+          "type": "switch",
+          "label": "high op select[6]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxfinal6",
+          "type": "switch",
+          "label": "operation group select[6]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op1_control",
+            "meaning": "1 selects XOR / NOT group; 0 selects AND / OR group",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "y_ff6",
+          "type": "register",
+          "label": "Y[6] stage 2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "a_ff7",
+          "type": "register",
+          "label": "A[7] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "b_ff7",
+          "type": "register",
+          "label": "B[7] stage 0",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "and7",
+          "type": "compute",
+          "label": "AND[7]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "or7",
+          "type": "compute",
+          "label": "OR[7]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "xor7",
+          "type": "compute",
+          "label": "XOR[7]",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "not7",
+          "type": "compute",
+          "label": "NOT A[7]",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "and_ff7",
+          "type": "register",
+          "label": "AND[7] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "or_ff7",
+          "type": "register",
+          "label": "OR[7] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "xor_ff7",
+          "type": "register",
+          "label": "XOR[7] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "not_ff7",
+          "type": "register",
+          "label": "NOT[7] stage 1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "muxlo7",
+          "type": "switch",
+          "label": "low op select[7]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxhi7",
+          "type": "switch",
+          "label": "high op select[7]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op0_control",
+            "meaning": "1 selects OR / NOT; 0 selects AND / XOR",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "muxfinal7",
+          "type": "switch",
+          "label": "operation group select[7]",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "one",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "zero",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "op1_control",
+            "meaning": "1 selects XOR / NOT group; 0 selects AND / OR group",
+            "one": "one",
+            "zero": "zero"
+          }
+        },
+        {
+          "id": "y_ff7",
+          "type": "register",
+          "label": "Y[7] stage 2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        }
+      ],
+      "ports": [],
+      "nets": [
+        {
+          "id": "a_in0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "a0"
+          },
+          "sinks": [
+            {
+              "instance_id": "a_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_in0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "b0"
+          },
+          "sinks": [
+            {
+              "instance_id": "b_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "a_q0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "a_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and0",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "or0",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "xor0",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "not0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_q0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "b_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and0",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "or0",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "xor0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "and_d0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "or_d0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "or_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xor_d0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xor_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "not_d0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "not_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "and_q0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and_ff0",
+            "port_id": "q"
+          },
+          "sinks": []
+        },
+        {
+          "id": "or_q0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo0",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "xor_q0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi0",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "not_q0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi0",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "lo_q0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxlo0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal0",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "hi_q0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxhi0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal0",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "y_d0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxfinal0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "y_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "y_out0",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "y_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "Sink",
+              "port_id": "y0"
+            }
+          ]
+        },
+        {
+          "id": "a_in1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "a1"
+          },
+          "sinks": [
+            {
+              "instance_id": "a_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_in1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "b1"
+          },
+          "sinks": [
+            {
+              "instance_id": "b_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "a_q1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "a_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and1",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "or1",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "xor1",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "not1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_q1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "b_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and1",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "or1",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "xor1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "and_d1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "or_d1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "or_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xor_d1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xor_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "not_d1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "not_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "and_q1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo1",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "or_q1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo1",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "xor_q1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi1",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "not_q1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi1",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "lo_q1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxlo1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal1",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "hi_q1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxhi1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal1",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "y_d1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxfinal1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "y_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "y_out1",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "y_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "Sink",
+              "port_id": "y1"
+            }
+          ]
+        },
+        {
+          "id": "a_in2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "a2"
+          },
+          "sinks": [
+            {
+              "instance_id": "a_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_in2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "b2"
+          },
+          "sinks": [
+            {
+              "instance_id": "b_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "a_q2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "a_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and2",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "or2",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "xor2",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "not2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_q2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "b_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and2",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "or2",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "xor2",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "and_d2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "or_d2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "or_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xor_d2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xor_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "not_d2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "not_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "and_q2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo2",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "or_q2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo2",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "xor_q2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi2",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "not_q2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi2",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "lo_q2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxlo2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal2",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "hi_q2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxhi2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal2",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "y_d2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxfinal2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "y_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "y_out2",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "y_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "Sink",
+              "port_id": "y2"
+            }
+          ]
+        },
+        {
+          "id": "a_in3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "a3"
+          },
+          "sinks": [
+            {
+              "instance_id": "a_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_in3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "b3"
+          },
+          "sinks": [
+            {
+              "instance_id": "b_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "a_q3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "a_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and3",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "or3",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "xor3",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "not3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_q3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "b_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and3",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "or3",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "xor3",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "and_d3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "or_d3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "or_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xor_d3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xor_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "not_d3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "not_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "and_q3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo3",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "or_q3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo3",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "xor_q3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi3",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "not_q3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi3",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "lo_q3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxlo3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal3",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "hi_q3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxhi3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal3",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "y_d3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxfinal3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "y_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "y_out3",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "y_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "Sink",
+              "port_id": "y3"
+            }
+          ]
+        },
+        {
+          "id": "a_in4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "a4"
+          },
+          "sinks": [
+            {
+              "instance_id": "a_ff4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_in4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "b4"
+          },
+          "sinks": [
+            {
+              "instance_id": "b_ff4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "a_q4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "a_ff4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and4",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "or4",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "xor4",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "not4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_q4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "b_ff4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and4",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "or4",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "xor4",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "and_d4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and_ff4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "or_d4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "or_ff4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xor_d4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xor_ff4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "not_d4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "not_ff4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "and_q4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and_ff4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo4",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "or_q4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or_ff4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo4",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "xor_q4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor_ff4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi4",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "not_q4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not_ff4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi4",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "lo_q4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxlo4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal4",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "hi_q4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxhi4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal4",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "y_d4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxfinal4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "y_ff4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "y_out4",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "y_ff4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "Sink",
+              "port_id": "y4"
+            }
+          ]
+        },
+        {
+          "id": "a_in5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "a5"
+          },
+          "sinks": [
+            {
+              "instance_id": "a_ff5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_in5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "b5"
+          },
+          "sinks": [
+            {
+              "instance_id": "b_ff5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "a_q5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "a_ff5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and5",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "or5",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "xor5",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "not5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_q5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "b_ff5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and5",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "or5",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "xor5",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "and_d5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and_ff5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "or_d5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "or_ff5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xor_d5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xor_ff5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "not_d5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "not_ff5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "and_q5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and_ff5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo5",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "or_q5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or_ff5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo5",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "xor_q5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor_ff5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi5",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "not_q5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not_ff5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi5",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "lo_q5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxlo5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal5",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "hi_q5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxhi5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal5",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "y_d5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxfinal5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "y_ff5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "y_out5",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "y_ff5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "Sink",
+              "port_id": "y5"
+            }
+          ]
+        },
+        {
+          "id": "a_in6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "a6"
+          },
+          "sinks": [
+            {
+              "instance_id": "a_ff6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_in6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "b6"
+          },
+          "sinks": [
+            {
+              "instance_id": "b_ff6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "a_q6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "a_ff6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and6",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "or6",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "xor6",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "not6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_q6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "b_ff6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and6",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "or6",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "xor6",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "and_d6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and_ff6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "or_d6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "or_ff6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xor_d6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xor_ff6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "not_d6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "not_ff6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "and_q6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and_ff6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo6",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "or_q6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or_ff6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo6",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "xor_q6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor_ff6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi6",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "not_q6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not_ff6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi6",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "lo_q6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxlo6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal6",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "hi_q6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxhi6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal6",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "y_d6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxfinal6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "y_ff6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "y_out6",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "y_ff6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "Sink",
+              "port_id": "y6"
+            }
+          ]
+        },
+        {
+          "id": "a_in7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "a7"
+          },
+          "sinks": [
+            {
+              "instance_id": "a_ff7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_in7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "b7"
+          },
+          "sinks": [
+            {
+              "instance_id": "b_ff7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "a_q7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "a_ff7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and7",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "or7",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "xor7",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "not7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "b_q7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "b_ff7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and7",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "or7",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "xor7",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "and_d7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "and_ff7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "or_d7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "or_ff7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xor_d7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xor_ff7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "not_d7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "not_ff7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "and_q7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "and_ff7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo7",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "or_q7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "or_ff7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo7",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "xor_q7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "xor_ff7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi7",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "not_q7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "not_ff7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxhi7",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "lo_q7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxlo7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal7",
+              "port_id": "zero"
+            }
+          ]
+        },
+        {
+          "id": "hi_q7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxhi7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal7",
+              "port_id": "one"
+            }
+          ]
+        },
+        {
+          "id": "y_d7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "muxfinal7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "y_ff7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "y_out7",
+          "kind": "data",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "y_ff7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "Sink",
+              "port_id": "y7"
+            }
+          ]
+        },
+        {
+          "id": "op0_control",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "op0"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxlo0",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxlo1",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxlo2",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxlo3",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxlo4",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxlo5",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxlo6",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxlo7",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxhi0",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxhi1",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxhi2",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxhi3",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxhi4",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxhi5",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxhi6",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxhi7",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "op1_control",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "op1"
+          },
+          "sinks": [
+            {
+              "instance_id": "muxfinal0",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxfinal1",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxfinal2",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxfinal3",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxfinal4",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxfinal5",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxfinal6",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "muxfinal7",
+              "port_id": "sel"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "slice0",
+          "label": "Bit slice 0",
+          "parent_module_id": "alu8",
+          "member_ids": [
+            "a_ff0",
+            "b_ff0",
+            "and0",
+            "or0",
+            "xor0",
+            "not0",
+            "and_ff0",
+            "or_ff0",
+            "xor_ff0",
+            "not_ff0",
+            "muxlo0",
+            "muxhi0",
+            "muxfinal0",
+            "y_ff0"
+          ],
+          "reason": "Replicated one-bit Boolean datapath and pipeline registers"
+        },
+        {
+          "id": "slice1",
+          "label": "Bit slice 1",
+          "parent_module_id": "alu8",
+          "member_ids": [
+            "a_ff1",
+            "b_ff1",
+            "and1",
+            "or1",
+            "xor1",
+            "not1",
+            "and_ff1",
+            "or_ff1",
+            "xor_ff1",
+            "not_ff1",
+            "muxlo1",
+            "muxhi1",
+            "muxfinal1",
+            "y_ff1"
+          ],
+          "reason": "Replicated one-bit Boolean datapath and pipeline registers"
+        },
+        {
+          "id": "slice2",
+          "label": "Bit slice 2",
+          "parent_module_id": "alu8",
+          "member_ids": [
+            "a_ff2",
+            "b_ff2",
+            "and2",
+            "or2",
+            "xor2",
+            "not2",
+            "and_ff2",
+            "or_ff2",
+            "xor_ff2",
+            "not_ff2",
+            "muxlo2",
+            "muxhi2",
+            "muxfinal2",
+            "y_ff2"
+          ],
+          "reason": "Replicated one-bit Boolean datapath and pipeline registers"
+        },
+        {
+          "id": "slice3",
+          "label": "Bit slice 3",
+          "parent_module_id": "alu8",
+          "member_ids": [
+            "a_ff3",
+            "b_ff3",
+            "and3",
+            "or3",
+            "xor3",
+            "not3",
+            "and_ff3",
+            "or_ff3",
+            "xor_ff3",
+            "not_ff3",
+            "muxlo3",
+            "muxhi3",
+            "muxfinal3",
+            "y_ff3"
+          ],
+          "reason": "Replicated one-bit Boolean datapath and pipeline registers"
+        },
+        {
+          "id": "slice4",
+          "label": "Bit slice 4",
+          "parent_module_id": "alu8",
+          "member_ids": [
+            "a_ff4",
+            "b_ff4",
+            "and4",
+            "or4",
+            "xor4",
+            "not4",
+            "and_ff4",
+            "or_ff4",
+            "xor_ff4",
+            "not_ff4",
+            "muxlo4",
+            "muxhi4",
+            "muxfinal4",
+            "y_ff4"
+          ],
+          "reason": "Replicated one-bit Boolean datapath and pipeline registers"
+        },
+        {
+          "id": "slice5",
+          "label": "Bit slice 5",
+          "parent_module_id": "alu8",
+          "member_ids": [
+            "a_ff5",
+            "b_ff5",
+            "and5",
+            "or5",
+            "xor5",
+            "not5",
+            "and_ff5",
+            "or_ff5",
+            "xor_ff5",
+            "not_ff5",
+            "muxlo5",
+            "muxhi5",
+            "muxfinal5",
+            "y_ff5"
+          ],
+          "reason": "Replicated one-bit Boolean datapath and pipeline registers"
+        },
+        {
+          "id": "slice6",
+          "label": "Bit slice 6",
+          "parent_module_id": "alu8",
+          "member_ids": [
+            "a_ff6",
+            "b_ff6",
+            "and6",
+            "or6",
+            "xor6",
+            "not6",
+            "and_ff6",
+            "or_ff6",
+            "xor_ff6",
+            "not_ff6",
+            "muxlo6",
+            "muxhi6",
+            "muxfinal6",
+            "y_ff6"
+          ],
+          "reason": "Replicated one-bit Boolean datapath and pipeline registers"
+        },
+        {
+          "id": "slice7",
+          "label": "Bit slice 7",
+          "parent_module_id": "alu8",
+          "member_ids": [
+            "a_ff7",
+            "b_ff7",
+            "and7",
+            "or7",
+            "xor7",
+            "not7",
+            "and_ff7",
+            "or_ff7",
+            "xor_ff7",
+            "not_ff7",
+            "muxlo7",
+            "muxhi7",
+            "muxfinal7",
+            "y_ff7"
+          ],
+          "reason": "Replicated one-bit Boolean datapath and pipeline registers"
+        }
+      ],
+      "pipelines": [
+        {
+          "id": "latency_bit0",
+          "start": "Launch",
+          "end": "muxfinal0",
+          "clock_domain": "core",
+          "condition": "Synchronous reset inactive; operation controls sampled with data",
+          "transaction": "Bit slice 0 candidate paths to final operation select",
+          "expected": 2
+        },
+        {
+          "id": "latency_bit1",
+          "start": "Launch",
+          "end": "muxfinal1",
+          "clock_domain": "core",
+          "condition": "Synchronous reset inactive; operation controls sampled with data",
+          "transaction": "Bit slice 1 candidate paths to final operation select",
+          "expected": 2
+        },
+        {
+          "id": "latency_bit2",
+          "start": "Launch",
+          "end": "muxfinal2",
+          "clock_domain": "core",
+          "condition": "Synchronous reset inactive; operation controls sampled with data",
+          "transaction": "Bit slice 2 candidate paths to final operation select",
+          "expected": 2
+        },
+        {
+          "id": "latency_bit3",
+          "start": "Launch",
+          "end": "muxfinal3",
+          "clock_domain": "core",
+          "condition": "Synchronous reset inactive; operation controls sampled with data",
+          "transaction": "Bit slice 3 candidate paths to final operation select",
+          "expected": 2
+        },
+        {
+          "id": "latency_bit4",
+          "start": "Launch",
+          "end": "muxfinal4",
+          "clock_domain": "core",
+          "condition": "Synchronous reset inactive; operation controls sampled with data",
+          "transaction": "Bit slice 4 candidate paths to final operation select",
+          "expected": 2
+        },
+        {
+          "id": "latency_bit5",
+          "start": "Launch",
+          "end": "muxfinal5",
+          "clock_domain": "core",
+          "condition": "Synchronous reset inactive; operation controls sampled with data",
+          "transaction": "Bit slice 5 candidate paths to final operation select",
+          "expected": 2
+        },
+        {
+          "id": "latency_bit6",
+          "start": "Launch",
+          "end": "muxfinal6",
+          "clock_domain": "core",
+          "condition": "Synchronous reset inactive; operation controls sampled with data",
+          "transaction": "Bit slice 6 candidate paths to final operation select",
+          "expected": 2
+        },
+        {
+          "id": "latency_bit7",
+          "start": "Launch",
+          "end": "muxfinal7",
+          "clock_domain": "core",
+          "condition": "Synchronous reset inactive; operation controls sampled with data",
+          "transaction": "Bit slice 7 candidate paths to final operation select",
+          "expected": 2
+        }
+      ]
+    }
+  ]
+}
