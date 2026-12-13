@@ -76,7 +76,7 @@ const mapping = {
     channel_rows_preserve_index_and_are_not_electrically_joined: true,
     read_and_write_fabrics_are_distinct_shared_resources: true,
     round_robin_and_id_steering_are_labeled_by_ir_role_not_assumed_mux_symbols: true,
-    ticket_fanout_to_stream_and_retire_is_drawn_as_one_fanout_net_per_channel: true,
+    ticket_fanout_to_stream_and_retire_is_summarized_as_an_indexed_relation_annotation: true,
     release_controls_are_summarized_not_drawn_as_data_paths: true,
   },
   limits: [
@@ -87,7 +87,7 @@ const mapping = {
   ],
 }
 
-const C = { ink: '#173450', muted: '#536e88', paper: '#fff', band: '#edf3f9', frame: '#8ea6bd', data: '#3971a6', channel0: '#e8f1fa', channel1: '#eff5ed', read: '#e8eff8', write: '#f4ecdf', control: '#7a6595', queue: '#e7eef8' }
+const C = { ink: '#173450', muted: '#536e88', paper: '#fff', band: '#edf3f9', frame: '#8ea6bd', data: '#3971a6', request: '#3971a6', returning: '#248780', write: '#c07a2c', ack: '#80639b', channel0: '#e8f1fa', channel1: '#eff5ed', read: '#e8eff8', writeBand: '#f4ecdf', control: '#7a6595', queue: '#e7eef8' }
 const E = []
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const rect = (x, y, w, h, fill=C.paper, stroke=C.ink, radius=7, sw=2, dash='') => E.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`)
@@ -110,6 +110,7 @@ for (let i=0;i<2;i++) {
   const y=laneY[i]
   rect(36,y-76,1600,218,laneFill[i],i===0?'#8da8c4':'#93aa8b',12,1.7,'8 5')
   text(54,y-50,`CHANNEL ${i} · INDEX ${i}`,13,700,C.muted,'start')
+  text(800,y-50,`ticket${i}: AGU ${i} → Stream ${i} + Retire ${i} · 64 bit fanout`,10,600,C.control)
   queue(66,y-15,145,72,`Desc ${i}`,'4 × 128 bit')
   block(275,y-15,165,72,`AGU ${i}`,'8 slots · Issue','#fff1d9')
   block(500,y-15,180,72,`Stream ${i}`,'256 → 128 · Stream','#e7f2ef')
@@ -121,10 +122,6 @@ for (let i=0;i<2;i++) {
   text(244,y+8,'128',11,700,C.data)
   text(470,y+8,'ticket: 64',10,700,C.data)
   text(1207,y+8,'done: 16',10,700,C.data)
-  // Ticket is one source Net with two sinks; show explicit fanout to Stream and Retire.
-  poly([[356,y-15],[356,y-50],[590,y-50],[590,y-15]],C.control,1.8,true,'5 4')
-  poly([[356,y-50],[1095,y-50],[1095,y-15]],C.control,1.8,true,'5 4')
-  text(735,y-55,`ticket${i} · 64 bit · fanout to Stream ${i} and Retire ${i}`,10,600,C.control)
 }
 
 // Read fabric, placed above both channels; arbitration is a distinct resource from the command queue and ID steering.
@@ -135,38 +132,41 @@ queue(590,157,160,64,'Read cmd Q','4 × 48 bit')
 queue(835,157,160,64,'R beat Q','4 × 264 bit')
 block(1080,157,205,64,'R ID steering','1 → 2 · ID-directed','#e9e4f2')
 poly([[510,189],[590,189]],C.data,2.4,true); text(550,177,'48',11,700,C.data)
-poly([[995,189],[1080,189]],C.data,2.4,true); text(1038,177,'264',11,700,C.data)
+poly([[995,189],[1080,189]],C.data,2.4,true); text(1038,147,'264',10,700,C.data)
 // Requests rise from each channel to arbitration; returned data fans out by ID to matching Stream.
-poly([[357,laneY[0]-15],[357,232],[411,232],[411,221]],C.data,2.2,true)
-poly([[357,laneY[1]-15],[357,240],[455,240],[455,221]],C.data,2.2,true)
-text(333,258,'read0 / read1 · 48 bit',10,700,C.data,'start')
-poly([[1080,178],[1035,178],[1035,145],[916,145],[916,157]],C.data,2.2,true)
+poly([[440,laneY[0]+21],[470,laneY[0]+21],[470,232],[380,232],[380,221]],C.request,2.2,true)
+poly([[440,laneY[1]+21],[490,laneY[1]+21],[490,240],[455,240],[455,221]],C.request,2.2,true)
+text(270,248,'read0 / read1 · 48 bit',10,700,C.request,'start')
 // Response paths from ID steering to stream lanes remain independent.
-poly([[1180,221],[1180,470],[590,470],[590,laneY[0]+57]],C.data,2.2,true)
-poly([[1215,221],[1215,485],[640,485],[640,laneY[1]+57]],C.data,2.2,true)
-text(825,464,'data0 / data1 · 264 bit · ID-steered',10,700,C.data)
+poly([[1180,221],[1180,470],[590,470],[590,laneY[0]+57]],C.returning,2.2,true)
+poly([[1215,221],[1215,485],[640,485],[640,laneY[1]+57]],C.returning,2.2,true)
+text(825,464,'data0 / data1 · 264 bit · ID-steered',10,700,C.returning)
 
 // Write fabric, below channels; per-channel beat paths converge at arbitration, while ID acknowledgements return separately.
-rect(240,828,1190,145,C.write,'#b29d7f',10,1.5,'7 4')
+rect(240,828,1190,145,C.writeBand,'#b29d7f',10,1.5,'7 4')
 text(260,853,'SHARED WRITE FABRIC',13,700,C.muted,'start')
 block(315,873,195,64,'Write RR','beat arbitration · lock pair','#ece5f8')
 queue(590,873,160,64,'Write cmd Q','4 × 176 bit')
 queue(835,873,160,64,'B status Q','4 × 8 bit')
 block(1080,873,205,64,'B ID steering','1 → 2 · ID-directed','#ece5f8')
-poly([[510,905],[590,905]],C.data,2.4,true); text(550,893,'176',11,700,C.data)
+poly([[510,905],[590,905]],C.write,2.4,true); text(550,893,'176',11,700,C.write)
 poly([[995,905],[1080,905]],C.data,2.4,true); text(1038,893,'8',11,700,C.data)
-poly([[590,laneY[0]+57],[590,748],[411,748],[411,873]],C.data,2.2,true)
-poly([[640,laneY[1]+57],[640,765],[455,765],[455,873]],C.data,2.2,true)
-text(520,760,'beat0 / beat1 · 176 bit',10,700,C.data)
-poly([[1180,937],[1180,1008],[1095,1008],[1095,laneY[0]+57]],C.data,2.2,true)
-poly([[1215,937],[1215,1025],[1125,1025],[1125,laneY[1]+57]],C.data,2.2,true)
-text(1350,1008,'ack0 / ack1 · 8 bit',10,700,C.data,'start')
+poly([[590,laneY[0]+57],[590,748],[411,748],[411,873]],C.write,2.2,true)
+poly([[640,laneY[1]+57],[640,765],[455,765],[455,873]],C.write,2.2,true)
+text(520,760,'beat0 / beat1 · 176 bit',10,700,C.write)
+poly([[1180,937],[1180,1008],[960,1008],[960,laneY[0]+57],[1010,laneY[0]+57]],C.ack,2.2,true)
+poly([[1215,937],[1215,1025],[985,1025],[985,laneY[1]+57],[1010,laneY[1]+57]],C.ack,2.2,true)
+text(1335,1008,'ack0 / ack1 · 8 bit',10,700,C.ack,'start')
 
 // Control is summarized because this overview separates semantic lifecycle from data lanes.
 rect(36,1040,1600,82,'#faf8fc','#9c8caf',10,1.3,'7 4')
 text(56,1064,'CONTROL RELATION',12,700,C.muted,'start')
-text(56,1090,'release0/1: Retire i → AGU i (3 bit); exact independent endpoints retained in sidecar. Ticket fanout is shown dashed above.',12,500,C.control,'start')
-text(1615,1142,'Widths are bits · arrows show data direction · dashed channel borders group parallel resources',11,500,C.muted,'end')
+text(56,1090,'release0/1: Retire i → AGU i (3 bit). Ticket fanout is a labeled indexed relation in each channel row; all endpoints are retained in the sidecar.',12,500,C.control,'start')
+text(56,1142,'Read request · 48 bit',11,600,C.request,'start')
+text(340,1142,'Read data · 264 bit',11,600,C.returning,'start')
+text(625,1142,'Write beat · 176 bit',11,600,C.write,'start')
+text(910,1142,'Write ack · 8 bit',11,600,C.ack,'start')
+text(1615,1142,'Widths in bits · dashed borders group channels',11,500,C.muted,'end')
 E.push('</svg>')
 const svg=E.join('\n')
 const svgBytes=Buffer.from(svg)

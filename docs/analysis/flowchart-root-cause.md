@@ -394,11 +394,11 @@ NoC5に続き、DMA2 fixtureのcoordinate-free Planを参照して直接作図�
 
 入力Circuit IRは`DMA2-1`、18 instances/20 Net（18 data、2 control）、SHA-256 `394fdb406f494544b141b6b61cc7569213799e023f36bfcfe5c5b6fe94015a9e`。Plan validatorはresource/array/index/Net mappingについてpass。独立rendererは全20 Netを一度ずつカバーし、両Channelのdescriptor、read request、ticket fanout、read data、write beat、write ack、completion、releaseのendpoint対を追加確認した。これはsidecarとCircuit IRの照合であり、pixel端点・protocol・RTL correctnessの証明ではない。
 
-PNGのみを別contextでレビューしたところ、direct viewは**Conditional PASS as architecture overview**、production base previewは**Conditional PASS as Engine detail**。Channel 0/1と共有fabricは双方で読み取れる。direct viewはticket fanoutを明示できたが、中央の戻り/ack経路が交差・近接し、labelから個別endpointへの帰属に時間がかかる。Engine viewは資源/幅をより多く記載するものの、中央配線が密でticket fanoutとackの意味が追いにくい。両者は別scopeで同等条件比較ではない。production fixtureの既存metricsは3,187px length、12 crossing、16 bend、14% fill、hard gate true、missing arrows 2で、Issue/Stream child viewはその実行で配置不能。これらmetricsは新しい直接作図に適用されない。
+PNGのみを別contextでreviewした初版では、direct viewは**Conditional PASS as architecture overview**、production base previewは**Conditional PASS as Engine detail**だった。direct imageには中央のreturn/ack経路の混雑とRetire blockを通過するack routeがあった。専用gapを使うread-request/ack route、Read request/data/Write beat/Write ackの色とlegend分離、ticket fanoutを物理線からindexed relation annotationへ変える再設計を行った。更新PNGは別image-only reviewで**PASS as architecture overview**、Engine viewは**Conditional PASS as detail**となった。さらに最終端点照合で、IRにない逆向きR beat Q/R ID steering矢印を発見・除去した。最終PNG (`A587DB1A…78AF8ED`)をimage-only再レビューし、矢印方向とOverview PASSを再確認した。両者は別scopeで同等条件比較ではない。production fixtureの既存metricsは3,187px length、12 crossing、16 bend、14% fill、hard gate true、missing arrows 2で、Issue/Stream child viewはその実行で配置不能。これらmetricsは新しい直接作図に適用されない。レビュー対象hashと途中版の不採用理由は[`review record`](../../samples/astra/dma2-7db6dc7/artifacts/direct-plan-overview/image-only-review.md)。
 
 ### 横断可能な結論と残件
 
 - L2/NoCの同型Bank/Port arrayに対し、DMAでは「indexを保つ並列Channel」と「両Channelから共有されるread/write fabric」という異なる回路構造のsemantic groupingが可能だった。これはBank Array固有座標の再利用ではなく、Diagram Planが表すべき関係の候補である。
-- この直接作図はまだRouter先行の線交差問題を解消できていない。共有資源を宣言しても、資源間の個々の路線を配置・端子・channel corridorと同時に計画しなければ読みやすい図になるとは限らない。レビューで条件付き判定を維持し、画像を成功例として採用しない。
+- 初版で検出したwire/block collisionは、色や端子文字の修正ではなく、read-request route gapとack回避経路の再配置で修正できた。一方、最終passはOverviewに限り、細部のticket routeをannotationへ抽象化した上での判定である。抽象化と個別Net表示の選択はView purposeに従い、詳細図で配線を隠してはならない。
 - Ticketはfanout data、releaseはhidden controlとして別の意味を持つ。制御線を隠す場合も、配置関係・状態管理資源の理解に必要なrelationshipが失われないView contractが要る。
 - 次のgeneric acceptanceは、同一PlanとIRからoverviewとexpanded detailを生成し、family/index/端点を可逆に展開し、個別route crowdingをplacementへfeedbackすること。個別図の座標調整や直接SVGだけでは自動的なDiagram Architect/Visual Plannerの実装を示せない。
