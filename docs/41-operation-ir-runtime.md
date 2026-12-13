@@ -8,7 +8,7 @@ Operation IR stores behavior events separately from a rendered base diagram. It 
 node harness/cli.js operation-ir RUN_DIR TRACE.json BINDINGS.json OUT.json
 ```
 
-The trace is tool-neutral JSON with `id`, optional `timebase`, and `events`. Each event has a unique `id`, `kind`, optional `time`, `instances`, `signals`, `ports`, `states`, `predecessors`, `concurrent_group`, and `label`. Bindings contain `module_id` and explicit source-ID maps named `instances`, `nets`, and `ports`. Circuit references that cannot be resolved are rejected; names are never guessed. `states` can carry FIFO occupancy/full, credit values/wait/return, arbiter grant, stall, or backpressure values supplied by the model.
+The trace is tool-neutral JSON with `id`, optional `timebase`, and `events`. Each event has a unique `id`, `kind`, optional `time`, `instances`, `signals`, `ports`, `states`, `resource_states`, `predecessors`, `concurrent_group`, and `label`. Bindings contain `module_id` and explicit source-ID maps named `instances`, `nets`, and `ports`. Circuit references that cannot be resolved are rejected; names are never guessed. `states` carries event-wide values; `resource_states` is an array of `{instance, values}` records for values tied to a specific hardware instance, such as FIFO occupancy/full, credit count/wait/return, arbiter grant, stall, or backpressure. These values must come from the model or simulator trace.
 
 ## Render on a frozen base
 

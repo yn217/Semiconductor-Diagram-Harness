@@ -367,7 +367,10 @@ export function overlay(view, l, op, digest, top) {
     )
     steps.add(step.id)
     const when = step.time === undefined ? '' : `  @ ${step.time}`
-    const stateText = Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`).join('  ')
+    const stateText = [
+      ...Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`),
+      ...(step.resource_states ?? []).flatMap((r) => Object.entries(r.values).map(([k, v]) => `${r.instance_ref}.${k}=${v}`)),
+    ].join('  ')
     const caption = i + 1 + '   ' + (step.text || step.id) + when + (stateText ? `  /  ${stateText}` : '')
     check(width(caption) < w - 30, 'caption too long ' + step.id)
     layer += box(

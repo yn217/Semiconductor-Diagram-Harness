@@ -5,7 +5,7 @@ import { check, hash, json, validate } from './model.js'
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 
 // Compile a tool-neutral event trace through an explicit source-ID crosswalk.
-// Trace event fields: {id,time,kind,instances,signals,ports,states,predecessors,concurrent_group,label}.
+// Trace event fields: {id,time,kind,instances,signals,ports,states,resource_states,predecessors,concurrent_group,label}.
 // Bindings maps source IDs to Circuit IR instance/net IDs and `instance.port` refs.
 export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
   const circuit = read(join(runDir, 'circuit.json'))
@@ -32,12 +32,17 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
     const nets = mapRefs(e.signals, bindings.nets, netIds, 'net')
     const ports = mapRefs(e.ports, bindings.ports, portIds, 'port')
     const control = nets.filter((n) => module.nets.find((x) => x.id === n)?.kind === 'control')
+    const resourceStates = (e.resource_states ?? []).map((r) => ({
+      instance_ref: mapRefs([r.instance], bindings.instances, instIds, 'instance')[0],
+      values: r.values,
+    }))
     return {
       id: e.id, kind: e.kind,
       ...(e.time !== undefined ? { time: e.time } : {}),
       instance_refs: [...new Set(instances)], net_refs: [...new Set(nets.filter((n) => !control.includes(n)))],
       port_refs: [...new Set(ports)], control_net_refs: [...new Set(control)],
       states: e.states ?? {}, predecessors: e.predecessors ?? [],
+      resource_states: resourceStates,
       ...(e.concurrent_group ? { concurrent_group: e.concurrent_group } : {}),
       label: e.label ?? e.kind,
     }

@@ -23,7 +23,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   const trace = join(circuitDir, 'trace.json'), bindings = join(circuitDir, 'bindings.json'), irFile = join(root, 'op.json')
   writeFileSync(trace, JSON.stringify({
     id: 'mac-step', timebase: 'cycle', events: [
-      { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true, fifo_level: 2 }, label: 'Product held' },
+      { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true }, resource_states: [{ instance: 'mul', values: { fifo_level: 2, credit: 0 } }], label: 'Product held' },
       { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
       { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode'], states: { credit: 0 }, label: 'Credit wait' },
     ],
@@ -47,6 +47,8 @@ test('compile generic trace and render over immutable saved layout', () => {
   const svg = readFileSync(join(overlayDir, 'overlay.svg'), 'utf8')
   assert.match(svg, /@ 3/)
   assert.match(svg, /stall=true/)
+  assert.match(svg, /mul0\.fifo_level=2/)
+  assert.match(svg, /mul0\.credit=0/)
   assert.match(svg, /Credit wait/)
   assert.match(svg, /data-net="mode"/)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)

@@ -532,6 +532,7 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
       port_refs: e.port_refs,
       control_net_refs: e.control_net_refs,
       states: e.states,
+      resource_states: e.resource_states,
     })),
   }
   const overlaySvg = overlay(drawn, overlayLayout, overlayOp, layoutHash, top)
