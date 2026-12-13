@@ -98,6 +98,7 @@ export function createRegistry() {
     mkdirSync(join(c.runDir, 'candidates'), { recursive: true })
     const r = planApply(c.circuitDir, c.pending.file, out)
     c.current = { id: c.pending.id, dir: out, status: r.status }
+    c.validatedCandidateId = null
     const res = readJson(join(out, 'plan-result.json'))
     return { status: r.status, candidate_id: c.pending.id, dir: out, errors: (res.errors ?? []).slice(0, 8), routing_failure: res.routing_failure ?? null, metrics: res.metrics }
   }, 'EXECUTE')
@@ -105,10 +106,12 @@ export function createRegistry() {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
     const v = readJson(join(c.current.dir, 'validation.json'))
     const png = join(c.current.dir, 'preview.png')
+    c.validatedCandidateId = c.current.id
     return { status: 'OK', candidate_id: c.current.id, validation_status: v.status, must_fail: v.rule_results.filter((r) => r.severity === 'MUST' && r.status === 'FAIL').map((r) => r.rule_id), unresolved: v.unresolved ?? [], preview_sha256: existsSync(png) ? sha(readFileSync(png)) : null }
   }, 'REVIEW')
   reg('operation_overlay', 'Compile a model/simulation trace with explicit Circuit IR bindings and render an Operation IR overlay over the current immutable candidate layout. Call only after validate, with trace and bindings JSON paths relative to the circuit input directory. Optionally select one event for a separate state image. Does not rerun placement.', { required: ['trace', 'bindings', 'id'], properties: { trace: { type: 'string' }, bindings: { type: 'string' }, id: { type: 'string' }, event_id: { type: 'string' } } }, (i, c) => {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
+    if (c.validatedCandidateId !== c.current.id) return { status: 'REFUSED', reason: 'validate the current candidate before generating an operation overlay' }
     const inputPath = (p) => {
       if (isAbsolute(p)) throw new Error('trace and bindings must be relative to circuit input directory')
       const full = resolve(c.circuitDir, p), rel = relative(resolve(c.circuitDir), full)

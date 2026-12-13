@@ -72,12 +72,21 @@ test('compile generic trace and render over immutable saved layout', () => {
   const registry = createRegistry()
   assert.equal(registry.stateOf('operation_overlay'), null)
   assert.equal(toolAllowed('designer', 'operation_overlay'), true)
-  const agentResult = registry.call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'agent-replay' }, {
+  const agentContext = {
     circuitDir, runDir: base, current: { id: 'test-candidate', dir: base, status: 'RENDERED' },
-  })
+  }
+  const premature = registry.call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'premature' }, agentContext)
+  assert.equal(premature.status, 'REFUSED')
+  assert.match(premature.reason, /validate the current candidate/)
+  assert.equal(registry.call('validate', {}, agentContext).status, 'OK')
+  const agentResult = registry.call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'agent-replay' }, agentContext)
   assert.equal(agentResult.status, 'OK', agentResult.reason)
   assert.equal(agentResult.placement_recomputed, false)
   assert.ok(readFileSync(agentResult.overlay_png).length > 0)
+  agentContext.current = { id: 'next-candidate', dir: base, status: 'RENDERED' }
+  const staleValidation = registry.call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'stale-candidate' }, agentContext)
+  assert.equal(staleValidation.status, 'REFUSED')
+  assert.match(staleValidation.reason, /validate the current candidate/)
 })
 
 test('reject an unmapped trace resource instead of guessing', () => {

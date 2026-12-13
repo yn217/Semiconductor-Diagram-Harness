@@ -34,7 +34,7 @@ export function runAgent(circuitDir, out, opt = {}) {
   const reviewing = !!reviewerModel && existsSync(readbackPath)
   const cands = loaded?.cands ?? []
   const manifest = loaded?.manifest ?? { schema_version: '0.1', kind: 'agent', circuit_dir: circuitDir, model: { name: modelName ?? model.name, real_ai: model.real_ai, reported: [], effort: effort ?? 'cli-default' }, real_ai: model.real_ai, human_interventions: 0, budget: task.budget, limits: { max_model_calls: maxModelCalls, time_ms: task.budget.time_ms }, model_calls: [], errors: [], subagents: [], steps: [], candidates: [], verdict: null, reasons: [] }
-  const persist = () => writeFileSync(statePath, JSON.stringify({ manifest, task: task.snapshot(), ctx: { executions: ctx.executions, concepts: ctx.concepts, plans: ctx.plans, measures: ctx.measures, pending: ctx.pending, current: ctx.current, draft: ctx.draft }, cands, messages, finishRefusals }))
+  const persist = () => writeFileSync(statePath, JSON.stringify({ manifest, task: task.snapshot(), ctx: { executions: ctx.executions, concepts: ctx.concepts, plans: ctx.plans, measures: ctx.measures, pending: ctx.pending, current: ctx.current, validatedCandidateId: ctx.validatedCandidateId, draft: ctx.draft }, cands, messages, finishRefusals }))
   const save = () => { persist(); saveManifest() }
   const saveManifest = () => { manifest.task = task.snapshot(); manifest.tool_calls = registry.log.length; manifest.duration_ms = Date.now() - t0; writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n') }
   let messages, finishRefusals = 0

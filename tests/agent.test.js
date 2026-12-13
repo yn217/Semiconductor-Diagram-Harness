@@ -66,11 +66,15 @@ test('Agent Core renders a trace overlay on the candidate after validate without
     { tool_calls: [call('write_plan', { plan, candidate_id: 'operation' })] },
     { tool_calls: [call('plan_apply')] },
     { tool_calls: [call('validate')] },
+  ])
+  const prepared = runAgent(input, out, { model, maxSteps: 5 })
+  assert.equal(prepared.steps.find((s) => s.tool === 'validate')?.tool_status, 'OK')
+  assert.equal(JSON.parse(readFileSync(join(out, 'state.json'))).ctx.validatedCandidateId, 'operation')
+  const resumed = runAgent(input, out, { resume: true, model: fixtureModel([
     { tool_calls: [call('operation_overlay', { trace: 'model-trace.json', bindings: 'trace-bindings.json', id: 'fifo-write', event_id: 'write' })] },
     { tool_calls: [call('finish', { summary: 'overlay emitted' })] },
-  ])
-  const result = runAgent(input, out, { model })
-  const step = result.steps.find((s) => s.tool === 'operation_overlay')
+  ]) })
+  const step = resumed.steps.find((s) => s.tool === 'operation_overlay')
   assert.equal(step?.tool_status, 'OK', step?.reason)
   const candidate = JSON.parse(readFileSync(join(out, 'manifest.json'))).candidates[0].dir
   const overlay = join(candidate, 'operation-overlays', 'fifo-write-write')
