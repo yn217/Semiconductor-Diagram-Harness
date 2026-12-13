@@ -163,8 +163,8 @@ export function render(top, l) {
     ],
     14,
   )
-  const title = top.name,
-    legend =
+  const title = top.name
+  let legend =
       'Bus labels in bits    /    Dashed: function    /    Crossing: no join' +
       (l.routes.some((r) => r.junction && !top.nets.find((n) => n.id === r.net_id)?.indexed) ? '    /    Dot: junction' : '') +
       (top.nets.some((n) => n.kind === 'bundle' && !n.indexed)
@@ -176,6 +176,29 @@ export function render(top, l) {
       (top.instances.some((n) => n.gate)
         ? '    /    Clock and control wires omitted'
         : '')
+  // #11: a resource with no drawn wire is explained by its hidden control
+  // connections (from the IR), so it never reads as unconnected.
+  const vis = (n) => ['data', 'address', 'bundle'].includes(n.kind)
+  const lab = (id) => {
+    const n = top.instances.find((x) => x.id === id)
+    if (!n && id.startsWith('boundary_')) return 'port ' + id.slice(9)
+    return n?.type === 'boundary' ? 'port ' + n.label : n?.label ?? id
+  }
+  const ctrl = []
+  for (const n of top.instances) {
+    if (n.type === 'boundary' || n.gate) continue
+    const ends = (x) => [x.source.instance_id, ...x.sinks.map((k) => k.instance_id)]
+    if (top.nets.some((x) => vis(x) && ends(x).includes(n.id))) continue
+    const hidden = top.nets.filter((x) => !vis(x) && ends(x).includes(n.id))
+    if (!hidden.length) continue
+    const to = [...new Set(hidden.filter((x) => x.source.instance_id === n.id).flatMap((x) => x.sinks.map((k) => k.instance_id ? lab(k.instance_id) : 'port ' + k.port_id)))]
+    const from = [...new Set(hidden.filter((x) => x.source.instance_id !== n.id).map((x) => x.source.instance_id ? lab(x.source.instance_id) : 'port ' + x.source.port_id))]
+    const list = (a) => (a.length > 4 ? a.slice(0, 4).join(', ') + ', …' : a.join(', '))
+    const both = from.filter((x) => to.includes(x))
+    const only = (a) => a.filter((x) => !both.includes(x))
+    ctrl.push('Control only (wires hidden): ' + n.label + (both.length ? ' ↔ ' + list(both) : '') + (only(from).length ? ' ← ' + list(only(from)) : '') + (only(to).length ? ' → ' + list(only(to)) : ''))
+  }
+  legend += ctrl.map((t) => '    /    ' + t).join('')
   const fam = netFamilies(top)
   // Colour legend rows wrap at the drawing width (never widen the frame).
   const famRows = [[]]
