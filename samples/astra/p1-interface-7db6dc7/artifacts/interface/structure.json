@@ -1,0 +1,687 @@
+[
+  {
+    "module_id": "L2",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 0,
+      "parallel": 0,
+      "shared": 1,
+      "mux_tree": 0,
+      "bank_array": 1,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 1
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [],
+    "parallel": [],
+    "shared": [
+      {
+        "id": "issue",
+        "consumers": [
+          "bank0",
+          "bank1",
+          "bank2",
+          "bank3"
+        ]
+      }
+    ],
+    "merge_nodes": [
+      "arb"
+    ],
+    "branch_nodes": [
+      "issue"
+    ],
+    "mux_tree": [],
+    "bank_array": [
+      {
+        "module": "bank",
+        "instances": [
+          "bank0",
+          "bank1",
+          "bank2",
+          "bank3"
+        ]
+      }
+    ],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "bank",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 0,
+      "parallel": 0,
+      "shared": 1,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 3,
+      "hierarchy": 3
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [],
+    "parallel": [],
+    "shared": [
+      {
+        "id": "lookup",
+        "consumers": [
+          "boundary_outdata",
+          "boundary_outmiss",
+          "boundary_outtag"
+        ]
+      }
+    ],
+    "merge_nodes": [
+      "lookup",
+      "service",
+      "context"
+    ],
+    "branch_nodes": [
+      "lookup",
+      "service",
+      "context"
+    ],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [
+      "lookup",
+      "service",
+      "context"
+    ],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "lookup",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 1,
+      "hierarchy": 2
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_inmiss",
+        "miss",
+        "boundary_outmiss"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [
+      "arrays"
+    ],
+    "branch_nodes": [
+      "arrays"
+    ],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [
+      "arrays"
+    ],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "arrays",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 2,
+      "parallel": 1,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 2
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_intag",
+        "tag",
+        "boundary_outtag"
+      ],
+      [
+        "boundary_indata",
+        "data",
+        "boundary_outdata"
+      ]
+    ],
+    "parallel": [
+      {
+        "kind": "chain",
+        "signature": "boundary/module/boundary",
+        "lanes": [
+          "boundary_intag..boundary_outtag",
+          "boundary_indata..boundary_outdata"
+        ]
+      }
+    ],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "tag",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_intag",
+        "ram",
+        "capture",
+        "compare",
+        "result",
+        "boundary_outtag"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "data",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_indata",
+        "ram",
+        "capture",
+        "ecc",
+        "result",
+        "boundary_outdata"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "miss",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 1,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_inmiss",
+        "match",
+        "allocate",
+        "mshr",
+        "request",
+        "boundary_outmiss"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "service",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 2,
+      "parallel": 1,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 2
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_inrefill",
+        "refill",
+        "boundary_outrefill"
+      ],
+      [
+        "boundary_inwriteback",
+        "writeback",
+        "boundary_outwriteback"
+      ]
+    ],
+    "parallel": [
+      {
+        "kind": "chain",
+        "signature": "boundary/module/boundary",
+        "lanes": [
+          "boundary_inrefill..boundary_outrefill",
+          "boundary_inwriteback..boundary_outwriteback"
+        ]
+      }
+    ],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "refill",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 1,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_inrefill",
+        "buffer",
+        "encode",
+        "pack",
+        "write",
+        "boundary_outrefill"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "writeback",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 1,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_inwriteback",
+        "victim",
+        "decode",
+        "queue",
+        "send",
+        "boundary_outwriteback"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "context",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 2,
+      "parallel": 1,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 2
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_inticket",
+        "ticket",
+        "boundary_outticket"
+      ],
+      [
+        "boundary_inaddress",
+        "address",
+        "boundary_outaddress"
+      ]
+    ],
+    "parallel": [
+      {
+        "kind": "chain",
+        "signature": "boundary/module/boundary",
+        "lanes": [
+          "boundary_inticket..boundary_outticket",
+          "boundary_inaddress..boundary_outaddress"
+        ]
+      }
+    ],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "ticket",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_inticket",
+        "ff1",
+        "ff2",
+        "ff3",
+        "boundary_outticket"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "address",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 1,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "boundary_inaddress",
+        "ff1",
+        "ff2",
+        "ff3",
+        "boundary_outaddress"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  }
+]

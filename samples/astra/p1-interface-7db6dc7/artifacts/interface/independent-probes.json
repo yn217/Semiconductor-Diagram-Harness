@@ -1,0 +1,47 @@
+{
+  "generated_run": "C:\\Users\\yuuna\\.codex\\worktrees\\astra-eval\\Semiconductor-Diagram-Harness\\samples\\astra\\p1-interface-7db6dc7\\artifacts\\interface",
+  "interface_members": 56,
+  "mapped_ports": 112,
+  "operations": [
+    "Read",
+    "Refill"
+  ],
+  "baseline": {
+    "legal": true,
+    "violations": []
+  },
+  "negatives": {
+    "endpoint_port": {
+      "legal": true,
+      "violations": []
+    },
+    "bundle_member_net": {
+      "legal": true,
+      "violations": []
+    },
+    "width": {
+      "legal": false,
+      "violations": [
+        {
+          "rule": "IFB-003",
+          "id": "ifb_issue_bank0",
+          "message": "Member issue_bank0_tag の幅の記録が IR と一致しない"
+        }
+      ]
+    },
+    "direction": {
+      "legal": false,
+      "violations": [
+        {
+          "rule": "IFB-004",
+          "id": "ifb_issue_bank0",
+          "message": "Member issue_bank0_tag の方向の記録が IR と一致しない"
+        }
+      ]
+    }
+  },
+  "label_checks": {
+    "expected": [],
+    "first_count_changed_7_to_6": []
+  }
+}
