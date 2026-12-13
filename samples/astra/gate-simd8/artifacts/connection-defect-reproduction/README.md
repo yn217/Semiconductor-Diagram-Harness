@@ -19,6 +19,18 @@ The first command copies the official fixture checker and emits one isolated mut
 
 **Scope limit:** these are negative cases for the sample-specific `check.mjs`; they do not prove the production Validator rejects equivalent malformed inputs. The latest production CLI has no feasible placement on the 8-slice fixture, so these mutations were not pushed through production drawing/rendering. The existing blind image review still applies to the unchanged direct-authored schematic, not to these mutated source cases.
 
+## Current-main pre-placement model inspection
+
+To separate Circuit IR rejection from the later no-feasible-placement failure, the same three mutations were also passed directly to `harness/model.js` `inspect(circuit, autoPlacement)` on current main `8a59010b66d24c9a681e4c7a4c39b48729492add`:
+
+```powershell
+node samples/astra/gate-simd8/probe-production-inspect.mjs
+```
+
+All three were rejected before placement: the cross-slice sink was rejected as a reused input port (`and1.a`), the width mutation as a port/Net mismatch (`a_ff0.q`), and the missing MUX input by the Circuit schema's nonempty-sink constraint. The recorded results and source hash are in [`production-inspect-probe/summary.json`](../production-inspect-probe/summary.json).
+
+This confirms these three malformed Circuit IR cases are rejected by the production model inspector. It does **not** prove the full CLI Validator covers all defect classes, test mutated drawings/rendering, or provide an image-level assessment; the full 8-slice fixture still fails automatic placement and emits no PNG.
+
 ## Current main automatic-generation recheck (2026-12-14)
 
 Reproduce on the exact 8-slice input with the current checkout based on main `8a59010`:

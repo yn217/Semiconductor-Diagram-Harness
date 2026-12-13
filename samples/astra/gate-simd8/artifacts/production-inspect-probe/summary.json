@@ -1,0 +1,29 @@
+{
+  "audit": "gate-simd8-production-inspect-probe-v1",
+  "engine_revision": "8a59010b66d24c9a681e4c7a4c39b48729492add",
+  "checker": "harness/model.js inspect(circuit, autoPlacement)",
+  "fixture_revision": "gate-simd8-v1",
+  "source_sha256": "de8737f2ffebdbc60f472d3222db770c8859b5030f99e2fd94b4026b701e4a25",
+  "scope": "Pre-placement Circuit IR inspection only; does not test rendering, image quality, or every Validator rule.",
+  "cases": [
+    {
+      "case_id": "cross-slice-data-net",
+      "rejected": true,
+      "expected_error": "missing or reused port and1.a",
+      "actual_error": "missing or reused port and1.a"
+    },
+    {
+      "case_id": "net-width-mismatch",
+      "rejected": true,
+      "expected_error": "width a_ff0.q",
+      "actual_error": "width a_ff0.q"
+    },
+    {
+      "case_id": "unconnected-mux-input",
+      "rejected": true,
+      "expected_error": "sinks must NOT have fewer than 1 items",
+      "actual_error": "circuit data/modules/0/nets/8/sinks must NOT have fewer than 1 items"
+    }
+  ],
+  "all_cases_rejected": true
+}
