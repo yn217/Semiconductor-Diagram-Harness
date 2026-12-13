@@ -2,10 +2,16 @@
   "schema_version": "0.1",
   "classification": "synthetic reference schedule; ordering contract only; no cycle-accurate trace",
   "shared_resource_exclusion": ["matrix_engine", "layernorm_engine"],
+  "schedule_constraints": [
+    "The single matrix_engine serializes Q/K/V, score, context, Wo, W1, and W2 jobs; eight lanes are parallel within one dot-product tile, not eight matrix engines.",
+    "Each attention head has a separate Softmax engine and an eight-row score tile. A score row must be consumed before its tile slot is overwritten.",
+    "LayerNorm call sites 0 and 1 use the same physical engine and are serialized.",
+    "No exact cycle, SRAM latency, stall duration, or overlap schedule is asserted."
+  ],
   "operations": [
     {"id": "ProjectQKV", "phase": "projection", "engine": "matrix_engine", "head": "both", "steps": ["fetch_weight_tile", "read_input_x", "project_q", "write_q_banks", "project_k", "write_k_banks", "project_v", "write_v_banks"], "buffer_writes": ["q_head0", "k_head0", "v_head0", "q_head1", "k_head1", "v_head1"], "concurrent_with": []},
-    {"id": "AttentionHead0", "phase": "attention", "engine": "matrix_engine", "head": 0, "steps": ["qk_score", "scale_score_1_over_sqrt64", "softmax_head0", "store_probability_row", "probability_times_v_context"], "buffer_writes": ["score_head0", "prob_head0", "context_head0"], "concurrent_with": ["softmax_head1_state_may_be_retained_only"]},
-    {"id": "AttentionHead1", "phase": "attention", "engine": "matrix_engine", "head": 1, "steps": ["qk_score", "scale_score_1_over_sqrt64", "softmax_head1", "store_probability_row", "probability_times_v_context"], "buffer_writes": ["score_head1", "prob_head1", "context_head1"], "concurrent_with": ["context_head0_retention_only"]},
+    {"id": "AttentionHead0", "phase": "attention", "engine": "matrix_engine then softmax_head0", "head": 0, "steps": ["qk_score", "scale_score_1_over_sqrt64", "softmax_head0", "store_probability_row", "probability_times_v_context"], "buffer_writes": ["score_head0_tile", "prob_head0", "context_head0"], "row_schedule": {"query_rows": 64, "score_buffer_rows_per_head": 8, "retire_before_reuse": true, "full_score_matrix_buffered": false}, "concurrent_with": ["context_head1_retention_only"]},
+    {"id": "AttentionHead1", "phase": "attention", "engine": "matrix_engine then softmax_head1", "head": 1, "steps": ["qk_score", "scale_score_1_over_sqrt64", "softmax_head1", "store_probability_row", "probability_times_v_context"], "buffer_writes": ["score_head1_tile", "prob_head1", "context_head1"], "row_schedule": {"query_rows": 64, "score_buffer_rows_per_head": 8, "retire_before_reuse": true, "full_score_matrix_buffered": false}, "concurrent_with": ["context_head0_retention_only"]},
     {"id": "AttentionOutputAndNorm", "phase": "attention_output", "engine": "matrix_engine_then_layernorm_engine", "head": "both", "steps": ["concat_context_heads", "wo_projection", "residual_add_x", "layernorm_use_0"], "buffer_writes": ["merged_context", "post_attention_residual", "post_attention_norm"], "concurrent_with": []},
     {"id": "FFNExpandAndContract", "phase": "feed_forward", "engine": "matrix_engine", "head": null, "steps": ["w1_projection", "store_hidden", "relu", "w2_projection"], "buffer_writes": ["ffn_hidden", "ffn_output"], "concurrent_with": []},
     {"id": "FinalResidualAndNorm", "phase": "final_norm", "engine": "matrix_engine_then_layernorm_engine", "head": null, "steps": ["residual_add_post_attention_norm", "layernorm_use_1", "write_output"], "buffer_writes": ["output"], "concurrent_with": []},

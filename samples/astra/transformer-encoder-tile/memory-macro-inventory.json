@@ -2,13 +2,25 @@
   "schema_version": "0.1",
   "status": "synthetic capacity partition; port timing and macro implementation not verified",
   "design_contract": "Transformer encoder tile resource-inventory.json",
+  "source_hashes": {
+    "resource_inventory_sha256": "69ddca69219207a26429f24cb839cedc4d97c93a383c95ff51656a48c8cba694",
+    "operation_contract_sha256": "d3c37f702b2cb0c324b6539bfc751044d19d8f43bbf5fa0fa77b342027375bc7"
+  },
   "total_capacity_kib": 339,
   "macro_count": 28,
   "common_port_width_bits": 128,
   "ports_per_macro": "1R1W",
+  "derived_buffer_contract": {
+    "score_rows_per_head": 8,
+    "score_entries_per_row": 64,
+    "score_width_bits": 16,
+    "full_score_matrix_buffered": false,
+    "score_row_tile_ownership": "one independent eight-row tile per attention head; overwrite requires prior row retirement"
+  },
   "macros": [
     {
-      "id": "input_residual_0",
+      "id": "input_residual_ping",
+      "logical_role": "current input / residual working bank A",
       "capacity_bucket": "input_residual_pingpong",
       "capacity_bytes": 16384,
       "capacity_kib": 16,
@@ -19,7 +31,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "input_residual_1",
+      "id": "input_residual_pong",
+      "logical_role": "current input / residual working bank B",
       "capacity_bucket": "input_residual_pingpong",
       "capacity_bytes": 16384,
       "capacity_kib": 16,
@@ -30,7 +43,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "head0_qkv_0",
+      "id": "head0_q",
+      "logical_role": "head 0 Q matrix / 64 x 64 INT16",
       "capacity_bucket": "head0_qkv",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -41,7 +55,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "head0_qkv_1",
+      "id": "head0_k",
+      "logical_role": "head 0 K matrix / 64 x 64 INT16",
       "capacity_bucket": "head0_qkv",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -52,7 +67,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "head0_qkv_2",
+      "id": "head0_v",
+      "logical_role": "head 0 V matrix / 64 x 64 INT16",
       "capacity_bucket": "head0_qkv",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -63,7 +79,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "head1_qkv_0",
+      "id": "head1_q",
+      "logical_role": "head 1 Q matrix / 64 x 64 INT16",
       "capacity_bucket": "head1_qkv",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -74,7 +91,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "head1_qkv_1",
+      "id": "head1_k",
+      "logical_role": "head 1 K matrix / 64 x 64 INT16",
       "capacity_bucket": "head1_qkv",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -85,7 +103,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "head1_qkv_2",
+      "id": "head1_v",
+      "logical_role": "head 1 V matrix / 64 x 64 INT16",
       "capacity_bucket": "head1_qkv",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -96,7 +115,10 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "score_head_0",
+      "id": "score_head0_lo",
+      "logical_role": "head 0 score-row tile, indices 0..31; 32 signed INT16 scores per query row",
+      "head_index": 0,
+      "stripe": "lo",
       "capacity_bucket": "score_rows",
       "capacity_bytes": 512,
       "capacity_kib": 0.5,
@@ -107,7 +129,10 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "score_head_1",
+      "id": "score_head0_hi",
+      "logical_role": "head 0 score-row tile, indices 32..63; 32 signed INT16 scores per query row",
+      "head_index": 0,
+      "stripe": "hi",
       "capacity_bucket": "score_rows",
       "capacity_bytes": 512,
       "capacity_kib": 0.5,
@@ -118,7 +143,10 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "score_head_2",
+      "id": "score_head1_lo",
+      "logical_role": "head 1 score-row tile, indices 0..31; 32 signed INT16 scores per query row",
+      "head_index": 1,
+      "stripe": "lo",
       "capacity_bucket": "score_rows",
       "capacity_bytes": 512,
       "capacity_kib": 0.5,
@@ -129,7 +157,10 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "score_head_3",
+      "id": "score_head1_hi",
+      "logical_role": "head 1 score-row tile, indices 32..63; 32 signed INT16 scores per query row",
+      "head_index": 1,
+      "stripe": "hi",
       "capacity_bucket": "score_rows",
       "capacity_bytes": 512,
       "capacity_kib": 0.5,
@@ -140,7 +171,9 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "probability_head_0",
+      "id": "probability_head0",
+      "logical_role": "head 0 full probability matrix / 64 x 64 unsigned Q1.15",
+      "head_index": 0,
       "capacity_bucket": "probability",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -151,7 +184,9 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "probability_head_1",
+      "id": "probability_head1",
+      "logical_role": "head 1 full probability matrix / 64 x 64 unsigned Q1.15",
+      "head_index": 1,
       "capacity_bucket": "probability",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -162,7 +197,9 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "context_head_0",
+      "id": "context_head0",
+      "logical_role": "head 0 context matrix / 64 x 64 INT16",
+      "head_index": 0,
       "capacity_bucket": "per_head_context",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -173,7 +210,9 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "context_head_1",
+      "id": "context_head1",
+      "logical_role": "head 1 context matrix / 64 x 64 INT16",
+      "head_index": 1,
       "capacity_bucket": "per_head_context",
       "capacity_bytes": 8192,
       "capacity_kib": 8,
@@ -184,7 +223,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "merged_context_0",
+      "id": "merged_context",
+      "logical_role": "concatenated context / 64 x 128 INT16",
       "capacity_bucket": "merged_context",
       "capacity_bytes": 16384,
       "capacity_kib": 16,
@@ -195,7 +235,9 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "ffn_hidden_0",
+      "id": "ffn_hidden_feature0",
+      "logical_role": "FFN hidden activations / 64 tokens x 128-feature stripe 0 of 4",
+      "stripe": 0,
       "capacity_bucket": "ffn_hidden",
       "capacity_bytes": 16384,
       "capacity_kib": 16,
@@ -206,7 +248,9 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "ffn_hidden_1",
+      "id": "ffn_hidden_feature1",
+      "logical_role": "FFN hidden activations / 64 tokens x 128-feature stripe 1 of 4",
+      "stripe": 1,
       "capacity_bucket": "ffn_hidden",
       "capacity_bytes": 16384,
       "capacity_kib": 16,
@@ -217,7 +261,9 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "ffn_hidden_2",
+      "id": "ffn_hidden_feature2",
+      "logical_role": "FFN hidden activations / 64 tokens x 128-feature stripe 2 of 4",
+      "stripe": 2,
       "capacity_bucket": "ffn_hidden",
       "capacity_bytes": 16384,
       "capacity_kib": 16,
@@ -228,7 +274,9 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "ffn_hidden_3",
+      "id": "ffn_hidden_feature3",
+      "logical_role": "FFN hidden activations / 64 tokens x 128-feature stripe 3 of 4",
+      "stripe": 3,
       "capacity_bucket": "ffn_hidden",
       "capacity_bytes": 16384,
       "capacity_kib": 16,
@@ -239,7 +287,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "output_0",
+      "id": "encoder_output",
+      "logical_role": "encoder output / 64 x 128 INT16",
       "capacity_bucket": "output",
       "capacity_bytes": 16384,
       "capacity_kib": 16,
@@ -250,7 +299,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "weight_tile_pingpong_0",
+      "id": "weight_tile_ping",
+      "logical_role": "DMA/compute weight-tile staging bank ping; tile shape not fixed",
       "capacity_bucket": "weight_pingpong",
       "capacity_bytes": 65536,
       "capacity_kib": 64,
@@ -261,7 +311,8 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "weight_tile_pingpong_1",
+      "id": "weight_tile_pong",
+      "logical_role": "DMA/compute weight-tile staging bank pong; tile shape not fixed",
       "capacity_bucket": "weight_pingpong",
       "capacity_bytes": 65536,
       "capacity_kib": 64,
@@ -272,7 +323,10 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "layernorm_parameter_0",
+      "id": "layernorm0_gamma",
+      "logical_role": "LayerNorm call site 0 gamma / 128 INT16 values",
+      "stage": 0,
+      "parameter": "gamma",
       "capacity_bucket": "layernorm_parameters",
       "capacity_bytes": 256,
       "capacity_kib": 0.25,
@@ -283,7 +337,10 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "layernorm_parameter_1",
+      "id": "layernorm0_beta",
+      "logical_role": "LayerNorm call site 0 beta / 128 INT16 values",
+      "stage": 0,
+      "parameter": "beta",
       "capacity_bucket": "layernorm_parameters",
       "capacity_bytes": 256,
       "capacity_kib": 0.25,
@@ -294,7 +351,10 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "layernorm_parameter_2",
+      "id": "layernorm1_gamma",
+      "logical_role": "LayerNorm call site 1 gamma / 128 INT16 values",
+      "stage": 1,
+      "parameter": "gamma",
       "capacity_bucket": "layernorm_parameters",
       "capacity_bytes": 256,
       "capacity_kib": 0.25,
@@ -305,7 +365,10 @@
       "access_semantics": "serialized DMA/compute ownership; timing and simultaneous read/write behavior unspecified"
     },
     {
-      "id": "layernorm_parameter_3",
+      "id": "layernorm1_beta",
+      "logical_role": "LayerNorm call site 1 beta / 128 INT16 values",
+      "stage": 1,
+      "parameter": "beta",
       "capacity_bucket": "layernorm_parameters",
       "capacity_bytes": 256,
       "capacity_kib": 0.25,
@@ -318,6 +381,7 @@
   ],
   "limitations": [
     "Macro count and partitioning are explicit fixture assumptions, not an RTL macro map.",
+    "The two 512-byte score stripes per head together hold eight complete 64-entry INT16 rows. No full 64 x 64 score matrix is buffered; each head uses its 1 KiB score tile under sequencer ownership.",
     "The 128-bit word is used for score rows and packed probability/parameter banks as specified; no claim is made that this is the optimal physical organization.",
     "Read/write collision semantics, SRAM latency, bandwidth sufficiency and physical macro dimensions remain unknown."
   ]
