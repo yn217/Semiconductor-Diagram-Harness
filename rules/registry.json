@@ -800,13 +800,17 @@
       "source": "06-compact-layout-spec.md:3",
       "severity": "MUST",
       "applicability": "always",
-      "method": "unimplemented",
-      "implemented": false,
+      "method": "auto",
+      "implemented": true,
       "expected": "グループ枠は子資源、内部配線、見出しの外接矩形に必要余白を加えて決定。空の見出し帯は禁止。",
       "text_hash": "1bf9444fb19a9502",
       "tests": {
-        "positive": [],
-        "negative": []
+        "positive": [
+          "cmp002.test.js: CMP-002 positive: margins and heading present"
+        ],
+        "negative": [
+          "cmp002.test.js: CMP-002 negative: empty heading band or member touching the frame"
+        ]
       },
       "fix": "Adjust placement, pin side or box size; regenerate into a new run directory",
       "revisions": []

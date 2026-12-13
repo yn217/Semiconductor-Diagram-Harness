@@ -361,6 +361,16 @@ function measure(id, { top, l, comparison, source, view }, reasons = {}) {
     for (const m of g.member_ids)
       if (!l.node_rects[m] || !inside(l.node_rects[m], gr))
         out.group_member_outside.push(g.id + ':' + m)
+    // CMP-002: frame = members' box + margin (>= 4 px each side, >= 14 px
+    // heading band on top) and a non-empty heading.
+    const rs = g.member_ids.map((m) => l.node_rects[m]).filter(Boolean)
+    if (rs.length) {
+      const x0 = Math.min(...rs.map((r) => r.x)), y0 = Math.min(...rs.map((r) => r.y))
+      const x1 = Math.max(...rs.map((r) => r.x + r.w)), y1 = Math.max(...rs.map((r) => r.y + r.h))
+      const m = { left: x0 - gr.x, right: gr.x + gr.w - x1, top: y0 - gr.y, bottom: gr.y + gr.h - y1 }
+      out.group_frame ??= []
+      out.group_frame.push({ id: g.id, margins: m, heading: !!(g.label ?? g.name ?? g.title) })
+    }
     if (g.member_ids.length < 2) out.group_trivial.push(g.id + ' (1 member)')
     if (g.member_ids.length >= top.instances.length)
       out.group_trivial.push(g.id + ' (all resources)')
@@ -785,6 +795,14 @@ export const VALIDATORS = {
   'GRP-003': (ctx) => {
     const t = all(ctx, (v) => v.group_trivial)
     return verdict(t, { trivial_groups: t }, 'no single-member or all-resource dashed group', 'groups')
+  },
+  'CMP-002': (ctx) => {
+    const fr = ctx.views.flatMap((v) => (v.group_frame ?? []).map((f) => ({ ...f, view: v.id })))
+    if (!fr.length) return na('no drawn groups')
+    const bad = fr
+      .filter((f) => !f.heading || f.margins.top < 14 || Math.min(f.margins.left, f.margins.right, f.margins.bottom) < 4)
+      .map((f) => f.view + ': ' + f.id + ' ' + JSON.stringify(f.margins) + (f.heading ? '' : ' no heading'))
+    return verdict(bad, { checked: fr.length, frames: fr }, 'frame encloses members with >= 4 px each side and a >= 14 px non-empty heading band', 'group frame vs members bounding box')
   },
   'RT-008': (ctx) =>
     ctx.topologyError
