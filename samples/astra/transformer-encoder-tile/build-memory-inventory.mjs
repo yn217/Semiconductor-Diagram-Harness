@@ -60,6 +60,10 @@ const scoreRowBytes = source.design_point.sequence * 2
 const scoreRowsPerHead = scoreBytesPerHead / scoreRowBytes
 const operationIds = operations.operations.map((op) => op.id)
 assert.equal(new Set(operationIds).size, operationIds.length, 'operation IDs must be unique')
+assert.deepEqual(operationIds, [
+  'ProjectQKV', 'AttentionHead0', 'AttentionHead1', 'AttentionOutputAndNorm',
+  'FFNExpandAndContract', 'FinalResidualAndNorm', 'DmaBackpressure',
+], 'operation contract IDs/order changed')
 assert(operations.shared_resource_exclusion.includes('matrix_engine'))
 assert(operations.shared_resource_exclusion.includes('layernorm_engine'))
 assert.equal(source.shared_resources.matrix_engine, 1)
@@ -74,7 +78,16 @@ for (const head of [0, 1]) {
     retire_before_reuse: true,
     full_score_matrix_buffered: false,
   }, `AttentionHead${head} score-tile schedule does not match capacity`)
+  assert.equal(op.engine, `matrix_engine then softmax_head${head}`)
 }
+const operationById = Object.fromEntries(operations.operations.map((op) => [op.id, op]))
+assert.deepEqual(operationById.ProjectQKV.steps, ['fetch_weight_tile', 'read_input_x', 'project_q', 'write_q_banks', 'project_k', 'write_k_banks', 'project_v', 'write_v_banks'])
+assert.deepEqual(operationById.AttentionOutputAndNorm.steps, ['concat_context_heads', 'wo_projection', 'residual_add_x', 'layernorm_use_0'])
+assert.deepEqual(operationById.FFNExpandAndContract.steps, ['w1_projection', 'store_hidden', 'relu', 'w2_projection'])
+assert.deepEqual(operationById.FinalResidualAndNorm.steps, ['residual_add_post_attention_norm', 'layernorm_use_1', 'write_output'])
+assert.equal(operationById.AttentionOutputAndNorm.engine, 'matrix_engine_then_layernorm_engine')
+assert.equal(operationById.FinalResidualAndNorm.engine, 'matrix_engine_then_layernorm_engine')
+assert.deepEqual(operationById.DmaBackpressure.trace_values, { queue_occupancy: 'UNKNOWN', outstanding_id: 'UNKNOWN', cycle: 'UNKNOWN' })
 assert.equal(macros.length, 28)
 assert.equal(totalBytes, source.scratchpad_kib.total * bytesPerKiB)
 assert.equal(scoreRowsPerHead, 8, '2 KiB score capacity should buffer eight complete rows per head')
