@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
@@ -9,7 +10,14 @@ const repo = path.resolve(root, '../../..');
 const cli = path.join(repo, 'harness', 'cli.js');
 const source = JSON.parse(fs.readFileSync(path.join(root, 'circuit.json'), 'utf8'));
 const top = source.modules.find((m) => m.id === source.top_module_id);
-const outRoot = path.join(root, 'artifacts', 'slice-scale-probe-v3');
+const requestedOut = process.argv[2];
+const outRoot = requestedOut
+  ? path.resolve(repo, requestedOut)
+  : path.join(root, 'artifacts', 'slice-scale-probe-v3');
+const engineRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim();
+if (fs.existsSync(outRoot)) {
+  throw new Error(`output root exists; choose a new path: ${path.relative(repo, outRoot)}`);
+}
 fs.mkdirSync(outRoot, { recursive: true });
 
 const digest = (text) => createHash('sha256').update(text).digest('hex');
@@ -25,6 +33,7 @@ for (const count of [1, 2, 4, 8]) {
   const circuit = structuredClone(source);
   circuit.revision = `gate-simd8-probe-${count}`;
   const m = circuit.modules.find((x) => x.id === circuit.top_module_id);
+  m.name = `${count}-slice Boolean datapath probe`;
   m.instances = instances;
   const launch = m.instances.find((i) => i.id === 'Launch');
   launch.ports = launch.ports.filter((p) => p.id === 'op0' || p.id === 'op1' || bitInstance(p.id));
@@ -41,6 +50,9 @@ for (const count of [1, 2, 4, 8]) {
   const folder = path.join(outRoot, `${count}-slice`);
   const input = path.join(folder, 'input');
   const output = path.join(folder, 'run');
+  if (fs.existsSync(output)) {
+    throw new Error(`case output exists; choose a new root: ${path.relative(repo, output)}`);
+  }
   fs.mkdirSync(input, { recursive: true });
   fs.writeFileSync(path.join(input, 'circuit.json'), JSON.stringify(circuit, null, 2) + '\n');
   const run = spawnSync(process.execPath, [cli, 'generate', input, output, '--auto'], {
@@ -49,7 +61,8 @@ for (const count of [1, 2, 4, 8]) {
     timeout: 120_000,
   });
   const validationPath = path.join(output, 'validation.json');
-  const validation = fs.existsSync(validationPath)
+  const outputConflict = run.stderr.includes('output exists:');
+  const validation = !outputConflict && fs.existsSync(validationPath)
     ? JSON.parse(fs.readFileSync(validationPath, 'utf8'))
     : undefined;
   const unresolved = validation?.unresolved ?? [];
@@ -71,6 +84,7 @@ for (const count of [1, 2, 4, 8]) {
     stdout: run.stdout.trim(),
     failure_reason: (run.stderr.trim() || run.stdout.trim()).slice(0, 300),
     validation_status: validation?.status ?? 'NO_VALIDATION_FILE',
+    output_conflict: outputConflict,
     unresolved_count: unresolved.length,
     unresolved_sample: placementError ? [] : unresolved.slice(0, 8),
     automatic_candidate_errors: candidateErrors.map((item) => ({
@@ -85,7 +99,7 @@ for (const count of [1, 2, 4, 8]) {
 const result = {
   status: 'PRUNED_TOPOLOGY_PLACEMENT_DIAGNOSTIC',
   source_revision: source.revision,
-  engine_revision: '7db6dc70fee68006b1a4e4ccb353d70f0f5a9ed8',
+  engine_revision: engineRevision,
   notes: [
     'Pruned circuits preserve bit slices 0..N-1 and their input/output ports, selectors, and pipeline declarations.',
     'This is a scaling diagnostic, not a complete 8-bit ALU design and not an accepted output-quality sample.',
