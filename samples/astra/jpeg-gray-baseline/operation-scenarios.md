@@ -26,7 +26,7 @@ Inject consecutive quantized DC values 5, 5, -2 in one scan, all AC zero. Expect
 
 ## JG-T04: byte stuffing
 
-Inject a bit sequence at the packer boundary that emits entropy byte FF followed by another entropy byte. Expected stream includes FF 00 before the next entropy byte. Marker bytes from the marker sequencer bypass stuffing.
+Inject a baseline-legal quantized coefficient block at the entropy input that produces entropy byte FF followed by more scan bytes. The deterministic reference vector in [`golden-vectors/JG-T04-entropy-ff-stuffed-8x8.json`](golden-vectors/JG-T04-entropy-ff-stuffed-8x8.json) produces eleven FF bytes; the stored JPEG scan contains eleven FF 00 pairs and Pillow decodes it. Marker bytes from the marker sequencer remain outside the entropy stuffing path. This vector checks entropy serialization with injected coefficients, not FDCT reachability.
 
 ## JG-T05: output backpressure
 
