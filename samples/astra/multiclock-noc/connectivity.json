@@ -63,6 +63,7 @@
     "N/E credit count changes do not consume or create Local ready/valid FIFO slots.",
     "N/E outputs have four credits per VC at empty reset; credit + downstream occupied entries + registered return events = 4.",
     "N/E ingress per-VC upstream credit returns occur only on FIFO pop and pass through one router-clock register.",
+    "N/E input source starts with four credits per VC after reset-busy clears; an rx_valid arrival requires a source credit, and no-credit arrival is a protocol violation.",
     "N/E rx_valid is explicit for this synthetic MCS1 subsystem boundary; this differs from NOC5's implicit-valid interface."
   ]
 }

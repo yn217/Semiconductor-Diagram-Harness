@@ -19,6 +19,7 @@ MCS1 is a host-connected NoC corner-router subsystem. It exercises a real NoC in
 | MCS-R09 | If either local output VC is blocked, that VC retains its head flit and does not write its FIFO. The other VC may continue if its queue and arbitration permit. |
 | MCS-R10 | Operation overlays preserve base geometry and show the active VC, host/router clock edge, transfer, stall, and N/E credit events without fabricating data transfers. |
 | MCS-R11 | Each N/E physical input has one depth-4 × 64 queue per VC. Credit returns only when the matching queue pops, through one router-clock register. The 3×3 crossbar grants at most once per input and output per cycle; disjoint input/output pairs may transfer in parallel. A router-cycle abstraction now covers a deterministic OP09 vector; full CDC integration and protocol review remain pending. |
+| MCS-R12 | Each N/E input VC starts with four upstream credits after reset-busy deasserts. A credit is consumed for each accepted `rx_valid` flit and returned only after the matching ingress pop through one register. The source holds traffic when its credit count is zero; a no-credit arrival is a protocol violation, not a dropped flit. |
 
 ## Performance envelope
 

@@ -67,8 +67,18 @@ The vector uses only the HostBridge Local input and has no competing W/N/E route
 
 Status: a router-cycle abstraction is implemented and reported in [`model-results.md`](model-results.md), including exhaustive one-cycle request/credit-availability combinations, negative guards, and a simple persistent-contender RR sequence. It is not yet integrated with the async FIFO clock model, and it does not replace independent review or the missing full hierarchy/Net inventory.
 
+## MCS-OP10 — N/E ingress credit exhaustion and VC isolation
+
+1. After common reset-busy deasserts, each N/E input VC has four upstream credits. Present four VC0 flits and a fifth pending flit; also present a VC1 flit on the same physical input.
+2. Accept no more than four VC0 flits. Keep the fifth pending while VC0 has zero credits, while allowing VC1 to accept and advance independently.
+3. Pop one VC0 entry. Return exactly one VC0 credit after the one-stage register, then accept the fifth VC0 flit without changing VC1 credit or ordering.
+4. Negative case: an `rx_valid` flit arriving while that VC has zero upstream credits is a protocol violation and must not be silently enqueued or dropped.
+5. Acceptance: for each VC, accepted arrivals minus accepted pops equals queue occupancy; source credits + queued entries + registered returns = four; the returned credit matches the popped flit's VC.
+
+Status: a separate ingress-credit abstraction passes and is listed in [`model-results.md`](model-results.md). It is not yet coupled to OP09 arbitration/queue state.
+
 ## Required event-model log
 
 Bind FIFO/CDC scenarios to host/router edge schedules, with 5-bit binary/Gray pointers, two synchronizer stages, explicit full/empty updates, fall-through memory reads, and common-reset release. OP09 uses a router-edge cycle abstraction. Record each accepted read/write, occupancy, binary/Gray and synchronized pointers, full/empty/busy, per-VC credit, route, grant, and emitted flit. The reference model must include positive and negative cases for simultaneous edges, wrap, full/empty stalls, reset release skew, VC isolation, and N/E parallelism.
 
-`event-model.mjs` exercises FIFO/CDC cases, a composed Local-origin route/credit path, two isolated router-credit vectors, and a separate three-input router-cycle abstraction for OP09. [`model-results.md`](model-results.md) records what passed and the limits. OP05/OP06 remain isolated vectors; OP08 does not include N/E ingress or cross-input arbitration. OP09 checks one deterministic multi-cycle vector plus exhaustive one-cycle request patterns, not the full CDC-integrated subsystem.
+`event-model.mjs` exercises FIFO/CDC cases, a composed Local-origin route/credit path, two isolated router-credit vectors, a three-input router-cycle abstraction for OP09, and an isolated N/E ingress-credit case for OP10. [`model-results.md`](model-results.md) records what passed and the limits. OP05/OP06 remain isolated vectors; OP08 does not include N/E ingress or cross-input arbitration. OP09 checks one deterministic multi-cycle vector plus exhaustive one-cycle request patterns; OP10 checks credit/backpressure separately. Neither is the full CDC-integrated subsystem.

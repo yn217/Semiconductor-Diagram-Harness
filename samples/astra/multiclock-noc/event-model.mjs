@@ -416,6 +416,7 @@ runScenario('MCS-OP08 Local stall with composed N/E credit-controlled forwarding
 
 runRouterCreditScenarios()
 runRouterMultiInputScenario()
+runRouterIngressCreditScenario()
 
 function makeHostEgressRead(readyByVc) {
   let selectedAt = -1
@@ -863,6 +864,89 @@ function runRouterMultiInputScenario() {
   if (logDir) {
     fs.mkdirSync(logDir, { recursive: true })
     fs.writeFileSync(path.join(logDir, 'mcs-op09-multi-input-crossbar.jsonl'), rows.map((row) => JSON.stringify(row)).join('\n') + '\n')
+  }
+}
+
+function runRouterIngressCreditScenario() {
+  // Router-clock-only N/E ingress credit contract check: source-side credits
+  // are consumed on rx_valid acceptance and returned one edge after FIFO pop.
+  const queues = [[], []]
+  const sourceCredits = [4, 4]
+  const returnFf = [0, 0]
+  const accepted = [[], []]
+  const popped = [[], []]
+  const rows = []
+  const check = (cycle) => {
+    for (const vc of [0, 1]) {
+      assert.equal(sourceCredits[vc] + queues[vc].length + returnFf[vc], 4,
+        `VC${vc}: upstream credits + queue occupancy + registered return must equal four at edge ${cycle}`)
+      assert(sourceCredits[vc] >= 0 && sourceCredits[vc] <= 4, `VC${vc}: source credit range`)
+      assert(queues[vc].length <= 4, `VC${vc}: FIFO depth`)
+      assert(returnFf[vc] >= 0 && returnFf[vc] <= 1, `VC${vc}: at most one pop return per edge`)
+    }
+  }
+  const acceptRx = (vc, flit, cycle) => {
+    assert(sourceCredits[vc] > 0, `VC${vc}: rx_valid with zero upstream credits is a protocol violation`)
+    assert(queues[vc].length < 4, `VC${vc}: ingress FIFO overflow`)
+    assert.equal(flit.vc, vc, `VC${vc}: source credit must be consumed by matching flit VC`)
+    sourceCredits[vc]--
+    queues[vc].push(flit)
+    accepted[vc].push(flit)
+    rows.push({ cycle, event: 'rx_accept', port: 'N', vc, flit: flit.id, credits: sourceCredits[vc] })
+    check(cycle)
+  }
+  const pop = (vc, cycle) => {
+    const flit = queues[vc].shift()
+    assert(flit, `VC${vc}: cannot pop empty ingress FIFO`)
+    popped[vc].push(flit)
+    returnFf[vc]++
+    rows.push({ cycle, event: 'ingress_pop', port: 'N', vc, flit: flit.id, creditReturnFf: returnFf[vc] })
+    check(cycle)
+    return flit
+  }
+  const updateCreditReturns = (cycle) => {
+    for (const vc of [0, 1]) {
+      const returned = returnFf[vc]
+      sourceCredits[vc] += returned
+      returnFf[vc] = 0
+      if (returned) rows.push({ cycle, event: 'upstream_credit_return', port: 'N', vc, returned,
+        credits: sourceCredits[vc] })
+    }
+    check(cycle)
+  }
+
+  for (let index = 0; index < 4; index++) acceptRx(0, makeFlit(`OP10-vc0-${index}`, 0, 'E'), 0)
+  acceptRx(1, makeFlit('OP10-vc1-0', 1, 'N'), 0)
+  const pendingVc0 = makeFlit('OP10-vc0-4', 0, 'E')
+  assert.equal(sourceCredits[0], 0)
+  assert.equal(queues[0].length, 4)
+  assert.throws(() => acceptRx(0, pendingVc0, 0), /rx_valid with zero upstream credits/)
+  rows.push({ cycle: 0, event: 'source_stall', port: 'N', vc: 0, flit: pendingVc0.id,
+    reason: 'no upstream credit; rx_valid must remain deasserted' })
+
+  assert.equal(pop(1, 1).id, 'OP10-vc1-0', 'VC1 progresses while VC0 is full and blocked')
+  updateCreditReturns(2)
+  acceptRx(1, makeFlit('OP10-vc1-1', 1, 'N'), 2)
+  assert.equal(sourceCredits[0], 0, 'VC1 activity cannot change blocked VC0 credits')
+  assert.equal(pop(0, 3).id, 'OP10-vc0-0')
+  updateCreditReturns(4)
+  acceptRx(0, pendingVc0, 4)
+
+  assert.deepEqual(accepted[0].map((flit) => flit.id), [
+    'OP10-vc0-0', 'OP10-vc0-1', 'OP10-vc0-2', 'OP10-vc0-3', 'OP10-vc0-4',
+  ], 'VC0 source holds and later transfers the pending flit in order')
+  assert.deepEqual(popped[0].map((flit) => flit.id), ['OP10-vc0-0'])
+  assert.deepEqual(accepted[1].map((flit) => flit.id), ['OP10-vc1-0', 'OP10-vc1-1'])
+  assert.deepEqual(popped[1].map((flit) => flit.id), ['OP10-vc1-0'])
+  check(4)
+
+  process.stdout.write(`${JSON.stringify({ scenario: 'MCS-OP10 N/E ingress credit exhaustion and VC isolation',
+    status: 'PASS', accepted: accepted.map((queue) => queue.map((flit) => flit.id)),
+    popped: popped.map((queue) => queue.map((flit) => flit.id)),
+    occupancy: queues.map((queue) => queue.length), sourceCredits, returnFf, negativeGuards: 1 })}\n`)
+  if (logDir) {
+    fs.mkdirSync(logDir, { recursive: true })
+    fs.writeFileSync(path.join(logDir, 'mcs-op10-ingress-credit.jsonl'), rows.map((row) => JSON.stringify(row)).join('\n') + '\n')
   }
 }
 
