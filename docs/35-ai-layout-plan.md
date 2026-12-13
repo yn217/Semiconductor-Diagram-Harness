@@ -1,0 +1,71 @@
+# AI 作図計画（Layout Plan）と自律再配置ループの契約（2026-12-13）
+
+PR #17（ARP-001〜010）と PR #27（AFH-001〜007）の要求を実装するための、具体的な入出力契約。要求そのものは両 PR を正とし、本書は実装者（Sonnet 系エージェント）とレビュー担当（Opus）が共有する形式を固定する。既存の MUST 規則は緩和しない。
+
+## 0. 役割
+- **Designer（AI）:** Circuit IR を読み、Layout Plan を書く。回路理解、機能分類、配置方針、端子面と順序、グループ位置、候補の狙いを判断する。
+- **Executor（ハーネス）:** Layout Plan を検証し、そのとおりに配置、配線、描画、機械検査を行う。計画にない配置判断を勝手に加えない（配線経路の探索とラベル位置の探索は Executor の責務）。
+- **Reviewer（独立 AI）:** Designer とは別のエージェントで、最終 PNG を見て構造化レビューを返す。Designer の説明文を読まない。
+- **Coordinator（ハーネス）:** 反復、予算、候補の保存、比較、最終判定。
+
+## 1. Layout Plan（Designer の出力、JSON）
+```json
+{
+  "schema": "layout-plan/0.1",
+  "circuit_revision": "<IR の revision>",
+  "module": "<module id>",
+  "candidate_id": "c1",
+  "parent": null,
+  "restart": "cold | warm",
+  "strategy": "rows | columns | grid | lanes | clusters | stacked | asymmetric | ...",
+  "intent": "この案の狙い（1〜3 文）",
+  "risk": "失敗するとしたらどこか（1〜2 文）",
+  "blocks": { "<instance id>": { "x": 0, "y": 0 } },
+  "relative": [ { "a": "<id>", "rel": "left_of | right_of | above | below | aligned_x | aligned_y", "b": "<id>", "gap": 40 } ],
+  "groups": { "<group id>": { "dx": 0, "dy": 0 } },
+  "ports": { "<instance id>.<port id>": { "side": "left|right|top|bottom", "order": 0 } },
+  "channels": [ { "x": 0, "y": 0, "w": 0, "h": 0, "for": ["<net id>"] } ],
+  "view": { "mode": "detail | functional | interface", "expand": ["<id>"] }
+}
+```
+- `blocks` は中心座標（px）。全インスタンスを含むか、`relative` で決まるものを除いて含む。座標は候補の成果物であり、回路専用のコードではない（AFH-002）。
+- `relative` は `blocks` に座標のないものを決める制約。矛盾した場合は Executor が対象 ID 付きで拒否する。
+- `ports` の `order` は同じ辺の中の並び順（0 が上または左）。offset は Executor が 16 px 間隔で決める。
+- 論理を変える項目（Net、幅、階層所属、方向）は持たない。持っていれば拒否する（ARP-001）。
+
+## 2. Executor の CLI
+```
+node harness/cli.js plan-apply INPUT_DIR PLAN.json OUT_DIR
+```
+- 出力: 通常の generate と同じ成果物（preview.png、diagram.svg、layout.json、validation.json）と `plan-result.json`。
+- `plan-result.json`: `{ candidate_id, status: "RENDERED|REJECTED|UNROUTABLE", errors: [{ id, message }], ir_sha256, plan_sha256, metrics }`。
+- REJECTED: 計画の検証エラー（未知の ID、論理項目、矛盾した制約、重なり）。
+- UNROUTABLE: 配置はできたが配線できない。`e.diag`（失敗した Net、端点、障害物、既存配線）を `diagnostic.svg` として残す。診断図は結果ではない。
+- IR の sha256 が操作の前後で同じであることを検査する。
+
+## 3. Review（Reviewer の出力、JSON）
+docs/34 の形式に次を加える。
+```json
+{
+  "reviewer": "<agent>", "preview_sha256": "...", "verdict": "approve | changes",
+  "readback": [ { "net": "<net id>", "from": "<図から読んだ始点>", "to": "<終点>", "width": 64, "correct": null } ],
+  "findings": [ { "target": "<id>", "where": "画像上の位置", "issue": "...", "severity": "MUST|major|minor", "cause": "仮説", "level": "L1..L6", "request": "..." } ]
+}
+```
+- `readback` は画像だけを見て答える（AFH-005）。`correct` はハーネスが IR と照合して埋める。正答率を manifest に記録する。
+- `level` は ARP-003 の修正レベル。L3 以上なら、次の候補は配置からやり直す。
+
+## 4. ループ（Coordinator）
+1. Designer が構造的に異なる候補を 3 つ以上書く（ARP-004）。
+2. Executor が各候補を実行する。
+3. Reviewer が描画できた候補を匿名・順不同でレビューする。
+4. Designer が findings を読み、L1/L2 は同じ候補の修正として、L3 以上は新しい cold 候補として次の候補を書く。同じ原因での L1/L2 の修正は 2 回まで。
+5. 5 反復または時間の上限で止める。採用は、MUST の FAIL が 0 で、Reviewer が approve し、readback の正答率が最も高い候補。該当がなければ BLOCKED とし、最良候補と未達事項を報告する。
+
+## 5. 証跡（ARP-008、AFH-007）
+`runs/<run>/manifest.json` に候補ごとに次を記録する: 親、戦略、cold/warm、構造署名、IR と計画の hash、画像、指標、レビュー、readback の正答率、棄却理由、時間、モデル名、人間の介入回数（0 であること）。
+
+## 6. 受入（最初の目標）
+- 開発に使っていない回路 1 つ以上（例: AXI interconnect）を含む 3 回路で、人間の指示なしにループが 1 回以上の L3 以上の再配置を行い、独立レビューで改善を確認する。
+- fixture（既存 IR）と実 AI が書いた IR の結果を区別して記録する。
+- 既存の自動配置（A 方式）との比較を同じ IR、同じ予算で残す（AFH-004）。
