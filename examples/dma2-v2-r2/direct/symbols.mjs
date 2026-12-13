@@ -9,7 +9,7 @@ export function slimMux(c, o) {
   const xw = o.wide === 'L' ? x : x + w, xn = o.wide === 'L' ? x + w : x
   const pts = [[xw, y], [xn, y + k], [xn, y + h - k], [xw, y + h]]
   const body = `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${FILL.mux}" stroke="#222" stroke-width="1.8"/>`
-  c.inst(id, o.kind, x, y, w, h, body, o.title || id, '', [o.titleBelow ? x + w + 22 : x + w / 2, o.titleBelow ? y + h + 16 : y - 8])
+  c.inst(id, o.kind, x, y, w, h, body, o.title || id, '', o.titleXY ? [o.titleXY[0], o.titleXY[1]] : [o.titleBelow ? x + w + 22 : x + w / 2, o.titleBelow ? y + h + 16 : y - 8])
   for (const [n, dy, d] of o.wideP) c.pin(id, n, xw, y + dy, d)
   for (const [n, dy, d] of o.narrowP) c.pin(id, n, xn, y + dy, d)
   for (const [n, dx, side, d] of o.edgeP || []) {

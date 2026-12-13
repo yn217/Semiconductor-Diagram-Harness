@@ -12,13 +12,15 @@ export function canvas(W, H) {
   const o = []; const ports = {}
   const C = { data: '#1f5fbf', address: '#1a8a4a', control: '#777' }
   const api = {
-    o, ports, pathMap: {},
+    o, ports, pathMap: {}, tb: [], bx: [], gr: [], segs: [], pend: [],
     raw: s => o.push(s),
     text(x, y, s, o2 = {}) {
+      { const fs = o2.size || 13; let w = 0; for (const ch of String(s)) w += (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1 : 0.6) * fs; if (o2.bold) w *= 1.08; const an = o2.anchor || 'start', x0 = an === 'middle' ? x - w / 2 : an === 'end' ? x - w : x; api.tb.push({ x0, x1: x0 + w, y0: y - 0.8 * fs, y1: y + 0.25 * fs }) }
       o.push(`<text x="${x}" y="${y}" font-size="${o2.size || 13}" font-weight="${o2.bold ? 700 : 400}" text-anchor="${o2.anchor || 'start'}" fill="${o2.fill || '#222'}">${esc(s)}</text>`)
     },
     // pos: 'tl' | 'tr' | 'bl' | 'br' (true = 'tr'); the label sits inside the frame corner
     group(x, y, w, h, label, pos = 'tl') {
+      api.gr.push({ x, y, w, h })
       if (pos === true) pos = 'tr'
       o.push(`<rect class="group" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${FILL.group}" stroke="#9aa5b5" stroke-dasharray="7 4"/>`)
       const r = pos[1] === 'r', b = pos[0] === 'b'
@@ -44,6 +46,7 @@ export function canvas(W, H) {
       if (label && lab) { const [dx, dy, anchor] = lab; api.text(x + dx, y + dy, label, { size: 12, anchor, fill: '#444' }) }
     },
     inst(id, symbol, x, y, w, h, body, title, sub, tx) {
+      api.bx.push({ x, y, w, h })
       o.push(`<g data-inst="${id}" data-symbol="${symbol}" data-bbox="${x},${y},${w},${h}">`)
       o.push(body)
       const cx = tx ? tx[0] : x + w / 2, cy = tx ? tx[1] : y + h / 2 - (sub ? 4 : -4)
@@ -77,6 +80,7 @@ export function canvas(W, H) {
         p = p.filter((q, j) => j === 0 || q[0] !== p[j - 1][0] || q[1] !== p[j - 1][1])
         p = p.filter((q, j) => j === 0 || j === p.length - 1 || !((p[j - 1][0] === q[0] && q[0] === p[j + 1][0]) || (p[j - 1][1] === q[1] && q[1] === p[j + 1][1])))
         allp.push(p)
+        for (let j = 0; j + 1 < p.length; j++) api.segs.push({ net, a: p[j], b: p[j + 1] })
         o.push(`<polyline class="wire" points="${p.map(q => q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}"${dash} stroke-linejoin="round"/>`)
         const a = p[p.length - 2], b = p[p.length - 1]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]]
         const A = 11, W = 5
@@ -88,9 +92,10 @@ export function canvas(W, H) {
         const mx = (best.a[0] + best.b[0]) / 2, my = (best.a[1] + best.b[1]) / 2, vert = best.a[0] === best.b[0]
         if (wide) o.push(vert ? `<line x1="${mx - 5}" y1="${my + 5}" x2="${mx + 5}" y2="${my - 5}" stroke="${col}" stroke-width="2"/>` : `<line x1="${mx - 4}" y1="${my + 6}" x2="${mx + 4}" y2="${my - 6}" stroke="${col}" stroke-width="2"/>`)
         const lab = Array.isArray(label) ? label : [label]
-        let lx = (vert ? mx + 7 : mx) + (lab[1] || 0), ly = (vert ? my + 4 : my - 8) + (lab[2] || 0)
-        if (lab[4]) { lx = lab[4][0]; ly = lab[4][1] }   // absolute label position [x, y]
-        o.push(`<text class="wlabel" data-for="${net}" x="${lx}" y="${ly}" font-size="12" text-anchor="${lab[3] || (vert ? 'start' : 'middle')}" fill="${tcol}" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(lab[0] || net)} · ${width}</text>`)
+        const text = `${lab[0] || net} · ${width}`
+        const id = api.pend.length
+        api.pend.push({ id, net, text, tcol, forced: lab[4] ? { x: lab[4][0], y: lab[4][1], anchor: lab[3] || (vert ? 'start' : 'middle') } : null })
+        o.push(`@@LABEL${id}@@`)
       }
       // junction dots at real branches (not at the source pin)
       const on = (q, w) => { for (let i = 0; i + 1 < w.length; i++) { const [a, b] = [w[i], w[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)); if (Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy) <= 0.6) return true } return false }
@@ -117,6 +122,7 @@ export function canvas(W, H) {
       const tx = dir === 'l' ? p.x : dir === 'r' ? p.x : q[0], ty = dir === 'u' ? q[1] - 5 : dir === 'd' ? q[1] + 14 : p.y - 6
       o.push(`<g class="stub" data-port="${port}" data-net="${net}"><line x1="${p.x}" y1="${p.y}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="2.2" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>`)
       o.push(`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="#fff" stroke="${col}" stroke-width="1.4"/>`)
+      { const tt = `${net} · ${n.payload_width_bits}`, w = tt.length * 7.2, x0 = anchor === 'end' ? tx - w : anchor === 'middle' ? tx - w / 2 : tx; api.tb.push({ x0, x1: x0 + w, y0: ty - 9.6, y1: ty + 3 }) }
       o.push(`<text x="${tx}" y="${ty}" font-size="12" font-style="italic" text-anchor="${anchor}" fill="${tcol}">${esc(net)} · ${n.payload_width_bits}${note ? ' ' + esc(note) : ''}</text></g>`)
     },
     useIR(mod) { api.mod = mod },
@@ -130,7 +136,50 @@ export function canvas(W, H) {
     omit(items, reason) { o.push(`<g class="omitted" data-items="${items}" data-reason="${esc(reason)}"/>`) },
     ramBody(x, y, w, h) { let s = api.rectBody(x, y, w, h, FILL.memory, 3); for (let i = 1; i < 5; i++) s += `<line x1="${x}" y1="${y + h * i / 5}" x2="${x + w}" y2="${y + h * i / 5}" stroke="#b9a7d6"/>`; return s },
     ctlBody: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${FILL.control}" stroke="#222" stroke-width="1.8"/>`,
+    // automatic wire-label placement: candidates along every segment of the net, scored against everything known at the end
+    placeLabels() {
+      const rd = (b, q) => { const dx = Math.max(q.x0 - b.x1, 0, b.x0 - q.x1), dy = Math.max(q.y0 - b.y1, 0, b.y0 - q.y0 + 0 > 0 ? 0 : 0, q.y0 - b.y1, b.y0 - q.y1); return Math.hypot(dx, Math.max(q.y0 - b.y1, 0, b.y0 - q.y1)) }
+      const hit = (a, b, m = 0) => a.x0 < b.x1 + m && b.x0 < a.x1 + m && a.y0 < b.y1 + m && b.y0 < a.y1 + m
+      const sbox = s => ({ x0: Math.min(s.a[0], s.b[0]) - 0.5, x1: Math.max(s.a[0], s.b[0]) + 0.5, y0: Math.min(s.a[1], s.b[1]) - 0.5, y1: Math.max(s.a[1], s.b[1]) + 0.5 })
+      const placed = [], text = {}
+      const tbAll = api.tb.slice()
+      const order = api.pend.slice().sort((p, q) => (q.forced ? 1 : 0) - (p.forced ? 1 : 0))
+      for (const L of order) {
+        const w = L.text.length * 7.2
+        const mk = (px, py, an) => { const x0 = an === 'middle' ? px - w / 2 : an === 'end' ? px - w : px; return { x0, x1: x0 + w, y0: py - 9.6, y1: py + 3 } }
+        let cands = []
+        if (L.forced) cands.push({ px: L.forced.x, py: L.forced.y, an: L.forced.anchor, pen: 0 })
+        else for (const s of api.segs.filter(q => q.net === L.net)) {
+          const len = Math.abs(s.a[0] - s.b[0]) + Math.abs(s.a[1] - s.b[1]); if (len < 24) continue
+          const horz = Math.abs(s.a[1] - s.b[1]) < 0.5
+          for (const f of [0.5, 0.35, 0.65, 0.2, 0.8, 0.12, 0.88]) {
+            const cx = s.a[0] + (s.b[0] - s.a[0]) * f, cy = s.a[1] + (s.b[1] - s.a[1]) * f
+            const pen = Math.abs(f - 0.5) * 12 - Math.min(len, 300) / 25
+            if (horz) { cands.push({ px: cx, py: cy - 7, an: 'middle', pen }); cands.push({ px: cx, py: cy + 16, an: 'middle', pen: pen + 1 }) }
+            else { cands.push({ px: cx + 7, py: cy + 4, an: 'start', pen }); cands.push({ px: cx - 7, py: cy + 4, an: 'end', pen: pen + 1 }) }
+          }
+        }
+        let best = null
+        for (const cd of cands) {
+          const b = mk(cd.px, cd.py, cd.an); let sc = cd.pen
+          for (const t of tbAll) if (hit(b, t, 1)) sc += 1000
+          for (const p of placed) if (hit(b, p, 1)) sc += 1000
+          for (const q of api.bx) { const r = { x0: q.x, y0: q.y, x1: q.x + q.w, y1: q.y + q.h }; if (hit(b, r, 1)) sc += 1000 }
+          for (const q of api.gr) { const r = { x0: q.x, y0: q.y, x1: q.x + q.w, y1: q.y + q.h }; const inside = b.x0 >= r.x0 && b.x1 <= r.x1 && b.y0 >= r.y0 && b.y1 <= r.y1, outside = !hit(b, r); if (!inside && !outside) sc += 300 }
+          let own = Infinity, fo = Infinity
+          for (const s of api.segs) { const d = rd(b, sbox(s)); if (s.net === L.net) own = Math.min(own, d); else { fo = Math.min(fo, d); if (d < 0.5) sc += 1000 } }
+          if (fo - own < Math.max(6, 0.7 * own)) sc += 400 + Math.max(0, 8 - (fo - own)) * 20
+          if (own > 12) sc += (own - 12) * 4
+          if (!best || sc < best.sc) best = { ...cd, sc, b }
+        }
+        if (!best) best = { px: 0, py: 0, an: 'start', b: mk(0, 0, 'start'), sc: 1e9 }
+        placed.push(best.b)
+        text[L.id] = `<text class="wlabel" data-for="${L.net}" x="${Math.round(best.px * 10) / 10}" y="${Math.round(best.py * 10) / 10}" font-size="12" text-anchor="${best.an}" fill="${L.tcol}" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(L.text)}</text>`
+      }
+      for (let i = 0; i < o.length; i++) o[i] = o[i].replace(/@@LABEL(\d+)@@/, (m, k) => text[+k])
+    },
     done() {
+      api.placeLabels()
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>\n${o.join('\n')}\n</svg>\n`
     }
   }
