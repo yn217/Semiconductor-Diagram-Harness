@@ -1,0 +1,97 @@
+{
+  "circuit": "noc5-v2-r2",
+  "note": "Answers are derived from circuit.json (top module NOC5). A reviewer must answer each question from the picture alone.",
+  "questions": [
+    {
+      "q": "What carries the flit from the W link into the W input unit?",
+      "net": "rxW",
+      "from": "rxW (boundary)",
+      "to": "iuW.rx",
+      "width": 64
+    },
+    {
+      "q": "What carries the link valid bit into the W input unit?",
+      "net": "rxvW",
+      "from": "rxvW (boundary)",
+      "to": "iuW.rx_v",
+      "width": 1
+    },
+    {
+      "q": "Where does VC0 of the N input unit send its VC allocation request?",
+      "net": "vareqN_0",
+      "from": "iuN.va_req0",
+      "to": "va.rq0_0",
+      "width": 5
+    },
+    {
+      "q": "What feeds the E output unit credit counters from outside the router?",
+      "net": "cinE",
+      "from": "cinE (boundary)",
+      "to": "ouE.credit_in",
+      "width": 2
+    },
+    {
+      "q": "Where does the W input unit credit return go?",
+      "net": "coutW",
+      "from": "iuW.credit_out",
+      "to": "coutW (boundary)",
+      "width": 2
+    },
+    {
+      "q": "Where does the switch allocator get the credit-available signal for output S?",
+      "net": "crokS",
+      "from": "ouS.cred_ok",
+      "to": "sa.cr2",
+      "width": 2
+    },
+    {
+      "q": "What decrements the E output credit counters?",
+      "net": "sadecE",
+      "from": "sa.dec1",
+      "to": "ouE.dec_vc",
+      "width": 2
+    },
+    {
+      "q": "What drives the crossbar select for input L, and through what?",
+      "net": "xselL",
+      "from": "sa.xsel4",
+      "to": "sxrL.d",
+      "width": 5
+    },
+    {
+      "q": "What feeds the crossbar select input s4?",
+      "net": "xselrL",
+      "from": "sxrL.q",
+      "to": "xbar.s4",
+      "width": 5
+    },
+    {
+      "q": "Which wire carries the registered output grant to the E output unit?",
+      "net": "gvrE",
+      "from": "gvrE.q",
+      "to": "ouE.grant",
+      "width": 1
+    },
+    {
+      "q": "Where does the router coordinate come from before reaching the input units?",
+      "net": "coord_in",
+      "from": "coord_in (boundary)",
+      "to": "coord.d",
+      "width": 8
+    },
+    {
+      "q": "Which wire carries crossbar output W to the W output unit?",
+      "net": "xoW",
+      "from": "xbar.out3",
+      "to": "ouW.flit",
+      "width": 64
+    },
+    {
+      "q": "What carries the link valid bit out of the E output unit?",
+      "net": "txvE",
+      "from": "ouE.tx_v",
+      "to": "txvE (boundary)",
+      "width": 1
+    }
+  ]
+}
