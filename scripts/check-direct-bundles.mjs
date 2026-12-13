@@ -69,6 +69,7 @@ export function checkSheets(irModule, svgs) {
       if (num(n.a['data-width']) !== r.payload_width_bits) err(`${tag}: net ${id} drawn width ${n.a['data-width']}, IR ${r.payload_width_bits}`)
     }
     for (const I of sh.ifb) checkIf(I, sh, tag, IR, err, info)
+    const boxes = boxesOf(svg); for (const X of parseXbus(svg)) checkXbus(X, sh, boxes, tag, IR, err, info, covered, sinksDrawn)
     for (const B of sh.bundles) {
       const name = B.a['data-bundle'], lo = num(B.a['data-index-from']), hi = num(B.a['data-index-to'])
       const names = (B.a['data-members'] || '').split(',').filter(Boolean)
@@ -189,4 +190,143 @@ function checkIf(I, sh, tag, IR, err, info) {
   for (const d of need) if (!I.lines.some(l => l.rev === (d === 'b2a'))) err(at + ': no ' + d + ' line drawn although members flow ' + d)
   if (need.length === 2) { const a = I.lines.find(l => !l.rev), b = I.lines.find(l => l.rev); if (a && b && a.dash === b.dash && a.stroke === b.stroke) err(at + ': opposite-direction lines are not distinguishable') }
   info.push(at + ': ' + I.members.length + ' members, ' + sum.a2b + ' bits a2b / ' + sum.b2a + ' bits b2a')
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bus with taps ("xbus"): generic, one drawing construct for indexed shared buses (x[k], k = lo..hi) and plain links.
+//   <g class="xbus" data-xbus="rd" data-end-a="b{k}" data-end-b="mrd" data-index-from="0" data-index-to="3">   (no index range = plain link)
+//     <g class="xline" data-role="payload|companion" data-dir="a2b|b2a" data-members="mrq,mrqe">
+//       <g data-xmember="mrq" data-index="0" data-net-id data-from data-to data-width data-dir/>   (one per member name and index, self-closed)
+//       <polyline class="trunk" points=".." stroke-width=".."/>  drawn in flow direction (source side first)
+//       <polygon class="arrowhead" data-for="trunk" data-tip="x,y" data-size="n"/>
+//       <g class="tap" data-end="a|b" data-index="k" data-pins="b0.mrq,b0.mrqe" data-pin="x,y">
+//          <polyline class="stub" points=".."/> (flow direction) <polygon class="arrowhead" data-tip data-size/> <text class="tap-label">[k]</text></g>
+//       <text class="xlabel" data-member="mrq">mrq[k] 48 bit</text>
+//   Checks: members complete per index, IR source/sinks/width/direction, tap pins = IR endpoints of that index, pins drawn on instance edges,
+//   stub ends on the trunk, every stroke has an arrowhead at its flow end, flow direction consistent with dir, payload line holds the widest
+//   member and is the strongest stroke (stroke width and arrow size), companions visibly weaker, width labels.
+function parseXbus(svg) {
+  const out = []
+  const re = /<(\/?)(g|polyline|polygon|text)\b([^>]*?)(\/?)>([^<]*)/g
+  let m, bus = null, line = null, tap = null
+  const stack = []
+  while ((m = re.exec(svg))) {
+    const [, close, tagn, rest, self, txt] = m, a = attrs(rest)
+    if (tagn === 'g' && close) { const t = stack.pop(); if (t === 'tap') tap = null; else if (t === 'line') line = null; else if (t === 'bus') bus = null; continue }
+    if (tagn === 'g') {
+      const cls = a.class || ''
+      if (self) { if (a['data-xmember'] !== undefined && line) line.members.push(a); continue }
+      if (cls === 'xbus') { bus = { a, lines: [] }; out.push(bus); stack.push('bus') }
+      else if (cls === 'xline' && bus) { line = { a, members: [], trunk: null, arrows: [], taps: [], labels: [] }; bus.lines.push(line); stack.push('line') }
+      else if (cls === 'tap' && line) { tap = { a, stub: null, arrows: [], labels: [] }; line.taps.push(tap); stack.push('tap') }
+      else stack.push('x')
+      continue
+    }
+    if (close) continue
+    const pts = () => (a.points || '').trim().split(/\s+/).map(p => p.split(',').map(Number))
+    if (tagn === 'polyline' && line) { const o = { pts: pts(), sw: num(a['stroke-width']), dash: a['stroke-dasharray'] || '', stroke: a.stroke }; if (tap) tap.stub = o; else if (/trunk/.test(a.class || '')) line.trunk = o }
+    if (tagn === 'polygon' && line && /arrowhead/.test(a.class || '')) { const o = { tip: (a['data-tip'] || '').split(',').map(Number), size: num(a['data-size']) }; if (tap) tap.arrows.push(o); else line.arrows.push(o) }
+    if (tagn === 'text' && line) { if (tap && /tap-label/.test(a.class || '')) tap.labels.push(txt); else if (/xlabel/.test(a.class || '')) line.labels.push({ member: a['data-member'], text: txt }) }
+  }
+  return out
+}
+function boxesOf(svg) {
+  const b = {}
+  for (const m of svg.matchAll(/<g data-inst="([^"]+)"[^>]*data-bbox="([^"]+)"/g)) (b[m[1]] ||= []).push(m[2].split(',').map(Number))
+  return b
+}
+function checkXbus(X, sh, boxes, tag, IR, err, info, covered, sinksDrawn) {
+  const at = `${tag} xbus ${X.a['data-xbus']}`
+  const indexed = X.a['data-index-from'] !== undefined
+  const lo = indexed ? num(X.a['data-index-from']) : 0, hi = indexed ? num(X.a['data-index-to']) : 0
+  const idxs = []; for (let k = lo; k <= hi; k++) idxs.push(indexed ? String(k) : '-')
+  const endOf = (tpl, i) => tpl.replace(/\{k\}/g, i)
+  const near = (p, q, t = 0.8) => p && q && Math.abs(p[0] - q[0]) <= t && Math.abs(p[1] - q[1]) <= t
+  const onEdge = (inst, p) => (boxes[inst] || []).some(([x, y, w, h]) => { const t = 1.5; return p[0] >= x - t && p[0] <= x + w + t && p[1] >= y - t && p[1] <= y + h + t && (Math.abs(p[0] - x) < t || Math.abs(p[0] - x - w) < t || Math.abs(p[1] - y) < t || Math.abs(p[1] - y - h) < t) })
+  const onPoly = (pts, p) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]]; if (p[0] >= Math.min(a[0], b[0]) - 0.8 && p[0] <= Math.max(a[0], b[0]) + 0.8 && p[1] >= Math.min(a[1], b[1]) - 0.8 && p[1] <= Math.max(a[1], b[1]) + 0.8) return true } return false }
+  if (!X.lines.length) { err(`${at}: no xline`); return }
+  const roles = X.lines.map(l => l.a['data-role'])
+  if (roles.filter(r => r === 'payload').length !== 1) err(`${at}: needs exactly one payload line (has ${roles.filter(r => r === 'payload').length})`)
+  let widest = { w: -1, role: null }
+  for (const L of X.lines) {
+    const role = L.a['data-role'], dir = L.a['data-dir'], names = (L.a['data-members'] || '').split(',').filter(Boolean), la = `${at} ${role}(${names.join('+')})`
+    if (dir !== 'a2b' && dir !== 'b2a') { err(`${la}: data-dir must be a2b or b2a`); continue }
+    if (role !== 'payload' && role !== 'companion') err(`${la}: data-role must be payload or companion`)
+    for (const mn of names) {
+      const ms = L.members.filter(x => x['data-xmember'] === mn)
+      for (const i of idxs) {
+        const hit = ms.filter(x => x['data-index'] === i)
+        if (hit.length !== 1) { err(`${la}: member ${mn}[${i}] ${hit.length ? 'declared ' + hit.length + ' times' : 'missing'}`); continue }
+        const x = hit[0], id = x['data-net-id'], r = IR[id], ma = `${la} ${mn}[${i}]`
+        if (!r) { err(`${ma}: net ${id} does not exist in the IR`); continue }
+        covered.add(id)
+        const eA = endOf(X.a['data-end-a'], i), eB = endOf(X.a['data-end-b'], i), si = r.source.instance_id || 'top', ki = r.sinks.map(s => s.instance_id || 'top')
+        const to = (x['data-to'] || '').split(',').filter(Boolean), irS = r.sinks.map(epKey)
+        if (x['data-from'] !== epKey(r.source)) err(`${ma}: declared from ${x['data-from']}, IR source ${epKey(r.source)}`)
+        for (const t of to) { if (!irS.includes(t)) err(`${ma}: declared to ${t}, not an IR sink (${irS.join(',')})`); else (sinksDrawn[id] ||= new Set()).add(t) }
+        if (!to.length) err(`${ma}: no sink declared`)
+        const tI = to.map(t => t.split('.')[0])
+        const okA = si === eA && tI.every(t => t === eB), okB = si === eB && tI.every(t => t === eA)
+        if (x['data-dir'] !== dir) err(`${ma}: member dir ${x['data-dir']} differs from its line dir ${dir}`)
+        if (dir === 'a2b' ? !okA : !okB) err(`${ma}: declared ${dir} (${eA} / ${eB}) but IR net ${id} runs ${si} -> ${ki.join(',')}${okA || okB ? ' (opposite direction)' : ' (wrong instance/index)'}`)
+        if (num(x['data-width']) !== r.payload_width_bits) err(`${ma}: declared width ${x['data-width']}, IR ${r.payload_width_bits}`)
+        if (r.payload_width_bits > widest.w) widest = { w: r.payload_width_bits, role }
+      }
+      for (const x of ms) if (!idxs.includes(x['data-index'])) err(`${la}: member ${mn} has index ${x['data-index']} outside ${idxs[0]}..${idxs[idxs.length - 1]}`)
+      const lab = L.labels.filter(l => l.member === mn)
+      const IRw = IR[ms[0]?.['data-net-id']]?.payload_width_bits
+      if (!lab.length) err(`${la}: no width label for member ${mn}`)
+      else if (IRw !== undefined && !new RegExp('(^|\\D)' + IRw + '(\\D|$)').test(lab[0].text)) err(`${la}: width label of ${mn} ("${lab[0].text.trim()}") lacks IR width ${IRw}`)
+    }
+    for (const x of L.members) if (!names.includes(x['data-xmember'])) err(`${la}: member ${x['data-xmember']} not listed in data-members`)
+    if (!L.trunk || L.trunk.pts.length < 2) { err(`${la}: no trunk polyline`); continue }
+    const T = L.trunk.pts, tLast = T[T.length - 1], tFirst = T[0]
+    if (!L.arrows.some(a => near(a.tip, tLast))) err(`${la}: trunk has no arrowhead at its flow end (last point ${tLast})`)
+    if (!indexed) {   // plain link: trunk end points are the pins (source end first)
+      for (const e of ['a', 'b']) {
+        const pins = (L.a['data-pins-' + e] || '').split(',').filter(Boolean), la2 = la + ' end ' + e
+        const srcSide = (dir === 'a2b') === (e === 'a'), pt = srcSide ? tFirst : tLast
+        const exp = names.map(mn => { const x = L.members.find(m => m['data-xmember'] === mn); const r = x && IR[x['data-net-id']]; if (!r) return null; return srcSide ? epKey(r.source) : r.sinks.map(epKey).filter(k => (x['data-to'] || '').split(',').includes(k))[0] })
+        if (exp.some(v => v === null)) continue
+        if (pins.slice().sort().join() !== exp.slice().sort().join()) err(`${la2}: pins ${pins.join(',')} but IR endpoints are ${exp.join(',')}`)
+        for (const k of pins) { const dp = sh.ports[k]; if (!dp || !dp.some(q => near(q, pt))) err(`${la2}: drawn pin ${k} is not at the trunk end ${pt}`); if (!onEdge(k.split('.')[0], pt)) err(`${la2}: pin ${k} not on an edge of instance ${k.split('.')[0]}`) }
+      }
+      L.__sw = L.trunk.sw; L.__as = Math.max(0, ...L.arrows.map(a => a.size || 0)); L.__dash = L.trunk.dash
+      continue
+    }
+    const joins = { a: [], b: [] }
+    for (const i of idxs) for (const e of ['a', 'b']) {
+      const ts = L.taps.filter(t => t.a['data-end'] === e && t.a['data-index'] === i), ta = `${la} tap ${e}[${i}]`
+      if (ts.length !== 1) { err(`${ta}: ${ts.length ? 'declared ' + ts.length + ' times' : 'missing'}`); continue }
+      const t = ts[0], pins = (t.a['data-pins'] || '').split(',').filter(Boolean)
+      const exp = names.map(mn => { const x = L.members.find(m => m['data-xmember'] === mn && m['data-index'] === i); const r = x && IR[x['data-net-id']]; if (!r) return null; const srcSide = (dir === 'a2b') === (e === 'a'); return srcSide ? epKey(r.source) : r.sinks.map(epKey).filter(k => (x['data-to'] || '').split(',').includes(k))[0] })
+      if (exp.some(v => v === null)) continue
+      if (pins.slice().sort().join() !== exp.slice().sort().join()) err(`${ta}: tap pins ${pins.join(',')} but IR endpoints of index ${i} are ${exp.join(',')} (wrong tap index)`)
+      if (indexed && !t.labels.some(l => l.includes('[' + i + ']'))) err(`${ta}: tap label does not show index [${i}]`)
+      const S = t.stub?.pts
+      if (!S || S.length < 2) { err(`${ta}: no stub polyline`); continue }
+      const pinFirst = (dir === 'a2b') === (e === 'a')
+      const pinEnd = pinFirst ? S[0] : S[S.length - 1], busEnd = pinFirst ? S[S.length - 1] : S[0]
+      const pp = (t.a['data-pin'] || '').split(',').map(Number)
+      if (!near(pp, pinEnd)) err(`${ta}: stub does not start/end at its declared pin ${t.a['data-pin']} in flow direction`)
+      for (const k of pins) { const dp = sh.ports[k]; if (!dp || !dp.some(q => near(q, pinEnd))) err(`${ta}: drawn pin ${k} not at the stub end`); const inst = k.split('.')[0]; if (!onEdge(inst, pinEnd)) err(`${ta}: pin ${k} not on an edge of instance ${inst}`) }
+      if (!onPoly(T, busEnd)) err(`${ta}: stub does not end on the trunk`)
+      if (!t.arrows.some(a => near(a.tip, S[S.length - 1]))) err(`${ta}: stub has no arrowhead at its flow end`)
+      joins[e].push(busEnd)
+    }
+    const cen = ps => ps.length ? [ps.reduce((s, p) => s + p[0], 0) / ps.length, ps.reduce((s, p) => s + p[1], 0) / ps.length] : null
+    const ca = cen(joins.a), cb = cen(joins.b), d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
+    if (ca && cb) { const srcC = dir === 'a2b' ? ca : cb, snkC = dir === 'a2b' ? cb : ca; if (!(d(tFirst, srcC) < d(tFirst, snkC) && d(tLast, snkC) < d(tLast, srcC))) err(`${la}: trunk flow (first->last) does not run from the source taps to the sink taps (reversed direction?)`) }
+    L.__sw = L.trunk.sw; L.__as = Math.max(0, ...L.arrows.map(a => a.size || 0)); L.__dash = L.trunk.dash
+  }
+  const P = X.lines.find(l => l.a['data-role'] === 'payload')
+  if (P) {
+    if (widest.role && widest.role !== 'payload') err(`${at}: the widest member (${widest.w} bit) is on a ${widest.role} line; payload must carry the widest member`)
+    for (const L of X.lines) if (L !== P && L.__sw !== undefined && P.__sw !== undefined) {
+      if (!(P.__sw > L.__sw)) err(`${at}: payload stroke (${P.__sw}) must be thicker than companion stroke (${L.__sw})`)
+      if (!(P.__as > L.__as)) err(`${at}: payload arrowhead (${P.__as}) must be larger than companion arrowhead (${L.__as})`)
+      if (L.__dash === P.__dash && L.__sw === P.__sw) err(`${at}: payload and companion look the same`)
+    }
+  }
+  info.push(`${at}: ${X.lines.length} line(s), ${idxs.length} index(es)`)
 }

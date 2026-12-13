@@ -78,26 +78,63 @@ test('negative: a wire drawn to a terminal that is not an IR sink is rejected', 
   assert.ok(run(m).some(x => /t_b0mrq drawn to mrd.i1, which is not an IR sink/.test(x)))
 })
 
-// ---- interface bundles of the overview sheet
+// ---- overview sheet: shared buses with indexed taps (xbus) and checked links
 const ov = readFileSync(D + 'direct/overview.svg', 'utf8')
 const runOv = (o = ov) => checkSheets(mod, [o]).errors.filter(e => !/^coverage/.test(e))
+const bus = (svg, name) => { const i = svg.indexOf('<g class="xbus" data-xbus="' + name + '"'); assert.ok(i >= 0, 'bus ' + name); let j = svg.indexOf('<g class="xbus"', i + 10); if (j < 0) j = svg.length; return [i, j] }
+const inBus = (name, fn) => { const [i, j] = bus(ov, name); const part = ov.slice(i, j), mut = fn(part); assert.notEqual(mut, part, 'mutation had no effect'); return ov.slice(0, i) + mut + ov.slice(j) }
 
-test('positive: overview.svg interface bundles (24 ribbons) match the IR', () => {
+test('positive overview: 6 shared buses with taps, front chains and ports are consistent; with front+mem all 110 nets are covered', () => {
   assert.deepEqual(runOv(), [])
-  assert.equal((ov.match(/class="ifbundle"/g) || []).length, 24)
+  assert.deepEqual(checkSheets(mod, [front, mem, ov]).errors, [])
+  assert.ok((ov.match(/class="xbus"/g) || []).length >= 28)
+  assert.equal((ov.match(/class="tap" data-end="a"/g) || []).length, 4 * 11)
 })
-test('negative overview: missing member (wb[2] without wb_gnt)', () => {
-  const o = ov.replace(/<g data-if-member="wb_gnt" data-net-id="t_b2wbg"[^>]*\/>/, '')
-  assert.notEqual(o, ov); assert.ok(runOv(o).some(e => /t_b2wbg connects b2 and mwr but is not a member/.test(e)))
+test('negative overview: wrong tap index (tap 2 of rd attached to bank 1 pins)', () => {
+  const o = inBus('rd', p => p.replace(/(data-end="a" data-index="2" data-pins=")b2\.mrq,b2\.mrqe/, '$1b1.mrq,b1.mrqe'))
+  assert.ok(runOv(o).some(e => /rd.*tap a\[2\]: tap pins b1.mrq,b1.mrqe but IR endpoints of index 2 are b2.mrq,b2.mrqe/.test(e)), runOv(o).join('\n'))
 })
-test('negative overview: wrong width, wrong direction, swapped index', () => {
-  let o = once(ov, 'data-net-id="t_b1mwb" data-from="b1.mwb" data-to="mwr.i1" data-width="560"', 'data-net-id="t_b1mwb" data-from="b1.mwb" data-to="mwr.i1" data-width="56"')
-  assert.ok(runOv(o).some(e => /declared width 56, IR 560/.test(e)) && runOv(o).some(e => /declared bits a2b/.test(e) === false || true))
-  o = ov.replace(/(data-net-id="t_b0rdg"[^>]*data-dir=")b2a"/, '$1a2b"'); assert.ok(runOv(o).some(e => /rd_gnt.*opposite direction/.test(e)))
-  o = once(ov, 'data-net-id="t_b1fill"', 'data-net-id="t_b2fill"'); assert.ok(runOv(o).some(e => /t_b2fill/.test(e)))
+test('negative overview: tap label shows the wrong index', () => {
+  const o = inBus('wb', p => p.replace(/(data-end="b" data-index="1"[^>]*>.*?<text class="tap-label"[^>]*>)\[1\]/, '$1[2]'))
+  assert.ok(runOv(o).some(e => /wb.*tap b\[1\]: tap label does not show index \[1\]/.test(e)))
 })
-test('negative overview: pin off the block edge, lines not distinguishable', () => {
-  let o = ov.replace(/data-ifbundle="ak\[0\]"([^>]*)data-pin-b="(\d+),(\d+)"/, (m, a, x, y) => 'data-ifbundle="ak[0]"' + a + 'data-pin-b="' + x + ',' + (Number(y) + 30) + '"')
-  assert.ok(runOv(o).some(e => /ak\[0\].*pin-b .* is not on the edge/.test(e)))
-  o = ov.replace(/ stroke-dasharray="9 5"/g, ''); assert.ok(runOv(o).some(e => /not distinguishable/.test(e)))
+test('negative overview: missing tap', () => {
+  const o = inBus('fl', p => p.replace(/<g class="tap" data-end="a" data-index="3"(?:(?!<g class="tap").)*?<\/g>/, ''))
+  assert.ok(runOv(o).some(e => /fl.*tap a\[3\]: missing/.test(e)))
+})
+test('negative overview: missing member and swapped member net', () => {
+  let o = inBus('rd', p => p.replace(/<g data-xmember="mrq" data-index="2"[^>]*\/>/, ''))
+  assert.ok(runOv(o).some(e => /mrq\[2\] missing/.test(e)))
+  o = inBus('ak', p => p.replace('data-net-id="t_b1ack"', 'data-net-id="t_b2ack"'))
+  assert.ok(runOv(o).some(e => /ack\[1\].*declared from/.test(e) || /t_b2ack/.test(e)))
+})
+test('negative overview: reversed direction (declared dir, and trunk drawn backwards)', () => {
+  let o = inBus('rd', p => p.replace('data-role="payload" data-dir="a2b"', 'data-role="payload" data-dir="b2a"'))
+  assert.ok(runOv(o).some(e => /declared b2a.*opposite direction/.test(e)))
+  o = inBus('rd', p => p.replace(/(<polyline class="trunk" points=")([^"]*)(" fill="none" stroke="#8e44ad" stroke-width="3.4")/, (m, a, pts, c) => a + pts.split(' ').reverse().join(' ') + c))
+  const e = runOv(o); assert.ok(e.some(x => /trunk has no arrowhead at its flow end|does not run from the source taps/.test(x)), e.join('\n'))
+})
+test('negative overview: reversed stub (arrowhead at the wrong end)', () => {
+  const o = inBus('ak', p => p.replace(/(<g class="tap" data-end="a" data-index="0"[^>]*>)<polyline class="stub" points="([^"]*)"/, (m, a, pts) => a + '<polyline class="stub" points="' + pts.split(' ').reverse().join(' ') + '"'))
+  assert.ok(runOv(o).some(e => /ak.*tap a\[0\]/.test(e)))
+})
+test('negative overview: payload must be the dominant stroke (companion thicker; widest member on the companion line)', () => {
+  let o = inBus('rq', p => p.replace(/stroke="#1f5fa8" stroke-width="1.5"/, 'stroke="#1f5fa8" stroke-width="4.5"'))
+  assert.ok(runOv(o).some(e => /rq.*payload stroke \(3.4\) must be thicker than companion stroke \(4.5\)/.test(e)))
+  o = inBus('rq', p => p.replace('data-role="payload"', 'data-role="TMP"').replace('data-role="companion"', 'data-role="payload"').replace('data-role="TMP"', 'data-role="companion"'))
+  assert.ok(runOv(o).some(e => /widest member \(200 bit\) is on a companion line|must be thicker/.test(e)))
+  o = inBus('rq', p => p.replace(/data-size="7"/g, 'data-size="14"'))
+  assert.ok(runOv(o).some(e => /payload arrowhead \(11\) must be larger than companion arrowhead \(14\)/.test(e)))
+})
+test('negative overview: wrong width and width label', () => {
+  let o = inBus('wb', p => p.replace('data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="560"', 'data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="56"'))
+  assert.ok(runOv(o).some(e => /mwb\[3\].*declared width 56, IR 560/.test(e)))
+  o = inBus('wb', p => p.replace('>mwb 560<', '>mwb 56<'))
+  assert.ok(runOv(o).some(e => /width label of mwb/.test(e)))
+})
+test('negative overview: external port link with a wrong pin, and FIFO link reversed', () => {
+  let o = inBus('mrd_o', p => p.replace('data-pins-b="top.mem_rd,top.mem_rd_v"', 'data-pins-b="top.mem_wr,top.mem_rd_v"'))
+  assert.ok(runOv(o).some(e => /mrd_o.*pins top.mem_wr,top.mem_rd_v but IR endpoints are top.mem_rd,top.mem_rd_v/.test(e)))
+  o = inBus('q0', p => p.replace('data-dir="a2b"', 'data-dir="b2a"'))
+  assert.ok(runOv(o).some(e => /q0.*opposite direction/.test(e) || /declared b2a/.test(e)))
 })

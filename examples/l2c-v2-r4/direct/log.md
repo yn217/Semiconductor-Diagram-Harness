@@ -74,3 +74,26 @@ Before-images are in `rounds/` (r3-mem-crossbar.png, r4-bank-before.png, r4-fron
 - overview.svg: meets "one page, interface level"; the memory ribbons still cross and the long ack/fill ribbons are hard to follow; requester/response FIFO IO is not drawn as nets.
 - front.svg: acceptable for request/response tracing. bank.svg: control and miss/refill paths remain dense; a re-floorplan is needed (not done). admission.svg: readable.
 - Unimplemented/NOT_CHECKED: orthogonality/crossings/overlaps in my checker; semantic meaning of nets; tab-pin geometry of repeated instances in the origin checker.
+
+# Round log, revision 3: overview.svg redesign (bus + indexed taps), 2 view rounds
+Before-image: `rounds/r5-overview-before.png` (24 ribbons, memory ribbons cross). After: overview.png, `rounds/r5-overview-final.png`.
+
+## Plan before drawing (interfaces, loops, shared resources)
+- Interfaces per bank k (payload direction, widths): rq (req 200, block to bank; full 1 back), rsp (rsp 144 + rspe 1, bank to block; rsp_gnt 1 back), rd (mrq 48 + mrqe 1 out; rd_gnt back), wb (mwb 560 + mwbv 1 out; wb_gnt back), fl (fill 520 + fillv 1 in; fqfull out), ak (ack 8 in). Front end per requester: port -> Req FIFO -> dispatch; reply -> Rsp FIFO -> port, plus NOT gates for req_rdy and rsp_v. External memory ports on the four memory blocks.
+- Shared: dispatch, response arbiter, mem read/write arbiter, fill/ack demux (one each). Loop: request -> bank -> rd/wb out -> mem -> fill/ack in -> bank -> response.
+- Concepts compared (sketch, structure differs): (A) stacked rows = banks, columns = interfaces, one shared bus bar per interface with index taps, block drops indexed; (B) ribbons per bank pair as before (rejected baseline: K4,4, 36 crossings); (C) two sided spine: front buses west of the banks, memory buses east. C needs taps to cross nearer bars (6 per bank on the memory side); A has none because every bar owns a column (payload bar left of the cells, companion bar right), blocks sit at the ends of their column. Chosen A.
+
+## Round 1 (concept A built, checked, viewed)
+- Finding (flow reads backwards): "solid = bank to block" made request/fill dashed and the 1-bit handshake carry the arrow. Change: roles replace line styles. Payload = the line with the widest member (thick, big arrowhead), companion = thin dashed small arrowhead; every stroke (trunk, each tap) ends in its own arrowhead in flow direction. Level: representation. Lesson: style encodes importance (payload vs handshake), the arrowhead encodes direction; never use the style for direction.
+- Finding (4x4 crossbar): replaced by bars and taps, 0 crossings between independent nets by construction (bipartite N x M on one sheet is non-planar; with banks as rows and interfaces as columns each bar sits in its own column). Level: representation. Lesson: when N identical units meet M shared blocks, draw the units as rows and each shared interface as a column bus with an indexed tap per row; block terminals get indexed drops.
+- Finding (external ports are text; FIFOs plain): requester ports, Req/Rsp FIFOs, ready/valid NOT gates and the four memory ports are real links (xbus without index) checked against the IR.
+## Round 2 (view of round 1)
+- Pay/companion drop labels overlapped ([3] against [0]): drop pitch 26 with a 36 px gap, comp drops placed at px+114. gnt labels shortened (clipped by next bar). Memory port labels moved beside the lines, pads widened, canvas widened (Ack demux was cut), pin names added inside dispatch/response blocks, empty panel space removed. Level: view/geometry. Lesson: allocate label width per column gap before choosing the pitch.
+
+## Checker (generic, scripts/check-direct-bundles.mjs, class xbus)
+Bus + indexed tap and plain link: members per index complete; IR source/sinks/width/direction; tap pins equal the IR endpoint of that index (wrong tap index fails); drawn pin on an edge of any box of the instance (multi-box instances such as the bank cells); stub ends on the trunk; arrowhead at the flow end of every stroke; trunk flow runs from source taps to sink taps; tap label shows its index; payload line holds the widest member and has strictly thicker stroke and larger arrowhead than companions; width labels. Tests: tests/direct-bundles.test.js (21 pass): wrong tap index, wrong tap label, missing tap, missing member, swapped member net, reversed dir, reversed trunk, reversed stub, companion thicker, payload on companion, bigger companion arrow, wrong width/label, wrong external pin, reversed FIFO link.
+Checker result: front+mem+overview L2C2: 0 errors, 110/110 nets covered.
+
+## Honest status (not self-approved)
+- Meets: payload direction obvious, no crossings, one indexed tap per bank, external ports and FIFOs checked.
+- Weak: block pins with several members (e.g. mrq + mrqe) share one drawn pin point per index (data keeps both, the picture shows one stroke); the dispatch/response blocks are tall with sparse interiors because the two requester chains set their height; width labels sit close to neighbouring bars (mwb/fill); bank cells show pin names only, not the internal block that owns the pin. RR pointer registers are not drawn here (mem.svg/front.svg). check-direct-svg.mjs was not run on this sheet (it is a bundle sheet).
