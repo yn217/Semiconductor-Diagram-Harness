@@ -73,22 +73,20 @@ const pinSides = (id, sideMap) => {
   return pins
 }
 
-// Symbol sizes depend on font advance, row count, shape padding and pin pitch.
-// Channel gaps and physical-area assumptions are separate inputs.
+// Match CMP-001: font advance plus compact padding, then enlarge only when
+// the selected pin pitch requires more room on a particular edge.
 function symbolSize(node, pins, pitch) {
   const count = (s) => pins.filter((p) => p.side === s).length
-  const span = (...s) => Math.max(...s.map(count)) * pitch + 24
-  const padding = node.type === 'fifo' ? 24 : 20
+  const extent = (...s) =>
+    2 * (Math.max(0, ...s.map(count).map((n) => ((n - 1) / 2) * pitch)) + 8)
+  const padding = 10 + (node.type === 'fifo' ? 8 : 0)
+  const textWidth = Math.max(width(node.label, 15), width(node.sub, 13)) + padding
+  // The prototype renders two centered lines with 15px and 13px glyphs.
+  // Keep the layout box just large enough for their actual line spacing.
+  const lineHeight = node.sub ? 39 : 20
   return {
-    w: Math.ceil(
-      Math.max(
-        width(node.label, 15) + padding,
-        width(node.sub, 13) + padding,
-        span('N', 'S'),
-        58,
-      ),
-    ),
-    h: Math.ceil(Math.max(node.sub ? 44 : 30, span('W', 'E'))),
+    w: Math.ceil(Math.max(textWidth, extent('N', 'S'))),
+    h: Math.ceil(Math.max(lineHeight, extent('W', 'E'))),
   }
 }
 function pinLocation(node, side, offset) {
@@ -120,7 +118,7 @@ function build(plan, gap, pitch, reverseOrder) {
     rows = Math.ceil(cells.length / columns)
   const dx = plan.channelX ?? gap,
     dy = plan.channelY ?? gap
-  const center = { x: 640, y: 390 }
+  const center = { x: plan.centerX ?? 640, y: plan.centerY ?? 390 }
   const inside = plan.inside ?? []
   const arrayWidth = size.w * columns + (columns - 1) * dx,
     arrayHeight = size.h * rows + (rows - 1) * dy
@@ -200,8 +198,28 @@ function build(plan, gap, pitch, reverseOrder) {
       }
     }
   }
+  if (plan.fan) {
+    for (const [key, f] of families) {
+      const hub = nodes[f.hub]
+      const side = sideMap[key]
+      const horizontal = isHorizontal(side)
+      const hubCenter = horizontal ? hub.x + hub.w / 2 : hub.y + hub.h / 2
+      const pinGroup = pins.get(f.hub).filter(pin=>cells.includes(pin.partner))
+      for(const pin of pinGroup) {
+        const cell = nodes[pin.partner]
+        const cellCenter=horizontal ? cell.x + cell.w / 2 : cell.y + cell.h / 2
+        if(plan.fan==='all' || Math.abs(cellCenter-hubCenter)>gap*.36) {
+          pin.side=horizontal ? (cellCenter<hubCenter?'W':'E') : (cellCenter<hubCenter?'N':'S')
+        }
+      }
+    }
+  }
   const portPositions = {}
-  for (const [, f] of families) nodes[f.hub].longSide = opposite(sideMap[f.key])
+  for (const [, f] of families) {
+    const counts=Object.fromEntries(cardinal.map(side=>[side,0]))
+    for(const p of pins.get(f.hub))counts[p.side]++
+    nodes[f.hub].longSide = [opposite(sideMap[f.key]),...cardinal].sort((a,b)=>counts[b]-counts[a])[0]
+  }
   for (const [id, entries] of pins) {
     for (const side of cardinal) {
       const axis = isHorizontal(side) ? 'x' : 'y',
@@ -239,22 +257,18 @@ function build(plan, gap, pitch, reverseOrder) {
   })
   const W = Math.max(700, ...Object.values(nodes).map((n) => n.x + n.w + 36))
   const H = Math.max(445, ...Object.values(nodes).map((n) => n.y + n.h + 32))
-  const groups = Array.from(
-    new Set(cells.map((_, i) => Math.floor(i / columns))),
-  ).map((row) => {
-    const members = cells
-      .slice(row * columns, (row + 1) * columns)
-      .map((id) => nodes[id])
-    const x = Math.min(...members.map((r) => r.x)) - 12,
-      y = members[0].y - 28
-    return {
-      label: row === 0 ? intent.arrayLabel : '',
-      x,
-      y,
-      w: Math.max(...members.map((r) => r.x + r.w)) - x + 12,
-      h: size.h + 43,
-    }
-  })
+  const members = cells.map((id) => nodes[id])
+  const groupX = Math.min(...members.map((r) => r.x)) - 12
+  const groupY = Math.min(...members.map((r) => r.y)) - 28
+  const groups = [
+    {
+      label: intent.arrayLabel,
+      x: groupX,
+      y: groupY,
+      w: Math.max(...members.map((r) => r.x + r.w)) - groupX + 12,
+      h: Math.max(...members.map((r) => r.y + r.h)) - groupY + 12,
+    },
+  ]
   return {
     scope: 'compact-floorplan',
     title: intent.title,
@@ -453,6 +467,7 @@ function check(layout, endpointErrors) {
     shapeVariation,
     aspect: +(layout.W / layout.H).toFixed(2),
     peakDensity: Math.max(...Object.values(local).map((s) => s.size)),
+    crowdedTiles:Object.values(local).filter(s=>s.size>=4).length,
   }
 }
 
@@ -460,8 +475,8 @@ fs.mkdirSync(output, { recursive: true })
 const evaluation = {}
 for (const plan of intent.plans) {
   const candidates = []
-  for (const gap of [88, 112, 138])
-    for (const pitch of [15, 18])
+  for (const gap of plan.gaps ?? [88, 112, 138])
+    for (const pitch of plan.pitches ?? [15, 18])
       for (const clearance of [9, 15])
         for (const reversed of [false, true]) {
           const layout = build(plan, gap, pitch, reversed)
