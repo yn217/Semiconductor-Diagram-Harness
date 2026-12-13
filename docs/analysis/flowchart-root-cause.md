@@ -130,3 +130,50 @@
 ## 8. ClaudeへのIssue要求
 
 実装追跡Issue: [#32](https://github.com/yn217/Semiconductor-Diagram-Harness/issues/32)。まず (1) 全Net意味グラフをView filteringから独立させる設計、(2) 構造解析をLayout candidate generationにつなぐ契約、(3) resource-roleを含むIR source traceability、(4) image-only reviewer readbackとIR照合、の実装案と互換影響を合意する。配置・配線の重み調整や個別L2座標編集は、この根本層の計画後に評価する。
+
+## 9. Diagram Planning / AI直接作図の追加実験（2026-12-13）
+
+開始時にGitHubで確認した調整状況: Issue #32はopenで、この分析に対する実装要求として全Net意味graph保持、構造的に異なるfloorplan比較、fixture/AI/RTL由来区別、image-only readback、L2以外への再現を受入条件にしている。PR #33（Agent Core仕様）とIssue #34もopenで、いずれも仕様/実装未完了。PR #33はCircuit Understanding Gateと自律再計画を要求するが、Diagram Planningをplacement APIへ結ぶ汎用View/constraint schemaはまだ独立の受入対象ではないため、Issue #32との統合が必要。
+
+### 同一L2C-1 Circuit IRに対する方式比較
+
+入力は `samples/results/L2C/circuit.json`、revision `L2C-1`、SHA-256 `74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3`。以下は同一モジュール階層とNet集合を基準にした調査だが、図面目的・表示抽象度が違う比較は品質の優劣を決める同条件ベイクオフではない。
+
+| 方式 | 実験 | 正確性証跡 | 画像レビュー／結果 | 何を切り分けたか |
+|---|---|---|---|---|
+| 現行Engine自動配置 | top-level 14 resource / 22 Netを `--auto` 生成 | 21候補はすべて画像描画前に失敗。主に`cmd1`/`cmd3`のroute失敗、一候補で`ret`/`mem`の重なり。 | 比較画像なし。良し悪しの視覚判定は不可能。 | 現行配置・配線パイプラインがこの複雑な接続を実行可能な配置にできない事実。処理順が見た目をどう作るかはこのrunだけでは評価不能。 |
+| Diagram Planを先に書き、CodexがSVG描画 | top-level overview。14資源、22 Netを4 indexed family＋6 singletonで表現。 | 22/22 NetをMember mapで一対一対応。Bundleは表示上の抽象で、電気的分岐ではない。 | 独立画像のみレビューは「概要図として条件付き受入」。Request/RefillはArray境界で止まり、Bank側portの接続は対応表を読む必要あり。詳細図としては不合格。 | 表示抽象度を選ぶ工程で線の過密を減らせる。ただし完全な個別接続図の代替ではなく、トップ階層の接続を読むには表を併読する必要がある。 |
+| Circuit IRから直接SVGを記述 | Bank module内の9 instances / 19 Nets、ReadHit/ReadMissRefill/DirtyEviction overlay | endpoint IDの全数対応、直交経路、宣言したinstance境界へのterminal座標を検査。これはID・座標検査のみで、短絡なし、端子順、RTL/プロトコル正確性の証明ではない。 | 更新後画像を別の画像専用Reviewerが確認。条件付き受入の説明図草案だが、fillとrefill/returnが交差し接続有無が曖昧。`@rsp`/`@cmd`は名前付きだが行先は図外。設計用として不合格。 | 手で表現と幾何を決めても19 Netの一覧描画だけでは読解性を得られない。直接SVGの利点・汎用性も未証明。 |
+| AI構想＋現行Engine実行（Hybrid） | top-levelの同じPlan v2をproduction CLI/placementへ渡す | Plan内のbundle semantics、scope、symbol evidenceはplacement schema/APIの入力契約にない。CLIはDiagram Planを受け取らず、View bundleを保持する実行モデルもない。 | validな同目的・同表示のEngine画像を生成できず、視覚比較不能。 | Planが自然言語やJSONにあるだけではEngineの配置構想へ届かない。plan→placementの実行adapterが未実装。 |
+
+再現コマンド、候補画像、review、source auditは [`samples/astra/l2-diagram-planning/`](../../samples/astra/l2-diagram-planning/) に保存した。比較の詳細は [`comparison-v2.md`](../../samples/astra/l2-diagram-planning/comparison-v2.md)、直接描画Bankのレビューは [`detail-v1-review.md`](../../samples/astra/l2-diagram-planning/detail-v1-review.md) を参照。
+
+### 結果の解釈
+
+この実験で「AIが回路図を設計できる」とは結論しない。直接図はLLMが作図意図と座標を記述した候補だが、既存Agent Coreの自律実行ログではなく、固定座標・固定pathを含むCodex作成スクリプトである。Engine候補は画像を出さず、overviewとBank detailは目的・抽象度が異なるため、3方式の見た目を同じ問題の勝者選定として比較できない。
+
+ただし、次の境界は実証された。
+
+1. `Circuit IR → placement → router`だけでは、同じNet集合をどの階層/抽象度で見せるか表現できない。Diagram Planningが担うべき「誰に何を伝え、何をbundleまたは展開するか」がproduction APIに接続されていない。
+2. 直接描画でも回路要素を矩形化しNetを各pathとして列挙するだけなら、作図者側に表現選択・資源関係・route corridorの同時設計が必要。座標自由度だけでフローチャート的な発想は消えない。
+3. topology bijectionは図面の読みやすさや回路意図の正しさを保証しない。画像のみReviewerが読み取ったendpoint/共有/並列/feedbackを、IRから独立に照合する品質段階が引き続き必要。
+4. control wire非表示と制御依存の消去を分離する根本要求は、現行 `visible()` がdata/addressのみを返し、placer/structureがそのフィルタを使うコードからも確認できる。隠したcontrol依存をfloorplanへ入れる対照画像はまだ作っておらず、視覚効果の因果実験は未完了。
+
+### 5段階原因の更新判定
+
+| 段階 | 現在の証拠 | 判定 |
+|---|---|---|
+| 1 Circuit IR | synthetic fixtureの限界、source/assumption不足、resourcesとprocessing conceptsの混同可能性は確認済み。L2C-1についてはNet経路の正誤を独立したRTL/仕様Goldenと照合していない。 | **問題候補、原因帰属は未確定。** 仕様/RTL出典付きGoldenと、AI理解結果の独立回路レビューが必要。 |
+| 2 View Planning | production pathに目的・抽象度・bundle member mapping・detail drilldownの契約がない。直接planは概念を保持できるがproduction engineに渡せない。 | **Diagram Planning欠落を確認。** View選択が処理順配置と分離されていない。 |
+| 3 Layout Planning | control依存除去、DAG longest-rank列、構造認識結果未使用をコードで確認。 | **直接的な実装原因として最も強い。** 構造の異なるcandidate生成・選択が必要。 |
+| 4 Executor/Renderer | EngineはPlanを受けず、generic switch/computeは矩形寄り。直接SVG候補もroute交差・外部port visibilityに失敗。 | **制約要因だが単独原因ではない。** 直接描画もplanning qualityなしでは十分でない。 |
+| 5 Validator/Reviewer | endpoint対応やHard Gateはreadback可読性と表現抽象度を検査しない。独立画像reviewでは今回も残留問題を指摘。 | **品質合格の検出漏れを確認。** connectivity PASSとdiagram usabilityを別statusにすべき。 |
+
+### 次に必要な比較実験
+
+- 同一IR・同一view・同一scopeで、(A)現行Engine、(B)表現方法を選ぶDiagram Plan＋固定座標の直接Executor、(C)同Planを受け取るproduction Engine adapterを比較する。各方式でrender可能な場合のみ、画像品質を比較する。失敗前のEngine candidateは視覚比較に混ぜない。
+- 固定座標を使わず、Bank array/共有resource anchor/route zone/端子方向の**相対制約**だけでL2とDMAまたはNoCを構想し、同じplan executorが扱えるか試す。L2専用座標や回路名に基づく分岐を入れない。
+- 既存Net graphを固定したまま、symbol mapだけを変えるC実験、同じlayoutでcontrol依存をsemantic graphに戻すE実験、目的の違うoverview/detail/operationのView実験を個別に行い、IR・View・Layout・Renderer要因を混ぜない。
+- Reviewerには画像だけを渡し、主要resource・共有・bank index・parallelism・feedback・外部endpointを読み戻させる。別工程でreadbackをCircuit IR/仕様と照合する。
+
+これらは未実施であり、今回の直接描画結果をもって汎用Diagram Architect、Visual Planner、production planning supportが存在すると扱わない。
