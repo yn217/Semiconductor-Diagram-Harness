@@ -15,6 +15,7 @@ import {
 import { join } from 'node:path'
 import {
   inspect,
+  project,
   hash,
   json,
   check,
@@ -502,22 +503,34 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
   const opIr = JSON.parse(readFileSync(operationFile, 'utf8'))
   validate('operation_ir', opIr)
   const circuit = read(baseDir, 'circuit.json')
-  const layout = read(baseDir, 'layout.json')
+  const rootLayout = read(baseDir, 'layout.json')
   const placement = read(baseDir, 'placement.json')
-  const diagram = readFileSync(join(baseDir, 'diagram.svg'), 'utf8')
+  const moduleId = opIr.module_id
+  const moduleScoped = moduleId !== circuit.top_module_id
+  const module = circuit.modules.find((m) => m.id === moduleId)
+  check(module, 'Operation IR module missing from Circuit IR: ' + moduleId)
+  const modulePrefix = 'modules/m-' + Buffer.from(moduleId).toString('hex')
+  const layout = moduleScoped ? read(baseDir, modulePrefix + '.layout.json') : rootLayout
+  const diagram = readFileSync(join(baseDir, moduleScoped ? modulePrefix + '.svg' : 'diagram.svg'), 'utf8')
   check(opIr.circuit_revision === circuit.revision && opIr.circuit_hash === hash(json(circuit)), 'Operation IR circuit provenance mismatch')
   const layoutHash = hash(json(layout))
   const diagramHash = hash(diagram)
   if (opIr.base_layout_hash) check(opIr.base_layout_hash === layoutHash, 'Operation IR layout provenance mismatch')
   if (opIr.base_diagram_hash) check(opIr.base_diagram_hash === diagramHash, 'Operation IR base diagram provenance mismatch')
-  const spec = parseView(viewOf(baseDir))
-  const source = inspect(circuit, placement)
+  const spec = moduleScoped ? { mode: 'detail', expand: [] } : parseView(viewOf(baseDir))
+  const source = moduleScoped ? project(module) : inspect(circuit, placement)
   const top = planView(circuit, source, spec)
   const drawn = render(top, layout)
   const reconstructed = svg(drawn)
   check(reconstructed === diagram, 'saved base cannot be replayed exactly; regenerate base with this renderer')
   const requestedControl = [...new Set(opIr.events.flatMap((e) => e.control_net_refs))]
-  const controlRoutes = routeControlOverlay(top, layout, placement, requestedControl)
+  const modulePlacement = moduleScoped
+    ? {
+        centers: Object.fromEntries(Object.entries(layout.node_rects).map(([id, r]) => [id, [r.x + r.w / 2, r.y + r.h / 2]])),
+        pins: placement.modules?.[moduleId]?.pins ?? {},
+      }
+    : placement
+  const controlRoutes = routeControlOverlay(top, layout, modulePlacement, requestedControl)
   const overlayLayout = { ...layout, control_routes: controlRoutes }
   const overlayOp = {
     schema_version: '0.1', id: opIr.id, operation: opIr.id,
@@ -543,7 +556,7 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile) {
   writeFileSync(join(outDir, 'manifest.json'), json({
     schema_version: '0.1', mode: 'frozen-overlay', circuit_hash: opIr.circuit_hash,
     base_layout_hash: layoutHash, base_diagram_hash: diagramHash,
-    operation_ir_hash: hash(json(opIr)), overlay_hash: hash(overlaySvg),
+    operation_ir_hash: hash(json(opIr)), overlay_hash: hash(overlaySvg), module_id: moduleId,
     placement_recomputed: false, view: viewOf(baseDir) ?? null,
   }), { flag: 'wx' })
   return 'PASS'

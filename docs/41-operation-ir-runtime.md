@@ -16,7 +16,7 @@ The trace is tool-neutral JSON with `id`, optional `timebase`, and `events`. Eac
 node harness/cli.js overlay RUN_DIR OUT_DIR OPERATION_IR.json
 ```
 
-This path reuses the saved `circuit.json`, `placement.json`, `layout.json`, and `diagram.svg`. It reconstructs the SVG using the saved layout and requires a byte-identical base rendering before adding an overlay. It does not rerun placement or visible-net routing. Only control nets referenced by the Operation IR are routed as a temporary overlay layer against the frozen blocks and visible routes; these paths are not written into or used to modify the saved base layout. The output records hashes for the actual base used. Event instance references receive a numbered marker; event time and state values appear in the overlay caption. State-only events are supported.
+This path reuses the saved `circuit.json`, `placement.json`, `layout.json`, and `diagram.svg` for the top module. For a child `module_id`, it reuses that module's saved `modules/m-<hex>.layout.json` and `.svg`. It reconstructs the selected base with the saved geometry and requires byte-identical SVG output before adding an overlay. It does not rerun placement or visible-net routing. Only control nets referenced by the Operation IR are routed as a temporary overlay layer against the frozen blocks and visible routes; these paths are not written into or used to modify the saved base layout. The output records hashes for the actual base used. Event instance references receive a numbered marker; event time and state values appear in the overlay caption. State-only events are supported.
 
 The legacy `operations.json` / overlay path remains compatible.
 
@@ -26,5 +26,5 @@ After `validate` in an `agent` session, the Designer may call the `operation_ove
 
 ## Current limits
 
-The generic trace compiler and frozen renderer do not infer a simulator's signal mapping. A project must provide a bindings crosswalk. A requested hidden control net must be routable against the saved geometry or the overlay fails explicitly. The current milestone proves trace-to-IR compilation, fixed-layout rendering, and the Agent Core tool path. NoC/DMA simulator trace mappings and end-to-end operation evidence remain outstanding.
+The generic trace compiler and frozen renderer do not infer a simulator's signal mapping. A project must provide a bindings crosswalk. A requested hidden control net must be routable against the saved geometry or the overlay fails explicitly; hidden controls on module boundary ports without saved route anchors are not yet supported. The current milestone proves trace-to-IR compilation, fixed-layout top- and child-module rendering, and the Agent Core tool path. NoC/DMA model-trace mapping and an end-to-end second-complex-circuit demonstration remain outstanding.
 

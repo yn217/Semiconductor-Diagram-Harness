@@ -72,3 +72,32 @@ test('reject an unmapped trace resource instead of guessing', () => {
   assert.equal(result.status, 1)
   assert.match(result.stderr, /unresolved instance source ref unknown/)
 })
+
+test('render a submodule Operation IR on the exact saved hierarchical base', () => {
+  const base = join(root, 'tile-base')
+  const generated = cli('generate', 'examples/tile', base)
+  assert.equal(generated.status, 2, generated.stderr)
+  const prefix = 'modules/m-6d616350697065'
+  const baseSvg = readFileSync(join(base, prefix + '.svg'), 'utf8')
+  const trace = join(root, 'tile-trace.json'), bindings = join(root, 'tile-bindings.json')
+  writeFileSync(trace, JSON.stringify({
+    id: 'macpipe-cycle', timebase: 'cycle', events: [
+      { id: 'multiply', time: 2, kind: 'transfer', instances: ['mul'], signals: ['prod'], label: 'Multiplier produces partial product' },
+    ],
+  }))
+  writeFileSync(bindings, JSON.stringify({
+    module_id: 'macPipe', instances: { mul: 'mul' }, nets: { prod: 'prod' }, ports: {},
+  }))
+  const irFile = join(root, 'tile-operation-ir.json')
+  const compiled = cli('operation-ir', base, trace, bindings, irFile)
+  assert.equal(compiled.status, 0, compiled.stderr)
+  const out = join(root, 'tile-operation-overlay')
+  const rendered = cli('overlay', base, out, irFile)
+  assert.equal(rendered.status, 0, rendered.stderr)
+  const manifest = json(join(out, 'manifest.json'))
+  assert.equal(manifest.module_id, 'macPipe')
+  assert.equal(manifest.placement_recomputed, false)
+  assert.equal(readFileSync(join(base, prefix + '.svg'), 'utf8'), baseSvg)
+  assert.match(readFileSync(join(out, 'overlay.svg'), 'utf8'), /data-net="prod"/)
+  assert.ok(readFileSync(join(out, 'overlay.png')).length > 0)
+})
