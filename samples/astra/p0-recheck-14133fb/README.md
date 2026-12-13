@@ -25,6 +25,8 @@ The three generation commands each exit 2 (`BLOCKED`), not PASS. Their validator
 
 ## Results
 
+Detailed independent visual findings for the preserved PNGs are recorded in [visual-review.md](visual-review.md).
+
 | Circuit | Visual inspection | Positive Hard Gate | Deliberate SVG defect | Defective SVG result |
 |---|---|---:|---|---:|
 | Vector MAC | Four lanes and reduction are structurally clear. The shared coefficient is a long vertical trunk through every lane; its branch meaning still merits review. | LEGAL | Hide `net-sum` by setting its group opacity to zero. | **LEGAL** |
