@@ -125,6 +125,7 @@ node --test tests/*.test.js
 - [MCS1 multichannel subsystem proposal](samples/astra/multiclock-noc/README.md) — 階層・帯域・CDC・フロー制御を含む評価用設計契約。承認済み仕様や生成図ではない。
 - [MCS1 階層Circuit IR](samples/astra/multiclock-noc/circuit.json) — 7階層モジュール、239本のNetを構造検査済み。現状は自動配置・配線が失敗するため、生成図や視覚品質PASSはない。
 - [MCS1 CLI生成レビュー](samples/astra/multiclock-noc/generation-review-2026-12-13.md) — 21候補の失敗、再現コマンド、対象IR hash、未検査規則を記録。
+- [HostBridge単体図の視覚レビュー](samples/astra/multiclock-noc/hostbridge-visual-review-2026-12-13.md) — 生成PNG/SVG、検査状態、余白と制御経路表示の限界を記録。
 - [親境界マップ](samples/astra/multiclock-noc/hierarchy-boundary-map.json) — 親Circuitの境界Netと全インスタンスポートの機械監査。
 - [FIFOモジュール内部マップ](samples/astra/multiclock-noc/fifo-module-maps.json) — 非同期/同期FIFO再利用定義の端子・Net対応監査。HostBridge子マップ内で4個を結合済みだが、MCS1全体には未elaborate。
 - [HostBridge内部マップ](samples/astra/multiclock-noc/hostbridge-internal-map.json) — 4個の非同期FIFOとVC選択・Local入出力アダプタを56本のNetで接続。NOC3内部と完全なMCS1 Circuit IRは未完成。

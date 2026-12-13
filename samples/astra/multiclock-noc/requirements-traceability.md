@@ -22,13 +22,13 @@
 | Acceptance item | Result | Evidence/gap |
 |---|---|---|
 | Independent protocol review | NOT CHECKED | No independent reviewer has accepted the Local adapter, N/E credit boundary, or selected output RR policy. |
-| Router/VC boundary mapping | PARTIAL | `contract-v0.2.md` defines Local ready/valid and N/E credit semantics; complete parent/child port bindings are absent. |
-| Full resource and Net inventory | PARTIAL | `hierarchy-boundary-map.json` maps 40 parent nets/86 endpoints. FIFO, HostBridge and ResetController child maps are audited; `noc3-internal-map.json` covers 24 instances/96 Nets/247 endpoints. Protocol behavior remains abstracted and the separate modules are not yet elaborated into one complete subsystem Circuit IR. |
+| Router/VC boundary mapping | PARTIAL | Parent and child port bindings are assembled and pass nested endpoint inspection; behavior remains proposed and independent protocol review is outstanding. |
+| Full resource and Net inventory | PARTIAL | `circuit.json` assembles 7 module definitions and 239 Nets; nested endpoint inspection passes. FIFO, HostBridge, ResetController and NOC3 maps retain their scopes; protocol behavior remains abstracted and independent review is outstanding. |
 | Combined event/cycle model | PARTIAL | OP01–10 cover selected isolated and composed paths; OP09/OP10 are not composed with the async FIFO model. |
 | Invariants | PARTIAL | Local FIFO and selected N/E credit invariants are checked; full subsystem conservation is not. |
-| Circuit IR and standard CLI views | FAIL | `circuit.json` passes nested module/endpoint inspection; standard auto generation fails with no feasible placement. No SVG/PNG/layout exists and all 186 rule results are NOT_CHECKED. See `generation-review-2026-12-13.md`. |
-| Independent visual review | NOT CHECKED | There is no MCS1 rendered diagram to review. |
+| Circuit IR and standard CLI views | FAIL | Full `circuit.json` passes nested inspection, but auto generation fails with no feasible placement. A HostBridge-only view renders BLOCKED (122 NOT_CHECKED); NOC3-only generation fails. There is no full MCS1 SVG/PNG/layout. See `generation-review-2026-12-13.md`. |
+| Independent visual review | PARTIAL | A HostBridge-only data-path image has a separate visual review; no full MCS1 image exists to review. |
 
 ## Decision
 
-MCS1 remains a useful synthetic design contract and model-development target, but it is not a complete complex-diagram sample yet. Do not report a generated diagram, Hard Gate pass, visual pass, or protocol acceptance. The assembled `circuit.json` passes nested structural inspection, but the standard auto placer/autorouter fails on hierarchical routes. Fix hierarchy-aware route planning, verify module-to-module behavior and resource counts, integrate protocol checks, then rerun the exact IR through the standard CLI and independent image review.
+MCS1 remains a useful synthetic design contract and model-development target, but it is not an accepted complex-diagram sample yet. Do not report a full-system diagram, Hard Gate pass, visual pass, or protocol acceptance. The assembled `circuit.json` passes nested structural inspection, but full-system and NOC3 auto placement fail; the HostBridge-only image is BLOCKED and visually incomplete. Resolve routing, module behavior, resource counts and protocol checks, then rerun the exact IR through the standard CLI and independently review the complete image.

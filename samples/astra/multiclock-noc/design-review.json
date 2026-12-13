@@ -49,9 +49,9 @@
     {
       "id": "MCS-D07",
       "severity": "PARTIALLY_RESOLVED",
-      "finding": "MCS1 has separate audited parent and child maps for FIFOs, HostBridge, ResetController and NOC3, but there is no single elaborated subsystem Circuit IR and protocol-level equivalence remains unreviewed.",
-      "evidence": "hierarchy-boundary-map.json maps 40 parent Nets and all 86 parent instance ports. fifo-module-maps.json audits async_fifo16x64 and sync_fifo4x64 (31 internal Nets, 70 endpoints). hostbridge-internal-map.json maps four async_fifo16x64 instances, adapters and clock/reset distribution (9 instances, 56 Nets, 128 endpoints). reset-controller-map.json maps request merge and two reset-release synchronizers (2 definitions, 3 controller instances, 4 synchronizer instances, 38 endpoints). noc3-internal-map.json maps N/E per-VC FIFOs, ingress VC selection, input RR, route decode, independent output RR, crossbar, local VC path, N/E output credits and ingress credit-return pipes (24 instances, 96 Nets, 247 endpoints). Each child map has zero unconnected endpoints and Circuit schema PASS. NOC3 arbiter/decode/credit blocks and HostBridge adapters are behavioral abstractions; cross-map bindings are not elaborated into samples/astra/multiclock-noc/circuit.json. FIFO/HostBridge protocol review, reset behavior review, and NOC3 arbitration/credit equivalence remain open.",
-      "required": "Define and structurally audit the child module internals and reconcile every boundary port, repeated FIFO, per-VC path, clock/reset and crossbar connection in complete Circuit IR."
+      "finding": "The parent/child maps are assembled into a structurally valid hierarchical MCS1 Circuit IR, but behavioral abstractions and protocol-level equivalence remain unreviewed.",
+      "evidence": "hierarchy-boundary-map.json maps 40 parent Nets and all 86 parent instance ports. fifo-module-maps.json audits async_fifo16x64 and sync_fifo4x64 (31 internal Nets, 70 endpoints). hostbridge-internal-map.json maps four async_fifo16x64 instances, adapters and clock/reset distribution (9 instances, 56 Nets, 128 endpoints). reset-controller-map.json maps request merge and two reset-release synchronizers (2 definitions, 3 controller instances, 4 synchronizer instances, 38 endpoints). noc3-internal-map.json maps N/E per-VC FIFOs, ingress VC selection, input RR, route decode, independent output RR, crossbar, local VC path, N/E output credits and ingress credit-return pipes (24 instances, 96 Nets, 247 endpoints). build-mcs1-circuit.mjs assembles 7 definitions and 239 Nets; nested module references and all endpoints pass `inspect()`. NOC3 arbiters/decode/credit blocks and HostBridge adapters are behavioral abstractions; FIFO/HostBridge protocol review, reset behavior review, and NOC3 arbitration/credit equivalence remain open.",
+      "required": "Verify cross-module protocol behavior and resource counts, replace or expand behavioral abstractions where the design requirements need more detail, and retain separate structural, protocol, generation, and visual acceptance judgments."
     },
     {
       "id": "MCS-D08",
@@ -63,19 +63,19 @@
     {
       "id": "MCS-D09",
       "severity": "OPEN",
-      "finding": "The structurally assembled MCS1 Circuit IR has not produced a diagram through the standard harness.",
-      "evidence": "build-mcs1-circuit.mjs passes nested module/endpoint inspection, but `node harness/cli.js generate samples/astra/multiclock-noc runs/mcs1-structural-01 --auto` fails with no feasible placement. All 186 rule results remain NOT_CHECKED; no SVG/PNG, layout manifest or visual review exists. See generation-review-2026-12-13.md and runs/mcs1-structural-01/validation.json (local ignored run output).",
-      "required": "Fix hierarchical boundary route planning for the exact Circuit IR, regenerate base/detail/operation views, inspect Hard Gate output, and independently review rendered images."
+      "finding": "The full hierarchical MCS1 Circuit IR has not produced a diagram through the standard harness; the isolated HostBridge view is incomplete and blocked.",
+      "evidence": "build-mcs1-circuit.mjs passes nested module/endpoint inspection, but full MCS1 auto generation fails with no feasible placement. An isolated HostBridge top module renders, but validation is BLOCKED with 122/186 rules NOT_CHECKED. Its 64-bit data-only PNG is visually readable by path but sparse, omits handshake/control detail and has no acceptance pass. NOC3 isolated generation also fails with no feasible placement. Exact inputs and artifacts are in generation-review-2026-12-13.md and hostbridge-visual-review-2026-12-13.md.",
+      "required": "Resolve the NOC3 internal and parent-boundary route failures, provide the required control/detail and operation views, close MUST rule coverage, and independently review the full subsystem image."
     },
     {
       "id": "MCS-D10",
       "severity": "BLOCKER",
-      "finding": "All 21 automatic placement candidates fail to route at least one inter-module data path; 15 fail on the top-level host_rx_data boundary route.",
-      "evidence": "generation-review-2026-12-13.md records the exact Circuit IR hash, command, candidate failure distribution and structural inspection result. The current run has no feasible layout and therefore no visual evidence.",
-      "required": "Add hierarchy-aware route planning that carries a parent-boundary Net through child module ports and reserves a continuous legal route; rerun the exact IR and compare against a non-hierarchical complex circuit before treating the fix as general."
+      "finding": "The full hierarchy and isolated NOC3 both have no feasible automatic placement; failures occur on parent-boundary paths and NOC3 internal routes.",
+      "evidence": "generation-review-2026-12-13.md records full MCS1 21-candidate distribution (15 host_rx_data, 4 local_in_vc1_data, 1 local_out_vc0_data, 1 overlap) and isolated NOC3 21-candidate distribution (15 local_input_selected_data, 3 east_input_selected_data, 1 north_input_selected_data, 1 n_vc1_fifo_w_data, 1 overlap). HostBridge isolated render is BLOCKED, not a full-sample pass.",
+      "required": "Investigate hierarchy-aware parent-boundary routing and NOC3 internal channel placement separately; rerun the exact inputs and check a second non-NoC complex circuit before claiming a generic fix."
     }
   ],
-  "decision": "The original AFIFO/NOC5 gaps are resolved or narrowed by a synthetic contract and scoped reference-model cases, but this does not approve that contract. Keep MCS1 not-ready for approved Circuit IR until the full hierarchical port/Net map and independent protocol review are recorded. No diagram or quality PASS is claimed.",
+  "decision": "The original AFIFO/NOC5 gaps are resolved or narrowed by a synthetic contract and scoped reference-model cases, but this does not approve that contract. The assembled hierarchical Circuit IR passes structural inspection; MCS1 remains not-ready for protocol approval or diagram acceptance because NOC3/full-system placement fails and independent protocol review is incomplete. HostBridge-only output is BLOCKED with substantial MUST checks unverified. No full diagram or quality PASS is claimed.",
   "independent_review": {
     "status": "NOT_PERFORMED",
     "required": true
