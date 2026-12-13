@@ -212,7 +212,7 @@ connectivity.schema_version = 'proposal-0.4'
 connectivity.status = 'PARENT_BOUNDARIES_AUDITED_CHILD_INTERNAL_NETS_PENDING'
 connectivity.hierarchy_boundary_map = 'hierarchy-boundary-map.json'
 connectivity.interfaces = parentInterfaces
-connectivity.internal_pointer_net_candidates = internalPointerNets.map((net) => ({ ...net, scope: 'inside repeated async_fifo16x64 definition; not yet checked against internal module ports' }))
+connectivity.internal_pointer_net_candidates = internalPointerNets.map((net) => ({ ...net, scope: 'candidate mapping inside reusable async_fifo16x64 definition; module-level endpoints audited in fifo-module-maps.json, repeated parent-instance bindings remain pending' }))
 connectivity.derived_fields = derivedFields.map((net) => ({ ...net, status: 'derived from packed flit bit; not a separate parent net' }))
 connectivity.parent_boundary_audit = {
   source_revision: output.source_revision,
@@ -226,7 +226,7 @@ connectivity.parent_boundary_audit = {
     renamed_interfaces: [...parentAliases].map(([old_id, new_id]) => ({ old_id, new_id })),
     unclassified: unclassified.map((net) => net.id),
   },
-  child_internal_net_inventory: 'NOT_PRESENT',
+  child_internal_net_inventory: 'PARTIAL_FIFO_MODULE_DEFINITIONS_ONLY',
 }
 fs.writeFileSync(connectivityPath, `${JSON.stringify(connectivity, null, 2)}\n`)
 process.stdout.write(`${JSON.stringify(output.audit)}\n`)

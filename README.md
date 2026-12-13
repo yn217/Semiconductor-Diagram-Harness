@@ -120,3 +120,8 @@ node --test tests/*.test.js
 
 ## Astra開発・評価Goal
 - [複雑回路の評価・仕様改善・独立レビュー](docs/astra-goal-complex-diagrams.md) — Claudeの実装と分担し、評価サンプル、期待値、画像レビュー、修正要求を担当する。
+
+## Astra複雑回路評価の途中成果
+- [MCS1 multichannel subsystem proposal](samples/astra/multiclock-noc/README.md) — 階層・帯域・CDC・フロー制御を含む評価用設計契約。承認済み仕様や生成図ではない。
+- [親境界マップ](samples/astra/multiclock-noc/hierarchy-boundary-map.json) — 親Circuitの境界Netと全インスタンスポートの機械監査。
+- [FIFOモジュール内部マップ](samples/astra/multiclock-noc/fifo-module-maps.json) — 非同期/同期FIFOの再利用定義に対する端子・Net対応監査。FIFO定義はまだ親Circuitに未接続。
