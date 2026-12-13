@@ -1,0 +1,22 @@
+{
+  "renderer_source": "local harness files, byte-identical to origin/main 8a59010b66d24c9a681e4c7a4c39b48729492add",
+  "circuit_source_commit": "7db6dc70fee68006b1a4e4ccb353d70f0f5a9ed8",
+  "circuit_revision": "mcs1-hierarchical-proposal-0.1",
+  "module_id": "NOC3",
+  "base_layout_sha256": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03",
+  "checks": [
+    {
+      "id": "visible_data_path",
+      "net_ref": "east_transmit_flit",
+      "result": "RENDERED",
+      "exact_base_retained": true
+    },
+    {
+      "id": "hidden_credit_return",
+      "net_ref": "east_egress_credit_return",
+      "result": "REJECTED",
+      "error": "unknown, hidden or repeated net east_egress_credit_return"
+    }
+  ],
+  "scope": "Production renderer API capability probe only; no images or synthetic state claims."
+}
