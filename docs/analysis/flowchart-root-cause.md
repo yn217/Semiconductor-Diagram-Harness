@@ -402,3 +402,25 @@ PNGのみを別contextでreviewした初版では、direct viewは**Conditional 
 - 初版で検出したwire/block collisionは、色や端子文字の修正ではなく、read-request route gapとack回避経路の再配置で修正できた。一方、最終passはOverviewに限り、細部のticket routeをannotationへ抽象化した上での判定である。抽象化と個別Net表示の選択はView purposeに従い、詳細図で配線を隠してはならない。
 - Ticketはfanout data、releaseはhidden controlとして別の意味を持つ。制御線を隠す場合も、配置関係・状態管理資源の理解に必要なrelationshipが失われないView contractが要る。
 - 次のgeneric acceptanceは、同一PlanとIRからoverviewとexpanded detailを生成し、family/index/端点を可逆に展開し、個別route crowdingをplacementへfeedbackすること。個別図の座標調整や直接SVGだけでは自動的なDiagram Architect/Visual Plannerの実装を示せない。
+
+## 20. AXI4 4×4で多対多の5独立Channelを概要抽象化（2026-12-13）
+
+AXI4 4×4 synthetic fixtureにcoordinate-free PlanとDirect Plan overviewを追加した。source Circuit IRは`axi4x4-v1`、78 resources/181 Nets/40 top-level payload ports、SHA-256 `741661acfe086ba0dee9cb371b4d15a3ac982ad9fad655cf471ca310c95ead3d`。Plan rendererと成果は[`AXI4 overview`](../../samples/astra/axi4-crossbar-4x4/artifacts/direct-plan-overview/README.md)、既存Engine評価は[`baseline evaluation`](../../samples/astra/axi4-crossbar-4x4/artifacts/candidate-8a59010b/evaluation.md)。
+
+### 2D endpoint index表現の制限
+
+AW/AR/Wは4 Managersから4 targetsへ、B/Rは4 targetsから4 Managersへ接続する5つの4×4 relation matrix。80個のcross-target Netは全て独立している。1 Netがsource側array indexとsink側array indexを同時に持つ。現行Plan schema/validatorは、interface family内のmember `index`を重複不可とし、`member_index_endpoint`一端のindexと一致させるため、index 0..15を持つ単一familyとして4×4を表せない。Planを検証に通すためAW/AR/Wを各Manager 4-member row family、B/Rを各target 4-member column familyへ分割した。各memberにはsource/sink双方のarray id/indexを`endpoint_array_index_map`へ記録し、validatorは両endpointを実NetとArray indexに照合する。結果は20 family×4 member=80 Net。この構造はvalidator側の制約を避ける明示的workaroundであり、汎用の二次元Array契約ではない。次のcontractではtuple index `(manager,target)` または2軸のfamily-keyとmatrix glyphを定義し、Net IDから可逆展開できる必要がある。
+
+Plan matrixのsource endpoint/name/index/widthと全181 Netのpartitionを検査し、`check.mjs`のtargeted topology/reference-model checkerも`PASS_TOPOLOGY_AND_REFERENCE_MODEL_ONLY`。4 previous Planを含む5-fixture matrix validationもpassした。これらはsynthetic payload IR上の整合性であり、VALID/READY handshake、RTL、同ID response order implementation、unaligned width semantics、throughput/timingを証明しない。
+
+### Diagram overviewと独立レビュー
+
+Production auto placerは21 candidateすべてでroute/overlap failureしPNGを生成せず、既存`evaluation.md`のBLOCKED判定は維持される。別方式としてDirect SVGに5個のindexed 4×4 matricesを描いた。各点は独立top-level Net relation candidateであり、電気的join、同時grant、単一physical central crossbar instanceとして解釈しないと図中に記した。Manager/Target 0–3の反復resource groups、128/64-bit width差、6 resourceのDECERR groupを概要として表示し、Net ID/両endpoint indexはsidecarに保持した。非matrixの101 Netは図面では個別配線されずsidecar/資源要約にとどまる。
+
+別review contextでPNGのみの独立レビューを行い、**PASS as architecture overview**。5 channel familyの方向/幅/index、repeat group、target widthsと別DECERR pathが判読でき、重大な重なりなし。DECERRの細かい経路は文章要約であり、個別 arbitration、cycle behaviorやpixel-to-Net attachmentは見えない。これはoverview scopeに限る合格で、production Engineと同等scopeの比較でもなく、Operation overlay/detail図でもない。Reviewed PNG hash `89d314f7eccbfe342a17ddd42ba83ba7b185598925476f02afeed20e84ff5292`、レビューと画像は同artifact directoryに保存した。
+
+### 切り分けへの意味と残件
+
+- AXIの多対多関係はNoC/VMACの1D repeated arrayより明確な二軸identityを要求する。配列抽象化だけでなく、source/sink双方のindex keyとview上のmatrix表現を持つ必要が具体化した。
+- Direct overviewが画像化できても、Engineのrouting失敗を修正したことにはならない。配置/Routerが行列候補を物理配線にする能力、矩形boxと配線を協調配置する能力はBLOCKEDのまま。
+- 次の検証では同一Planからoverviewとdetailを生成し、5 channelの各Net/endpointをmatrix cellから可逆展開し、AW-order W association、per-target arbitration、ID return、width conversion、DECERRを別views/operationsで画像読解する。生の5 matricesだけで複雑回路のすべてを説明したとはしない。

@@ -29,3 +29,7 @@ The engine fails before rendering. Multiple W-router outputs from each manager a
 2. Preserve every manager-target member mapping and independent Net. No silent channel bundling or electrical joins.
 3. Independently review actual PNGs; report topology, protocol assumptions, hard-rule status, and visual readability separately.
 4. Add a full handshake/reference model before treating the fixture as protocol checked; keep width-adapter edge cases explicit.
+
+## Later representation-first overview (2026-12-13)
+
+A separate coordinate-free Plan and hand-authored overview were evaluated on the same fixed top Circuit IR. See [`direct-plan-overview`](../direct-plan-overview/README.md). The image-only architecture-overview verdict is PASS, but this does not change the production auto-placement result above: its CLI still generated no PNG. The direct matrix is a separate abstraction experiment, not proof that the production Engine can place or route this fixture, and it does not satisfy the detailed-operation acceptance items listed here.
