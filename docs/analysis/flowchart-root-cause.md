@@ -385,3 +385,20 @@ Planは`noc5v2-1`、14 instance/92 top-level Netの保存済みartifact Circuit 
 - 現在はSVGを直接構成した手作業scriptで、production Diagram Plan executorではない。Planはproduction rendererに配置/端子/route-zoneの構想を実行させていない。Diagram Architect/Visual Plannerの責務が汎用ハーネスで自動化された証拠ではない。
 - control viewはrole-level relation summaryであり、72本それぞれの物理wire表示ではない。crossbar matrixも選択可能素子の概念記号で、内部結線/VC muxingを表示しない。機械coverageとimage-only reviewを合わせてもRTL correctness、arbitration policy、deadlock/timing/physical correctnessを確定できない。
 - 次はNoCのcontrol/detail viewで各要求・grant・credit endpointを画像から辿れるかを別scopeで試し、Plan-guided production executorとの契約を定義する。あわせてDMA/AXIでも同一のarray abstractionを試し、NoC固有の図手書きによる成功を汎用性と混同しない。
+
+## 19. DMA2で並列Channelと共有Read/Write資源をOverview化（2026-12-13）
+
+NoC5に続き、DMA2 fixtureのcoordinate-free Planを参照して直接作図した。2本のChannel rowを明示し、各ChannelのDescriptor queue、AGU、Stream、Retire、Done endpointをindexごとに並べ、共用Read fabricとWrite fabricを個別の資源として表示した。ticketのfanoutはStreamとRetireへ点線で示し、2本のrelease control Netは個別endpointをsidecarに残してrelation summaryにした。図・renderer・sidecar・レビューは[`DMA2 direct overview`](../../samples/astra/dma2-7db6dc7/artifacts/direct-plan-overview/README.md)。
+
+### 接続照合と独立画像レビュー
+
+入力Circuit IRは`DMA2-1`、18 instances/20 Net（18 data、2 control）、SHA-256 `394fdb406f494544b141b6b61cc7569213799e023f36bfcfe5c5b6fe94015a9e`。Plan validatorはresource/array/index/Net mappingについてpass。独立rendererは全20 Netを一度ずつカバーし、両Channelのdescriptor、read request、ticket fanout、read data、write beat、write ack、completion、releaseのendpoint対を追加確認した。これはsidecarとCircuit IRの照合であり、pixel端点・protocol・RTL correctnessの証明ではない。
+
+PNGのみを別contextでレビューしたところ、direct viewは**Conditional PASS as architecture overview**、production base previewは**Conditional PASS as Engine detail**。Channel 0/1と共有fabricは双方で読み取れる。direct viewはticket fanoutを明示できたが、中央の戻り/ack経路が交差・近接し、labelから個別endpointへの帰属に時間がかかる。Engine viewは資源/幅をより多く記載するものの、中央配線が密でticket fanoutとackの意味が追いにくい。両者は別scopeで同等条件比較ではない。production fixtureの既存metricsは3,187px length、12 crossing、16 bend、14% fill、hard gate true、missing arrows 2で、Issue/Stream child viewはその実行で配置不能。これらmetricsは新しい直接作図に適用されない。
+
+### 横断可能な結論と残件
+
+- L2/NoCの同型Bank/Port arrayに対し、DMAでは「indexを保つ並列Channel」と「両Channelから共有されるread/write fabric」という異なる回路構造のsemantic groupingが可能だった。これはBank Array固有座標の再利用ではなく、Diagram Planが表すべき関係の候補である。
+- この直接作図はまだRouter先行の線交差問題を解消できていない。共有資源を宣言しても、資源間の個々の路線を配置・端子・channel corridorと同時に計画しなければ読みやすい図になるとは限らない。レビューで条件付き判定を維持し、画像を成功例として採用しない。
+- Ticketはfanout data、releaseはhidden controlとして別の意味を持つ。制御線を隠す場合も、配置関係・状態管理資源の理解に必要なrelationshipが失われないView contractが要る。
+- 次のgeneric acceptanceは、同一PlanとIRからoverviewとexpanded detailを生成し、family/index/端点を可逆に展開し、個別route crowdingをplacementへfeedbackすること。個別図の座標調整や直接SVGだけでは自動的なDiagram Architect/Visual Plannerの実装を示せない。
