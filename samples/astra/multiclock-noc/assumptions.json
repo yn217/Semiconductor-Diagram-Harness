@@ -1,0 +1,21 @@
+{
+  "schema_version": "proposal-1",
+  "status": "OPEN_ASSUMPTIONS",
+  "assumptions": [
+    {"id":"MCS-A01","value":"Synthetic 3-port N/E/Local corner router, 2 VCs, 64-bit flits, single-flit packets","basis":"NOC5 repository example narrowed only for a focused CDC integration case","approval":"not approved"},
+    {"id":"MCS-A02","value":"Host nominal 500 MHz; router nominal 1 GHz; independent phase","basis":"evaluation point, not measured requirements","approval":"not approved"},
+    {"id":"MCS-A03","value":"Four independent depth-16 x 64-bit async FIFO queues, one per direction and VC","basis":"supports exact per-VC credit capacity; area/latency tradeoff not reviewed","approval":"not approved"},
+    {"id":"MCS-A04","value":"Registered Gray pointers and two synchronization stages","basis":"common baseline from cited asynchronous FIFO design material; exact implementation/MTBF target unresolved","approval":"not approved"},
+    {"id":"MCS-A05","value":"Per-VC ordering is required; global order across VCs is not required","basis":"two independent virtual channels","approval":"not approved"},
+    {"id":"MCS-A06","value":"Host interface uses valid/ready; router credit/valid conversion is explicit in HostBridge","basis":"required integration contract; not present in current source IR","approval":"blocked"},
+    {"id":"MCS-A07","value":"No physical macro dimensions, placement coordinates, wire delay or MTBF are claimed","basis":"no process/PVT/CDC constraints provided","approval":"fixed evaluation limitation"}
+  ],
+  "unresolved": [
+    "Exact 64-bit flit field positions and whether the repository NoC input implicitly encodes valid.",
+    "Router Local credit vs backpressure polarity, width semantics, update edge and grant-to-data qualification.",
+    "FIFO memory implementation, standard/FWFT read mode, latency and simultaneous read/write behavior.",
+    "Reset assertion/deassertion and recovery when domains restart independently.",
+    "Clock jitter/phase envelope and required CDC MTBF target.",
+    "Whether four independent FIFOs are acceptable for area, latency and physical boundary placement."
+  ]
+}

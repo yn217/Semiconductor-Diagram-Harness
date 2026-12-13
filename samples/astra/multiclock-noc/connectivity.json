@@ -1,0 +1,31 @@
+{
+  "schema_version": "proposal-1",
+  "status": "INTERFACE_NETS_ONLY_INTERNAL_NETS_BLOCKED",
+  "clock_domains": [
+    {"id":"host","frequency_mhz":500,"relationship":"asynchronous to router"},
+    {"id":"router","frequency_mhz":1000,"relationship":"asynchronous to host; N/E links synchronous in this domain"}
+  ],
+  "nets": [
+    {"id":"host_tx_flit","kind":"data","width_bits":64,"source":"host.tx_data","sink":"HostBridge.host_vc_decode.flit","domain":"host"},
+    {"id":"host_tx_vc","kind":"control","width_bits":1,"source":"host.tx_vc","sink":"HostBridge.host_vc_decode.vc","domain":"host","status":"TBD until flit VC encoding is confirmed"},
+    {"id":"host_tx_valid","kind":"control","width_bits":1,"source":"host.tx_valid","sink":"HostBridge.h2r_vc*.write_enable","domain":"host","qualification":"valid && selected_vc_ready"},
+    {"id":"host_tx_ready","kind":"control","width_bits":1,"source":"HostBridge.ready_for_selected_vc","sink":"host.tx_ready","domain":"host"},
+    {"id":"h2r_vc0_data","kind":"data","width_bits":64,"source":"HostBridge.h2r_vc0.read_data","sink":"NOC3.Local.rx","domain":"router","crossing":"host-to-router async FIFO"},
+    {"id":"h2r_vc1_data","kind":"data","width_bits":64,"source":"HostBridge.h2r_vc1.read_data","sink":"NOC3.Local.rx","domain":"router","crossing":"host-to-router async FIFO"},
+    {"id":"router_local_back","kind":"control","width_bits":2,"source":"NOC3.Local.backpressure_or_credit","sink":"HostBridge.local_input_select","domain":"router","status":"exact semantics and polarity TBD; do not infer from the name"},
+    {"id":"router_local_tx","kind":"data","width_bits":64,"source":"NOC3.Local.tx","sink":"HostBridge.output_vc_decode","domain":"router"},
+    {"id":"router_local_grant","kind":"control","width_bits":2,"source":"NOC3.Local.grant","sink":"HostBridge.r2h_vc*.write_enable","domain":"router","qualification":"selected VC grant and selected queue not full"},
+    {"id":"router_local_credit","kind":"control","width_bits":2,"source":"HostBridge.per_vc_free_slots","sink":"NOC3.Local.credit","domain":"router","status":"credit encoding and return/update timing TBD"},
+    {"id":"r2h_vc0_data","kind":"data","width_bits":64,"source":"HostBridge.r2h_vc0.read_data","sink":"HostBridge.host_output_select.vc0","domain":"host","crossing":"router-to-host async FIFO"},
+    {"id":"r2h_vc1_data","kind":"data","width_bits":64,"source":"HostBridge.r2h_vc1.read_data","sink":"HostBridge.host_output_select.vc1","domain":"host","crossing":"router-to-host async FIFO"},
+    {"id":"host_rx_flit","kind":"data","width_bits":64,"source":"HostBridge.host_output_select.data","sink":"host.rx_data","domain":"host"},
+    {"id":"host_rx_valid","kind":"control","width_bits":1,"source":"HostBridge.any_output_queue_nonempty","sink":"host.rx_valid","domain":"host"},
+    {"id":"host_rx_ready","kind":"control","width_bits":1,"source":"host.rx_ready","sink":"HostBridge.host_output_select","domain":"host","qualification":"valid && ready advances exactly the selected VC read pointer"}
+  ],
+  "invariants": [
+    "For each async FIFO: accepted_writes - accepted_reads = occupancy, 0 <= occupancy <= 16.",
+    "For each output VC: available_credit + occupied_slots = 16; another VC cannot consume its credit.",
+    "For each VC, accepted sequence at source equals emitted sequence at sink, preserving order.",
+    "Pointer CDC carries registered Gray pointers through the approved synchronizer; flit data crosses only through FIFO storage."
+  ]
+}
