@@ -228,7 +228,7 @@ const memPad = (id, x, w, lines) => inst(id, 'top', 'box', x, PADY, w, 62, lines
 // per-label font override for pairBus text anchor: labels accept [member,x,y,text,anchor]
 // ------------------------------------------------------------------ title, parameters, legend
 title(S, 'L2C2 overview: 2 requesters, 4 identical banks, shared dispatch / response / memory blocks', 'Four dedicated nets per interface (one per bank, never time-shared): hollow bundle = 4 nets, strand [k] leaves to Bank k. Details: front.svg, mem.svg, bank.svg')
-S.text(W / 2, 70, 'Per bank: PA[7:6], 32 KiB 2-way. Arbiters and demuxes are round robin, one RR pointer register each (front.svg, mem.svg). Not modelled: memory READY, errors, coherence.', { size: 12, fill: '#333' })
+S.text(W / 2, 70, 'Per bank: PA[7:6], 32 KiB 2-way. Dispatch and arbiters: round robin, one RR pointer each; fill/ack demuxes route by bank bits (front.svg, mem.svg). Not modelled: memory READY, errors, coherence.', { size: 12, fill: '#333' })
 S.text(W / 2, 86, 'Inside a bank (bank.svg, not wires here): hit -> response; miss -> read cmd -> memory -> fill -> response; evicted line -> write-back, memory ack returns.', { size: 12, fill: '#333' })
 legend(S, BXL(2), ym(3) + 34, 2 * P - 12, { roles: ['payload', 'valid', 'back'], ifaces: ['rq', 'rsp', 'rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['inv', 'fifo', 'arb', 'demux'], bundle: true, short: true, names: { fe: 'front end' } })
 markNotation(S)
