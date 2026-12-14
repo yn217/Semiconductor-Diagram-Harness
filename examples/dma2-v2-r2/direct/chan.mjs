@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { canvas } from './lib.mjs'
 import { slimMux, legendUsed } from './symbols.mjs'
+import { flowSheet, FLOW_NOTES } from './flow.mjs'
 const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
 const mod = ir.modules.find(m => m.id === 'Chan')
 const OUT = (process.argv.find(a => a.startsWith('--out=')) || '--out=').slice(6)
@@ -144,13 +145,10 @@ const NOTES = {
     'Sheet 1/2 (this sheet): all 23 data and address nets. Selects and valids of the muxes are flag stubs (wires on sheet 2); on sheet 2 every mux data pin carries a flag to sheet 1. Block positions are identical on both sheets.',
     'rsplit: R beats by ID bit isDesc, descriptor beats to fetch (rd), data beats to rob (rr).   armux / awmux / wmux: descriptor or status path wins over the data path (select on sheet 2).'
   ],
-  flow: [
-    'Sheet 2/2 (this sheet): every control net except the declared omissions: tkv (ticket valid of rtick/wtick/ord), bvn (beat valid rob to wr), cidn (channel id constant), fb/rb/busy (busy to top).',
-    'Declared omissions: blocks without control nets (fork, rsplit) are on sheet 1 only.   hor: OR of the ticket-queue full flags stops issue; wdec/awdec return grant / accepted beat.'
-  ]
+  flow: FLOW_NOTES
 }
 for (const k of ['data', 'flow']) {
-  const { c } = sheet(k)
+  const c = k === 'flow' ? flowSheet() : sheet(k).c
   const ly = FBk(k) + 22
   c.sheetref(24, ly, [NOTES[k][0]]); c.text(24, ly + 16, NOTES[k][1], { size: 12 })
   legendUsed(c, 24, ly + 16 + 26, 1290)

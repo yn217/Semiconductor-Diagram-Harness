@@ -1,0 +1,328 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="830" viewBox="0 0 1340 830" font-family="Segoe UI, Arial, sans-serif"><rect width="1340" height="830" fill="#fff"/>
+<rect x="10" y="10" width="1320" height="810" rx="12" fill="#fff" stroke="#333" stroke-width="2.2"/>
+<text x="24" y="34" font-size="16" font-weight="700" text-anchor="start" fill="#222">sketch v2</text>
+<g data-inst="fetch" data-symbol="module" data-bbox="290,96,180,110">
+<rect x="290" y="96" width="180" height="110" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="380" y="155" font-size="14" font-weight="700" text-anchor="middle" fill="#222">fetch</text>
+</g>
+<circle class="port" data-port="fetch.arv" data-dir="out" cx="290" cy="140" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="fetch.gnt" data-dir="in" cx="290" cy="162" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="fetch.dv" data-dir="out" cx="470" cy="140" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="fetch.full" data-dir="in" cx="470" cy="162" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="fetch.kick" data-dir="in" cx="380" cy="96" r="2" fill="none" stroke="none"/>
+<g data-inst="dq" data-symbol="module" data-bbox="570,96,140,90">
+<rect x="570" y="96" width="140" height="90" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="640" y="145" font-size="14" font-weight="700" text-anchor="middle" fill="#222">dq</text>
+</g>
+<circle class="port" data-port="dq.push" data-dir="in" cx="570" cy="130" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="dq.full" data-dir="out" cx="570" cy="152" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="dq.empty" data-dir="out" cx="629" cy="186" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="dq.pop" data-dir="in" cx="651" cy="186" r="2" fill="none" stroke="none"/>
+<g data-inst="armux" data-symbol="mux" data-bbox="160,92,30,110">
+<rect x="160" y="92" width="30" height="110" rx="6" fill="#e9f2e3" stroke="#222" stroke-width="1.8"/>
+<text x="175" y="151" font-size="14" font-weight="700" text-anchor="middle" fill="#222">armux</text>
+</g>
+<circle class="port" data-port="armux.sel" data-dir="in" cx="175" cy="202" r="2" fill="none" stroke="none"/>
+<g data-inst="arpri" data-symbol="module" data-bbox="100,240,120,80">
+<rect x="100" y="240" width="120" height="80" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="160" y="284" font-size="14" font-weight="700" text-anchor="middle" fill="#222">arpri</text>
+</g>
+<circle class="port" data-port="arpri.v" data-dir="out" cx="100" cy="280" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="arpri.dv" data-dir="in" cx="220" cy="269" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="arpri.rv" data-dir="in" cx="220" cy="291" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="arpri.sel" data-dir="out" cx="160" cy="240" r="2" fill="none" stroke="none"/>
+<g data-inst="ardec" data-symbol="module" data-bbox="100,360,120,100">
+<rect x="100" y="360" width="120" height="100" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="160" y="414" font-size="14" font-weight="700" text-anchor="middle" fill="#222">ardec</text>
+</g>
+<circle class="port" data-port="ardec.gnt" data-dir="in" cx="100" cy="399" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ardec.sel" data-dir="in" cx="100" cy="421" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ardec.advd" data-dir="out" cx="220" cy="399" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ardec.advr" data-dir="out" cx="220" cy="421" r="2" fill="none" stroke="none"/>
+<g data-inst="issue" data-symbol="module" data-bbox="330,255,170,140">
+<rect x="330" y="255" width="170" height="140" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="415" y="329" font-size="14" font-weight="700" text-anchor="middle" fill="#222">issue</text>
+</g>
+<circle class="port" data-port="issue.arv" data-dir="out" cx="330" cy="314" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="issue.gnt" data-dir="in" cx="330" cy="336" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="issue.ce" data-dir="in" cx="500" cy="281" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="issue.pop" data-dir="out" cx="500" cy="303" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="issue.release" data-dir="in" cx="500" cy="325" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="issue.rv" data-dir="in" cx="500" cy="347" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="issue.dne" data-dir="in" cx="500" cy="369" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="issue.hold" data-dir="in" cx="415" cy="395" r="2" fill="none" stroke="none"/>
+<g data-inst="hor" data-symbol="module" data-bbox="360,450,150,80">
+<rect x="360" y="450" width="150" height="80" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="435" y="494" font-size="14" font-weight="700" text-anchor="middle" fill="#222">hor</text>
+</g>
+<circle class="port" data-port="hor.tf" data-dir="in" cx="510" cy="479" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="hor.wf" data-dir="in" cx="510" cy="501" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="hor.hold" data-dir="out" cx="435" cy="450" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="hor.rf" data-dir="in" cx="435" cy="530" r="2" fill="none" stroke="none"/>
+<g data-inst="rob" data-symbol="module" data-bbox="330,560,170,100">
+<rect x="330" y="560" width="170" height="100" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="415" y="614" font-size="14" font-weight="700" text-anchor="middle" fill="#222">rob</text>
+</g>
+<circle class="port" data-port="rob.stall" data-dir="in" cx="500" cy="610" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="rob.tfull" data-dir="out" cx="415" cy="560" r="2" fill="none" stroke="none"/>
+<g data-inst="ret" data-symbol="module" data-bbox="710,255,200,160">
+<rect x="710" y="255" width="200" height="160" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="810" y="339" font-size="14" font-weight="700" text-anchor="middle" fill="#222">ret</text>
+</g>
+<circle class="port" data-port="ret.mv" data-dir="in" cx="710" cy="302" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.release" data-dir="out" cx="710" cy="324" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.rv" data-dir="out" cx="710" cy="346" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.dne" data-dir="out" cx="710" cy="368" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.wbawv" data-dir="out" cx="910" cy="291" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.sgnt" data-dir="in" cx="910" cy="313" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.wbwv" data-dir="out" cx="910" cy="335" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.wbsel" data-dir="out" cx="910" cy="357" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.swadv" data-dir="in" cx="910" cy="379" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.done" data-dir="out" cx="810" cy="255" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="ret.tfull" data-dir="out" cx="810" cy="415" r="2" fill="none" stroke="none"/>
+<g data-inst="wr" data-symbol="module" data-bbox="590,540,200,130">
+<rect x="590" y="540" width="200" height="130" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="690" y="609" font-size="14" font-weight="700" text-anchor="middle" fill="#222">wr</text>
+</g>
+<circle class="port" data-port="wr.dfull" data-dir="out" cx="590" cy="605" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wr.awv" data-dir="out" cx="790" cy="572" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wr.agn" data-dir="in" cx="790" cy="594" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wr.wv" data-dir="out" cx="790" cy="616" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wr.wadv" data-dir="in" cx="790" cy="638" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wr.tfull" data-dir="out" cx="690" cy="540" r="2" fill="none" stroke="none"/>
+<g data-inst="awpri" data-symbol="module" data-bbox="1000,60,110,70">
+<rect x="1000" y="60" width="110" height="70" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1055" y="99" font-size="14" font-weight="700" text-anchor="middle" fill="#222">awpri</text>
+</g>
+<circle class="port" data-port="awpri.vs" data-dir="in" cx="1000" cy="84" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awpri.vd" data-dir="in" cx="1000" cy="106" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awpri.v" data-dir="out" cx="1110" cy="84" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awpri.sel" data-dir="out" cx="1110" cy="106" r="2" fill="none" stroke="none"/>
+<g data-inst="awdec" data-symbol="module" data-bbox="1000,160,114,90">
+<rect x="1000" y="160" width="114" height="90" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1057" y="209" font-size="14" font-weight="700" text-anchor="middle" fill="#222">awdec</text>
+</g>
+<circle class="port" data-port="awdec.advs" data-dir="out" cx="1000" cy="194" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awdec.advd" data-dir="out" cx="1000" cy="216" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awdec.gnt" data-dir="in" cx="1114" cy="194" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awdec.sel" data-dir="in" cx="1114" cy="216" r="2" fill="none" stroke="none"/>
+<g data-inst="awmux" data-symbol="mux" data-bbox="1200,130,30,90">
+<rect x="1200" y="130" width="30" height="90" rx="6" fill="#e9f2e3" stroke="#222" stroke-width="1.8"/>
+<text x="1215" y="179" font-size="14" font-weight="700" text-anchor="middle" fill="#222">awmux</text>
+</g>
+<circle class="port" data-port="awmux.sel" data-dir="in" cx="1215" cy="130" r="2" fill="none" stroke="none"/>
+<g data-inst="wmux" data-symbol="mux" data-bbox="900,540,30,130">
+<rect x="900" y="540" width="30" height="130" rx="6" fill="#e9f2e3" stroke="#222" stroke-width="1.8"/>
+<text x="915" y="609" font-size="14" font-weight="700" text-anchor="middle" fill="#222">wmux</text>
+</g>
+<circle class="port" data-port="wmux.v1" data-dir="in" cx="900" cy="594" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wmux.v0" data-dir="in" cx="900" cy="616" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wmux.vo" data-dir="out" cx="930" cy="605" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wmux.sel" data-dir="in" cx="915" cy="670" r="2" fill="none" stroke="none"/>
+<g data-inst="wdec" data-symbol="module" data-bbox="1000,560,150,104">
+<rect x="1000" y="560" width="150" height="104" rx="6" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1075" y="616" font-size="14" font-weight="700" text-anchor="middle" fill="#222">wdec</text>
+</g>
+<circle class="port" data-port="wdec.advs" data-dir="out" cx="1000" cy="590" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wdec.sel" data-dir="in" cx="1000" cy="612" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wdec.advd" data-dir="out" cx="1000" cy="634" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wdec.vo" data-dir="in" cx="1075" cy="560" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="wdec.acc" data-dir="in" cx="1075" cy="664" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="top.kick" data-dir="in" cx="10" cy="70" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="top.arv" data-dir="out" cx="10" cy="280" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="top.argnt" data-dir="in" cx="10" cy="400" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="top.done" data-dir="out" cx="800" cy="10" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="top.awv" data-dir="out" cx="1330" cy="80" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="top.awgnt" data-dir="in" cx="1330" cy="190" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="top.wv" data-dir="out" cx="1330" cy="600" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="top.wacc" data-dir="in" cx="1100" cy="820" r="2" fill="none" stroke="none"/>
+<g data-net="kick" data-from="top.kick" data-to="fetch.kick" data-width="1" data-kind="control" data-path="descriptor">
+<polyline class="wire" points="10,70 380,70 380,96" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="380,96" points="380,96 375,85 385,85" fill="#0072B2"/>
+<text class="wlabel" data-for="kick" x="195" y="65" font-size="12" text-anchor="middle" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">kick · 1</text>
+</g>
+<g data-net="argnt" data-from="top.argnt" data-to="ardec.gnt" data-width="1" data-kind="control" data-path="read">
+<polyline class="wire" points="10,400 82,400 82,399 100,399" fill="none" stroke="#009E73" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="100,399" points="100,399 89,404 89,394" fill="#009E73"/>
+<text class="wlabel" data-for="argnt" x="46" y="395" font-size="12" text-anchor="middle" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">argnt · 1</text>
+</g>
+<g data-net="awgnt" data-from="top.awgnt" data-to="awdec.gnt" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="1330,190 1132,190 1132,194 1114,194" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1114,194" points="1114,194 1125,189 1125,199" fill="#D55E00"/>
+<text class="wlabel" data-for="awgnt" x="1290.4" y="185" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">awgnt · 1</text>
+</g>
+<g data-net="wacc" data-from="top.wacc" data-to="wdec.acc" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="1100,820 1100,682 1075,682 1075,664" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1075,664" points="1075,664 1080,675 1070,675" fill="#D55E00"/>
+<text class="wlabel" data-for="wacc" x="1107" y="755" font-size="12" text-anchor="start" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">wacc · 1</text>
+</g>
+<g data-net="dvf" data-from="fetch.arv" data-to="arpri.dv" data-width="1" data-kind="control" data-path="descriptor">
+<polyline class="wire" points="290,140 238,140 238,269 220,269" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="220,269" points="220,269 231,264 231,274" fill="#0072B2"/>
+<text class="wlabel" data-for="dvf" x="256.2" y="135" font-size="12" text-anchor="middle" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">dvf · 1</text>
+</g>
+<g data-net="rvf" data-from="issue.arv" data-to="arpri.rv" data-width="1" data-kind="control" data-path="read">
+<polyline class="wire" points="330,314 238,314 238,291 220,291" fill="none" stroke="#009E73" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="220,291" points="220,291 231,286 231,296" fill="#009E73"/>
+<text class="wlabel" data-for="rvf" x="311.6" y="309" font-size="12" text-anchor="middle" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">rvf · 1</text>
+</g>
+<g data-net="arsel" data-from="arpri.sel" data-to="armux.sel,ardec.sel" data-width="1" data-kind="control" data-path="descriptor">
+<polyline class="wire" points="160,240 160,222 175,222 175,202" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="175,202" points="175,202 180,213 170,213" fill="#0072B2"/>
+<polyline class="wire" points="160,240 160,421 100,421" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="100,421" points="100,421 111,416 111,426" fill="#0072B2"/>
+<text class="wlabel" data-for="arsel" x="153" y="334.5" font-size="12" text-anchor="end" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">arsel · 1</text>
+</g>
+<g data-net="arvo" data-from="arpri.v" data-to="top.arv" data-width="1" data-kind="control" data-path="read">
+<polyline class="wire" points="100,280 10,280" fill="none" stroke="#009E73" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="10,280" points="10,280 21,275 21,285" fill="#009E73"/>
+<text class="wlabel" data-for="arvo" x="55" y="275" font-size="12" text-anchor="middle" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">arvo · 1</text>
+</g>
+<g data-net="dgnt" data-from="ardec.advd" data-to="fetch.gnt" data-width="1" data-kind="control" data-path="descriptor">
+<polyline class="wire" points="220,399 272,399 272,162 290,162" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="290,162" points="290,162 279,167 279,157" fill="#0072B2"/>
+<text class="wlabel" data-for="dgnt" x="279" y="249" font-size="12" text-anchor="start" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">dgnt · 1</text>
+</g>
+<g data-net="rgnt" data-from="ardec.advr" data-to="issue.gnt" data-width="1" data-kind="control" data-path="read">
+<polyline class="wire" points="220,421 312,421 312,336 330,336" fill="none" stroke="#009E73" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="330,336" points="330,336 319,341 319,331" fill="#009E73"/>
+<text class="wlabel" data-for="rgnt" x="266" y="435" font-size="12" text-anchor="middle" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">rgnt · 1</text>
+</g>
+<g data-net="dv" data-from="fetch.dv" data-to="dq.push" data-width="1" data-kind="control" data-path="descriptor">
+<polyline class="wire" points="470,140 552,140 552,130 570,130" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="570,130" points="570,130 559,135 559,125" fill="#0072B2"/>
+<text class="wlabel" data-for="dv" x="511" y="135" font-size="12" text-anchor="middle" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">dv · 1</text>
+</g>
+<g data-net="dfull" data-from="dq.full" data-to="fetch.full" data-width="1" data-kind="control" data-path="descriptor">
+<polyline class="wire" points="570,152 488,152 488,162 470,162" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="470,162" points="470,162 481,157 481,167" fill="#0072B2"/>
+<text class="wlabel" data-for="dfull" x="529" y="166" font-size="12" text-anchor="middle" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">dfull · 1</text>
+</g>
+<g data-net="dqe" data-from="dq.empty" data-to="issue.ce" data-width="1" data-kind="control" data-path="descriptor">
+<polyline class="wire" points="629,186 629,281 500,281" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="500,281" points="500,281 511,276 511,286" fill="#0072B2"/>
+<text class="wlabel" data-for="dqe" x="564.5" y="276" font-size="12" text-anchor="middle" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">dqe · 1</text>
+</g>
+<g data-net="ldp" data-from="issue.pop" data-to="dq.pop,ret.mv" data-width="1" data-kind="control" data-path="descriptor">
+<polyline class="wire" points="500,303 651,303 651,186" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="651,186" points="651,186 656,197 646,197" fill="#0072B2"/>
+<polyline class="wire" points="500,303 692,303 692,302 710,302" fill="none" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="710,302" points="710,302 699,307 699,297" fill="#0072B2"/>
+<text class="wlabel" data-for="ldp" x="624.8" y="298" font-size="12" text-anchor="middle" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">ldp · 1</text>
+<circle class="junction" cx="651" cy="303" r="3.5" fill="#0072B2"/>
+</g>
+<g data-net="release" data-from="ret.release" data-to="issue.release" data-width="3" data-kind="control" data-path="release">
+<polyline class="wire" points="710,324 518,324 518,325 500,325" fill="none" stroke="#8a7400" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="500,325" points="500,325 511,320 511,330" fill="#8a7400"/>
+<text class="wlabel" data-for="release" x="614" y="319" font-size="12" text-anchor="middle" fill="#5a4b00" stroke="#fff" stroke-width="3" paint-order="stroke">release · 3</text>
+</g>
+<g data-net="rvr" data-from="ret.rv" data-to="issue.rv" data-width="1" data-kind="control" data-path="release">
+<polyline class="wire" points="710,346 518,346 518,347 500,347" fill="none" stroke="#8a7400" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="500,347" points="500,347 511,342 511,352" fill="#8a7400"/>
+<text class="wlabel" data-for="rvr" x="614" y="341" font-size="12" text-anchor="middle" fill="#5a4b00" stroke="#fff" stroke-width="3" paint-order="stroke">rvr · 1</text>
+</g>
+<g data-net="dne" data-from="ret.dne" data-to="issue.dne" data-width="1" data-kind="control" data-path="release">
+<polyline class="wire" points="710,368 518,368 518,369 500,369" fill="none" stroke="#8a7400" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="500,369" points="500,369 511,364 511,374" fill="#8a7400"/>
+<text class="wlabel" data-for="dne" x="614" y="382" font-size="12" text-anchor="middle" fill="#5a4b00" stroke="#fff" stroke-width="3" paint-order="stroke">dne · 1</text>
+</g>
+<g data-net="stall" data-from="wr.dfull" data-to="rob.stall" data-width="1" data-kind="control" data-path="flow">
+<polyline class="wire" points="590,605 518,605 518,610 500,610" fill="none" stroke="#555555" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="500,610" points="500,610 511,605 511,615" fill="#555555"/>
+<text class="wlabel" data-for="stall" x="554" y="600" font-size="12" text-anchor="middle" fill="#222222" stroke="#fff" stroke-width="3" paint-order="stroke">stall · 1</text>
+</g>
+<g data-net="tfr" data-from="rob.tfull" data-to="hor.rf" data-width="1" data-kind="control" data-path="flow">
+<polyline class="wire" points="415,560 415,542 435,542 435,530" fill="none" stroke="#555555" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="435,530" points="435,530 440,541 430,541" fill="#555555"/>
+<text class="wlabel" data-for="tfr" x="0" y="0" font-size="12" text-anchor="start" fill="#222222" stroke="#fff" stroke-width="3" paint-order="stroke">tfr · 1</text>
+</g>
+<g data-net="tfw" data-from="wr.tfull" data-to="hor.wf" data-width="1" data-kind="control" data-path="flow">
+<polyline class="wire" points="690,540 690,501 510,501" fill="none" stroke="#555555" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="510,501" points="510,501 521,496 521,506" fill="#555555"/>
+<text class="wlabel" data-for="tfw" x="600" y="515" font-size="12" text-anchor="middle" fill="#222222" stroke="#fff" stroke-width="3" paint-order="stroke">tfw · 1</text>
+</g>
+<g data-net="tft" data-from="ret.tfull" data-to="hor.tf" data-width="1" data-kind="control" data-path="flow">
+<polyline class="wire" points="810,415 810,479 510,479" fill="none" stroke="#555555" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="510,479" points="510,479 521,474 521,484" fill="#555555"/>
+<text class="wlabel" data-for="tft" x="660" y="474" font-size="12" text-anchor="middle" fill="#222222" stroke="#fff" stroke-width="3" paint-order="stroke">tft · 1</text>
+</g>
+<g data-net="hold" data-from="hor.hold" data-to="issue.hold" data-width="1" data-kind="control" data-path="flow">
+<polyline class="wire" points="435,450 435,432 415,432 415,395" fill="none" stroke="#555555" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="415,395" points="415,395 420,406 410,406" fill="#555555"/>
+<text class="wlabel" data-for="hold" x="422" y="417.5" font-size="12" text-anchor="start" fill="#222222" stroke="#fff" stroke-width="3" paint-order="stroke">hold · 1</text>
+</g>
+<g data-net="awvd" data-from="wr.awv" data-to="awpri.vd" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="790,572 982,572 982,106 1000,106" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1000,106" points="1000,106 989,111 989,101" fill="#D55E00"/>
+<text class="wlabel" data-for="awvd" x="828.4" y="567" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">awvd · 1</text>
+</g>
+<g data-net="awvs" data-from="ret.wbawv" data-to="awpri.vs" data-width="1" data-kind="control" data-path="status">
+<polyline class="wire" points="910,291 982,291 982,84 1000,84" fill="none" stroke="#CC79A7" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1000,84" points="1000,84 989,89 989,79" fill="#CC79A7"/>
+<text class="wlabel" data-for="awvs" x="975" y="160.5" font-size="12" text-anchor="end" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">awvs · 1</text>
+</g>
+<g data-net="awsel" data-from="awpri.sel" data-to="awmux.sel,awdec.sel" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="1110,106 1215,106 1215,130" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1215,130" points="1215,130 1210,119 1220,119" fill="#D55E00"/>
+<polyline class="wire" points="1110,106 1128,106 1128,216 1114,216" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1114,216" points="1114,216 1125,211 1125,221" fill="#D55E00"/>
+<text class="wlabel" data-for="awsel" x="1162.5" y="120" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">awsel · 1</text>
+<circle class="junction" cx="1128" cy="106" r="3.5" fill="#D55E00"/>
+</g>
+<g data-net="awvo" data-from="awpri.v" data-to="top.awv" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="1110,84 1128,84 1128,80 1330,80" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1330,80" points="1330,80 1319,85 1319,75" fill="#D55E00"/>
+<text class="wlabel" data-for="awvo" x="1229" y="75" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">awvo · 1</text>
+</g>
+<g data-net="agd" data-from="awdec.advd" data-to="wr.agn" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="1000,216 982,216 982,594 790,594" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="790,594" points="790,594 801,589 801,599" fill="#D55E00"/>
+<text class="wlabel" data-for="agd" x="828.4" y="589" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">agd · 1</text>
+</g>
+<g data-net="ags" data-from="awdec.advs" data-to="ret.sgnt" data-width="1" data-kind="control" data-path="status">
+<polyline class="wire" points="1000,194 928,194 928,313 910,313" fill="none" stroke="#CC79A7" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="910,313" points="910,313 921,308 921,318" fill="#CC79A7"/>
+<text class="wlabel" data-for="ags" x="921" y="239.7" font-size="12" text-anchor="end" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">ags · 1</text>
+</g>
+<g data-net="wvd" data-from="wr.wv" data-to="wmux.v0" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="790,616 900,616" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="900,616" points="900,616 889,621 889,611" fill="#D55E00"/>
+<text class="wlabel" data-for="wvd" x="845" y="611" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">wvd · 1</text>
+</g>
+<g data-net="wvs" data-from="ret.wbwv" data-to="wmux.v1" data-width="1" data-kind="control" data-path="status">
+<polyline class="wire" points="910,335 882,335 882,594 900,594" fill="none" stroke="#CC79A7" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="900,594" points="900,594 889,599 889,589" fill="#CC79A7"/>
+<text class="wlabel" data-for="wvs" x="875" y="468.5" font-size="12" text-anchor="end" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">wvs · 1</text>
+</g>
+<g data-net="wbsel" data-from="ret.wbsel" data-to="wmux.sel,wdec.sel" data-width="1" data-kind="control" data-path="status">
+<polyline class="wire" points="910,357 915,357 915,670" fill="none" stroke="#CC79A7" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="915,670" points="915,670 910,659 920,659" fill="#CC79A7"/>
+<polyline class="wire" points="910,357 982,357 982,612 1000,612" fill="none" stroke="#CC79A7" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1000,612" points="1000,612 989,617 989,607" fill="#CC79A7"/>
+<text class="wlabel" data-for="wbsel" x="975" y="488.5" font-size="12" text-anchor="end" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">wbsel · 1</text>
+<circle class="junction" cx="915" cy="357" r="3.5" fill="#CC79A7"/>
+</g>
+<g data-net="wvo" data-from="wmux.vo" data-to="top.wv,wdec.vo" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="930,605 948,605 948,600 1330,600" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1330,600" points="1330,600 1319,605 1319,595" fill="#D55E00"/>
+<polyline class="wire" points="930,605 1075,605 1075,560" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1075,560" points="1075,560 1080,571 1070,571" fill="#D55E00"/>
+<text class="wlabel" data-for="wvo" x="1196.3" y="595" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">wvo · 1</text>
+<circle class="junction" cx="948" cy="605" r="3.5" fill="#D55E00"/>
+</g>
+<g data-net="wad" data-from="wdec.advd" data-to="wr.wadv" data-width="1" data-kind="control" data-path="write">
+<polyline class="wire" points="1000,634 808,634 808,638 790,638" fill="none" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="790,638" points="790,638 801,633 801,643" fill="#D55E00"/>
+<text class="wlabel" data-for="wad" x="961.6" y="648" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">wad · 1</text>
+</g>
+<g data-net="was" data-from="wdec.advs" data-to="ret.swadv" data-width="1" data-kind="control" data-path="status">
+<polyline class="wire" points="1000,590 982,590 982,379 910,379" fill="none" stroke="#CC79A7" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="910,379" points="910,379 921,374 921,384" fill="#CC79A7"/>
+<text class="wlabel" data-for="was" x="946" y="374" font-size="12" text-anchor="middle" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">was · 1</text>
+</g>
+<g data-net="done" data-from="ret.done" data-to="top.done" data-width="4" data-kind="control" data-path="status">
+<polyline class="wire" points="810,255 810,237 800,237 800,10" fill="none" stroke="#CC79A7" stroke-width="1.3" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="800,10" points="800,10 805,21 795,21" fill="#CC79A7"/>
+<text class="wlabel" data-for="done" x="807" y="127.5" font-size="12" text-anchor="start" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">done · 4</text>
+</g>
+</svg>
