@@ -14,15 +14,6 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const png = (svg) => new Resvg(svg, { fitTo: { mode: 'zoom', value: 1 }, font: { defaultFontFamily: 'Meiryo' } }).render().asPng()
 function imageFrom(bytes) { const image = new Image(); image.src = bytes; return image }
-function compositePagePng(baseBytes, operationSvg, width, height, topMargin) {
-  const canvas = createCanvas(Math.ceil(width), Math.ceil(height)), ctx = canvas.getContext('2d')
-  ctx.fillStyle = 'white'; ctx.fillRect(0, 0, width, height)
-  ctx.globalAlpha = 0.32
-  ctx.drawImage(imageFrom(baseBytes), 0, topMargin, width, height - topMargin)
-  ctx.globalAlpha = 1
-  ctx.drawImage(imageFrom(png(operationSvg)), 0, 0, width, height)
-  return canvas.toBuffer('image/png')
-}
 const operationStatusNames = {
   stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-wait': 'CREDIT WAIT', 'credit-return': 'CREDIT RETURN',
   resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
@@ -289,7 +280,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
           const status = r.status ? `${operationStatusNames[r.status]}${r.status_detail ? ' ' + r.status_detail : ''}` : ''
           return `${label}: ${[status, values].filter(Boolean).join(' · ')}`
         })
-        const lines = [`STEP ${sequence} OF ${op.events.length}  ${e.label || e.kind}${time}`]
+        const lines = [`STEP ${sequence} OF ${op.events.length} · EVENT ${e.id}${time} · ${e.label || e.kind}`]
         if (state) lines.push(`Event: ${state}`)
         lines.push(...resources)
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
@@ -312,17 +303,15 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
       const first = refs.map((net) => activeNets(baseSvg, net)[0]).find(Boolean)
       const point = first?.match(/points="(-?[\d.]+),(-?[\d.]+)/)
       const n = eventId === null ? seq : selectedIndex + 1
-      if (point) {
+      const eventInstances = [...new Set([...(e.resource_states ?? []).filter((state) => state.status === 'selected').map((state) => state.instance_ref), ...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((state) => state.instance_ref)])]
+      const anchor = eventInstances.flatMap((id) => activeInstances(baseSvg, id).map((box) => ({ id, box })))[0]
+      if (anchor) {
+        const { id, box: [x, y, w] } = anchor
+        const cx = x + w - 10, cy = y + 10
+        body += `<g class="op-marker" data-event="${esc(e.id)}" data-instance="${esc(id)}"><circle cx="${cx}" cy="${cy}" r="9" fill="#c54b09" stroke="white" stroke-width="1.5"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
+      } else if (point) {
         const x = Number(point[1]), y = Number(point[2])
         body += `<g class="op-marker" data-event="${esc(e.id)}"><circle cx="${x}" cy="${y}" r="9" fill="#c54b09"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
-      } else {
-        const fallback = [...new Set([...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((r) => r.instance_ref)])]
-          .flatMap((id) => activeInstances(baseSvg, id).map((box) => ({ id, box })))
-        if (fallback.length === 1) {
-          const { id, box: [x, y, w] } = fallback[0]
-          const cx = x + w - 10, cy = y + 10
-          body += `<g class="op-marker" data-event="${esc(e.id)}" data-instance="${esc(id)}"><circle cx="${cx}" cy="${cy}" r="9" fill="#c54b09"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
-        }
       }
       for (const state of e.resource_states ?? []) {
         if (!state.status) continue
@@ -339,11 +328,9 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     body += '</g>'
     const height = baseHeight + headerHeight
     const overlaySvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-headerHeight} ${width} ${height}" width="${width}" height="${height}"><rect x="0" y="${-headerHeight}" width="${width}" height="${height}" fill="white"/>${body}</svg>`
-    const operationMarkup = body.slice(body.indexOf('<g id="operation">'))
-    const operationSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-headerHeight} ${width} ${height}" width="${width}" height="${height}">${operationMarkup}</svg>`
     const basePngPath = saved.png && existsSync(saved.png) ? saved.png : join(candidateDir, 'sheets', saved.id + '.png')
     check(existsSync(basePngPath), 'frozen direct sheet is missing its base PNG: ' + saved.id)
-    sheets.push({ id: saved.id, svg: overlaySvg, png: compositePagePng(readFileSync(basePngPath), operationSvg, width, height, headerHeight), width, height, top_margin: headerHeight })
+    sheets.push({ id: saved.id, svg: overlaySvg, png: png(overlaySvg), width, height, top_margin: headerHeight })
   }
   const missing = netIds.filter((n) => !found.has(n))
   check(!missing.length, 'Operation IR Net(s) are absent from the saved direct drawing: ' + missing.join(', '))

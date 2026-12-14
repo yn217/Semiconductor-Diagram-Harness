@@ -441,7 +441,7 @@ export function overlay(view, l, op, digest, top) {
     const sequence = step.sequence ?? i + 1
     const when = step.time === undefined ? '' : `  @ ${step.time}`
     const order = op.steps.length > 1 ? `STEP ${sequence} OF ${op.steps.length}` : `STEP ${sequence}`
-    const segments = [`${order}${when}  ${step.text || step.id}`]
+    const segments = [`${order} · EVENT ${step.id}${when} · ${step.text || step.id}`]
     const eventState = Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`).join(' · ')
     if (eventState) segments.push(`State: ${eventState}`)
     segments.push(...(step.resource_states ?? []).flatMap((r) => {

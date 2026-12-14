@@ -100,7 +100,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.equal(selectedManifest.selected_event_id, 'e1')
   assert.equal(selectedManifest.base_diagram_hash, json(join(overlayDir, 'manifest.json')).base_diagram_hash)
   const selectedSvg = readFileSync(join(selectedDir, 'overlay.svg'), 'utf8')
-  assert.match(selectedSvg, /STEP 1 @ 3\s+Product held/)
+  assert.match(selectedSvg, /STEP 1 · EVENT e1 @ 3 · Product held/)
   assert.doesNotMatch(selectedSvg, /STEP 1 OF 1/)
   assert.match(selectedSvg, /Product held/)
   assert.doesNotMatch(selectedSvg, /Credit wait|Product resumes/)
