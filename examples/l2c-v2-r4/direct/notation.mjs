@@ -80,7 +80,7 @@ export function legend(S, x, y, w, o) {
   let cy = y + 42
   const parts = []
   parts.push(`<rect class="legend-frame" x="${x}" y="${y}" width="${w}" height="__H__" rx="8" fill="#fff" stroke="#c4ccd8" stroke-width="1"/>`)
-  S.text(x + 12, y + 18, 'Legend (same on every sheet)', { size: 14, weight: 'bold', anchor: 'start', fill: '#111' })
+  S.text(x + 12, y + 18, (o.title || 'Legend (same on every sheet)'), { size: 14, weight: 'bold', anchor: 'start', fill: '#111' })
   const sample = (px, py, st, col) => `<line x1="${px}" y1="${py}" x2="${px + 54}" y2="${py}" stroke="${col}" stroke-width="${st.sw}"${st.dash ? ` stroke-dasharray="${st.dash}"` : ''}/>`
   const arrowAt = (px, py, size, col) => `<polygon points="${px},${py} ${px - size},${py - size * 0.45} ${px - size},${py + size * 0.45}" fill="${col}"/>`
   const txt = {

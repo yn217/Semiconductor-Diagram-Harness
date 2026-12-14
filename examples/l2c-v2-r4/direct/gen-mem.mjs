@@ -18,8 +18,8 @@ const PITCH = 72, TABW = 110, WIRE = 150, BLKW = 126
 const CH = [
   { id: 'rd', ox: 24, oy: 84, name: 'Read command channel', blk: 'mrd', blkTitle: ['Mem read arb', '4 to 1, RR'], sym: 'arb', m: [['mrq', 'mrq', 'i', 'a2b', false], ['mrqe', 'mre', 'e', 'a2b', true], ['rd_gnt', 'rdg', 'g', 'b2a', true]] },
   { id: 'wb', ox: 24, oy: 486, name: 'Write-back channel', blk: 'mwr', blkTitle: ['Mem write arb', '4 to 1, RR'], sym: 'arb', m: [['mwb', 'mwb', 'i', 'a2b', false], ['mwbv', 'mwv', 'v', 'a2b', true], ['wb_gnt', 'wbg', 'g', 'b2a', true]] },
-  { id: 'fl', ox: 664, oy: 84, name: 'Fill return channel', blk: 'fdemux', blkTitle: ['Fill demux', 'by bank bits'], sym: 'demux', m: [['fill', 'fill', 'o', 'b2a', false], ['fillv', 'fv', 'fv', 'b2a', true], ['fqfull', 'fqf', 'f', 'a2b', true]] },
-  { id: 'ak', ox: 664, oy: 486, name: 'Ack channel', blk: 'akdemux', blkTitle: ['Ack demux', 'by bank bits'], sym: 'demux', m: [['ack', 'ack', 'o', 'b2a', false]] },
+  { id: 'fl', ox: 664, oy: 84, name: 'Fill return channel', blk: 'fdemux', blkTitle: ['Fill demux', 'by bank bits of ID'], sym: 'demux', m: [['fill', 'fill', 'o', 'b2a', false], ['fillv', 'fv', 'fv', 'b2a', true], ['fqfull', 'fqf', 'f', 'a2b', true]] },
+  { id: 'ak', ox: 664, oy: 486, name: 'Ack channel', blk: 'akdemux', blkTitle: ['Ack demux', 'by bank bits of ID'], sym: 'demux', m: [['ack', 'ack', 'o', 'b2a', false]] },
 ]
 const done = new Set()
 const decl = []
@@ -101,14 +101,28 @@ for (const c of CH) {
       const [f, t] = dd === 'top2blk' ? ['top.' + tn, `fdemux.${p}`] : [`fdemux.${p}`, 'top.' + tn]
       Wm(id, f, t, y, { labelAt: [(x2 + TX) / 2 + 20, y - 5, 'middle'] })
     })
+    // annotations (text only, no nets): circuit.json fdemux detail; assumptions.json: fill = {ID 8 = {bank, MSHR slot}, line 512}
+    const AN = { size: 12, anchor: 'start', fill: '#0b5f5f' }
+    S.text(x2 + 14, y1 + 22, 'select: bank bits of the ID in mem_fill', AN)
+    S.text(x2 + 14, y1 + 38, '(ID = 8 b of the 520 = {bank, MSHR slot})', AN)
+    S.text(x2 + 14, y3 + 20, 'rdy = not fqfull[k], k = bank of the ID', { ...AN, weight: 'bold' })
+    S.text(x2 + 14, y3 + 36, 'addressed bank only; not an AND of f0..f3', AN)
+    S.text(x2 + 14, y3 + 56, 'Spec gap: bit numbers of bank and slot inside', { ...AN, fill: '#9a3412' })
+    S.text(x2 + 14, y3 + 72, 'the ID are not defined in the source.', { ...AN, fill: '#9a3412' })
   } else {
     const y = RY(0, 0) + 0
     R_('in', y, 'in', false); tp('mem_ack', TX, y, 'in')
     Wm('t_memack', 'top.mem_ack', 'akdemux.in', y, { labelAt: [(blkL + 36 + TX) / 2 + 20, y - 5, 'middle'] })
+    const AN = { size: 12, anchor: 'start', fill: '#8a5200' }
+    S.text(blkL + bw + 14, y + 24, 'select: bank bits of the ID in mem_ack', AN)
+    S.text(blkL + bw + 14, y + 40, '(ID = 8 b = {bank, WB entry index})', AN)
+    S.text(blkL + bw + 14, y + 60, 'no rdy: the ack has no backpressure', AN)
+    S.text(blkL + bw + 14, y + 80, 'Spec gap: bit numbers of the bank part inside', { ...AN, fill: '#9a3412' })
+    S.text(blkL + bw + 14, y + 96, 'the ID are not defined in the source.', { ...AN, fill: '#9a3412' })
   }
 }
 title(S, 'L2C2 sheet 2/2: memory side, per channel (Bank k appears once in each channel panel)', 'Bank k faces terminal k, so each per-bank net is one straight wire. Terminals: i data, e/v valid, g grant, o data out, fv fill valid, f fill queue full. Other sheets: front.svg, bank.svg.')
-const LH = legend(S, 650, 742, 640, { roles: ['payload', 'valid', 'back'], ifaces: ['rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['rr', 'demux'], compact: true })
+const LH = legend(S, 650, 742, 640, { roles: ['payload', 'valid', 'back'], ifaces: ['rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['rr', 'demux'], compact: true, title: 'Legend' })
 markNotation(S)
 S.H = 742 + LH + 10
 save(S, dir, 'mem')
