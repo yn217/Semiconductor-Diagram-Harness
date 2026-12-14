@@ -3,10 +3,16 @@
 // PASS requires a measured value compared with an expected value.
 import { key, visible, json } from './model.js'
 import { segments, strip, overlaps } from './geometry.js'
-import { width as advance, bus, inkRect } from './layout.js'
+import { width as advance, bus, inkRect, textDx } from './layout.js'
 import { recognize } from './structure.js'
 import { drawingGate } from './hardgate.js'
+import { viewCheck, bundleDrawingCheck, portDrivenShapes, arrowPolicy } from './view.js'
+import { boxSize, funnel, boxDetail } from './layout.js'
+import { render } from './render.js'
+import { laneConsistency } from './lanes.js'
+import { gateSize } from './gates.js'
 import { pipelines } from './pipeline.js'
+import { labelReport } from './labels.js'
 
 const round = (x) => Math.round(x * 100) / 100
 const STATUSES = ['PASS', 'FAIL', 'NOT_APPLICABLE', 'NOT_CHECKED']
@@ -63,12 +69,62 @@ function routeEnds(top, r) {
   return { net, sink: r.sink ?? net.sinks[0] }
 }
 
-function measure(id, { top, l, comparison }, reasons = {}) {
+function measure(id, { top, l, comparison, source, view }, reasons = {}) {
   const structure = recognize(top)
   const feedback = new Set(structure.feedback.nets)
   const out = { id, structure: structure.kinds }
   // HG-001..HG-008 (docs/30): judged on the drawing, never on the IR alone.
   out.hard = comparison?.report?.hard ?? drawingGate(top, l)
+  // IFB-001..IFB-006 / VIEW-001 (docs/32): the View IR against the Circuit IR.
+  out.view_mode = top.view_ir?.mode ?? 'detail'
+  // One rendering for the drawing-level checks below; a drawing that cannot be
+  // rendered is already an HG-007 violation, so these checks then skip.
+  let base = view?.base ?? null
+  if (base === null)
+    try {
+      base = render(top, l).base
+    } catch {
+      base = null
+    }
+  out.view = top.view_ir
+    ? {
+        violations: [
+          ...(source ? viewCheck(source, top).violations : [{ rule: 'IFB-005', id: top.id, message: 'Circuit IR がなく照合できない' }]),
+          ...(base === null ? [] : bundleDrawingCheck(top, l, base)),
+        ],
+        bundles: top.view_ir.bundles.length,
+        collapsed: top.view_ir.bundles.filter((b) => !b.expanded).length,
+        circuit_hash_unchanged: top.view_ir.circuit_hash_unchanged,
+      }
+    : null
+  // GL-007 / FLOW-001: arrow policy of this drawing and the heads drawn.
+  out.arrow_policy = arrowPolicy(top)
+  out.arrow_heads = base === null ? null : ((base).match(/<g id="net-[^>]*>.*?<\/g>/g) ?? []).filter((g) => /<path [^>]*rotate\(/.test(g)).length
+  out.gate_level = top.instances.some((n) => n.gate)
+  out.routes_drawn = l.routes.length
+  // SYM-005: DFF outline ratio, uniform size, D and Q at the same height.
+  out.dff = top.instances
+    .filter((n) => n.gate === 'DFF')
+    .map((n) => {
+      const r = l.node_rects[n.id]
+      const ports = n.ports.filter((p) => p.kind === 'data').map((p) => l.port_positions[n.id + '.' + p.id])
+      return { id: n.id, w: r.w, h: r.h, ratio: Math.round((r.h / r.w) * 1000) / 1000, dq_level: ports.every((p) => p && Math.abs(p[1] - (r.y + r.h / 2)) < 0.01) }
+    })
+  // SYM-006: gate outlines equal the Symbol Library size of their kind.
+  out.gate_sizes = top.instances
+    .filter((n) => n.gate)
+    .map((n) => {
+      const r = l.node_rects[n.id], s = gateSize(n)
+      return { id: n.id, gate: n.gate, w: r.w, h: r.h, ok: r.w === s.w && r.h === s.h, expected: s.w + 'x' + s.h }
+    })
+  // SYM-007: a 1:N / N:1 switch is drawn as a trapezoid (data-symbol).
+  out.funnels = top.instances
+    .filter((n) => funnel(n))
+    .map((n) => ({ id: n.id, kind: funnel(n).kind, drawn: base === null ? null : new RegExp(`<g id="node-${n.id}" data-symbol="${funnel(n).kind}"><path `).test(base) }))
+  // VIEW-004: boxes stretched by port pitch rather than by their text.
+  out.port_shapes = portDrivenShapes(top, l, (n) => boxSize(n, null))
+  // LC-001 (docs/31): attribute-by-attribute consistency of repeated lanes.
+  out.lanes = laneConsistency(top, l, structure)
   const nets = new Map(top.nets.map((n) => [n.id, n]))
   const shown = top.nets.filter(visible)
 
@@ -164,7 +220,7 @@ function measure(id, { top, l, comparison }, reasons = {}) {
 
   // RT-003: stroke grows with physical width; every route carries a label.
   const byWidth = new Map()
-  for (const r of l.routes) {
+  for (const r of l.routes.filter((r) => nets.get(r.net_id).kind !== 'bundle')) {
     const w = nets.get(r.net_id).physical_width_bits
     if (!byWidth.has(w)) byWidth.set(w, new Set())
     byWidth.get(w).add(r.stroke)
@@ -206,6 +262,11 @@ function measure(id, { top, l, comparison }, reasons = {}) {
         other_px: round(other),
       })
   }
+  // LBL-001: each bus label must read as belonging to its own wire
+  // (foreign-in-gap, foreign-nearer, near-crossing, too-far; see labels.js).
+  out.ambiguous_labels = labelReport(l.routes)
+    .filter((x) => x.issues.length)
+    .map((x) => x.net + ': ' + x.issues.join(',') + ' (own ' + x.own_px + 'px, foreign ' + x.foreign_px + 'px, crossing ' + x.crossing_px + 'px)')
   // Same net labelled more than once on a shared trunk reads as two buses.
   out.repeated_labels = []
   for (const net of shown) {
@@ -255,11 +316,11 @@ function measure(id, { top, l, comparison }, reasons = {}) {
           tb = Math.max(tb, 2 * (Math.abs(x - cx) + 8))
         else lr = Math.max(lr, 2 * (Math.abs(y - cy) + 8))
       }
-      const text = Math.max(advance(inst.label), advance(inst.detail || '', 11))
-      const cxx = rect.x + rect.w / 2,
+      const text = Math.max(advance(inst.label), advance(boxDetail(inst) || '', 11))
+      const cxx = rect.x + rect.w / 2 + textDx(inst),
         cyy = rect.y + rect.h / 2
       const inks = [inkRect(inst.label, cxx, cyy - (inst.detail ? 7 : 0))]
-      if (inst.detail) inks.push(inkRect(inst.detail, cxx, cyy + 7, 11))
+      if (inst.detail) inks.push(inkRect(boxDetail(inst), cxx, cyy + 7, 11))
       const clip = inks.some((k) => !inside(k, rect, 0))
       const rowsOverlap = inks.length === 2 && overlaps(inks[0], inks[1])
       // Symbol parts drawn by render.js: register clock mark, memory/fifo/module inner frame.
@@ -277,7 +338,7 @@ function measure(id, { top, l, comparison }, reasons = {}) {
         w: rect.w,
         h: rect.h,
         text_advance: text,
-        w_max: Math.max(text + 10 + (inst.type === 'fifo' ? 8 : 0), tb),
+        w_max: Math.max(text + 10 + (['fifo', 'port'].includes(inst.type) ? 8 : 0), tb),
         h_max: Math.max(lines * 14.4 + 2 * 3, lr),
         pin_width: tb > text + 10,
         pin_height: lr > lines * 14.4 + 6,
@@ -300,6 +361,16 @@ function measure(id, { top, l, comparison }, reasons = {}) {
     for (const m of g.member_ids)
       if (!l.node_rects[m] || !inside(l.node_rects[m], gr))
         out.group_member_outside.push(g.id + ':' + m)
+    // CMP-002: frame = members' box + margin (>= 4 px each side, >= 14 px
+    // heading band on top) and a non-empty heading.
+    const rs = g.member_ids.map((m) => l.node_rects[m]).filter(Boolean)
+    if (rs.length) {
+      const x0 = Math.min(...rs.map((r) => r.x)), y0 = Math.min(...rs.map((r) => r.y))
+      const x1 = Math.max(...rs.map((r) => r.x + r.w)), y1 = Math.max(...rs.map((r) => r.y + r.h))
+      const m = { left: x0 - gr.x, right: gr.x + gr.w - x1, top: y0 - gr.y, bottom: gr.y + gr.h - y1 }
+      out.group_frame ??= []
+      out.group_frame.push({ id: g.id, margins: m, heading: !!(g.label ?? g.name ?? g.title) })
+    }
     if (g.member_ids.length < 2) out.group_trivial.push(g.id + ' (1 member)')
     if (g.member_ids.length >= top.instances.length)
       out.group_trivial.push(g.id + ' (all resources)')
@@ -365,6 +436,7 @@ const na = (reason) => ({
   affected_ids: [],
   reason,
 })
+const notChecked = (reason) => ({ status: 'NOT_CHECKED', measured: null, expected: null, affected_ids: [], reason })
 const all = (ctx, f) => ctx.views.flatMap((v) => f(v).map((x) => v.id + ': ' + (typeof x === 'string' ? x : JSON.stringify(x))))
 
 // --- overlay measurement (OVL-002 / OP-002 / OP-007 / OP-009 / SQ-008) ---
@@ -516,7 +588,40 @@ export const VALIDATORS = {
   'FLOW-001': (ctx) => {
     const isolated = all(ctx, (v) => v.isolated_data)
     const term = all(ctx, (v) => v.bad_terminal.filter((t) => t.endsWith('sink')))
-    return verdict([...isolated, ...term], { isolated_data_resources: isolated, sink_without_arrow: term }, 'every visible sink ends in an arrow; no data resource without a drawn net', 'layout routes')
+    // Direction: sink arrows, or (GL-007) the gate symbols' input/output sides.
+    const heads = ctx.views.filter((v) => v.arrow_policy === 'sink' && v.arrow_heads !== null && v.arrow_heads !== v.routes_drawn).map((v) => v.id + ': ' + v.arrow_heads + ' arrows for ' + v.routes_drawn + ' sinks')
+    return verdict([...isolated, ...term, ...heads], { isolated_data_resources: isolated, sink_off_port: term, missing_heads: heads, policies: ctx.views.map((v) => [v.id, v.arrow_policy]) }, 'every visible sink ends on its port with an arrow (or, in a gate-level view, at the symbol input side); no data resource without a drawn net', 'layout routes + rendered SVG')
+  },
+  'SYM-005': (ctx) => {
+    const all_ = ctx.views.flatMap((v) => v.dff.map((d) => ({ ...d, view: v.id })))
+    if (!all_.length) return na('no D flip-flop symbol in this circuit')
+    const bad = [
+      ...all_.filter((d) => d.ratio < 1.1 || d.ratio > 1.2).map((d) => d.view + ': ' + d.id + ' ratio ' + d.ratio),
+      ...all_.filter((d) => !d.dq_level).map((d) => d.view + ': ' + d.id + ' D/Q not at mid-height'),
+      ...ctx.views.filter((v) => new Set(v.dff.map((d) => d.w + 'x' + d.h)).size > 1).map((v) => v.id + ': DFF sizes differ'),
+    ]
+    return verdict(bad, { dff: all_.length, sizes: [...new Set(all_.map((d) => d.w + 'x' + d.h))] }, 'DFF height:width 1.10-1.20 (standard 1.15), D/Q level, one size per drawing', 'layout node_rects and port_positions')
+  },
+  'SYM-006': (ctx) => {
+    const all_ = ctx.views.flatMap((v) => (v.gate_sizes ?? []).map((g) => ({ ...g, view: v.id })))
+    if (!all_.length) return na('no gate symbol in this circuit')
+    const bad = all_.filter((g) => !g.ok).map((g) => g.view + ': ' + g.id + ' ' + g.gate + ' ' + g.w + 'x' + g.h + ' (library ' + g.expected + ')')
+    return verdict(bad, { gates: all_.length, kinds: [...new Set(all_.map((g) => g.gate + ' ' + g.w + 'x' + g.h))] }, 'each gate outline equals the Symbol Library size of its kind (harness/gates.js)', 'layout node_rects')
+  },
+  'SYM-007': (ctx) => {
+    const all_ = ctx.views.flatMap((v) => (v.funnels ?? []).map((f) => ({ ...f, view: v.id })))
+    if (!all_.length) return na('no 1:N or N:1 switch in this circuit')
+    if (all_.some((f) => f.drawn === null)) return notChecked('drawing not rendered')
+    const bad = all_.filter((f) => !f.drawn).map((f) => f.view + ': ' + f.id + ' ' + f.kind + ' not drawn as a trapezoid')
+    return verdict(bad, { funnels: all_.map((f) => f.id + ' ' + f.kind) }, '1:N / N:1 switches drawn as trapezoids', 'rendered SVG node symbols')
+  },
+  'GL-007': (ctx) => {
+    const gate = ctx.views.filter((v) => v.gate_level)
+    const bad = [
+      ...gate.filter((v) => v.arrow_policy === 'none' && v.arrow_heads).map((v) => v.id + ': ' + v.arrow_heads + ' arrow heads in a gate-level view'),
+      ...ctx.views.filter((v) => v.arrow_policy === 'sink' && v.arrow_heads !== null && v.arrow_heads !== v.routes_drawn).map((v) => v.id + ': ' + v.arrow_heads + '/' + v.routes_drawn + ' sink arrows'),
+    ]
+    return verdict(bad, { policies: ctx.views.map((v) => [v.id, v.arrow_policy, v.arrow_heads]) }, 'no arrow heads between gates in gate-level views; sink arrows elsewhere', 'rendered SVG arrow paths')
   },
   'RT-001': (ctx) => {
     const a = all(ctx, (v) => v.non_orthogonal),
@@ -541,6 +646,40 @@ export const VALIDATORS = {
       },
     ]),
   ),
+  ...Object.fromEntries(
+    ['IFB-001', 'IFB-002', 'IFB-003', 'IFB-004', 'IFB-005', 'IFB-006', 'IFB-007'].map((id) => [
+      id,
+      (ctx) => {
+        if (!ctx.views.some((v) => v.view)) return na('no View IR transformation (drawing is the projected Circuit IR)')
+        const bad = all(ctx, (v) => (v.view?.violations ?? []).filter((x) => x.rule === id).map((x) => x.id + ' ' + x.message))
+        return verdict(bad, { violations: bad.length, bundles: ctx.views.map((v) => [v.id, v.view?.bundles ?? 0]) }, 'no ' + id + ' violation between View IR and Circuit IR', 'harness/view.js: View IR map, expansion round trip, rendered SVG')
+      },
+    ]),
+  ),
+  'VIEW-001': (ctx) => {
+    const views = ctx.views.filter((v) => v.view)
+    if (!views.length) return na('Detail view: the drawing is the projected Circuit IR')
+    const bad = views.filter((v) => v.view.circuit_hash_unchanged !== true).map((v) => v.id + ': Circuit IR changed or not checked')
+    return verdict(bad, { views: views.map((v) => v.id) }, 'Circuit IR hash identical before and after view planning', 'hash comparison in run.js')
+  },
+  'VIEW-004': (ctx) => {
+    const bad = all(ctx, (v) => v.port_shapes)
+    return verdict(bad, { stretched: bad.length, modes: ctx.views.map((v) => [v.id, v.view_mode]) }, 'no box stretched beyond 4:1 by port pitch alone (logical views)', 'layout node_rects against text-only boxSize')
+  },
+  'LC-001': (ctx) => {
+    const sets = ctx.views.flatMap((v) => v.lanes.map((x) => ({ view: v.id, ...x })))
+    if (!sets.length) return na('no repeated lanes recognised (structure.parallel is empty)')
+    const bad = sets.flatMap((x) => [
+      ...x.structural.map((e) => x.view + ': structural ' + e.edge + ' missing in ' + e.missing.join(',')),
+      ...x.mismatches.map((m) => x.view + ': ' + m.lane + ' ' + m.attribute + ' ' + m.element),
+    ])
+    return verdict(
+      bad,
+      sets.map((x) => ({ view: x.view, kind: x.kind, lanes: x.lanes, consistency: x.consistency, aspects: x.aspects, allowed: x.allowed.length })),
+      'repeated lanes identical in every compared attribute (symbols, ports, routes, bends, feedback, labels, frame)',
+      'harness/lanes.js on layout.json',
+    )
+  },
   'RT-002': (ctx) => {
     const s = all(ctx, (v) => v.shared_segments)
     return verdict(s, { shared_segments: s }, 'no collinear overlap between different nets', 'normalized segments')
@@ -556,6 +695,10 @@ export const VALIDATORS = {
       r = all(ctx, (v) => v.repeated_labels),
       p = all(ctx, (v) => v.ambiguous_parallel)
     return verdict([...m, ...r, ...p], { nearer_to_other_net: m, repeated_on_trunk: r, parallel_width_only: p }, 'label nearest to its own wire, once per trunk, parallel buses distinguishable', 'label centre to segment distance')
+  },
+  'LBL-001': (ctx) => {
+    const bad = all(ctx, (v) => v.ambiguous_labels)
+    return verdict(bad, { ambiguous_labels: bad, conditions: 'foreign-in-gap, foreign-nearer, near-crossing, too-far' }, 'each bus label: own wire within 10 px, no foreign wire in the gap, no foreign crossing within 12 px, no foreign wire as near as own', 'labels.js on layout routes and label rects')
   },
   'FLOW-007': (ctx) => {
     const p = all(ctx, (v) => v.ambiguous_parallel)
@@ -593,7 +736,7 @@ export const VALIDATORS = {
         pin_sized: all(ctx, (v) => v.padding.filter((n) => n.pin_width || n.pin_height).map((n) => n.id)),
       },
       {
-        layout_width: 'font advance + 2×5 px (fifo +8), or pin span 2×(|offset|+8)',
+        layout_width: 'font advance + 2×5 px (fifo and port symbol +8), or pin span 2×(|offset|+8)',
         layout_height: 'lines × 14.4 + 2×3 px, or pin span',
         ink: 'glyph ink inside the box, rows not overlapping',
         symbols: 'no ink on register clock mark or inside memory/fifo/module inner frame',
@@ -652,6 +795,14 @@ export const VALIDATORS = {
   'GRP-003': (ctx) => {
     const t = all(ctx, (v) => v.group_trivial)
     return verdict(t, { trivial_groups: t }, 'no single-member or all-resource dashed group', 'groups')
+  },
+  'CMP-002': (ctx) => {
+    const fr = ctx.views.flatMap((v) => (v.group_frame ?? []).map((f) => ({ ...f, view: v.id })))
+    if (!fr.length) return na('no drawn groups')
+    const bad = fr
+      .filter((f) => !f.heading || f.margins.top < 14 || Math.min(f.margins.left, f.margins.right, f.margins.bottom) < 4)
+      .map((f) => f.view + ': ' + f.id + ' ' + JSON.stringify(f.margins) + (f.heading ? '' : ' no heading'))
+    return verdict(bad, { checked: fr.length, frames: fr }, 'frame encloses members with >= 4 px each side and a >= 14 px non-empty heading band', 'group frame vs members bounding box')
   },
   'RT-008': (ctx) =>
     ctx.topologyError

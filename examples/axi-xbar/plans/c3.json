@@ -1,0 +1,939 @@
+{
+ "schema": "layout-plan/0.1",
+ "circuit_revision": "axixbar1",
+ "module": "axi_xbar",
+ "candidate_id": "c3",
+ "parent": null,
+ "restart": "cold",
+ "strategy": "clusters",
+ "intent": "Understanding s4: hub layout; M0 at the left and M1 at the right as mirror images (repetition) with the three subordinate groups stacked between them, so each subordinate arbiter takes M0 on its left pin and M1 on its right pin (where the managers compete); request chains AW and AR run downward (arbiter, ID prepend with 4 to 5 bit change, spill register); response paths leave the B and R demux towards both managers, opposite to the request direction; W has its own FIFO-steered mux lane.",
+ "risk": "Wires from M1 must cross the central subordinate groups to reach right-hand pins and the lanes inside a subordinate block each other; the stacked lanes are staggered, so this is expected to be congested and may be UNROUTABLE.",
+ "blocks": {
+  "m0_awsp": {
+   "x": -1500,
+   "y": 0
+  },
+  "m0_awdec": {
+   "x": -1330,
+   "y": -55
+  },
+  "m0_idw": {
+   "x": -1330,
+   "y": 55
+  },
+  "m0_awdemux": {
+   "x": -1160,
+   "y": 0
+  },
+  "m0_wfifo": {
+   "x": -1330,
+   "y": 110
+  },
+  "m0_wdemux": {
+   "x": -1160,
+   "y": 165
+  },
+  "m0_arsp": {
+   "x": -1500,
+   "y": 300
+  },
+  "m0_ardec": {
+   "x": -1330,
+   "y": 245
+  },
+  "m0_idr": {
+   "x": -1330,
+   "y": 355
+  },
+  "m0_ardemux": {
+   "x": -1160,
+   "y": 300
+  },
+  "m0_err": {
+   "x": -980,
+   "y": 232
+  },
+  "m0_bjoin": {
+   "x": -980,
+   "y": 450
+  },
+  "m0_rjoin": {
+   "x": -980,
+   "y": 560
+  },
+  "boundary_m0_aw": {
+   "x": -1700,
+   "y": 0
+  },
+  "boundary_m0_w": {
+   "x": -1700,
+   "y": 165
+  },
+  "boundary_m0_ar": {
+   "x": -1700,
+   "y": 300
+  },
+  "boundary_m0_b": {
+   "x": -1700,
+   "y": 450
+  },
+  "boundary_m0_r": {
+   "x": -1700,
+   "y": 560
+  },
+  "m1_awsp": {
+   "x": 1500,
+   "y": 0
+  },
+  "m1_awdec": {
+   "x": 1330,
+   "y": -55
+  },
+  "m1_idw": {
+   "x": 1330,
+   "y": 55
+  },
+  "m1_awdemux": {
+   "x": 1160,
+   "y": 0
+  },
+  "m1_wfifo": {
+   "x": 1330,
+   "y": 110
+  },
+  "m1_wdemux": {
+   "x": 1160,
+   "y": 165
+  },
+  "m1_arsp": {
+   "x": 1500,
+   "y": 300
+  },
+  "m1_ardec": {
+   "x": 1330,
+   "y": 245
+  },
+  "m1_idr": {
+   "x": 1330,
+   "y": 355
+  },
+  "m1_ardemux": {
+   "x": 1160,
+   "y": 300
+  },
+  "m1_err": {
+   "x": 980,
+   "y": 232
+  },
+  "m1_bjoin": {
+   "x": 980,
+   "y": 450
+  },
+  "m1_rjoin": {
+   "x": 980,
+   "y": 560
+  },
+  "boundary_m1_aw": {
+   "x": 1700,
+   "y": 0
+  },
+  "boundary_m1_w": {
+   "x": 1700,
+   "y": 165
+  },
+  "boundary_m1_ar": {
+   "x": 1700,
+   "y": 300
+  },
+  "boundary_m1_b": {
+   "x": 1700,
+   "y": 450
+  },
+  "boundary_m1_r": {
+   "x": 1700,
+   "y": 560
+  },
+  "s0_awarb": {
+   "x": -330,
+   "y": 0
+  },
+  "s0_awid": {
+   "x": -330,
+   "y": 70
+  },
+  "s0_awsp": {
+   "x": -330,
+   "y": 140
+  },
+  "boundary_s0_aw": {
+   "x": -330,
+   "y": 930
+  },
+  "s0_wmux": {
+   "x": -150,
+   "y": 260
+  },
+  "s0_wfifo": {
+   "x": 0,
+   "y": 330
+  },
+  "boundary_s0_w": {
+   "x": -150,
+   "y": 930
+  },
+  "s0_ararb": {
+   "x": 30,
+   "y": 450
+  },
+  "s0_arid": {
+   "x": 30,
+   "y": 520
+  },
+  "s0_arsp": {
+   "x": 30,
+   "y": 590
+  },
+  "boundary_s0_ar": {
+   "x": 30,
+   "y": 930
+  },
+  "s0_bdemux": {
+   "x": 210,
+   "y": 760
+  },
+  "boundary_s0_b": {
+   "x": 210,
+   "y": 930
+  },
+  "s0_rdemux": {
+   "x": 360,
+   "y": 860
+  },
+  "boundary_s0_r": {
+   "x": 360,
+   "y": 930
+  },
+  "s1_awarb": {
+   "x": -330,
+   "y": 1100
+  },
+  "s1_awid": {
+   "x": -330,
+   "y": 1170
+  },
+  "s1_awsp": {
+   "x": -330,
+   "y": 1240
+  },
+  "boundary_s1_aw": {
+   "x": -330,
+   "y": 2030
+  },
+  "s1_wmux": {
+   "x": -150,
+   "y": 1360
+  },
+  "s1_wfifo": {
+   "x": 0,
+   "y": 1430
+  },
+  "boundary_s1_w": {
+   "x": -150,
+   "y": 2030
+  },
+  "s1_ararb": {
+   "x": 30,
+   "y": 1550
+  },
+  "s1_arid": {
+   "x": 30,
+   "y": 1620
+  },
+  "s1_arsp": {
+   "x": 30,
+   "y": 1690
+  },
+  "boundary_s1_ar": {
+   "x": 30,
+   "y": 2030
+  },
+  "s1_bdemux": {
+   "x": 210,
+   "y": 1860
+  },
+  "boundary_s1_b": {
+   "x": 210,
+   "y": 2030
+  },
+  "s1_rdemux": {
+   "x": 360,
+   "y": 1960
+  },
+  "boundary_s1_r": {
+   "x": 360,
+   "y": 2030
+  },
+  "s2_awarb": {
+   "x": -330,
+   "y": 2200
+  },
+  "s2_awid": {
+   "x": -330,
+   "y": 2270
+  },
+  "s2_awsp": {
+   "x": -330,
+   "y": 2340
+  },
+  "boundary_s2_aw": {
+   "x": -330,
+   "y": 3130
+  },
+  "s2_wmux": {
+   "x": -150,
+   "y": 2460
+  },
+  "s2_wfifo": {
+   "x": 0,
+   "y": 2530
+  },
+  "boundary_s2_w": {
+   "x": -150,
+   "y": 3130
+  },
+  "s2_ararb": {
+   "x": 30,
+   "y": 2650
+  },
+  "s2_arid": {
+   "x": 30,
+   "y": 2720
+  },
+  "s2_arsp": {
+   "x": 30,
+   "y": 2790
+  },
+  "boundary_s2_ar": {
+   "x": 30,
+   "y": 3130
+  },
+  "s2_bdemux": {
+   "x": 210,
+   "y": 2960
+  },
+  "boundary_s2_b": {
+   "x": 210,
+   "y": 3130
+  },
+  "s2_rdemux": {
+   "x": 360,
+   "y": 3060
+  },
+  "boundary_s2_r": {
+   "x": 360,
+   "y": 3130
+  },
+  "amap": {
+   "x": 0,
+   "y": -170
+  }
+ },
+ "ports": {
+  "m0_awsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_awsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_arsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_arsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_awdec.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_ardec.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_idw.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_idw.done": {
+   "side": "left",
+   "order": 1
+  },
+  "m0_idr.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_idr.done": {
+   "side": "left",
+   "order": 1
+  },
+  "m0_awdemux.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_awdemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_awdemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_awdemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_awdemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m0_ardemux.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_ardemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_ardemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_ardemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_ardemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m0_wdemux.w": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_wdemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_wdemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_wdemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_wdemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m0_err.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_err.w": {
+   "side": "left",
+   "order": 1
+  },
+  "m0_err.ar": {
+   "side": "left",
+   "order": 2
+  },
+  "m0_err.b": {
+   "side": "bottom",
+   "order": 0
+  },
+  "m0_err.r": {
+   "side": "bottom",
+   "order": 1
+  },
+  "m0_bjoin.i0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_bjoin.i1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_bjoin.i2": {
+   "side": "bottom",
+   "order": 0
+  },
+  "m0_bjoin.ie": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_bjoin.b": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_rjoin.i0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_rjoin.i1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_rjoin.i2": {
+   "side": "bottom",
+   "order": 0
+  },
+  "m0_rjoin.ie": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_rjoin.r": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_awsp.d": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_awsp.q": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_arsp.d": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_arsp.q": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_awdec.aw": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_ardec.ar": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_idw.aw": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_idw.done": {
+   "side": "right",
+   "order": 1
+  },
+  "m1_idr.ar": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_idr.done": {
+   "side": "right",
+   "order": 1
+  },
+  "m1_awdemux.aw": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_awdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_awdemux.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "m1_awdemux.o2": {
+   "side": "left",
+   "order": 2
+  },
+  "m1_awdemux.oe": {
+   "side": "left",
+   "order": 3
+  },
+  "m1_ardemux.ar": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_ardemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_ardemux.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "m1_ardemux.o2": {
+   "side": "left",
+   "order": 2
+  },
+  "m1_ardemux.oe": {
+   "side": "left",
+   "order": 3
+  },
+  "m1_wdemux.w": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_wdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_wdemux.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "m1_wdemux.o2": {
+   "side": "left",
+   "order": 2
+  },
+  "m1_wdemux.oe": {
+   "side": "left",
+   "order": 3
+  },
+  "m1_err.aw": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_err.w": {
+   "side": "right",
+   "order": 1
+  },
+  "m1_err.ar": {
+   "side": "right",
+   "order": 2
+  },
+  "m1_err.b": {
+   "side": "bottom",
+   "order": 0
+  },
+  "m1_err.r": {
+   "side": "bottom",
+   "order": 1
+  },
+  "m1_bjoin.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_bjoin.i1": {
+   "side": "left",
+   "order": 1
+  },
+  "m1_bjoin.i2": {
+   "side": "bottom",
+   "order": 0
+  },
+  "m1_bjoin.ie": {
+   "side": "left",
+   "order": 2
+  },
+  "m1_bjoin.b": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_rjoin.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_rjoin.i1": {
+   "side": "left",
+   "order": 1
+  },
+  "m1_rjoin.i2": {
+   "side": "bottom",
+   "order": 0
+  },
+  "m1_rjoin.ie": {
+   "side": "left",
+   "order": 2
+  },
+  "m1_rjoin.r": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_awarb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_awarb.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_awarb.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_ararb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_ararb.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_ararb.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_wmux.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_wmux.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_wmux.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_awid.aw": {
+   "side": "top",
+   "order": 0
+  },
+  "s0_awid.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_arid.ar": {
+   "side": "top",
+   "order": 0
+  },
+  "s0_arid.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_awsp.d": {
+   "side": "top",
+   "order": 0
+  },
+  "s0_awsp.q": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_arsp.d": {
+   "side": "top",
+   "order": 0
+  },
+  "s0_arsp.q": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_bdemux.b": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_bdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_bdemux.o1": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_rdemux.r": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_rdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_rdemux.o1": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_awarb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_awarb.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_awarb.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_ararb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_ararb.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_ararb.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_wmux.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_wmux.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_wmux.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_awid.aw": {
+   "side": "top",
+   "order": 0
+  },
+  "s1_awid.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_arid.ar": {
+   "side": "top",
+   "order": 0
+  },
+  "s1_arid.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_awsp.d": {
+   "side": "top",
+   "order": 0
+  },
+  "s1_awsp.q": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_arsp.d": {
+   "side": "top",
+   "order": 0
+  },
+  "s1_arsp.q": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_bdemux.b": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_bdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_bdemux.o1": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_rdemux.r": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_rdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_rdemux.o1": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_awarb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_awarb.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_awarb.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_ararb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_ararb.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_ararb.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_wmux.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_wmux.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_wmux.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_awid.aw": {
+   "side": "top",
+   "order": 0
+  },
+  "s2_awid.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_arid.ar": {
+   "side": "top",
+   "order": 0
+  },
+  "s2_arid.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_awsp.d": {
+   "side": "top",
+   "order": 0
+  },
+  "s2_awsp.q": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_arsp.d": {
+   "side": "top",
+   "order": 0
+  },
+  "s2_arsp.q": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_bdemux.b": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_bdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_bdemux.o1": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_rdemux.r": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_rdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_rdemux.o1": {
+   "side": "right",
+   "order": 0
+  }
+ }
+}

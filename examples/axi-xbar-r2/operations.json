@@ -1,0 +1,116 @@
+{
+  "Write M0 to S2": [
+    [
+      "m0_aw",
+      "M0 issues AW"
+    ],
+    [
+      "m0_aw_s2",
+      "Demux selects S2 (select registered with AW)"
+    ],
+    [
+      "aw_g_s2_m0",
+      "S2 arbiter grants M0"
+    ],
+    [
+      "s2_aw",
+      "AW to S2 with manager index"
+    ],
+    [
+      "m0_w",
+      "M0 write data (after AW push)"
+    ],
+    [
+      "m0_w_s2",
+      "W follows AW target"
+    ],
+    [
+      "s2_w",
+      "W to S2"
+    ],
+    [
+      "s2_b",
+      "S2 responds"
+    ],
+    [
+      "b_s2_m0",
+      "Route by ID MSB to M0"
+    ],
+    [
+      "m0_b",
+      "B to M0"
+    ]
+  ],
+  "Read M1 from S0": [
+    [
+      "m1_ar",
+      "M1 issues AR"
+    ],
+    [
+      "m1_ar_s0",
+      "Demux selects S0"
+    ],
+    [
+      "ar_g_s0_m1",
+      "S0 arbiter grants M1"
+    ],
+    [
+      "s0_ar",
+      "AR to S0 with manager index"
+    ],
+    [
+      "s0_r",
+      "S0 returns data"
+    ],
+    [
+      "r_s0_m1",
+      "Route by ID MSB to M1"
+    ],
+    [
+      "m1_r",
+      "R to M1"
+    ]
+  ],
+  "Both managers write S1": [
+    [
+      "m0_aw_s1",
+      "M0 AW to S1"
+    ],
+    [
+      "m1_aw_s1",
+      "M1 AW to S1"
+    ],
+    [
+      "aw_g_s1_m0",
+      "S1 arbiter grants one (M0 here)"
+    ],
+    [
+      "s1_aw",
+      "AW to S1"
+    ],
+    [
+      "m0_w_s1",
+      "M0 W (head of order FIFO)"
+    ],
+    [
+      "w_g_s1_m1",
+      "M1 W held until its turn"
+    ],
+    [
+      "s1_w",
+      "W in AW grant order"
+    ],
+    [
+      "s1_b",
+      "S1 responds"
+    ],
+    [
+      "b_s1_m0",
+      "B routed to M0"
+    ],
+    [
+      "b_s1_m1",
+      "B routed to M1"
+    ]
+  ]
+}

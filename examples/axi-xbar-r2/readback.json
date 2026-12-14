@@ -1,0 +1,90 @@
+{
+  "circuit": "axi-xbar-r2",
+  "note": "Answers are derived from circuit.json (top module axi_xbar; sub-modules Demux and Mux). A reviewer must answer each question from the picture alone.",
+  "questions": [
+    {
+      "q": "Which wire carries AW from M1 to S0 and where does it end?",
+      "net": "m1_aw_s0",
+      "from": "dm1.aw_o0",
+      "to": "mx0.aw_i1",
+      "width": 65
+    },
+    {
+      "q": "Which wire tells M1 that S0 accepted its AW?",
+      "net": "aw_g_s0_m1",
+      "from": "mx0.aw_g1",
+      "to": "dm1.aw_g0",
+      "width": 1
+    },
+    {
+      "q": "Which wire carries M0 write data toward S2?",
+      "net": "m0_w_s2",
+      "from": "dm0.w_o2",
+      "to": "mx2.w_i0",
+      "width": 73
+    },
+    {
+      "q": "Which wire carries S2 AW out of the crossbar and how wide is it?",
+      "net": "s2_aw",
+      "from": "mx2.aw",
+      "to": "s2_aw (boundary)",
+      "width": 66
+    },
+    {
+      "q": "Where does the B channel enter the crossbar at S1, and how wide is it?",
+      "net": "s1_b",
+      "from": "s1_b (boundary)",
+      "to": "mx1.b",
+      "width": 7
+    },
+    {
+      "q": "Which wire carries S1 write response to M1 after the manager-index bit is stripped?",
+      "net": "b_s1_m1",
+      "from": "mx1.b_o1",
+      "to": "dm1.b_i1",
+      "width": 6
+    },
+    {
+      "q": "Where does S0 read data enter the crossbar?",
+      "net": "s0_r",
+      "from": "s0_r (boundary)",
+      "to": "mx0.r",
+      "width": 72
+    },
+    {
+      "q": "Where does the address map go?",
+      "net": "amap",
+      "from": "amap.rules",
+      "to": "dm0.rules, dm1.rules",
+      "width": 198
+    },
+    {
+      "q": "Inside Demux, what pushes the W route FIFO?",
+      "net": "awfire",
+      "from": "awdemux.fire",
+      "to": "idw.fire, wfifo.push",
+      "width": 1
+    },
+    {
+      "q": "Inside Demux, what pops the W route FIFO?",
+      "net": "wdone",
+      "from": "wdemux.done",
+      "to": "wfifo.pop",
+      "width": 1
+    },
+    {
+      "q": "Inside Mux, which net selects the W source?",
+      "net": "wsel",
+      "from": "wfifo.head",
+      "to": "wmux.sel",
+      "width": 1
+    },
+    {
+      "q": "Inside Demux, what carries the decoded select after the AW spill register?",
+      "net": "awselq",
+      "from": "awsp.qsel",
+      "to": "awdemux.sel, idw.sel, wfifo.d",
+      "width": 2
+    }
+  ]
+}

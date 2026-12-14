@@ -1,0 +1,120 @@
+{
+ "phase": 1,
+ "status": "all answered from pictures only",
+ "overview": {
+  "O1": {
+   "answer": "req0 port -> Req FIFO 0 (q 200) -> Bank dispatch in0 -> req bus tap [k] -> Bank k Request cell. Bank internals not drawn. Miss then: Read cmd cell (mrq 48) -> purple bus -> Mem read arbiter -> mem_rd port (external). Fill: mem_fill port -> Fill demux -> fill bus tap [k] -> Bank k Fill cell. Response: Bank k Response cell (rsp 144) -> green bus -> Response arbiter -> Rsp FIFO 0 -> rsp0 port. The link Request cell -> Read cmd cell -> Fill cell -> Response cell inside a bank is not drawn, so the miss decision cannot be traced.",
+   "conf": "medium",
+   "tag": "traced for the outside segments, guessed for in-bank linkage"
+  },
+  "O2": {
+   "answer": "Drawn as one vertical thick line with taps, but the label 'req 4 x 200' and the legend 'taps of one bar are separate nets' say 4 independent 200-bit connections, not a time-shared bus. The picture alone (single line, forks with [k]) looks like a shared bus; only the text says otherwise.",
+   "conf": "medium",
+   "tag": "traced/legend-read"
+  },
+  "O3": {
+   "answer": "520 bits (fill 4 x 520, one 520 per bank) plus fillv 1. Stopped by fqfull dashed back from Bank 2 Fill cell to Fill demux (f[0..3]) and, upstream, mem_fill_rdy.",
+   "conf": "medium",
+   "tag": "traced"
+  },
+  "O4": {
+   "answer": "Bank 1 Write-back cell (mwb, mwbv) -> red tap [1] -> red vertical line -> Mem write arbiter i,v[1] -> mem_wr 560 / mem_wr_v 1 -> mem_wr port. 560 bits.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "O5": {
+   "answer": "rd_gnt[3] dashed purple from Mem read arbiter g[3] down/up to Bank 3 Read cmd cell gnt.",
+   "conf": "medium",
+   "tag": "traced"
+  },
+  "O6": {
+   "answer": "busy[0] dashed blue arriving at Bank dispatch busy[0..3]; the source is the Bank 0 Request cell 'full' pin (line labelled full 4 x 1).",
+   "conf": "medium",
+   "tag": "traced"
+  },
+  "O7": {
+   "answer": "Req FIFO 1 full 1 -> NOT gate -> rdy 1 -> req1 port req1_rdy.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "O8": {
+   "answer": "Bank dispatch pop0 output (pop 1 dashed) to Req FIFO 0 pop.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "O9": {
+   "answer": "mem_ack port (mem_ack 8) -> Ack demux (1 to 4 by bank bits) -> o[2] -> orange ack 4 x 8 tap [2] -> Bank 2 Ack cell.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "O10": {
+   "answer": "Rsp FIFO 1 full 1 (dashed) into Response arbiter f1; arbiter does not push to FIFO 1 when full.",
+   "conf": "medium",
+   "tag": "traced"
+  }
+ },
+ "front": {
+  "F1": {
+   "answer": "Dispatch pin req2 (200, thick blue) -> right, long horizontal at y~200 -> down at x~1320 -> Bank 2 'req' pin. 200 bits, one direction to bank.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "F2": {
+   "answer": "Bank 1 rsp (144 thick green) up to Response arbiter rsp1; Bank 1 rspe (1) up to e1; arbiter g1 (1, thin green) leftwards then down to Bank 1 rsp_gnt. rspe = empty/valid-for-request.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "F3": {
+   "answer": "Bank select PA[7:6] box on Req FIFO 1 output; 2-bit line into dispatch sel1.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "F4": {
+   "answer": "Dispatch RR box: dispatch sends a 4-bit line (top, to RR), a 1-bit line (middle, update/enable), and receives a 4-bit line back (pointer). Exact pin names not readable at sheet scale; direction by arrowheads. Update trigger not nameable from the picture.",
+   "conf": "low",
+   "tag": "traced geometry, guessed meaning"
+  },
+  "F5": {
+   "answer": "Bank 3 'full' pin (1, grey) -> up -> left along the grey bus at lowest y -> up into busy3 pin at bottom of dispatch.",
+   "conf": "medium",
+   "tag": "traced"
+  },
+  "F6": {
+   "answer": "Rsp FIFO 0 empty (1) -> inverter (NOT bubble) -> rsp0_v external.",
+   "conf": "high",
+   "tag": "traced"
+  }
+ },
+ "mem": {
+  "M1": {
+   "answer": "Bank 3 mwb (560, thick solid red) -> Mem write arb i3.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "M2": {
+   "answer": "Mem read arb g1 (1, dashed purple, arrow into bank) -> Bank 1 rd_gnt.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "M3": {
+   "answer": "Bank 2 fqfull (1, solid teal) -> Fill demux f2.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "M4": {
+   "answer": "Mem write arb ov (1) -> mem_wr_v.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "M5": {
+   "answer": "Arb nptr (2) -> RR pointer d; arb fire (1) -> RR en; RR q (2) -> arb ptr. Three wires, two directions.",
+   "conf": "high",
+   "tag": "traced"
+  },
+  "M6": {
+   "answer": "mem_fill (520) -> Fill demux in -> o0 (520 thick dashed teal, arrow to bank) -> Bank 0 fill; mem_fill_v (1) -> demux v -> fv0 -> Bank 0 fillv. mem_fill_rdy leaves demux separately.",
+   "conf": "high",
+   "tag": "traced"
+  }
+ }
+}

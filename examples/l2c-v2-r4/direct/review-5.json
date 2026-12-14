@@ -1,0 +1,33 @@
+{
+ "reviewer": "independent image reviewer (review-5)",
+ "base_commit": "9f96643",
+ "phase1_file": "review-5-phase1.json",
+ "phase1_commit": "2da4b4e",
+ "png_sha256": {
+  "overview.png": "ea66e1cc518a9c74d66ef31649bdc21ca5dc284549c287fef0ce46e2a8c0aec0",
+  "front.png": "e162a9e509616a5e7e8b899bfdc1dc5df89a159da9d85936c9a56ee9f822ff4c",
+  "mem.png": "6562164c684b962e703e75f7770b505b37614a2a62665cb2ec77836f002884df",
+  "bank.png": "57d4119ce32fbd57ffe725ae9dd9d34c1260f336d15feb48a8e4607232b43a0c",
+  "admission.png": "70e4c6c7557936db5f3725b55001a6da3f1c9b6addc07822d14daee3ca1c72fa"
+ },
+ "unchanged_since_review4": ["overview.png", "mem.png", "admission.png"],
+ "changed_since_review4": ["front.png", "bank.png"],
+ "scored": {
+  "front": {"questions": 8, "score": 8, "accuracy_pct": 100, "guessed_pct": 0},
+  "bank": {"questions": 12, "score": 11.5, "accuracy_pct": 95.8, "guessed_pct": 8.3}
+ },
+ "not_rescored": "overview, mem, admission: no phase-1 questions this round, PNG sha256 identical to review-4; review-4 result carried over",
+ "status_of_earlier_majors": {"R4-1": "fixed at note level (residual minor R5-1)", "R4-2": "fixed (dashed back, 1=blocked drawn at the net)"},
+ "findings": {
+  "MUST": [],
+  "major": [],
+  "minor": ["R5-1 front: requester choice only as text, no pin/ID tap; 'bit numbers: spec gap' not recorded in assumptions.json",
+            "R5-2 bank: sset, rcf (Hazard checks) have no output stub or pentagon; rstv, pq, lqf, mfull, wfull, wcf, infl, rfull sources not on sheet",
+            "R5-3 bank: note says slot, rcnt are 'indices'; rcnt is a waiter count",
+            "R5-4 bank: wbw/wfr arrows are 45 px stubs with 8 px heads; reviewer misread direction (B7) at 1x",
+            "R5-5 both: smallest text 12 px = 7.0 pt (front) / 7.1 pt (bank) on A4 landscape",
+            "R5-6 front: fire has no legend entry (event flag); pop undefined (R4-8 open)",
+            "R5-7 bank: carried R4-4 (adjacent verticals, chk line crossings, long fin detour)"]
+ },
+ "verdict": {"overview": "APPROVE (carried over, not re-reviewed)", "front": "APPROVE", "mem": "APPROVE (carried over, not re-reviewed)", "bank": "APPROVE", "admission": "APPROVE (carried over, not re-reviewed)"}
+}

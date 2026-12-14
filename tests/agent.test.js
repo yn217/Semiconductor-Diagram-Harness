@@ -1,0 +1,96 @@
+// Agent core contracts (#35): fixture model drives the loop; Coordinator
+// limits are enforced; no PASS without an independent review.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { runAgent } from '../harness/agent/loop.js'
+import { fixtureModel } from '../harness/agent/model.js'
+import { Task, causeKey } from '../harness/agent/task.js'
+import { createRegistry } from '../harness/agent/tools.js'
+
+const tmp = () => mkdtempSync(join(tmpdir(), 'agent-'))
+const plan = JSON.parse(readFileSync('examples/afifo/plan-example.json'))
+const call = (name, input = {}) => ({ name, input })
+
+const script = (withValidate) => fixtureModel([
+  { tool_calls: [call('read_circuit'), call('read_understanding'), call('measure')] },
+  { tool_calls: [call('write_concept', { text: 'concept' })] },
+  { tool_calls: [call('write_plan', { plan, candidate_id: 'A' })] },
+  { tool_calls: [call('plan_apply')] },
+  ...(withValidate ? [{ tool_calls: [call('validate')] }] : []),
+  { tool_calls: [call('finish', { summary: 'done' })] },
+])
+
+test('fixture model drives one candidate to RENDERED and the loop ends BLOCKED without review', () => {
+  const out = join(tmp(), 'run')
+  const m = runAgent('examples/afifo', out, { model: script(false) })
+  assert.equal(m.verdict, 'BLOCKED')
+  assert.equal(m.final_state, 'BLOCKED')
+  assert.equal(m.real_ai, false)
+  assert.equal(m.human_interventions, 0)
+  assert.equal(m.candidates.length, 1)
+  assert.ok(m.reasons.some((r) => /not validated/.test(r)))
+  assert.equal(m.steps.find((s) => s.tool === 'plan_apply').tool_status, 'RENDERED')
+  assert.equal(m.steps.find((s) => s.tool === 'measure').tool_status, 'OK')
+  assert.ok(existsSync(join(out, 'manifest.json')))
+  const log = JSON.parse(readFileSync(join(out, 'tool-log.json')))
+  assert.equal(log.length, 7)
+  assert.match(log[0].input_sha256, /^[0-9a-f]{64}$/)
+  assert.ok('duration_ms' in log[0] && log[0].output.status)
+})
+
+test('a validated candidate with a MUST failure is FAIL; never PASS without an independent review', () => {
+  const m = runAgent('examples/afifo', join(tmp(), 'run'), { model: script(true) })
+  assert.equal(m.verdict, 'FAIL')
+  assert.ok(m.reasons.some((r) => /LAY-002/.test(r)))
+  assert.equal(m.steps.find((s) => s.tool === 'validate').state_after, 'REVIEW')
+})
+
+test('over-limit fix for the same cause is refused, whatever the model calls it', () => {
+  const rf = (name) => ({ failed_net: name, cause: 'channel_full', region: { x: 100, y: 100, w: 60, h: 60 } })
+  const t = new Task({ max_fixes_per_cause: 2 })
+  assert.ok(t.enter('PLAN', { candidate_id: 'A' }).ok)
+  assert.ok(t.enter('EXECUTE').ok)
+  assert.ok(t.enter('DIAGNOSE', { routing_failure: rf('netX') }).ok)
+  assert.ok(t.enter('PLAN', { candidate_id: 'A' }).ok) // fix 1
+  assert.ok(t.enter('EXECUTE').ok)
+  assert.ok(t.enter('DIAGNOSE', { routing_failure: rf('renamed') }).ok)
+  assert.ok(t.enter('PLAN', { candidate_id: 'A' }).ok) // fix 2
+  assert.ok(t.enter('EXECUTE').ok)
+  assert.ok(t.enter('DIAGNOSE', { routing_failure: rf('other-name') }).ok)
+  const r = t.enter('PLAN', { candidate_id: 'A' })
+  assert.equal(r.ok, false)
+  assert.match(r.reason, /max fixes for cause/)
+  assert.equal(t.state, 'DIAGNOSE')
+  assert.ok(t.enter('CONCEPT').ok) // cold restart is allowed
+  assert.equal(causeKey(rf('a')), causeKey(rf('b')))
+})
+
+test('limits: iterations, candidates, illegal transitions, time budget', () => {
+  const t = new Task({ max_iterations: 1, max_candidates: 1 })
+  assert.equal(t.enter('EXECUTE').ok, false)
+  t.enter('PLAN', { candidate_id: 'A' })
+  t.enter('EXECUTE')
+  t.enter('DIAGNOSE')
+  t.enter('PLAN', { candidate_id: 'A' })
+  assert.match(t.enter('EXECUTE').reason, /max iterations/)
+  let now = 0
+  const t2 = new Task({ time_ms: 10 }, () => now)
+  now = 11
+  assert.match(t2.enter('PLAN').reason, /time budget/)
+})
+
+test('unknown tool is refused and logged; invalid input is refused', () => {
+  const reg = createRegistry()
+  const ctx = { circuitDir: 'examples/afifo', runDir: join(tmp(), 'r'), executions: 0 }
+  const r = reg.call('rm_rf', {}, ctx)
+  assert.equal(r.status, 'REFUSED')
+  assert.match(r.reason, /unknown tool/)
+  assert.equal(reg.call('write_plan', {}, ctx).status, 'REFUSED')
+  assert.equal(reg.log.length, 2)
+  const m = runAgent('examples/afifo', join(tmp(), 'run'), { model: fixtureModel([{ tool_calls: [call('rm_rf')] }]) })
+  assert.equal(m.steps[0].tool_status, 'REFUSED')
+  assert.equal(m.verdict, 'BLOCKED')
+})

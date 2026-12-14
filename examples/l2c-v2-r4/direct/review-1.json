@@ -1,0 +1,114 @@
+{
+ "reviewer": "independent image reviewer",
+ "png_sha256": {
+  "overview.png": "7ed65ae35ad5f60033967e386b7f60434716fa1f6e73b8117237d41273c820f4",
+  "front.png": "9497b6aa1ac47fdccefc844012433cdfc2b0392142f98268a86151b886276534",
+  "mem.png": "ce90e52e3974926882157cb73db43a93ff3dcb49d4c2c83445188a53d9e4a25e",
+  "rounds/r5-overview-before.png": "c03b33ea7465c2d0f9d5e2bd8895dde245ae7968bccfdf4e130e3ec5856cf88c",
+  "rounds/r3-mem-crossbar.png": "2000c30b54c59e9f2f999268f2dcf8e24029c072a6da1a441c2a1cf7437d244a"
+ },
+ "accuracy": {
+  "overview": {
+   "score": 9.5,
+   "of": 10,
+   "pct": 95,
+   "guessed_pct": 15
+  },
+  "front": {
+   "score": 5.5,
+   "of": 6,
+   "pct": 92,
+   "guessed_pct": 17
+  },
+  "mem": {
+   "score": 6,
+   "of": 6,
+   "pct": 100,
+   "guessed_pct": 0
+  }
+ },
+ "verdict": {
+  "overview": "NOT APPROVED (X1, X2 major)",
+  "front": "NOT APPROVED (X2, X3, X4, X5 major)",
+  "mem": "NOT APPROVED (X2 major: dashed payload contradicts overview legend; otherwise nearly clean)"
+ },
+ "findings": [
+  {
+   "id": "X1",
+   "sheet": "overview",
+   "sev": "major",
+   "level": "concept/view",
+   "text": "Subtitle says one shared bus per interface; each bar is drawn as a single line with taps. Circuit has 4 dedicated nets per interface (t_b0req..t_b3req, 800 wires for req), no time sharing. Only the label '4 x 200' and the legend say otherwise. A reader takes a 200-bit shared bus."
+  },
+  {
+   "id": "X2",
+   "sheet": "all",
+   "sev": "major",
+   "level": "view",
+   "text": "Dashed means three things: overview = thin handshake companion (opposite flow), mem = any flow from shared block to bank, including 520-bit fill payload (thick dashed) and 8-bit ack data, front = group frame. Overview legend says thick solid = payload, so mem contradicts it. Same net (fill, ack) is thick/medium solid in overview, dashed in mem."
+  },
+  {
+   "id": "X3",
+   "sheet": "front",
+   "sev": "major",
+   "level": "view",
+   "text": "Colour meaning differs: orange is generic 1-bit control on front (pop, full, rdy, empty) but is the ack interface on overview and mem; grey = busy on front, blue dashed on overview. Orange on front is not in its colour legend."
+  },
+  {
+   "id": "X4",
+   "sheet": "front",
+   "sev": "major",
+   "level": "pins",
+   "text": "Both RR pointer boxes: three unlabeled lines (4,1,4); pins nptr/fire/ptr and d/en/q are named on mem but not here. pop0/pop1 and the dispatch pins they enter are drawn at the top/bottom edge without names. The load-on-fire rule cannot be read from this sheet, only from text."
+  },
+  {
+   "id": "X5",
+   "sheet": "front",
+   "sev": "major",
+   "level": "view",
+   "text": "2560 px wide, 10-11 px labels; at page width in a spec the text is about 3 pt. Long wires (req3 crosses ~9 green verticals, busy lines cross three or four response verticals) give about 40 crossings with no jump markers; traceable only with effort (my trace of busy3 and req3 was medium confidence)."
+  },
+  {
+   "id": "X6",
+   "sheet": "overview",
+   "sev": "minor",
+   "level": "wire",
+   "text": "mrq+mrqe, rsp+rspe, mwb+mwbv, fill+fillv and mem_rd+mem_rd_v are merged into one arrow each. Stated in the legend (payload plus its valid), but net count looks like 4 not 8. Bank cells give no internal link, so a read miss path (O1) cannot be traced; stated in subtitle (details bank.svg)."
+  },
+  {
+   "id": "X7",
+   "sheet": "overview",
+   "sev": "minor",
+   "level": "wire",
+   "text": "Bus labels (req 4 x 200, mrq 4 x 48 / mrqe, mwb ..., fill ..., ack 4 x 8) sit on top of their vertical lines in the gaps between rows (label masks the line). full/rsp_gnt/rd_gnt/wb_gnt/fqfull 4x1 labels are on the dashed lines. Reader sees a broken line. Also the [0..3] arrow clusters at arbiter inputs are tight."
+  },
+  {
+   "id": "X8",
+   "sheet": "overview",
+   "sev": "minor",
+   "level": "blocks",
+   "text": "Bank rows: cells are small with 300 px of empty row between columns; Key parameters and How to read boxes are dense text. NOT gates are rounded boxes here, triangle with bubble on front. Fill demux and Ack demux are plain rectangles here, slim chamfered symbols on mem (both allowed by docs/38 s7, but inconsistent). Arbiters are rectangles on all sheets (conforms)."
+  },
+  {
+   "id": "X9",
+   "sheet": "overview",
+   "sev": "minor",
+   "level": "concept",
+   "text": "Omitted and stated: bank select, RR pointer registers (Key parameters text), clock/reset. Omitted but not shown as such: the bank-internal connection between cells."
+  },
+  {
+   "id": "X10",
+   "sheet": "mem",
+   "sev": "minor",
+   "level": "blocks",
+   "text": "Mem write arb and Fill demux are about 420 px tall with pins on one edge only and large empty interiors; Ack panel banks are packed tighter than the other panels. Text about 10 px on 1900 px width. Colour/line/title style and per-bank ribbons are clear; all six questions traced with high confidence."
+  },
+  {
+   "id": "X11",
+   "sheet": "front",
+   "sev": "minor",
+   "level": "pins",
+   "text": "'1' width labels touch pin stubs on the response arbiter (g0, g1...). busy0..3 pin names are rotated 90 deg and tiny. Req FIFO 1 'Ready = NOT full' text sits above its gate while req0's is below."
+  }
+ ]
+}

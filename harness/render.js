@@ -1,8 +1,10 @@
-import { overlayObstacles, reserveArrow, reserveAll } from './arrows.js'
+import { netFamilies } from './families.js'
+import { overlayObstacles, reserveArrow, reserveAll, wireHighlight } from './arrows.js'
 import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
-import { bounds, font, width, segments, strip, bus } from './layout.js'
+import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel, textDx, boxDetail, detailNotes } from './layout.js'
 import { check, validate } from './model.js'
+import { arrowPolicy } from './view.js'
 
 export const ink = '#20344a',
   accent = '#c54b09'
@@ -16,6 +18,7 @@ const palette = {
   control: '#d9ebff',
   module: '#eff3f7',
   boundary: '#e1f2f3',
+  port: '#e1f2f3',
 }
 const esc = (s) =>
   String(s)
@@ -28,7 +31,29 @@ function box({ x, y, w, h }, fill, attrs = '') {
 function text(x, y, s, size = 12, anchor = 'middle', color = ink) {
   return `<text x="${x}" y="${y + size * 0.34}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${esc(s)}</text>`
 }
-function line(points, w, color = ink, end = true) {
+// RT-005: a white band under each wire, drawn in route order, so a wire that
+// crosses an earlier one visibly interrupts it (no join). Ends are trimmed
+// so box borders and pins stay intact; junction dots are drawn on top.
+function halo(points, w) {
+  if (points.length < 2) return ''
+  const trim = (a, b, d) => {
+    const len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])
+    if (len <= 2 * d) return a
+    return [a[0] + Math.sign(b[0] - a[0]) * d, a[1] + Math.sign(b[1] - a[1]) * d]
+  }
+  const p = points.map((q) => [...q])
+  p[0] = trim(p[0], p[1], 6)
+  p[p.length - 1] = trim(p.at(-1), p.at(-2), 12)
+  return `<polyline data-halo="1" class="halo" points="${p.join(' ')}" fill="none" stroke="white" stroke-width="${w + 4}"/>`
+}
+function core(points, w, end) {
+  if (end) {
+    const [x, y] = points.at(-1), [u, v] = points.at(-2)
+    points = [...points.slice(0, -1), [x - Math.sign(x - u) * 8, y - Math.sign(y - v) * 8]]
+  }
+  return `<polyline data-inner="1" points="${points.join(' ')}" fill="none" stroke="white" stroke-width="${w - 3}"/>`
+}
+function line(points, w, color = ink, end = true, hollow = false) {
   const [x, y] = points.at(-1),
     [u, v] = points.at(-2)
   const d = (Math.atan2(y - v, x - u) * 180) / Math.PI
@@ -41,16 +66,58 @@ function line(points, w, color = ink, end = true) {
   }
   return (
     `<polyline points="${points.join(' ')}" fill="none" stroke="${color}" stroke-width="${w}"/>` +
+    // IFB-006: a bundle is a hollow double line, distinct from any bus.
+    (hollow
+      ? `<polyline data-inner="1" points="${points.join(' ')}" fill="none" stroke="white" stroke-width="${w - 3}"/>`
+      : '') +
     (end
       ? `<path transform="translate(${x} ${y}) rotate(${d})" d="M0 0L-9 -5V5Z" fill="${color}"/>`
       : '')
   )
 }
-function symbol(n, r) {
+// SYM-007: trapezoid for a 1:N / N:1 switch. The wide side carries the N
+// ports; the opposite side is narrowed, except at a corner next to the
+// single port's side, so every pin stays on the outline.
+function funnelPath(n, r, ports) {
+  const f = funnel(n)
+  if (!f || !ports) return null
+  const { x, y, w, h } = r
+  const sideOf = ([px, py]) =>
+    px === x ? 'left' : px === x + w ? 'right' : py === y ? 'top' : py === y + h ? 'bottom' : null
+  const sides = n.ports.filter((p) => p.id !== f.single).map((p) => ports[n.id + '.' + p.id]).filter(Boolean).map(sideOf)
+  const wide = sides[0]
+  if (!wide || sides.some((s) => s !== wide)) return null
+  const single = ports[n.id + '.' + f.single] ? sideOf(ports[n.id + '.' + f.single]) : null
+  const narrow = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }[wide]
+  const k = Math.min(FUNNEL_INSET, (['top', 'bottom'].includes(narrow) ? w : h) / 4)
+  const inset = (a) => (single === a ? 0 : k)
+  let p
+  if (narrow === 'top') p = [[x + inset('left'), y], [x + w - inset('right'), y], [x + w, y + h], [x, y + h]]
+  else if (narrow === 'bottom') p = [[x, y], [x + w, y], [x + w - inset('right'), y + h], [x + inset('left'), y + h]]
+  else if (narrow === 'left') p = [[x, y + inset('top')], [x + w, y], [x + w, y + h], [x, y + h - inset('bottom')]]
+  else p = [[x, y], [x + w, y + inset('top')], [x + w, y + h - inset('bottom')], [x, y + h]]
+  return `M${p.map((q) => q.join(' ')).join('L')}Z`
+}
+function symbol(n, r, ports) {
   if (n.gate) return gateSymbol(n, r, ink, text, esc)
   const { x, y, w, h } = r,
     c = x + w / 2,
     m = y + h / 2
+  const fp = funnelPath(n, r, ports)
+  if (fp)
+    return (
+      `<g id="node-${n.id}" data-symbol="${funnel(n).kind}"><path d="${fp}" fill="${palette.switch}" stroke="${ink}"/>${text(c, m - (n.detail ? 7 : 0), n.label)}` +
+      (n.detail ? text(c, m + 7, boxDetail(n), 11, 'middle', '#36485c') : '') +
+      '</g>'
+    )
+  // VIEW-006: an external port is a pentagon pointing along the data flow,
+  // not a resource box.
+  if (n.type === 'port') {
+    // Points along the flow: an input port toward the circuit, an output port
+    // away from it (both rightward in a left-to-right drawing).
+    const d = `M${x} ${y}H${x + w - 8}L${x + w} ${m}L${x + w - 8} ${y + h}H${x}Z`
+    return `<g id="node-${n.id}"><path d="${d}" fill="${palette.boundary}" stroke="${ink}"/>${text(c - 4, m, n.label)}</g>`
+  }
   let s = box(r, palette[n.type], `stroke="${ink}"`)
   if (n.type === 'module')
     s += box(
@@ -76,9 +143,10 @@ function symbol(n, r) {
       ink,
       false,
     )
+  const t = c + textDx(n)
   return (
-    `<g id="node-${n.id}"${n.module_ref ? ' data-module="' + n.module_ref + '"' : ''}>${s}${text(c, m - (n.detail ? 7 : 0), n.label)}` +
-    (n.detail ? text(c, m + 7, n.detail, 11, 'middle', '#36485c') : '') +
+    `<g id="node-${n.id}"${n.module_ref ? ' data-module="' + n.module_ref + '"' : ''}>${s}${text(t, m - (n.detail ? 7 : 0), n.label)}` +
+    (n.detail ? text(t, m + 7, boxDetail(n), 11, 'middle', '#36485c') : '') +
     '</g>'
   )
 }
@@ -87,6 +155,7 @@ export function render(top, l) {
     [
       ...Object.values(l.node_rects),
       ...Object.values(l.group_rects),
+      ...Object.values(l.array_rects ?? {}),
       ...l.routes.flatMap((r) => [
         r.label,
         ...segments(r.points).map((p) => strip(p, 6)),
@@ -94,21 +163,100 @@ export function render(top, l) {
     ],
     14,
   )
-  const title = top.name,
-    legend =
+  const title = top.name
+  let legend =
       'Bus labels in bits    /    Dashed: function    /    Crossing: no join' +
-      (l.routes.some((r) => r.junction) ? '    /    Dot: junction' : '') +
+      (l.routes.some((r) => r.junction && !top.nets.find((n) => n.id === r.net_id)?.indexed) ? '    /    Dot: junction' : '') +
+      (top.nets.some((n) => n.kind === 'bundle' && !n.indexed)
+        ? '    /    Double line: interface bundle (net count, not a bus width)'
+        : '') +
+      (top.nets.some((n) => n.indexed)
+        ? '    /    Slash N × Wb: N separate channels, [n] at open diamond: channel n'
+        : '') +
       (top.instances.some((n) => n.gate)
         ? '    /    Clock and control wires omitted'
         : '')
-  frame.w = Math.max(frame.w, width(title, 16) + 28, width(legend, 11) + 28)
+  // #11: a resource with no drawn wire is explained by its hidden control
+  // connections (from the IR), so it never reads as unconnected.
+  const vis = (n) => ['data', 'address', 'bundle'].includes(n.kind)
+  const lab = (id) => {
+    const n = top.instances.find((x) => x.id === id)
+    if (!n && id.startsWith('boundary_')) return 'port ' + id.slice(9)
+    return n?.type === 'boundary' ? 'port ' + n.label : n?.label ?? id
+  }
+  const ctrl = []
+  for (const n of top.instances) {
+    if (n.type === 'boundary' || n.gate) continue
+    const ends = (x) => [x.source.instance_id, ...x.sinks.map((k) => k.instance_id)]
+    if (top.nets.some((x) => vis(x) && ends(x).includes(n.id))) continue
+    const hidden = top.nets.filter((x) => !vis(x) && ends(x).includes(n.id))
+    if (!hidden.length) continue
+    const to = [...new Set(hidden.filter((x) => x.source.instance_id === n.id).flatMap((x) => x.sinks.map((k) => k.instance_id ? lab(k.instance_id) : 'port ' + k.port_id)))]
+    const from = [...new Set(hidden.filter((x) => x.source.instance_id !== n.id).map((x) => x.source.instance_id ? lab(x.source.instance_id) : 'port ' + x.source.port_id))]
+    const list = (a) => (a.length > 4 ? a.slice(0, 4).join(', ') + ', …' : a.join(', '))
+    const both = from.filter((x) => to.includes(x))
+    const only = (a) => a.filter((x) => !both.includes(x))
+    ctrl.push('Control only (wires hidden): ' + n.label + (both.length ? ' ↔ ' + list(both) : '') + (only(from).length ? ' ← ' + list(only(from)) : '') + (only(to).length ? ' → ' + list(only(to)) : ''))
+  }
+  legend += ctrl.map((t) => '    /    ' + t).join('')
+  const fam = netFamilies(top)
+  // Colour legend rows wrap at the drawing width (never widen the frame).
+  const famRows = [[]]
+  {
+    let used = 0
+    for (const e of fam.legend) {
+      const w = 30 + width(e.text, 11) + 24
+      if (used && used + w > frame.w - 24) {
+        famRows.push([])
+        used = 0
+      }
+      famRows.at(-1).push(e)
+      used += w
+    }
+  }
+  const famLines = fam.legend.length ? famRows.length : 0
+  // The text legend wraps at the drawing width too (items stay whole).
+  const legendLines = ['']
+  for (const item of legend.split('    /    ')) {
+    const cur = legendLines.at(-1)
+    const next = cur ? cur + '    /    ' + item : item
+    if (cur && width(next, 11) > frame.w - 24) legendLines.push(item)
+    else legendLines[legendLines.length - 1] = next
+  }
+  // Notes (label/detail split): the full detail text of boxes that show a short
+  // form. Wrapped at the drawing width, never widening the frame.
+  const noteLines = []
+  for (const note of detailNotes(top.instances)) {
+    let cur = note.label + ': '
+    let first = true
+    for (const word of note.detail.split(' ')) {
+      const next = cur + (cur.endsWith(' ') ? '' : ' ') + word
+      if (!cur.endsWith(': ') && width((first ? '' : '    ') + next, 11) > frame.w - 24) {
+        noteLines.push((first ? '' : '    ') + cur)
+        first = false
+        cur = word
+      } else cur = next
+    }
+    noteLines.push((first ? '' : '    ') + cur)
+  }
+  frame.w = Math.max(frame.w, width(title, 16) + 28, ...legendLines.map((t) => width(t, 11) + 28))
   frame.y -= 34
-  frame.h += 60
+  frame.h += 60 + famLines * 20 + (legendLines.length - 1) * 16 + (noteLines.length ? 22 + noteLines.length * 14 : 0)
   const { x, y, w, h } = frame
   let s =
     '<g id="base">' + box(frame, 'white', `stroke="${ink}" stroke-width="1.5"`)
   s += text(x + 12, y + 16, title, 16, 'start')
-  s += text(x + 12, y + h - 14, legend, 11, 'start', '#495f77')
+  legendLines.forEach((t, i) => (s += text(x + 12, y + h - 14 - (legendLines.length - 1 - i) * 16, t, 11, 'start', '#495f77')))
+  noteLines.forEach((t, i) => (s += text(x + 12, y + h - 38 - (legendLines.length - 1) * 16 - famLines * 20 - (noteLines.length - 1 - i) * 14, t, 11, 'start', '#495f77')))
+  // Colour legend for net families (families.js), one row above.
+  famRows.forEach((row, r) => {
+    let lx = x + 12
+    const ly = y + h - 34 - (legendLines.length - 1) * 16 - (famLines - 1 - r) * 20
+    for (const e of row) {
+      s += `<g class="family-legend"><polyline points="${lx},${ly} ${lx + 22},${ly}" fill="none" stroke="${e.color}" stroke-width="3" data-legend="1"/>` + text(lx + 28, ly, e.text, 11, 'start', '#495f77') + '</g>'
+      lx += 30 + width(e.text, 11) + 24
+    }
+  })
   for (const g of top.groups) {
     const r = l.group_rects[g.id]
     s += box(r, '#f6f9fc', 'stroke="#66829c" stroke-dasharray="3 3"')
@@ -121,17 +269,52 @@ export function render(top, l) {
       '#395777',
     )
   }
-  for (const n of top.instances) s += symbol(n, l.node_rects[n.id])
+  for (const r of Object.values(l.array_rects ?? {})) {
+    s += `<g class="array-frame">` + box(r, '#f3f8f1', 'stroke="#5f8a57" stroke-dasharray="5 3"')
+    s += text(r.heading.x, r.heading.y + 7, r.label, 11, 'start', '#3f6b38') + '</g>'
+  }
+  for (const n of top.instances) s += symbol(n, l.node_rects[n.id], l.port_positions)
+  const arrows = arrowPolicy(top) !== 'none'
+  const cores = []
   for (const r of l.routes) {
     const b = r.label,
       n = top.nets.find((n) => n.id === r.net_id)
+    // IFB-007: a reverse indexed bundle (members drive the hub) is drawn from
+    // the hub: its root route is reversed so the head points into the hub,
+    // and its taps carry no head.
+    const rev = n.indexed && n.flow === 'reverse'
+    const pts = rev && !r.junction ? [...r.points].reverse() : r.points
+    const head = arrows && !(rev && r.junction)
+    const color = fam.colors.get(r.net_id) ?? ink
     s +=
       `<g id="net-${r.net_id}${r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : ''}" class="trace-${r.net_id}"><title>${r.net_id}</title>` +
-      line(r.points, r.stroke)
-    if (r.junction)
-      s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${ink}"/>`
-    s += text(b.x + b.w / 2, b.y + b.h / 2, bus(n), 11) + '</g>'
+      halo(pts, r.stroke) +
+      line(pts, r.stroke, color, head, n.kind === 'bundle' && !n.indexed)
+    // Indexed bundles: the white cores of trunk and taps are drawn after all
+    // their outlines, so a tap opens into the trunk (no electrical dot).
+    // IFB-007 marks (outside the net group, so they are not wires): a slash
+    // across the trunk, and an open diamond where a tap leaves it (not a dot).
+    if (n.indexed && !r.junction) {
+      const segs = segments(r.points)
+      const [[a, b], [c, d]] = segs[Math.min(1, segs.length - 1)]
+      const t = r.bundle_label
+      // Put the slash next to the N × Wb label when the label is on the trunk.
+      let mx = (a + c) / 2, my = (b + d) / 2
+      if (t && b === d && t.x < Math.max(a, c) && t.x + t.w > Math.min(a, c)) mx = Math.min(Math.max(t.x - 6, Math.min(a, c) + 6), Math.max(a, c) - 6)
+      if (t && a === c && t.y < Math.max(b, d) && t.y + t.h > Math.min(b, d)) my = Math.min(Math.max(t.y - 6, Math.min(b, d) + 6), Math.max(b, d) - 6)
+      cores.push(`<path data-bundle-mark="${r.net_id}" d="M${mx - 4} ${my + 6}L${mx + 4} ${my - 6}" stroke="${color}" stroke-width="1.5" fill="none"/>`)
+    }
+    if (n.indexed && r.junction) {
+      const [x, y] = r.junction
+      cores.push(`<path data-tap="${r.net_id}" d="M${x} ${y - 4}L${x + 4} ${y}L${x} ${y + 4}L${x - 4} ${y}Z" fill="white" stroke="${color}" stroke-width="1.2"/>`)
+    }
+    if (r.junction && !n.indexed)
+      s += `<circle data-junction="${r.net_id}" cx="${r.junction[0]}" cy="${r.junction[1]}" r="${r.stroke / 2 + 2.5}" fill="${color}"/>`
+    s += text(b.x + b.w / 2, b.y + b.h / 2, routeLabel(n, r), 11)
+    if (r.bundle_label) s += text(r.bundle_label.x + r.bundle_label.w / 2, r.bundle_label.y + r.bundle_label.h / 2, trunkLabel(n), 11)
+    s += '</g>'
   }
+  if (cores.length) s += '<g class="bundle-mark">' + cores.join('') + '</g>'
   return { base: s + '</g>', frame }
 }
 export function svg({ base, frame }, layer = '', extra = 0) {
@@ -153,7 +336,7 @@ export function png(source) {
     .asPng()
 }
 // OVL-002 / OP-002 / OP-009 (2026-12 revision).
-export const OVERLAY = { base: 0.3, baseText: 0.78, arrow: 0.82, text: 1 }
+export const OVERLAY = { base: 0.3, baseText: 0.78, arrow: 0.82, wire: 0.45, text: 1 }
 export function overlay(view, l, op, digest, top) {
   validate('overlay', op)
   check(op.base_layout_hash === digest, 'stale layout hash')
@@ -202,12 +385,24 @@ export function overlay(view, l, op, digest, top) {
         'unknown, hidden or repeated net ' + ref,
       )
       used.add(net)
+      let badged = false
       for (const route of paths) {
+        // A short branch of a net whose other route already carries the
+        // step badge is highlighted without a second badge.
         const arrow =
-          reserved.size === l.routes.length
+          (reserved.size === l.routes.length
             ? reserved.get(route)
-            : reserveArrow(route, blocked)
-        check(arrow, 'no overlay clearance ' + ref)
+            : reserveArrow(route, blocked)) ?? wireHighlight(route, blocked) ?? (badged ? { wire: true, badge: null } : null)
+        check(arrow, 'no overlay clearance ' + ref + ' (' + op.operation + ')')
+        badged = true
+        if (arrow.wire) {
+          layer += `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${line(route.points, route.stroke + 4, accent, false)}</g>`
+          if (arrow.badge) {
+            const [u, v] = arrow.badge
+            layer += `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` + text(u, v, i + 1, 10, 'middle', 'white')
+          }
+          continue
+        }
         const tag = `class="op-arrow" data-net="${net}" data-off="${arrow.off}" opacity="${OVERLAY.arrow}"`
         if (arrow.trunk)
           layer += `<g ${tag.replace(arrow.off, arrow.trunk.off)}>${line([arrow.trunk.start, arrow.trunk.end], 6, accent)}</g>`
@@ -227,7 +422,7 @@ export function overlay(view, l, op, digest, top) {
       return selectors
         .map(
           (s) =>
-            `${s} polyline{stroke:${accent}}${s} path,${s} circle{fill:${accent}}`,
+            `${s} polyline:not(.halo){stroke:${accent}}${s} path,${s} circle{fill:${accent}}`,
         )
         .join('')
     })

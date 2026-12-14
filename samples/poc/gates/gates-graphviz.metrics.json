@@ -1,7 +1,7 @@
 {
  "library": "graphviz 14 (@hpcc-js/wasm-graphviz 1.32.1)",
  "example": "gates",
- "ms": 109,
+ "ms": 106,
  "port_constraints": "ignored by splines=ortho",
  "nets_with_split_source": 0,
  "crossings": 0,
@@ -41,7 +41,518 @@
  "neighbour_gap_mean": 32.43,
  "feedback_length": 0,
  "lane_gap_mean": null,
- "lane_consistency": null,
+ "lane_consistency": 0.5,
+ "lane_offset_consistency": null,
+ "repeated_structure": [
+  {
+   "kind": "chain",
+   "lanes": [
+    "p0r1..p0r3",
+    "p1r1..p1r3",
+    "p2r1..p2r3",
+    "p3r1..p3r3"
+   ],
+   "consistency": 0.5,
+   "aspects": {
+    "node_offset": 0.5,
+    "node_size": 1,
+    "port_offset": 0.5,
+    "port_side": 1,
+    "port_order": 1,
+    "route_path": 0.5,
+    "route_bends": 1,
+    "feedback_shape": 1,
+    "boundary_route": 0.5,
+    "label_position": 0.5,
+    "frame_size": 0.5
+   },
+   "structural": [],
+   "mismatches": [
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m0",
+     "attribute": "node_offset",
+     "ref": [
+      16,
+      16
+     ],
+     "actual": [
+      16,
+      46
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m1",
+     "attribute": "node_offset",
+     "ref": [
+      103,
+      16
+     ],
+     "actual": [
+      103,
+      28
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m1",
+     "attribute": "node_offset",
+     "ref": [
+      103,
+      16
+     ],
+     "actual": [
+      103,
+      26
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m2",
+     "attribute": "node_offset",
+     "ref": [
+      190,
+      16
+     ],
+     "actual": [
+      190,
+      52
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m0.p0",
+     "attribute": "port_offset",
+     "ref": [
+      15.5,
+      36
+     ],
+     "actual": [
+      15.5,
+      33
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m0.p0",
+     "attribute": "port_offset",
+     "ref": [
+      15.5,
+      36
+     ],
+     "actual": [
+      15.5,
+      72
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m0.p1",
+     "attribute": "port_offset",
+     "ref": [
+      60.5,
+      36
+     ],
+     "actual": [
+      60.5,
+      42
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m0.p1",
+     "attribute": "port_offset",
+     "ref": [
+      60.5,
+      36
+     ],
+     "actual": [
+      60.5,
+      56
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m1.p0",
+     "attribute": "port_offset",
+     "ref": [
+      102.5,
+      36
+     ],
+     "actual": [
+      102.5,
+      42
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m1.p0",
+     "attribute": "port_offset",
+     "ref": [
+      102.5,
+      36
+     ],
+     "actual": [
+      102.5,
+      56
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m1.p1",
+     "attribute": "port_offset",
+     "ref": [
+      147.5,
+      36
+     ],
+     "actual": [
+      147.5,
+      60
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m1.p1",
+     "attribute": "port_offset",
+     "ref": [
+      147.5,
+      36
+     ],
+     "actual": [
+      147.5,
+      41
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m2.p0",
+     "attribute": "port_offset",
+     "ref": [
+      189.5,
+      36
+     ],
+     "actual": [
+      189.5,
+      60
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m2.p0",
+     "attribute": "port_offset",
+     "ref": [
+      189.5,
+      36
+     ],
+     "actual": [
+      189.5,
+      41
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m2.p1",
+     "attribute": "port_offset",
+     "ref": [
+      234,
+      36
+     ],
+     "actual": [
+      234,
+      72
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m0.p1>m1.p0",
+     "attribute": "route_path",
+     "ref": [
+      [
+       60.5,
+       36
+      ],
+      [
+       102.5,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       60.5,
+       42
+      ],
+      [
+       102.5,
+       42
+      ]
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m0.p1>m1.p0",
+     "attribute": "route_path",
+     "ref": [
+      [
+       60.5,
+       36
+      ],
+      [
+       102.5,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       60.5,
+       56
+      ],
+      [
+       102.5,
+       56
+      ]
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m1.p1>m2.p0",
+     "attribute": "route_path",
+     "ref": [
+      [
+       147.5,
+       36
+      ],
+      [
+       189.5,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       147.5,
+       60
+      ],
+      [
+       189.5,
+       60
+      ]
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m1.p1>m2.p0",
+     "attribute": "route_path",
+     "ref": [
+      [
+       147.5,
+       36
+      ],
+      [
+       189.5,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       147.5,
+       41
+      ],
+      [
+       189.5,
+       41
+      ]
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "ext>m0.p0",
+     "attribute": "boundary_route",
+     "ref": [
+      [
+       15.5,
+       36
+      ],
+      [
+       0,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       15.5,
+       33
+      ],
+      [
+       0,
+       33
+      ]
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "ext>m0.p0",
+     "attribute": "boundary_route",
+     "ref": [
+      [
+       15.5,
+       36
+      ],
+      [
+       0,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       15.5,
+       72
+      ],
+      [
+       0,
+       72
+      ]
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m2.p1>ext",
+     "attribute": "boundary_route",
+     "ref": [
+      [
+       234,
+       36
+      ],
+      [
+       250,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       234,
+       72
+      ],
+      [
+       250,
+       72
+      ]
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m0.p1>m1.p0",
+     "attribute": "label_position",
+     "ref": [
+      62.5,
+      20,
+      16,
+      14
+     ],
+     "actual": [
+      62.5,
+      26,
+      16,
+      14
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m0.p1>m1.p0",
+     "attribute": "label_position",
+     "ref": [
+      62.5,
+      20,
+      16,
+      14
+     ],
+     "actual": [
+      62.5,
+      40,
+      16,
+      14
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m1.p1>m2.p0",
+     "attribute": "label_position",
+     "ref": [
+      149.5,
+      20,
+      16,
+      14
+     ],
+     "actual": [
+      149.5,
+      44,
+      16,
+      14
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m1.p1>m2.p0",
+     "attribute": "label_position",
+     "ref": [
+      149.5,
+      20,
+      16,
+      14
+     ],
+     "actual": [
+      149.5,
+      25,
+      16,
+      14
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m2.p1>ext",
+     "attribute": "label_position",
+     "ref": [
+      236,
+      20,
+      16,
+      14
+     ],
+     "actual": [
+      236,
+      56,
+      16,
+      14
+     ]
+    },
+    {
+     "lane": "p0r1..p0r3",
+     "element": "frame",
+     "attribute": "frame_size",
+     "ref": [
+      250,
+      72
+     ],
+     "actual": [
+      250,
+      108
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "frame",
+     "attribute": "frame_size",
+     "ref": [
+      250,
+      72
+     ],
+     "actual": [
+      250,
+      102
+     ]
+    }
+   ],
+   "allowed": []
+  }
+ ],
  "stage_alignment": 1,
  "min_font_px": 10,
  "visible_nets": 36,

@@ -11,6 +11,7 @@ import { drawingGate, hardGate } from '../harness/hardgate.js'
 import { render, svg } from '../harness/render.js'
 import { inspect } from '../harness/model.js'
 import { automatic } from '../harness/hierarchy.js'
+import { planView, parseView } from '../harness/view.js'
 import { measureAll, VALIDATORS } from '../harness/rules.js'
 
 // Two FFs feed one adder; the adder output is broadcast to two sinks; a
@@ -197,7 +198,9 @@ test('HG on the committed v0.10 layouts: every hand and auto Vector MAC/H1/gates
   for (const ex of ['detail', 'cache', 'h1', 'gates'])
     for (const mode of ['hand', 'auto']) {
       const circuit = JSON.parse(readFileSync('examples/' + ex + '/circuit.json'))
-      const t = inspect(circuit, automatic(circuit.revision))
+      const t0 = inspect(circuit, automatic(circuit.revision))
+      // Automatic drawings use the default View IR (VIEW-006 port symbols).
+      const t = mode === 'auto' ? planView(circuit, t0, parseView()) : t0
       const l = JSON.parse(readFileSync('samples/placement/' + ex + '-' + mode + '.layout.json'))
       const r = drawingGate(t, l)
       assert.deepEqual(r.violations, [], ex + ' ' + mode)

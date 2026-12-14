@@ -61,7 +61,10 @@ export function reserveArrow(route, blocked) {
 export function reserveAll(l) {
   const blocked = overlayObstacles(l),
     arrows = new Map()
-  for (const route of l.routes) {
+  // Shortest routes first: they have the fewest places for an arrow, and a
+  // longer neighbour's arrow could otherwise take the only one.
+  const len = (r) => segments(r.points).reduce((t, [[a, b], [c, d]]) => t + Math.abs(c - a) + Math.abs(d - b), 0)
+  for (const route of [...l.routes].sort((p, q) => len(p) - len(q))) {
     const arrow = reserveArrow(route, blocked)
     if (arrow) arrows.set(route, arrow)
   }
@@ -71,4 +74,25 @@ export function reserveAll(l) {
     if (trunk) arrow.trunk = trunk
   }
   return arrows
+}
+// OP-003 fallback (2026-12-13 review: the base drawing is never enlarged for
+// overlay arrows): when no offset arrow fits, highlight the wire itself with
+// a semi-transparent band and put the step number on the wire where the
+// badge hides no text, resource or other wire.
+export function wireHighlight(route, blocked) {
+  const own = segments(route.points).map((p) => strip(p, route.stroke / 2))
+  // The route's own wire strips (overlayObstacles may build them with a
+  // different half-width): any obstacle lying within one of its segments.
+  const same = (a, b) => b.x >= a.x - 2 && b.y >= a.y - 2 && b.x + b.w <= a.x + a.w + 2 && b.y + b.h <= a.y + a.h + 2
+  const others = blocked.filter((o) => !own.some((s) => same(s, o)))
+  const length = ([[a, b], [c, d]]) => Math.abs(c - a) + Math.abs(d - b)
+  for (const [[a, b], [c, d]] of segments(route.points).sort((p, q) => length(q) - length(p)))
+    // Preferred places first, then every pixel along the segment.
+    for (const t of [0.5, 0.35, 0.65, 0.2, 0.8, ...Array.from({ length: Math.floor(length([[a, b], [c, d]])) + 1 }, (_, i) => i / Math.max(1, length([[a, b], [c, d]])))]) {
+      const u = a + (c - a) * t, v = b + (d - b) * t
+      const badge = { x: u - 7, y: v - 7, w: 14, h: 14 }
+      if (others.some((o) => overlaps(o, badge))) continue
+      blocked.push(badge)
+      return { wire: true, off: 0, badge: [u, v] }
+    }
 }

@@ -1,0 +1,22 @@
+{"phase":1,"images":["front.png","bank.png"],"front":{
+"F1":{"a":"Rsp FIFO 0 full port -> f0 (back, dashed, 1 = stop) at Response; g1 stays 0 so Bank 1 response is not taken and stays in the bank Response Q (per rule text). Other Rsp FIFO 1 path unaffected.","conf":"high","basis":"traced wire + note text"},
+"F2":{"a":"Dispatch (2 to 4, RR) arbitrates per bank using the RR pointer; winner popped, loser stays queued (head-of-line). Which requester wins first depends on ptr value; picture does not state reset/initial value.","conf":"medium for winner rule, cannot tell for who first","basis":"traced + note"},
+"F3":{"a":"Bank 2 port 'full' -> Dispatch busy2, 1 bit, bank to dispatch, 1 = bank full/no space","conf":"high","basis":"traced"},
+"F4":{"a":"Req FIFO 0 out (200 bit bus, dot fan-out) -> Bank select PA[7:6] -> sel0, 2 bits, into Dispatch","conf":"high","basis":"traced"},
+"F5":{"a":"Bank 3 rspe -> Response e3, 1 bit, dotted, 1 = NO response data","conf":"high","basis":"traced"},
+"F6":{"a":"Req FIFO 1 'full'=1 -> NOT -> req1_rdy, so req1_rdy=0 when Req FIFO 1 is full","conf":"high","basis":"traced"},
+"F7":{"a":"Response/Dispatch nptr (4 bit) -> RR pointer d; fire (1 bit) -> en; q (4 bit) -> ptr back. Reading guide: pointer loads nptr only when fire is high. Dispatch pointer: same structure with dispatch's own fire.","conf":"high","basis":"traced + guide text"},
+"F8":{"a":"Response out1, 144 bit, -> Rsp FIFO 1 in, with push1 (1 bit) and f1 (back, from FIFO full, 1 = stop). FIFO out -> rsp1; empty -> NOT -> rsp1_v","conf":"high","basis":"traced"}},
+"bank":{
+"B1":{"a":"Refill block rblk -> Refill blk, 1 bit, dashed back, 1 = blocked","conf":"high","basis":"traced"},
+"B2":{"a":"Array write arb 'store hit first': store hit wins; loser (Refill) sees wg (1 bit, grant) low after wreq","conf":"high","basis":"traced + note"},
+"B3":{"a":"Reply arb 'hit first': hit wins; Refill told via rg (1 bit, back dashed) low, keeps rrep/beat","conf":"high","basis":"traced"},
+"B4":{"a":"MSHR pending, 416 bit, -> Refill pending","conf":"high","basis":"traced"},
+"B5":{"a":"Lookup maddr, 40 bit, -> WB buffer chk","conf":"high","basis":"traced"},
+"B6":{"a":"ents 36 bit bus comes from In-flight sets, goes to Same-set ents and Refill block ents. Direction at In-flight (out vs in) not clear","conf":"medium","basis":"traced, direction partly guessed"},
+"B7":{"a":"MSHR wbw (3) -> WB buffer hit; MSHR wfr (3) -> WB buffer fidx; 3-bit indices","conf":"medium (port naming mismatch)","basis":"traced"},
+"B8":{"a":"Into Lookup: record 1279 bit from Arrays ways; sec 1 bit from MSHR. Query path into Lookup: cannot tell. fin is an output (long wire to In-flight sets fin)","conf":"medium","basis":"traced, query cannot tell"},
+"B9":{"a":"rvld: Reply arb -> Response Q push, 1 bit valid. rfull: Response Q full -> Reply arb, 1 bit back","conf":"high","basis":"traced"},
+"B10":{"a":"sec: MSHR -> Lookup, 1 bit, secondary miss (per header note)","conf":"high","basis":"traced"},
+"B11":{"a":"Off-sheet: req, rsp, rspe, rsp_gnt, fill(520), fillv, fqfull, mrq(48), mrqe, rd_gnt, mwb(560), mwbv, wb_gnt, ack(8); pentagons stall and go (sheet 5)","conf":"high","basis":"traced"},
+"B12":{"a":"Array write arb cv -> Arrays wv, 1 bit, write valid","conf":"medium","basis":"traced"}}}

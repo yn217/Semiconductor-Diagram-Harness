@@ -1,0 +1,14 @@
+{
+  "circuit": "axi-xbar",
+  "note": "Answers are derived from circuit.json. A reviewer must answer each question from the picture alone. 'from'/'to' are instance.port (or the boundary port).",
+  "questions": [
+    { "q": "Where does the M0 AW spill register send AW?", "net": "m0_awq", "from": "m0_awsp.q", "to": "m0_awdemux.aw", "width": 65 },
+    { "q": "Which wire carries AW from M1 to S0 and where does it end?", "net": "m1_aw_s0", "from": "m1_awdemux.o0", "to": "s0_awarb.i1", "width": 65 },
+    { "q": "What does the ID prepend block in front of S2's AW output feed, and how wide is that AW?", "net": "s2_awx", "from": "s2_awid.o", "to": "s2_awsp.d", "width": 66 },
+    { "q": "Which wire carries M0 write data toward S2?", "net": "m0_w_s2", "from": "m0_wdemux.o2", "to": "s2_wmux.i0", "width": 73 },
+    { "q": "Where does the B channel enter the crossbar at S1, and how wide is it?", "net": "s1_b", "from": "s1_b (boundary)", "to": "s1_bdemux.b", "width": 7 },
+    { "q": "Which wire carries S1's write response to M1's B join, and how wide is it after the manager-index bit is stripped?", "net": "b_s1_m1", "from": "s1_bdemux.o1", "to": "m1_bjoin.i1", "width": 6 },
+    { "q": "Where does S0's read data (R) enter the crossbar?", "net": "s0_r", "from": "s0_r (boundary)", "to": "s0_rdemux.r", "width": 72 },
+    { "q": "What feeds the error input of M0's R join?", "net": "m0_r_e", "from": "m0_err.r", "to": "m0_rjoin.ie", "width": 71 }
+  ]
+}

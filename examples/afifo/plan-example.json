@@ -1,0 +1,36 @@
+{
+  "schema": "layout-plan/0.1",
+  "circuit_revision": "afifo1",
+  "module": "afifo",
+  "candidate_id": "example-rows",
+  "parent": null,
+  "restart": "cold",
+  "strategy": "rows",
+  "intent": "Write clock domain on one row, read clock domain on the row below, FIFO RAM above the pointers; synchronisers on the left of each row.",
+  "risk": "Gray-code crossings between the rows may need long wires around the synchronisers.",
+  "blocks": {
+    "wptr": { "x": 825, "y": 312 },
+    "winc": { "x": 990, "y": 312 },
+    "wgray": { "x": 660, "y": 312 },
+    "wgff": { "x": 495, "y": 312 },
+    "ram": { "x": 495, "y": 104 },
+    "rs1": { "x": 0, "y": 416 },
+    "empty": { "x": 330, "y": 416 },
+    "rptr": { "x": 825, "y": 416 },
+    "rinc": { "x": 990, "y": 416 },
+    "rgray": { "x": 660, "y": 416 },
+    "rgff": { "x": 495, "y": 416 },
+    "ws1": { "x": 0, "y": 312 },
+    "full": { "x": 330, "y": 312 },
+    "boundary_wdata": { "x": 495, "y": 0 },
+    "boundary_rdata": { "x": 495, "y": 208 }
+  },
+  "relative": [
+    { "a": "rs2", "rel": "right_of", "b": "rs1", "gap": 60 },
+    { "a": "rs2", "rel": "aligned_y", "b": "rs1" },
+    { "a": "ws2", "rel": "right_of", "b": "ws1", "gap": 60 },
+    { "a": "ws2", "rel": "aligned_y", "b": "ws1" }
+  ],
+  "groups": {},
+  "ports": {}
+}

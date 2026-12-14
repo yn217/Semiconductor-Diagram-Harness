@@ -1,4 +1,4 @@
-import { automatic, makeView, hierarchy } from './hierarchy.js'
+import { automatic, makeView, hierarchy, markOperationNets, timing } from './hierarchy.js'
 import { viewer } from './viewer.js'
 import { expandedFiles } from './expanded.js'
 import { pipelineReport } from './pipeline.js'
@@ -27,6 +27,7 @@ import { font, segments } from './layout.js'
 import { svg, png, overlay, ink, accent } from './render.js'
 import { recognize } from './structure.js'
 import { judge, overall, summary, measureAll } from './rules.js'
+import { planView, parseView } from './view.js'
 
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name)))
 const version = JSON.parse(
@@ -68,14 +69,49 @@ const modeOf = (dir) =>
   existsSync(join(dir, 'manifest.json'))
     ? (read(dir, 'manifest.json').placement ?? 'file')
     : 'file'
-export function build(dir, operationFile, placement = modeOf(dir)) {
-  const circuit = read(dir, 'circuit.json'),
-    plan =
-      placement !== 'auto' && existsSync(join(dir, 'placement.json'))
+// View mode (docs/32), kept in manifest.json like the placement mode.
+const viewOf = (dir) =>
+  existsSync(join(dir, 'manifest.json')) ? (read(dir, 'manifest.json').view ?? null) : null
+function operationNets(circuit, operations) {
+  const out = new Map()
+  if (!operations || typeof operations !== 'object' || Array.isArray(operations)) return out
+  for (const [name, rows] of Object.entries(operations)) {
+    const parts = name.split('/')
+    parts.pop()
+    const id = parts.length ? parts[0] : circuit.top_module_id
+    if (!out.has(id)) out.set(id, new Set())
+    for (const row of Array.isArray(rows) ? rows : [])
+      for (const ref of String(row[0] ?? '').split(/\s+/).filter(Boolean)) out.get(id).add(ref.split('@')[0])
+  }
+  return out
+}
+export function build(dir, operationFile, placement = modeOf(dir), viewText = viewOf(dir), enginePlan = null) {
+  const spec = parseView(viewText)
+  const circuit = read(dir, 'circuit.json')
+  let plan = enginePlan
+    ? enginePlan
+    : placement !== 'auto' && existsSync(join(dir, 'placement.json'))
         ? read(dir, 'placement.json')
         : automatic(circuit.revision)
-  const top = inspect(circuit, plan)
+  const circuitHash = hash(json(circuit))
+  let source = inspect(circuit, plan)
+  let top = planView(circuit, source, spec)
+  // A View IR that differs from the Circuit IR (bundle ports, split port
+  // groups) cannot use a hand placement written for Circuit IR ports: place
+  // it automatically and record that in manifest.json.
+  if (top.view_ir && placement !== 'auto') {
+    placement = 'auto'
+    plan = automatic(circuit.revision)
+    source = inspect(circuit, plan)
+    top = planView(circuit, source, spec)
+  }
+  // OP-003 / OVL-002: the nets each module's operations reference need room
+  // for an offset arrow; placement counts the ones without (docs/33).
+  const opNets = operationNets(circuit, operationFile ? JSON.parse(readFileSync(operationFile)) : existsSync(join(dir, 'operations.json')) ? read(dir, 'operations.json') : {})
+  markOperationNets(top, opNets.get(circuit.top_module_id))
   const current = makeView(top, plan)
+  current.top = top
+  current.source = source
   const { l, view, attempts } = current
   const files = {
     'circuit.json': json(circuit),
@@ -86,7 +122,13 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
   }
   files['preview.png'] = png(files['diagram.svg'])
   const drawings = new Map()
-  const tree = hierarchy(circuit, plan, current, files, drawings)
+  for (const k of Object.keys(timing)) delete timing[k]
+  timing[circuit.top_module_id] = current.ms
+  const tree = hierarchy(circuit, plan, current, files, drawings, opNets)
+  files['timing.json'] = json({ note: 'generation time per module view in ms (not hashed, varies by machine)', ms: { ...timing } })
+  if (top.view_ir)
+    // VIEW-001: planning, placement and rendering left the Circuit IR intact.
+    top.view_ir.circuit_hash_unchanged = hash(json(circuit)) === circuitHash
   const hierarchyWarnings = expandedFiles(circuit, files)
   const quality = comparisonReport(drawings, files)
   const input = existsSync(join(dir, 'analysis.json'))
@@ -163,7 +205,9 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
         )
         return {
           id: 's' + (i + 1),
-          net_refs: row[0].split(' '),
+          // VIEW-005: a member of a collapsed bundle is shown on its bundle.
+          net_refs: [...new Set(row[0].split(' ').map((ref) => bundleOf(top, ref)))],
+
           text: row[1],
           predecessors: i ? ['s' + i] : [],
         }
@@ -173,6 +217,14 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
       scope === tree.root
         ? 'overlays/op-' + id
         : 'overlays/m-' + Buffer.from(scope).toString('hex') + '-op-' + id
+    // The overlay schema has no member field: keep the Circuit IR refs in a
+    // sidecar so the base view.json does not depend on operations (OP-001).
+    if (top.view_ir)
+      files[prefix + '.members.json'] = json({
+        operation: id,
+        mode: top.view_ir.mode,
+        steps: op.steps.map((s, i) => ({ id: s.id, drawn: s.net_refs, circuit_nets: rows[i][0].split(' ') })),
+      })
     files[prefix + '.json'] = json(op)
     files[prefix + '.svg'] = overlay(view, l, op, digest, top)
     check(files[prefix + '.svg'].includes(view.base), 'base mismatch ' + id)
@@ -185,12 +237,13 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
     layers.push({ scope, id, svg: prefix + '.svg' })
     overlayRecords.push({ scope, id, svg: files[prefix + '.svg'], op, ink, accent })
   }
+  if (top.view_ir) files['view.json'] = json(top.view_ir)
   files['structure.json'] = json(
     [...drawings].map(([, { top }]) => recognize(top)),
   )
   files['index.html'] = viewer(files, layers, tree)
   const hashes = Object.fromEntries(
-    Object.entries(files).map(([name, body]) => [name, hash(body)]),
+    Object.entries(files).filter(([name]) => name !== 'timing.json').map(([name, body]) => [name, hash(body)]),
   )
   const artifact_hash = hash(json(hashes))
   const evidence = {
@@ -308,6 +361,7 @@ export function build(dir, operationFile, placement = modeOf(dir)) {
   files['manifest.json'] = json({
     version,
     placement,
+    ...(viewText ? { view: viewText } : {}),
     node: process.version,
     font,
     seed: null,
@@ -395,7 +449,7 @@ function controlOnly(results) {
 // layout engine itself refuses most such drawings before this point.
 export function writeRun(out, files) {
   const verdicts = JSON.parse(files['validation.json']).rule_results ?? []
-  const hard = verdicts.filter((r) => r.rule_id.startsWith('HG-') && r.status === 'FAIL')
+  const hard = verdicts.filter((r) => /^(HG|IFB)-/.test(r.rule_id) && r.status === 'FAIL')
   if (hard.length) {
     mkdirSync(join(out, 'rejected'), { recursive: true })
     for (const name of ['validation.json', 'review.md', 'layout.json', 'diagram.svg'])
@@ -410,12 +464,17 @@ export function writeRun(out, files) {
   for (const [name, body] of Object.entries(files))
     writeFileSync(join(out, name), body, { flag: 'wx' })
 }
-export function generate(dir, out, operationFile, placement) {
+const bundleOf = (top, ref) => {
+  const net = ref.split('@')[0]
+  const b = top.view_ir?.bundles.find((b) => !b.expanded && b.members.some((m) => m.net_id === net))
+  return b ? b.id : ref
+}
+export function generate(dir, out, operationFile, placement, viewText) {
   check(!existsSync(out), 'output exists: ' + out)
   let files
   try {
     if (operationFile) verify(dir)
-    files = build(dir, operationFile, placement ?? modeOf(dir))
+    files = build(dir, operationFile, placement ?? modeOf(dir), viewText ?? viewOf(dir))
   } catch (error) {
     mkdirSync(out, { recursive: true })
     writeFileSync(
@@ -437,7 +496,7 @@ export function generate(dir, out, operationFile, placement) {
 export function verify(dir) {
   const files = build(dir)
   for (const [name, body] of Object.entries(files)) {
-    if (name === 'review.md') continue
+    if (name === 'review.md' || name === 'timing.json') continue
     check(
       hash(readFileSync(join(dir, name))) === hash(body),
       'stale artifact ' + name,

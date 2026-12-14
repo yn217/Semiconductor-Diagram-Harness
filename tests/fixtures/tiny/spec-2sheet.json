@@ -1,0 +1,44 @@
+{
+  "schema": "drawing-spec/0.1", "module": "T", "candidate_id": "tiny-two",
+  "sheets": [
+    {
+      "id": "front", "size": [800, 300], "title": "Tiny, sheet 1/2: input side",
+      "sheetref": "Sheet 2/2 (back) draws the Hold register output, the output mux select and the outputs.",
+      "blocks": [
+        { "id": "q", "rect": [160, 90, 160, 80], "symbol": "fifo", "text": ["Input FIFO", "depth 4"] },
+        { "id": "r", "rect": [400, 180, 100, 60], "symbol": "register", "text": ["Hold"] },
+        { "id": "m", "rect": [620, 80, 36, 140], "symbol": "mux", "text": ["Output mux"], "text_at": [638, 242, "middle"] }
+      ],
+      "pins": [
+        { "id": "q.in", "side": "L", "offset": 40 }, { "id": "q.out", "side": "R", "offset": 40 },
+        { "id": "r.d", "side": "L", "offset": 20 }, { "id": "r.q", "side": "R", "offset": 20 },
+        { "id": "m.i0", "side": "L", "offset": 50, "label": false },
+        { "id": "top.din", "at": [40, 130], "side": "L", "label_at": [20, 112, "start"] }
+      ],
+      "wires": [
+        { "net": "n_in", "label_at": [110, 125, "middle"] },
+        { "net": "n_q", "via": [[360, 130]], "routes": { "r.d": [[360, 200]] } }
+      ],
+      "stubs": [{ "pin": "r.q", "len": 20, "text": "n_r to sheet back", "text_at": [528, 232, "start"] }]
+    },
+    {
+      "id": "back", "size": [800, 360], "title": "Tiny, sheet 2/2: output side",
+      "sheetref": "Sheet 1/2 (front) draws the input FIFO feeding the Hold register and the mux input 0.",
+      "blocks": [
+        { "id": "r", "rect": [60, 230, 100, 60], "symbol": "register", "text": ["Hold"] },
+        { "id": "m", "rect": [420, 100, 36, 140], "symbol": "mux", "text": ["Output mux"], "text_at": [438, 262, "middle"] }
+      ],
+      "pins": [
+        { "id": "r.q", "side": "R", "offset": 20 },
+        { "id": "m.i1", "side": "L", "offset": 100, "label": false },
+        { "id": "m.sel", "side": "T", "offset": 18, "label": false }, { "id": "m.o", "side": "R", "offset": 70, "label": false },
+        { "id": "top.dout", "at": [660, 170], "side": "L" }, { "id": "top.vld", "at": [438, 66], "side": "L", "label_at": [450, 74, "start"] }
+      ],
+      "wires": [
+        { "net": "n_r", "via": [[300, 250], [300, 200]] },
+        { "net": "n_out" },
+        { "net": "c_sel" }
+      ]
+    }
+  ]
+}

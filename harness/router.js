@@ -116,6 +116,40 @@ export function findRoute(
         ])
       }
   }
+  // Four bends through two channels (e.g. into the far column of a 2D bank
+  // array past the near column). Automatic plans only, after every simpler
+  // shape failed. The first turn is taken from the 12 tracks nearest the
+  // start, the last from the 12 nearest the end; the middle track from all.
+  if (!best && extended) {
+    const near = (tracks, c, n = 12) =>
+      [...tracks].sort((a, b) => Math.abs(a - c) - Math.abs(b - c)).slice(0, n)
+    for (const a of near(xs, x))
+      for (const b of near(ys, (y + v) / 2, Infinity))
+        for (const a2 of near(xs, u)) {
+          if (a2 === a) continue
+          consider([[a, y], [a, b], [a2, b], [a2, v]])
+        }
+    for (const b of near(ys, y))
+      for (const a of near(xs, (x + u) / 2, Infinity))
+        for (const b2 of near(ys, v)) {
+          if (b2 === b) continue
+          consider([[x, b], [a, b], [a, b2], [u, b2]])
+        }
+  }
+  // Terminal-relative tier: the first turn is taken from the tracks nearest
+  // the start (a feedback wire leaving a block's side must go beside that
+  // block before turning), the last from the tracks nearest the end. The
+  // middle track comes from every horizontal/vertical track. Automatic plans
+  // only, after every simpler shape failed; the midpoint-based tiers above
+  // cannot reach tracks that hug one terminal on a wide plan.
+  if (!best && extended) {
+    const near = (tracks, c, n) =>
+      [...tracks].sort((a, b) => Math.abs(a - c) - Math.abs(b - c)).slice(0, n)
+    for (const a of near(xs, x, 12)) for (const b of ys) consider([[a, y], [a, b], [u, b]])
+    for (const b of near(ys, y, 12)) for (const a of xs) consider([[x, b], [a, b], [a, v]])
+    for (const a of near(xs, u, 12)) for (const b of ys) consider([[x, b], [a, b], [a, v]])
+    for (const b of near(ys, v, 12)) for (const a of xs) consider([[a, y], [a, b], [u, b]])
+  }
   if (!best && !parent && extended) {
     minInterior = 4
     for (const a of [...xs].sort((p, q) => Math.abs(p - (x + u) / 2) - Math.abs(q - (x + u) / 2)).slice(0, 12))
@@ -125,7 +159,9 @@ export function findRoute(
       ])
   }
   if (parent) return best && { via: best, cost }
-  check(best, 'no automatic route ' + id)
+  // Diagnostic (#30): the failing ends, obstacles and wires so far ride on
+  // the error; a diagnostic drawing is never a generation result.
+  if (!best) throw Object.assign(new Error('no automatic route ' + id), { diag: { id, start, end, obstacles, wires } })
   return best
 }
 
@@ -180,6 +216,6 @@ export function branchRoute(end, dst, obstacles, wires, stroke, id, extended = f
   }
   search(false)
   if (!best && extended) search(true)
-  check(best, 'no junction for ' + id)
+  if (!best) throw Object.assign(new Error('no junction for ' + id), { diag: { id, start: end, end: dst, obstacles, wires } })
   return best
 }

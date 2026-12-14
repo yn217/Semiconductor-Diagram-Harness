@@ -1,0 +1,3608 @@
+{
+  "schema_version": "0.1",
+  "revision": "axixbar1",
+  "source": "Research-based Claude fixture; see examples/axi-xbar/understanding.md (PULP axi_xbar/demux/mux, AMD PG059, fabrics axi4_crossbar, AXI summaries)",
+  "assumptions": [
+    "Standard AXI4 signal widths, USER and ATOP omitted: AW/AR = ID + 61 bits, W = 73 bits (64 data, 8 strobe, 1 last), B = ID + 2, R = ID + 67.",
+    "Manager ID width 4; each subordinate port sees 5 bits because the crossbar prepends 1 manager-index bit (PULP rule: width + clog2(managers)).",
+    "Spill registers on AW and AR only (PULP CUT_ALL_AX style). Other latency modes and the FallThrough option exist and are not modelled.",
+    "Address map: 3 non-overlapping ranges, one per subordinate; unmatched addresses go to a per-manager decode error slave (PULP style).",
+    "Each manager has its own decoder, ID table and W route FIFO; arbitration is round-robin per subordinate. FIFO depths and ID-table sizes are configuration values and are not fixed here.",
+    "Control nets (select, stall, grant, address-map rules) are modelled but hidden in drawings. Clock and reset are omitted. W route FIFO pops on WLAST (not drawn)."
+  ],
+  "top_module_id": "axi_xbar",
+  "modules": [
+    {
+      "id": "axi_xbar",
+      "name": "AXI4 crossbar   /   2 managers x 3 subordinates",
+      "instances": [
+        {
+          "id": "amap",
+          "type": "memory",
+          "label": "Address map",
+          "detail": "3 rules: start/end -> subordinate",
+          "ports": [
+            {
+              "id": "rules",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 198
+            }
+          ]
+        },
+        {
+          "id": "m0_awsp",
+          "type": "register",
+          "label": "AW spill reg",
+          "detail": "cuts AW path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "m0_arsp",
+          "type": "register",
+          "label": "AR spill reg",
+          "detail": "cuts AR path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "m0_awdec",
+          "type": "compute",
+          "label": "AW addr decode",
+          "detail": "AWADDR vs map",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "rules",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 198
+            },
+            {
+              "id": "sel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "m0_ardec",
+          "type": "compute",
+          "label": "AR addr decode",
+          "detail": "ARADDR vs map",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "rules",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 198
+            },
+            {
+              "id": "sel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "m0_idw",
+          "type": "memory",
+          "label": "Write ID table",
+          "detail": "count + target per ID",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "done",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "stall",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "m0_idr",
+          "type": "memory",
+          "label": "Read ID table",
+          "detail": "count + target per ID",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "done",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "stall",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "m0_awdemux",
+          "type": "switch",
+          "label": "AW demux",
+          "detail": "1 to 3 + error",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "stall",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "o2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "oe",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "m0_ardemux",
+          "type": "switch",
+          "label": "AR demux",
+          "detail": "1 to 3 + error",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "stall",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "o2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "oe",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "m0_wfifo",
+          "type": "fifo",
+          "label": "W route FIFO",
+          "detail": "AW target, in order",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "wsel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "m0_wdemux",
+          "type": "switch",
+          "label": "W demux",
+          "detail": "steered by FIFO head",
+          "ports": [
+            {
+              "id": "w",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "o2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "oe",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            }
+          ]
+        },
+        {
+          "id": "m0_bjoin",
+          "type": "switch",
+          "label": "B join (RR)",
+          "detail": "merge to one B",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "i2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "ie",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "b",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            }
+          ]
+        },
+        {
+          "id": "m0_rjoin",
+          "type": "switch",
+          "label": "R join (RR)",
+          "detail": "merge to one R",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "i2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "ie",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "r",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            }
+          ]
+        },
+        {
+          "id": "m0_err",
+          "type": "control",
+          "label": "Decode error slave",
+          "detail": "DECERR for unmapped",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "w",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "b",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "r",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            }
+          ]
+        },
+        {
+          "id": "m1_awsp",
+          "type": "register",
+          "label": "AW spill reg",
+          "detail": "cuts AW path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "m1_arsp",
+          "type": "register",
+          "label": "AR spill reg",
+          "detail": "cuts AR path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "m1_awdec",
+          "type": "compute",
+          "label": "AW addr decode",
+          "detail": "AWADDR vs map",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "rules",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 198
+            },
+            {
+              "id": "sel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "m1_ardec",
+          "type": "compute",
+          "label": "AR addr decode",
+          "detail": "ARADDR vs map",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "rules",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 198
+            },
+            {
+              "id": "sel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "m1_idw",
+          "type": "memory",
+          "label": "Write ID table",
+          "detail": "count + target per ID",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "done",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "stall",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "m1_idr",
+          "type": "memory",
+          "label": "Read ID table",
+          "detail": "count + target per ID",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "done",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "stall",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "m1_awdemux",
+          "type": "switch",
+          "label": "AW demux",
+          "detail": "1 to 3 + error",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "stall",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "o2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "oe",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "m1_ardemux",
+          "type": "switch",
+          "label": "AR demux",
+          "detail": "1 to 3 + error",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "stall",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "o2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "oe",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "m1_wfifo",
+          "type": "fifo",
+          "label": "W route FIFO",
+          "detail": "AW target, in order",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "wsel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "m1_wdemux",
+          "type": "switch",
+          "label": "W demux",
+          "detail": "steered by FIFO head",
+          "ports": [
+            {
+              "id": "w",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "o2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "oe",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            }
+          ]
+        },
+        {
+          "id": "m1_bjoin",
+          "type": "switch",
+          "label": "B join (RR)",
+          "detail": "merge to one B",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "i2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "ie",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "b",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            }
+          ]
+        },
+        {
+          "id": "m1_rjoin",
+          "type": "switch",
+          "label": "R join (RR)",
+          "detail": "merge to one R",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "i2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "ie",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "r",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            }
+          ]
+        },
+        {
+          "id": "m1_err",
+          "type": "control",
+          "label": "Decode error slave",
+          "detail": "DECERR for unmapped",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "w",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "b",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "r",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            }
+          ]
+        },
+        {
+          "id": "s0_awarb",
+          "type": "switch",
+          "label": "AW RR mux",
+          "detail": "round-robin arbiter",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "s0_ararb",
+          "type": "switch",
+          "label": "AR RR mux",
+          "detail": "round-robin arbiter",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "s0_awid",
+          "type": "compute",
+          "label": "AW ID prepend",
+          "detail": "+1 bit manager index",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "idx",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s0_arid",
+          "type": "compute",
+          "label": "AR ID prepend",
+          "detail": "+1 bit manager index",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "idx",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s0_awsp",
+          "type": "register",
+          "label": "AW spill reg",
+          "detail": "cuts path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 66
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s0_arsp",
+          "type": "register",
+          "label": "AR spill reg",
+          "detail": "cuts path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 66
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s0_wfifo",
+          "type": "fifo",
+          "label": "W order FIFO",
+          "detail": "AW grant order",
+          "ports": [
+            {
+              "id": "push",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "sel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "s0_wmux",
+          "type": "switch",
+          "label": "W mux",
+          "detail": "steered by FIFO head",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            }
+          ]
+        },
+        {
+          "id": "s0_bdemux",
+          "type": "switch",
+          "label": "B demux (ID MSB)",
+          "detail": "strip index, route",
+          "ports": [
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 7
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            }
+          ]
+        },
+        {
+          "id": "s0_rdemux",
+          "type": "switch",
+          "label": "R demux (ID MSB)",
+          "detail": "strip index, route",
+          "ports": [
+            {
+              "id": "r",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 72
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            }
+          ]
+        },
+        {
+          "id": "s1_awarb",
+          "type": "switch",
+          "label": "AW RR mux",
+          "detail": "round-robin arbiter",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "s1_ararb",
+          "type": "switch",
+          "label": "AR RR mux",
+          "detail": "round-robin arbiter",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "s1_awid",
+          "type": "compute",
+          "label": "AW ID prepend",
+          "detail": "+1 bit manager index",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "idx",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s1_arid",
+          "type": "compute",
+          "label": "AR ID prepend",
+          "detail": "+1 bit manager index",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "idx",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s1_awsp",
+          "type": "register",
+          "label": "AW spill reg",
+          "detail": "cuts path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 66
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s1_arsp",
+          "type": "register",
+          "label": "AR spill reg",
+          "detail": "cuts path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 66
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s1_wfifo",
+          "type": "fifo",
+          "label": "W order FIFO",
+          "detail": "AW grant order",
+          "ports": [
+            {
+              "id": "push",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "sel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "s1_wmux",
+          "type": "switch",
+          "label": "W mux",
+          "detail": "steered by FIFO head",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            }
+          ]
+        },
+        {
+          "id": "s1_bdemux",
+          "type": "switch",
+          "label": "B demux (ID MSB)",
+          "detail": "strip index, route",
+          "ports": [
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 7
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            }
+          ]
+        },
+        {
+          "id": "s1_rdemux",
+          "type": "switch",
+          "label": "R demux (ID MSB)",
+          "detail": "strip index, route",
+          "ports": [
+            {
+              "id": "r",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 72
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            }
+          ]
+        },
+        {
+          "id": "s2_awarb",
+          "type": "switch",
+          "label": "AW RR mux",
+          "detail": "round-robin arbiter",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "s2_ararb",
+          "type": "switch",
+          "label": "AR RR mux",
+          "detail": "round-robin arbiter",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 65
+            }
+          ]
+        },
+        {
+          "id": "s2_awid",
+          "type": "compute",
+          "label": "AW ID prepend",
+          "detail": "+1 bit manager index",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "idx",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s2_arid",
+          "type": "compute",
+          "label": "AR ID prepend",
+          "detail": "+1 bit manager index",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 65
+            },
+            {
+              "id": "idx",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s2_awsp",
+          "type": "register",
+          "label": "AW spill reg",
+          "detail": "cuts path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 66
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s2_arsp",
+          "type": "register",
+          "label": "AR spill reg",
+          "detail": "cuts path",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 66
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 66
+            }
+          ]
+        },
+        {
+          "id": "s2_wfifo",
+          "type": "fifo",
+          "label": "W order FIFO",
+          "detail": "AW grant order",
+          "ports": [
+            {
+              "id": "push",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "sel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "s2_wmux",
+          "type": "switch",
+          "label": "W mux",
+          "detail": "steered by FIFO head",
+          "ports": [
+            {
+              "id": "i0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "i1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 73
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 73
+            }
+          ]
+        },
+        {
+          "id": "s2_bdemux",
+          "type": "switch",
+          "label": "B demux (ID MSB)",
+          "detail": "strip index, route",
+          "ports": [
+            {
+              "id": "b",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 7
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 6
+            }
+          ]
+        },
+        {
+          "id": "s2_rdemux",
+          "type": "switch",
+          "label": "R demux (ID MSB)",
+          "detail": "strip index, route",
+          "ports": [
+            {
+              "id": "r",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 72
+            },
+            {
+              "id": "o0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            },
+            {
+              "id": "o1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 71
+            }
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "id": "m0_aw",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 65
+        },
+        {
+          "id": "m0_w",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 73
+        },
+        {
+          "id": "m0_ar",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 65
+        },
+        {
+          "id": "m0_b",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 6
+        },
+        {
+          "id": "m0_r",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 71
+        },
+        {
+          "id": "m1_aw",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 65
+        },
+        {
+          "id": "m1_w",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 73
+        },
+        {
+          "id": "m1_ar",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 65
+        },
+        {
+          "id": "m1_b",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 6
+        },
+        {
+          "id": "m1_r",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 71
+        },
+        {
+          "id": "s0_aw",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 66
+        },
+        {
+          "id": "s0_w",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 73
+        },
+        {
+          "id": "s0_ar",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 66
+        },
+        {
+          "id": "s0_b",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 7
+        },
+        {
+          "id": "s0_r",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 72
+        },
+        {
+          "id": "s1_aw",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 66
+        },
+        {
+          "id": "s1_w",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 73
+        },
+        {
+          "id": "s1_ar",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 66
+        },
+        {
+          "id": "s1_b",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 7
+        },
+        {
+          "id": "s1_r",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 72
+        },
+        {
+          "id": "s2_aw",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 66
+        },
+        {
+          "id": "s2_w",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 73
+        },
+        {
+          "id": "s2_ar",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 66
+        },
+        {
+          "id": "s2_b",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 7
+        },
+        {
+          "id": "s2_r",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 72
+        }
+      ],
+      "nets": [
+        {
+          "id": "m0_aw",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": null,
+            "port_id": "m0_aw"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_awsp",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "m0_awdec",
+              "port_id": "aw"
+            },
+            {
+              "instance_id": "m0_idw",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": null,
+            "port_id": "m0_ar"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_arsp",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "m0_ardec",
+              "port_id": "ar"
+            },
+            {
+              "instance_id": "m0_idr",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m0_awq",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_awsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_awdemux",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m0_arq",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_arsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_ardemux",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m0_awsel",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "m0_awdec",
+            "port_id": "sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_awdemux",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "m0_wfifo",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "m0_arsel",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "m0_ardec",
+            "port_id": "sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_ardemux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "m0_awstall",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "m0_idw",
+            "port_id": "stall"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_awdemux",
+              "port_id": "stall"
+            }
+          ]
+        },
+        {
+          "id": "m0_arstall",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "m0_idr",
+            "port_id": "stall"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_ardemux",
+              "port_id": "stall"
+            }
+          ]
+        },
+        {
+          "id": "m0_wsel",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "m0_wfifo",
+            "port_id": "wsel"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_wdemux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "m0_w",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": null,
+            "port_id": "m0_w"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_wdemux",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_e",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_awdemux",
+            "port_id": "oe"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_err",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_e",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "m0_wdemux",
+            "port_id": "oe"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_err",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_e",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_ardemux",
+            "port_id": "oe"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_err",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m0_b_e",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "m0_err",
+            "port_id": "b"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_bjoin",
+              "port_id": "ie"
+            }
+          ]
+        },
+        {
+          "id": "m0_r_e",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "m0_err",
+            "port_id": "r"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_rjoin",
+              "port_id": "ie"
+            }
+          ]
+        },
+        {
+          "id": "m0_b",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "m0_bjoin",
+            "port_id": "b"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m0_b"
+            },
+            {
+              "instance_id": "m0_idw",
+              "port_id": "done"
+            }
+          ]
+        },
+        {
+          "id": "m0_r",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "m0_rjoin",
+            "port_id": "r"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m0_r"
+            },
+            {
+              "instance_id": "m0_idr",
+              "port_id": "done"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_s0",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_awdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_awarb",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_s0",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_ardemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_ararb",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_s0",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "m0_wdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_wmux",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "b_s0_m0",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "s0_bdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_bjoin",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "r_s0_m0",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "s0_rdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_rjoin",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_s1",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_awdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_awarb",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_s1",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_ardemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_ararb",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_s1",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "m0_wdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_wmux",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "b_s1_m0",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "s1_bdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_bjoin",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "r_s1_m0",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "s1_rdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_rjoin",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_s2",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_awdemux",
+            "port_id": "o2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_awarb",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_s2",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m0_ardemux",
+            "port_id": "o2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_ararb",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_s2",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "m0_wdemux",
+            "port_id": "o2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_wmux",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "b_s2_m0",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "s2_bdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_bjoin",
+              "port_id": "i2"
+            }
+          ]
+        },
+        {
+          "id": "r_s2_m0",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "s2_rdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_rjoin",
+              "port_id": "i2"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": null,
+            "port_id": "m1_aw"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_awsp",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "m1_awdec",
+              "port_id": "aw"
+            },
+            {
+              "instance_id": "m1_idw",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": null,
+            "port_id": "m1_ar"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_arsp",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "m1_ardec",
+              "port_id": "ar"
+            },
+            {
+              "instance_id": "m1_idr",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m1_awq",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_awsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_awdemux",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m1_arq",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_arsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_ardemux",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m1_awsel",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "m1_awdec",
+            "port_id": "sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_awdemux",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "m1_wfifo",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "m1_arsel",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "m1_ardec",
+            "port_id": "sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_ardemux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "m1_awstall",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "m1_idw",
+            "port_id": "stall"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_awdemux",
+              "port_id": "stall"
+            }
+          ]
+        },
+        {
+          "id": "m1_arstall",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "m1_idr",
+            "port_id": "stall"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_ardemux",
+              "port_id": "stall"
+            }
+          ]
+        },
+        {
+          "id": "m1_wsel",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "m1_wfifo",
+            "port_id": "wsel"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_wdemux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "m1_w",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": null,
+            "port_id": "m1_w"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_wdemux",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_e",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_awdemux",
+            "port_id": "oe"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_err",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_e",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "m1_wdemux",
+            "port_id": "oe"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_err",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_e",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_ardemux",
+            "port_id": "oe"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_err",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m1_b_e",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "m1_err",
+            "port_id": "b"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_bjoin",
+              "port_id": "ie"
+            }
+          ]
+        },
+        {
+          "id": "m1_r_e",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "m1_err",
+            "port_id": "r"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_rjoin",
+              "port_id": "ie"
+            }
+          ]
+        },
+        {
+          "id": "m1_b",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "m1_bjoin",
+            "port_id": "b"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m1_b"
+            },
+            {
+              "instance_id": "m1_idw",
+              "port_id": "done"
+            }
+          ]
+        },
+        {
+          "id": "m1_r",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "m1_rjoin",
+            "port_id": "r"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m1_r"
+            },
+            {
+              "instance_id": "m1_idr",
+              "port_id": "done"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_s0",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_awdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_awarb",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_s0",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_ardemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_ararb",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_s0",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "m1_wdemux",
+            "port_id": "o0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_wmux",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "b_s0_m1",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "s0_bdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_bjoin",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "r_s0_m1",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "s0_rdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_rjoin",
+              "port_id": "i0"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_s1",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_awdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_awarb",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_s1",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_ardemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_ararb",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_s1",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "m1_wdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_wmux",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "b_s1_m1",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "s1_bdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_bjoin",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "r_s1_m1",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "s1_rdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_rjoin",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_s2",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_awdemux",
+            "port_id": "o2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_awarb",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_s2",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "m1_ardemux",
+            "port_id": "o2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_ararb",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_s2",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "m1_wdemux",
+            "port_id": "o2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_wmux",
+              "port_id": "i1"
+            }
+          ]
+        },
+        {
+          "id": "b_s2_m1",
+          "kind": "data",
+          "payload_width_bits": 6,
+          "physical_width_bits": 6,
+          "source": {
+            "instance_id": "s2_bdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_bjoin",
+              "port_id": "i2"
+            }
+          ]
+        },
+        {
+          "id": "r_s2_m1",
+          "kind": "data",
+          "payload_width_bits": 71,
+          "physical_width_bits": 71,
+          "source": {
+            "instance_id": "s2_rdemux",
+            "port_id": "o1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_rjoin",
+              "port_id": "i2"
+            }
+          ]
+        },
+        {
+          "id": "amap",
+          "kind": "control",
+          "payload_width_bits": 198,
+          "physical_width_bits": 198,
+          "source": {
+            "instance_id": "amap",
+            "port_id": "rules"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_awdec",
+              "port_id": "rules"
+            },
+            {
+              "instance_id": "m0_ardec",
+              "port_id": "rules"
+            },
+            {
+              "instance_id": "m1_awdec",
+              "port_id": "rules"
+            },
+            {
+              "instance_id": "m1_ardec",
+              "port_id": "rules"
+            }
+          ]
+        },
+        {
+          "id": "s0_awm",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "s0_awarb",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_awid",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "s0_arm",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "s0_ararb",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_arid",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "s0_awgnt",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s0_awarb",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_awid",
+              "port_id": "idx"
+            },
+            {
+              "instance_id": "s0_wfifo",
+              "port_id": "push"
+            }
+          ]
+        },
+        {
+          "id": "s0_argnt",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s0_ararb",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_arid",
+              "port_id": "idx"
+            }
+          ]
+        },
+        {
+          "id": "s0_awx",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s0_awid",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_awsp",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "s0_arx",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s0_arid",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_arsp",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "s0_aw",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s0_awsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s0_aw"
+            }
+          ]
+        },
+        {
+          "id": "s0_ar",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s0_arsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s0_ar"
+            }
+          ]
+        },
+        {
+          "id": "s0_wsel",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s0_wfifo",
+            "port_id": "sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_wmux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "s0_wm",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "s0_wmux",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s0_w"
+            }
+          ]
+        },
+        {
+          "id": "s0_b",
+          "kind": "data",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "s0_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_bdemux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "s0_r",
+          "kind": "data",
+          "payload_width_bits": 72,
+          "physical_width_bits": 72,
+          "source": {
+            "instance_id": null,
+            "port_id": "s0_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_rdemux",
+              "port_id": "r"
+            }
+          ]
+        },
+        {
+          "id": "s1_awm",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "s1_awarb",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_awid",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "s1_arm",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "s1_ararb",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_arid",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "s1_awgnt",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s1_awarb",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_awid",
+              "port_id": "idx"
+            },
+            {
+              "instance_id": "s1_wfifo",
+              "port_id": "push"
+            }
+          ]
+        },
+        {
+          "id": "s1_argnt",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s1_ararb",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_arid",
+              "port_id": "idx"
+            }
+          ]
+        },
+        {
+          "id": "s1_awx",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s1_awid",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_awsp",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "s1_arx",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s1_arid",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_arsp",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "s1_aw",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s1_awsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s1_aw"
+            }
+          ]
+        },
+        {
+          "id": "s1_ar",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s1_arsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s1_ar"
+            }
+          ]
+        },
+        {
+          "id": "s1_wsel",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s1_wfifo",
+            "port_id": "sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_wmux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "s1_wm",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "s1_wmux",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s1_w"
+            }
+          ]
+        },
+        {
+          "id": "s1_b",
+          "kind": "data",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "s1_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_bdemux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "s1_r",
+          "kind": "data",
+          "payload_width_bits": 72,
+          "physical_width_bits": 72,
+          "source": {
+            "instance_id": null,
+            "port_id": "s1_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_rdemux",
+              "port_id": "r"
+            }
+          ]
+        },
+        {
+          "id": "s2_awm",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "s2_awarb",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_awid",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "s2_arm",
+          "kind": "data",
+          "payload_width_bits": 65,
+          "physical_width_bits": 65,
+          "source": {
+            "instance_id": "s2_ararb",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_arid",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "s2_awgnt",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s2_awarb",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_awid",
+              "port_id": "idx"
+            },
+            {
+              "instance_id": "s2_wfifo",
+              "port_id": "push"
+            }
+          ]
+        },
+        {
+          "id": "s2_argnt",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s2_ararb",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_arid",
+              "port_id": "idx"
+            }
+          ]
+        },
+        {
+          "id": "s2_awx",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s2_awid",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_awsp",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "s2_arx",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s2_arid",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_arsp",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "s2_aw",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s2_awsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s2_aw"
+            }
+          ]
+        },
+        {
+          "id": "s2_ar",
+          "kind": "data",
+          "payload_width_bits": 66,
+          "physical_width_bits": 66,
+          "source": {
+            "instance_id": "s2_arsp",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s2_ar"
+            }
+          ]
+        },
+        {
+          "id": "s2_wsel",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "s2_wfifo",
+            "port_id": "sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_wmux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "s2_wm",
+          "kind": "data",
+          "payload_width_bits": 73,
+          "physical_width_bits": 73,
+          "source": {
+            "instance_id": "s2_wmux",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s2_w"
+            }
+          ]
+        },
+        {
+          "id": "s2_b",
+          "kind": "data",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "s2_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_bdemux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "s2_r",
+          "kind": "data",
+          "payload_width_bits": 72,
+          "physical_width_bits": 72,
+          "source": {
+            "instance_id": null,
+            "port_id": "s2_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_rdemux",
+              "port_id": "r"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "g_m0",
+          "label": "Manager port M0 (demux side)",
+          "reason": "Per-manager demux, address decode, ID table, W route FIFO, response join and error slave (axi_demux + decode error slave)",
+          "member_ids": [
+            "m0_awsp",
+            "m0_arsp",
+            "m0_awdec",
+            "m0_ardec",
+            "m0_idw",
+            "m0_idr",
+            "m0_awdemux",
+            "m0_ardemux",
+            "m0_wfifo",
+            "m0_wdemux",
+            "m0_bjoin",
+            "m0_rjoin",
+            "m0_err"
+          ],
+          "parent_module_id": "axi_xbar"
+        },
+        {
+          "id": "g_m1",
+          "label": "Manager port M1 (demux side)",
+          "reason": "Per-manager demux, address decode, ID table, W route FIFO, response join and error slave (axi_demux + decode error slave)",
+          "member_ids": [
+            "m1_awsp",
+            "m1_arsp",
+            "m1_awdec",
+            "m1_ardec",
+            "m1_idw",
+            "m1_idr",
+            "m1_awdemux",
+            "m1_ardemux",
+            "m1_wfifo",
+            "m1_wdemux",
+            "m1_bjoin",
+            "m1_rjoin",
+            "m1_err"
+          ],
+          "parent_module_id": "axi_xbar"
+        },
+        {
+          "id": "g_s0",
+          "label": "Subordinate port S0 (mux side)",
+          "reason": "Per-subordinate AW/AR round-robin muxes, ID prepend, W order FIFO and W mux, B/R demux by ID (axi_mux)",
+          "member_ids": [
+            "s0_awarb",
+            "s0_ararb",
+            "s0_awid",
+            "s0_arid",
+            "s0_awsp",
+            "s0_arsp",
+            "s0_wfifo",
+            "s0_wmux",
+            "s0_bdemux",
+            "s0_rdemux"
+          ],
+          "parent_module_id": "axi_xbar"
+        },
+        {
+          "id": "g_s1",
+          "label": "Subordinate port S1 (mux side)",
+          "reason": "Per-subordinate AW/AR round-robin muxes, ID prepend, W order FIFO and W mux, B/R demux by ID (axi_mux)",
+          "member_ids": [
+            "s1_awarb",
+            "s1_ararb",
+            "s1_awid",
+            "s1_arid",
+            "s1_awsp",
+            "s1_arsp",
+            "s1_wfifo",
+            "s1_wmux",
+            "s1_bdemux",
+            "s1_rdemux"
+          ],
+          "parent_module_id": "axi_xbar"
+        },
+        {
+          "id": "g_s2",
+          "label": "Subordinate port S2 (mux side)",
+          "reason": "Per-subordinate AW/AR round-robin muxes, ID prepend, W order FIFO and W mux, B/R demux by ID (axi_mux)",
+          "member_ids": [
+            "s2_awarb",
+            "s2_ararb",
+            "s2_awid",
+            "s2_arid",
+            "s2_awsp",
+            "s2_arsp",
+            "s2_wfifo",
+            "s2_wmux",
+            "s2_bdemux",
+            "s2_rdemux"
+          ],
+          "parent_module_id": "axi_xbar"
+        }
+      ]
+    }
+  ]
+}

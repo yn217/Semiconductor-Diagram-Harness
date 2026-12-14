@@ -1,0 +1,306 @@
+{
+  "ReadHit": [
+    [
+      "in0",
+      "Accept client 0"
+    ],
+    [
+      "req0",
+      "Probe bank 0"
+    ],
+    [
+      "rsp0",
+      "Hit data"
+    ],
+    [
+      "out0",
+      "Return to client 0"
+    ]
+  ],
+  "ReadMiss": [
+    [
+      "in1",
+      "Accept client 1"
+    ],
+    [
+      "req2",
+      "Probe bank 2"
+    ],
+    [
+      "cmd2",
+      "Allocate miss"
+    ],
+    [
+      "memory",
+      "Send line read"
+    ]
+  ],
+  "Refill": [
+    [
+      "response",
+      "Receive line"
+    ],
+    [
+      "fill2",
+      "Route by bank ID"
+    ],
+    [
+      "rsp2",
+      "Complete MSHR"
+    ],
+    [
+      "out1",
+      "Return client 1"
+    ]
+  ],
+  "Writeback": [
+    [
+      "cmd1",
+      "Dirty victim from bank 1"
+    ],
+    [
+      "memory",
+      "Write line to memory"
+    ]
+  ],
+  "Eviction": [
+    [
+      "in0",
+      "New conflicting request"
+    ],
+    [
+      "req1",
+      "Replace in bank 1"
+    ],
+    [
+      "cmd1",
+      "Present dirty victim"
+    ]
+  ],
+  "Conflict": [
+    [
+      "in0 in1",
+      "Both target bank 0"
+    ],
+    [
+      "req0",
+      "Grant client 0, hold 1"
+    ],
+    [
+      "rsp0",
+      "Hit for client 0"
+    ],
+    [
+      "out0",
+      "Complete first request"
+    ]
+  ],
+  "Bank/ReadHit": [
+    [
+      "input",
+      "Latch request"
+    ],
+    [
+      "query",
+      "Read both ways"
+    ],
+    [
+      "ways",
+      "Select hit word"
+    ],
+    [
+      "hit",
+      "Arbitrate response"
+    ],
+    [
+      "return",
+      "Send reply"
+    ]
+  ],
+  "Bank/ReadMiss": [
+    [
+      "query",
+      "Lookup"
+    ],
+    [
+      "ways",
+      "Miss in both ways"
+    ],
+    [
+      "allocate",
+      "Reserve MSHR"
+    ],
+    [
+      "read",
+      "Present read"
+    ],
+    [
+      "command",
+      "Issue memory command"
+    ]
+  ],
+  "Bank/Eviction": [
+    [
+      "ways",
+      "Select replacement"
+    ],
+    [
+      "evict",
+      "Capture victim"
+    ]
+  ],
+  "Bank/Writeback": [
+    [
+      "evict",
+      "Dirty victim"
+    ],
+    [
+      "writeback",
+      "Drain victim queue"
+    ],
+    [
+      "command",
+      "Write before refill"
+    ]
+  ],
+  "Bank/Refill": [
+    [
+      "line",
+      "Receive fill"
+    ],
+    [
+      "slot",
+      "Identify MSHR"
+    ],
+    [
+      "pending",
+      "Restore waiting clients"
+    ],
+    [
+      "refill refilled",
+      "Install and respond"
+    ],
+    [
+      "commit return",
+      "Update RAM and return"
+    ]
+  ],
+  "Bank/Store": [
+    [
+      "ways",
+      "Hit selected way"
+    ],
+    [
+      "store",
+      "Merge enabled bytes"
+    ],
+    [
+      "commit",
+      "Write data and tag"
+    ]
+  ],
+  "Arrays/Lookup": [
+    [
+      "query",
+      "Capture request"
+    ],
+    [
+      "set",
+      "Address tag and data"
+    ],
+    [
+      "aligned tagRead0 dataRead0 tagRead1 dataRead1",
+      "Both ways and request"
+    ],
+    [
+      "record",
+      "Return lookup record"
+    ]
+  ],
+  "Arrays/WriteWay0": [
+    [
+      "write",
+      "Accept update"
+    ],
+    [
+      "tagWrite0 dataWrite0",
+      "Replace way 0"
+    ]
+  ],
+  "Miss/NewMiss": [
+    [
+      "input",
+      "Find matching line"
+    ],
+    [
+      "index",
+      "Reserve slot"
+    ],
+    [
+      "command",
+      "Pack memory read"
+    ],
+    [
+      "request",
+      "Issue one read"
+    ]
+  ],
+  "Miss/Replay": [
+    [
+      "slot",
+      "Select slot"
+    ],
+    [
+      "readers",
+      "Return saved requests"
+    ]
+  ],
+  "Evict/Dirty": [
+    [
+      "accept",
+      "Capture victim"
+    ],
+    [
+      "push",
+      "Enqueue dirty line"
+    ],
+    [
+      "pop",
+      "Drain writeback"
+    ]
+  ],
+  "Install/Fill": [
+    [
+      "line",
+      "Queue line"
+    ],
+    [
+      "head",
+      "Extract ID"
+    ],
+    [
+      "slot",
+      "Read MSHR"
+    ],
+    [
+      "pending",
+      "Restore waiters"
+    ],
+    [
+      "data saved",
+      "Merge word"
+    ],
+    [
+      "update",
+      "Write line and select word"
+    ],
+    [
+      "response",
+      "Capture result"
+    ],
+    [
+      "reply",
+      "Complete"
+    ]
+  ]
+}

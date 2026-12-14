@@ -28,7 +28,7 @@ function edgesOf(top) {
       fromKey: key(n.source),
       to: s.instance_id,
       toKey: key(s),
-      w: Math.max(1, Math.log2(n.physical_width_bits + 1)),
+      w: Math.max(1, Math.log2((n.weight_bits ?? n.physical_width_bits) + 1)),
     })),
   )
 }
@@ -272,14 +272,22 @@ function layered(items, edges, opt) {
 
 // Pin sides and offsets. Inputs are ordered by the y of their drivers when
 // known (second pass), otherwise by declaration order.
-function assignPins(top, edges, feedback, place = null, header = new Set(), prev = null, spread = false, wide = 32) {
-  const pitch = (count) => (count > 2 ? wide : 16)
+function assignPins(top, edges, feedback, place = null, header = new Set(), prev = null, spread = false, wide = 32, cap = false) {
+  // The wide-pitch candidates (48) also space a pair of pins by 32, leaving
+  // room for an operation arrow between the two wires.
+  const pitch = (count) => (count > 2 ? wide : wide >= 48 ? 32 : 16)
+  // capPitch (a search option, VIEW-004): a pin column never stretches its
+  // box beyond 4:1 against the text-only width (pitch not below 16 px).
+  const pitchOf = (n, count) =>
+    !cap || count < 2 ? pitch(count) : Math.min(pitch(count), Math.max(16, Math.floor((4 * boxSize(n, {}).w - 16) / (count - 1))))
   const pins = {}
   // Port alignment: a side whose pins reach 2+ different nodes takes the
   // heights of the pins at the other ends (min pitch 16), so the wires run
   // straight instead of fanning out from a dense pin column.
+  // An external port group (type 'interface') always aligns its pins with the
+  // data paths it feeds (v0.12 directive §10), whatever the spread option.
   const align = (n, keys, other) => {
-    if (!spread || !place || !prev || keys.length < 3) return null
+    if (!(spread || n.type === 'interface') || !place || !prev || keys.length < 3) return null
     const ends = keys.map((k) => other(k))
     if (new Set(ends.map((e) => e.id)).size < 2 || ends.some((e) => !prev[e.key] || !['left', 'right'].includes(prev[e.key].side))) return null
     const cy = place.get(n.id)
@@ -291,8 +299,15 @@ function assignPins(top, edges, feedback, place = null, header = new Set(), prev
       out[i] = Math.max(want[i], last + pitch(keys.length))
       last = out[i]
     }
+    // VIEW-004: alignment must not stretch the box far beyond its compact
+    // pin column (a shared resource is not lengthened for the wiring); see
+    // the check below.
     const shift = Math.round(((out[order[0]] + out[order.at(-1)]) / 2 - (want[order[0]] + want[order.at(-1)]) / 2))
-    return out.map((v) => Math.round(v - Math.max(0, shift)))
+    const res = out.map((v) => Math.round(v - Math.max(0, shift)))
+    // The box is symmetric about its centre: its height follows the pin
+    // farthest from the centre.
+    if (2 * Math.max(...res.map(Math.abs)) > 1.5 * (keys.length - 1) * pitch(keys.length)) return null
+    return res
   }
   for (const n of top.instances) {
     if (n.gate) {
@@ -312,19 +327,96 @@ function assignPins(top, edges, feedback, place = null, header = new Set(), prev
       const e = ins.find((x) => x.toKey === k)
       return { id: e.from, key: e.fromKey }
     })
-    left.forEach((k, i) => (pins[k] = { side: 'left', offset: leftAt ? leftAt[i] : left.length > 1 ? (i - (left.length - 1) / 2) * pitch(left.length) : 0 }))
-    fb.forEach((k, i) => (pins[k] = { side: 'bottom', offset: fb.length > 1 ? (i - (fb.length - 1) / 2) * 16 : 0 }))
+    left.forEach((k, i) => (pins[k] = { side: 'left', offset: leftAt ? leftAt[i] : left.length > 1 ? (i - (left.length - 1) / 2) * pitchOf(n, left.length) : 0 }))
+    // A feedback input whose driver sits above the node enters from the top
+    // (its return runs over the node), the others from the bottom.
+    const above = (k) => {
+      const e = ins.find((x) => x.toKey === k)
+      return !!place && place.has(e.from) && place.get(e.from) < place.get(n.id) - 1
+    }
+    for (const [side, ks] of [['top', fb.filter(above)], ['bottom', fb.filter((k) => !above(k))]])
+      ks.forEach((k, i) => (pins[k] = { side, offset: ks.length > 1 ? (i - (ks.length - 1) / 2) * 16 : 0 }))
     if (header.has(n.id)) outs.forEach((k) => (pins[k] = { side: 'bottom', offset: 0 }))
     else {
+      // Outputs ordered by the mean height of their sinks (as inputs are by
+      // their drivers), so wires to upper sinks leave from the upper pins.
+      if (place) {
+        const yOut = (k) => {
+          const ys = edges.filter((x) => x.fromKey === k && place.has(x.to)).map((x) => place.get(x.to))
+          return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0
+        }
+        outs.sort((a, b) => yOut(a) - yOut(b))
+      }
       // An output feeding several sinks aligns with the first sink only.
       const outAt = align(n, outs, (k) => {
         const e = edges.find((x) => x.fromKey === k)
         return { id: e.to, key: e.toKey }
       })
-      outs.forEach((k, i) => (pins[k] = { side: 'right', offset: outAt ? outAt[i] : outs.length > 1 ? (i - (outs.length - 1) / 2) * pitch(outs.length) : 0 }))
+      outs.forEach((k, i) => (pins[k] = { side: 'right', offset: outAt ? outAt[i] : outs.length > 1 ? (i - (outs.length - 1) / 2) * pitchOf(n, outs.length) : 0 }))
     }
   }
   return pins
+}
+
+// Jog removal: rounding in legalise() can leave a sink pin a few pixels off
+// its driver (e.g. FF lanes on an odd pitch), a jog the router cannot draw.
+// Move one end of such a wire together with the chain it is already aligned
+// with (straight wires, at most `limit` boxes) when that increases the number
+// of straight wires overall and keeps a clearance from every other box.
+// Generic: no instance ids or coordinates.
+function straighten(top, centers, pins, edges, maxJog = 8, pad = 6, limit = 8) {
+  const inst = new Map(top.instances.map((n) => [n.id, n]))
+  const rect = (id, c = centers[id]) => {
+    const { w, h } = boxSize(inst.get(id), pins)
+    return { x: c[0] - w / 2, y: c[1] - h / 2, w, h }
+  }
+  const horiz = edges.filter((e) => e.from !== e.to && centers[e.from] && centers[e.to] && pins[e.fromKey]?.side === 'right' && pins[e.toKey]?.side === 'left')
+  const gap = (e, at = centers) => at[e.to][1] + pins[e.toKey].offset - (at[e.from][1] + pins[e.fromKey].offset)
+  const count = (at) => horiz.filter((e) => Math.abs(gap(e, at)) < 0.5).length
+  const chain = (start, skip) => {
+    const seen = new Set([start])
+    const todo = [start]
+    while (todo.length) {
+      const v = todo.pop()
+      for (const e of horiz) {
+        if (e === skip || Math.abs(gap(e)) >= 0.5) continue
+        const w = e.from === v ? e.to : e.to === v ? e.from : null
+        if (w && !seen.has(w)) {
+          seen.add(w)
+          todo.push(w)
+        }
+      }
+    }
+    return seen
+  }
+  const clear = (moved, at) =>
+    [...moved].every((id) => {
+      const r = rect(id, at[id])
+      return Object.keys(centers).every((o) => {
+        if (moved.has(o)) return true
+        const q = rect(o)
+        return r.x + r.w + pad <= q.x || q.x + q.w + pad <= r.x || r.y + r.h + pad <= q.y || q.y + q.h + pad <= r.y
+      })
+    })
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false
+    for (const e of horiz) {
+      const d = gap(e)
+      if (Math.abs(d) < 0.5 || Math.abs(d) > maxJog) continue
+      for (const [id, dy] of [[e.to, -d], [e.from, d]]) {
+        const group = chain(id, e)
+        if (group.size > limit || group.has(id === e.to ? e.from : e.to)) continue
+        const at = { ...centers }
+        for (const g of group) at[g] = [centers[g][0], centers[g][1] + dy]
+        if (count(at) > count(centers) && clear(group, at)) {
+          for (const g of group) centers[g] = at[g]
+          moved = true
+          break
+        }
+      }
+    }
+    if (!moved) break
+  }
 }
 
 export function structuredPlan(top, plan, opt = {}) {
@@ -351,7 +443,7 @@ export function structuredPlan(top, plan, opt = {}) {
       .map((n) => n.id),
   )
   const inFb = new Set(s.feedback.sccs.flat())
-  let pins = assignPins(top, edges, feedback, null, header, null, false, opt.pitch)
+  let pins = assignPins(top, edges, feedback, null, header, null, false, opt.pitch, opt.capPitch)
   let centers, margins
   for (let pass = 0; pass < 4; pass++) {
     const size = (id) => boxSize(inst.get(id), pins)
@@ -363,11 +455,17 @@ export function structuredPlan(top, plan, opt = {}) {
       if (p.side === 'right') return [w / 2, p.offset]
       return [p.offset, p.side === 'top' ? -h / 2 : h / 2]
     }
+    const fbInputs = (id) => {
+      const scc = s.feedback.sccs.find((c) => c.includes(id)) ?? [id]
+      return new Set(edges.filter((e) => e.feedback && scc.includes(e.to)).map((e) => e.toKey)).size
+    }
     const atom = (id) => ({
       id,
       ...size(id),
       pin: pinOf(id),
-      below: inFb.has(id) ? opt.fbReserve : 0,
+      // One return track per feedback input of the node's loop (SCC): the
+      // returns of every loop pass below its lowest member.
+      below: inFb.has(id) ? opt.fbReserve + 20 * Math.max(0, fbInputs(id) - 1) : 0,
       external: edges.some((e) => e.to === id && blockOf(e.from) !== blockOf(id)) && owner.has(id),
       multi: Object.entries(pins).filter(([k, p]) => k.startsWith(id + '.') && p.side === 'left' && edges.some((e) => e.toKey === k && !e.feedback)).length > 1,
     })
@@ -376,7 +474,9 @@ export function structuredPlan(top, plan, opt = {}) {
     const blocks = []
     margins = {}
     for (const g of top.groups) {
-      const members = g.member_ids.filter((id) => owner.get(id) === g.id && !isolated.includes(id))
+      // Control-only members (no visible wire) stay inside their group's
+      // frame; only ungrouped ones go to the header row.
+      const members = g.member_ids.filter((id) => owner.get(id) === g.id)
       if (!members.length) continue
       const items = members.map(atom)
       const inner = edges.filter((e) => owner.get(e.from) === g.id && owner.get(e.to) === g.id)
@@ -392,9 +492,14 @@ export function structuredPlan(top, plan, opt = {}) {
         y0 = Math.min(y0, r.y.get(it.id) - it.h / 2)
         y1 = Math.max(y1, r.y.get(it.id) + it.h / 2)
       }
+      // Returns entering a member from the top run between the heading and
+      // the content: one track each.
+      const topReturns = Object.entries(pins).filter(([k, p]) => p.side === 'top' && members.some((id) => k.startsWith(id + '.')) && edges.some((e) => e.feedback && e.toKey === k)).length
+      const topRoom = topReturns ? 12 + 16 * topReturns : 0
+      y0 -= topRoom
       // Return tracks of feedback loops stay inside the frame (directive
       // item 7): reserve only what the loop needs below the content.
-      const loopBottom = Math.max(-Infinity, ...items.filter((it) => inFb.has(it.id)).map((it) => r.y.get(it.id) + it.h / 2 + opt.fbReserve))
+      const loopBottom = Math.max(-Infinity, ...items.filter((it) => inFb.has(it.id)).map((it) => r.y.get(it.id) + it.h / 2 + it.below))
       const margin = hasFb ? Math.max(0, loopBottom - y1) : 0
       const right = hasFb ? opt.fbRight : 0
       x1 += right
@@ -405,7 +510,7 @@ export function structuredPlan(top, plan, opt = {}) {
         cyTop = y0 - GROUP_PAD - HEADING
       const rel = new Map(items.map((it) => [it.id, [r.x.get(it.id) - cx, r.y.get(it.id) - cyTop - h / 2]]))
       local.set(g.id, { rel, margin })
-      margins[g.id] = { bottom: margin, right }
+      margins[g.id] = { bottom: margin, right, ...(topRoom ? { top: topRoom } : {}) }
       blocks.push({
         id: g.id,
         w: Math.max(w, width(g.label, 11) + 14),
@@ -492,7 +597,7 @@ export function structuredPlan(top, plan, opt = {}) {
       taken.push([trunk - w / 2, trunk + w / 2])
     }
     let cursor = leftX
-    for (const id of isolated) {
+    for (const id of isolated.filter((id) => !owner.has(id))) {
       const { w, h } = size(id)
       while (taken.some(([a, b]) => cursor < b + 16 && cursor + w > a - 16)) cursor += 8
       centers[id] = [cursor + w / 2, rowY(h)]
@@ -501,11 +606,12 @@ export function structuredPlan(top, plan, opt = {}) {
     }
     // Second pass re-orders input pins by the placed driver positions.
     const ys = new Map(Object.entries(centers).map(([id, c]) => [id, c[1]]))
-    const next = assignPins(top, edges, feedback, ys, header, pins, opt.spread, opt.pitch)
+    const next = assignPins(top, edges, feedback, ys, header, pins, opt.spread, opt.pitch, opt.capPitch)
     if (JSON.stringify(next) === JSON.stringify(pins)) break
     pins = next
   }
-  const group_margin = Object.fromEntries(Object.entries(margins).filter(([, v]) => v.bottom || v.right))
+  const group_margin = Object.fromEntries(Object.entries(margins).filter(([, v]) => v.bottom || v.right || v.top))
+  if (!Object.keys(plan.centers ?? {}).length) straighten(top, centers, { ...pins, ...plan.pins }, edges)
   const round = (v) => Math.round(v)
   // LAY-007: user-fixed centres stay where they are. Translate the computed
   // placement onto the first fixed node, then pin every fixed node; any

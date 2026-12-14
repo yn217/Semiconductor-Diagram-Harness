@@ -16,7 +16,10 @@ export function makeView(top, plan) {
   const attempts = [],
     comparison = {}
   let l
-  if (plan.auto) l = choose(top, plan, attempts, comparison)
+  // docs/33: generation time per view (placement search, routing, evaluation).
+  const t0 = performance.now()
+  // plan.fixed (docs/35): the centers and pins are given; only routing is automatic.
+  if (plan.auto && !plan.fixed) l = choose(top, plan, attempts, comparison)
   else
     for (const spacing of [0, 2, 4]) {
       try {
@@ -37,7 +40,9 @@ export function makeView(top, plan) {
     comparison.baseline = comparison.report
     comparison.before = l
   }
-  return { l, view: render(top, l), attempts, comparison }
+  const view = render(top, l)
+  // Kept out of the hashed outputs (reproducibility): run.js writes timing.json.
+  return { l, view, attempts, comparison, ms: Math.round(performance.now() - t0) }
 }
 export const automatic = (revision) => ({
   schema_version: '0.1',
@@ -59,7 +64,12 @@ function connection(module, instance_id, port_id) {
 
 // Store one drawing per definition. The viewer resolves instance paths on
 // demand, so a reused module cannot multiply the number of generated files.
-export function hierarchy(circuit, plan, root, files, drawings) {
+// Nets referenced by operations (display metadata, kept off the IR's JSON).
+export function markOperationNets(top, nets) {
+  if (nets?.size) Object.defineProperty(top, 'op_nets', { value: nets, configurable: true })
+}
+export const timing = {}
+export function hierarchy(circuit, plan, root, files, drawings, opNets = new Map()) {
   const modules = new Map(circuit.modules.map((m) => [m.id, m]))
   const records = new Map()
   function visit(id) {
@@ -77,7 +87,8 @@ export function hierarchy(circuit, plan, root, files, drawings) {
     }
     records.set(id, record)
     if (m.black_box) return
-    const top = project(m)
+    // The root may be a View IR (docs/32); its Circuit IR is root.source.
+    const top = id === circuit.top_module_id && root.top ? root.top : project(m)
     let current = root
     if (id !== circuit.top_module_id) {
       const sub =
@@ -90,9 +101,11 @@ export function hierarchy(circuit, plan, root, files, drawings) {
           top.instances.length,
           'empty definition, declare black_box if unknown',
         )
+        markOperationNets(top, opNets.get(id))
         current = makeView(top, sub)
+        timing[id] = current.ms
       } catch (e) {
-        throw new Error('module ' + id + ': ' + e.message)
+        throw Object.assign(new Error('module ' + id + ': ' + e.message), e.diag ? { diag: e.diag } : {})
       }
       const prefix = 'modules/m-' + Buffer.from(id).toString('hex')
       record.svg = prefix + '.svg'
@@ -108,7 +121,7 @@ export function hierarchy(circuit, plan, root, files, drawings) {
       record.preview = 'preview.png'
     }
     const { l, view } = current
-    drawings.set(id, { ...current, top })
+    drawings.set(id, { ...current, top, source: current.source ?? top })
     const renderedNodes = [...view.base.matchAll(/<g id="node-([^"]+)"/g)].map(
       (match) => match[1],
     )
@@ -126,7 +139,7 @@ export function hierarchy(circuit, plan, root, files, drawings) {
     check(
       same(
         renderedNets,
-        m.nets.filter(visible).flatMap((n) => n.sinks.map(() => n.id)),
+        top.nets.filter(visible).flatMap((n) => n.sinks.map(() => n.id)),
       ),
       'rendered net mismatch ' + id,
     )
@@ -145,11 +158,11 @@ export function hierarchy(circuit, plan, root, files, drawings) {
       const links = n.ports.map((p) => {
         const parentNet = connection(m, n.id, p.id)
         const childNet = child.black_box ? null : connection(child, null, p.id)
+        // A port aggregated into a bundle is drawn as the bundle port.
+        const k = key({ instance_id: n.id, port_id: p.id })
+        const viewPort = top.view_ir?.port_map[k] ?? k
         if (visible(p)) {
-          check(
-            l.port_positions[key({ instance_id: n.id, port_id: p.id })],
-            'parent pin ' + p.id,
-          )
+          check(l.port_positions[viewPort], 'parent pin ' + p.id)
           if (!child.black_box)
             check(
               records
@@ -165,6 +178,7 @@ export function hierarchy(circuit, plan, root, files, drawings) {
           parent_net: parentNet,
           child_net: childNet,
           visible: visible(p),
+          ...(viewPort !== k ? { view_port: viewPort } : {}),
         }
       })
       record.children.push({

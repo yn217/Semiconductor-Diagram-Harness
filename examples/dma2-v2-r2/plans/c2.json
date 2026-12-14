@@ -1,0 +1,565 @@
+{
+ "schema": "layout-plan/0.1",
+ "circuit_revision": "dma2v2-r2",
+ "module": "DMA2V2",
+ "candidate_id": "c2",
+ "parent": null,
+ "restart": "cold",
+ "strategy": "asymmetric",
+ "intent": "Understanding 4 (repetition + hierarchy): the two channels mirrored left and right of ONE shared AXI column in the centre so each channel reaches the arbiters with short symmetric buses; CSR above feeds both. Each AXI bus stays in its own horizontal lane inside the column (AR, AW, W-order, W, R, B). Chan uses a column-wise internal plan (front end left, AXI muxes right).",
+ "risk": "Chan pin side mirroring means ch1 internals read right-to-left versus ch0; the centre column gets traffic from both sides, so master exits on the right must cross ch1.",
+ "blocks": {
+  "ar_arb": {
+   "x": 900,
+   "y": 330
+  },
+  "csr": {
+   "x": 900,
+   "y": 60
+  },
+  "boundary_csr_req": {
+   "x": 700,
+   "y": 10
+  },
+  "boundary_csr_rsp": {
+   "x": 700,
+   "y": 110
+  }
+ },
+ "relative": [
+  {
+   "a": "ch0",
+   "rel": "left_of",
+   "b": "r_dmx",
+   "gap": 500
+  },
+  {
+   "a": "ch0",
+   "rel": "aligned_y",
+   "b": "w_mux"
+  },
+  {
+   "a": "ch1",
+   "rel": "right_of",
+   "b": "w_ord",
+   "gap": 500
+  },
+  {
+   "a": "ch1",
+   "rel": "aligned_y",
+   "b": "w_mux"
+  },
+  {
+   "a": "aw_arb",
+   "rel": "below",
+   "b": "ar_arb",
+   "gap": 30
+  },
+  {
+   "a": "aw_arb",
+   "rel": "aligned_x",
+   "b": "ar_arb"
+  },
+  {
+   "a": "w_ord",
+   "rel": "below",
+   "b": "aw_arb",
+   "gap": 30
+  },
+  {
+   "a": "w_ord",
+   "rel": "aligned_x",
+   "b": "ar_arb"
+  },
+  {
+   "a": "w_mux",
+   "rel": "below",
+   "b": "w_ord",
+   "gap": 30
+  },
+  {
+   "a": "w_mux",
+   "rel": "aligned_x",
+   "b": "ar_arb"
+  },
+  {
+   "a": "r_dmx",
+   "rel": "below",
+   "b": "w_mux",
+   "gap": 30
+  },
+  {
+   "a": "r_dmx",
+   "rel": "aligned_x",
+   "b": "ar_arb"
+  },
+  {
+   "a": "b_dmx",
+   "rel": "below",
+   "b": "r_dmx",
+   "gap": 30
+  },
+  {
+   "a": "b_dmx",
+   "rel": "aligned_x",
+   "b": "ar_arb"
+  },
+  {
+   "a": "boundary_m_ar",
+   "rel": "below",
+   "b": "b_dmx",
+   "gap": 60
+  },
+  {
+   "a": "boundary_m_ar",
+   "rel": "aligned_x",
+   "b": "ar_arb"
+  },
+  {
+   "a": "boundary_m_aw",
+   "rel": "right_of",
+   "b": "boundary_m_ar",
+   "gap": 40
+  },
+  {
+   "a": "boundary_m_aw",
+   "rel": "aligned_y",
+   "b": "boundary_m_ar"
+  },
+  {
+   "a": "boundary_m_w",
+   "rel": "right_of",
+   "b": "boundary_m_aw",
+   "gap": 40
+  },
+  {
+   "a": "boundary_m_w",
+   "rel": "aligned_y",
+   "b": "boundary_m_ar"
+  },
+  {
+   "a": "boundary_m_r",
+   "rel": "left_of",
+   "b": "boundary_m_ar",
+   "gap": 40
+  },
+  {
+   "a": "boundary_m_r",
+   "rel": "aligned_y",
+   "b": "boundary_m_ar"
+  },
+  {
+   "a": "boundary_m_b",
+   "rel": "left_of",
+   "b": "boundary_m_r",
+   "gap": 40
+  },
+  {
+   "a": "boundary_m_b",
+   "rel": "aligned_y",
+   "b": "boundary_m_ar"
+  }
+ ],
+ "ports": {
+  "csr.req": {
+   "side": "top",
+   "order": 0
+  },
+  "csr.rsp": {
+   "side": "top",
+   "order": 1
+  },
+  "csr.hd0": {
+   "side": "bottom",
+   "order": 0
+  },
+  "csr.hd1": {
+   "side": "bottom",
+   "order": 1
+  },
+  "ch0.ar": {
+   "side": "right",
+   "order": 0
+  },
+  "ch0.aw": {
+   "side": "right",
+   "order": 1
+  },
+  "ch0.w": {
+   "side": "right",
+   "order": 2
+  },
+  "ch0.r": {
+   "side": "right",
+   "order": 3
+  },
+  "ch0.b": {
+   "side": "right",
+   "order": 4
+  },
+  "ch0.head": {
+   "side": "top",
+   "order": 0
+  },
+  "ch1.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "ch1.aw": {
+   "side": "left",
+   "order": 1
+  },
+  "ch1.w": {
+   "side": "left",
+   "order": 2
+  },
+  "ch1.r": {
+   "side": "left",
+   "order": 3
+  },
+  "ch1.b": {
+   "side": "left",
+   "order": 4
+  },
+  "ch1.head": {
+   "side": "top",
+   "order": 0
+  },
+  "ar_arb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "ar_arb.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "ar_arb.o": {
+   "side": "right",
+   "order": 1
+  },
+  "aw_arb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "aw_arb.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "aw_arb.o": {
+   "side": "right",
+   "order": 1
+  },
+  "w_mux.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "w_mux.i1": {
+   "side": "right",
+   "order": 0
+  },
+  "w_mux.o": {
+   "side": "bottom",
+   "order": 0
+  },
+  "r_dmx.r": {
+   "side": "right",
+   "order": 0
+  },
+  "r_dmx.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "r_dmx.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "b_dmx.b": {
+   "side": "right",
+   "order": 0
+  },
+  "b_dmx.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "b_dmx.o1": {
+   "side": "right",
+   "order": 1
+  }
+ },
+ "modules": {
+  "Chan": {
+   "blocks": {
+    "fetch": {
+     "x": 700,
+     "y": 250
+    }
+   },
+   "relative": [
+    {
+     "a": "boundary_head",
+     "rel": "left_of",
+     "b": "fetch",
+     "gap": 100
+    },
+    {
+     "a": "boundary_head",
+     "rel": "aligned_y",
+     "b": "fetch"
+    },
+    {
+     "a": "dq",
+     "rel": "right_of",
+     "b": "fetch",
+     "gap": 70
+    },
+    {
+     "a": "dq",
+     "rel": "aligned_y",
+     "b": "fetch"
+    },
+    {
+     "a": "fork",
+     "rel": "right_of",
+     "b": "dq",
+     "gap": 70
+    },
+    {
+     "a": "fork",
+     "rel": "aligned_y",
+     "b": "fetch"
+    },
+    {
+     "a": "cid",
+     "rel": "above",
+     "b": "dq",
+     "gap": 40
+    },
+    {
+     "a": "cid",
+     "rel": "aligned_x",
+     "b": "dq"
+    },
+    {
+     "a": "hor",
+     "rel": "right_of",
+     "b": "fork",
+     "gap": 160
+    },
+    {
+     "a": "hor",
+     "rel": "aligned_y",
+     "b": "fork"
+    },
+    {
+     "a": "bz",
+     "rel": "below",
+     "b": "hor",
+     "gap": 30
+    },
+    {
+     "a": "bz",
+     "rel": "aligned_x",
+     "b": "hor"
+    },
+    {
+     "a": "rsplit",
+     "rel": "above",
+     "b": "fetch",
+     "gap": 90
+    },
+    {
+     "a": "rsplit",
+     "rel": "aligned_x",
+     "b": "fetch"
+    },
+    {
+     "a": "boundary_r",
+     "rel": "left_of",
+     "b": "rsplit",
+     "gap": 110
+    },
+    {
+     "a": "boundary_r",
+     "rel": "aligned_y",
+     "b": "rsplit"
+    },
+    {
+     "a": "issue",
+     "rel": "below",
+     "b": "fork",
+     "gap": 170
+    },
+    {
+     "a": "issue",
+     "rel": "aligned_x",
+     "b": "fork"
+    },
+    {
+     "a": "armux",
+     "rel": "left_of",
+     "b": "issue",
+     "gap": 150
+    },
+    {
+     "a": "armux",
+     "rel": "aligned_y",
+     "b": "issue"
+    },
+    {
+     "a": "ardec",
+     "rel": "above",
+     "b": "armux",
+     "gap": 30
+    },
+    {
+     "a": "ardec",
+     "rel": "aligned_x",
+     "b": "armux"
+    },
+    {
+     "a": "arpri",
+     "rel": "below",
+     "b": "armux",
+     "gap": 30
+    },
+    {
+     "a": "arpri",
+     "rel": "aligned_x",
+     "b": "armux"
+    },
+    {
+     "a": "boundary_ar",
+     "rel": "left_of",
+     "b": "armux",
+     "gap": 120
+    },
+    {
+     "a": "boundary_ar",
+     "rel": "aligned_y",
+     "b": "armux"
+    },
+    {
+     "a": "rob",
+     "rel": "below",
+     "b": "issue",
+     "gap": 110
+    },
+    {
+     "a": "rob",
+     "rel": "aligned_x",
+     "b": "issue"
+    },
+    {
+     "a": "ret",
+     "rel": "right_of",
+     "b": "rob",
+     "gap": 280
+    },
+    {
+     "a": "ret",
+     "rel": "aligned_y",
+     "b": "rob"
+    },
+    {
+     "a": "wr",
+     "rel": "right_of",
+     "b": "ret",
+     "gap": 330
+    },
+    {
+     "a": "wr",
+     "rel": "aligned_y",
+     "b": "rob"
+    },
+    {
+     "a": "awmux",
+     "rel": "below",
+     "b": "ret",
+     "gap": 60
+    },
+    {
+     "a": "awmux",
+     "rel": "aligned_x",
+     "b": "ret"
+    },
+    {
+     "a": "wmux",
+     "rel": "below",
+     "b": "wr",
+     "gap": 60
+    },
+    {
+     "a": "wmux",
+     "rel": "aligned_x",
+     "b": "wr"
+    },
+    {
+     "a": "boundary_b",
+     "rel": "above",
+     "b": "ret",
+     "gap": 90
+    },
+    {
+     "a": "boundary_b",
+     "rel": "aligned_x",
+     "b": "ret"
+    },
+    {
+     "a": "boundary_aw",
+     "rel": "below",
+     "b": "awmux",
+     "gap": 90
+    },
+    {
+     "a": "boundary_aw",
+     "rel": "aligned_x",
+     "b": "awmux"
+    },
+    {
+     "a": "boundary_w",
+     "rel": "right_of",
+     "b": "wmux",
+     "gap": 120
+    },
+    {
+     "a": "boundary_w",
+     "rel": "aligned_y",
+     "b": "wmux"
+    },
+    {
+     "a": "awpri",
+     "rel": "below",
+     "b": "boundary_aw",
+     "gap": 30
+    },
+    {
+     "a": "awpri",
+     "rel": "aligned_x",
+     "b": "awmux"
+    },
+    {
+     "a": "awdec",
+     "rel": "below",
+     "b": "awpri",
+     "gap": 30
+    },
+    {
+     "a": "awdec",
+     "rel": "aligned_x",
+     "b": "awmux"
+    },
+    {
+     "a": "wdec",
+     "rel": "below",
+     "b": "wmux",
+     "gap": 120
+    },
+    {
+     "a": "wdec",
+     "rel": "aligned_x",
+     "b": "wmux"
+    }
+   ]
+  }
+ }
+}

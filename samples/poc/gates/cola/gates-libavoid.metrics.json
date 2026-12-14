@@ -1,8 +1,9 @@
 {
  "library": "libavoid-js 0.5.0",
+ "variant": "hyperedge",
  "placement": "own engine (auto)",
  "example": "gates",
- "ms": 207,
+ "ms": 198,
  "crossings": 30,
  "missing_arrows": 15,
  "geometry_issues": 17,
@@ -43,7 +44,139 @@
  "neighbour_gap_mean": 26.29,
  "feedback_length": 0,
  "lane_gap_mean": null,
- "lane_consistency": null,
+ "lane_consistency": 0,
+ "lane_offset_consistency": null,
+ "repeated_structure": [
+  {
+   "kind": "chain",
+   "lanes": [
+    "p0r1..p0r3",
+    "p1r1..p1r3",
+    "p2r1..p2r3",
+    "p3r1..p3r3"
+   ],
+   "consistency": 0,
+   "aspects": {
+    "node_offset": 1,
+    "node_size": 1,
+    "port_offset": 1,
+    "port_side": 1,
+    "port_order": 1,
+    "route_path": 1,
+    "route_bends": 1,
+    "feedback_shape": 1,
+    "boundary_route": 0.5,
+    "label_position": 0.5,
+    "frame_size": 1
+   },
+   "structural": [],
+   "mismatches": [
+    {
+     "lane": "p0r1..p0r3",
+     "element": "m2.p1>ext",
+     "attribute": "boundary_route",
+     "ref": [
+      [
+       236,
+       36
+      ],
+      [
+       252,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       236,
+       36
+      ],
+      [
+       250,
+       36
+      ],
+      [
+       250,
+       72
+      ]
+     ]
+    },
+    {
+     "lane": "p3r1..p3r3",
+     "element": "m2.p1>ext",
+     "attribute": "boundary_route",
+     "ref": [
+      [
+       236,
+       36
+      ],
+      [
+       252,
+       36
+      ]
+     ],
+     "actual": [
+      [
+       236,
+       36
+      ],
+      [
+       250,
+       36
+      ],
+      [
+       250,
+       1
+      ],
+      [
+       223,
+       1
+      ],
+      [
+       223,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": "p1r1..p1r3",
+     "element": "ext>m0.p0",
+     "attribute": "label_position",
+     "ref": [
+      -6.5,
+      17,
+      15,
+      14
+     ],
+     "actual": "(none)"
+    },
+    {
+     "lane": "p2r1..p2r3",
+     "element": "ext>m0.p0",
+     "attribute": "label_position",
+     "ref": [
+      -6.5,
+      17,
+      15,
+      14
+     ],
+     "actual": "(none)"
+    },
+    {
+     "lane": "p2r1..p2r3",
+     "element": "m2.p1>ext",
+     "attribute": "label_position",
+     "ref": "(none)",
+     "actual": [
+      239.5,
+      17,
+      15,
+      14
+     ]
+    }
+   ],
+   "allowed": []
+  }
+ ],
  "stage_alignment": 0,
  "min_font_px": 10,
  "visible_nets": 36

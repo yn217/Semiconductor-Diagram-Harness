@@ -1,0 +1,238 @@
+{
+  "Read hit": [
+    [
+      "t_req0",
+      "Client 0 request"
+    ],
+    [
+      "t_q0",
+      "Queue head"
+    ],
+    [
+      "t_b1req",
+      "Bank 1 chosen by PA[7:6]"
+    ],
+    [
+      "bk_req",
+      "Bank request"
+    ],
+    [
+      "bk_query",
+      "S0 to arrays"
+    ],
+    [
+      "ar_set",
+      "Set decode PA[15:8]"
+    ],
+    [
+      "bk_ways",
+      "Tags, data, V/D, LRU, pending read"
+    ],
+    [
+      "lk_eq0",
+      "Tag compare"
+    ],
+    [
+      "lk_hit",
+      "Hit"
+    ],
+    [
+      "lk_word",
+      "Word select"
+    ],
+    [
+      "lk_hitrsp",
+      "Hit response"
+    ],
+    [
+      "bk_hit",
+      "To reply arb"
+    ],
+    [
+      "bk_ret",
+      "Response Q"
+    ],
+    [
+      "t_b1rsp",
+      "To response arb"
+    ],
+    [
+      "t_rsp0",
+      "Back to client 0"
+    ]
+  ],
+  "Read miss with refill": [
+    [
+      "t_req1",
+      "Client 1 request"
+    ],
+    [
+      "t_b2req",
+      "Bank 2"
+    ],
+    [
+      "bk_ways",
+      "Array read"
+    ],
+    [
+      "lk_ms",
+      "No tag match"
+    ],
+    [
+      "lk_rsv",
+      "Victim way reserved"
+    ],
+    [
+      "bk_miss",
+      "Miss record to MSHR"
+    ],
+    [
+      "ms_alloc",
+      "CAM and allocate slot"
+    ],
+    [
+      "ms_cmd",
+      "Pack read command"
+    ],
+    [
+      "ms_read",
+      "Read Q to bank port"
+    ],
+    [
+      "t_b2mrq",
+      "To memory read arbiter"
+    ],
+    [
+      "t_b2rdg",
+      "Grant pops Read Q"
+    ],
+    [
+      "t_memrd",
+      "Line read to memory"
+    ],
+    [
+      "t_memfill",
+      "Line returns"
+    ],
+    [
+      "t_b2fill",
+      "Fill demux to bank 2"
+    ],
+    [
+      "rf_slot",
+      "Fill ID gives MSHR slot"
+    ],
+    [
+      "bk_pending",
+      "Waiters read"
+    ],
+    [
+      "rf_upd",
+      "Install line"
+    ],
+    [
+      "bk_commit",
+      "Write arrays"
+    ],
+    [
+      "bk_refrsp",
+      "Replay response"
+    ],
+    [
+      "t_b2rsp",
+      "To response arb"
+    ],
+    [
+      "t_rsp1",
+      "Back to client 1"
+    ]
+  ],
+  "Eviction with writeback": [
+    [
+      "t_req0",
+      "Client 0 store miss"
+    ],
+    [
+      "t_b0req",
+      "Bank 0"
+    ],
+    [
+      "lk_evict",
+      "Victim is valid and dirty"
+    ],
+    [
+      "lk_victim",
+      "Victim line"
+    ],
+    [
+      "bk_victim",
+      "Push to WB buffer"
+    ],
+    [
+      "bk_maddr",
+      "Miss PA checked against WB buffer"
+    ],
+    [
+      "bk_wbhit",
+      "Same line pending: wait tag in Read Q entry"
+    ],
+    [
+      "bk_wb",
+      "Writeback from buffer"
+    ],
+    [
+      "t_b0mwb",
+      "To memory write arbiter"
+    ],
+    [
+      "t_memwr",
+      "Writeback to memory"
+    ],
+    [
+      "t_memack",
+      "Memory ack with entry index"
+    ],
+    [
+      "t_b0ack",
+      "Ack to bank 0"
+    ],
+    [
+      "wb_fx",
+      "Frees WB entry and clears wait tags"
+    ]
+  ],
+  "MSHR full stall": [
+    [
+      "t_req0",
+      "Client 0 request"
+    ],
+    [
+      "t_b3req",
+      "Bank 3"
+    ],
+    [
+      "bk_mfull",
+      "No free MSHR credit"
+    ],
+    [
+      "bk_stall",
+      "Stall at S0, bank full"
+    ],
+    [
+      "t_b3full",
+      "Dispatch blocks bank 3"
+    ],
+    [
+      "t_pop0",
+      "Queue 0 not popped"
+    ],
+    [
+      "t_full0",
+      "Queue full"
+    ],
+    [
+      "t_rdy0",
+      "Upstream ready drops"
+    ]
+  ]
+}
