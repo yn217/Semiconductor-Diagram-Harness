@@ -19,6 +19,14 @@ These source files are synthetic fixtures. The images do not establish RTL equiv
 
 ## DMA2 candidates
 
+### `dma2-architecture-target` — protocol resources grouped by function
+
+![Hand-authored DMA2 architecture target](dma2-architecture-target.png)
+
+This target sketch uses a manually composed architecture view rather than the production placer or Graphviz layout. The shared AR/AW arbiters are visually distinct from the R/B demultiplexers and W mux; width labels are consolidated in a legend. It displays 22 of 27 top-level Nets; `irq`, `k0`, `k1`, `dn0`, and `dn1` are omitted from the image and retained in [`dma2-architecture-target.net-map.json`](dma2-architecture-target.net-map.json). Run `node samples/astra/render-dma2-architecture-target.mjs` to verify all 27 Net endpoint declarations (54 endpoint references), confirm the 22 displayed Net IDs appear in the SVG, and regenerate the PNG and mapping file.
+
+**Status: review candidate only.** The checker validates source declarations and image labels, not that a human-drawn polyline terminates at the correct visual port. The view has not been independently reviewed or approved by the user; its long channel links and local label spacing still need review.
+
 ### `dma2-lr` — channels at the core, shared fabrics across the top
 
 ![DMA2 left-to-right candidate](dma2-lr.png)
