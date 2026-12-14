@@ -38,6 +38,41 @@ These are block level layout hypotheses. A drawn arrow summarizes a subsystem re
 | B | Repeated per-port structure and visual symmetry | Crossbar connectivity can be obscured by the port columns; show port index mapping |
 | C | BW/RC → VA → SA → ST → LT and credit gating | Plane summary must retain per-port VC ownership and distinct allocator stages |
 
+## Top-level Circuit IR trace behind the summaries
+
+The candidates use an architectural grouping. The following top-level mapping names the exact IR relationships summarized by that grouping; it does not claim that every internal leaf net is drawn. `P ∈ {N,E,S,W,L}` and the NoC port index is `N=0, E=1, S=2, W=3, L=4`. The source checked is the corresponding r2 `circuit.json`; module internals remain expandable from their module definitions.
+
+### DMA2 r2 (top module `DMA2V2`, 44 top-level Nets)
+
+| Relationship represented in the candidates | Net IDs | Exact endpoints / interpretation |
+|---|---|---|
+| CSR boundary and per-channel kick/head/completion/busy | `csr_req`, `csr_rsp`, `irq`, `hd0`, `k0`, `hd1`, `k1`, `dn0`, `dn1`, `bz0`, `bz1` | CSR request/response/IRQ boundary; `hdN` and `kN` feed `chN`; `dnN` and `bzN` return from `chN` to CSR. These are control/status relationships, not an AXI data path. |
+| Shared AR request/grant and external address channel | `ar0`, `ar1`, `arv0`, `arv1`, `arg0`, `arg1`, `m_ar` | `chN → ar_arb.iN/vN`; `ar_arb.gN → chN.argnt`; `ar_arb.o → boundary.m_ar`. |
+| R response and channel-ID demultiplexing | `m_r`, `r0`, `r1` | `boundary.m_r → r_dmx.r`; `r_dmx.oN → chN.r`. |
+| Shared AW request/grant and external address channel | `aw0`, `aw1`, `awv0`, `awv1`, `awg0`, `awg1`, `m_aw` | `chN → aw_arb.iN/vN`; `aw_arb.gN → chN.awgnt`; `aw_arb.o → boundary.m_aw`. |
+| AW winner ordering for the ID-less W channel | `awpush`, `gch`, `awhold`, `wsel`, `wemp`, `wlast` | `aw_arb.push/gch → w_ord`; `w_ord.full → aw_arb.hold`; `w_ord.out/empty → w_mux.sel/emp`; `w_mux.wlast → w_ord.pop`. These are distinct from AW and W payload wires. |
+| Shared W payload/accept and external channel | `w0`, `w1`, `wv0`, `wv1`, `wa0`, `wa1`, `m_w` | `chN.w/wv → w_mux.iN/vN`; `w_mux.aN → chN.wacc`; `w_mux.o → boundary.m_w`. |
+| B response and channel-ID demultiplexing | `m_b`, `b0`, `b1` | `boundary.m_b → b_dmx.b`; `b_dmx.oN → chN.b`. |
+
+The net groups above account for all 44 top-level DMA2 r2 Nets. The architectural sketches summarize internals such as descriptor fetch, issue/burst split, reorder/data buffering, and retire only at the expandable `Chan` hierarchy level; they must not be interpreted as deleting those resources.
+
+### NoC5 r2 (top module `NOC5`, 122 top-level Nets)
+
+For each port `P`, the four solid data-path links are `rxP: boundary → iuP.rx`, `xinP: iuP.xin → xbar.in[port(P)]`, `xoP: xbar.out[port(P)] → ouP.flit`, and `txP: ouP.tx → boundary`. The sketches group the repeated InputUnit and OutputUnit instances; they do not replace the port-indexed crossbar connections.
+
+The control/flow relationships retained for every `P` are:
+
+| Function | Net IDs / endpoint rule |
+|---|---|
+| Link sideband, credit return, overflow | `rxvP: boundary → iuP.rx_v`; `txvP: ouP.tx_v → boundary`; `cinP: boundary → ouP.credit_in`; `coutP: iuP.credit_out → boundary`; `ovfP: iuP.ovf → boundary`. |
+| Packet-level VC allocation (two VCs) | `vareqP_0/1: iuP.va_req0/1 → va.rq[port(P)]_0/1`; `vagntP_0/1: va.gnt[port(P)]_0/1 → iuP.va_gnt0/1`; `vfreeP: ouP.vc_free → va.free[port(P)]`; `vallocP: va.alloc[port(P)] → ouP.alloc`. |
+| Per-flit switch allocation and credit gating | `sareqP_0/1: iuP.sa_req0/1 → sa.rq[port(P)]_0/1`; `crokP: ouP.cred_ok → sa.cr[port(P)]`; `sagntP: sa.gnt[port(P)] → iuP.sa_gnt`; `sadecP: sa.dec[port(P)] → ouP.dec_vc`. |
+| Registered crossbar select and output grant | `xselP: sa.xsel[port(P)] → sxrP.d`; `xselrP: sxrP.q → xbar.s[port(P)]`; `gvP: sa.gv[port(P)] → gvrP.d`; `gvrP: gvrP.q → ouP.grant`. |
+
+`coord_in → coord.q → iuP.coord` is a shared route-computation dependency. It is not a flit-data link. Across all five ports, the rules above cover 120 port-related Nets plus `coord_in` and `coord` (122 total). The grouped diagrams intentionally omit individual control wires for legibility, but retain their resource relationships in this trace. Per-port mappings must remain distinct when a group is expanded.
+
+Run `node docs/quality-targets/verify-top-level-trace.js` to recheck the complete top-level Net inventory and endpoints in both fixtures. This source audit verifies the mapping table against the Circuit IR; it does not prove that the six SVG sketches individually render every listed Net or that either fixture matches production RTL.
+
 ## What this comparison does and does not decide
 
 Candidate diagrams are not golden references. They preserve the documented top-level resources and interface relationships at architectural-view abstraction, but they do not expand every leaf-level register and control net. Review them for target grouping, aspect ratio, and conceptual traceability. If a candidate's abstraction is not acceptable, request a different view before treating it as the target. A selected target still needs a complete Net/Port/Instance trace against the fixture before implementation work begins.
