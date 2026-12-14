@@ -122,3 +122,18 @@ node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/D-detail
 node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/D-interface-noc5-v2-r2 --auto --view interface
 node harness/cli.js plan-apply examples/noc5-v2-r2 docs/analysis/artifacts/flowchart-root-cause-0f66f076/E-planapi-autoplace.json samples/goal-flowchart/E-planapi-autoplace
 ```
+
+## 追加検証　Aの独立読解と採点修正
+
+上表は初回実行時の記録。保存済みA画像（PNG SHA-256 11A77718…FA5CF4A）だけを別コンテキストの実モデルに提示し、readback.json の先頭2問と制御経路の追跡可否を質問した。CLI内のモデル呼び出しとは別の部分検証である。
+
+| 質問 | 画像からの回答 | IRとの照合 |
+|---|---|---|
+| W入力フリット | rxW → W input unit、64 bit、受信端子名不明 | iuW.rx を特定できず不合格 |
+| W入力valid | 両端・幅とも不明 | rxvW → iuW.rx_v、1 bit。標準図の非表示制御線なのでこのViewでは確認不能 |
+
+Allocatorとレジスタの存在は読めたが、経由する接続は追えなかった。非表示の設問は制御Viewで再検証するまで未確認として保持する。表示範囲と設問の自動照合は未実装。
+
+Agent Coreの採点を変更し、全接続設問で正の整数幅と両端を要求した。部分点は順位付け用に残す。端点名の大小文字は既存互換で区別しないため、大文字小文字だけが異なるIDの厳密照合は未対応。モデルの承認とMUST指摘が競合した場合は修正へ戻す。
+
+node --test tests/readback-required.test.js と node --test tests/subagents.test.js で計7件成功。fixtureによる判定検証であり、全問の実画像承認は未達。
