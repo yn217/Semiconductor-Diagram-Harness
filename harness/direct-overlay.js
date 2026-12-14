@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { Resvg } from '@resvg/resvg-js'
+import { createCanvas, Image } from '@napi-rs/canvas'
 import { check, hash, json, project, validate } from './model.js'
 import { routeControlOverlay } from './layout.js'
 
@@ -12,6 +13,16 @@ const projected = (module) => project({ ...module, groups: module.groups ?? [] }
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const png = (svg) => new Resvg(svg, { fitTo: { mode: 'zoom', value: 1 }, font: { defaultFontFamily: 'Meiryo' } }).render().asPng()
+function imageFrom(bytes) { const image = new Image(); image.src = bytes; return image }
+function compositePagePng(baseBytes, operationSvg, width, height, topMargin) {
+  const canvas = createCanvas(Math.ceil(width), Math.ceil(height)), ctx = canvas.getContext('2d')
+  ctx.fillStyle = 'white'; ctx.fillRect(0, 0, width, height)
+  ctx.globalAlpha = 0.32
+  ctx.drawImage(imageFrom(baseBytes), 0, topMargin, width, height - topMargin)
+  ctx.globalAlpha = 1
+  ctx.drawImage(imageFrom(png(operationSvg)), 0, 0, width, height)
+  return canvas.toBuffer('image/png')
+}
 const operationStatusNames = {
   stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-return': 'CREDIT RETURN',
   resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
@@ -22,10 +33,10 @@ const operationStatusColor = (status) =>
   status === 'stall' || status === 'backpressure' ? '#b53b36'
     : status === 'credit-return' ? '#c17a1a' : status === 'full' ? '#6e4b94' : '#26735f'
 
-function activeNets(svg, netId, dataColor = operationRouteColor(0)) {
+function activeNets(svg, netId, dataColor = operationRouteColor(0), isControlRef = false) {
   const safe = netId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const groups = [...svg.matchAll(new RegExp(`<g data-net="${safe}"[^>]*>([\\s\\S]*?)<\\/g>`, 'g'))]
-  return groups.flatMap((m) => {
+  const rendered = groups.flatMap((m) => {
     const inner = m[1]
     const control = /data-kind="control"/.test(m[0].slice(0, m[0].indexOf('>')))
     const paths = [...inner.matchAll(/<polyline class="wire"[^>]*points="([^"]+)"[^>]*\/>/g)]
@@ -34,12 +45,53 @@ function activeNets(svg, netId, dataColor = operationRouteColor(0)) {
       .map((p) => `<polygon class="op-active-arrow" data-control="${control}" data-net="${esc(netId)}" points="${p[1]}" fill="${control ? '#7046a3' : dataColor}"/>`)
     return [...paths, ...arrows]
   })
+  const attr = (tag, key) => tag.match(new RegExp(`\\b${key}="([^"]*)"`))?.[1]
+  // The shared xbus trunk is a drawing abstraction for independent indexed
+  // Nets. Highlight the trunk as a bundle guide and only the selected index's
+  // taps as the actual member route; never paint sibling taps as active.
+  const tags = [...svg.matchAll(/<g\b[^>]*>|<\/g>/g)]
+  const stack = [], xlines = []
+  for (const tagMatch of tags) {
+    const tag = tagMatch[0], offset = tagMatch.index
+    if (tag.startsWith('</')) {
+      const node = stack.pop()
+      if (node?.isXline) xlines.push({ start: node.start, end: offset + tag.length })
+      continue
+    }
+    const isXline = /\bclass="xline"/.test(tag)
+    if (!tag.endsWith('/>')) stack.push({ start: offset, isXline })
+  }
+  for (const { start, end } of xlines) {
+    const xml = svg.slice(start, end)
+    const memberTags = [...xml.matchAll(/<g\b[^>]*\bdata-net-id="([^"]+)"[^>]*\/>/g)]
+    const member = memberTags.find((m) => m[1] === netId)
+    if (!member) continue
+    const memberIndex = attr(member[0], 'data-index')
+    const trunk = [...xml.matchAll(/<polyline\b[^>]*\bclass="trunk"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)]
+    const arrows = [...xml.matchAll(/<polygon\b[^>]*\bclass="arrowhead"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)]
+    if (memberIndex !== undefined && memberIndex !== '-') {
+      for (const line of trunk) rendered.push(`<polyline class="op-bundle-guide" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}" points="${line[1]}" fill="none" stroke="${dataColor}" stroke-width="2.2" stroke-dasharray="5 5" stroke-linejoin="round"/>`)
+      const tapGroups = [...xml.matchAll(/<g\b[^>]*\bclass="tap"[^>]*>[\s\S]*?<\/g>/g)]
+      for (const tap of tapGroups) {
+        const tapIndex = attr(tap[0].slice(0, tap[0].indexOf('>')), 'data-index')
+        if (tapIndex !== memberIndex) continue
+        for (const p of tap[0].matchAll(/<polyline\b[^>]*\bclass="stub"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)) rendered.push(`<polyline class="op-active" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}" points="${p[1]}" fill="none" stroke="${dataColor}" stroke-width="3.8" stroke-linejoin="round"${isControlRef ? ' stroke-dasharray="7 5"' : ''}/>`)
+        for (const p of tap[0].matchAll(/<polygon\b[^>]*\bclass="arrowhead"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)) rendered.push(`<polygon class="op-active-arrow" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}" points="${p[1]}" fill="${dataColor}"/>`)
+      }
+      // Metadata makes explicit that this dashed trunk is a view-only bundle
+      // guide; the individual member remains identified by its Net ID/index.
+    } else {
+      for (const line of trunk) rendered.push(`<polyline class="op-active" data-net="${esc(netId)}" data-control="${isControlRef}" points="${line[1]}" fill="none" stroke="${dataColor}" stroke-width="${isControlRef ? '2.8' : '3.6'}" stroke-linejoin="round"${isControlRef ? ' stroke-dasharray="7 5"' : ''}/>`)
+      for (const arrow of arrows) rendered.push(`<polygon class="op-active-arrow" data-net="${esc(netId)}" data-control="${isControlRef}" points="${arrow[1]}" fill="${dataColor}"/>`)
+    }
+  }
+  return rendered
 }
 
-function activeInstance(svg, instanceId) {
+function activeInstances(svg, instanceId) {
   const safe = instanceId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = svg.match(new RegExp(`<g data-inst="${safe}"[^>]*data-bbox="(-?[\\d.]+),(-?[\\d.]+),([\\d.]+),([\\d.]+)"`))
-  return match ? match.slice(1).map(Number) : null
+  return [...svg.matchAll(new RegExp(`<g data-inst="${safe}"[^>]*data-bbox="(-?[\\d.]+),(-?[\\d.]+),([\\d.]+),([\\d.]+)"`, 'g'))]
+    .map((match) => match.slice(1).map(Number))
 }
 
 function directGeometry(svg, module) {
@@ -157,9 +209,14 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   const instanceIds = [...new Set(events.flatMap((e) => [...e.instance_refs, ...(e.resource_states ?? []).map((r) => r.instance_ref)]))]
   const captionSheetId = result.sheets.find((saved) => {
     const svg = readFileSync(saved.svg, 'utf8')
-    return netIds.some((net) => activeNets(svg, net).length) || instanceIds.some((id) => activeInstance(svg, id))
+    return netIds.some((net) => activeNets(svg, net).length) || instanceIds.some((id) => activeInstances(svg, id).length)
   })?.id
-  const sheets = []
+    const hasIndexedBundleRef = netIds.some((net) => result.sheets.some((saved) => {
+      const svg = readFileSync(saved.svg, 'utf8')
+      const safe = net.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      return new RegExp(`<g\\b[^>]*\\bdata-xmember="[^"]+"[^>]*\\bdata-index="[0-9]+"[^>]*\\bdata-net-id="${safe}"`).test(svg)
+    }))
+    const sheets = []
   const found = new Set()
   for (const [i, saved] of result.sheets.entries()) {
     const baseSvg = readFileSync(saved.svg, 'utf8')
@@ -168,7 +225,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     const netColors = new Map(dataNetIds.map((net, index) => [net, operationRouteColor(index)]))
     for (const net of netIds) {
       const isControl = events.some((e) => e.control_net_refs.includes(net))
-      const paths = activeNets(baseSvg, net, isControl ? '#7046a3' : netColors.get(net) ?? operationRouteColor(0))
+      const paths = activeNets(baseSvg, net, isControl ? '#7046a3' : netColors.get(net) ?? operationRouteColor(0), isControl)
       if (paths.length) found.add(net)
       routes += paths.join('')
     }
@@ -176,9 +233,9 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     routes += routedControlElements(pageControls).join('')
     for (const route of pageControls) found.add(route.net_id)
     const activeBlocks = instanceIds.flatMap((id) => {
-      const box = activeInstance(baseSvg, id)
-      if (!box) return []
-      const [x, y, w, h] = box
+      const boxes = activeInstances(baseSvg, id)
+      if (boxes.length !== 1) return [] // Duplicate logical IDs can denote separate child resources on a summary sheet.
+      const [x, y, w, h] = boxes[0]
       return [`<rect class="op-instance" data-instance="${esc(id)}" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#c54b09" stroke-width="3"/>`]
     }).join('')
     if (!routes && !activeBlocks) { sheets.push({ id: saved.id, svg: null, png: null, width: 0, height: 0 }); continue }
@@ -198,8 +255,11 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         })
         const lines = [`STEP ${sequence} OF ${op.events.length}  ${e.label || e.kind}${time}`]
         if ((e.net_refs ?? []).length || (e.control_net_refs ?? []).length) lines.push('Distinct solid colors: data Nets / Purple dashed: control Nets / State marker: typed resource status')
+        if (hasIndexedBundleRef) lines.push('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
         if (state) lines.push(`Event state: ${state}`)
         lines.push(...resources)
+        const referencedInstances = [...new Set([...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((r) => r.instance_ref)])]
+        if (referencedInstances.some((id) => activeInstances(baseSvg, id).length > 1)) lines.push('Repeated instance IDs are not attached to child boxes; their state stays in this header.')
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
       }) : []
     const headerHeight = captionLines.length ? 20 + captionLines.length * 18 : 0
@@ -218,20 +278,21 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         body += `<g class="op-marker" data-event="${esc(e.id)}"><circle cx="${x}" cy="${y}" r="9" fill="#c54b09"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
         marked.add(instanceIds.find((id) => (e.instance_refs ?? []).includes(id)))
       }
-      for (const [offset, id] of [...new Set([...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((r) => r.instance_ref)])].entries()) {
+      for (const id of [...new Set([...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((r) => r.instance_ref)])]) {
         if (marked.has(id)) continue
-        const box = activeInstance(baseSvg, id)
-        if (!box) continue
-        const [x, y, w] = box, cx = x + w - 4 + offset * 12, cy = y + 4
-        body += `<g class="op-marker" data-event="${esc(e.id)}" data-instance="${esc(id)}"><circle cx="${cx}" cy="${cy}" r="9" fill="#c54b09"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
+        const boxes = activeInstances(baseSvg, id)
+        if (boxes.length !== 1) continue
+        for (const [x, y, w] of boxes) {
+          const cx = x + w - 10, cy = y + 10
+          body += `<g class="op-marker" data-event="${esc(e.id)}" data-instance="${esc(id)}"><circle cx="${cx}" cy="${cy}" r="9" fill="#c54b09"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
+        }
       }
       for (const state of e.resource_states ?? []) {
         if (!state.status) continue
-        const box = activeInstance(baseSvg, state.instance_ref)
-        if (!box) continue
-        const [x, y] = box
         const label = [operationStatusNames[state.status], state.status_detail].filter(Boolean).join(' ')
-        body += `<g class="op-resource-status" data-event="${esc(e.id)}" data-instance="${esc(state.instance_ref)}" data-status="${esc(state.status)}"><title>${esc(label)}</title><circle cx="${x + 7}" cy="${y + 7}" r="6" fill="${operationStatusColor(state.status)}" stroke="white" stroke-width="1.25"/><text x="${x + 17}" y="${y + 11}" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="${operationStatusColor(state.status)}">${esc(operationStatusNames[state.status])}</text></g>`
+        const boxes = activeInstances(baseSvg, state.instance_ref)
+        if (boxes.length !== 1) continue
+        for (const [x, y] of boxes) body += `<g class="op-resource-status" data-event="${esc(e.id)}" data-instance="${esc(state.instance_ref)}" data-status="${esc(state.status)}"><title>${esc(label)}</title><circle cx="${x + 7}" cy="${y + 7}" r="6" fill="${operationStatusColor(state.status)}" stroke="white" stroke-width="1.25"/><text x="${x + 17}" y="${y + 11}" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="${operationStatusColor(state.status)}">${esc(operationStatusNames[state.status])}</text></g>`
       }
     }
     if (captionLines.length) {
@@ -241,7 +302,11 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     body += '</g>'
     const height = baseHeight + headerHeight
     const overlaySvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-headerHeight} ${width} ${height}" width="${width}" height="${height}"><rect x="0" y="${-headerHeight}" width="${width}" height="${height}" fill="white"/>${body}</svg>`
-    sheets.push({ id: saved.id, svg: overlaySvg, png: png(overlaySvg), width, height, top_margin: headerHeight })
+    const operationMarkup = body.slice(body.indexOf('<g id="operation">'))
+    const operationSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-headerHeight} ${width} ${height}" width="${width}" height="${height}">${operationMarkup}</svg>`
+    const basePngPath = saved.png && existsSync(saved.png) ? saved.png : join(candidateDir, 'sheets', saved.id + '.png')
+    check(existsSync(basePngPath), 'frozen direct sheet is missing its base PNG: ' + saved.id)
+    sheets.push({ id: saved.id, svg: overlaySvg, png: compositePagePng(readFileSync(basePngPath), operationSvg, width, height, headerHeight), width, height, top_margin: headerHeight })
   }
   const missing = netIds.filter((n) => !found.has(n))
   check(!missing.length, 'Operation IR Net(s) are absent from the saved direct drawing: ' + missing.join(', '))
@@ -261,7 +326,15 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   const overlaySvg = sheets.filter((x) => x.svg).length === 1
     ? sheets.find((x) => x.svg).svg
     : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${maxWidth} ${totalHeight}" width="${maxWidth}" height="${totalHeight}"><rect width="${maxWidth}" height="${totalHeight}" fill="#dde2ea"/>${inner}</svg>`
-  const overlayPng = png(overlaySvg)
+  let overlayPng
+  if (sheets.filter((x) => x.svg).length === 1) overlayPng = sheets.find((x) => x.svg).png
+  else {
+    const canvas = createCanvas(Math.ceil(maxWidth), Math.ceil(totalHeight)), ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#dde2ea'; ctx.fillRect(0, 0, maxWidth, totalHeight)
+    let top = 0
+    for (const sheet of sheets.filter((x) => x.svg)) { ctx.drawImage(imageFrom(sheet.png), 0, top); top += sheet.height + gap }
+    overlayPng = canvas.toBuffer('image/png')
+  }
   const overlayOp = { ...op, events }
   writeFileSync(join(outDir, 'operation-ir.json'), json(overlayOp), { flag: 'wx' })
   writeFileSync(join(outDir, 'overlay.svg'), overlaySvg, { flag: 'wx' })

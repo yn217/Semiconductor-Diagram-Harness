@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.2",
+  "id": "l2c-v2-r4-read-hit-authored",
+  "circuit_revision": "l2cv2-r4",
+  "circuit_hash": "851fb76bc62ca87e485888ff67c3c8222b8df1bd928403b991883b361944a28a",
+  "module_id": "L2C2",
+  "provenance": {
+    "kind": "authored",
+    "tool": "operation-overlay-integration-example",
+    "scenario": "read-hit path through the current L2C2 revision; not RTL simulation evidence",
+    "version": "1",
+    "artifact_sha256": "af54cdadeb9c4472053d798c5d446d79c2b66cd70d89e9e2ac1129f0f505216e"
+  },
+  "timebase": "cycle",
+  "events": [
+    {
+      "id": "read-hit-cycle-3",
+      "kind": "read-hit",
+      "time": 3,
+      "instance_refs": [
+        "issue",
+        "b1",
+        "reply",
+        "rs0"
+      ],
+      "net_refs": [
+        "t_req0",
+        "t_b1req",
+        "t_b1rsp",
+        "t_rsp0"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [],
+      "resource_states": [
+        {
+          "instance_ref": "b1",
+          "values": {
+            "hit": true,
+            "miss": false
+          },
+          "status": "ready",
+          "status_detail": "authored read-hit scenario"
+        },
+        {
+          "instance_ref": "reply",
+          "values": {
+            "selected_client": 0
+          },
+          "status": "selected",
+          "status_detail": "client 0"
+        }
+      ],
+      "label": "Read hit: request to Bank 1 and response to client 0"
+    }
+  ]
+}

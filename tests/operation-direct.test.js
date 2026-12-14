@@ -96,6 +96,38 @@ test('Agent Core adopts an externally rendered SVG and overlays Operation IR wit
   assert.equal(JSON.parse(readFileSync(join(overlayDir, 'manifest.json'), 'utf8')).geometry_modified, false)
 })
 
+test('Agent Core imports Claude L2C r4 sheets and overlays one indexed Bank member without changing the base', () => {
+  const input = 'examples/l2c-v2-r4'
+  const turns = JSON.parse(readFileSync(join(input, 'model/agent-operation-script.json'), 'utf8'))
+  const out = process.env.OPERATION_DIRECT_OUT || join(mkdtempSync(join(tmpdir(), 'l2c-r4-multisheet-op-run-')), 'run')
+  const result = runAgent(input, out, { model: fixtureModel(turns), method: 'direct', maxSteps: 6 })
+  assert.equal(result.steps.find((s) => s.tool === 'adopt_direct_sheets')?.tool_status, 'RENDERED', JSON.stringify(result.steps))
+  assert.equal(result.steps.find((s) => s.tool === 'operation_overlay')?.tool_status, 'OK', JSON.stringify(result.steps))
+  const candidate = result.candidates[0].dir
+  const overlay = join(candidate, 'operation-overlays/l2c-r4-read-hit-read-hit-cycle-3')
+  const baseManifest = JSON.parse(readFileSync(join(candidate, 'manifest.json'), 'utf8'))
+  const operationManifest = JSON.parse(readFileSync(join(overlay, 'manifest.json'), 'utf8'))
+  assert.deepEqual(Object.keys(baseManifest.source_sheet_sha256), ['overview', 'front', 'mem'])
+  assert.deepEqual(operationManifest.base_sheet_hashes, baseManifest.source_sheet_sha256)
+  assert.equal(operationManifest.geometry_modified, false)
+  assert.equal(operationManifest.placement_recomputed, false)
+  assert.equal(operationManifest.routing_recomputed, false)
+  const overview = readFileSync(join(overlay, 'sheets/overview.svg'), 'utf8')
+  assert.match(overview, /class="op-active" data-net="t_b1req" data-bundle-index="1"/)
+  assert.match(overview, /class="op-active" data-net="t_b1rsp" data-bundle-index="1"/)
+  assert.match(overview, /Bank 1: READY authored read-hit scenario/)
+  assert.match(overview, /Response arb: SELECTED client 0/)
+  assert.doesNotMatch(overview, /class="op-instance" data-instance="b1"/)
+  assert.match(overview, /only the selected Net\/index tap is active/)
+  const front = readFileSync(join(overlay, 'sheets/front.svg'), 'utf8')
+  assert.match(front, /data-status="ready"/)
+  assert.ok(existsSync(join(overlay, 'overlay.png')))
+  for (const sheet of ['overview', 'front', 'mem']) assert.equal(
+    readFileSync(join(candidate, `sheets/${sheet}.svg`), 'utf8'),
+    readFileSync(join(input, `direct/${sheet}.svg`), 'utf8'),
+  )
+})
+
 test('direct SVG Operation Overlay temporarily routes an omitted control Net from frozen ports', () => {
   const input = mkdtempSync(join(tmpdir(), 'direct-hidden-control-'))
   cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))

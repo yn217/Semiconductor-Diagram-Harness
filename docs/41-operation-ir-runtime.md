@@ -32,6 +32,16 @@ The direct drawing-spec path uses the same Operation IR and Agent Core tool. It 
 
 Agent Core can also import a previously rendered direct SVG with `adopt_direct_svg` when the SVG and matching PNG are inside the current circuit input directory. The SVG is checked against the current Circuit IR with `check-direct-svg`; its `data-net`, `data-inst`, and `data-bbox` annotations are then used by the same frozen Overlay renderer. Temporary routing of omitted control Nets additionally requires `data-port` endpoint coordinates. This imports the exact source SVG geometry and records the source hashes. Geometry from outside the drawing-spec renderer is explicitly listed as not checked. This allows an externally authored direct drawing to enter the normal validate/Operation IR flow without re-running placement or routing; it does not assert that the SVG passed the full drawing-spec check suite.
 
+For Claude's current multi-sheet direct drawings, `adopt_direct_sheets` imports the complete SVG/PNG sheet set and checks it as a unit with `check-direct-bundles`, including coverage of every Circuit IR net across indexed bundles and xbus sheets. The exact per-sheet source SVG hashes are copied to the candidate manifest and again to each overlay manifest; overlays do not rewrite the source sheets or recompute placement/routing. Indexed xbus members retain their Net IDs and indices. An Operation IR reference highlights only the tap for its member index, while the shared trunk is rendered as a dashed view guide so it cannot be mistaken for an electrical join. If a logical instance ID is drawn multiple times to describe separate children, the renderer keeps its state in the event header and avoids marking every child box active; it adds a local marker only where that ID has one unambiguous box.
+
+The first current Claude L2C r4 integration uses the same compiler/renderer through the Agent Core CLI. Reproduce it with the fixture script:
+
+```powershell
+node harness/cli.js agent examples/l2c-v2-r4 samples/l2c-v2-r4-operation-agent/agent-core-cli-run --method direct --model fixture --script examples/l2c-v2-r4/model/agent-operation-script.json --max 1 --max-calls 10
+```
+
+The checked-in run preserves `overview`, `front`, and `mem`; it applies an authored read-hit event to `L2C2`, highlighting client 0 request, Bank 1 request/response, and client 0 response. It is an Agent Core integration example, not RTL simulation or a live-AI run. Its manifest correctly remains `BLOCKED` because fixture generation and an independent image review do not satisfy production acceptance. A real Claude reviewer attempt was made, but the CLI refused it at the session limit; no independent review is claimed. The run and per-sheet images are stored in `samples/l2c-v2-r4-operation-agent/agent-core-cli-run/`.
+
 `examples/dma2-v2-r2/model/run-reference-model.mjs` generates a bounded AW-grant/W-order trace. AW acceptance highlights both the arbiter grant and the push/channel path into the write-order queue, so the event's queue state is visually connected to the arbitration that created it. Its explicit bindings are checked against the r2 Circuit IR. Reproduce the five frozen-base Operation IR images with:
 
 ```sh

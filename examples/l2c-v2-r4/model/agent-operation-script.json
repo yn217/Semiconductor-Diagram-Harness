@@ -1,0 +1,12 @@
+[
+  { "tool_calls": [{ "name": "read_circuit", "input": { "module": "L2C2" } }] },
+  { "tool_calls": [{ "name": "write_concept", "input": { "text": "Freeze Claude L2C r4 sheets and apply a generic Operation IR event without changing the base." } }] },
+  { "tool_calls": [{ "name": "adopt_direct_sheets", "input": { "sheets": [
+    { "id": "overview", "svg": "direct/overview.svg", "png": "direct/overview.png" },
+    { "id": "front", "svg": "direct/front.svg", "png": "direct/front.png" },
+    { "id": "mem", "svg": "direct/mem.svg", "png": "direct/mem.png" }
+  ], "id": "l2c-r4-base", "module": "L2C2" } }] },
+  { "tool_calls": [{ "name": "validate", "input": {} }] },
+  { "tool_calls": [{ "name": "operation_overlay", "input": { "trace": "model/read-hit-trace.json", "bindings": "model/read-hit-bindings.json", "id": "l2c-r4-read-hit", "event_id": "read-hit-cycle-3" } }] },
+  { "tool_calls": [{ "name": "finish", "input": { "summary": "Imported current L2C r4 sheets and generated the read-hit view from generic Operation IR." } }] }
+]

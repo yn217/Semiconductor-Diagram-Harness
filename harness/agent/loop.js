@@ -131,12 +131,12 @@ export function runAgent(circuitDir, out, opt = {}) {
         else if (target) {
           // An imported, externally authored drawing is already a concrete layout plan.
           // Record that plan state before counting its execution in Agent Core.
-          if (call.name === 'adopt_direct_svg' && task.state === 'CONCEPT') {
+          if (['adopt_direct_svg', 'adopt_direct_sheets'].includes(call.name) && task.state === 'CONCEPT') {
             gate = task.enter('PLAN', { candidate_id: call.input?.id })
             if (gate.ok) gate = task.enter('EXECUTE')
           }
           // direct drawing: after an apply/validate the designer patches again; the Coordinator routes through DIAGNOSE (as a failed plan_apply does)
-          if (call.name !== 'adopt_direct_svg') {
+          if (!['adopt_direct_svg', 'adopt_direct_sheets'].includes(call.name)) {
             if (target === 'PLAN' && method === 'direct' && (task.state === 'EXECUTE' || task.state === 'REVIEW')) task.enter('DIAGNOSE', {})
             gate = task.enter(target, { candidate_id: target === 'PLAN' ? call.input?.candidate_id ?? call.input?.plan?.candidate_id : undefined })
           }
@@ -144,7 +144,7 @@ export function runAgent(circuitDir, out, opt = {}) {
         if (!gate.ok) result = { status: 'REFUSED', reason: gate.reason }
         else {
           result = registry.call(call.name, call.input, ctx)
-          if (call.name === 'plan_apply' || call.name === 'draw_apply' || call.name === 'adopt_candidate' || call.name === 'adopt_frozen_base' || call.name === 'adopt_direct_svg') {
+          if (call.name === 'plan_apply' || call.name === 'draw_apply' || call.name === 'adopt_candidate' || call.name === 'adopt_frozen_base' || call.name === 'adopt_direct_svg' || call.name === 'adopt_direct_sheets') {
             if (result.status === 'RENDERED') {
               manifest.candidates.push({ id: result.candidate_id, dir: result.dir }); cands.push({ id: result.candidate_id, dir: result.dir, validation: result.validation ?? null, review: null, reviewFile: null })
               if (result.validation) task.enter('DIAGNOSE', {}) // checker errors: fix them (draw_patch) before any review
