@@ -9,10 +9,10 @@ const mod = ir.modules.find(m => m.id === 'Chan')
 const PW = 1340, PH = 870, FX = 10, FY = 10, FR = 1330, FB = 775
 const PATH = {
   descriptor: 'head kick rd dar dvf dgnt dv desc dfull dout dqe ldp cmd meta arsel',
-  read: 'r rr rar rvf rgnt rtick beat rdone ar arvo argnt',
+  read: 'r rr rar rvf rgnt beat rdone ar arvo argnt',
   write: 'daw dw aw w awvd wvd awvo wvo awgnt wacc awsel agd wad',
   status: 'sa sw awvs wvs wbsel ags was b done',
-  release: 'ord wtick release rvr dne',
+  release: 'ord rtick wtick release rvr dne',
   flow: 'hold stall tfr tfw tft'
 }
 export const FLOW_NOTES = [

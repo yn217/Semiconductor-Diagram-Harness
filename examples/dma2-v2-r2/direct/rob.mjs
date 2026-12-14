@@ -11,8 +11,8 @@ const mod = ir.modules.find(m => m.id === 'Rob')
 const PW = 1340, PH = 915, FX = 10, FR = 1330, FB = 730
 const c = canvas(PW, PH); c.useIR(mod); c.autoLabels = true
 const PATH = {
-  read: 'r rtick entry rbeat pk beat rdone ready slot we rlast rslot re',
-  release: 'head tkv oe pop',
+  read: 'r entry rbeat pk beat rdone ready slot we rlast rslot re',
+  release: 'rtick head tkv oe pop',
   flow: 'stall sfull se spop bv tfull'
 }
 for (const [p, l] of Object.entries(PATH)) for (const n of l.split(' ')) c.pathMap[n] = p

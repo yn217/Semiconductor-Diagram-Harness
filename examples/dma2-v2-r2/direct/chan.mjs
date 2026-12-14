@@ -16,10 +16,10 @@ const PW = 1340, FX = 10, FY = 10, FR = 1330
 const FBk = k => k === 'data' ? 735 : 775, PHk = k => k === 'data' ? 830 : 915   // data sheet has no empty band at the bottom (width, not height, sets the pt)
 const PATH = {
   descriptor: 'head kick rd dar dvf dgnt dv desc dfull dout dqe ldp cmd meta arsel',
-  read: 'r rr rar rvf rgnt rtick beat rdone ar arvo argnt',
+  read: 'r rr rar rvf rgnt beat rdone ar arvo argnt',
   write: 'daw dw aw w awvd wvd awvo wvo awgnt wacc awsel agd wad',
   status: 'sa sw awvs wvs wbsel ags was b done',
-  release: 'ord wtick release rvr dne',
+  release: 'ord rtick wtick release rvr dne',
   flow: 'hold stall tfr tfw tft'
 }
 function sheet(kind) {

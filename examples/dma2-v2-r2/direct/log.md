@@ -245,3 +245,5 @@ Before images: rounds/v14-before-chan-data.png, v14-before-chan-flow.png, v14-be
 - chan-data: only stubs (arsel, awsel, wbsel, wvs, wvd, wvo); note now says sel = 1 picks the descriptor / status path.
 - rob: oe 1 = order Q empty; se 1 = skid empty; sfull/tfull/stall 1 = full; we/re 1 = beat write / read; pop/spop = pop strobe; bv 1 = beat valid. Added as a note line (drain text said "complete bit set and skid not full" only).
 - top (NOT changed; for decision): wemp 1 = w_ord empty (w_mux passes nothing, W follows AW) is not explained anywhere on the sheet; awhold 1 = w_ord full is (note). Suggested note: "wemp = 1: w_ord empty, w_mux passes no W beat". No wrong meaning found on top, only the missing wemp explanation.
+
+- v14b: rtick moved to the ticket colour (olive) on chan-data and rob (coordinator decision; wtick/ord/rtick all tickets). Checks re-run, 0 errors incl. --colour-with.
