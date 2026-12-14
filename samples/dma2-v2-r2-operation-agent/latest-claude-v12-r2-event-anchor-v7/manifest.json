@@ -1,0 +1,245 @@
+{
+  "schema_version": "0.1",
+  "kind": "agent",
+  "method": "direct",
+  "circuit_dir": "examples/dma2-v2-r2",
+  "model": {
+    "name": "fixture",
+    "real_ai": false,
+    "reported": [],
+    "effort": "cli-default"
+  },
+  "real_ai": false,
+  "human_interventions": 0,
+  "budget": {
+    "max_iterations": 2,
+    "max_candidates": 6,
+    "time_ms": 900000,
+    "max_fixes_per_cause": 2
+  },
+  "limits": {
+    "max_model_calls": 20,
+    "time_ms": 900000
+  },
+  "model_calls": [
+    {
+      "n": 1,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 2,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 3,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 4,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 5,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 6,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 7,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 8,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 9,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 10,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    }
+  ],
+  "errors": [],
+  "subagents": [],
+  "steps": [
+    {
+      "step": 1,
+      "state_before": "CONCEPT",
+      "tool": "read_circuit",
+      "state_after": "CONCEPT",
+      "input_sha256": "d4b0ecd6a3cae05d03490508df268af0b731bd1393800593211b0fe5661f74d8",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 2,
+      "state_before": "CONCEPT",
+      "tool": "read_understanding",
+      "state_after": "CONCEPT",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 3,
+      "state_before": "CONCEPT",
+      "tool": "write_concept",
+      "state_after": "CONCEPT",
+      "input_sha256": "4183faecd3e202e4f0fbddcb7dfa9fe66055bde9fec09c316acd832b82fcc521",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 4,
+      "state_before": "CONCEPT",
+      "tool": "adopt_direct_svg",
+      "state_after": "EXECUTE",
+      "input_sha256": "c761721a02f048b70546d1187b583a7189240d806f0ed5d493c97d12ee5dfb11",
+      "tool_status": "RENDERED",
+      "candidate_id": "dma2-v2-r2-claude-base",
+      "verdict": "PASS"
+    },
+    {
+      "step": 5,
+      "state_before": "EXECUTE",
+      "tool": "validate",
+      "state_after": "REVIEW",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": "dma2-v2-r2-claude-base",
+      "verdict": "PASS"
+    },
+    {
+      "step": 6,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "98630e97b9bc997e38516d7d353399e96a01a61b05d8d5cde019bc765f26bec9",
+      "tool_status": "OK",
+      "candidate_id": "dma2-v2-r2-claude-base",
+      "verdict": null
+    },
+    {
+      "step": 7,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "e3b4faa6103b6b2b46629ec5da2ac5ce576665933649d01b077e234010cc3b5d",
+      "tool_status": "OK",
+      "candidate_id": "dma2-v2-r2-claude-base",
+      "verdict": null
+    },
+    {
+      "step": 8,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "808d1e659917612c7e0246859311e7f90dbbe6f08e1f99839310276428715575",
+      "tool_status": "OK",
+      "candidate_id": "dma2-v2-r2-claude-base",
+      "verdict": null
+    },
+    {
+      "step": 9,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "f5c358ba2e720260a04f7912a07988dbe66027200ef6aa92a2111f9235d91472",
+      "tool_status": "OK",
+      "candidate_id": "dma2-v2-r2-claude-base",
+      "verdict": null
+    },
+    {
+      "step": 10,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "2f97bdfba832476780e7338ac4e9b21021a53c380a3c174376aeb53ff595ae58",
+      "tool_status": "OK",
+      "candidate_id": "dma2-v2-r2-claude-base",
+      "verdict": null
+    },
+    {
+      "step": 11,
+      "state_before": "REVIEW",
+      "tool": "finish",
+      "state_after": "DIAGNOSE",
+      "input_sha256": "d038e96fc122c642f1558aed84b9dd1ff6dfc2df5d165676b7608cd6a44d05ce",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    }
+  ],
+  "candidates": [
+    {
+      "id": "dma2-v2-r2-claude-base",
+      "dir": "samples\\dma2-v2-r2-operation-agent\\latest-claude-v12-r2-event-anchor-v7\\candidates\\001-dma2-v2-r2-claude-base"
+    }
+  ],
+  "verdict": "BLOCKED",
+  "reasons": [
+    "independent review NOT_CHECKED (no independent review supplied)",
+    "model from fixture (not an AI result)"
+  ],
+  "task": {
+    "lastCause": null,
+    "state": "BLOCKED",
+    "iterations": 1,
+    "candidates": [
+      "dma2-v2-r2-claude-base"
+    ],
+    "fixes": {},
+    "elapsed_ms": 76372,
+    "budget": {
+      "max_iterations": 2,
+      "max_candidates": 6,
+      "time_ms": 900000,
+      "max_fixes_per_cause": 2
+    }
+  },
+  "tool_calls": 11,
+  "duration_ms": 76370,
+  "best_candidate": "dma2-v2-r2-claude-base",
+  "independent_review": {
+    "status": "NOT_CHECKED",
+    "reason": "no independent review supplied"
+  },
+  "final_state": "BLOCKED"
+}

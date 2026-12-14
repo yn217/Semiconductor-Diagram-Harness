@@ -1,0 +1,374 @@
+[
+  {
+    "tool_calls": [
+      {
+        "name": "read_circuit",
+        "input": {
+          "module": "DMA2"
+        }
+      },
+      {
+        "name": "read_understanding",
+        "input": {}
+      },
+      {
+        "name": "analyze",
+        "input": {
+          "module": "DMA2"
+        }
+      },
+      {
+        "name": "measure",
+        "input": {
+          "module": "DMA2"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "write_concept",
+        "input": {
+          "text": "Replay the existing DMA2 block geometry with the generic Operation IR path. Use explicit round-robin and one-cycle backpressure reference-model assumptions; do not label them RTL observations."
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "write_plan",
+        "input": {
+          "plan": {
+            "schema": "layout-plan/0.1",
+            "circuit_revision": "DMA2-1",
+            "module": "DMA2",
+            "candidate_id": "dma2-agent-overlay",
+            "parent": null,
+            "restart": "cold",
+            "strategy": "roundtrip-centers-and-pin-assignments",
+            "intent": "Replay the existing DMA2 block centers and inferred port side/order assignments as an Agent Core candidate; the executor reroutes connections.",
+            "risk": "Routes are recomputed by plan executor",
+            "blocks": {
+              "ar": {
+                "x": 307,
+                "y": -519
+              },
+              "rq": {
+                "x": 419,
+                "y": -519
+              },
+              "r": {
+                "x": 31,
+                "y": -643
+              },
+              "rd": {
+                "x": 137,
+                "y": -643
+              },
+              "wa": {
+                "x": 550,
+                "y": -457
+              },
+              "wq": {
+                "x": 666,
+                "y": -457
+              },
+              "b": {
+                "x": 31,
+                "y": -575
+              },
+              "bd": {
+                "x": 137,
+                "y": -575
+              },
+              "desc0": {
+                "x": 31,
+                "y": -711
+              },
+              "a0": {
+                "x": 137,
+                "y": -711
+              },
+              "s0": {
+                "x": 366,
+                "y": -675
+              },
+              "c0": {
+                "x": 366,
+                "y": -607
+              },
+              "done0": {
+                "x": 611,
+                "y": -540
+              },
+              "desc1": {
+                "x": 31,
+                "y": -487
+              },
+              "a1": {
+                "x": 137,
+                "y": -487
+              },
+              "s1": {
+                "x": 366,
+                "y": -441
+              },
+              "c1": {
+                "x": 366,
+                "y": -373
+              },
+              "done1": {
+                "x": 611,
+                "y": -373
+              }
+            },
+            "ports": {
+              "a0.ticket": {
+                "side": "right",
+                "order": 0
+              },
+              "desc0.desc0": {
+                "side": "right",
+                "order": 1
+              },
+              "a0.read": {
+                "side": "right",
+                "order": 2
+              },
+              "s0.beat": {
+                "side": "right",
+                "order": 3
+              },
+              "rd.data0": {
+                "side": "right",
+                "order": 4
+              },
+              "r.returned": {
+                "side": "right",
+                "order": 5
+              },
+              "rd.data1": {
+                "side": "right",
+                "order": 6
+              },
+              "c0.done": {
+                "side": "right",
+                "order": 7
+              },
+              "bd.ack0": {
+                "side": "right",
+                "order": 8
+              },
+              "b.status": {
+                "side": "right",
+                "order": 9
+              },
+              "bd.ack1": {
+                "side": "right",
+                "order": 10
+              },
+              "ar.issue": {
+                "side": "right",
+                "order": 11
+              },
+              "a1.read": {
+                "side": "right",
+                "order": 12
+              },
+              "desc1.desc1": {
+                "side": "right",
+                "order": 13
+              },
+              "a1.ticket": {
+                "side": "right",
+                "order": 14
+              },
+              "wa.send": {
+                "side": "right",
+                "order": 15
+              },
+              "s1.beat": {
+                "side": "right",
+                "order": 16
+              },
+              "c1.done": {
+                "side": "right",
+                "order": 17
+              },
+              "a0.desc": {
+                "side": "left",
+                "order": 0
+              },
+              "s0.ticket": {
+                "side": "left",
+                "order": 1
+              },
+              "s0.data": {
+                "side": "left",
+                "order": 2
+              },
+              "rd.returned": {
+                "side": "left",
+                "order": 3
+              },
+              "c0.ticket": {
+                "side": "left",
+                "order": 4
+              },
+              "c0.ack": {
+                "side": "left",
+                "order": 5
+              },
+              "bd.status": {
+                "side": "left",
+                "order": 6
+              },
+              "done0.done0": {
+                "side": "left",
+                "order": 7
+              },
+              "ar.read0": {
+                "side": "left",
+                "order": 8
+              },
+              "rq.issue": {
+                "side": "left",
+                "order": 9
+              },
+              "ar.read1": {
+                "side": "left",
+                "order": 10
+              },
+              "a1.desc": {
+                "side": "left",
+                "order": 11
+              },
+              "wa.beat0": {
+                "side": "left",
+                "order": 12
+              },
+              "s1.data": {
+                "side": "left",
+                "order": 13
+              },
+              "wq.send": {
+                "side": "left",
+                "order": 14
+              },
+              "wa.beat1": {
+                "side": "left",
+                "order": 15
+              },
+              "s1.ticket": {
+                "side": "left",
+                "order": 16
+              },
+              "c1.ack": {
+                "side": "left",
+                "order": 17
+              },
+              "done1.done1": {
+                "side": "left",
+                "order": 18
+              },
+              "c1.ticket": {
+                "side": "left",
+                "order": 19
+              }
+            }
+          },
+          "candidate_id": "dma2-agent-overlay"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "plan_apply",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "validate",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/pair-lock-backpressure-trace.jsonl",
+          "bindings": "model/pair-lock-backpressure-bindings.json",
+          "id": "dma2-pair-lock-backpressure",
+          "event_id": "cycle_0"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/pair-lock-backpressure-trace.jsonl",
+          "bindings": "model/pair-lock-backpressure-bindings.json",
+          "id": "dma2-pair-lock-backpressure",
+          "event_id": "cycle_1"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/pair-lock-backpressure-trace.jsonl",
+          "bindings": "model/pair-lock-backpressure-bindings.json",
+          "id": "dma2-pair-lock-backpressure",
+          "event_id": "cycle_2"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/pair-lock-backpressure-trace.jsonl",
+          "bindings": "model/pair-lock-backpressure-bindings.json",
+          "id": "dma2-pair-lock-backpressure",
+          "event_id": "cycle_3"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/pair-lock-backpressure-trace.jsonl",
+          "bindings": "model/pair-lock-backpressure-bindings.json",
+          "id": "dma2-pair-lock-backpressure",
+          "event_id": "cycle_4"
+        }
+      },
+      {
+        "name": "finish",
+        "input": {
+          "summary": "Agent Core emitted five fixed-layout overlays from the generic backpressure and pair-lock reference trace; full design quality remains unresolved."
+        }
+      }
+    ]
+  }
+]

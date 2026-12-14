@@ -1,0 +1,1 @@
+Freeze Claude L2C r4 sheets and apply a generic Operation IR event without changing the base.

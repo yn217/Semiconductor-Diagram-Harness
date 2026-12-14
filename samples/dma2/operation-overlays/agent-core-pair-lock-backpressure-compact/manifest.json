@@ -1,0 +1,276 @@
+{
+  "schema_version": "0.1",
+  "kind": "agent",
+  "method": "plan",
+  "circuit_dir": "examples/dma2",
+  "model": {
+    "name": "fixture",
+    "real_ai": false,
+    "reported": [],
+    "effort": "cli-default"
+  },
+  "real_ai": false,
+  "human_interventions": 0,
+  "budget": {
+    "max_iterations": 12,
+    "max_candidates": 6,
+    "time_ms": 900000,
+    "max_fixes_per_cause": 2
+  },
+  "limits": {
+    "max_model_calls": 22,
+    "time_ms": 900000
+  },
+  "model_calls": [
+    {
+      "n": 1,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 2,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 3,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 4,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 5,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 6,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 7,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 8,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 9,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 10,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    }
+  ],
+  "errors": [],
+  "subagents": [],
+  "steps": [
+    {
+      "step": 1,
+      "state_before": "CONCEPT",
+      "tool": "read_circuit",
+      "state_after": "CONCEPT",
+      "input_sha256": "45466ea7929792329351dc37c89de1e393623b2fcca4f81a08a3da41db9c33f4",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 2,
+      "state_before": "CONCEPT",
+      "tool": "read_understanding",
+      "state_after": "CONCEPT",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "NOT_AVAILABLE",
+      "reason": "no understanding.md in examples/dma2",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 3,
+      "state_before": "CONCEPT",
+      "tool": "analyze",
+      "state_after": "CONCEPT",
+      "input_sha256": "45466ea7929792329351dc37c89de1e393623b2fcca4f81a08a3da41db9c33f4",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 4,
+      "state_before": "CONCEPT",
+      "tool": "measure",
+      "state_after": "CONCEPT",
+      "input_sha256": "45466ea7929792329351dc37c89de1e393623b2fcca4f81a08a3da41db9c33f4",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 5,
+      "state_before": "CONCEPT",
+      "tool": "write_concept",
+      "state_after": "CONCEPT",
+      "input_sha256": "9ef8e93ac74fd5b66d2b120d8d5a326bf95fe4f1017435e0aa63e676aeeb4dce",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 6,
+      "state_before": "CONCEPT",
+      "tool": "write_plan",
+      "state_after": "PLAN",
+      "input_sha256": "6460e41480d7960727564a9a485a2e35158f4cb673e5468d4379c56be9679ba7",
+      "tool_status": "OK",
+      "candidate_id": "dma2-agent-overlay",
+      "verdict": null
+    },
+    {
+      "step": 7,
+      "state_before": "PLAN",
+      "tool": "plan_apply",
+      "state_after": "EXECUTE",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "RENDERED",
+      "candidate_id": "dma2-agent-overlay",
+      "verdict": null
+    },
+    {
+      "step": 8,
+      "state_before": "EXECUTE",
+      "tool": "validate",
+      "state_after": "REVIEW",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": "dma2-agent-overlay",
+      "verdict": "BLOCKED"
+    },
+    {
+      "step": 9,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "7286527ac781849122684caa07591bf7e52be50aa1124bd4d343caee85f2c89d",
+      "tool_status": "OK",
+      "candidate_id": "dma2-agent-overlay",
+      "verdict": null
+    },
+    {
+      "step": 10,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "757a8e371f1b2700894a65970ec72d1528e5e4ea5c9a81f2e89b968550b18842",
+      "tool_status": "OK",
+      "candidate_id": "dma2-agent-overlay",
+      "verdict": null
+    },
+    {
+      "step": 11,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "1835a254f0013567b3026f36b5b8532cae7898d7bd459593305e0e7cbe47f17a",
+      "tool_status": "OK",
+      "candidate_id": "dma2-agent-overlay",
+      "verdict": null
+    },
+    {
+      "step": 12,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "99f39206b440aecd4dd1eb98246813e972e207bf73efa04f5fd5096d7feedd59",
+      "tool_status": "OK",
+      "candidate_id": "dma2-agent-overlay",
+      "verdict": null
+    },
+    {
+      "step": 13,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "56afe90b75b32ae5e912caa43bad27632c18eeea57cafeefed1b809bcc4c58c7",
+      "tool_status": "OK",
+      "candidate_id": "dma2-agent-overlay",
+      "verdict": null
+    },
+    {
+      "step": 14,
+      "state_before": "REVIEW",
+      "tool": "finish",
+      "state_after": "DIAGNOSE",
+      "input_sha256": "4aad452e12b91fcf0564e4050b8b1476abe3bc1412771d8c8da79f7874a93b7f",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    }
+  ],
+  "candidates": [
+    {
+      "id": "dma2-agent-overlay",
+      "dir": "samples\\dma2\\operation-overlays\\agent-core-pair-lock-backpressure-compact\\candidates\\001-dma2-agent-overlay"
+    }
+  ],
+  "verdict": "BLOCKED",
+  "reasons": [
+    "independent review NOT_CHECKED (no independent review supplied)",
+    "model from fixture (not an AI result)"
+  ],
+  "task": {
+    "lastCause": null,
+    "state": "BLOCKED",
+    "iterations": 1,
+    "candidates": [
+      "dma2-agent-overlay"
+    ],
+    "fixes": {},
+    "elapsed_ms": 49388,
+    "budget": {
+      "max_iterations": 12,
+      "max_candidates": 6,
+      "time_ms": 900000,
+      "max_fixes_per_cause": 2
+    }
+  },
+  "tool_calls": 14,
+  "duration_ms": 49386,
+  "best_candidate": "dma2-agent-overlay",
+  "independent_review": {
+    "status": "NOT_CHECKED",
+    "reason": "no independent review supplied"
+  },
+  "final_state": "BLOCKED"
+}

@@ -1,0 +1,48 @@
+{
+  "review_type": "independent_image_only",
+  "reviewed_on": "2026-12-14",
+  "review_scope": "Five rendered NoC credit-stall Operation Overlay PNGs; reviewer did not inspect Circuit IR, traces, bindings, or source.",
+  "result": "APPROVED_FOR_VISUAL_READABILITY",
+  "limitations": [
+    "Does not verify circuit connectivity or protocol timing.",
+    "The base diagram's explanatory text block remains dense.",
+    "The NoC trace is a bounded reference model, not RTL simulation."
+  ],
+  "images": [
+    {
+      "event_id": "vc0-stall-vc1-grant",
+      "path": "01-vc0-stall/overlay.png",
+      "sha256": "f850c42012b3f50f1c2f9cb8e635206309ca526e9b12f39cee545c51f4505a7c",
+      "result": "APPROVE",
+      "finding": "W input stall marker and caption agree; dashed control references are distinct from data flow and no packet path is expected for this control-only state."
+    },
+    {
+      "event_id": "vc1-flit-through-east",
+      "path": "02-vc1-transfer/overlay.png",
+      "sha256": "67f68e942f64a673221022e7cc59ea52c09c035373bbc40461c404a2c1575758",
+      "result": "APPROVE",
+      "finding": "Solid highlighted W-to-E transfer through the crossbar is clear; the VC0 stall remains associated with W input."
+    },
+    {
+      "event_id": "east-vc0-credit-return",
+      "path": "03-credit-return/overlay.png",
+      "sha256": "4705af261993c9b0a15506eb34f42f2562bb469e025f44363958997ddc3e7fa3",
+      "result": "APPROVE",
+      "finding": "Credit-return marker and caption agree on E output; dashed reference reads as control context rather than packet flow."
+    },
+    {
+      "event_id": "vc0-resumes",
+      "path": "04-vc0-resume/overlay.png",
+      "sha256": "9a716c404c598383b596a692cac2b023230b0c90ad99e04fe3cfed37de59c330",
+      "result": "APPROVE",
+      "finding": "W input resumed marker and switch allocator selection are correctly associated; control references remain distinct from data flow."
+    },
+    {
+      "event_id": "vc0-flit-through-east",
+      "path": "05-vc0-transfer/overlay.png",
+      "sha256": "6d9f8e0f35d7094957be0642f09dd1c80e8421a2ce60a9de1a4b4a1eec730026",
+      "result": "APPROVE",
+      "finding": "Solid W-to-E transfer route is clear; E output selected-transfer status is correctly associated."
+    }
+  ]
+}

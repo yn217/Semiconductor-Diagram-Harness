@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.2",
+  "id": "dma2-aw-w-order",
+  "circuit_revision": "dma2v2-r2",
+  "circuit_hash": "392e16bbb75e600b7d7c7bd5c633df3930d7dda1a1a668c33c59ec409f437f8a",
+  "module_id": "DMA2V2",
+  "provenance": {
+    "kind": "reference_model",
+    "tool": "dma2-aw-w-reference-model",
+    "version": "1.0.0",
+    "scenario": "two concurrent channel bursts; AW grants are queued and W follows grant order",
+    "artifact_sha256": "5a5d55c084e62a0f2c5230519264991bae229a0fe0bff3f292e925bea9f82b47"
+  },
+  "timebase": "model-cycle",
+  "events": [
+    {
+      "id": "cycle_1",
+      "kind": "aw_and_w",
+      "time": 1,
+      "instance_refs": [
+        "aw_arb",
+        "w_ord",
+        "w_mux"
+      ],
+      "net_refs": [
+        "aw1",
+        "m_aw",
+        "gch",
+        "w0",
+        "m_w",
+        "wsel"
+      ],
+      "port_refs": [
+        "aw_arb.o",
+        "@.m_aw",
+        "w_ord.out",
+        "w_mux.o",
+        "@.m_w"
+      ],
+      "control_net_refs": [
+        "awg1",
+        "awpush"
+      ],
+      "states": {},
+      "predecessors": [
+        "cycle_0"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "aw_arb",
+          "values": {
+            "grant": "ch1"
+          },
+          "status": "selected",
+          "status_detail": "AW ch1"
+        },
+        {
+          "instance_ref": "w_ord",
+          "values": {
+            "occupancy": 2,
+            "head_channel": 0
+          },
+          "status": "ready",
+          "status_detail": "head ch0"
+        },
+        {
+          "instance_ref": "w_mux",
+          "values": {
+            "selected_channel": "ch0"
+          },
+          "status": "selected",
+          "status_detail": "W ch0"
+        }
+      ],
+      "label": "AW ch1 granted; W ch0 beat"
+    }
+  ]
+}

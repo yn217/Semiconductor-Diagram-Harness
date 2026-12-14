@@ -1,0 +1,268 @@
+{
+  "schema_version": "0.2",
+  "id": "noc5-v2-r2-credit-stall",
+  "circuit_revision": "noc5v2-2",
+  "circuit_hash": "c10a0d479978f83ab2c7ba59b143a5dc6ec7808a393dd36a4b107ff2bbe3166a",
+  "module_id": "NOC5",
+  "provenance": {
+    "kind": "reference_model",
+    "tool": "noc5-v2-r2-credit-stall-reference-model",
+    "version": "1.0.0",
+    "scenario": "understanding.md §§1,2a T3-T4; assumptions: E/VC0 credit=0, E/VC1=1, W VC0/VC1 occupancy=1 each; downstream E/VC0 credit arrives at model cycle 2; modeled stages, not measured RTL cycles",
+    "tool_sha256": "a9b21687ee075ac92f6b2892c4ffd74c109e01fac64c3d0b9ad57b9d9d8bd75d",
+    "artifact_sha256": "ec40d9df950c02493e45a25b9c93d311e585c590234e4c4f067ec1ed6a86cc6f"
+  },
+  "timebase": "model-cycle",
+  "events": [
+    {
+      "id": "vc0-stall-vc1-grant",
+      "kind": "sa_grant",
+      "time": 0,
+      "instance_refs": [
+        "iuW",
+        "sa",
+        "ouE"
+      ],
+      "net_refs": [],
+      "port_refs": [
+        "iuW.sa_gnt",
+        "sa.gnt3",
+        "ouE.dec_vc",
+        "ouE.cred_ok"
+      ],
+      "control_net_refs": [
+        "sareqW_0",
+        "sareqW_1",
+        "crokE",
+        "sagntW",
+        "sadecE"
+      ],
+      "states": {
+        "W/VC0": "stall:no-credit",
+        "W/VC1": "grant:E"
+      },
+      "predecessors": [],
+      "resource_states": [
+        {
+          "instance_ref": "ouE",
+          "values": {
+            "credits": "VC0:0,VC1:0"
+          },
+          "status": "credit-wait",
+          "status_detail": "VC0 has no downstream credit"
+        },
+        {
+          "instance_ref": "iuW",
+          "values": {
+            "fifo": "VC0:1,VC1:0"
+          },
+          "status": "stall",
+          "status_detail": "VC0"
+        },
+        {
+          "instance_ref": "sa",
+          "values": {
+            "winner": "W/VC1",
+            "blocked": "W/VC0"
+          },
+          "status": "selected",
+          "status_detail": "W/VC1 → E"
+        }
+      ],
+      "label": "E credit mask; VC1 granted"
+    },
+    {
+      "id": "vc1-flit-through-east",
+      "kind": "switch_traversal",
+      "time": 1,
+      "instance_refs": [
+        "iuW",
+        "sxrW",
+        "xbar",
+        "gvrE",
+        "ouE"
+      ],
+      "net_refs": [
+        "xinW",
+        "xoE",
+        "txE"
+      ],
+      "port_refs": [
+        "iuW.xin",
+        "xbar.in3",
+        "xbar.out1",
+        "ouE.flit",
+        "ouE.tx"
+      ],
+      "control_net_refs": [
+        "xselrW",
+        "gvrE"
+      ],
+      "states": {
+        "payload": "W/VC1 to E",
+        "W/VC0": "still-stalled"
+      },
+      "predecessors": [
+        "vc0-stall-vc1-grant"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "ouE",
+          "values": {
+            "credits": "VC0:0,VC1:0"
+          },
+          "status": "credit-wait",
+          "status_detail": "VC0 remains ineligible"
+        },
+        {
+          "instance_ref": "iuW",
+          "values": {
+            "fifo": "VC0:1,VC1:0"
+          },
+          "status": "stall",
+          "status_detail": "VC0"
+        }
+      ],
+      "label": "VC1 traverses switch and link"
+    },
+    {
+      "id": "east-vc0-credit-return",
+      "kind": "credit_return",
+      "time": 2,
+      "instance_refs": [
+        "ouE",
+        "sa"
+      ],
+      "net_refs": [],
+      "port_refs": [
+        "@.cinE",
+        "ouE.credit_in",
+        "ouE.cred_ok",
+        "sa.cr1"
+      ],
+      "control_net_refs": [
+        "cinE",
+        "crokE"
+      ],
+      "states": {
+        "credit": "E/VC0 +1",
+        "W/VC0": "eligible-next-SA-cycle"
+      },
+      "predecessors": [
+        "vc1-flit-through-east"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "ouE",
+          "values": {
+            "credits": "VC0:1,VC1:0"
+          },
+          "status": "credit-return",
+          "status_detail": "VC0 +1"
+        }
+      ],
+      "label": "Downstream returns E/VC0 credit"
+    },
+    {
+      "id": "vc0-resumes",
+      "kind": "sa_grant",
+      "time": 3,
+      "instance_refs": [
+        "iuW",
+        "sa",
+        "ouE"
+      ],
+      "net_refs": [],
+      "port_refs": [
+        "iuW.sa_gnt",
+        "sa.gnt3",
+        "ouE.dec_vc",
+        "ouE.cred_ok"
+      ],
+      "control_net_refs": [
+        "sareqW_0",
+        "crokE",
+        "sagntW",
+        "sadecE"
+      ],
+      "states": {
+        "W/VC0": "grant:E; resumed"
+      },
+      "predecessors": [
+        "east-vc0-credit-return"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "ouE",
+          "values": {
+            "credits": "VC0:0,VC1:0"
+          }
+        },
+        {
+          "instance_ref": "iuW",
+          "values": {
+            "fifo": "VC0:0,VC1:0"
+          },
+          "status": "resumed",
+          "status_detail": "VC0"
+        },
+        {
+          "instance_ref": "sa",
+          "values": {
+            "winner": "W/VC0"
+          },
+          "status": "selected",
+          "status_detail": "W/VC0 → E"
+        }
+      ],
+      "label": "VC0 resumes after credit"
+    },
+    {
+      "id": "vc0-flit-through-east",
+      "kind": "switch_traversal",
+      "time": 4,
+      "instance_refs": [
+        "iuW",
+        "sxrW",
+        "xbar",
+        "gvrE",
+        "ouE"
+      ],
+      "net_refs": [
+        "xinW",
+        "xoE",
+        "txE"
+      ],
+      "port_refs": [
+        "iuW.xin",
+        "xbar.in3",
+        "xbar.out1",
+        "ouE.flit",
+        "ouE.tx"
+      ],
+      "control_net_refs": [
+        "xselrW",
+        "gvrE",
+        "txvE"
+      ],
+      "states": {
+        "payload": "W/VC0 to E",
+        "credit-use": "one E/VC0 token"
+      },
+      "predecessors": [
+        "vc0-resumes"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "ouE",
+          "values": {
+            "credits": "VC0:0,VC1:0"
+          },
+          "status": "selected",
+          "status_detail": "VC0 transfer"
+        }
+      ],
+      "label": "VC0 traverses switch and link"
+    }
+  ]
+}

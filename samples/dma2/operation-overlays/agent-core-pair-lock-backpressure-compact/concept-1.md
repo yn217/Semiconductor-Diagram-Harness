@@ -1,0 +1,1 @@
+Replay the existing DMA2 block geometry with the generic Operation IR path. Use explicit round-robin and one-cycle backpressure reference-model assumptions; do not label them RTL observations.

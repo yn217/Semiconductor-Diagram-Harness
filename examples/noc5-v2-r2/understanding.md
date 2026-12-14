@@ -48,7 +48,7 @@ May be omitted from the drawing: control nets (requests, grants, selects, credit
 - Flit format (64 b: type 2 b, VC 1 b, dest x/y 4 b each), VC count 2, depth 4, 5-bit one-hot route, 8-bit coordinate strap, 7-bit SA request (valid, port, output VC) and the stamping of the output VC at the input unit are my parameters, not from a source.
 - Switch allocation is per flit here; the crossbar is not locked for a whole packet. Wormhole-style per-packet switch hold exists [S1] and is not modelled.
 - Whether the output VC is stamped in the input unit or output unit differs between designs; unknown which is common.
-- Operations on the hidden control nets (credit return, VA/SA grants) cannot be drawn as overlays because overlays may only name visible nets; they are described here only.
+- The base view hides control nets (credit return, VA/SA grants). The current Operation IR renderer can draw specifically referenced hidden control nets as temporary dashed overlay routes without changing the saved base drawing. This is a visualization aid, not an electrical join, and the NoC overlay images still need independent image review.
 
 ## Sources
 

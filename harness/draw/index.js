@@ -95,6 +95,10 @@ export function drawApply(circuitDir, spec, outDir, opt = {}) {
   writeFileSync(join(outDir, 'preview.png'), previewPng)
   result.preview_sha256 = sha(previewPng)
   writeFileSync(join(outDir, 'spec.json'), JSON.stringify(spec, null, 2) + '\n')
+  // Keep the exact Circuit IR beside a direct drawing so later, frozen
+  // Operation IR overlays can verify provenance without consulting a mutable
+  // input tree or running placement/routing again.
+  writeFileSync(join(outDir, 'circuit.json'), JSON.stringify(ir, null, 2) + '\n')
 
   // ---- errors: renderer issues (ids, missing pins) + both checkers, untouched
   const raw = []

@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1",
+  "kind": "independent_operation_image_review",
+  "reviewer": {
+    "tool": "Codex CLI",
+    "version": "0.160.0",
+    "model": "gpt-6-luna",
+    "mode": "ephemeral, read-only, isolated temporary working directory"
+  },
+  "reviewed_at": "2026-12-14T18:51:38+09:00",
+  "event_id": "cycle_1",
+  "input_files": [
+    {
+      "name": "overlay.png",
+      "sha256": "BEB3B412E29623FA0C4D39CE4EF6BC84C45411AA73ADCB7A6BE84271948157E0"
+    },
+    {
+      "name": "review-schema.json",
+      "sha256": "0482CE72064172A2215479260158740B7A3566CF21C1FF3747AA2889F2DD4279"
+    }
+  ],
+  "prompt_sha256": "6CB5A0199FE853BC0222606113095559FDE357F31469E3ED8D766468B1C2EEBF",
+  "prompt": "Act as an independent image-only reviewer. The sole evidence is the attached diagram image. Do not infer circuit correctness or use external context. Do not use tools. Judge only what is visibly legible.\nAnswer these visual checks: (1) Can a reader distinguish the active transfer path from held/waiting paths? (2) Are event order/time and key state values legible without dominating the circuit? (3) Are any labels clipped, overlapped, or ambiguous? (4) Is the underlying circuit still readable while the operation is highlighted? (5) Would you accept this image as a readable operation overlay?\nReturn only the required JSON object. If changes are needed, give specific visual findings and actionable requests.",
+  "excluded_context": [
+    "Circuit IR",
+    "saved layout and routing data",
+    "Operation IR",
+    "trace and bindings",
+    "designer intent/messages"
+  ],
+  "result": {
+    "verdict": "approve",
+    "answers": [
+      {
+        "id": "1",
+        "answer": "yes",
+        "comment": "The legend explains solid versus dashed paths, and the highlighted dashed paths and orange markers make the held/waiting routes distinguishable."
+      },
+      {
+        "id": "2",
+        "answer": "yes",
+        "comment": "The step number, event description, and key state values are legible in the top overlay and do not overwhelm the circuit."
+      },
+      {
+        "id": "3",
+        "answer": "no",
+        "comment": "No labels appear clipped or overlapped; the visible labels are legible."
+      },
+      {
+        "id": "4",
+        "answer": "yes",
+        "comment": "The circuit blocks, connections, and bus labels remain readable beneath the operation highlighting."
+      },
+      {
+        "id": "5",
+        "answer": "yes",
+        "comment": "The image is readable as an operation overlay."
+      }
+    ],
+    "findings": []
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-v2-r2-claude-base",
+  "event_id": "cycle_4",
+  "preview_sha256": "e3aa4d4001781b7d032077f93af6c03211d8816562f37c9f113918f9cc6e6343",
+  "verdict": "changes",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "yes"
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "yes"
+    },
+    {
+      "id": "q4",
+      "answer": "unclear"
+    }
+  ],
+  "findings": [
+    {
+      "where": "Cluster of control-signal lines/labels between aw_arb, w_ord and w_mux (awhold, awpush, gch, wsel, wemp, wlast)",
+      "issue": "Six distinctly labeled control nets (three dimmed salmon lines plus three purple solid/dashed lines) converge in a very small region immediately next to the highlighted SELECTED w_ord and w_mux boxes. Labels sit close to multiple parallel/near-parallel short line segments, making it hard to be certain which label belongs to which arrow exactly in the zone that matters most for understanding the active route.",
+      "severity": "major",
+      "request": "Increase spacing between these control lines or add short leader lines/callout boxes for wsel/wemp/wlast/awhold/awpush/gch so each signal is unambiguously paired with its label in this critical area."
+    },
+    {
+      "where": "Right edge of diagram where m_ar, m_w, m_r, m_b (shared AXI port) exit the frame",
+      "issue": "The traced active route (ch1 -> w_mux -> m_w) terminates at the outer border with an arrow but no destination block or off-page label, so the final endpoint of the highlighted route is implied rather than explicitly shown.",
+      "severity": "minor",
+      "request": "Add a small destination stub/label (e.g., 'to AXI master / off-chip') at the border where m_w (and the other m_* buses) exit, to close the traceability chain visually."
+    },
+    {
+      "where": "Step '5' badge appears twice: at the ch1 'w' pin and again at the top-right corner of the w_ord box",
+      "issue": "Two separate numbered badges for the same step (5) are shown without any visual link between them, which could be momentarily read as two different steps rather than two checkpoints of one event.",
+      "severity": "minor",
+      "request": "Connect the two step-5 badges with a thin dotted leader or use one badge placed at a single unambiguous anchor point for the step."
+    },
+    {
+      "where": "Top annotation banner vs. w_ord box body",
+      "issue": "Detailed queue-state values (occupancy=0, head_channel=null, last_popped_channel=1) appear only as text in the header banner and are not echoed near the w_ord box itself; the only on-diagram link is the generic word 'SELECTED', so the reader must match the state text to the box by name rather than a direct visual pointer.",
+      "severity": "minor",
+      "request": "Add a compact state chip or short callout near the w_ord box (e.g., 'occ=0, last=ch1') to directly anchor the header's state description to the element it describes."
+    }
+  ]
+}

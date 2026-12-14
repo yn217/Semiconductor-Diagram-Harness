@@ -1,18 +1,25 @@
 // Tool Registry: named tools with JSON input schemas wrapping existing
 // harness functions. Every call is logged (tool, input hash, output summary,
 // duration). Unknown tools and schema violations are refused, never thrown.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, realpathSync } from 'node:fs'
+import { join, resolve, relative, isAbsolute, sep } from 'node:path'
 import { createHash } from 'node:crypto'
 import { planApply } from '../planapi.js'
 import { measure } from '../measure.js'
-import { project } from '../model.js'
+import { project, json } from '../model.js'
 import { analyze, compact } from '../analyze.js'
+import { compileOperationIR } from '../operation-ir.js'
+import { generateFrozenOverlay, replayFrozenBase } from '../run.js'
+import { generateFrozenDirectOverlay } from '../direct-overlay.js'
 import { applyPatch, newSpec, specSummary, expandRep } from '../draw/spec.js'
 import { drawApply, viewPng, schemaProblems } from '../draw/index.js'
 import { mkdtempSync, copyFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { Resvg } from '@resvg/resvg-js'
 
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
 const typeOk = (v, t) => (t === 'array' ? Array.isArray(v) : t === 'object' ? !!v && typeof v === 'object' && !Array.isArray(v) : typeof v === t)
@@ -138,14 +145,204 @@ export function createRegistry({ method = 'plan' } = {}) {
     c.current = { id: c.pending.id, dir: out, status: r.status }
     const res = readJson(join(out, 'plan-result.json'))
     return { status: r.status, candidate_id: c.pending.id, dir: out, errors: (res.errors ?? []).slice(0, 8), routing_failure: res.routing_failure ?? null, metrics: res.metrics }
+  }, 'EXECUTE', ['plan', 'direct'])
+  reg('adopt_candidate', 'Adopt a previously rendered standard-harness run for validation and Operation IR overlays without rerunning placement or routing. Candidate must be inside the circuit input directory and contain the same Circuit IR.', { required: ['candidate_dir', 'id'], properties: { candidate_dir: { type: 'string' }, id: { type: 'string' } } }, (i, c) => {
+    if (isAbsolute(i.candidate_dir)) throw new Error('candidate_dir must be relative to and inside the circuit input directory')
+    const inputRoot = realpathSync(c.circuitDir)
+    const source = realpathSync(resolve(inputRoot, i.candidate_dir))
+    const rel = relative(inputRoot, source)
+    if (!rel || rel === '..' || rel.startsWith('..' + sep)) throw new Error('candidate_dir must be relative to and inside the circuit input directory')
+    const inputHash = sha(json(readJson(join(c.circuitDir, 'circuit.json'))))
+    if (!existsSync(join(source, 'circuit.json'))) throw new Error('candidate has no circuit.json')
+    if (sha(json(readJson(join(source, 'circuit.json')))) !== inputHash) throw new Error('candidate Circuit IR does not match the current circuit input')
+    for (const name of ['placement.json', 'layout.json', 'diagram.svg', 'preview.png', 'validation.json', 'manifest.json'])
+      if (!existsSync(join(source, name))) throw new Error('candidate is missing ' + name)
+    const layout = readJson(join(source, 'layout.json'))
+    if (!layout.node_rects || typeof layout.node_rects !== 'object') throw new Error('candidate layout has no saved node geometry')
+    const validation = readJson(join(source, 'validation.json'))
+    if (typeof validation.status !== 'string') throw new Error('candidate validation has no status')
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(id)) throw new Error('candidate id must start with a letter and contain only letters, digits, _, - or .')
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + id)
+    const nested = relative(source, resolve(out))
+    if (!nested.startsWith('..')) throw new Error('candidate output cannot be inside its source directory')
+    mkdirSync(join(c.runDir, 'candidates'), { recursive: true })
+    cpSync(source, out, { recursive: true, errorOnExist: true })
+    writeFileSync(join(out, 'candidate-adoption.json'), json({ schema_version: '0.1', id, source_dir: rel, circuit_sha256: inputHash, placement_recomputed: false }))
+    c.current = { id, dir: out, status: 'RENDERED' }
+    c.validatedCandidateId = null
+    return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: validation.status, placement_recomputed: false }
   }, 'EXECUTE', ['plan'])
+  reg('adopt_frozen_base', 'Adopt a saved standard-renderer base after byte-identical replay verification; full hard-gate validation remains explicitly unresolved. Use for immutable Operation IR overlays without placement or routing.', { required: ['candidate_dir', 'id'], properties: { candidate_dir: { type: 'string' }, id: { type: 'string' } } }, (i, c) => {
+    if (isAbsolute(i.candidate_dir)) throw new Error('candidate_dir must be relative to and inside the circuit input directory')
+    const inputRoot = realpathSync(c.circuitDir)
+    const source = realpathSync(resolve(inputRoot, i.candidate_dir))
+    const rel = relative(inputRoot, source)
+    if (!rel || rel === '..' || rel.startsWith('..' + sep)) throw new Error('candidate_dir must be relative to and inside the circuit input directory')
+    const inputHash = sha(json(readJson(join(c.circuitDir, 'circuit.json'))))
+    if (!existsSync(join(source, 'circuit.json')) || sha(json(readJson(join(source, 'circuit.json')))) !== inputHash) throw new Error('frozen base Circuit IR does not match the current circuit input')
+    for (const name of ['placement.json', 'layout.json', 'diagram.svg', 'preview.png'])
+      if (!existsSync(join(source, name))) throw new Error('frozen base is missing ' + name)
+    const replay = replayFrozenBase(source)
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(id)) throw new Error('candidate id must start with a letter and contain only letters, digits, _, - or .')
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + id)
+    const nested = relative(source, resolve(out))
+    if (!nested.startsWith('..')) throw new Error('candidate output cannot be inside its source directory')
+    mkdirSync(join(c.runDir, 'candidates'), { recursive: true })
+    cpSync(source, out, { recursive: true, errorOnExist: true })
+    writeFileSync(join(out, 'candidate-adoption.json'), json({ schema_version: '0.1', id, source_dir: rel, circuit_sha256: inputHash, base_layout_sha256: sha(json(replay.layout)), base_diagram_sha256: sha(replay.diagram), replay_verified: true, placement_recomputed: false, hard_gate_validation: 'not_run' }))
+    c.current = { id, dir: out, status: 'RENDERED', method: 'frozen' }
+    c.validatedCandidateId = null
+    return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: 'BLOCKED', replay_verified: true, placement_recomputed: false, routing_recomputed: false, unresolved: ['full hard-gate validation was not run on the imported base', 'base drawing requires independent visual review'] }
+  }, 'EXECUTE', ['plan'])
+  reg('adopt_direct_svg', 'Import a Claude/direct-drawing SVG into the standard candidate flow without changing its geometry. The SVG must be inside the circuit input directory, carry data-net and data-inst/data-bbox IDs, and pass the standard direct SVG checker against the current Circuit IR. Supply its matching PNG preview.', { required: ['svg', 'png', 'id', 'module'], properties: { svg: { type: 'string' }, png: { type: 'string' }, id: { type: 'string' }, module: { type: 'string' } } }, (i, c) => {
+    const inputRoot = realpathSync(c.circuitDir)
+    const inputFile = (p) => {
+      if (isAbsolute(p)) throw new Error('svg and png must be relative to circuit input directory')
+      const full = realpathSync(resolve(inputRoot, p)), rel = relative(inputRoot, full)
+      if (!rel || rel === '..' || rel.startsWith('..' + sep)) throw new Error('input path escapes circuit directory')
+      return full
+    }
+    const svgPath = inputFile(i.svg), pngPath = inputFile(i.png)
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(id)) throw new Error('candidate id must start with a letter and contain only letters, digits, _, - or .')
+    const irPath = join(c.circuitDir, 'circuit.json'), ir = readJson(irPath)
+    const mod = (ir.modules ?? []).find((m) => m.id === i.module)
+    if (!mod) throw new Error('unknown module ' + i.module)
+    const svgText = readFileSync(svgPath, 'utf8')
+    if (!/<svg\b/.test(svgText) || !/<g\b[^>]*data-net=/.test(svgText) || !/<g\b[^>]*data-inst=/.test(svgText)) throw new Error('SVG must expose data-net and data-inst groups')
+    const checkPath = join(ROOT, 'scripts/check-direct-svg.mjs')
+    const checked = spawnSync(process.execPath, [checkPath, svgPath, irPath, i.module], { encoding: 'utf8', timeout: 120000, maxBuffer: 16 << 20 })
+    const output = checked.stdout ?? ''
+    const errorCount = Number(output.match(/ERRORS:\s*(\d+)/)?.[1] ?? 1)
+    const errors = output.split(/\r?\n/).filter((line) => /^\s{2}\S/.test(line)).map((msg) => ({ kind: 'svg-check', ids: [], fix: 'source', msg: msg.trim() }))
+    if (checked.error || !output.includes('ERRORS:') || checked.status > 1 || errorCount) throw new Error('direct SVG checker rejected candidate: ' + (errors[0]?.msg ?? checked.stderr ?? output.slice(-500)))
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + id)
+    mkdirSync(join(out, 'sheets'), { recursive: true })
+    const svgOut = join(out, 'sheets', 'base.svg'), pngOut = join(out, 'sheets', 'base.png')
+    copyFileSync(svgPath, svgOut); copyFileSync(pngPath, pngOut); copyFileSync(pngPath, join(out, 'preview.png')); copyFileSync(irPath, join(out, 'circuit.json'))
+    const viewBox = svgText.match(/viewBox="\s*(-?[\d.]+)[ ,]+(-?[\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)\s*"/)
+    const width = Number(viewBox?.[3] ?? svgText.match(/\bwidth="([\d.]+)/)?.[1] ?? 0), height = Number(viewBox?.[4] ?? svgText.match(/\bheight="([\d.]+)/)?.[1] ?? 0)
+    if (!(width > 0 && height > 0)) throw new Error('SVG has no usable dimensions')
+    const spec = { schema: 'imported-direct-svg/0.1', module: i.module, candidate_id: id, sheets: [{ id: 'base', size: [width, height] }] }
+    const previewHash = sha(readFileSync(pngOut))
+    writeFileSync(join(out, 'spec.json'), json(spec))
+    writeFileSync(join(out, 'draw-result.json'), json({ status: 'RENDERED', method: 'direct-svg-import', candidate_id: id, errors_total: 0, errors: [], not_checked: ['geometry originated outside drawing-spec renderer'], checkers: { 'check-direct-svg': 0 }, preview_sha256: previewHash, sheets: [{ id: 'base', svg: svgOut, png: pngOut, width, height }] }))
+    writeFileSync(join(out, 'manifest.json'), json({ schema_version: '0.1', method: 'direct-svg-import', module: i.module, circuit_sha256: sha(json(ir)), source_svg_sha256: sha(readFileSync(svgPath)), source_png_sha256: previewHash, geometry_modified: false, placement_recomputed: false, routing_recomputed: false }))
+    c.current = { id, dir: out, status: 'RENDERED', method: 'direct' }
+    c.validatedCandidateId = null
+    return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: 'PASS', checker: 'check-direct-svg', geometry_modified: false, placement_recomputed: false, routing_recomputed: false, not_checked: ['geometry originated outside drawing-spec renderer'] }
+  }, 'EXECUTE', ['plan', 'direct'])
+  reg('adopt_direct_sheets', 'Import a complete multi-sheet Claude/direct-drawing module into the standard candidate flow without changing its geometry. Every sheet must be inside the circuit input directory; sheets are checked together for complete Circuit IR Net coverage using the bundle/xbus checker. Supply each matching PNG preview.', { required: ['sheets', 'id', 'module'], properties: { sheets: { type: 'array' }, id: { type: 'string' }, module: { type: 'string' } } }, (i, c) => {
+    const inputRoot = realpathSync(c.circuitDir)
+    const inputFile = (p) => {
+      if (typeof p !== 'string' || isAbsolute(p)) throw new Error('sheet svg/png paths must be relative to circuit input directory')
+      const full = realpathSync(resolve(inputRoot, p)), rel = relative(inputRoot, full)
+      if (!rel || rel === '..' || rel.startsWith('..' + sep)) throw new Error('input path escapes circuit directory')
+      return full
+    }
+    if (!Array.isArray(i.sheets) || !i.sheets.length) throw new Error('at least one sheet is required')
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(id)) throw new Error('candidate id must start with a letter and contain only letters, digits, _, - or .')
+    const irPath = join(c.circuitDir, 'circuit.json'), ir = readJson(irPath)
+    const mod = (ir.modules ?? []).find((m) => m.id === i.module)
+    if (!mod) throw new Error('unknown module ' + i.module)
+    const ids = new Set()
+    const inputs = i.sheets.map((sheet) => {
+      if (!sheet || typeof sheet !== 'object' || typeof sheet.id !== 'string' || !sheet.id.trim()) throw new Error('each sheet requires a non-empty id, svg, png')
+      const sheetId = safeId(sheet.id)
+      if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(sheetId) || ids.has(sheetId)) throw new Error('sheet ids must be unique and contain only letters, digits, _, - or .')
+      ids.add(sheetId)
+      const svgPath = inputFile(sheet.svg), pngPath = inputFile(sheet.png), svgText = readFileSync(svgPath, 'utf8')
+      if (!/<svg\b/.test(svgText) || !/<g\b[^>]*data-inst=/.test(svgText)) throw new Error('each SVG must expose instance geometry: ' + sheetId)
+      const viewBox = svgText.match(/viewBox="\s*(-?[\d.]+)[ ,]+(-?[\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)\s*"/)
+      const width = Number(viewBox?.[3] ?? svgText.match(/\bwidth="([\d.]+)/)?.[1] ?? 0), height = Number(viewBox?.[4] ?? svgText.match(/\bheight="([\d.]+)/)?.[1] ?? 0)
+      if (!(width > 0 && height > 0)) throw new Error('SVG has no usable dimensions: ' + sheetId)
+      return { id: sheetId, svgPath, pngPath, svgText, width, height }
+    })
+    const checkPath = join(ROOT, 'scripts/check-direct-bundles.mjs')
+    const checked = spawnSync(process.execPath, [checkPath, irPath, i.module, ...inputs.map((x) => x.svgPath)], { encoding: 'utf8', timeout: 120000, maxBuffer: 16 << 20 })
+    const output = checked.stdout ?? ''
+    const errorCount = Number(output.match(/ERRORS:\s*(\d+)/)?.[1] ?? 1)
+    if (checked.error || !output.includes('ERRORS:') || checked.status !== 0 || errorCount) throw new Error('multi-sheet direct checker rejected candidate: ' + (output.split(/\r?\n/).find((line) => /ERROR|FAIL/i.test(line)) ?? checked.stderr ?? output.slice(-500)))
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + id)
+    mkdirSync(join(out, 'sheets'), { recursive: true })
+    const saved = inputs.map((sheet) => {
+      const svg = join(out, 'sheets', sheet.id + '.svg'), png = join(out, 'sheets', sheet.id + '.png')
+      copyFileSync(sheet.svgPath, svg); copyFileSync(sheet.pngPath, png)
+      return { id: sheet.id, svg, png, width: sheet.width, height: sheet.height }
+    })
+    const previewWidth = Math.min(1600, Math.max(...saved.map((s) => s.width)))
+    const panels = saved.map((s) => ({ ...s, scale: previewWidth / s.width, panelHeight: 34 + s.height * (previewWidth / s.width) }))
+    const previewHeight = panels.reduce((sum, s) => sum + s.panelHeight + 16, 0)
+    let y = 0, body = ''
+    for (const sheet of panels) {
+      const bytes = readFileSync(sheet.png)
+      body += `<text x="16" y="${y + 22}" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="#20334d">${sheet.id}</text>`
+      body += `<image x="0" y="${y + 34}" width="${previewWidth}" height="${sheet.height * sheet.scale}" preserveAspectRatio="none" href="data:image/png;base64,${bytes.toString('base64')}"/>`
+      y += sheet.panelHeight + 16
+    }
+    const previewSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${previewWidth} ${previewHeight}" width="${previewWidth}" height="${previewHeight}"><rect width="100%" height="100%" fill="#eef1f5"/>${body}</svg>`
+    writeFileSync(join(out, 'preview.png'), new Resvg(previewSvg, { fitTo: { mode: 'width', value: previewWidth } }).render().asPng())
+    copyFileSync(irPath, join(out, 'circuit.json'))
+    const spec = { schema: 'imported-direct-svg/0.2', module: i.module, candidate_id: id, sheets: saved.map((s) => ({ id: s.id, size: [s.width, s.height] })) }
+    const previewHash = sha(readFileSync(join(out, 'preview.png')))
+    writeFileSync(join(out, 'spec.json'), json(spec))
+    writeFileSync(join(out, 'draw-result.json'), json({ status: 'RENDERED', method: 'direct-svg-import', candidate_id: id, errors_total: 0, errors: [], not_checked: ['visual quality beyond the independent image review', 'geometry originated outside drawing-spec renderer'], checkers: { 'check-direct-bundles': 0 }, preview_sha256: previewHash, sheets: saved }))
+    writeFileSync(join(out, 'manifest.json'), json({ schema_version: '0.1', method: 'direct-svg-import', module: i.module, circuit_sha256: sha(json(ir)), source_sheet_sha256: Object.fromEntries(inputs.map((s) => [s.id, sha(readFileSync(s.svgPath))])), geometry_modified: false, placement_recomputed: false, routing_recomputed: false, checker: 'check-direct-bundles', checker_output: output.trim() }))
+    c.current = { id, dir: out, status: 'RENDERED', method: 'direct' }
+    c.validatedCandidateId = null
+    return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: 'PASS', checker: 'check-direct-bundles', sheets: saved.map(({ id: sheetId }) => sheetId), geometry_modified: false, placement_recomputed: false, routing_recomputed: false, not_checked: ['visual quality beyond the independent image review', 'geometry originated outside drawing-spec renderer'] }
+  }, 'EXECUTE', ['plan', 'direct'])
   reg('validate', 'Machine validation summary and preview hash of the current candidate.', { properties: {} }, (_, c) => {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
-    if (c.current.method === 'direct') return directValidation(c.current)
+    if (c.current.method === 'direct') { c.validatedCandidateId = c.current.id; return directValidation(c.current) }
+    if (c.current.method === 'frozen') {
+      const base = replayFrozenBase(c.current.dir)
+      c.validatedCandidateId = c.current.id
+      return { status: 'OK', candidate_id: c.current.id, validation_status: 'BLOCKED', must_fail: [], unresolved: ['full hard-gate validation was not run on this imported historical base', 'base drawing requires independent visual review'], replay_verified: true, base_layout_sha256: sha(json(base.layout)), base_diagram_sha256: sha(base.diagram), preview_sha256: existsSync(join(c.current.dir, 'preview.png')) ? sha(readFileSync(join(c.current.dir, 'preview.png'))) : null }
+    }
     const v = readJson(join(c.current.dir, 'validation.json'))
+    c.validatedCandidateId = c.current.id
     const png = join(c.current.dir, 'preview.png')
     return { status: 'OK', candidate_id: c.current.id, validation_status: v.status, must_fail: v.rule_results.filter((r) => r.severity === 'MUST' && r.status === 'FAIL').map((r) => r.rule_id), unresolved: v.unresolved ?? [], preview_sha256: existsSync(png) ? sha(readFileSync(png)) : null }
   }, 'REVIEW')
+  reg('operation_overlay', 'Compile a model/simulator trace using explicit Circuit IR ID bindings and render an event view over the saved candidate drawing. Call after validate. Reusing the operation id reuses one cached Operation IR; every overlay preserves the saved direct SVG/spec or routed layout without placement/routing.', { required: ['trace', 'bindings', 'id'], properties: { trace: { type: 'string' }, bindings: { type: 'string' }, id: { type: 'string' }, event_id: { type: 'string' } } }, (i, c) => {
+    if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
+    if (c.validatedCandidateId !== c.current.id) return { status: 'REFUSED', reason: 'validate the current candidate before generating an operation overlay' }
+    const inputPath = (p) => {
+      if (isAbsolute(p)) throw new Error('trace and bindings must be relative to circuit input directory')
+      const full = resolve(c.circuitDir, p), rel = relative(resolve(c.circuitDir), full)
+      if (!rel || rel === '..' || rel.startsWith('..' + sep)) throw new Error('input path escapes circuit directory')
+      if (!existsSync(full)) throw new Error('input file not found: ' + p)
+      return full
+    }
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(id)) throw new Error('operation id must start with a letter and contain only letters, digits, _ or -')
+    const eventId = i.event_id ? safeId(i.event_id) : null
+    if (eventId && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(eventId)) throw new Error('event id must start with a letter and contain only letters, digits, _ or -')
+    const root = join(c.current.dir, 'operation-overlays')
+    mkdirSync(root, { recursive: true })
+    const ir = join(root, id + '.operation-ir.json')
+    const sourceFile = join(root, id + '.operation-source.json')
+    const out = join(root, id + (eventId ? '-' + eventId : ''))
+    const tracePath = inputPath(i.trace), bindingsPath = inputPath(i.bindings)
+    const source = { trace: i.trace, trace_sha256: sha(readFileSync(tracePath)), bindings: i.bindings, bindings_sha256: sha(readFileSync(bindingsPath)) }
+    if (existsSync(ir) || existsSync(sourceFile)) {
+      if (!existsSync(ir) || !existsSync(sourceFile)) throw new Error('incomplete cached Operation IR source')
+      if (JSON.stringify(readJson(sourceFile)) !== JSON.stringify(source)) throw new Error('operation id already uses different trace or bindings; choose a new id')
+    } else {
+      // Compile against the exact current input; direct candidates carry the
+      // same Circuit IR snapshot for the overlay provenance check.
+      compileOperationIR(c.circuitDir, tracePath, bindingsPath, ir)
+      writeFileSync(sourceFile, json(source), { flag: 'wx' })
+    }
+    if (c.current.method === 'direct') generateFrozenDirectOverlay(c.current.dir, out, ir, eventId)
+    else generateFrozenOverlay(c.current.dir, out, ir, eventId)
+    const manifest = readJson(join(out, 'manifest.json'))
+    return { status: 'OK', candidate_id: c.current.id, operation_ir: ir, overlay_dir: out, selected_event_id: manifest.selected_event_id ?? null, base_geometry_hash: manifest.base_geometry_hash ?? manifest.base_layout_hash, placement_recomputed: false }
+  })
   reg('read_diagnostic', 'Structured failure of the current candidate (errors, routing_failure).', { properties: {} }, (_, c) => {
     if (!c.current) return { status: 'REFUSED', reason: 'no executed candidate' }
     if (c.current.method === 'direct') { const d = readJson(join(c.current.dir, 'draw-result.json')); return { status: 'OK', candidate_id: c.current.id, result_status: d.errors_total ? 'FAIL' : 'RENDERED', errors: d.errors.slice(0, 40), by_kind: d.by_kind ?? {} } }

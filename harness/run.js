@@ -1,4 +1,5 @@
 import { automatic, makeView, hierarchy, markOperationNets, timing } from './hierarchy.js'
+import { operationPathColors } from './operation-presentation.js'
 import { viewer } from './viewer.js'
 import { expandedFiles } from './expanded.js'
 import { pipelineReport } from './pipeline.js'
@@ -15,6 +16,7 @@ import {
 import { join } from 'node:path'
 import {
   inspect,
+  project,
   hash,
   json,
   check,
@@ -24,7 +26,8 @@ import {
 } from './model.js'
 import { evaluate } from './quality.js'
 import { font, segments } from './layout.js'
-import { svg, png, overlay, ink, accent } from './render.js'
+import { routeControlOverlay } from './layout.js'
+import { svg, png, overlay, render, ink, accent } from './render.js'
 import { recognize } from './structure.js'
 import { judge, overall, summary, measureAll } from './rules.js'
 import { planView, parseView } from './view.js'
@@ -492,6 +495,95 @@ export function generate(dir, out, operationFile, placement, viewText) {
   }
   writeRun(out, files)
   return JSON.parse(files['validation.json']).status
+}
+
+// Render an Operation IR over an immutable saved base run. This path reads the
+// committed placement/layout and never invokes the automatic placer or router.
+export function generateFrozenOverlay(baseDir, outDir, operationFile, eventId = null) {
+  check(!existsSync(outDir), 'output exists: ' + outDir)
+  const opIr = JSON.parse(readFileSync(operationFile, 'utf8'))
+  validate('operation_ir', opIr)
+  const frozen = replayFrozenBase(baseDir, opIr.module_id)
+  const { circuit, placement, moduleId, moduleScoped, layout, diagram, top, drawn, layoutHash, diagramHash } = frozen
+  check(opIr.circuit_revision === circuit.revision && opIr.circuit_hash === hash(json(circuit)), 'Operation IR circuit provenance mismatch')
+  if (opIr.base_layout_hash) check(opIr.base_layout_hash === layoutHash, 'Operation IR layout provenance mismatch')
+  if (opIr.base_diagram_hash) check(opIr.base_diagram_hash === diagramHash, 'Operation IR base diagram provenance mismatch')
+  const selectedEventIndex = eventId === null ? -1 : opIr.events.findIndex((e) => e.id === eventId)
+  check(eventId === null || selectedEventIndex >= 0, 'unknown Operation IR event ' + eventId)
+  const selectedEvents = eventId === null ? opIr.events : [opIr.events[selectedEventIndex]]
+  const pathColors = operationPathColors(opIr.events.flatMap((event) => (event.path_groups ?? []).map((group) => group.id)))
+  const requestedControl = [...new Set(selectedEvents.flatMap((e) => e.control_net_refs))]
+  // Automatic placement intentionally persists no input coordinates. Recover
+  // the final centers from the frozen layout so a control-net overlay can be
+  // routed around the saved geometry without invoking placement again.
+  const frozenCenters = Object.fromEntries(
+    Object.entries(layout.node_rects).map(([id, r]) => [id, [r.x + r.w / 2, r.y + r.h / 2]]),
+  )
+  const modulePlacement = moduleScoped
+    ? { centers: frozenCenters, pins: placement.modules?.[moduleId]?.pins ?? {} }
+    : { ...placement, centers: { ...frozenCenters, ...placement.centers } }
+  const controlRoutes = routeControlOverlay(top, layout, modulePlacement, requestedControl)
+  const overlayLayout = { ...layout, control_routes: controlRoutes }
+  const overlayOp = {
+    schema_version: '0.1', id: opIr.id, operation: opIr.id,
+    base_layout_hash: layoutHash,
+    steps: selectedEvents.map((e, i) => ({
+      id: e.id,
+      net_refs: [...new Set([...e.net_refs, ...e.control_net_refs])],
+      predecessors: eventId === null ? e.predecessors : [],
+      text: e.label || e.kind,
+      ...(e.time !== undefined ? { time: e.time } : {}),
+      sequence: eventId === null ? i + 1 : selectedEventIndex + 1,
+      instance_refs: e.instance_refs,
+      port_refs: e.port_refs,
+      ...(e.net_states?.length ? { net_states: e.net_states } : {}),
+      control_net_refs: e.control_net_refs,
+      ...(e.path_groups?.length ? { path_groups: e.path_groups } : {}),
+      states: e.states,
+      resource_states: e.resource_states,
+    })),
+  }
+  const overlaySvg = overlay(drawn, overlayLayout, overlayOp, layoutHash, top, pathColors)
+  mkdirSync(outDir, { recursive: true })
+  writeFileSync(join(outDir, 'operation-ir.json'), json(opIr), { flag: 'wx' })
+  writeFileSync(join(outDir, 'overlay.svg'), overlaySvg, { flag: 'wx' })
+  writeFileSync(join(outDir, 'overlay.png'), png(overlaySvg), { flag: 'wx' })
+  writeFileSync(join(outDir, 'manifest.json'), json({
+    schema_version: '0.1', mode: 'frozen-overlay', circuit_hash: opIr.circuit_hash,
+    base_layout_hash: layoutHash, base_diagram_hash: diagramHash,
+    operation_ir_hash: hash(json(opIr)), overlay_hash: hash(overlaySvg), module_id: moduleId,
+    ...(eventId !== null ? { selected_event_id: eventId } : {}),
+    ...(opIr.provenance ? { provenance: opIr.provenance } : {}),
+    geometry_modified: false, placement_recomputed: false, routing_recomputed: false,
+    temporary_control_routes: controlRoutes.map((r) => r.net_id),
+    view: viewOf(baseDir) ?? null,
+  }), { flag: 'wx' })
+  return 'PASS'
+}
+
+// Validate that a saved standard-renderer base can be replayed byte-for-byte
+// without running placement or routing. Agent Core uses this when adopting a
+// frozen base whose full hard-gate validation is not available.
+export function replayFrozenBase(baseDir, requestedModuleId = null) {
+  const circuit = read(baseDir, 'circuit.json')
+  const rootLayout = read(baseDir, 'layout.json')
+  const placement = read(baseDir, 'placement.json')
+  const moduleId = requestedModuleId ?? circuit.top_module_id
+  const moduleScoped = moduleId !== circuit.top_module_id
+  const module = circuit.modules.find((m) => m.id === moduleId)
+  check(module, 'Operation IR module missing from Circuit IR: ' + moduleId)
+  const modulePrefix = 'modules/m-' + Buffer.from(moduleId).toString('hex')
+  const layout = moduleScoped ? read(baseDir, modulePrefix + '.layout.json') : rootLayout
+  const diagram = readFileSync(join(baseDir, moduleScoped ? modulePrefix + '.svg' : 'diagram.svg'), 'utf8')
+  const layoutHash = hash(json(layout))
+  const diagramHash = hash(diagram)
+  const spec = moduleScoped ? { mode: 'detail', expand: [] } : parseView(viewOf(baseDir))
+  const source = moduleScoped ? project(module) : inspect(circuit, placement)
+  const top = planView(circuit, source, spec)
+  const drawn = render(top, layout)
+  const reconstructed = svg(drawn)
+  check(reconstructed === diagram, 'saved base cannot be replayed exactly; regenerate base with this renderer')
+  return { circuit, placement, moduleId, moduleScoped, layout, diagram, top, drawn, layoutHash, diagramHash }
 }
 export function verify(dir) {
   const files = build(dir)

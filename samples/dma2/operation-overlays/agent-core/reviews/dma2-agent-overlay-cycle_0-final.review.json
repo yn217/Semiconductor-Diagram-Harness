@@ -1,0 +1,41 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-agent-overlay",
+  "event_id": "cycle_0-final",
+  "preview_sha256": "070130483421116e86a02516909cd28f8312b9b8e3449f5a9fedfacd699b8e9e",
+  "verdict": "approve",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "yes",
+      "from": "Stream 0 (256 to 128)",
+      "to": "Write cmd (4 x 176)"
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "yes"
+    },
+    {
+      "id": "q4",
+      "answer": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "where": "Bottom annotation banner 'dma2-write-pair-lock / Transfer steps'",
+      "issue": "The event/state text block is visually separated from the diagram (placed well below the frame) and is linked to the highlighted route only by matching the orange color and the repeated numeral '1' on the badges; there is no leader line or pointer connecting the text to the specific nodes (Stream 0, Write RR, Write cmd).",
+      "severity": "minor",
+      "request": "Add a short connector/leader line or arrow from the annotation box to the first badge (Stream 0) so the state text is unambiguously tied to the highlighted path, especially useful if multiple numbered steps are shown in future revisions."
+    },
+    {
+      "where": "Orange vertical segment between Stream 0 and Write RR (around x≈990, crossing the Retire0→Done0 '16' line)",
+      "issue": "The highlighted route crosses an unrelated gray bus line without a junction dot; this is explained by the legend ('Crossing: no join') but relies on the viewer remembering/reading the legend text rather than being self-evident at the crossing point itself.",
+      "severity": "minor",
+      "request": "Consider a small visual gap/jump (hop) in the crossed gray line at that intersection, or a slightly offset routing, so the non-junction crossing is unambiguous even without consulting the legend."
+    }
+  ]
+}

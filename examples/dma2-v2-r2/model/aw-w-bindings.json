@@ -1,0 +1,29 @@
+{
+  "module_id": "DMA2V2",
+  "instances": {
+    "arbitration": "aw_arb",
+    "order_queue": "w_ord",
+    "write_mux": "w_mux"
+  },
+  "nets": {
+    "aw_ch0": "aw0",
+    "aw_ch1": "aw1",
+    "aw_master": "m_aw",
+    "aw_grant_ch0": "awg0",
+    "aw_grant_ch1": "awg1",
+    "order_queue_push": "awpush",
+    "order_queue_channel": "gch",
+    "w_select": "wsel",
+    "w_last": "wlast",
+    "w_ch0": "w0",
+    "w_ch1": "w1",
+    "w_master": "m_w"
+  },
+  "ports": {
+    "aw_arb_output": "aw_arb.o",
+    "master_aw": "@.m_aw",
+    "order_queue_output": "w_ord.out",
+    "write_mux_output": "w_mux.o",
+    "master_w": "@.m_w"
+  }
+}

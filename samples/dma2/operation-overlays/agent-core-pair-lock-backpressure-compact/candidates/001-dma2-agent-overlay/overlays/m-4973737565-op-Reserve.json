@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1",
+  "id": "Reserve",
+  "operation": "Reserve",
+  "base_layout_hash": "f16f7daa7e37da11f98463ca1b4255caec635942257e9fcb623851755e3b1092",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "map"
+      ],
+      "text": "Check slots",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "slot"
+      ],
+      "text": "Allocate",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "dst"
+      ],
+      "text": "Keep destination",
+      "predecessors": [
+        "s2"
+      ]
+    },
+    {
+      "id": "s4",
+      "net_refs": [
+        "src"
+      ],
+      "text": "Form read",
+      "predecessors": [
+        "s3"
+      ]
+    }
+  ]
+}

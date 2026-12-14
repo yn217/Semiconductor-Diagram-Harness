@@ -1,0 +1,48 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-agent-overlay",
+  "event_id": "cycle_0-final2",
+  "preview_sha256": "247b097bea8a907634b3fe51404752625aeae10c8c79f778c24188b799586ea5",
+  "verdict": "approve",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "yes",
+      "from": "Stream 0 (256 to 128)",
+      "to": "Write cmd (4 x 176)",
+      "width": 176
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "yes"
+    },
+    {
+      "id": "q4",
+      "answer": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "where": "Orange '1' badge on Write RR box vs. the caption panel below the diagram ('dma2-write-pair-lock / Transfer steps ... 1 W pair 1/2 ch0 @ 0 ...')",
+      "issue": "The step annotation is separated from the diagram by whitespace with no leader line connecting the numbered badge to its explanatory text; association relies solely on matching the small number '1'.",
+      "severity": "minor",
+      "request": "Add a short leader line/connector or place the annotation text inside or directly adjacent to the diagram frame so the link to the badge is unambiguous."
+    },
+    {
+      "where": "Vertical orange segment running from Stream 0 down to Write RR (around x≈990)",
+      "issue": "This highlighted segment crosses several dimmed lines (e.g., the Retire 0→Done 0 gray run and nearby green R ID→Stream runs) with only color as the differentiator; while the legend defines 'crossing = no join', the crossings are visually dense in that column.",
+      "severity": "minor",
+      "request": "Add small line breaks/gaps (hop-overs) at crossing points for the highlighted route, or route the orange segment slightly further right to avoid stacking on top of unrelated wires, to make the active path unmistakable at a glance."
+    },
+    {
+      "where": "Bottom state-annotation line ('1 W pair 1/2 ch0 @ 0 / Write RR.grant=ch0 Write RR.lock=true Write RR.beats_left=1 Write RR.wait=ch1 Write cmd.level=1')",
+      "issue": "Multiple signal/state fields are concatenated in one dense run-on line in small font, slowing quick scanning.",
+      "severity": "minor",
+      "request": "Break the state fields into separate short lines or a small table so each signal=value pair is individually scannable."
+    }
+  ]
+}

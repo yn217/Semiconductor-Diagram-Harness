@@ -114,3 +114,8 @@ node --test tests/*.test.js
 
 
 - [25-structural-layout-quality](docs/25-structural-layout-quality.md) — MAC/L2画像レビューに基づく構造認識・配置改善（優先）
+## Operation IR runtime (preview)
+
+Generic model traces can be compiled to Operation IR and rendered over an immutable saved layout. See [docs/41-operation-ir-runtime.md](docs/41-operation-ir-runtime.md) for the trace/binding format and current limits.
+
+DMA2 overlays are generated from the saved Agent Core base; all five cycle outputs retain the same layout and diagram hashes, with geometry, placement, and routing unchanged. An isolated image-only Codex CLI review approved the refreshed cycle 1 overlay. The review record is saved alongside the sample. This visual approval does not establish trace-model correctness or a live model-driven Agent Core execution.

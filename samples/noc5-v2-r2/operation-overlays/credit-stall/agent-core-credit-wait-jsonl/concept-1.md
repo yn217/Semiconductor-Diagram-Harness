@@ -1,0 +1,1 @@
+Use the standard CLI-rendered NOC5 candidate as the immutable base; do not place or route it again. Emit five states from the bounded credit reference model.

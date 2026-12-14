@@ -1,0 +1,167 @@
+{
+  "schema_version": "0.1",
+  "kind": "agent",
+  "method": "direct",
+  "circuit_dir": "examples/l2c-v2-r4",
+  "model": {
+    "name": "fixture",
+    "real_ai": false,
+    "reported": [],
+    "effort": "cli-default"
+  },
+  "real_ai": false,
+  "human_interventions": 0,
+  "budget": {
+    "max_iterations": 1,
+    "max_candidates": 6,
+    "time_ms": 900000,
+    "max_fixes_per_cause": 2
+  },
+  "limits": {
+    "max_model_calls": 10,
+    "time_ms": 900000
+  },
+  "model_calls": [
+    {
+      "n": 1,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 2,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 3,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 4,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 5,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 6,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    }
+  ],
+  "errors": [],
+  "subagents": [],
+  "steps": [
+    {
+      "step": 1,
+      "state_before": "CONCEPT",
+      "tool": "read_circuit",
+      "state_after": "CONCEPT",
+      "input_sha256": "281b7c01620e8fb653852b0b793254fdd79612c0a5a650ee56cec2c93948376a",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 2,
+      "state_before": "CONCEPT",
+      "tool": "write_concept",
+      "state_after": "CONCEPT",
+      "input_sha256": "a5f0296d83e3b1cee65446b0509192e0e32ac59ac2887fe50390a0d0d397e514",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 3,
+      "state_before": "CONCEPT",
+      "tool": "adopt_direct_sheets",
+      "state_after": "EXECUTE",
+      "input_sha256": "786853e25ac0868a7e54b925be07cc6a28cb1b305ecf0d98b39976626c2fe669",
+      "tool_status": "RENDERED",
+      "candidate_id": "l2c-r4-base",
+      "verdict": "PASS"
+    },
+    {
+      "step": 4,
+      "state_before": "EXECUTE",
+      "tool": "validate",
+      "state_after": "REVIEW",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": "l2c-r4-base",
+      "verdict": "PASS"
+    },
+    {
+      "step": 5,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "4c3bcb78ea13fa7a6d2148b933f725ab0dc549815bf76326df2efee78e031e7c",
+      "tool_status": "OK",
+      "candidate_id": "l2c-r4-base",
+      "verdict": null
+    },
+    {
+      "step": 6,
+      "state_before": "REVIEW",
+      "tool": "finish",
+      "state_after": "DIAGNOSE",
+      "input_sha256": "ce830f4941e5d7f6aae24e8d68a70e081f4f2bdec3a28dc82f595a482a3d3094",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    }
+  ],
+  "candidates": [
+    {
+      "id": "l2c-r4-base",
+      "dir": "samples\\l2c-v2-r4-operation-agent\\agent-core-cli-run\\candidates\\001-l2c-r4-base"
+    }
+  ],
+  "verdict": "BLOCKED",
+  "reasons": [
+    "independent review NOT_CHECKED (no independent review supplied)",
+    "model from fixture (not an AI result)"
+  ],
+  "task": {
+    "lastCause": null,
+    "state": "BLOCKED",
+    "iterations": 1,
+    "candidates": [
+      "l2c-r4-base"
+    ],
+    "fixes": {},
+    "elapsed_ms": 5628,
+    "budget": {
+      "max_iterations": 1,
+      "max_candidates": 6,
+      "time_ms": 900000,
+      "max_fixes_per_cause": 2
+    }
+  },
+  "tool_calls": 6,
+  "duration_ms": 5626,
+  "best_candidate": "l2c-r4-base",
+  "independent_review": {
+    "status": "NOT_CHECKED",
+    "reason": "no independent review supplied"
+  },
+  "final_state": "BLOCKED"
+}

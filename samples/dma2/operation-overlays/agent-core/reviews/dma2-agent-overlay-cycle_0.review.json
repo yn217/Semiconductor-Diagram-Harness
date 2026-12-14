@@ -1,0 +1,45 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-agent-overlay",
+  "event_id": "cycle_0",
+  "preview_sha256": "14628894860e86254ec8acc939ef311ad51c122e297f94cf626f1fe623087600",
+  "verdict": "changes",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "no"
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "no"
+    },
+    {
+      "id": "q4",
+      "answer": "no"
+    }
+  ],
+  "findings": [
+    {
+      "where": "Orange highlighted segment extending right from 'Stream 0' node (badge '1') around x=970,y=245",
+      "issue": "The highlighted active route begins at Stream 0 but terminates abruptly in empty space, not connecting to any downstream node (e.g., Write RR or Done 0). The viewer cannot visually trace this segment to a destination.",
+      "severity": "MUST",
+      "request": "Extend the highlighted path continuously through the actual signal path (e.g., down through the 176-bit bus to Write RR) so the full source-to-destination route is traceable in one continuous highlighted line, or remove this dangling stub if it is not part of the active route."
+    },
+    {
+      "where": "Bottom annotation box 'dma2-write-pair-lock / Transfer steps: 1 W pair 1/2 ch0 @ 0 ...'",
+      "issue": "The step/state annotation is placed far below the diagram with no leader line, arrow, or bounding box connecting it to the specific highlighted node(s) (Write RR / Write cmd). Association relies solely on matching the numeral '1' badge, which is not a strong visual link.",
+      "severity": "major",
+      "request": "Add a connector line or pointer from the annotation text box to the specific badge/node it describes (e.g., Write RR), or place the annotation closer to the relevant highlighted element."
+    },
+    {
+      "where": "Badges labeled '1' appear independently on Stream 0, Write RR, and Write cmd, with the Stream 0 segment disconnected from the Write RR/Write cmd segment",
+      "issue": "Two disjoint orange-highlighted fragments share the same step number '1', making it ambiguous whether they represent one continuous active route or two separate, unrelated highlights.",
+      "severity": "major",
+      "request": "Either join the two highlighted fragments into a single continuous path, or use distinct sub-labels (e.g., 1a/1b) with a brief note clarifying they are parts of the same transfer step."
+    }
+  ]
+}

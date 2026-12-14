@@ -62,4 +62,3 @@ Repetition:
 - IRREGULAR register [awsp, arsp]
 
 Feedback: 0 data back edges, 11 control back edges, 2 cycles.
-

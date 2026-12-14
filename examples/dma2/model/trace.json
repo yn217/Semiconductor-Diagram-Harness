@@ -1,0 +1,150 @@
+{
+  "id": "dma2-write-pair-lock",
+  "timebase": "model-cycle",
+  "provenance": {
+    "kind": "reference_model",
+    "tool": "dma2-write-pair-reference-model",
+    "version": "1.1.0",
+    "tool_sha256": "bd69a6caa5b9b587a84c346c397826466e2cf186cf4d307c8bf755c36588f9d8",
+    "scenario": "channel 0 and channel 1 contend; the two-beat grant is held through pair completion"
+  },
+  "events": [
+    {
+      "id": "cycle_0",
+      "time": 0,
+      "kind": "pair_hold",
+      "instances": [
+        "write_arbiter",
+        "stream0",
+        "write_command_fifo"
+      ],
+      "signals": [
+        "channel0_pair",
+        "write_command"
+      ],
+      "resource_states": [
+        {
+          "instance": "write_arbiter",
+          "values": {
+            "grant": "ch0",
+            "lock": true,
+            "beats_left": 1,
+            "wait": "ch1"
+          }
+        },
+        {
+          "instance": "write_command_fifo",
+          "values": {
+            "level": 1
+          }
+        }
+      ],
+      "label": "W pair 1/2 ch0"
+    },
+    {
+      "id": "cycle_1",
+      "time": 1,
+      "kind": "pair_release",
+      "instances": [
+        "write_arbiter",
+        "stream0",
+        "write_command_fifo"
+      ],
+      "signals": [
+        "channel0_pair",
+        "write_command"
+      ],
+      "resource_states": [
+        {
+          "instance": "write_arbiter",
+          "values": {
+            "grant": "ch0",
+            "lock": false,
+            "beats_left": 0,
+            "wait": "ch1"
+          }
+        },
+        {
+          "instance": "write_command_fifo",
+          "values": {
+            "level": 1
+          }
+        }
+      ],
+      "predecessors": [
+        "cycle_0"
+      ],
+      "label": "W pair 2/2 ch0"
+    },
+    {
+      "id": "cycle_2",
+      "time": 2,
+      "kind": "pair_hold",
+      "instances": [
+        "write_arbiter",
+        "stream1",
+        "write_command_fifo"
+      ],
+      "signals": [
+        "channel1_pair",
+        "write_command"
+      ],
+      "resource_states": [
+        {
+          "instance": "write_arbiter",
+          "values": {
+            "grant": "ch1",
+            "lock": true,
+            "beats_left": 1,
+            "wait": "none"
+          }
+        },
+        {
+          "instance": "write_command_fifo",
+          "values": {
+            "level": 1
+          }
+        }
+      ],
+      "predecessors": [
+        "cycle_1"
+      ],
+      "label": "W pair 1/2 ch1"
+    },
+    {
+      "id": "cycle_3",
+      "time": 3,
+      "kind": "pair_release",
+      "instances": [
+        "write_arbiter",
+        "stream1",
+        "write_command_fifo"
+      ],
+      "signals": [
+        "channel1_pair",
+        "write_command"
+      ],
+      "resource_states": [
+        {
+          "instance": "write_arbiter",
+          "values": {
+            "grant": "ch1",
+            "lock": false,
+            "beats_left": 0,
+            "wait": "none"
+          }
+        },
+        {
+          "instance": "write_command_fifo",
+          "values": {
+            "level": 1
+          }
+        }
+      ],
+      "predecessors": [
+        "cycle_2"
+      ],
+      "label": "W pair 2/2 ch1"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "generated_date": "2026-12-14",
+  "operation_ir_commit": "1dcb5b183bd37493c0757b9caaba263bc5ed63ee",
+  "claude_direct_drawing_commit": "e6e00e583a7669d163561ed958c24ac6d43a5ecc",
+  "circuit_sha256": "3bc395dbd3e753e6141606582008bea6e83247ab5409b8556b9be8e2828ea503",
+  "claude_direct_svg_sha256": "549b956689a4df660ace41e6df92b2ca8f1f528fe2d36de2cb4e61c5ccc05ae5",
+  "claude_direct_png_sha256": "2f766919150dd2847b50ce23c75c7d5a9444467053d0447aa06bbeafa498ed72",
+  "model": "fixture",
+  "real_ai": false,
+  "provenance": "reference_model",
+  "agent_core_verdict": "BLOCKED",
+  "candidate_adopted": false,
+  "successful_operation_overlay_steps": 0,
+  "failure_stage": "adopt_direct_svg",
+  "failure": "direct SVG checker rejected candidate: page budget top.svg: 1330x1260 units -> 200.6x190 mm on 277x190 mm (fill 72%), smallest text 12 units \"doorbell, HEAD\" = 5.1 pt",
+  "follow_on_calls": "validate and all five operation_overlay calls refused because no candidate was adopted",
+  "no_checker_bypass": true,
+  "issue": "https://github.com/yn217/Semiconductor-Diagram-Harness/issues/49",
+  "claude_standalone_checker": {
+    "command": "node scripts/check-direct-svg.mjs examples/dma2-v2-r2/direct/top.svg examples/dma2-v2-r2/circuit.json DMA2V2",
+    "result": "ERRORS: 0",
+    "explicit_not_checked": "visual quality (label/text overlap, readability)",
+    "limitation": "checks raw SVG font-size >= 12 units; does not calculate fit-to-page effective point size"
+  },
+  "status": "superseded_historical_worktree_finding",
+  "superseded_by": {
+    "branch": "harness-v0.12-view",
+    "branch_commit": "217d4b733cde0b0202d10448a6122ba69862f0f5",
+    "direct_drawing_commit": "14787dc471758bf199bdb156a07e5b17bbba32f0",
+    "direct_svg_sha256": "bca2fe65e773fbfbfe99d8b0df1159d6f218f8b9808ccb0c25a76dc4716e132f",
+    "replay_evidence": "current-replay.json",
+    "issue_disposition": "closed as stale/unplanned"
+  }
+}

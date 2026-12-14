@@ -87,6 +87,3 @@ const lh = legend(c, 36, 1010)
   'r_dmx, b_dmx: responses are routed to the channel by ID bit 4. Widths: AR/AW 66, R 136, W 145, B 7.',
   'Not drawn (control, in the IR): arv0/1, awv0/1, wv0/1 (valid), bz0/1 (busy); see the declared omissions in the SVG.'].forEach((t, i) => c.text(36, 1010 + lh + 34 + i * 20, t, { size: 12.5, bold: i === 0 }))
 writeFileSync(new URL('./top.svg', import.meta.url), c.done())
-
-
-

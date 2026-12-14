@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.2",
+  "id": "noc5-west-to-east-transit",
+  "circuit_revision": "NOC5-1",
+  "circuit_hash": "1b169cbefb7bb8107f6a7fa7c2d09ed5170dba6b5747e93985521f9b6afc05d6",
+  "module_id": "NOC5",
+  "provenance": {
+    "kind": "authored",
+    "tool": "examples/noc5/operations.json",
+    "scenario": "Transit",
+    "artifact_sha256": "35e6bdeb3b8cd3e174d517e91afa45b744f4180e2d2efbe3e002543c2249a699"
+  },
+  "timebase": "unspecified",
+  "events": [
+    {
+      "id": "receive",
+      "kind": "operation_step",
+      "instance_refs": [],
+      "net_refs": [
+        "rxW"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [],
+      "resource_states": [],
+      "label": "Receive VC0"
+    },
+    {
+      "id": "select_east",
+      "kind": "operation_step",
+      "instance_refs": [],
+      "net_refs": [
+        "headW"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "receive"
+      ],
+      "resource_states": [],
+      "label": "Win east"
+    },
+    {
+      "id": "crossbar_east",
+      "kind": "operation_step",
+      "instance_refs": [],
+      "net_refs": [
+        "outE"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "select_east"
+      ],
+      "resource_states": [],
+      "label": "Cross W to E"
+    },
+    {
+      "id": "launch_east",
+      "kind": "operation_step",
+      "instance_refs": [],
+      "net_refs": [
+        "txE"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "crossbar_east"
+      ],
+      "resource_states": [],
+      "label": "Launch"
+    }
+  ]
+}

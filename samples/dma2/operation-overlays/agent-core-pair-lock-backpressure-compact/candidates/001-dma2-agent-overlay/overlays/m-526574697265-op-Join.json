@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1",
+  "id": "Join",
+  "operation": "Join",
+  "base_layout_hash": "c693e11683a6f5a42d4b7e7a61424666a2bd4c86470fbd78ff6e6d5a694abbdb",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "ack"
+      ],
+      "text": "Identify half",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "update"
+      ],
+      "text": "Mark beat",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "mask"
+      ],
+      "text": "Check pair",
+      "predecessors": [
+        "s2"
+      ]
+    },
+    {
+      "id": "s4",
+      "net_refs": [
+        "cookie"
+      ],
+      "text": "Last slot of descriptor",
+      "predecessors": [
+        "s3"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 import { netFamilies } from './families.js'
-import { overlayObstacles, reserveArrow, reserveAll, wireHighlight } from './arrows.js'
 import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
 import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel, textDx, boxDetail, detailNotes } from './layout.js'
 import { check, validate } from './model.js'
 import { arrowPolicy } from './view.js'
+import { operationNetColor, operationPathColor, operationSharedPathColor } from './operation-presentation.js'
 
 export const ink = '#20344a',
   accent = '#c54b09'
@@ -30,6 +30,32 @@ function box({ x, y, w, h }, fill, attrs = '') {
 }
 function text(x, y, s, size = 12, anchor = 'middle', color = ink) {
   return `<text x="${x}" y="${y + size * 0.34}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${esc(s)}</text>`
+}
+function wrapCaption(value, maxWidth, size) {
+  const rows = []
+  let row = ''
+  for (const word of String(value).split(/\s+/).filter(Boolean)) {
+    if (width(word, size) > maxWidth) {
+      if (row) rows.push(row)
+      row = ''
+      let part = ''
+      for (const char of word) {
+        if (part && width(part + char, size) > maxWidth) {
+          rows.push(part)
+          part = char
+        } else part += char
+      }
+      row = part
+      continue
+    }
+    const next = row ? row + ' ' + word : word
+    if (row && width(next, size) > maxWidth) {
+      rows.push(row)
+      row = word
+    } else row = next
+  }
+  if (row || !rows.length) rows.push(row)
+  return rows
 }
 // RT-005: a white band under each wire, drawn in route order, so a wire that
 // crosses an earlier one visibly interrupts it (no join). Ends are trimmed
@@ -317,11 +343,11 @@ export function render(top, l) {
   if (cores.length) s += '<g class="bundle-mark">' + cores.join('') + '</g>'
   return { base: s + '</g>', frame }
 }
-export function svg({ base, frame }, layer = '', extra = 0) {
+export function svg({ base, frame }, layer = '', extra = 0, topExtra = 0) {
   const { x, y, w, h } = frame
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - 10} ${y - 10} ${w + 20} ${h + 20 + extra}" font-family="${font}, Meiryo, Noto Sans CJK JP, sans-serif">` +
-    box({ x: x - 10, y: y - 10, w: w + 20, h: h + 20 + extra }, 'white') +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - 10} ${y - 10 - topExtra} ${w + 20} ${h + 20 + extra + topExtra}" font-family="${font}, Meiryo, Noto Sans CJK JP, sans-serif">` +
+    box({ x: x - 10, y: y - 10 - topExtra, w: w + 20, h: h + 20 + extra + topExtra }, 'white') +
     base +
     layer +
     '</svg>'
@@ -337,83 +363,197 @@ export function png(source) {
 }
 // OVL-002 / OP-002 / OP-009 (2026-12 revision).
 export const OVERLAY = { base: 0.3, baseText: 0.78, arrow: 0.82, wire: 0.45, text: 1 }
-export function overlay(view, l, op, digest, top) {
+function compactStateValues(values, limit = 4) {
+  const entries = Object.entries(values ?? {})
+  const priority = ['occupancy', 'fifo_occupancy', 'fifo_level', 'credit', 'grant', 'owner', 'lock', 'beat_index', 'beats_remaining', 'waiting', 'full', 'ready']
+  const ordered = [...priority.flatMap((key) => entries.filter(([name]) => name === key)), ...entries.filter(([key]) => !priority.includes(key))]
+  const shown = ordered.slice(0, limit).map(([key, value]) => `${key}=${value}`)
+  if (entries.length > limit) shown.push(`+${entries.length - limit}`)
+  return shown.join(', ')
+}
+function hiddenBoundaryOverlayPoint(ref, step, layout, module) {
+  const endpointRef = (endpoint) => {
+    const instance = endpoint.instance_id
+    return instance == null ? `@.${endpoint.port_id}`
+      : instance.startsWith('boundary_') ? `@.${instance.slice('boundary_'.length)}`
+        : `${instance}.${endpoint.port_id}`
+  }
+  for (const netId of step.control_net_refs ?? []) {
+    const net = module.nets.find((item) => item.id === netId)
+    if (!net) continue
+    const routes = (layout.control_routes ?? []).filter((route) => route.net_id === netId)
+    if (endpointRef(net.source) === ref && routes[0]?.points?.length) return routes[0].points[0]
+    const route = routes.find((candidate) => endpointRef(candidate.sink) === ref)
+    if (route?.points?.length) return route.points.at(-1)
+  }
+  return null
+}
+export function overlay(view, l, op, digest, top, pathColors = null) {
   validate('overlay', op)
   check(op.base_layout_hash === digest, 'stale layout hash')
   const used = new Set(),
     steps = new Set()
-  const blocked = overlayObstacles(l)
-  const reserved = reserveAll(l)
-  const { x, y, w, h } = view.frame
-  let layer =
-    '<g id="operation">' +
-    text(
-      x + 10,
-      y + h + 17,
-      op.operation + '  /  Transfer steps',
-      14,
-      'start',
-      accent,
-    )
-  check(
-    width(op.operation + '  /  Transfer steps', 14) < w - 20,
-    'operation title too long',
-  )
+  const allRoutes = [...l.routes, ...(l.control_routes ?? [])]
+  const controlRoutes = new Set(l.control_routes ?? [])
+  const drawnRoutes = new Set()
+  const instanceSteps = new Map()
+  const instanceStatuses = new Map()
+  const portSteps = new Map()
+  const instanceLabels = new Map((top.instances ?? []).map((instance) => [instance.id, instance.label ?? instance.id]))
   for (const [i, step] of op.steps.entries()) {
+    const sequence = step.sequence ?? i + 1
+    const refs = [...new Set([...(step.instance_refs ?? []), ...(step.resource_states ?? []).map((r) => r.instance_ref)])]
+    // One sequence marker at the event's leading resource is enough: full
+    // highlighted Nets and arrowheads show the rest of the connected path.
+    for (const ref of refs.slice(0, 1)) {
+      const steps = instanceSteps.get(ref) ?? []
+      steps.push(sequence)
+      instanceSteps.set(ref, steps)
+    }
+    for (const ref of step.port_refs ?? []) {
+      const [instance, port] = ref.startsWith('@.')
+        ? [`boundary_${ref.slice(2)}`, ref.slice(2)]
+        : [ref.slice(0, ref.lastIndexOf('.')), ref.slice(ref.lastIndexOf('.') + 1)]
+      check(instance && port, 'invalid Operation IR port reference ' + ref)
+      const point = l.port_positions?.[`${instance}.${port}`] ?? hiddenBoundaryOverlayPoint(ref, step, l, top)
+      check(point, 'unknown or hidden Operation IR port ' + ref)
+      const entry = portSteps.get(ref) ?? { point, sequences: [] }
+      entry.sequences.push(sequence)
+      portSteps.set(ref, entry)
+    }
+    for (const state of step.resource_states ?? []) {
+      if (!state.status) continue
+      const states = instanceStatuses.get(state.instance_ref) ?? []
+      states.push({ sequence, status: state.status, detail: state.status_detail })
+      instanceStatuses.set(state.instance_ref, states)
+    }
+  }
+  const { x, y, w, h } = view.frame
+  const statusNames = {
+    stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-wait': 'CREDIT WAIT', 'credit-return': 'CREDIT RETURN',
+    resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
+  }
+  // The SVG renderer's font metrics are narrower than the fallback fonts used
+  // in PNG previews. Keep a generous side margin so long status text cannot
+  // bleed past the panel/viewBox edge.
+  const captionWidthLimit = Math.max(20, Math.min(w - 80, 520))
+  const captionGroups = []
+  for (const [i, step] of op.steps.entries()) {
+    const sequence = step.sequence ?? i + 1
+    const when = step.time === undefined ? '' : `  @ ${step.time}`
+    const order = op.steps.length > 1 ? `STEP ${sequence} OF ${op.steps.length}` : `STEP ${sequence}`
+    const segments = [`${order} · EVENT ${step.id}${when} · ${step.text || step.id}`]
+    const eventState = Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`).join(' · ')
+    if (eventState) segments.push(`State: ${eventState}`)
+    segments.push(...(step.resource_states ?? []).flatMap((r) => {
+      const resource = instanceLabels.get(r.instance_ref) ?? r.instance_ref
+      const status = r.status ? statusNames[r.status] : null
+      const values = compactStateValues(r.values)
+      return [`${resource}: ${[status, values].filter(Boolean).join(' · ')}`]
+    }))
+    const lines = segments.flatMap((segment) => wrapCaption(segment, captionWidthLimit, 10))
+    for (const group of step.path_groups ?? []) lines.push(...wrapCaption(`PATH ${group.id} · ${group.label}${group.transaction_id ? ` · TX ${group.transaction_id}` : ''}`, captionWidthLimit, 10))
+    captionGroups.push({ id: step.id, lines })
+  }
+  const allCaptionLines = captionGroups.flatMap((group) => group.lines.map((line) => ({ id: group.id, line })))
+  const visibleCaptionLines = allCaptionLines.slice(0, 10)
+  if (allCaptionLines.length > visibleCaptionLines.length) visibleCaptionLines[visibleCaptionLines.length - 1] = { id: visibleCaptionLines.at(-1)?.id, line: 'Additional event details are retained in Operation IR.' }
+  const captionLineCount = 2 + visibleCaptionLines.length
+  const headerHeight = 24 + captionLineCount * 12
+  let layer = '<g id="operation">'
+  if (captionGroups.length) {
+    layer += box({ x: x + 10, y: y - headerHeight + 6, w: w - 20, h: headerHeight - 12 }, '#fff1de', 'class="op-state-panel" stroke="#c54b09" stroke-width="1.2" rx="6"')
+    layer += `<text class="op-caption-title" x="${x + 16}" y="${y - headerHeight + 21}" text-anchor="start" fill="${accent}" font-size="12" font-weight="700">${esc(op.operation + ' / Operation Overlay')}</text>`
+    layer += `<text x="${x + 16}" y="${y - headerHeight + 34}" text-anchor="start" fill="#566b7f" font-size="9">Solid=active / dashed=waiting or held / purple=control / dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready/resumed/selected</text>`
+    visibleCaptionLines.forEach(({ id, line }, index) => {
+      layer += `<g class="op-caption" data-event="${esc(id)}"><text x="${x + 16}" y="${y - headerHeight + 21 + (index + 2) * 12}" text-anchor="start" fill="${accent}" font-size="10" font-weight="${line.startsWith('STEP ') ? 700 : 400}">${esc(line)}</text></g>`
+    })
+  }
+  for (const [i, step] of op.steps.entries()) {
+    const sequence = step.sequence ?? i + 1
     check(
       !steps.has(step.id) && step.predecessors.every((p) => steps.has(p)),
       'step order ' + step.id,
     )
     steps.add(step.id)
-    const caption = i + 1 + '   ' + step.text
-    check(width(caption) < w - 30, 'caption too long ' + step.id)
-    layer += box(
-      { x: x + 10, y: y + h + 31 + i * 25, w: width(caption) + 10, h: 20 },
-      '#fff1de',
-    )
-    layer += text(x + 15, y + h + 41 + i * 25, caption, 12, 'start', accent)
     for (const ref of step.net_refs) {
       const [net, sink] = ref.split('@')
-      const paths = l.routes.filter(
+      const signalState = (step.net_states ?? []).find((state) => state.net_ref === net)
+      const paths = allRoutes.filter(
         (r) =>
           r.net_id === net &&
           (!sink ||
             (r.sink && r.sink.instance_id + '.' + r.sink.port_id === sink)),
       )
       check(
-        paths.length && !used.has(net),
-        'unknown, hidden or repeated net ' + ref,
+        paths.length,
+        'unknown or hidden net ' + ref,
       )
       used.add(net)
-      let badged = false
       for (const route of paths) {
+        const control = controlRoutes.has(route)
+        const pathGroups = op.steps.flatMap((event) => event.path_groups ?? []).filter((group) => [...(group.net_refs ?? []), ...(group.control_net_refs ?? [])].includes(net))
+        const pathGroupIds = [...new Set(pathGroups.map((group) => group.id))]
+        const pathGroup = pathGroupIds.length === 1 ? pathGroups[0] : null
+        const routeColor = control ? '#8a4a9f'
+          : pathGroupIds.length > 1 ? operationSharedPathColor(pathGroupIds, pathColors)
+            : pathGroup ? (pathColors?.[pathGroup.id] ?? operationPathColor(pathGroup.id)) : operationNetColor(net)
+        const routeLine = (points, stroke, end = false) => {
+          const halo = line(points, stroke + 4, 'white', end)
+          const stateAttrs = signalState ? ` data-net-state="${esc(signalState.status)}"${signalState.status !== 'active' ? ' stroke-dasharray="7 5"' : ''}` : ''
+          let rendered = line(points, stroke, routeColor, end).replace('<polyline points=', `<polyline class="op-active" data-net="${esc(net)}"${pathGroup ? ` data-path-group="${esc(pathGroup.id)}"` : ''}${pathGroupIds.length ? ` data-path-groups="${esc(pathGroupIds.join(','))}"` : ''}${stateAttrs} points=`)
+          if (control) rendered = rendered.replace('<polyline class="op-active"', '<polyline class="op-active" data-control="1" stroke-dasharray="7 5"')
+          return halo + rendered
+        }
+        const routeKey = route.net_id + '@' + (route.sink ? route.sink.instance_id + '.' + route.sink.port_id : '')
+        if (drawnRoutes.has(routeKey)) continue
+        drawnRoutes.add(routeKey)
         // A short branch of a net whose other route already carries the
         // step badge is highlighted without a second badge.
-        const arrow =
-          (reserved.size === l.routes.length
-            ? reserved.get(route)
-            : reserveArrow(route, blocked)) ?? wireHighlight(route, blocked) ?? (badged ? { wire: true, badge: null } : null)
-        check(arrow, 'no overlay clearance ' + ref + ' (' + op.operation + ')')
-        badged = true
-        if (arrow.wire) {
-          layer += `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${line(route.points, route.stroke + 4, accent, false)}</g>`
-          if (arrow.badge) {
-            const [u, v] = arrow.badge
-            layer += `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` + text(u, v, i + 1, 10, 'middle', 'white')
-          }
-          continue
-        }
-        const tag = `class="op-arrow" data-net="${net}" data-off="${arrow.off}" opacity="${OVERLAY.arrow}"`
-        if (arrow.trunk)
-          layer += `<g ${tag.replace(arrow.off, arrow.trunk.off)}>${line([arrow.trunk.start, arrow.trunk.end], 6, accent)}</g>`
-        const { start, end } = arrow,
-          [u, v] = start
-        layer +=
-          `<g ${tag}>${line([start, end], 6, accent)}</g>` +
-          `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
-          text(u, v, i + 1, 10, 'middle', 'white')
+        const [lastA, lastB] = route.points.slice(-2)
+        const lastLength = Math.abs(lastB[0] - lastA[0]) + Math.abs(lastB[1] - lastA[1])
+        const routeWidth = control ? 2.5 : Math.min(3.5, Math.max(2.5, route.stroke + 1.25))
+        layer += `<g class="op-arrow op-full-route" data-net="${net}" data-off="0" opacity="${OVERLAY.arrow}">${routeLine(route.points, routeWidth, lastLength >= 10)}</g>`
       }
     }
+  }
+  for (const [instanceId, stepNumbers] of instanceSteps) {
+    const r = l.node_rects[instanceId]
+    check(r, 'unknown overlay instance ' + instanceId)
+    const label = stepNumbers.join(',')
+    const badgeWidth = Math.max(16, width(label, 9) + 8)
+    const cx = r.x + r.w + badgeWidth / 2 + 2
+    const cy = r.y - 7
+    layer += `<g class="op-state" data-instance="${instanceId}" data-steps="${stepNumbers.join(',')}" data-placement="outside-upper-right"><rect x="${cx - badgeWidth / 2}" y="${cy - 8}" width="${badgeWidth}" height="16" rx="8" fill="${accent}"/>` + text(cx, cy, label, 9, 'middle', 'white') + '</g>'
+  }
+  for (const [instanceId, states] of instanceStatuses) {
+    const r = l.node_rects[instanceId]
+    check(r, 'unknown Operation IR resource-state instance ' + instanceId)
+    const state = states.at(-1)
+    const fill = state.status === 'stall' || state.status === 'backpressure' ? '#b53b36'
+      : state.status === 'credit-wait' ? '#8a5e24'
+        : state.status === 'credit-return' ? '#c17a1a' : state.status === 'full' ? '#6e4b94' : '#26735f'
+    const label = [statusNames[state.status], state.detail].filter(Boolean).join(' ')
+    layer += `<g class="op-resource-status" data-instance="${esc(instanceId)}" data-status="${esc(state.status)}" data-step="${state.sequence}" data-placement="outside-upper-left"><title>${esc(label)}</title><circle cx="${r.x + 7}" cy="${r.y - 7}" r="4.5" fill="${fill}" stroke="white" stroke-width="1.25"/></g>`
+  }
+  for (const [portId, { point, sequences }] of portSteps) {
+    const [px, py] = point
+    const instanceId = portId.startsWith('@.') ? `boundary_${portId.slice(2)}` : portId.slice(0, portId.lastIndexOf('.'))
+    const rect = l.node_rects[instanceId]
+    let mx = px, my = py
+    if (rect) {
+      const sides = [
+        { distance: Math.abs(px - rect.x), x: rect.x - 9, y: py, edgeX: rect.x, edgeY: py },
+        { distance: Math.abs(px - (rect.x + rect.w)), x: rect.x + rect.w + 9, y: py, edgeX: rect.x + rect.w, edgeY: py },
+        { distance: Math.abs(py - rect.y), x: px, y: rect.y - 9, edgeX: px, edgeY: rect.y },
+        { distance: Math.abs(py - (rect.y + rect.h)), x: px, y: rect.y + rect.h + 9, edgeX: px, edgeY: rect.y + rect.h },
+      ].sort((a, b) => a.distance - b.distance)
+      if (sides[0].distance <= 12) {
+        mx = sides[0].x; my = sides[0].y
+        layer += `<line class="op-port-leader" data-port="${esc(portId)}" x1="${sides[0].edgeX}" y1="${sides[0].edgeY}" x2="${mx}" y2="${my}" stroke="#c54b09" stroke-width="1.4"/>`
+      }
+    }
+    layer += `<g class="op-port-marker" data-port="${esc(portId)}" data-steps="${sequences.join(',')}"><title>${esc(portId)} · step ${sequences.join(',')}</title><circle cx="${mx}" cy="${my}" r="4" fill="white" fill-opacity="0.88" stroke="#c54b09" stroke-width="1.8"/><circle cx="${mx}" cy="${my}" r="1.2" fill="#c54b09"/></g>`
   }
   // Keep the exact base markup and style only the standalone operation SVG.
   const traces = [...used]
@@ -431,9 +571,5 @@ export function overlay(view, l, op, digest, top) {
     `<style>#base rect,#base polyline,#base path,#base circle{opacity:${OVERLAY.base}}#base text{opacity:${OVERLAY.baseText}}` +
     traces +
     '</style>'
-  return svg(
-    { ...view, base: style + view.base },
-    layer + '</g>',
-    34 + 25 * op.steps.length,
-  )
+  return svg({ ...view, base: style + view.base }, layer + '</g>', 0, headerHeight)
 }
