@@ -1,4 +1,5 @@
-// Direct drawing of Chan (Method B), v12 compact floorplan. Two sheets, identical block positions and sizes:
+// Direct drawing of Chan (Method B). Two sheets. v13: chan-flow is drawn by flow.mjs (own placement, sized for its own pins); the F branches below
+// are legacy and unused (kept only so chan-data, approved by image hash, stays byte-identical). v12 description of the data sheet:
 //   chan-data.svg : datapath (data and address nets); mux/demux control pins carry flag stubs (wire on sheet 2)
 //   chan-flow.svg : flow control (every control net but the declared omissions) and the control blocks; mux data pins carry flag stubs (sheet 1)
 // PAGE BUDGET: the whole sheet incl. title, notes and legend is 1345 x 925 units = 277 x 190 mm at 7.0 pt for 12-unit text.
