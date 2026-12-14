@@ -85,3 +85,5 @@ NoC5 v2-r2 のCredit図では、問い C1 を「EastのCreditが不足すると�
 既存のQFRにある保持率は、Circuit IRと、同じView内の候補比較には従来どおり適用する。異なる目的の図では上記の必須事実が分母となる。この変更を提案する理由は、既存の標準データパス図に非表示のValid設問を与えたNoC5の独立レビューで、図の表示範囲と設問が一致していなかったため。先に意図を決めていれば、データパス図からはValidを別図へ参照し、制御図では必須にできる。
 
 既存の議論は [Issue #32](https://github.com/yn217/Semiconductor-Diagram-Harness/issues/32) と [Issue #34](https://github.com/yn217/Semiconductor-Diagram-Harness/issues/34)。レビューでは、必須事実を分母とする判定、Credit図で必要とした制御情報、3回路の分図の境界を確認する。
+
+[NoC5 Credit図のJSON例](analysis/noc5-credit-intent-example.json) は、必須端点と幅をIRに照合したレビュー用の部分例。配置・描画入力としての採用は承認後に検討する。
