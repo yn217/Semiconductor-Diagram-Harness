@@ -85,7 +85,7 @@ export function canvas(W, H) {
         for (let j = 0; j + 1 < p.length; j++) api.segs.push({ net, a: p[j], b: p[j + 1] })
         o.push(`<polyline class="wire" points="${p.map(q => q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}"${dash} stroke-linejoin="round"/>`)
         const a = p[p.length - 2], b = p[p.length - 1]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]]
-        const A = 11, W = 5
+        const [A, W] = api.arrow || [11, 5]
         const q1 = [b[0] - A * d[0] + W * n[0], b[1] - A * d[1] + W * n[1]], q2 = [b[0] - A * d[0] - W * n[0], b[1] - A * d[1] - W * n[1]]
         o.push(`<polygon class="arrow" data-tip="${b[0]},${b[1]}" points="${b.join(',')} ${q1.map(v => +v.toFixed(2)).join(',')} ${q2.map(v => +v.toFixed(2)).join(',')}" fill="${col}"/>`)
         for (let j = 0; j + 1 < p.length; j++) { const len = Math.abs(p[j + 1][0] - p[j][0]) + Math.abs(p[j + 1][1] - p[j][1]); if (!best || len > best.len) best = { len, a: p[j], b: p[j + 1] } }
