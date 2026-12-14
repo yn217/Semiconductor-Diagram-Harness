@@ -1,0 +1,68 @@
+[
+  {
+    "tool_calls": [
+      { "name": "read_circuit", "input": { "module": "NOC5" } },
+      { "name": "read_understanding", "input": {} },
+      { "name": "measure", "input": { "module": "NOC5" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "write_concept", "input": { "text": "Use the standard CLI-rendered NOC5 candidate as the immutable base; do not place or route it again. Emit five states from the bounded credit reference model." } }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "plan_patch",
+        "input": {
+          "candidate_id": "noc5-credit-overlay",
+          "reset": true,
+          "patch": {
+            "schema": "layout-plan/0.1",
+            "circuit_revision": "noc5v2-2",
+            "module": "NOC5",
+            "candidate_id": "noc5-credit-overlay",
+            "restart": "cold",
+            "strategy": "adopt-standard-cli-candidate",
+            "intent": "Preserve the generated candidate geometry while validating and adding evidence-backed operation overlays.",
+            "risk": "The source base is BLOCKED for unresolved quality rules and its image needs independent review.",
+            "blocks": {}
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "adopt_candidate", "input": { "candidate_dir": "candidate-base", "id": "noc5-credit-overlay" } }
+    ]
+  },
+  { "tool_calls": [{ "name": "validate", "input": {} }] },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/credit-stall-trace.json", "bindings": "model/credit-stall-bindings.json", "id": "credit-stall", "event_id": "vc0-stall-vc1-grant" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/credit-stall-trace.json", "bindings": "model/credit-stall-bindings.json", "id": "credit-stall", "event_id": "vc1-flit-through-east" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/credit-stall-trace.json", "bindings": "model/credit-stall-bindings.json", "id": "credit-stall", "event_id": "east-vc0-credit-return" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/credit-stall-trace.json", "bindings": "model/credit-stall-bindings.json", "id": "credit-stall", "event_id": "vc0-resumes" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/credit-stall-trace.json", "bindings": "model/credit-stall-bindings.json", "id": "credit-stall", "event_id": "vc0-flit-through-east" } }
+    ]
+  },
+  { "tool_calls": [{ "name": "finish", "input": { "summary": "Reused the exact saved base for five NoC operation states; source base quality remains blocked." } }] }
+]

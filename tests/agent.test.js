@@ -2,13 +2,14 @@
 // limits are enforced; no PASS without an independent review.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, existsSync, cpSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, existsSync, cpSync, writeFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { runAgent } from '../harness/agent/loop.js'
 import { fixtureModel } from '../harness/agent/model.js'
 import { Task, causeKey } from '../harness/agent/task.js'
 import { createRegistry } from '../harness/agent/tools.js'
+import { runOperationImageReviewer } from '../harness/agent/subagents.js'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'agent-'))
 const plan = JSON.parse(readFileSync('examples/afifo/plan-example.json'))
@@ -105,6 +106,82 @@ test('DMA2 Agent Core reuses routed layout and typed operation evidence', () => 
   assert.equal(manifest.placement_recomputed, false)
   assert.equal(manifest.selected_event_id, 'cycle_0')
   assert.ok(existsSync(join(overlay, 'overlay.png')))
+})
+
+test('NOC5 Agent Core adopts a generated base and emits stateful overlays without rerouting', () => {
+  const input = join(tmp(), 'noc5-input')
+  cpSync('examples/noc5-v2-r2', input, { recursive: true })
+  cpSync('samples/noc5-v2-r2/operation-overlays/credit-stall/base-run', join(input, 'candidate-base'), { recursive: true })
+  const sourceSvg = readFileSync(join(input, 'candidate-base/diagram.svg'), 'utf8')
+  const sourceLayout = readFileSync(join(input, 'candidate-base/layout.json'), 'utf8')
+  const out = join(tmp(), 'noc5-agent')
+  const imageReviewer = {
+    name: 'fixture-image-reviewer', real_ai: false,
+    complete: (_messages, _tools, options) => {
+      assert.equal(options.role, 'reviewer')
+      assert.deepEqual(readdirSync(options.sandbox_dir).sort(), ['preview.png', 'questions.json'])
+      return { text: JSON.stringify({ verdict: 'approve', answers: ['q1', 'q2', 'q3', 'q4'].map((id) => ({ id, answer: 'yes' })), findings: [] }), tool_calls: [] }
+    },
+  }
+  const result = runAgent(input, out, {
+    model: fixtureModel('examples/noc5-v2-r2/model/agent-operation-script.json'),
+    reviewerModel: imageReviewer,
+    readbackPath: join(input, 'no-readback-for-overlay-test.json'),
+    maxSteps: 12,
+    maxModelCalls: 20,
+  })
+  assert.equal(result.verdict, 'BLOCKED')
+  assert.equal(result.candidates.length, 1)
+  assert.ok(result.steps.some((s) => s.tool === 'finish' && s.tool_status === 'OK'))
+  const candidateDir = result.candidates[0].dir
+  assert.equal(readFileSync(join(candidateDir, 'diagram.svg'), 'utf8'), sourceSvg)
+  assert.equal(readFileSync(join(candidateDir, 'layout.json'), 'utf8'), sourceLayout)
+  const validation = result.steps.find((s) => s.tool === 'validate')
+  assert.equal(validation?.tool_status, 'OK')
+  const overlaySteps = result.steps.filter((s) => s.tool === 'operation_overlay')
+  assert.equal(overlaySteps.length, 5)
+  assert.ok(overlaySteps.every((s) => s.tool_status === 'OK'))
+  const independentReviews = result.subagents.filter((s) => s.role === 'operation_image_reviewer')
+  assert.equal(independentReviews.length, 5)
+  assert.ok(independentReviews.every((r) => r.verdict === 'approve' && r.inputs.length === 2))
+  const overlayRoot = join(candidateDir, 'operation-overlays')
+  const eventIds = ['vc0-stall-vc1-grant', 'vc1-flit-through-east', 'east-vc0-credit-return', 'vc0-resumes', 'vc0-flit-through-east']
+  let canonicalIr
+  for (const eventId of eventIds) {
+    const overlayDir = join(overlayRoot, 'credit-stall-' + eventId)
+    const manifest = JSON.parse(readFileSync(join(overlayDir, 'manifest.json')))
+    assert.equal(manifest.selected_event_id, eventId)
+    assert.equal(manifest.placement_recomputed, false)
+    assert.ok(existsSync(join(overlayDir, 'overlay.png')))
+    const eventIr = JSON.parse(readFileSync(join(overlayDir, 'operation-ir.json'), 'utf8'))
+    if (canonicalIr) assert.deepEqual(eventIr, canonicalIr)
+    else canonicalIr = eventIr
+  }
+  assert.deepEqual(JSON.parse(readFileSync(join(overlayRoot, 'credit-stall.operation-ir.json'), 'utf8')), canonicalIr)
+  assert.deepEqual(JSON.parse(readFileSync(join(overlayRoot, 'credit-stall.operation-source.json'), 'utf8')).trace, 'model/credit-stall-trace.json')
+  assert.equal(readFileSync(join(candidateDir, 'diagram.svg'), 'utf8'), sourceSvg)
+  assert.equal(readFileSync(join(candidateDir, 'layout.json'), 'utf8'), sourceLayout)
+})
+
+test('operation image reviewer receives only the overlay and neutral visual questions', () => {
+  const overlayDir = join('samples/noc5-v2-r2/operation-overlays/credit-stall', '02-vc1-transfer')
+  const out = tmp()
+  const rr = runOperationImageReviewer({
+    complete: (messages, _tools, options) => {
+      assert.deepEqual(readdirSync(options.sandbox_dir).sort(), ['preview.png', 'questions.json'])
+      assert.match(messages[0].content, /using only the image/)
+      return { text: JSON.stringify({
+        verdict: 'approve',
+        answers: ['q1', 'q2', 'q3', 'q4'].map((id) => ({ id, answer: 'yes' })),
+        findings: [],
+      }), tool_calls: [] }
+    },
+    candidateId: 'noc5-review-test', eventId: 'vc1-flit-through-east', overlayDir, outDir: out,
+  })
+  assert.equal(rr.review.verdict, 'approve')
+  assert.match(rr.review.preview_sha256, /^[0-9a-f]{64}$/)
+  assert.deepEqual(rr.inputs.excluded, ['Circuit IR', 'saved layout and routing data', 'Operation IR', 'trace and bindings', 'designer intent/messages'])
+  assert.ok(existsSync(rr.file))
 })
 
 test('over-limit fix for the same cause is refused, whatever the model calls it', () => {

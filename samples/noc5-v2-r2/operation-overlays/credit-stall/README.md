@@ -38,6 +38,19 @@ node harness/cli.js overlay $run (Join-Path $run 'vc1-transfer') (Join-Path $run
 node harness/cli.js overlay $run (Join-Path $run 'credit-return') (Join-Path $run 'operation-ir.json') --event east-vc0-credit-return
 ```
 
+To exercise the same trace through the standard Agent Core CLI without allowing it to re-place or re-route the base, copy the circuit and saved candidate under one input directory, then run the recorded tool script:
+
+```powershell
+$runTag = [guid]::NewGuid().ToString('N')
+$nocInput = Join-Path $env:TEMP "noc5-agent-input-$runTag"
+$nocAgent = Join-Path $env:TEMP "noc5-agent-run-$runTag"
+Copy-Item examples/noc5-v2-r2 $nocInput -Recurse
+Copy-Item samples/noc5-v2-r2/operation-overlays/credit-stall/base-run (Join-Path $nocInput 'candidate-base') -Recurse
+node harness/cli.js agent $nocInput $nocAgent --model fixture --script examples/noc5-v2-r2/model/agent-operation-script.json --max 1 --max-calls 12
+```
+
+The Agent Core `adopt_candidate` tool accepts only a candidate directory inside the circuit input tree whose Circuit IR matches the current input. It copies the candidate into the agent run, then validation and Operation IR rendering use those saved files. This path deliberately does not invoke the plan executor, placement or visible-net router. The reproducible fixture emits all five stall, transfer, credit-return and resume states from one cached Operation IR; the expected final verdict remains `BLOCKED` because the base's quality checks are unresolved and no independent image review is supplied.
+
 The current base generation reports `BLOCKED` because many quality rules remain unimplemented or lack inputs. It still produces the saved SVG/Layout used by the overlay. `placement.json` has automatic mode and no input centers; the overlay recovers final centers from the frozen Layout and reports `placement_recomputed: false`.
 
 ## Scope and limits

@@ -8,10 +8,10 @@ import { existsSync } from 'node:fs'
 import { Task } from './task.js'
 import { createRegistry } from './tools.js'
 import { independentReview } from '../orchestrator.js'
-import { toolAllowed, runReviewer } from './subagents.js'
+import { toolAllowed, runReviewer, runOperationImageReviewer } from './subagents.js'
 
 const DESIGNER_BRIEF = [
-  'You are the Designer. Draw the circuit with harness tools only. Order: read_circuit (also with {module} for detail), read_understanding, analyze (wiring facts before placing: connections, interface CANDIDATES you decide on, repeated sets with net-per-index mapping, hubs, feedback, congestion cuts when given {plan}; it never places or routes), measure (REAL box sizes w,h in px, symbol, margins; call it before planning and space boxes from these numbers: centre pitch >= w/2 + neighbour w/2 + gap, gap >= 40 plus free wire tracks of 8 px), write_concept, plan_patch (build the plan in SMALL steps: first {reset:true, patch:{schema,circuit_revision,module,strategy,intent,risk,blocks:{...}}}, then patches for relative, ports; one patch per reply, at most about 10 blocks per patch so the JSON stays short and balanced; use ONLY ids from read_circuit detail.plan_block_ids), write_plan with {} (uses the draft; or {plan} for a small plan), plan_apply, validate, then (if rejected/unroutable) read_diagnostic and write_plan again, or finish.',
+  'You are the Designer. Draw the circuit with harness tools only. Order: read_circuit (also with {module} for detail), read_understanding, analyze (wiring facts before placing: connections, interface CANDIDATES you decide on, repeated sets with net-per-index mapping, hubs, feedback, congestion cuts when given {plan}; it never places or routes), measure (REAL box sizes w,h in px, symbol, margins; call it before planning and space boxes from these numbers: centre pitch >= w/2 + neighbour w/2 + gap, gap >= 40 plus free wire tracks of 8 px), write_concept, plan_patch (build the plan in SMALL steps: first {reset:true, patch:{schema,circuit_revision,module,strategy,intent,risk,blocks:{...}}}, then patches for relative, ports; one patch per reply, at most about 10 blocks per patch so the JSON stays short and balanced; use ONLY ids from read_circuit detail.plan_block_ids), write_plan with {} (uses the draft; or {plan} for a small plan), then either plan_apply or adopt_candidate (reuse a previously generated standard-harness run inside the circuit directory when its Circuit IR matches, without re-placement or re-routing), validate, and finish.',
   'write_plan input: {plan, candidate_id}. plan = {schema:"layout-plan/0.1", circuit_revision, module (top), candidate_id, parent:null, restart:"cold", strategy, intent, risk, blocks:{<instance id or boundary_<port id>>:{x,y} centre px}, relative:[{a,rel:"left_of|right_of|above|below|aligned_x|aligned_y",b,gap}], ports:{"<inst>.<port>":{side:"left|right|top|bottom",order:0}}}. Never put nets, widths or hierarchy in a plan (rejected). Use the measure sizes; overlaps are REJECTED with ids. measure with {plan} gives pin positions for a draft plan.',
   'Keep every reply short (a few sentences of text, one or a few tool calls); a reply that takes too long is aborted and wastes budget.',
   'After validate, an independent reviewer (separate context, sees only the picture) may answer with findings; revise the plan accordingly or finish. Only the Coordinator issues the verdict.',
@@ -109,9 +109,31 @@ export function runAgent(circuitDir, out, opt = {}) {
         if (!gate.ok) result = { status: 'REFUSED', reason: gate.reason }
         else {
           result = registry.call(call.name, call.input, ctx)
-          if (call.name === 'plan_apply') {
+          if (call.name === 'plan_apply' || call.name === 'adopt_candidate') {
             if (result.status === 'RENDERED') { manifest.candidates.push({ id: result.candidate_id, dir: result.dir }); cands.push({ id: result.candidate_id, dir: result.dir, validation: null, review: null, reviewFile: null }) }
             else if (result.status !== 'REFUSED' && result.status !== 'ERROR') task.enter('DIAGNOSE', { routing_failure: result.routing_failure })
+          }
+          if (call.name === 'operation_overlay' && result.status === 'OK' && reviewerModel) {
+            const eventId = result.selected_event_id ?? 'all-events'
+            try {
+              const rr = runOperationImageReviewer({
+                complete: (m, t, o) => callModel('reviewer', reviewerModel, m, t, o),
+                candidateId: result.candidate_id, eventId, overlayDir: result.overlay_dir,
+                outDir: join(out, 'reviews', 'operations'),
+              })
+              result.independent_image_review = rr.review
+              result.image_review_file = rr.file
+              manifest.subagents.push({
+                role: 'operation_image_reviewer', candidate_id: result.candidate_id, event_id: eventId,
+                preview_sha256: rr.review.preview_sha256, inputs: rr.inputs.files,
+                prompt_sha256: rr.inputs.prompt_sha256, excluded: rr.inputs.excluded,
+                verdict: rr.review.verdict, findings: rr.review.findings,
+              })
+              notes.push('Independent image-only review for Operation Overlay ' + eventId + ': ' + rr.review.verdict + '. Findings: ' + JSON.stringify(rr.review.findings))
+            } catch (e) {
+              result.image_review_error = e.message
+              manifest.subagents.push({ role: 'operation_image_reviewer', candidate_id: result.candidate_id, event_id: eventId, error: e.message })
+            }
           }
           if (call.name === 'validate' && result.status === 'OK') {
             lastValidation = result
@@ -162,6 +184,12 @@ export function runAgent(circuitDir, out, opt = {}) {
       else if (lastValidation.unresolved.length) manifest.reasons.push(lastValidation.unresolved.length + ' MUST rules not checked')
       else verdict = 'PASS'
     }
+  }
+  const operationSteps = manifest.steps.filter((s) => s.tool === 'operation_overlay' && s.tool_status === 'OK')
+  const operationReviews = manifest.subagents.filter((s) => s.role === 'operation_image_reviewer')
+  if (reviewerModel && operationSteps.length && (operationReviews.length !== operationSteps.length || operationReviews.some((r) => r.verdict !== 'approve'))) {
+    manifest.reasons.push('operation overlay image-only review is missing or requested changes')
+    if (verdict === 'PASS') verdict = 'BLOCKED'
   }
   if (!model.real_ai) manifest.reasons.push('model from fixture (not an AI result)')
   manifest.verdict = verdict

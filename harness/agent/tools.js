@@ -1,12 +1,12 @@
 // Tool Registry: named tools with JSON input schemas wrapping existing
 // harness functions. Every call is logged (tool, input hash, output summary,
 // duration). Unknown tools and schema violations are refused, never thrown.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, realpathSync } from 'node:fs'
 import { join, resolve, relative, isAbsolute, sep } from 'node:path'
 import { createHash } from 'node:crypto'
 import { planApply } from '../planapi.js'
 import { measure } from '../measure.js'
-import { project } from '../model.js'
+import { project, json } from '../model.js'
 import { analyze, compact } from '../analyze.js'
 import { compileOperationIR } from '../operation-ir.js'
 import { generateFrozenOverlay } from '../run.js'
@@ -102,6 +102,37 @@ export function createRegistry() {
     const res = readJson(join(out, 'plan-result.json'))
     return { status: r.status, candidate_id: c.pending.id, dir: out, errors: (res.errors ?? []).slice(0, 8), routing_failure: res.routing_failure ?? null, metrics: res.metrics }
   }, 'EXECUTE')
+  reg('adopt_candidate', 'Adopt a previously rendered standard-harness run for validation and Operation IR overlays without rerunning placement or routing. Candidate must be inside the circuit input directory and contain the same Circuit IR.', { required: ['candidate_dir', 'id'], properties: { candidate_dir: { type: 'string' }, id: { type: 'string' } } }, (i, c) => {
+    if (isAbsolute(i.candidate_dir)) throw new Error('candidate_dir must be relative to and inside the circuit input directory')
+    const inputRoot = realpathSync(c.circuitDir)
+    const source = realpathSync(resolve(inputRoot, i.candidate_dir))
+    const rel = relative(inputRoot, source)
+    if (!rel || rel === '..' || rel.startsWith('..' + sep))
+      throw new Error('candidate_dir must be relative to and inside the circuit input directory')
+    const circuitFile = join(c.circuitDir, 'circuit.json')
+    const sourceCircuitFile = join(source, 'circuit.json')
+    if (!existsSync(sourceCircuitFile)) throw new Error('candidate has no circuit.json')
+    const inputHash = sha(json(readJson(circuitFile)))
+    const sourceHash = sha(json(readJson(sourceCircuitFile)))
+    if (sourceHash !== inputHash) throw new Error('candidate Circuit IR does not match the current circuit input')
+    for (const name of ['placement.json', 'layout.json', 'diagram.svg', 'preview.png', 'validation.json', 'manifest.json'])
+      if (!existsSync(join(source, name))) throw new Error('candidate is missing ' + name)
+    const layout = readJson(join(source, 'layout.json'))
+    if (!layout.node_rects || typeof layout.node_rects !== 'object') throw new Error('candidate layout has no saved node geometry')
+    const validation = readJson(join(source, 'validation.json'))
+    if (typeof validation.status !== 'string') throw new Error('candidate validation has no status')
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(id)) throw new Error('candidate id must start with a letter and contain only letters, digits, _, - or .')
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + id)
+    const nested = relative(source, resolve(out))
+    if (!nested.startsWith('..')) throw new Error('candidate output cannot be inside its source directory')
+    mkdirSync(join(c.runDir, 'candidates'), { recursive: true })
+    cpSync(source, out, { recursive: true, errorOnExist: true })
+    writeFileSync(join(out, 'candidate-adoption.json'), json({ schema_version: '0.1', id, source_dir: rel, circuit_sha256: inputHash, placement_recomputed: false }))
+    c.current = { id, dir: out, status: 'RENDERED' }
+    c.validatedCandidateId = null
+    return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: validation.status, placement_recomputed: false }
+  }, 'EXECUTE')
   reg('validate', 'Machine validation summary and preview hash of the current candidate.', { properties: {} }, (_, c) => {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
     const v = readJson(join(c.current.dir, 'validation.json'))
@@ -109,7 +140,7 @@ export function createRegistry() {
     c.validatedCandidateId = c.current.id
     return { status: 'OK', candidate_id: c.current.id, validation_status: v.status, must_fail: v.rule_results.filter((r) => r.severity === 'MUST' && r.status === 'FAIL').map((r) => r.rule_id), unresolved: v.unresolved ?? [], preview_sha256: existsSync(png) ? sha(readFileSync(png)) : null }
   }, 'REVIEW')
-  reg('operation_overlay', 'Compile a model/simulation trace with explicit Circuit IR bindings and render an Operation IR overlay over the current immutable candidate layout. Call only after validate, with trace and bindings JSON paths relative to the circuit input directory. Optionally select one event for a separate state image. Does not rerun placement.', { required: ['trace', 'bindings', 'id'], properties: { trace: { type: 'string' }, bindings: { type: 'string' }, id: { type: 'string' }, event_id: { type: 'string' } } }, (i, c) => {
+  reg('operation_overlay', 'Compile a model/simulation trace with explicit Circuit IR bindings and render an Operation IR overlay over the current immutable candidate layout. Call only after validate, with trace and bindings JSON paths relative to the circuit input directory. Reuse the same id for multiple event images from one trace; its compiled Operation IR is cached and the trace/bindings hashes must match. Does not rerun placement.', { required: ['trace', 'bindings', 'id'], properties: { trace: { type: 'string' }, bindings: { type: 'string' }, id: { type: 'string' }, event_id: { type: 'string' } } }, (i, c) => {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
     if (c.validatedCandidateId !== c.current.id) return { status: 'REFUSED', reason: 'validate the current candidate before generating an operation overlay' }
     const inputPath = (p) => {
@@ -126,15 +157,26 @@ export function createRegistry() {
     const root = join(c.current.dir, 'operation-overlays')
     mkdirSync(root, { recursive: true })
     const outputId = id + (eventId ? '-' + eventId : '')
-    const ir = join(root, outputId + '.operation-ir.json')
+    const ir = join(root, id + '.operation-ir.json')
+    const sourceFile = join(root, id + '.operation-source.json')
     const out = join(root, id + (eventId ? '-' + eventId : ''))
-    compileOperationIR(c.current.dir, inputPath(i.trace), inputPath(i.bindings), ir)
+    const tracePath = inputPath(i.trace), bindingsPath = inputPath(i.bindings)
+    const source = { trace: i.trace, trace_sha256: sha(readFileSync(tracePath)), bindings: i.bindings, bindings_sha256: sha(readFileSync(bindingsPath)) }
+    if (existsSync(ir) || existsSync(sourceFile)) {
+      if (!existsSync(ir) || !existsSync(sourceFile)) throw new Error('incomplete cached Operation IR source')
+      if (JSON.stringify(readJson(sourceFile)) !== JSON.stringify(source)) throw new Error('operation id already uses different trace or bindings; choose a new id')
+    } else {
+      compileOperationIR(c.current.dir, tracePath, bindingsPath, ir)
+      writeFileSync(sourceFile, json(source), { flag: 'wx' })
+    }
     generateFrozenOverlay(c.current.dir, out, ir, eventId)
     const manifest = readJson(join(out, 'manifest.json'))
     return { status: 'OK', candidate_id: c.current.id, operation_ir: ir, overlay_dir: out, selected_event_id: manifest.selected_event_id ?? null, base_layout_hash: manifest.base_layout_hash, overlay_png: join(out, 'overlay.png'), placement_recomputed: manifest.placement_recomputed }
   })
   reg('read_diagnostic', 'Structured failure of the current candidate (errors, routing_failure).', { properties: {} }, (_, c) => {
     if (!c.current) return { status: 'REFUSED', reason: 'no executed candidate' }
+    const adoption = join(c.current.dir, 'candidate-adoption.json')
+    if (existsSync(adoption)) return { status: 'OK', candidate_id: c.current.id, result_status: 'ADOPTED', source: readJson(adoption), errors: [], routing_failure: null }
     const r = readJson(join(c.current.dir, 'plan-result.json'))
     return { status: 'OK', candidate_id: c.current.id, result_status: r.status, errors: r.errors ?? [], routing_failure: r.routing_failure ?? null, must_fail: r.metrics?.must_fail ?? [] }
   }, 'DIAGNOSE')

@@ -42,6 +42,10 @@ The NOC5 r2 fixture now provides a stateful reference-model trace for W/VC0 cred
 
 After `validate` in an `agent` session, the Designer may call the `operation_overlay` tool with an `id`, a trace JSON path, and a bindings JSON path relative to the circuit input directory. An optional `event_id` creates one state image. The Coordinator writes the Operation IR and overlay below the current rendered candidate and returns the PNG path and base-layout hash. The tool is unavailable until a rendered candidate exists and refuses paths outside the circuit input directory. Traces remain optional: without simulator/model evidence, the Designer must not invent event states.
 
+For an already rendered run, `adopt_candidate` can seed the Agent Core execution. It accepts a relative candidate directory inside the circuit input tree only when the candidate's Circuit IR matches the current input and the saved geometry/render/validation files are present. It copies that run into the Agent Core output, where validation and overlays can run without plan execution, placement or visible-net rerouting. The NoC r2 fixture demonstrates this import path from the standard `agent` CLI. Repeated `operation_overlay` calls may use the same operation `id` to render multiple events from one cached Operation IR; the trace and binding file hashes must remain identical for that id.
+
+When an independent reviewer model is enabled, each successfully generated Operation Overlay is also sent to an image-only review context. That sandbox contains exactly `preview.png` and neutral visual questions; the reviewer receives no Circuit IR, layout, Operation IR, trace, bindings, or designer intent. A missing or non-approved Operation Overlay review prevents an otherwise eligible Agent Core run from returning `PASS`.
+
 The DMA2 fixture now exercises the standard Agent Core CLI end to end, not only the registry helper:
 
 ```powershell

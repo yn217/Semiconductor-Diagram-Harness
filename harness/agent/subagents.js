@@ -16,8 +16,8 @@ const sha = (b) => createHash('sha256').update(b).digest('hex')
 export const ROLES = {
   designer: {
     inputs: ['circuit IR via Tool Registry', 'understanding.md', 'reviewer findings (text only)'],
-    outputs: ['concept', 'layout plan'],
-    tools: ['read_circuit', 'read_understanding', 'analyze', 'measure', 'write_concept', 'plan_patch', 'write_plan', 'plan_apply', 'validate', 'operation_overlay', 'read_diagnostic', 'finish'],
+    outputs: ['concept', 'layout plan or adopted saved candidate'],
+    tools: ['read_circuit', 'read_understanding', 'analyze', 'measure', 'write_concept', 'plan_patch', 'write_plan', 'plan_apply', 'adopt_candidate', 'validate', 'operation_overlay', 'read_diagnostic', 'finish'],
   },
   reviewer: {
     inputs: ['preview.png', 'questions.json (question texts only)'],
@@ -134,6 +134,86 @@ export function runReviewer({ complete, candidateId, candidateDir, readbackPath,
       readback_correct: score.correct, readback_total: score.total, findings,
     }
     const file = join(outDir, candidateId + '.review.json')
+    writeFileSync(file, JSON.stringify(review, null, 2) + '\n')
+    return { review, file, inputs }
+  } finally {
+    rmSync(sandbox, { recursive: true, force: true })
+  }
+}
+
+const OPERATION_IMAGE_QUESTIONS = [
+  { id: 'q1', q: 'Can you follow the highlighted active route from its source to its destination in this image?' },
+  { id: 'q2', q: 'Does the dimmed base still show enough hardware structure to understand where that route belongs?' },
+  { id: 'q3', q: 'Are the event/time/state annotations readable and visually associated with the relevant route or resource?' },
+  { id: 'q4', q: 'Are crossings, overlap, clutter, or ambiguity low enough that a hardware designer can read this view?' },
+]
+
+function parseOperationImageReview(text) {
+  let value
+  try { value = JSON.parse(text) } catch { throw new Error('operation image review is not JSON') }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('operation image review is not an object')
+  if (!['approve', 'changes'].includes(value.verdict)) throw new Error('operation image review verdict must be approve or changes')
+  if (!Array.isArray(value.answers)) throw new Error('operation image review answers must be an array')
+  const ids = OPERATION_IMAGE_QUESTIONS.map((q) => q.id)
+  const seen = new Set()
+  for (const answer of value.answers) {
+    if (!answer || !ids.includes(answer.id) || seen.has(answer.id)) throw new Error('operation image review has an unknown or repeated question id')
+    if (!['yes', 'no', 'unclear'].includes(answer.answer)) throw new Error('operation image review answer must be yes, no or unclear')
+    seen.add(answer.id)
+  }
+  if (seen.size !== ids.length) throw new Error('operation image review must answer every question')
+  if (!Array.isArray(value.findings ?? [])) throw new Error('operation image review findings must be an array')
+  for (const finding of value.findings ?? [])
+    if (!finding || typeof finding.issue !== 'string' || !['MUST', 'major', 'minor'].includes(finding.severity)) throw new Error('operation image review finding needs issue and severity MUST|major|minor')
+  if (value.answers.some((answer) => answer.answer !== 'yes') && value.verdict !== 'changes')
+    throw new Error('operation image review cannot approve a view with a no or unclear answer')
+  return { verdict: value.verdict, answers: value.answers, findings: value.findings ?? [] }
+}
+
+// An independent, picture-only review of one generated Operation Overlay.
+// The reviewer is given neither Circuit IR nor trace, bindings, intent, or labels
+// beyond the neutral visual questions below.
+export function runOperationImageReviewer({ complete, candidateId, eventId, overlayDir, outDir }) {
+  const png = join(overlayDir, 'overlay.png')
+  if (!existsSync(png)) throw new Error('no overlay.png to review')
+  const sandbox = mkdtempSync(join(tmpdir(), 'operation-reviewer-'))
+  try {
+    copyFileSync(png, join(sandbox, 'preview.png'))
+    const questions = OPERATION_IMAGE_QUESTIONS
+    const questionsJson = JSON.stringify({ questions }, null, 2)
+    writeFileSync(join(sandbox, 'questions.json'), questionsJson)
+    const files = readdirSync(sandbox).sort()
+    if (JSON.stringify(files) !== JSON.stringify([...ROLES.reviewer.sandbox_files].sort())) throw new Error('operation reviewer sandbox has unexpected content: ' + files.join(','))
+    const prompt = [
+      'Review ./preview.png using only the image. It is an Operation Overlay over a semiconductor hardware diagram.',
+      'Do not infer circuit facts from the event identifier. Assess only visible readability and traceability.',
+      'Questions (also in ./questions.json):',
+      ...questions.map((q) => q.id + ': ' + q.q),
+      'Answer each question yes, no, or unclear. Approve only when every answer is yes. Findings must describe visible evidence and a concrete improvement.',
+      'Reply with exactly one JSON object: {"verdict":"approve|changes","answers":[{"id":"q1","answer":"yes|no|unclear"}],"findings":[{"where":"...","issue":"...","severity":"MUST|major|minor","request":"..."}]}',
+    ].join('\n')
+    mkdirSync(outDir, { recursive: true })
+    const reviewId = candidateId + '-' + eventId
+    const inputs = {
+      role: 'operation_reviewer', candidate_id: candidateId, event_id: eventId,
+      files: files.map((name) => ({ name, sha256: sha(readFileSync(join(sandbox, name))) })),
+      prompt_sha256: sha(prompt),
+      excluded: ['Circuit IR', 'saved layout and routing data', 'Operation IR', 'trace and bindings', 'designer intent/messages'],
+    }
+    writeFileSync(join(outDir, reviewId + '.inputs.json'), JSON.stringify({ ...inputs, prompt }, null, 2) + '\n')
+    let messages = [{ role: 'user', content: prompt }]
+    let parsed = null, lastError = ''
+    for (let attempt = 1; attempt <= 2 && !parsed; attempt++) {
+      const reply = complete(messages, [], { role: 'reviewer', sandbox_dir: sandbox })
+      try { parsed = parseOperationImageReview(reply.text) }
+      catch (error) {
+        lastError = error.message
+        messages = [...messages, { role: 'assistant', content: reply.text }, { role: 'user', content: 'Rejected: ' + lastError + '. Reply with exactly the requested JSON object.' }]
+      }
+    }
+    if (!parsed) throw new Error('operation image review malformed after retry: ' + lastError)
+    const review = { reviewer: 'subagent:operation-image-reviewer', candidate_id: candidateId, event_id: eventId, preview_sha256: sha(readFileSync(png)), ...parsed }
+    const file = join(outDir, reviewId + '.review.json')
     writeFileSync(file, JSON.stringify(review, null, 2) + '\n')
     return { review, file, inputs }
   } finally {
