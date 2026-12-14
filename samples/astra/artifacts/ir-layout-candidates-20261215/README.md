@@ -19,6 +19,12 @@ A second manually composed NoC5 option, `noc5-array-target`, groups repeated por
 
 These source files are synthetic fixtures. The images do not establish RTL equivalence, protocol sign-off, or full design completeness.
 
+## Circuit-version and understanding gate
+
+Do not compare the NoC5 candidate images below as alternate layouts for the user's attached five-port diagram. The attached PNG is recorded in [`docs/analysis/noc5-circuit-understanding-audit-2026-12-14.md`](../../../../docs/analysis/noc5-circuit-understanding-audit-2026-12-14.md) as an exact pixel match to the saved `noc5-v2-r2` after image and is linked there to its `NOC5-v2-r2` Circuit IR. The candidates below instead use `samples/astra/noc5-pr15-35fe122/circuit.json` (51 Nets), a separate fixture/version. Similar port counts and block names do not make their topology or behavior interchangeable.
+
+The screenshot's version has a prior structural/semantic audit, but no RTL or simulation evidence. Its audit also found no enforced independent approval of circuit understanding before View/Plan. Therefore these images remain comparison artifacts, not an approved or formal NoC5 target. A future like-for-like comparison must use the audited source IR and preserve the audit's UNKNOWNs; it must not import assumptions from `samples/results/NOC5`, `noc5-router-v0.1`, or the 51-Net PR15 fixture without an explicit equivalence review.
+
 ## DMA2 candidates
 
 ### `dma2-architecture-target` — protocol resources grouped by function
