@@ -73,7 +73,7 @@ export function legend(c, x, y, paths) {
 // Compact legend generated from what the sheet really uses (c.used), one table, machine-checkable (<g class="legend">).
 // names: fill hex -> label; paths: path id -> (PATHS entry); width = available width. Returns the height used.
 export const FILL_NAMES = { '#ffffff': 'module / block', '#eef3fb': 'expanded instance', '#f1f1f1': 'compute / logic', '#fdf3d8': 'control logic', '#fffbe8': 'FIFO / queue', '#f3ecff': 'memory / RAM', '#fdeee3': 'arbiter', '#e9f2e3': 'mux / demux', '#f6f8fb': 'functional group' }
-export function legendUsed(c, x, y, width = 1280) {
+export function legendUsed(c, x, y, width = 1280, opts = {}) {
   const u = c.used, items = []
   const ent = (kind, attrs, draw, label, w) => items.push({ kind, attrs, draw, label, w })
   for (const f of ['#ffffff', '#eef3fb', '#f1f1f1', '#fdf3d8', '#fffbe8', '#f3ecff', '#fdeee3', '#e9f2e3', '#f6f8fb']) if (u.fills.has(f)) ent('fill', `data-fill="${f}"`, (cx, cy) => f === '#e9f2e3' ? `<polygon points="${cx},${cy} ${cx + 22},${cy + 3} ${cx + 22},${cy + 11} ${cx},${cy + 14}" fill="${f}" stroke="#222" stroke-width="1.3"/>` : `<rect x="${cx}" y="${cy}" width="26" height="14" rx="3" fill="${f}" stroke="${f === '#f6f8fb' ? '#9aa5b5' : '#222'}" stroke-width="1.3"${f === '#f6f8fb' ? ' stroke-dasharray="4 3"' : ''}/>`, FILL_NAMES[f], 26)
@@ -81,6 +81,7 @@ export function legendUsed(c, x, y, width = 1280) {
   if (u.dash) ent('dash', '', (cx, cy) => `<line x1="${cx}" y1="${cy + 7}" x2="${cx + 30}" y2="${cy + 7}" stroke="#555" stroke-width="1.4" stroke-dasharray="5 3"/>`, 'dashed = control', 30)
   if (u.wide) ent('wide', '', (cx, cy) => `<line x1="${cx}" y1="${cy + 7}" x2="${cx + 30}" y2="${cy + 7}" stroke="#555" stroke-width="3.2"/><line x1="${cx + 11}" y1="${cy + 12}" x2="${cx + 19}" y2="${cy + 2}" stroke="#555" stroke-width="2"/>`, 'thick + slash = bus >= 8 bit', 30)
   if (u.stub) ent('stub', '', (cx, cy) => `<line x1="${cx}" y1="${cy + 7}" x2="${cx + 8}" y2="${cy + 7}" stroke="#555" stroke-width="2"/><polygon points="${cx + 8},${cy} ${cx + 22},${cy} ${cx + 28},${cy + 7} ${cx + 22},${cy + 14} ${cx + 8},${cy + 14}" fill="#fff" stroke="#555" stroke-width="1.4"/>`, 'flag N = wire continues on sheet N', 30)
+  if (opts.crossNote) ent('note', '', (cx, cy) => `<line x1="${cx}" y1="${cy + 7}" x2="${cx + 30}" y2="${cy + 7}" stroke="#555" stroke-width="1.4"/><line x1="${cx + 15}" y1="${cy - 1}" x2="${cx + 15}" y2="${cy + 15}" stroke="#555" stroke-width="1.4"/>`, 'crossing without dot = no connection', 30)
   c.raw('<g class="legend">')
   c.text(x, y, 'Legend', { bold: 1, size: 12 })
   let cx = x + 58, cy = y - 11

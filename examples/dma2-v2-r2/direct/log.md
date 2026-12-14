@@ -194,3 +194,56 @@ Which techniques carry to another circuit, and why (circuit-independent):
 - Box height from pin rows: issue 165 -> 150, wr 170 -> 160 by cutting sub-text to what fits between pin names; hor widened and made taller instead of squeezing the title. Works when the sub-text is the limiting item; ret keeps 215 because 8 right-side pins at 20 pitch need it (union of both sheets), so only reordering pins to share rows between sheets would shrink it further (not done).
 - wacc detour on top: the outer lane is kept on purpose; an inner lane would cross the r and b returns four times. Worth revisiting only if wacc moves to a bottom pin.
 Weak points: csr and ch0/ch1 on top still hold three short lines (pins and 5 bottom pins set the size); ret/wr only partly reduced.
+
+## v13 (chan-flow replanned for its own nets; rob on the set's colour meaning and page budget)
+
+Scope: review-5 majors 1 (chan-flow lane bundle) and 2 (rob colours), chan-data and top frozen (PNG sha256 unchanged). Technique entries are circuit-independent.
+
+1. Placement per sheet, not per module
+   - Situation: both Chan sheets kept every block at the same position; the control sheet therefore inherited a 6-lane vertical bundle (awvd, agd, wad, was, wbsel, wvs at 14 px) that the data sheet never needed.
+   - Action: list every net of THIS sheet first, then place blocks for them; block positions and sizes may differ between the sheets of one module (say so in the notes of the later sheet; the earlier, frozen sheet may still claim "identical positions", which must be fixed by its next edit).
+   - Effect: crossings 18 -> 9, bends 37 -> 30, no run of more than 2 parallel unrelated lanes, min lane gap 14 -> 20 px, ret 220x215 -> 200x150, wr 200x160 -> 200x130, issue 200x150 -> 190x140 (sized by the pins drawn on this sheet).
+   - Applies when sheets of one module carry different net sets. Does not apply when the sheets are meant to be overlaid (then positions must stay identical).
+2. Two hubs, four satellites: count the inherent crossings first
+   - Situation: ret and wr each link to four blocks (awpri, awdec, wmux, wdec) and the four blocks also reach the frame: that is K3,4 (hubs ret, wr, outer face), crossing number 2. No placement is crossing-free; the wanted result is that the unavoidable crossings are with frame-port lines, not between internal lanes.
+   - Action: put one cluster directly below the hub that feeds it (W cluster under ret, lanes straight down), the other cluster at the hub's own level (aw pair right of ret, lanes straight right, 0 bends), and accept that the second hub's links (wr to aw) rise on the free side and cross the port lines.
+   - Effect: agd and awvd stay long (677 / 770 px, before 495 / 594) because wr and the aw pair are far apart; was, wad, wvs, wvd, wbsel got much shorter (235, 319, 182, 100, 348 px; before 518, 443, 499, 440, 1195). Honest trade-off, not a win on every net.
+   - Applies when two hubs are far apart in the floorplan. Does not apply when a hub can be moved next to its cluster (not possible here: ret is tied to issue, wr to rob / hor).
+3. Align pins across a straight link
+   - Action: choose the pin rows of the two blocks of a link so that the wire is one segment (issue.arv with arpri.rv, issue.gnt with ardec.advr, ret.wbawv with awpri.vs, ret.sgnt with awdec.advs). Boxes keep their text; only the pin row of the other block follows.
+   - Effect: four wires lost two bends each. Applies whenever one end is free to take any row.
+4. A lane that must cross a frame-port line: cross near the frame
+   - Situation: a select lane to a mux crosses a port line; the port label needs about 62 px of clear line.
+   - Action: put the crossing lane 12 px from the frame and the label on the long inner part.
+   - Effect: label unambiguous, 1 inherent crossing kept. Applies when a port line is short.
+5. Mux symbol orientation rule on a control sheet
+   - A mux whose two data inputs come from opposite sides (status from above, data from below) takes both valid lanes on the same face at different heights (lane x shared, y ranges disjoint); flags of the data pins need 31 px of free run on that face, so the lane x is chosen 30+ px outside the flag tip.
+6. Rob: moving a finished sheet to a new page budget
+   - Action: map old x to new x with a piecewise-linear X() whose breakpoints are the box edges, so boxes keep their width and only lane-free gaps shrink (slope 0.76 to 0.83; lanes inside shrunk gaps keep at least 15 px). Wire waypoints, forced labels and pin positions all go through X().
+   - Effect: width 1500 -> 1340 units, text 6.3 -> 7.0 pt on A4 landscape, layout concept and approved topology unchanged (wires 27, crossings 27, bends 39 as before).
+   - Applies when a sheet is below the pt target and has empty horizontal gaps. A breakpoint inside a box shrinks the box (seen once: order box, fixed by moving the breakpoint to the box edge).
+7. Colour meaning follows the set: every net of a new sheet gets a path (read, release, flow, ...) before drawing; the legend is generated from use (legendUsed) and checked with --colour-with against the other sheets. Rob: read data green (r, entry, rbeat, pk, beat, rdone, ready, slot, we, rlast, rslot, re, rtick), slot release / ticket olive (head, tkv, oe, pop), flow control grey (stall, sfull, se, spop, bv, tfull).
+8. Sketch router limits (again): rounds/flow-sketch.mjs reproduces the real crossing count of the old placement (18) but inflates bends (65 vs 37) and cannot see lane bundles (min lane 1-6 px in every variant), so it cannot rank plans that differ by a few crossings. Six placements sketched (rounds/flow-sketch-v0..v5.png: baseline, sandwich rows, aw above, wdec between, W under ret, vertical stack), the choice was made by hand-routing the two candidate families and viewing them.
+
+Metrics chan-flow (before = review-5 PNG / after): crossings 18 -> 9; bends 37 -> 30; straight share 0.475 -> 0.55; min lane gap 14 -> 20 px; empty mean 0.801 -> 0.783; wire length 9351 -> 8715; text 7.03 pt both.
+Metrics rob: text 6.28 -> 7.03 pt, page 1500x1010 -> 1340x915, bends 39 / crossings 27 / wires 27 unchanged.
+
+Omission drawn in text: dqe -> bz.de is now in the notes line and in the declared-omission data-items of chan-flow.
+
+Open items (not done, stated): (a) chan-data note still says "Block positions are identical on both sheets" (frozen by hash; wrong now for ret, wr, issue, hor, rob and the control blocks); change at the next chan-data edit. (b) agd and awvd are longer than before. (c) wr to rob (stall) and wr to hor (tfw) stay long single lanes. (d) top-right and bottom-left of chan-flow are empty bands (about 15 percent). (e) chan.mjs still carries unused F branches. (f) semantic readability remains with the independent reviewer; no self-approval.
+
+## v14: designer finish (chan-flow, chan-data, rob); top untouched (sha256 60b51633...d6090 = review-5.json, not re-rendered)
+Before images: rounds/v14-before-chan-data.png, v14-before-chan-flow.png, v14-before-rob.png.
+- chan-flow: awsel now ends on the bottom slanted edge of awmux (pin side 'bottom'; before: pin on the top edge, wire ran through the body). arvo label forced clear of the frame (arsel lane x 70 -> 76). Frame bottom 820 -> 775, page 915 -> 870 (text still 7.0 pt, width-bound). The empty bottom-left area now holds a "1-bit nets, 1 = true" key; the empty right-bottom area is left as is (no simple use, no re-placement).
+- chan-data: note "Block positions are identical on both sheets" -> "differ on sheet 2"; sel = 1 meaning added to the mux note; crossing note in the legend. wtick moved from read (green) to slot release / ticket (olive): the IR role of wtick is the ticket to the write generator (understanding D6 lists rtick/wtick/ord together as tickets); rtick stays green (read ticket into rob; decision left to the reviewer).
+- rob: group border 860 -> 850 (rslot lanes at x=860 no longer on it); memory blocks (rob, valid) get a plate in the fill colour under title and sub-lines, so the row lines no longer run through the text; crossing note in the legend; 1-bit note line.
+- Checker (scripts/check-direct-svg.mjs, generic): (1) a wire may not run through the inside of a block (rect) or symbol (mux/demux polygon), own blocks included; it may only end at the outline. (2) A wire may not run on a group border. 3 negative tests added to tests/check-direct-svg.test.js (own mux, own block, group border; each with a passing counterpart). The two rules caught exactly the awsel and rslot defects above before the fix. Run on the five L2C sheets (front, mem, overview as L2C2; bank, admission as Bank2): 0 hits of either rule, nothing changed.
+- Checks: check-direct-svg 0 errors on chan-data+chan-flow, rob, top (page 277x190, min-pt 7, --colour-with the other sheets); tests/check-direct-svg 30 pass, direct-bundles 43 pass.
+
+### 1-bit polarity (all nets are 1 = true / asserted unless stated; source: circuit.json instance details, understanding.md D2-D8)
+- chan-flow: dqe 1 = dq empty (issue ce: cannot load); dfull 1 = dq full (fetch stops AR); tfr/tfw/tft 1 = rob order Q / wr ticket Qs / ret queues full; hold 1 = any of them full, issue stops; stall 1 = wr data buffer full (rob waits); dv/dvf/rvf/arvo/awvs/awvd/awvo/wvs/wvd/wvo 1 = valid; dgnt/rgnt/ags/agd/argnt/awgnt 1 = grant; wad/was/wacc 1 = W beat accepted; arsel 1 = descriptor path (armux i0), awsel 1 = status (awmux i1), wbsel 1 = status (wmux i1); dne 1 = status write-back done pulse; rvr 1 = release valid; kick = start pulse; ldp 1 = load descriptor (dq pop + ret meta push). Written into the key on the sheet.
+- chan-data: only stubs (arsel, awsel, wbsel, wvs, wvd, wvo); note now says sel = 1 picks the descriptor / status path.
+- rob: oe 1 = order Q empty; se 1 = skid empty; sfull/tfull/stall 1 = full; we/re 1 = beat write / read; pop/spop = pop strobe; bv 1 = beat valid. Added as a note line (drain text said "complete bit set and skid not full" only).
+- top (NOT changed; for decision): wemp 1 = w_ord empty (w_mux passes nothing, W follows AW) is not explained anywhere on the sheet; awhold 1 = w_ord full is (note). Suggested note: "wemp = 1: w_ord empty, w_mux passes no W beat". No wrong meaning found on top, only the missing wemp explanation.
+
+- v14b: rtick moved to the ticket colour (olive) on chan-data and rob (coordinator decision; wtick/ord/rtick all tickets). Checks re-run, 0 errors incl. --colour-with.

@@ -259,3 +259,19 @@ test('branch point of a multi-sink net on a symbol edge is reported', () => {
   const s = svg2().replace('200,130 250,130 250,90 450,90 450,120 500,120', '200,130 300,130 300,60 450,60 450,120 500,120').replace('cx="250" cy="130"', 'cx="300" cy="130"')
   const r = runIR2(s); assert.equal(r.code, 1); assert.match(r.out, /n1: branch point \(300,130\) lies on the outline of box X/)
 })
+
+// ---- wire through the inside of a block / symbol, wire on a group border
+test('wire running through the inside of its own mux symbol is reported; arriving from outside passes', () => {
+  const s = svg2().replace('200,170 230,170 230,60 315,60 315,110', '200,170 230,170 230,230 315,230 315,110')
+  const r = runIR2(s); assert.equal(r.code, 1); assert.match(r.out, /n3: wire runs through the inside of symbol X/)
+  assert.equal(runIR2(svg2()).code, 0)
+})
+test('wire running through the inside of its own block is reported', () => {
+  const s = svg2().replace(`<polyline class="wire" points="330,150 500,150"/>` + arrow(500, 150, 1, 0), `<polyline class="wire" points="330,150 550,150 500,150"/>` + arrow(500, 150, -1, 0))
+  const r = runIR2(s); assert.equal(r.code, 1); assert.match(r.out, /n2: wire runs through the inside of block B/)
+})
+test('wire running on a group border is reported; inside the group it passes', () => {
+  const g = x => svg2().replace('</svg>', `<rect class="group" x="${x}" y="40" width="130" height="200"/></svg>`)
+  const bad = runIR2(g(230)); assert.equal(bad.code, 1); assert.match(bad.out, /n3: wire runs on the border of group/)
+  const ok = runIR2(g(215)); assert.equal(ok.code, 0, ok.out)
+})
