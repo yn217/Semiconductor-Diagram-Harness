@@ -13,7 +13,13 @@ From the repository root:
 
 ```powershell
 node samples/astra/noc5-v2-r2-target/render-target-candidates.mjs
+node samples/astra/noc5-v2-r2-target/verify-control-relations.mjs
 ```
+
+The second command checks 40 explicitly required SA request/credit/grant and
+SA→ST select/grant-register Net IDs against the pinned top-level fixture. It is
+a source-structure assertion only, not a circuit-understanding approval,
+behavior/timing test, RTL check, or rendered-view acceptance.
 
 The generator checks the source revision, every Net ID, endpoint direction,
 kind and width. Each candidate's `*.net-map.json` retains all 122 source Nets
