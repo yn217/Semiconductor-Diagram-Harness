@@ -11,6 +11,27 @@ const sourcePath = path.join(root, 'samples/astra/noc5-pr15-35fe122/circuit.json
 const sourceBytes = fs.readFileSync(sourcePath)
 const circuit = JSON.parse(sourceBytes)
 const module = circuit.modules.find((m) => m.id === 'NOC5')
+const requireResource = (moduleId,id,type,label,detail) => {
+  const owner=circuit.modules.find((m)=>m.id===moduleId)
+  const item=owner?.instances.find((i)=>i.id===id)
+  if(!item||item.type!==type||item.label!==label||(detail!==undefined&&item.detail!==detail)) throw new Error(`${moduleId}.${id}: child resource differs from diagram summary`)
+  return item
+}
+// Keep the compact child-resource descriptions tied to the actual expanded IR.
+requireResource('Ingress','ff','register','RX FF')
+requireResource('Ingress','pick','control','Input RR')
+requireResource('Ingress','mux','switch','VC MUX')
+requireResource('Ingress','ret','register','Credit FF')
+requireResource('Ingress','xy0','compute','XY 0','compare')
+requireResource('Ingress','xy1','compute','XY 1','compare')
+for(const id of ['q0','q1']) {
+  const fifo=requireResource('Ingress',id,'fifo',id==='q0'?'VC 0':'VC 1','4 x 64')
+  if(fifo.ports.filter((p)=>p.direction==='out'&&p.width_bits===64).length!==1) throw new Error(`Ingress.${id}: expected a 64-bit FIFO read port`)
+}
+requireResource('Egress','pipe','register','TX FF','64 bit')
+requireResource('Egress','split','control','Delta','return - grant')
+requireResource('Egress','ready','control','Pack permit')
+for(const id of ['cnt0','cnt1']) requireResource('Egress',id,'register',id==='cnt0'?'Credit 0':'Credit 1','0 to 4')
 const svgEscape = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const directions = ['N','E','S','W','L']
 const drawnIds = directions.flatMap((p) => [`rx${p}`,`head${p}`,`out${p}`,`tx${p}`,`back${p}`,`credit${p}`]).concat('select')
