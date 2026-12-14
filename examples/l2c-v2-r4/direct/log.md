@@ -191,3 +191,6 @@ Before: `rounds/r8-bank-before.png`, `rounds/r8-admission-before.png`. After: ba
 - Lookup is still 510 px wide for 106 px of content; the right middle of the sheet (x 1000-1320, y 340-640) is empty; bank sheet is 7.06 pt, admission 8.2 pt.
 - bank-plans.mjs keeps plans A and B2 for history; gen-bank.mjs now only supports the notation plan (B3).
 - Net semantics (interface class of each `bk_*` net in RULES) is my reading of the net names, not verified.
+
+## review-2 R2-1 (mem)
+- Situation: nothing showed what selects the Fill and Ack demux outputs or how mem_fill_rdy is formed. Action: text annotations at the demux pins (no net, no block): select = bank bits of the ID in mem_fill / mem_ack; rdy = not fqfull[k], k = bank of the ID (addressed bank only, not an AND). Source: circuit.json fdemux detail, assumptions.json line 8 (fill = {ID 8 = {bank, MSHR slot}, line 512}; ack = ID of the write = {bank, WB entry index}). Circuit-specification gap stated on the sheet: bit numbers of bank/slot inside the ID are not defined. Legend title on mem is "Legend" (option `title` in notation.mjs, other sheets unchanged). Before image: rounds/r9-mem-before-r2-1.png. Not self-approved.
