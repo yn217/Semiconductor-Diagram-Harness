@@ -17,12 +17,26 @@ const drawings = {
  'Return from the neighbour increments the counter. Same-VC increment and decrement cancel.'],
  groups:[[0,1,'Eligibility and accounting'],[2,3,'East port']] },
 }
+const cVariants = {
+ l2: { ...drawings.l2, nodes: [...drawings.l2.nodes, 'External req0_rdy'], edges: [
+  [0,1,'request / bank index = PA[7:6]'],[1,2,'Bank 2 request'],
+  [2,1,'Bank 2 full blocks pop when Bank 2 selected'],
+  [1,0,'pop'],[0,3,'Requester Queue full'],[3,4,'Ready = NOT Requester Queue full'],
+ ], facts: [] },
+ noc: { ...drawings.noc, edges: [
+  [0,1,'SA grant: decrement selected East output VC'],
+  [1,0,'East VC credit = 0: block that VC grant'],
+  [2,1,'return: increment signalled VC (same-VC +/− cancel)'],
+  [0,3,'registered grant → East output'],
+ ], facts: [] },
+}
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;')
-for (const [name,d] of Object.entries(drawings)) for (const mode of ['a','b']) {
+for (const [name,original] of Object.entries(drawings)) for (const mode of cVariants[name] ? ['a','b','c'] : ['a','b']) {
+  const d = mode === 'c' ? cVariants[name] : original
   const label = (s,x,y,size=17) => `<text x="${x}" y="${y}" font-size="${size}">${escape(s)}</text>`
   const box = (x,y,w,h,fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="#263c52"/>`
   let body = label(d.title,30,38,24)
-  if (mode === 'a') {
+  if (mode !== 'b') {
     // One incident row per resource, with each directed connection written in full.
     d.edges.forEach(([s,t,c],i) => {
       const y=77+i*58
