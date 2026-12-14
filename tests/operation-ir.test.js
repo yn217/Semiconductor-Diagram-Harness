@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { createRegistry } from '../harness/agent/tools.js'
 import { toolAllowed } from '../harness/agent/subagents.js'
 import { readOperationTrace } from '../harness/operation-ir.js'
-import { operationPathColor, operationSharedPathColor } from '../harness/operation-presentation.js'
+import { operationPathColor, operationPathColors, operationSharedPathColor } from '../harness/operation-presentation.js'
 
 const root = mkdtempSync(join(tmpdir(), 'operation-ir-'))
 const cli = (...args) => spawnSync(process.execPath, ['harness/cli.js', ...args], { encoding: 'utf8' })
@@ -18,6 +18,14 @@ const circuitDir = join(root, 'input')
 mkdirSync(circuitDir)
 cpSync('examples/detail/circuit.json', join(circuitDir, 'circuit.json'))
 cpSync('examples/detail/placement.json', join(circuitDir, 'placement.json'))
+
+test('semantic color mapping resolves preferred-slot collisions independent of ID order', () => {
+  const ids = ['collision-route-12', 'collision-route-34']
+  assert.equal(operationPathColor(ids[0]), operationPathColor(ids[1]))
+  const first = operationPathColors(ids), reordered = operationPathColors([...ids].reverse())
+  assert.notEqual(first[ids[0]], first[ids[1]])
+  assert.deepEqual(first, reordered)
+})
 
 test('compile generic trace and render over immutable saved layout', () => {
   const generated = cli('generate', circuitDir, base)
@@ -56,6 +64,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.equal(readFileSync(join(base, 'diagram.svg'), 'utf8'), before)
   assert.equal(json(join(overlayDir, 'manifest.json')).placement_recomputed, false)
   const svg = readFileSync(join(overlayDir, 'overlay.svg'), 'utf8')
+  const syntheticPathColors = operationPathColors(['mac-product', 'mac-product-retry', 'mac-control'])
   assert.match(svg, /STEP 1 OF 3/)
   assert.match(svg, /@ 3/)
   assert.match(svg, /stall=true/)
@@ -71,7 +80,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /data-net="mode"/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="product0"/)
   assert.ok(svg.includes('data-path-groups="mac-product,mac-product-retry"'))
-  assert.ok(svg.includes(`stroke="${operationSharedPathColor(['mac-product', 'mac-product-retry'])}"`))
+  assert.ok(svg.includes(`stroke="${operationSharedPathColor(['mac-product', 'mac-product-retry'], syntheticPathColors)}"`))
   assert.match(svg, /PATH mac-product · MAC product/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="mode"[^>]*>[\s\S]*?<polyline class="op-active" data-control="1"/)
   const blockedOverlayDir = join(root, 'blocked-overlay')
@@ -79,7 +88,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   const blockedSvg = readFileSync(join(blockedOverlayDir, 'overlay.svg'), 'utf8')
   assert.match(blockedSvg, /class="op-active" data-net="product0"[^>]*data-net-state="blocked"[^>]*stroke-dasharray="7 5"/)
   assert.match(blockedSvg, /data-net="product0"[^>]*data-path-group="mac-product"[^>]*data-path-groups="mac-product"[^>]*data-net-state="blocked"/)
-  assert.ok(blockedSvg.includes(`stroke="${operationPathColor('mac-product')}"`))
+  assert.ok(blockedSvg.includes(`stroke="${syntheticPathColors['mac-product']}"`))
   const stateCaption = svg.match(/<g class="op-caption" data-event="e1">([\s\S]*?)<\/g>/)?.[1]
   assert.ok((stateCaption?.match(/<text /g) ?? []).length >= 1)
   assert.doesNotMatch(svg, /Ports: mul0|mode=active/)
@@ -281,6 +290,7 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
   assert.deepEqual(traceJson.events.map((e) => e.time), [0, 1, 2, 3, 4])
   assert.equal(traceJson.events[0].resource_states.find((state) => state.instance === 'ouE')?.status, 'credit-wait')
   assert.equal(traceJson.events[2].resource_states[0].status, 'credit-return')
+  const nocPathColors = operationPathColors(traceJson.events.flatMap((event) => (event.path_groups ?? []).map((group) => group.id)))
   const registry = createRegistry()
   const context = {
     circuitDir: circuitInput, runDir: root,
@@ -318,8 +328,8 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
     assert.match(svg, /data-control="1" stroke-dasharray="7 5"/)
     if (id.endsWith('transfer')) {
       assert.ok(svg.includes(`data-path-group="w-to-e-flit"`))
-      assert.ok(svg.includes(`stroke="${operationPathColor('w-to-e-flit')}"`))
-      semanticPathColors.push(operationPathColor('w-to-e-flit'))
+      assert.ok(svg.includes(`stroke="${nocPathColors['w-to-e-flit']}"`))
+      semanticPathColors.push(nocPathColors['w-to-e-flit'])
     }
     if (id === 'credit') {
       assert.match(svg, /data-net="cinE"/)
@@ -327,7 +337,7 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
     }
     assert.ok(readFileSync(join(rendered.overlay_dir, 'overlay.png')).length > 0)
   }
-  assert.deepEqual(semanticPathColors, [operationPathColor('w-to-e-flit'), operationPathColor('w-to-e-flit')])
+  assert.deepEqual(semanticPathColors, [nocPathColors['w-to-e-flit'], nocPathColors['w-to-e-flit']])
   assert.equal(new Set(manifests.map((m) => m.base_layout_hash)).size, 1)
   assert.equal(new Set(manifests.map((m) => m.base_diagram_hash)).size, 1)
   assert.equal(readFileSync(join(base, 'diagram.svg'), 'utf8'), beforeSvg)
@@ -360,6 +370,8 @@ test('L2C semantic path groups keep one color across separate frozen-base event 
   const ir = json(irFile)
   assert.equal(ir.events.length, 6)
   assert.ok(ir.events.every((event) => event.path_groups?.length === 1))
+  const l2cPathColors = operationPathColors(ir.events.flatMap((event) => (event.path_groups ?? []).map((group) => group.id)))
+  assert.notEqual(l2cPathColors['client-0-read'], l2cPathColors['client-1-read-miss'])
 
   const base = join(root, 'l2c-path-group-frozen-base')
   cpSync('samples/l2c-operation-agent/base-run', base, { recursive: true })
@@ -372,7 +384,7 @@ test('L2C semantic path groups keep one color across separate frozen-base event 
     assert.equal(rendered.status, 0, rendered.stderr)
     const event = ir.events.find((item) => item.id === id)
     const group = event.path_groups[0]
-    const color = operationPathColor(group.id)
+    const color = l2cPathColors[group.id]
     const svg = readFileSync(join(out, 'overlay.svg'), 'utf8')
     assert.ok(svg.includes(`data-path-group="${group.id}"`), id)
     assert.ok(svg.includes(`stroke="${color}"`), id)

@@ -7,7 +7,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { createCanvas, Image } from '@napi-rs/canvas'
 import { check, hash, json, project, validate } from './model.js'
 import { routeControlOverlay } from './layout.js'
-import { operationNetColor, operationPathColor, operationSharedPathColor } from './operation-presentation.js'
+import { operationNetColor, operationPathColors, operationSharedPathColor } from './operation-presentation.js'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const projected = (module) => project({ ...module, groups: module.groups ?? [] })
@@ -25,7 +25,6 @@ function compactOperationValues(values, limit = 4) {
   if (entries.length > limit) shown.push(`+${entries.length - limit}`)
   return shown.join(', ')
 }
-const operationRouteColor = (id) => operationPathColor(id)
 const operationStatusColor = (status) =>
   status === 'stall' || status === 'backpressure' ? '#b53b36'
     : status === 'credit-wait' ? '#8a5e24'
@@ -193,6 +192,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   check(!existsSync(outDir), 'output exists: ' + outDir)
   const op = read(operationFile)
   validate('operation_ir', op)
+  const pathColors = operationPathColors(op.events.flatMap((event) => (event.path_groups ?? []).map((group) => group.id)))
   const circuit = read(join(candidateDir, 'circuit.json'))
   const spec = read(join(candidateDir, 'spec.json'))
   const result = read(join(candidateDir, 'draw-result.json'))
@@ -247,7 +247,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         .filter((candidate) => candidate.net_refs?.includes(net) || candidate.control_net_refs?.includes(net))
         .map((candidate) => candidate.id))].sort()
       const netState = [...events].reverse().flatMap((e) => e.net_states ?? []).find((state) => state.net_ref === net)
-      const semanticColor = groupIds.length ? operationSharedPathColor(groupIds) : operationNetColor(net)
+      const semanticColor = groupIds.length ? operationSharedPathColor(groupIds, pathColors) : operationNetColor(net)
       const paths = activeNets(baseSvg, net, semanticColor, isControl, netState, groupIds)
       if (paths.length) found.add(net)
       routes += paths.join('')

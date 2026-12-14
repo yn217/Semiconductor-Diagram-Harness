@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readOperationTrace, stringifyOperationTraceJsonl } from '../harness/operation-ir.js'
 import { createRegistry } from '../harness/agent/tools.js'
-import { operationPathColor } from '../harness/operation-presentation.js'
+import { operationPathColors } from '../harness/operation-presentation.js'
 
 const dir = mkdtempSync(join(tmpdir(), 'operation-trace-jsonl-'))
 const bindings = join(dir, 'bindings.json')
@@ -132,6 +132,7 @@ test('Agent Core Operation Overlay consumes JSONL on the frozen DMA2 direct base
   assert.equal(readFileSync(join(base, 'sheets', 'base.svg'), 'utf8'), before)
   const manifest = JSON.parse(readFileSync(join(result.overlay_dir, 'manifest.json'), 'utf8'))
   const ir = JSON.parse(readFileSync(result.operation_ir, 'utf8'))
+  const pathColors = operationPathColors(ir.events.flatMap((event) => (event.path_groups ?? []).map((group) => group.id)))
   assert.equal(manifest.provenance.kind, 'reference_model')
   assert.equal(manifest.placement_recomputed, false)
   assert.equal(manifest.geometry_modified, false)
@@ -145,10 +146,10 @@ test('Agent Core Operation Overlay consumes JSONL on the frozen DMA2 direct base
   assert.equal(cycle1.status, 'OK', cycle1.reason)
   const cycle0Svg = readFileSync(join(result.overlay_dir, 'overlay.svg'), 'utf8')
   const cycle1Svg = readFileSync(join(cycle1.overlay_dir, 'overlay.svg'), 'utf8')
-  assert.ok(cycle0Svg.includes(`stroke="${operationPathColor('aw')}"`))
-  assert.ok(cycle1Svg.includes(`stroke="${operationPathColor('aw')}"`))
-  assert.ok(cycle1Svg.includes(`stroke="${operationPathColor('w')}"`))
-  assert.notEqual(operationPathColor('aw'), operationPathColor('w'))
+  assert.ok(cycle0Svg.includes(`stroke="${pathColors.aw}"`))
+  assert.ok(cycle1Svg.includes(`stroke="${pathColors.aw}"`))
+  assert.ok(cycle1Svg.includes(`stroke="${pathColors.w}"`))
+  assert.notEqual(pathColors.aw, pathColors.w)
   assert.equal(readFileSync(join(base, 'sheets', 'base.svg'), 'utf8'), before)
 })
 

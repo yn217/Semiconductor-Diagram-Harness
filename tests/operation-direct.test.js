@@ -7,7 +7,7 @@ import { runAgent } from '../harness/agent/loop.js'
 import { fixtureModel } from '../harness/agent/model.js'
 import { drawApply } from '../harness/draw/index.js'
 import { generate } from '../harness/run.js'
-import { OPERATION_SHARED_NET_COLOR, operationNetColor, operationPathColor, operationSharedPathColor } from '../harness/operation-presentation.js'
+import { OPERATION_SHARED_NET_COLOR, operationNetColor, operationPathColors, operationSharedPathColor } from '../harness/operation-presentation.js'
 
 const call = (name, input = {}) => ({ name, input })
 const fixture = (name) => JSON.parse(readFileSync('tests/fixtures/tiny/' + name, 'utf8'))
@@ -15,6 +15,7 @@ const approve = { name: 'fixture-reviewer', real_ai: false, complete: () => ({ t
 
 test('direct Agent Core compiles generic state trace into overlay on frozen drawing geometry', () => {
   const input = mkdtempSync(join(tmpdir(), 'direct-op-input-'))
+  const directPathColors = operationPathColors(['payload-path', 'input-path', 'payload-wait'])
   cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
   writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'tiny-runtime', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
     { id: 'fifo-write', time: 7, kind: 'transfer', instances: ['queue'], signals: ['payload', 'top_input'], path_groups: [{ id: 'payload-path', label: 'Payload', signals: ['payload'] }, { id: 'input-path', label: 'Input', signals: ['top_input'] }], ports: ['sink', 'topInput'], states: { stall: false, backpressure: false }, resource_states: [{ instance: 'queue', values: { occupancy: 3, full: false }, status: 'ready', status_detail: 'write accepted' }], label: 'Write accepted' },
@@ -51,9 +52,9 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   assert.match(outputSvg, /data-net="n_q"/)
   assert.ok(outputSvg.includes(`data-net="n_q" data-path-group="payload-path"`))
   assert.ok(outputSvg.includes(`data-net="n_in" data-path-group="input-path"`))
-  assert.ok(outputSvg.includes(`stroke="${operationPathColor('payload-path')}"`))
-  assert.ok(outputSvg.includes(`stroke="${operationPathColor('input-path')}"`))
-  assert.notEqual(operationPathColor('payload-path'), operationPathColor('input-path'))
+  assert.ok(outputSvg.includes(`stroke="${directPathColors['payload-path']}"`))
+  assert.ok(outputSvg.includes(`stroke="${directPathColors['input-path']}"`))
+  assert.notEqual(directPathColors['payload-path'], directPathColors['input-path'])
   assert.equal(operationNetColor('n_q'), operationNetColor('n_q'))
   assert.equal(operationSharedPathColor(['aw', 'w']), operationSharedPathColor(['w', 'aw']))
   assert.match(outputSvg, /PATH payload-path · Payload/)
@@ -81,7 +82,7 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   assert.match(stateSvg, /class="op-resource-status" data-event="credit-wait" data-instance="r" data-status="credit-wait"/)
   assert.match(stateSvg, /class="op-resource-status" data-event="credit-wait" data-instance="q" data-status="full"/)
   assert.match(stateSvg, /class="op-active" data-control="false" data-net="n_q" data-path-group="payload-wait"[^>]*data-net-state="waiting"[^>]*stroke="#[0-9a-f]{6}"[^>]*stroke-dasharray="7 5"/)
-  assert.ok(stateSvg.includes(`stroke="${operationPathColor('payload-wait')}"`))
+  assert.ok(stateSvg.includes(`stroke="${directPathColors['payload-wait']}"`))
   assert.match(stateSvg, /stroke="#c54b09" stroke-width="3"/)
   assert.equal(JSON.parse(readFileSync(join(stateOverlay, 'manifest.json'), 'utf8')).geometry_modified, false)
   const combinedSvg = readFileSync(join(candidate, 'operation-overlays/fifo-op/overlay.svg'), 'utf8')

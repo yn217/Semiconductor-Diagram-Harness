@@ -1,5 +1,5 @@
 import { automatic, makeView, hierarchy, markOperationNets, timing } from './hierarchy.js'
-import { operationPathColor } from './operation-presentation.js'
+import { operationPathColors } from './operation-presentation.js'
 import { viewer } from './viewer.js'
 import { expandedFiles } from './expanded.js'
 import { pipelineReport } from './pipeline.js'
@@ -511,6 +511,7 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile, eventId = 
   const selectedEventIndex = eventId === null ? -1 : opIr.events.findIndex((e) => e.id === eventId)
   check(eventId === null || selectedEventIndex >= 0, 'unknown Operation IR event ' + eventId)
   const selectedEvents = eventId === null ? opIr.events : [opIr.events[selectedEventIndex]]
+  const pathColors = operationPathColors(opIr.events.flatMap((event) => (event.path_groups ?? []).map((group) => group.id)))
   const requestedControl = [...new Set(selectedEvents.flatMap((e) => e.control_net_refs))]
   // Automatic placement intentionally persists no input coordinates. Recover
   // the final centers from the frozen layout so a control-net overlay can be
@@ -542,7 +543,7 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile, eventId = 
       resource_states: e.resource_states,
     })),
   }
-  const overlaySvg = overlay(drawn, overlayLayout, overlayOp, layoutHash, top)
+  const overlaySvg = overlay(drawn, overlayLayout, overlayOp, layoutHash, top, pathColors)
   mkdirSync(outDir, { recursive: true })
   writeFileSync(join(outDir, 'operation-ir.json'), json(opIr), { flag: 'wx' })
   writeFileSync(join(outDir, 'overlay.svg'), overlaySvg, { flag: 'wx' })

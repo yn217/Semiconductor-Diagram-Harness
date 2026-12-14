@@ -388,7 +388,7 @@ function hiddenBoundaryOverlayPoint(ref, step, layout, module) {
   }
   return null
 }
-export function overlay(view, l, op, digest, top) {
+export function overlay(view, l, op, digest, top, pathColors = null) {
   validate('overlay', op)
   check(op.base_layout_hash === digest, 'stale layout hash')
   const used = new Set(),
@@ -496,8 +496,8 @@ export function overlay(view, l, op, digest, top) {
         const pathGroupIds = [...new Set(pathGroups.map((group) => group.id))]
         const pathGroup = pathGroupIds.length === 1 ? pathGroups[0] : null
         const routeColor = control ? '#8a4a9f'
-          : pathGroupIds.length > 1 ? operationSharedPathColor(pathGroupIds)
-            : pathGroup ? operationPathColor(pathGroup.id) : operationNetColor(net)
+          : pathGroupIds.length > 1 ? operationSharedPathColor(pathGroupIds, pathColors)
+            : pathGroup ? (pathColors?.[pathGroup.id] ?? operationPathColor(pathGroup.id)) : operationNetColor(net)
         const routeLine = (points, stroke, end = false) => {
           const halo = line(points, stroke + 4, 'white', end)
           const stateAttrs = signalState ? ` data-net-state="${esc(signalState.status)}"${signalState.status !== 'active' ? ' stroke-dasharray="7 5"' : ''}` : ''
