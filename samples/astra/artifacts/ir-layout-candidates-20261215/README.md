@@ -25,7 +25,7 @@ These source files are synthetic fixtures. The images do not establish RTL equiv
 
 This target sketch uses a manually composed architecture view rather than the production placer or Graphviz layout. The shared AR/AW arbiters are visually distinct from the R/B demultiplexers and W mux; width labels are consolidated in a legend. It displays 22 of 27 top-level Nets; `irq`, `k0`, `k1`, `dn0`, and `dn1` are omitted from the image and retained in [`dma2-architecture-target.net-map.json`](dma2-architecture-target.net-map.json). Run `node samples/astra/render-dma2-architecture-target.mjs` to verify all 27 Net endpoint declarations (54 endpoint references), confirm the 22 displayed Net IDs appear in the SVG, and regenerate the PNG and mapping file.
 
-**Status: review candidate only.** The checker validates source declarations and image labels, not that a human-drawn polyline terminates at the correct visual port. The view has not been independently reviewed or approved by the user; its long channel links and local label spacing still need review.
+**Status: review candidate only.** The checker validates every source endpoint declaration and, for all 22 displayed Nets, verifies the mapped Circuit IR source/sink IDs and the SVG path start/end coordinates against the target's declared visual anchors. The map retains all 27 Nets and their endpoints. This does not establish that the selected anchors represent real RTL pins or prove crossing/label clarity in the raster. The view has not been independently reviewed or approved by the user; its long channel links and local label spacing still need review.
 
 ### `dma2-lr` — channels at the core, shared fabrics across the top
 

@@ -32,6 +32,426 @@
     "b0",
     "b1"
   ],
+  "drawn_path_bindings": [
+    {
+      "net_id": "csr_req",
+      "source": {
+        "instance_id": null,
+        "port_id": "csr_req"
+      },
+      "sink": {
+        "instance_id": "csr",
+        "port_id": "req"
+      },
+      "start": {
+        "x": 126,
+        "y": 462
+      },
+      "end": {
+        "x": 160,
+        "y": 462
+      }
+    },
+    {
+      "net_id": "csr_rsp",
+      "source": {
+        "instance_id": "csr",
+        "port_id": "rsp"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "csr_rsp"
+      },
+      "start": {
+        "x": 160,
+        "y": 509
+      },
+      "end": {
+        "x": 126,
+        "y": 509
+      }
+    },
+    {
+      "net_id": "hd0",
+      "source": {
+        "instance_id": "csr",
+        "port_id": "hd0"
+      },
+      "sink": {
+        "instance_id": "ch0",
+        "port_id": "head"
+      },
+      "start": {
+        "x": 392,
+        "y": 445
+      },
+      "end": {
+        "x": 392,
+        "y": 290
+      }
+    },
+    {
+      "net_id": "hd1",
+      "source": {
+        "instance_id": "csr",
+        "port_id": "hd1"
+      },
+      "sink": {
+        "instance_id": "ch1",
+        "port_id": "head"
+      },
+      "start": {
+        "x": 392,
+        "y": 510
+      },
+      "end": {
+        "x": 392,
+        "y": 690
+      }
+    },
+    {
+      "net_id": "ar0",
+      "source": {
+        "instance_id": "ch0",
+        "port_id": "ar"
+      },
+      "sink": {
+        "instance_id": "ar_arb",
+        "port_id": "i0"
+      },
+      "start": {
+        "x": 392,
+        "y": 270
+      },
+      "end": {
+        "x": 560,
+        "y": 258
+      }
+    },
+    {
+      "net_id": "ar1",
+      "source": {
+        "instance_id": "ch1",
+        "port_id": "ar"
+      },
+      "sink": {
+        "instance_id": "ar_arb",
+        "port_id": "i1"
+      },
+      "start": {
+        "x": 392,
+        "y": 660
+      },
+      "end": {
+        "x": 560,
+        "y": 293
+      }
+    },
+    {
+      "net_id": "m_ar",
+      "source": {
+        "instance_id": "ar_arb",
+        "port_id": "o"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "m_ar"
+      },
+      "start": {
+        "x": 690,
+        "y": 270
+      },
+      "end": {
+        "x": 1300,
+        "y": 270
+      }
+    },
+    {
+      "net_id": "m_r",
+      "source": {
+        "instance_id": null,
+        "port_id": "m_r"
+      },
+      "sink": {
+        "instance_id": "r_dmx",
+        "port_id": "r"
+      },
+      "start": {
+        "x": 1300,
+        "y": 430
+      },
+      "end": {
+        "x": 555,
+        "y": 430
+      }
+    },
+    {
+      "net_id": "r0",
+      "source": {
+        "instance_id": "r_dmx",
+        "port_id": "o0"
+      },
+      "sink": {
+        "instance_id": "ch0",
+        "port_id": "r"
+      },
+      "start": {
+        "x": 470,
+        "y": 420
+      },
+      "end": {
+        "x": 392,
+        "y": 290
+      }
+    },
+    {
+      "net_id": "r1",
+      "source": {
+        "instance_id": "r_dmx",
+        "port_id": "o1"
+      },
+      "sink": {
+        "instance_id": "ch1",
+        "port_id": "r"
+      },
+      "start": {
+        "x": 470,
+        "y": 442
+      },
+      "end": {
+        "x": 392,
+        "y": 680
+      }
+    },
+    {
+      "net_id": "aw0",
+      "source": {
+        "instance_id": "ch0",
+        "port_id": "aw"
+      },
+      "sink": {
+        "instance_id": "aw_arb",
+        "port_id": "i0"
+      },
+      "start": {
+        "x": 392,
+        "y": 322
+      },
+      "end": {
+        "x": 560,
+        "y": 650
+      }
+    },
+    {
+      "net_id": "aw1",
+      "source": {
+        "instance_id": "ch1",
+        "port_id": "aw"
+      },
+      "sink": {
+        "instance_id": "aw_arb",
+        "port_id": "i1"
+      },
+      "start": {
+        "x": 392,
+        "y": 710
+      },
+      "end": {
+        "x": 560,
+        "y": 690
+      }
+    },
+    {
+      "net_id": "m_aw",
+      "source": {
+        "instance_id": "aw_arb",
+        "port_id": "o"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "m_aw"
+      },
+      "start": {
+        "x": 690,
+        "y": 665
+      },
+      "end": {
+        "x": 1300,
+        "y": 665
+      }
+    },
+    {
+      "net_id": "awgnt",
+      "source": {
+        "instance_id": "aw_arb",
+        "port_id": "gnt"
+      },
+      "sink": {
+        "instance_id": "w_ord",
+        "port_id": "push"
+      },
+      "start": {
+        "x": 690,
+        "y": 682
+      },
+      "end": {
+        "x": 760,
+        "y": 682
+      }
+    },
+    {
+      "net_id": "wsel",
+      "source": {
+        "instance_id": "w_ord",
+        "port_id": "sel"
+      },
+      "sink": {
+        "instance_id": "w_mux",
+        "port_id": "sel"
+      },
+      "start": {
+        "x": 910,
+        "y": 665
+      },
+      "end": {
+        "x": 1005,
+        "y": 665
+      }
+    },
+    {
+      "net_id": "wlast",
+      "source": {
+        "instance_id": "w_mux",
+        "port_id": "wlast"
+      },
+      "sink": {
+        "instance_id": "w_ord",
+        "port_id": "pop"
+      },
+      "start": {
+        "x": 1005,
+        "y": 690
+      },
+      "end": {
+        "x": 910,
+        "y": 700
+      }
+    },
+    {
+      "net_id": "w0",
+      "source": {
+        "instance_id": "ch0",
+        "port_id": "w"
+      },
+      "sink": {
+        "instance_id": "w_mux",
+        "port_id": "i0"
+      },
+      "start": {
+        "x": 392,
+        "y": 335
+      },
+      "end": {
+        "x": 1005,
+        "y": 656
+      }
+    },
+    {
+      "net_id": "w1",
+      "source": {
+        "instance_id": "ch1",
+        "port_id": "w"
+      },
+      "sink": {
+        "instance_id": "w_mux",
+        "port_id": "i1"
+      },
+      "start": {
+        "x": 392,
+        "y": 728
+      },
+      "end": {
+        "x": 1005,
+        "y": 682
+      }
+    },
+    {
+      "net_id": "m_w",
+      "source": {
+        "instance_id": "w_mux",
+        "port_id": "o"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "m_w"
+      },
+      "start": {
+        "x": 1088,
+        "y": 665
+      },
+      "end": {
+        "x": 1300,
+        "y": 760
+      }
+    },
+    {
+      "net_id": "m_b",
+      "source": {
+        "instance_id": null,
+        "port_id": "m_b"
+      },
+      "sink": {
+        "instance_id": "b_dmx",
+        "port_id": "b"
+      },
+      "start": {
+        "x": 1300,
+        "y": 827
+      },
+      "end": {
+        "x": 555,
+        "y": 827
+      }
+    },
+    {
+      "net_id": "b0",
+      "source": {
+        "instance_id": "b_dmx",
+        "port_id": "o0"
+      },
+      "sink": {
+        "instance_id": "ch0",
+        "port_id": "b"
+      },
+      "start": {
+        "x": 470,
+        "y": 790
+      },
+      "end": {
+        "x": 392,
+        "y": 345
+      }
+    },
+    {
+      "net_id": "b1",
+      "source": {
+        "instance_id": "b_dmx",
+        "port_id": "o1"
+      },
+      "sink": {
+        "instance_id": "ch1",
+        "port_id": "b"
+      },
+      "start": {
+        "x": 470,
+        "y": 820
+      },
+      "end": {
+        "x": 392,
+        "y": 730
+      }
+    }
+  ],
   "omitted_net_ids": [
     "irq",
     "k0",
