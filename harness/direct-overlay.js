@@ -98,6 +98,20 @@ function content(svg) {
   return match[1]
 }
 
+function wrapOperationText(value, maxChars) {
+  const words = String(value).split(/\s+/)
+  const lines = []
+  let line = ''
+  for (const word of words) {
+    if (line && line.length + word.length + 1 > maxChars) {
+      lines.push(line)
+      line = word
+    } else line += (line ? ' ' : '') + word
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
 export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile, eventId = null) {
   check(!existsSync(outDir), 'output exists: ' + outDir)
   const op = read(operationFile)
@@ -162,16 +176,19 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
       ? events.flatMap((e, n) => {
         const sequence = eventId === null ? n + 1 : selectedIndex + 1
         const time = e.time === undefined ? '' : ` @ ${e.time}`
-        return [
-          `${sequence}  ${e.label || e.kind}${time}`,
-          ...Object.entries(e.states ?? {}).map(([k, v]) => `${k}=${v}`),
-          ...(e.resource_states ?? []).flatMap((r) => {
-            const label = circuit.modules.find((m) => m.id === op.module_id)?.instances.find((x) => x.id === r.instance_ref)?.label ?? r.instance_ref
-            return Object.entries(r.values).map(([k, v]) => `${label}: ${k}=${v}`)
-          }),
-        ]
+        const module = circuit.modules.find((m) => m.id === op.module_id)
+        const state = Object.entries(e.states ?? {}).map(([k, v]) => `${k}=${v}`).join(' · ')
+        const resources = (e.resource_states ?? []).map((r) => {
+          const label = module?.instances.find((x) => x.id === r.instance_ref)?.label ?? r.instance_ref
+          const values = Object.entries(r.values).map(([k, v]) => `${k}=${v}`).join(', ')
+          return `${label}: ${values}`
+        })
+        const lines = [`STEP ${sequence} OF ${op.events.length}  ${e.label || e.kind}${time}`]
+        if (state) lines.push(`Event state: ${state}`)
+        lines.push(...resources)
+        return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
       }) : []
-    const footerHeight = captionLines.length ? 14 + captionLines.length * 18 : 0
+    const headerHeight = captionLines.length ? 20 + captionLines.length * 18 : 0
     let body = `<g id="base" opacity="0.32">${content(baseSvg)}</g><g id="operation">${activeBlocks}`
     body += `<g class="op-routes" opacity="0.9">${routes}</g>`
     let seq = 0
@@ -195,11 +212,14 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         body += `<g class="op-marker" data-event="${esc(e.id)}" data-instance="${esc(id)}"><circle cx="${cx}" cy="${cy}" r="9" fill="#c54b09"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
       }
     }
-    captionLines.forEach((line, n) => { body += `<text class="op-caption" x="20" y="${baseHeight + 20 + n * 18}" font-family="Arial,Meiryo,sans-serif" font-size="14" fill="#a63f08">${esc(line)}</text>` })
+    if (captionLines.length) {
+      body += `<rect class="op-state-panel" x="12" y="${-headerHeight + 8}" width="${width - 24}" height="${headerHeight - 16}" rx="7" fill="#fff8ef" stroke="#c54b09" stroke-width="1.4"/>`
+      captionLines.forEach((line, n) => { body += `<text class="op-caption" x="24" y="${-headerHeight + 26 + n * 18}" font-family="Arial,Meiryo,sans-serif" font-size="13" font-weight="${n === 0 ? 700 : 400}" fill="#8d3708">${esc(line)}</text>` })
+    }
     body += '</g>'
-    const height = baseHeight + footerHeight
-    const overlaySvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="white"/>${body}</svg>`
-    sheets.push({ id: saved.id, svg: overlaySvg, png: png(overlaySvg), width, height })
+    const height = baseHeight + headerHeight
+    const overlaySvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-headerHeight} ${width} ${height}" width="${width}" height="${height}"><rect x="0" y="${-headerHeight}" width="${width}" height="${height}" fill="white"/>${body}</svg>`
+    sheets.push({ id: saved.id, svg: overlaySvg, png: png(overlaySvg), width, height, top_margin: headerHeight })
   }
   const missing = netIds.filter((n) => !found.has(n))
   check(!missing.length, 'Operation IR Net(s) are absent from the saved direct drawing: ' + missing.join(', '))
@@ -211,7 +231,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     writeFileSync(join(outDir, 'sheets', s.id + '.svg'), s.svg, { flag: 'wx' })
     writeFileSync(join(outDir, 'sheets', s.id + '.png'), s.png, { flag: 'wx' })
     const part = content(s.svg)
-    inner += `<g transform="translate(0 ${y})">${part}</g>`
+    inner += `<g transform="translate(0 ${y + (s.top_margin ?? 0)})">${part}</g>`
     y += s.height + gap
     maxWidth = Math.max(maxWidth, s.width)
     totalHeight = y - gap

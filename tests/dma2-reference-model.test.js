@@ -12,7 +12,7 @@ test('DMA2 AW/W reference trace labels only transfers that occur on that cycle',
   const trace = JSON.parse(readFileSync(out, 'utf8'))
   assert.deepEqual(trace.events.map((e) => e.id), ['cycle_0', 'cycle_1', 'cycle_2', 'cycle_3', 'cycle_4'])
   assert.equal(trace.events[0].kind, 'aw_grant')
-  assert.deepEqual(trace.events[0].signals, ['aw_ch0', 'aw_master', 'aw_grant_ch0'])
+  assert.deepEqual(trace.events[0].signals, ['aw_ch0', 'aw_master', 'aw_grant_ch0', 'order_queue_push', 'order_queue_channel'])
   assert.equal(trace.events[0].resource_states.some((r) => r.instance === 'write_mux'), false)
   assert.equal(trace.events[1].label, 'AW ch1 granted; W ch0 beat')
   assert.deepEqual(trace.events.filter((e) => e.signals.some((s) => /^aw_ch/.test(s))).map((e) => e.signals.find((s) => /^aw_ch/.test(s))), ['aw_ch0', 'aw_ch1'])

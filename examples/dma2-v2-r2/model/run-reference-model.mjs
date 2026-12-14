@@ -32,7 +32,7 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     rr = (grant + 1) % 2
     awQueue.push({ ...burst, accepted_cycle: cycle })
     accepted.push(grant)
-    signals.push(`aw_ch${grant}`, 'aw_master', `aw_grant_ch${grant}`)
+    signals.push(`aw_ch${grant}`, 'aw_master', `aw_grant_ch${grant}`, 'order_queue_push', 'order_queue_channel')
     instances.push('arbitration', 'order_queue')
     resource_states.push({ instance: 'arbitration', values: { grant: `ch${grant}` } })
   }

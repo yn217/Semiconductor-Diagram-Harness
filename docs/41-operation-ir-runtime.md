@@ -27,14 +27,14 @@ The direct drawing-spec path uses the same Operation IR and Agent Core tool. It 
 
 Agent Core can also import a previously rendered direct SVG with `adopt_direct_svg` when the SVG and matching PNG are inside the current circuit input directory. The SVG is checked against the current Circuit IR with `check-direct-svg`; its `data-net`, `data-inst`, and `data-bbox` annotations are then used by the same frozen Overlay renderer. Temporary routing of omitted control Nets additionally requires `data-port` endpoint coordinates. This imports the exact source SVG geometry and records the source hashes. Geometry from outside the drawing-spec renderer is explicitly listed as not checked. This allows an externally authored direct drawing to enter the normal validate/Operation IR flow without re-running placement or routing; it does not assert that the SVG passed the full drawing-spec check suite.
 
-`examples/dma2-v2-r2/model/run-reference-model.mjs` generates a bounded AW-grant/W-order trace. Its explicit bindings are checked against the r2 Circuit IR. Reproduce the five frozen-base Operation IR images with:
+`examples/dma2-v2-r2/model/run-reference-model.mjs` generates a bounded AW-grant/W-order trace. AW acceptance highlights both the arbiter grant and the push/channel path into the write-order queue, so the event's queue state is visually connected to the arbitration that created it. Its explicit bindings are checked against the r2 Circuit IR. Reproduce the five frozen-base Operation IR images with:
 
 ```sh
 node examples/dma2-v2-r2/model/run-reference-model.mjs examples/dma2-v2-r2/model/aw-w-trace.json
 node harness/cli.js agent examples/dma2-v2-r2 samples/dma2-v2-r2-operation-agent --method direct --model fixture --script examples/dma2-v2-r2/model/agent-operation-script.json --max 2 --max-calls 20
 ```
 
-The CLI uses Claude's committed `direct/top.svg` and PNG without drawing again. This reference model covers only AW contention and W ordering; it is not RTL simulation and says nothing about FIFO pressure or other DMA datapath states. The output is `BLOCKED` until an independent image reviewer is supplied; the generated base and five overlays are retained under `samples/dma2-v2-r2-operation-agent/` for review.
+The CLI uses Claude's committed `direct/top.svg` and PNG without drawing again. This reference model covers only AW contention and W ordering; it is not RTL simulation and says nothing about FIFO pressure or other DMA datapath states. The Agent Core replay remains `BLOCKED` because its reviewer model was not configured. A separate blind image-only review approved all five final event images; per-image results and SHA-256 bindings are retained beside those images under `samples/dma2-v2-r2-operation-agent/`. This visual approval does not override the Agent Core run verdict or establish RTL correctness.
 
 The legacy `operations.json` / overlay path remains compatible.
 

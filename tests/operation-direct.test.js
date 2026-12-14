@@ -45,6 +45,8 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   assert.match(outputSvg, /data-event="fifo-write"/)
   assert.match(outputSvg, /Input FIFO: occupancy=3/)
   assert.match(outputSvg, /@ 7/)
+  assert.match(outputSvg, /viewBox="0 -\d+ /)
+  assert.match(outputSvg, /class="op-state-panel"/)
   assert.ok(existsSync(join(overlay, 'overlay.png')))
   assert.equal(readFileSync(join(candidate, 'sheets/main.svg'), 'utf8'), sourceSvg)
   const manifest = JSON.parse(readFileSync(join(overlay, 'manifest.json'), 'utf8'))
