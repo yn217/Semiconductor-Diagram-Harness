@@ -96,3 +96,5 @@ NoC5 v2-r2 のCredit図では、問い C1 を「EastのCreditが不足すると�
 [DMA2 AW/W図のJSON例](analysis/dma2-aw-w-intent-example.json) は同じ契約を順序保持へ適用したレビュー例。Net名だけでは「最終ビートを受理した時点でpop」の条件は確定できないため、質問ごとの必須動作と根拠を持たせる。画像読解では矢印が正しくても成立条件が読めなければ、該当質問を未達とする。
 
 [L2C2 Bank DispatchのJSON例](analysis/l2c2-admission-intent-example.json) は、Bank fullがDispatchのpop判断に戻る経路と、要求Queue fullから外部readyを生成する経路を区別する。Bank fullを外部readyへ直結する表示は不合格。Bank[0:3]を集約する場合も要求線と逆方向のfull線のindex対応を保持する。
+
+レビュー前の照合では、NoC5 3件、DMA2 6件、L2C2 18件の必須Netすべてについて、質問からの参照、元IRのrevision、種別、物理幅、source、全sinkが一致した。必須instanceの存在も確認済み。これは意図データの静的な照合であり、図面の目的達成度は承認後に検証する。
