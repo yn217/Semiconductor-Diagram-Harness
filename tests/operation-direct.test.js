@@ -16,10 +16,10 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   const input = mkdtempSync(join(tmpdir(), 'direct-op-input-'))
   cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
   writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'tiny-runtime', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
-    { id: 'fifo-write', time: 7, kind: 'transfer', instances: ['queue'], signals: ['payload'], ports: ['sink', 'topInput'], states: { stall: false, backpressure: false }, resource_states: [{ instance: 'queue', values: { occupancy: 3, full: false }, status: 'ready', status_detail: 'write accepted' }], label: 'Write accepted' },
+    { id: 'fifo-write', time: 7, kind: 'transfer', instances: ['queue'], signals: ['payload', 'top_input'], ports: ['sink', 'topInput'], states: { stall: false, backpressure: false }, resource_states: [{ instance: 'queue', values: { occupancy: 3, full: false }, status: 'ready', status_detail: 'write accepted' }], label: 'Write accepted' },
     { id: 'credit-wait', time: 8, kind: 'credit-wait', instances: ['queue'], signals: ['payload'], net_states: [{ signal: 'payload', status: 'waiting', status_detail: 'credit=0' }], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'queue', values: { occupancy: 4, full: true, credit: 0 }, status: 'full', status_detail: 'credit=0' }], label: 'Blocked at full FIFO' },
   ] }))
-  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q' }, ports: { sink: 'r.d', topInput: '@.din' } }))
+  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q', top_input: 'n_in' }, ports: { sink: 'r.d', topInput: '@.din' } }))
   const spec = fixture('spec-1sheet.json')
   const patch = { candidate_id: 'tiny-direct-op', reset: true, sheet_def: { id: 'main', size: spec.sheets[0].size, title: spec.sheets[0].title }, set: {
     blocks: spec.sheets[0].blocks, pins: spec.sheets[0].pins, wires: spec.sheets[0].wires,

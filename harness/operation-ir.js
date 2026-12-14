@@ -170,6 +170,15 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
     const instances = mapRefs(e.instances, bindings.instances, instIds, 'instance')
     const nets = mapRefs(e.signals, bindings.nets, netIds, 'net')
     const ports = mapRefs(e.ports, bindings.ports, portIds, 'port')
+    if (nets.length && ports.length) {
+      const eventEndpoints = new Set(nets.flatMap((id) => {
+        const net = module.nets.find((item) => item.id === id)
+        return [net.source, ...(net.sinks ?? [])]
+          .filter((endpoint) => endpoint && typeof endpoint.port_id === 'string')
+          .map((endpoint) => `${endpoint.instance_id == null ? '@' : endpoint.instance_id}.${endpoint.port_id}`)
+      }))
+      for (const port of ports) check(eventEndpoints.has(port), `port ref ${port} is not an endpoint of any event signal`)
+    }
     const control = nets.filter((n) => module.nets.find((x) => x.id === n)?.kind === 'control')
     const netStates = (e.net_states ?? []).map((state) => {
       const net_ref = mapRefs([state.signal], bindings.nets, netIds, 'net state')[0]

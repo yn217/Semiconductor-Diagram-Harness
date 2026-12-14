@@ -182,6 +182,20 @@ test('reject an unmapped trace resource instead of guessing', () => {
   assert.match(result.stderr, /unresolved instance source ref unknown/)
 })
 
+test('reject a mapped Port that is not an endpoint of an event Net', () => {
+  const run = join(root, 'wrong-port-base')
+  const generated = cli('generate', circuitDir, run)
+  assert.equal(generated.status, 2, generated.stderr)
+  const trace = join(circuitDir, 'wrong-port-trace.json'), bindings = join(circuitDir, 'wrong-port-bindings.json')
+  writeFileSync(trace, JSON.stringify({ id: 'wrong-port', events: [
+    { id: 'transfer', kind: 'transfer', signals: ['product'], ports: ['wrong_port'] },
+  ] }))
+  writeFileSync(bindings, JSON.stringify({ module_id: 'dot', instances: {}, nets: { product: 'product0' }, ports: { wrong_port: 'mul0.operand' } }))
+  const result = cli('operation-ir', run, trace, bindings, join(root, 'wrong-port-operation.json'))
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /port ref mul0\.operand is not an endpoint of any event signal/)
+})
+
 test('DMA2 reference model emits a provenance-tagged, invariant-checked pair-lock trace', () => {
   const trace = join(root, 'dma2-reference-trace.json')
   const model = spawnSync(process.execPath, ['examples/dma2/model/run-reference-model.mjs', trace], { encoding: 'utf8' })
@@ -283,7 +297,10 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
     assert.equal(manifest.provenance.kind, 'reference_model')
     const svg = readFileSync(join(rendered.overlay_dir, 'overlay.svg'), 'utf8')
     assert.match(svg, /data-control="1" stroke-dasharray="7 5"/)
-    if (id === 'credit') assert.match(svg, /data-net="cinE"/)
+    if (id === 'credit') {
+      assert.match(svg, /data-net="cinE"/)
+      assert.match(svg, /class="op-port-marker" data-port="@\.cinE"/)
+    }
     assert.ok(readFileSync(join(rendered.overlay_dir, 'overlay.png')).length > 0)
   }
   assert.equal(new Set(manifests.map((m) => m.base_layout_hash)).size, 1)

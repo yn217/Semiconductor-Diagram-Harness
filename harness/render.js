@@ -362,6 +362,23 @@ export function png(source) {
 }
 // OVL-002 / OP-002 / OP-009 (2026-12 revision).
 export const OVERLAY = { base: 0.3, baseText: 0.78, arrow: 0.82, wire: 0.45, text: 1 }
+function hiddenBoundaryOverlayPoint(ref, step, layout, module) {
+  const endpointRef = (endpoint) => {
+    const instance = endpoint.instance_id
+    return instance == null ? `@.${endpoint.port_id}`
+      : instance.startsWith('boundary_') ? `@.${instance.slice('boundary_'.length)}`
+        : `${instance}.${endpoint.port_id}`
+  }
+  for (const netId of step.control_net_refs ?? []) {
+    const net = module.nets.find((item) => item.id === netId)
+    if (!net) continue
+    const routes = (layout.control_routes ?? []).filter((route) => route.net_id === netId)
+    if (endpointRef(net.source) === ref && routes[0]?.points?.length) return routes[0].points[0]
+    const route = routes.find((candidate) => endpointRef(candidate.sink) === ref)
+    if (route?.points?.length) return route.points.at(-1)
+  }
+  return null
+}
 export function overlay(view, l, op, digest, top) {
   validate('overlay', op)
   check(op.base_layout_hash === digest, 'stale layout hash')
@@ -389,7 +406,7 @@ export function overlay(view, l, op, digest, top) {
         ? [`boundary_${ref.slice(2)}`, ref.slice(2)]
         : [ref.slice(0, ref.lastIndexOf('.')), ref.slice(ref.lastIndexOf('.') + 1)]
       check(instance && port, 'invalid Operation IR port reference ' + ref)
-      const point = l.port_positions?.[`${instance}.${port}`]
+      const point = l.port_positions?.[`${instance}.${port}`] ?? hiddenBoundaryOverlayPoint(ref, step, l, top)
       check(point, 'unknown or hidden Operation IR port ' + ref)
       const entry = portSteps.get(ref) ?? { point, sequences: [] }
       entry.sequences.push(sequence)
