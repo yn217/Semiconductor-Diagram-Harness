@@ -15,6 +15,8 @@ The generator verifies each source Net ID is unique and resolves every source/si
 
 The Graphviz DMA2 overview images draw 22 of 27 Nets. The hand-authored DMA2 target also draws 22, omitting only `irq`, `k0`, `k1`, `dn0` and `dn1`. The original Graphviz NoC5 overviews draw the 20 data Nets and `select` (21 of 51). The hand-authored NoC5 target draws 31 Nets individually and summarizes the other 20 control Nets in four indexed display bundles: request (5 × 10b), accept (5 × 1b), permit (5 × 2b), and grant (5 × 2b). All 51 distinct Net IDs and endpoints remain in its source map; bundled display does not electrically join them.
 
+A second manually composed NoC5 option, `noc5-array-target`, groups repeated port instances and represents all 50 port Nets as ten indexed bundles plus the individual 15-bit `select` Net. Its source map retains the exact five Net IDs and endpoints in every bundle. This is an architecture-level view with lower per-instance detail than `noc5-architecture-target`.
+
 These source files are synthetic fixtures. The images do not establish RTL equivalence, protocol sign-off, or full design completeness.
 
 ## DMA2 candidates
@@ -46,6 +48,14 @@ This target sketch uses a manually composed architecture view rather than the pr
 **Author visual review: reject.** The central area is congested and route labels overlap. This image was not part of the independent blind-review set.
 
 ## NoC5 candidates
+
+### `noc5-array-target` — indexed Ingress/Egress arrays
+
+![NoC5 indexed array target](noc5-array-target.png)
+
+This alternative emphasizes the repeated port structure and the shared fabric. The five Ingress and five Egress resources remain individually named, while each repeated interface family is drawn as an indexed stroke: RX, backpressure, head, crossbar output, TX, credit, request, accept, permit and grant. The output RR annotations carry control widths. The symbolic Crossbar matrix does not assert internal cells. Run `node samples/astra/render-noc5-array-target.mjs` to validate all 51 source Nets and 102 endpoint declarations and regenerate the image and map. The generator checks that each of the ten bundles contains exactly the five expected independent Net IDs with matching source/sink endpoints.
+
+**Status: unreviewed comparison candidate.** This view is more compact but intentionally hides per-port wire lanes inside each array boundary; confirm that this abstraction remains sufficiently explicit for the intended specification use. It has not been independently reviewed or approved by the user.
 
 ### `noc5-architecture-target` — port resources flanking the switch fabric
 
