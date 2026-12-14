@@ -53,6 +53,8 @@ test('reject empty, header-only, malformed and unsupported JSONL records', () =>
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', signals: ['a', 'b'], path_groups: [{ id: 'only-a', label: 'Only A', signals: ['a'] }] }) + '\n', /must partition event signals/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: {}, extra_status: true }] }) + '\n', /resource state has unsupported fields/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: {}, status: 'waiting' }] }) + '\n', /resource state status is unsupported/],
+    [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: { occupancy: 1 }, status: 'ready' }, { instance: 'bank0', values: { occupancy: 4 }, status: 'full' }] }) + '\n', /resource_states must not duplicate targets/],
+    [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', signals: ['bank0_rsp'], net_states: [{ signal: 'bank0_rsp', status: 'active' }, { signal: 'bank0_rsp', status: 'blocked' }] }) + '\n', /net_states must not duplicate targets/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', states: { occupancy: [0, 1] } }) + '\n', /state values must be scalar/],
     [JSON.stringify({ record: 'trace', schema_version: '0.0' }) + '\n', /must be an operation-trace\/0.1 header/],
     [JSON.stringify({ record: 'trace', schema_version: 'operation-trace/0.1', id: 'run43', timebase: 'cycle' }) + '\n', /requires provenance/],
@@ -68,6 +70,8 @@ test('JSON trace input rejects unsupported and silently dropped state fields', (
   for (const [trace, message] of [
     [{ ...base, guessed_summary: 'ignore me' }, /unsupported fields/],
     [{ ...base, events: [{ ...base.events[0], resource_states: [{ instance: 'bank0', values: {}, invented: true }] }] }, /resource state has unsupported fields/],
+    [{ ...base, events: [{ ...base.events[0], resource_states: [{ instance: 'bank0', values: { occupancy: 1 }, status: 'ready' }, { instance: 'bank0', values: { occupancy: 4 }, status: 'full' }] }] }, /resource_states must not duplicate targets/],
+    [{ ...base, events: [{ ...base.events[0], signals: ['bank0_rsp'], net_states: [{ signal: 'bank0_rsp', status: 'active' }, { signal: 'bank0_rsp', status: 'blocked' }] }] }, /net_states must not duplicate targets/],
   ]) {
     writeFileSync(path, JSON.stringify(trace))
     assert.throws(() => readOperationTrace(path), message)

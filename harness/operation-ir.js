@@ -10,6 +10,11 @@ const RESOURCE_STATE_FIELDS = new Set(['instance', 'values', 'status', 'status_d
 const TRACE_NET_STATE_FIELDS = new Set(['signal', 'status', 'status_detail'])
 const NET_STATUSES = ['active', 'waiting', 'blocked', 'held']
 
+function validateUniqueStateTargets(items, property, label, description) {
+  const targets = items.map((item) => item[property])
+  check(new Set(targets).size === targets.length, `${label} ${description} must not duplicate targets`)
+}
+
 function validateTraceResourceState(state, label) {
   check(state && typeof state === 'object' && !Array.isArray(state), `${label} resource state must be an object`)
   check(Object.keys(state).every((key) => RESOURCE_STATE_FIELDS.has(key)), `${label} resource state has unsupported fields`)
@@ -73,10 +78,12 @@ function validateJsonOperationTrace(trace) {
     if (event.resource_states !== undefined) {
       check(Array.isArray(event.resource_states), `${label} resource_states must be an array`)
       event.resource_states.forEach((state) => validateTraceResourceState(state, label))
+      validateUniqueStateTargets(event.resource_states, 'instance', label, 'resource_states')
     }
     if (event.net_states !== undefined) {
       check(Array.isArray(event.net_states), `${label} net_states must be an array`)
       event.net_states.forEach((state) => validateTraceNetState(state, label))
+      validateUniqueStateTargets(event.net_states, 'signal', label, 'net_states')
     }
     for (const key of ['concurrent_group', 'label']) if (event[key] !== undefined) check(typeof event[key] === 'string' && event[key].trim(), `${label} ${key} must be a non-empty string`)
   }
@@ -121,10 +128,12 @@ function parseOperationTraceJsonl(text) {
         check(state && typeof state === 'object' && !Array.isArray(state), `trace JSONL line ${record.number} resource state must be an object`)
         validateTraceResourceState(state, `trace JSONL line ${record.number}`)
       }
+      validateUniqueStateTargets(value.resource_states, 'instance', `trace JSONL line ${record.number}`, 'resource_states')
     }
     if (value.net_states !== undefined) {
       check(Array.isArray(value.net_states), `trace JSONL line ${record.number} field net_states must be an array`)
       for (const state of value.net_states) validateTraceNetState(state, `trace JSONL line ${record.number}`)
+      validateUniqueStateTargets(value.net_states, 'signal', `trace JSONL line ${record.number}`, 'net_states')
     }
     if (value.states !== undefined) {
       check(value.states && typeof value.states === 'object' && !Array.isArray(value.states), `trace JSONL line ${record.number} field states must be an object`)
