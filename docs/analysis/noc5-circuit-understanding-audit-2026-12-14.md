@@ -69,6 +69,21 @@ PR #15の`understanding.md`は「r2節がr1本文より優先」と明記する�
 6. **Renderer/Overlay:** r2 understandingはcontrol netsを重要な情報としつつ「図では隠せる」としている。レビューではoperation Overlayがhidden control netsを参照できず、data pathからcredit/grantを追えない課題が報告される。非表示wireと配置・operation意味の消失を区別する契約が不足。
 7. **Quality gate:** PNG readback questionsはport/net tracingを検査するが、VC allocation/state hold/credit causalityの理解を評価しない。生成図の視認性、回路semantic correctness、動作意味は別判定にすべき。
 
+### Real-AIの作図構想と独立照合
+
+保存済みの `samples/agent-runs/noc5-v2-r2-run1` と `run2` を、添付PNGから独立して確認した。両runとも実モデル呼出しを含むが、添付PNGの生成元ではない。
+
+| Run | AIが書いた構想 | 実行結果 |
+|---|---|---|
+| run1 | N/E/S/W/L の5つの反復Port rowを設け、各rowに InputUnit/OutputUnit、共有要素として coordinate、VC allocator、switch allocator、crossbar を配置する案。 | 5回目のmodel callがtimeout。候補0、Reviewer 0。構想を図に変換・検証できずBLOCKED。 |
+| run2 | 5つのPort rowに加え、共有hub columnとして coord/VA/SA/xbar を置く案。 | 2つのlayout planが、存在しないboundary IDとgroup-frame/module overlapでREJECTED。12/12 calls、候補0、Reviewer 0。 |
+
+これらのconceptを、別のレビュー担当が本監査の結論と添付画像を見ずにCircuit IRと照合した。結果は **PARTIAL**。5系列の `iuP`/`ouP`/`sxrP`/`gvrP` と共有 `coord`/`va`/`sa`/`xbar` の存在、および `coord.q`→各InputUnitの接続はIRに合致した。これは少なくとも回路の反復資源と共有資源の上位構造をAIが認識した証拠であり、「回路構成を全く把握していない」とは言えない。
+
+一方、左右対称な配置、最短hub経路、空き配線チャネル等はconcept上の配置仮説にすぎず、図がないため確かめられない。`VA/SA ↔ IU/OU` という要約も、方向ごとの実際の接続端点を示さず、対称接続と誤読され得る。allocator内部、Input/Output Unit内の状態、credit条件、Select/Grant registerとflitのSA→ST cycle対応を各claimからInstance/Net/state/cycleへ追う証拠表も出力されていない。上位Viewで省略すること自体は許容されるが、意図的な抽象化か理解不足かを区別する根拠は不足する。
+
+従って、今回の実行証拠が示すのは「上位構造の部分理解は見られるが、意味・状態・サイクル理解が独立承認され、Diagram Intent/Viewへ確実に渡った証拠はない」という点である。候補図と画像レビューが0件なので、回路理解と配置/Executorのどちらが添付図を悪化させたかは依然切り分け不能。NoC5 RTLもリポジトリで見つからず、Cycleの主張は仮想仕様/reference modelの範囲を越えて認定しない。
+
 ## 根本原因の評価
 
 - **回路知識がない:** 現時点では断定できない。understanding.mdは相当詳細だが自己生成物であり、審査済み理解証拠ではない。
