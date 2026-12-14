@@ -1,0 +1,29 @@
+{
+ "reviewer": "independent image reviewer (review-2)",
+ "base_commit": "9ec0605",
+ "png_sha256": {
+  "overview.png": "c72acf48e1bea328f822267d23b278e326633ad2a4e6d3885fc17c3c665cf34e",
+  "front.png": "a62b0d49cfcd52fdeefca171090ff46507a6cdd76b88825a36d40aed3017c13b",
+  "mem.png": "4bf298236b0df49fb43f7482e48b5e266e1da365d45d4627b44f59f33527c488",
+  "bank.png": "f1fee6905ee2f34a3e498e5efbfbbb63ae6badbc479ef4c48ff117631ddf33a8",
+  "admission.png": "16fc394dc123686c2c39eded78f6316e3dbe3fd090793d14d87b6fd74b65a4df",
+  "rounds/r5-bank-before.png": "9eabc97a01512022c882d3c700501a30aecab0a17e65d81752c1edb6ec61e6ab"
+ },
+ "phase1_file": "review-2-phase1.json",
+ "accuracy": {
+  "overview": {"score": 5.5, "of": 6, "pct": 92, "guessed_pct": 17, "cannot_tell_pct": 0},
+  "front": {"score": 5, "of": 5, "pct": 100, "guessed_pct": 0, "cannot_tell_pct": 0},
+  "mem": {"score": 3.5, "of": 4, "pct": 88, "guessed_pct": 0, "cannot_tell_pct": 25},
+  "bank": {"score": 10.5, "of": 11, "pct": 95, "guessed_pct": 0, "cannot_tell_pct": 0},
+  "admission": {"score": 4, "of": 4, "pct": 100, "guessed_pct": 0, "cannot_tell_pct": 0}
+ },
+ "findings": {
+  "MUST": [],
+  "major": ["R2-1 mem: rule behind mem_fill_rdy and the demux select are not drawn or stated"],
+  "minor": ["R2-2","R2-3","R2-4","R2-5","R2-6","R2-7","R2-8","R2-9","R2-10","R2-11","R2-12"]
+ },
+ "text_vs_circuit": "no sentence contradicts circuit.json; one omission (R2-1) and one legend claim (R2-3)",
+ "smallest_text_pt_on_A4_landscape": {"overview": 7.0, "front": 7.0, "mem": 7.1, "bank": 7.1, "admission": 8.2},
+ "review1_majors": {"X1": "fixed", "X2": "fixed", "X3": "fixed", "X4": "fixed", "X5": "fixed (size and crossings); text still 7 pt"},
+ "verdict": {"overview": "approve", "front": "approve", "mem": "not approved", "bank": "approve", "admission": "approve"}
+}
