@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { createRegistry } from '../harness/agent/tools.js'
 import { toolAllowed } from '../harness/agent/subagents.js'
 import { readOperationTrace } from '../harness/operation-ir.js'
-import { operationPathColor } from '../harness/operation-presentation.js'
+import { operationPathColor, operationSharedPathColor } from '../harness/operation-presentation.js'
 
 const root = mkdtempSync(join(tmpdir(), 'operation-ir-'))
 const cli = (...args) => spawnSync(process.execPath, ['harness/cli.js', ...args], { encoding: 'utf8' })
@@ -27,7 +27,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   writeFileSync(trace, JSON.stringify({
     id: 'mac-step', timebase: 'cycle', events: [
       { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], path_groups: [{ id: 'mac-product', label: 'MAC product', signals: ['product'] }], ports: ['mulOut'], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'mul', values: { fifo_level: 2, credit: 0 }, status: 'stall', status_detail: 'VC0' }], label: 'Product held' },
-      { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
+      { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], path_groups: [{ id: 'mac-product-retry', label: 'MAC product retry', signals: ['product'] }], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
       { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode', 'product'], path_groups: [{ id: 'mac-product', label: 'MAC product', signals: ['product'] }, { id: 'mac-control', label: 'MAC control', signals: ['mode'] }], net_states: [{ signal: 'product', status: 'blocked', status_detail: 'credit=0' }], states: { credit: 0 }, label: 'Credit wait' },
     ], provenance: { kind: 'reference_model', tool: 'test-model', version: '1', scenario: 'fifo-state' },
   }))
@@ -70,8 +70,8 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /Credit wait/)
   assert.match(svg, /data-net="mode"/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="product0"/)
-  assert.ok(svg.includes(`data-path-group="mac-product"`))
-  assert.ok(svg.includes(`stroke="${operationPathColor('mac-product')}"`))
+  assert.ok(svg.includes('data-path-groups="mac-product,mac-product-retry"'))
+  assert.ok(svg.includes(`stroke="${operationSharedPathColor(['mac-product', 'mac-product-retry'])}"`))
   assert.match(svg, /PATH mac-product · MAC product/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="mode"[^>]*>[\s\S]*?<polyline class="op-active" data-control="1"/)
   const blockedOverlayDir = join(root, 'blocked-overlay')
