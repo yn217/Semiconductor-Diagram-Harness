@@ -1,0 +1,57 @@
+{
+ "reviewer": "independent image reviewer (review-4)",
+ "base_commit": "47c6624",
+ "phase1_file": "review-4-phase1.json",
+ "png_sha256": {
+  "overview.png": "ea66e1cc518a9c74d66ef31649bdc21ca5dc284549c287fef0ce46e2a8c0aec0",
+  "front.png": "efa97159ecd8aa03aad4cf6cc930724578b46d0f931db9935c03e61001b2a808",
+  "mem.png": "6562164c684b962e703e75f7770b505b37614a2a62665cb2ec77836f002884df",
+  "bank.png": "ef1aa1d12848cc786825538b08e47e722409db464c571a00930ee3568ce4bdc8",
+  "admission.png": "70e4c6c7557936db5f3725b55001a6da3f1c9b6addc07822d14daee3ca1c72fa"
+ },
+ "accuracy_pct": {
+  "overview": 100,
+  "front": 88,
+  "mem": 100,
+  "bank": 94,
+  "admission": 100
+ },
+ "guessed_pct": {
+  "overview": 0,
+  "front": 25,
+  "mem": 0,
+  "bank": 12.5,
+  "admission": 0
+ },
+ "findings": {
+  "MUST": [],
+  "major": [
+   "R4-1 front: Response arbiter requester choice (by requester ID) not drawn",
+   "R4-2 bank: rblk polarity (1 = blocked) drawn as valid, not stated"
+  ],
+  "minor": [
+   "R4-3",
+   "R4-4",
+   "R4-5",
+   "R4-6",
+   "R4-7",
+   "R4-8",
+   "R4-9"
+  ]
+ },
+ "r3_1": "fixed",
+ "smallest_text_pt_a4": {
+  "overview": 7.0,
+  "front": 7.0,
+  "mem": 7.0,
+  "bank": 7.0,
+  "admission": 8.2
+ },
+ "verdict": {
+  "overview": "approve",
+  "front": "not approved",
+  "mem": "approve",
+  "bank": "not approved",
+  "admission": "approve"
+ }
+}

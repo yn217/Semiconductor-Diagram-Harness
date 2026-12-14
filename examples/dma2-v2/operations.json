@@ -1,0 +1,116 @@
+{
+  "Doorbell and descriptor fetch (ch0)": [
+    [
+      "csr_req",
+      "Software writes HEAD0"
+    ],
+    [
+      "hd0",
+      "Descriptor address"
+    ],
+    [
+      "k0",
+      "Doorbell starts fetch"
+    ],
+    [
+      "ar0",
+      "AR for descriptor (ID isDesc)"
+    ],
+    [
+      "m_ar",
+      "AR to memory"
+    ],
+    [
+      "m_r",
+      "Descriptor beats return"
+    ],
+    [
+      "r0",
+      "Demux to channel 0"
+    ]
+  ],
+  "Copy one burst (ch0)": [
+    [
+      "ar0",
+      "AR, slot-tagged"
+    ],
+    [
+      "m_ar",
+      "AR to memory"
+    ],
+    [
+      "m_r",
+      "R beats, may reorder across IDs"
+    ],
+    [
+      "r0",
+      "To channel 0 ROB"
+    ],
+    [
+      "aw0",
+      "AW for same burst"
+    ],
+    [
+      "awgnt",
+      "Grant recorded"
+    ],
+    [
+      "m_aw",
+      "AW to memory"
+    ],
+    [
+      "w0",
+      "W beats"
+    ],
+    [
+      "wsel",
+      "W follows AW order"
+    ],
+    [
+      "m_w",
+      "W to memory"
+    ],
+    [
+      "m_b",
+      "B response"
+    ],
+    [
+      "b0",
+      "To channel 0 retire"
+    ]
+  ],
+  "Completion and interrupt (ch0)": [
+    [
+      "m_b",
+      "Last B"
+    ],
+    [
+      "b0",
+      "Retire sees both flags"
+    ],
+    [
+      "aw0",
+      "Status write-back AW"
+    ],
+    [
+      "w0",
+      "Status write-back W"
+    ],
+    [
+      "m_b",
+      "B for status"
+    ],
+    [
+      "dn0",
+      "Done event"
+    ],
+    [
+      "irq",
+      "Interrupt"
+    ],
+    [
+      "csr_rsp",
+      "Software reads status"
+    ]
+  ]
+}

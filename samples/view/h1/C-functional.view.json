@@ -1,0 +1,1078 @@
+{
+  "schema_version": "0.1",
+  "mode": "functional",
+  "expand": [],
+  "circuit_module": "L2",
+  "bundles": [
+    {
+      "id": "ifb_issue_bank0_lookup",
+      "name": "lookup",
+      "source": "issue",
+      "destination": "bank0",
+      "source_port": "if_bank0_lookup",
+      "destination_port": "if_issue_lookup",
+      "members": [
+        {
+          "net_id": "issue_bank0_tag",
+          "name": "tag",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "issue_bank0_data",
+          "name": "data",
+          "width_bits": 12,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "issue_bank0_miss",
+          "name": "miss",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "lookup"
+        }
+      ],
+      "function": "lookup",
+      "function_source": "hierarchy:bank/lookup",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 0"
+    },
+    {
+      "id": "ifb_bank0_arb_lookup",
+      "name": "lookup",
+      "source": "bank0",
+      "destination": "arb",
+      "source_port": "if_arb_lookup",
+      "destination_port": "if_bank0_lookup",
+      "members": [
+        {
+          "net_id": "bank0_outtag",
+          "name": "tag",
+          "width_bits": 8,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "bank0_outdata",
+          "name": "data",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "bank0_outmiss",
+          "name": "miss",
+          "width_bits": 48,
+          "direction": "forward",
+          "function": "lookup"
+        }
+      ],
+      "function": "lookup",
+      "function_source": "hierarchy:bank/lookup",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 0 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank0_service",
+      "name": "service",
+      "source": "issue",
+      "destination": "bank0",
+      "source_port": "if_bank0_service",
+      "destination_port": "if_issue_service",
+      "members": [
+        {
+          "net_id": "issue_bank0_refill",
+          "name": "refill",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "service"
+        },
+        {
+          "net_id": "issue_bank0_writeback",
+          "name": "writeback",
+          "width_bits": 576,
+          "direction": "forward",
+          "function": "service"
+        }
+      ],
+      "function": "service",
+      "function_source": "hierarchy:bank/service",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 0"
+    },
+    {
+      "id": "ifb_bank0_arb_service",
+      "name": "service",
+      "source": "bank0",
+      "destination": "arb",
+      "source_port": "if_arb_service",
+      "destination_port": "if_bank0_service",
+      "members": [
+        {
+          "net_id": "bank0_outrefill",
+          "name": "refill",
+          "width_bits": 576,
+          "direction": "forward",
+          "function": "service"
+        },
+        {
+          "net_id": "bank0_outwriteback",
+          "name": "writeback",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "service"
+        }
+      ],
+      "function": "service",
+      "function_source": "hierarchy:bank/service",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 0 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank0_context",
+      "name": "context",
+      "source": "issue",
+      "destination": "bank0",
+      "source_port": "if_bank0_context",
+      "destination_port": "if_issue_context",
+      "members": [
+        {
+          "net_id": "issue_bank0_ticket",
+          "name": "ticket",
+          "width_bits": 16,
+          "direction": "forward",
+          "function": "context"
+        },
+        {
+          "net_id": "issue_bank0_address",
+          "name": "address",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "context"
+        }
+      ],
+      "function": "context",
+      "function_source": "hierarchy:bank/context",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 0"
+    },
+    {
+      "id": "ifb_bank0_arb_context",
+      "name": "context",
+      "source": "bank0",
+      "destination": "arb",
+      "source_port": "if_arb_context",
+      "destination_port": "if_bank0_context",
+      "members": [
+        {
+          "net_id": "bank0_outticket",
+          "name": "ticket",
+          "width_bits": 16,
+          "direction": "forward",
+          "function": "context"
+        },
+        {
+          "net_id": "bank0_outaddress",
+          "name": "address",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "context"
+        }
+      ],
+      "function": "context",
+      "function_source": "hierarchy:bank/context",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 0 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank1_lookup",
+      "name": "lookup",
+      "source": "issue",
+      "destination": "bank1",
+      "source_port": "if_bank1_lookup",
+      "destination_port": "if_issue_lookup",
+      "members": [
+        {
+          "net_id": "issue_bank1_tag",
+          "name": "tag",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "issue_bank1_data",
+          "name": "data",
+          "width_bits": 12,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "issue_bank1_miss",
+          "name": "miss",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "lookup"
+        }
+      ],
+      "function": "lookup",
+      "function_source": "hierarchy:bank/lookup",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 1"
+    },
+    {
+      "id": "ifb_bank1_arb_lookup",
+      "name": "lookup",
+      "source": "bank1",
+      "destination": "arb",
+      "source_port": "if_arb_lookup",
+      "destination_port": "if_bank1_lookup",
+      "members": [
+        {
+          "net_id": "bank1_outtag",
+          "name": "tag",
+          "width_bits": 8,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "bank1_outdata",
+          "name": "data",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "bank1_outmiss",
+          "name": "miss",
+          "width_bits": 48,
+          "direction": "forward",
+          "function": "lookup"
+        }
+      ],
+      "function": "lookup",
+      "function_source": "hierarchy:bank/lookup",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 1 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank1_service",
+      "name": "service",
+      "source": "issue",
+      "destination": "bank1",
+      "source_port": "if_bank1_service",
+      "destination_port": "if_issue_service",
+      "members": [
+        {
+          "net_id": "issue_bank1_refill",
+          "name": "refill",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "service"
+        },
+        {
+          "net_id": "issue_bank1_writeback",
+          "name": "writeback",
+          "width_bits": 576,
+          "direction": "forward",
+          "function": "service"
+        }
+      ],
+      "function": "service",
+      "function_source": "hierarchy:bank/service",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 1"
+    },
+    {
+      "id": "ifb_bank1_arb_service",
+      "name": "service",
+      "source": "bank1",
+      "destination": "arb",
+      "source_port": "if_arb_service",
+      "destination_port": "if_bank1_service",
+      "members": [
+        {
+          "net_id": "bank1_outrefill",
+          "name": "refill",
+          "width_bits": 576,
+          "direction": "forward",
+          "function": "service"
+        },
+        {
+          "net_id": "bank1_outwriteback",
+          "name": "writeback",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "service"
+        }
+      ],
+      "function": "service",
+      "function_source": "hierarchy:bank/service",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 1 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank1_context",
+      "name": "context",
+      "source": "issue",
+      "destination": "bank1",
+      "source_port": "if_bank1_context",
+      "destination_port": "if_issue_context",
+      "members": [
+        {
+          "net_id": "issue_bank1_ticket",
+          "name": "ticket",
+          "width_bits": 16,
+          "direction": "forward",
+          "function": "context"
+        },
+        {
+          "net_id": "issue_bank1_address",
+          "name": "address",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "context"
+        }
+      ],
+      "function": "context",
+      "function_source": "hierarchy:bank/context",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 1"
+    },
+    {
+      "id": "ifb_bank1_arb_context",
+      "name": "context",
+      "source": "bank1",
+      "destination": "arb",
+      "source_port": "if_arb_context",
+      "destination_port": "if_bank1_context",
+      "members": [
+        {
+          "net_id": "bank1_outticket",
+          "name": "ticket",
+          "width_bits": 16,
+          "direction": "forward",
+          "function": "context"
+        },
+        {
+          "net_id": "bank1_outaddress",
+          "name": "address",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "context"
+        }
+      ],
+      "function": "context",
+      "function_source": "hierarchy:bank/context",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 1 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank2_lookup",
+      "name": "lookup",
+      "source": "issue",
+      "destination": "bank2",
+      "source_port": "if_bank2_lookup",
+      "destination_port": "if_issue_lookup",
+      "members": [
+        {
+          "net_id": "issue_bank2_tag",
+          "name": "tag",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "issue_bank2_data",
+          "name": "data",
+          "width_bits": 12,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "issue_bank2_miss",
+          "name": "miss",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "lookup"
+        }
+      ],
+      "function": "lookup",
+      "function_source": "hierarchy:bank/lookup",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 2"
+    },
+    {
+      "id": "ifb_bank2_arb_lookup",
+      "name": "lookup",
+      "source": "bank2",
+      "destination": "arb",
+      "source_port": "if_arb_lookup",
+      "destination_port": "if_bank2_lookup",
+      "members": [
+        {
+          "net_id": "bank2_outtag",
+          "name": "tag",
+          "width_bits": 8,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "bank2_outdata",
+          "name": "data",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "bank2_outmiss",
+          "name": "miss",
+          "width_bits": 48,
+          "direction": "forward",
+          "function": "lookup"
+        }
+      ],
+      "function": "lookup",
+      "function_source": "hierarchy:bank/lookup",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 2 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank2_service",
+      "name": "service",
+      "source": "issue",
+      "destination": "bank2",
+      "source_port": "if_bank2_service",
+      "destination_port": "if_issue_service",
+      "members": [
+        {
+          "net_id": "issue_bank2_refill",
+          "name": "refill",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "service"
+        },
+        {
+          "net_id": "issue_bank2_writeback",
+          "name": "writeback",
+          "width_bits": 576,
+          "direction": "forward",
+          "function": "service"
+        }
+      ],
+      "function": "service",
+      "function_source": "hierarchy:bank/service",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 2"
+    },
+    {
+      "id": "ifb_bank2_arb_service",
+      "name": "service",
+      "source": "bank2",
+      "destination": "arb",
+      "source_port": "if_arb_service",
+      "destination_port": "if_bank2_service",
+      "members": [
+        {
+          "net_id": "bank2_outrefill",
+          "name": "refill",
+          "width_bits": 576,
+          "direction": "forward",
+          "function": "service"
+        },
+        {
+          "net_id": "bank2_outwriteback",
+          "name": "writeback",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "service"
+        }
+      ],
+      "function": "service",
+      "function_source": "hierarchy:bank/service",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 2 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank2_context",
+      "name": "context",
+      "source": "issue",
+      "destination": "bank2",
+      "source_port": "if_bank2_context",
+      "destination_port": "if_issue_context",
+      "members": [
+        {
+          "net_id": "issue_bank2_ticket",
+          "name": "ticket",
+          "width_bits": 16,
+          "direction": "forward",
+          "function": "context"
+        },
+        {
+          "net_id": "issue_bank2_address",
+          "name": "address",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "context"
+        }
+      ],
+      "function": "context",
+      "function_source": "hierarchy:bank/context",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 2"
+    },
+    {
+      "id": "ifb_bank2_arb_context",
+      "name": "context",
+      "source": "bank2",
+      "destination": "arb",
+      "source_port": "if_arb_context",
+      "destination_port": "if_bank2_context",
+      "members": [
+        {
+          "net_id": "bank2_outticket",
+          "name": "ticket",
+          "width_bits": 16,
+          "direction": "forward",
+          "function": "context"
+        },
+        {
+          "net_id": "bank2_outaddress",
+          "name": "address",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "context"
+        }
+      ],
+      "function": "context",
+      "function_source": "hierarchy:bank/context",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 2 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank3_lookup",
+      "name": "lookup",
+      "source": "issue",
+      "destination": "bank3",
+      "source_port": "if_bank3_lookup",
+      "destination_port": "if_issue_lookup",
+      "members": [
+        {
+          "net_id": "issue_bank3_tag",
+          "name": "tag",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "issue_bank3_data",
+          "name": "data",
+          "width_bits": 12,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "issue_bank3_miss",
+          "name": "miss",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "lookup"
+        }
+      ],
+      "function": "lookup",
+      "function_source": "hierarchy:bank/lookup",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 3"
+    },
+    {
+      "id": "ifb_bank3_arb_lookup",
+      "name": "lookup",
+      "source": "bank3",
+      "destination": "arb",
+      "source_port": "if_arb_lookup",
+      "destination_port": "if_bank3_lookup",
+      "members": [
+        {
+          "net_id": "bank3_outtag",
+          "name": "tag",
+          "width_bits": 8,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "bank3_outdata",
+          "name": "data",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "lookup"
+        },
+        {
+          "net_id": "bank3_outmiss",
+          "name": "miss",
+          "width_bits": 48,
+          "direction": "forward",
+          "function": "lookup"
+        }
+      ],
+      "function": "lookup",
+      "function_source": "hierarchy:bank/lookup",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 3 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank3_service",
+      "name": "service",
+      "source": "issue",
+      "destination": "bank3",
+      "source_port": "if_bank3_service",
+      "destination_port": "if_issue_service",
+      "members": [
+        {
+          "net_id": "issue_bank3_refill",
+          "name": "refill",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "service"
+        },
+        {
+          "net_id": "issue_bank3_writeback",
+          "name": "writeback",
+          "width_bits": 576,
+          "direction": "forward",
+          "function": "service"
+        }
+      ],
+      "function": "service",
+      "function_source": "hierarchy:bank/service",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 3"
+    },
+    {
+      "id": "ifb_bank3_arb_service",
+      "name": "service",
+      "source": "bank3",
+      "destination": "arb",
+      "source_port": "if_arb_service",
+      "destination_port": "if_bank3_service",
+      "members": [
+        {
+          "net_id": "bank3_outrefill",
+          "name": "refill",
+          "width_bits": 576,
+          "direction": "forward",
+          "function": "service"
+        },
+        {
+          "net_id": "bank3_outwriteback",
+          "name": "writeback",
+          "width_bits": 512,
+          "direction": "forward",
+          "function": "service"
+        }
+      ],
+      "function": "service",
+      "function_source": "hierarchy:bank/service",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 3 → Arbiter"
+    },
+    {
+      "id": "ifb_issue_bank3_context",
+      "name": "context",
+      "source": "issue",
+      "destination": "bank3",
+      "source_port": "if_bank3_context",
+      "destination_port": "if_issue_context",
+      "members": [
+        {
+          "net_id": "issue_bank3_ticket",
+          "name": "ticket",
+          "width_bits": 16,
+          "direction": "forward",
+          "function": "context"
+        },
+        {
+          "net_id": "issue_bank3_address",
+          "name": "address",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "context"
+        }
+      ],
+      "function": "context",
+      "function_source": "hierarchy:bank/context",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Issue → Bank 3"
+    },
+    {
+      "id": "ifb_bank3_arb_context",
+      "name": "context",
+      "source": "bank3",
+      "destination": "arb",
+      "source_port": "if_arb_context",
+      "destination_port": "if_bank3_context",
+      "members": [
+        {
+          "net_id": "bank3_outticket",
+          "name": "ticket",
+          "width_bits": 16,
+          "direction": "forward",
+          "function": "context"
+        },
+        {
+          "net_id": "bank3_outaddress",
+          "name": "address",
+          "width_bits": 40,
+          "direction": "forward",
+          "function": "context"
+        }
+      ],
+      "function": "context",
+      "function_source": "hierarchy:bank/context",
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank 3 → Arbiter"
+    }
+  ],
+  "net_map": {
+    "ifb_issue_bank0_lookup": [
+      "issue_bank0_tag",
+      "issue_bank0_data",
+      "issue_bank0_miss"
+    ],
+    "ifb_bank0_arb_lookup": [
+      "bank0_outtag",
+      "bank0_outdata",
+      "bank0_outmiss"
+    ],
+    "ifb_issue_bank0_service": [
+      "issue_bank0_refill",
+      "issue_bank0_writeback"
+    ],
+    "ifb_bank0_arb_service": [
+      "bank0_outrefill",
+      "bank0_outwriteback"
+    ],
+    "ifb_issue_bank0_context": [
+      "issue_bank0_ticket",
+      "issue_bank0_address"
+    ],
+    "ifb_bank0_arb_context": [
+      "bank0_outticket",
+      "bank0_outaddress"
+    ],
+    "ifb_issue_bank1_lookup": [
+      "issue_bank1_tag",
+      "issue_bank1_data",
+      "issue_bank1_miss"
+    ],
+    "ifb_bank1_arb_lookup": [
+      "bank1_outtag",
+      "bank1_outdata",
+      "bank1_outmiss"
+    ],
+    "ifb_issue_bank1_service": [
+      "issue_bank1_refill",
+      "issue_bank1_writeback"
+    ],
+    "ifb_bank1_arb_service": [
+      "bank1_outrefill",
+      "bank1_outwriteback"
+    ],
+    "ifb_issue_bank1_context": [
+      "issue_bank1_ticket",
+      "issue_bank1_address"
+    ],
+    "ifb_bank1_arb_context": [
+      "bank1_outticket",
+      "bank1_outaddress"
+    ],
+    "ifb_issue_bank2_lookup": [
+      "issue_bank2_tag",
+      "issue_bank2_data",
+      "issue_bank2_miss"
+    ],
+    "ifb_bank2_arb_lookup": [
+      "bank2_outtag",
+      "bank2_outdata",
+      "bank2_outmiss"
+    ],
+    "ifb_issue_bank2_service": [
+      "issue_bank2_refill",
+      "issue_bank2_writeback"
+    ],
+    "ifb_bank2_arb_service": [
+      "bank2_outrefill",
+      "bank2_outwriteback"
+    ],
+    "ifb_issue_bank2_context": [
+      "issue_bank2_ticket",
+      "issue_bank2_address"
+    ],
+    "ifb_bank2_arb_context": [
+      "bank2_outticket",
+      "bank2_outaddress"
+    ],
+    "ifb_issue_bank3_lookup": [
+      "issue_bank3_tag",
+      "issue_bank3_data",
+      "issue_bank3_miss"
+    ],
+    "ifb_bank3_arb_lookup": [
+      "bank3_outtag",
+      "bank3_outdata",
+      "bank3_outmiss"
+    ],
+    "ifb_issue_bank3_service": [
+      "issue_bank3_refill",
+      "issue_bank3_writeback"
+    ],
+    "ifb_bank3_arb_service": [
+      "bank3_outrefill",
+      "bank3_outwriteback"
+    ],
+    "ifb_issue_bank3_context": [
+      "issue_bank3_ticket",
+      "issue_bank3_address"
+    ],
+    "ifb_bank3_arb_context": [
+      "bank3_outticket",
+      "bank3_outaddress"
+    ]
+  },
+  "port_map": {
+    "issue.bank0_tag": "issue.if_bank0_lookup",
+    "bank0.intag": "bank0.if_issue_lookup",
+    "issue.bank0_data": "issue.if_bank0_lookup",
+    "bank0.indata": "bank0.if_issue_lookup",
+    "issue.bank0_miss": "issue.if_bank0_lookup",
+    "bank0.inmiss": "bank0.if_issue_lookup",
+    "bank0.outtag": "bank0.if_arb_lookup",
+    "arb.bank0_tag": "arb.if_bank0_lookup",
+    "bank0.outdata": "bank0.if_arb_lookup",
+    "arb.bank0_data": "arb.if_bank0_lookup",
+    "bank0.outmiss": "bank0.if_arb_lookup",
+    "arb.bank0_miss": "arb.if_bank0_lookup",
+    "issue.bank0_refill": "issue.if_bank0_service",
+    "bank0.inrefill": "bank0.if_issue_service",
+    "issue.bank0_writeback": "issue.if_bank0_service",
+    "bank0.inwriteback": "bank0.if_issue_service",
+    "bank0.outrefill": "bank0.if_arb_service",
+    "arb.bank0_refill": "arb.if_bank0_service",
+    "bank0.outwriteback": "bank0.if_arb_service",
+    "arb.bank0_writeback": "arb.if_bank0_service",
+    "issue.bank0_ticket": "issue.if_bank0_context",
+    "bank0.inticket": "bank0.if_issue_context",
+    "issue.bank0_address": "issue.if_bank0_context",
+    "bank0.inaddress": "bank0.if_issue_context",
+    "bank0.outticket": "bank0.if_arb_context",
+    "arb.bank0_ticket": "arb.if_bank0_context",
+    "bank0.outaddress": "bank0.if_arb_context",
+    "arb.bank0_address": "arb.if_bank0_context",
+    "issue.bank1_tag": "issue.if_bank1_lookup",
+    "bank1.intag": "bank1.if_issue_lookup",
+    "issue.bank1_data": "issue.if_bank1_lookup",
+    "bank1.indata": "bank1.if_issue_lookup",
+    "issue.bank1_miss": "issue.if_bank1_lookup",
+    "bank1.inmiss": "bank1.if_issue_lookup",
+    "bank1.outtag": "bank1.if_arb_lookup",
+    "arb.bank1_tag": "arb.if_bank1_lookup",
+    "bank1.outdata": "bank1.if_arb_lookup",
+    "arb.bank1_data": "arb.if_bank1_lookup",
+    "bank1.outmiss": "bank1.if_arb_lookup",
+    "arb.bank1_miss": "arb.if_bank1_lookup",
+    "issue.bank1_refill": "issue.if_bank1_service",
+    "bank1.inrefill": "bank1.if_issue_service",
+    "issue.bank1_writeback": "issue.if_bank1_service",
+    "bank1.inwriteback": "bank1.if_issue_service",
+    "bank1.outrefill": "bank1.if_arb_service",
+    "arb.bank1_refill": "arb.if_bank1_service",
+    "bank1.outwriteback": "bank1.if_arb_service",
+    "arb.bank1_writeback": "arb.if_bank1_service",
+    "issue.bank1_ticket": "issue.if_bank1_context",
+    "bank1.inticket": "bank1.if_issue_context",
+    "issue.bank1_address": "issue.if_bank1_context",
+    "bank1.inaddress": "bank1.if_issue_context",
+    "bank1.outticket": "bank1.if_arb_context",
+    "arb.bank1_ticket": "arb.if_bank1_context",
+    "bank1.outaddress": "bank1.if_arb_context",
+    "arb.bank1_address": "arb.if_bank1_context",
+    "issue.bank2_tag": "issue.if_bank2_lookup",
+    "bank2.intag": "bank2.if_issue_lookup",
+    "issue.bank2_data": "issue.if_bank2_lookup",
+    "bank2.indata": "bank2.if_issue_lookup",
+    "issue.bank2_miss": "issue.if_bank2_lookup",
+    "bank2.inmiss": "bank2.if_issue_lookup",
+    "bank2.outtag": "bank2.if_arb_lookup",
+    "arb.bank2_tag": "arb.if_bank2_lookup",
+    "bank2.outdata": "bank2.if_arb_lookup",
+    "arb.bank2_data": "arb.if_bank2_lookup",
+    "bank2.outmiss": "bank2.if_arb_lookup",
+    "arb.bank2_miss": "arb.if_bank2_lookup",
+    "issue.bank2_refill": "issue.if_bank2_service",
+    "bank2.inrefill": "bank2.if_issue_service",
+    "issue.bank2_writeback": "issue.if_bank2_service",
+    "bank2.inwriteback": "bank2.if_issue_service",
+    "bank2.outrefill": "bank2.if_arb_service",
+    "arb.bank2_refill": "arb.if_bank2_service",
+    "bank2.outwriteback": "bank2.if_arb_service",
+    "arb.bank2_writeback": "arb.if_bank2_service",
+    "issue.bank2_ticket": "issue.if_bank2_context",
+    "bank2.inticket": "bank2.if_issue_context",
+    "issue.bank2_address": "issue.if_bank2_context",
+    "bank2.inaddress": "bank2.if_issue_context",
+    "bank2.outticket": "bank2.if_arb_context",
+    "arb.bank2_ticket": "arb.if_bank2_context",
+    "bank2.outaddress": "bank2.if_arb_context",
+    "arb.bank2_address": "arb.if_bank2_context",
+    "issue.bank3_tag": "issue.if_bank3_lookup",
+    "bank3.intag": "bank3.if_issue_lookup",
+    "issue.bank3_data": "issue.if_bank3_lookup",
+    "bank3.indata": "bank3.if_issue_lookup",
+    "issue.bank3_miss": "issue.if_bank3_lookup",
+    "bank3.inmiss": "bank3.if_issue_lookup",
+    "bank3.outtag": "bank3.if_arb_lookup",
+    "arb.bank3_tag": "arb.if_bank3_lookup",
+    "bank3.outdata": "bank3.if_arb_lookup",
+    "arb.bank3_data": "arb.if_bank3_lookup",
+    "bank3.outmiss": "bank3.if_arb_lookup",
+    "arb.bank3_miss": "arb.if_bank3_lookup",
+    "issue.bank3_refill": "issue.if_bank3_service",
+    "bank3.inrefill": "bank3.if_issue_service",
+    "issue.bank3_writeback": "issue.if_bank3_service",
+    "bank3.inwriteback": "bank3.if_issue_service",
+    "bank3.outrefill": "bank3.if_arb_service",
+    "arb.bank3_refill": "arb.if_bank3_service",
+    "bank3.outwriteback": "bank3.if_arb_service",
+    "arb.bank3_writeback": "arb.if_bank3_service",
+    "issue.bank3_ticket": "issue.if_bank3_context",
+    "bank3.inticket": "bank3.if_issue_context",
+    "issue.bank3_address": "issue.if_bank3_context",
+    "bank3.inaddress": "bank3.if_issue_context",
+    "bank3.outticket": "bank3.if_arb_context",
+    "arb.bank3_ticket": "arb.if_bank3_context",
+    "bank3.outaddress": "bank3.if_arb_context",
+    "arb.bank3_address": "arb.if_bank3_context"
+  },
+  "instance_map": {},
+  "omitted_hidden_nets": []
+}

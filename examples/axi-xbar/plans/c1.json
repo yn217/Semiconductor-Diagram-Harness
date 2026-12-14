@@ -1,0 +1,939 @@
+{
+ "schema": "layout-plan/0.1",
+ "circuit_revision": "axixbar1",
+ "module": "axi_xbar",
+ "candidate_id": "c1",
+ "parent": null,
+ "restart": "cold",
+ "strategy": "lanes",
+ "intent": "Understanding s4: five channels as separate horizontal lanes (AW, W, AR request lanes flow left to right; B, R response lanes below flow right to left, opposite to the requests); M0 and M1 are two mirrored manager groups at left, S0-S2 three mirrored subordinate groups at right, with the 2x3 fan-out between them on each channel; the W lane shows W route FIFO then W demux on the manager side and W order FIFO then W mux on the subordinate side; spill registers at the pipeline ends.",
+ "risk": "Group frames force compact blocks, so the middle zone carries 6 wires per channel with many crossings and B/R lanes cross request lanes; routing may fail or look congested.",
+ "blocks": {
+  "m0_awsp": {
+   "x": 0,
+   "y": 100
+  },
+  "m0_awdec": {
+   "x": 170,
+   "y": 45
+  },
+  "m0_idw": {
+   "x": 170,
+   "y": 155
+  },
+  "m0_awdemux": {
+   "x": 340,
+   "y": 100
+  },
+  "m0_wfifo": {
+   "x": 170,
+   "y": 210
+  },
+  "m0_wdemux": {
+   "x": 340,
+   "y": 265
+  },
+  "m0_arsp": {
+   "x": 0,
+   "y": 400
+  },
+  "m0_ardec": {
+   "x": 170,
+   "y": 345
+  },
+  "m0_idr": {
+   "x": 170,
+   "y": 455
+  },
+  "m0_ardemux": {
+   "x": 340,
+   "y": 400
+  },
+  "m0_err": {
+   "x": 520,
+   "y": 332
+  },
+  "m0_bjoin": {
+   "x": 520,
+   "y": 550
+  },
+  "m0_rjoin": {
+   "x": 520,
+   "y": 660
+  },
+  "boundary_m0_aw": {
+   "x": -200,
+   "y": 100
+  },
+  "boundary_m0_w": {
+   "x": -200,
+   "y": 265
+  },
+  "boundary_m0_ar": {
+   "x": -200,
+   "y": 400
+  },
+  "boundary_m0_b": {
+   "x": -200,
+   "y": 550
+  },
+  "boundary_m0_r": {
+   "x": -200,
+   "y": 660
+  },
+  "m1_awsp": {
+   "x": 0,
+   "y": 1100
+  },
+  "m1_awdec": {
+   "x": 170,
+   "y": 1045
+  },
+  "m1_idw": {
+   "x": 170,
+   "y": 1155
+  },
+  "m1_awdemux": {
+   "x": 340,
+   "y": 1100
+  },
+  "m1_wfifo": {
+   "x": 170,
+   "y": 1210
+  },
+  "m1_wdemux": {
+   "x": 340,
+   "y": 1265
+  },
+  "m1_arsp": {
+   "x": 0,
+   "y": 1400
+  },
+  "m1_ardec": {
+   "x": 170,
+   "y": 1345
+  },
+  "m1_idr": {
+   "x": 170,
+   "y": 1455
+  },
+  "m1_ardemux": {
+   "x": 340,
+   "y": 1400
+  },
+  "m1_err": {
+   "x": 520,
+   "y": 1332
+  },
+  "m1_bjoin": {
+   "x": 520,
+   "y": 1550
+  },
+  "m1_rjoin": {
+   "x": 520,
+   "y": 1660
+  },
+  "boundary_m1_aw": {
+   "x": -200,
+   "y": 1100
+  },
+  "boundary_m1_w": {
+   "x": -200,
+   "y": 1265
+  },
+  "boundary_m1_ar": {
+   "x": -200,
+   "y": 1400
+  },
+  "boundary_m1_b": {
+   "x": -200,
+   "y": 1550
+  },
+  "boundary_m1_r": {
+   "x": -200,
+   "y": 1660
+  },
+  "s0_awarb": {
+   "x": 1300,
+   "y": 0
+  },
+  "s0_awid": {
+   "x": 1430,
+   "y": 0
+  },
+  "s0_awsp": {
+   "x": 1560,
+   "y": 0
+  },
+  "s0_wfifo": {
+   "x": 1570,
+   "y": 52
+  },
+  "s0_wmux": {
+   "x": 1430,
+   "y": 105
+  },
+  "s0_ararb": {
+   "x": 1300,
+   "y": 210
+  },
+  "s0_arid": {
+   "x": 1430,
+   "y": 210
+  },
+  "s0_arsp": {
+   "x": 1560,
+   "y": 210
+  },
+  "s0_bdemux": {
+   "x": 1430,
+   "y": 400
+  },
+  "s0_rdemux": {
+   "x": 1430,
+   "y": 520
+  },
+  "boundary_s0_aw": {
+   "x": 1820,
+   "y": 0
+  },
+  "boundary_s0_w": {
+   "x": 1820,
+   "y": 105
+  },
+  "boundary_s0_ar": {
+   "x": 1820,
+   "y": 210
+  },
+  "boundary_s0_b": {
+   "x": 1820,
+   "y": 400
+  },
+  "boundary_s0_r": {
+   "x": 1820,
+   "y": 520
+  },
+  "s1_awarb": {
+   "x": 1300,
+   "y": 640
+  },
+  "s1_awid": {
+   "x": 1430,
+   "y": 640
+  },
+  "s1_awsp": {
+   "x": 1560,
+   "y": 640
+  },
+  "s1_wfifo": {
+   "x": 1570,
+   "y": 692
+  },
+  "s1_wmux": {
+   "x": 1430,
+   "y": 745
+  },
+  "s1_ararb": {
+   "x": 1300,
+   "y": 850
+  },
+  "s1_arid": {
+   "x": 1430,
+   "y": 850
+  },
+  "s1_arsp": {
+   "x": 1560,
+   "y": 850
+  },
+  "s1_bdemux": {
+   "x": 1430,
+   "y": 1040
+  },
+  "s1_rdemux": {
+   "x": 1430,
+   "y": 1160
+  },
+  "boundary_s1_aw": {
+   "x": 1820,
+   "y": 640
+  },
+  "boundary_s1_w": {
+   "x": 1820,
+   "y": 745
+  },
+  "boundary_s1_ar": {
+   "x": 1820,
+   "y": 850
+  },
+  "boundary_s1_b": {
+   "x": 1820,
+   "y": 1040
+  },
+  "boundary_s1_r": {
+   "x": 1820,
+   "y": 1160
+  },
+  "s2_awarb": {
+   "x": 1300,
+   "y": 1280
+  },
+  "s2_awid": {
+   "x": 1430,
+   "y": 1280
+  },
+  "s2_awsp": {
+   "x": 1560,
+   "y": 1280
+  },
+  "s2_wfifo": {
+   "x": 1570,
+   "y": 1332
+  },
+  "s2_wmux": {
+   "x": 1430,
+   "y": 1385
+  },
+  "s2_ararb": {
+   "x": 1300,
+   "y": 1490
+  },
+  "s2_arid": {
+   "x": 1430,
+   "y": 1490
+  },
+  "s2_arsp": {
+   "x": 1560,
+   "y": 1490
+  },
+  "s2_bdemux": {
+   "x": 1430,
+   "y": 1680
+  },
+  "s2_rdemux": {
+   "x": 1430,
+   "y": 1800
+  },
+  "boundary_s2_aw": {
+   "x": 1820,
+   "y": 1280
+  },
+  "boundary_s2_w": {
+   "x": 1820,
+   "y": 1385
+  },
+  "boundary_s2_ar": {
+   "x": 1820,
+   "y": 1490
+  },
+  "boundary_s2_b": {
+   "x": 1820,
+   "y": 1680
+  },
+  "boundary_s2_r": {
+   "x": 1820,
+   "y": 1800
+  },
+  "amap": {
+   "x": 340,
+   "y": -170
+  }
+ },
+ "ports": {
+  "m0_awsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_awsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_arsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_arsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_awdec.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_ardec.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_idw.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_idw.done": {
+   "side": "left",
+   "order": 1
+  },
+  "m0_idr.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_idr.done": {
+   "side": "left",
+   "order": 1
+  },
+  "m0_awdemux.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_awdemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_awdemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_awdemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_awdemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m0_ardemux.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_ardemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_ardemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_ardemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_ardemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m0_wdemux.w": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_wdemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_wdemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_wdemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_wdemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m0_err.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_err.w": {
+   "side": "left",
+   "order": 1
+  },
+  "m0_err.ar": {
+   "side": "left",
+   "order": 2
+  },
+  "m0_err.b": {
+   "side": "bottom",
+   "order": 0
+  },
+  "m0_err.r": {
+   "side": "bottom",
+   "order": 1
+  },
+  "m0_bjoin.i0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_bjoin.i1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_bjoin.i2": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_bjoin.ie": {
+   "side": "right",
+   "order": 3
+  },
+  "m0_bjoin.b": {
+   "side": "left",
+   "order": 0
+  },
+  "m0_rjoin.i0": {
+   "side": "right",
+   "order": 0
+  },
+  "m0_rjoin.i1": {
+   "side": "right",
+   "order": 1
+  },
+  "m0_rjoin.i2": {
+   "side": "right",
+   "order": 2
+  },
+  "m0_rjoin.ie": {
+   "side": "right",
+   "order": 3
+  },
+  "m0_rjoin.r": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_awsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_awsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_arsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_arsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_awdec.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_ardec.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_idw.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_idw.done": {
+   "side": "left",
+   "order": 1
+  },
+  "m1_idr.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_idr.done": {
+   "side": "left",
+   "order": 1
+  },
+  "m1_awdemux.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_awdemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_awdemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m1_awdemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m1_awdemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m1_ardemux.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_ardemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_ardemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m1_ardemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m1_ardemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m1_wdemux.w": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_wdemux.o0": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_wdemux.o1": {
+   "side": "right",
+   "order": 1
+  },
+  "m1_wdemux.o2": {
+   "side": "right",
+   "order": 2
+  },
+  "m1_wdemux.oe": {
+   "side": "right",
+   "order": 3
+  },
+  "m1_err.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_err.w": {
+   "side": "left",
+   "order": 1
+  },
+  "m1_err.ar": {
+   "side": "left",
+   "order": 2
+  },
+  "m1_err.b": {
+   "side": "bottom",
+   "order": 0
+  },
+  "m1_err.r": {
+   "side": "bottom",
+   "order": 1
+  },
+  "m1_bjoin.i0": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_bjoin.i1": {
+   "side": "right",
+   "order": 1
+  },
+  "m1_bjoin.i2": {
+   "side": "right",
+   "order": 2
+  },
+  "m1_bjoin.ie": {
+   "side": "right",
+   "order": 3
+  },
+  "m1_bjoin.b": {
+   "side": "left",
+   "order": 0
+  },
+  "m1_rjoin.i0": {
+   "side": "right",
+   "order": 0
+  },
+  "m1_rjoin.i1": {
+   "side": "right",
+   "order": 1
+  },
+  "m1_rjoin.i2": {
+   "side": "right",
+   "order": 2
+  },
+  "m1_rjoin.ie": {
+   "side": "right",
+   "order": 3
+  },
+  "m1_rjoin.r": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_awarb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_awarb.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_awarb.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_ararb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_ararb.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_ararb.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_wmux.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_wmux.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s0_wmux.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_awid.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_awid.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_arid.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_arid.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_awsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_awsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_arsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_arsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_bdemux.b": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_bdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_bdemux.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "s0_rdemux.r": {
+   "side": "right",
+   "order": 0
+  },
+  "s0_rdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s0_rdemux.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "s1_awarb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_awarb.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_awarb.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_ararb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_ararb.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_ararb.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_wmux.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_wmux.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s1_wmux.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_awid.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_awid.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_arid.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_arid.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_awsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_awsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_arsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_arsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_bdemux.b": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_bdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_bdemux.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "s1_rdemux.r": {
+   "side": "right",
+   "order": 0
+  },
+  "s1_rdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s1_rdemux.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "s2_awarb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_awarb.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_awarb.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_ararb.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_ararb.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_ararb.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_wmux.i0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_wmux.i1": {
+   "side": "bottom",
+   "order": 0
+  },
+  "s2_wmux.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_awid.aw": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_awid.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_arid.ar": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_arid.o": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_awsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_awsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_arsp.d": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_arsp.q": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_bdemux.b": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_bdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_bdemux.o1": {
+   "side": "left",
+   "order": 1
+  },
+  "s2_rdemux.r": {
+   "side": "right",
+   "order": 0
+  },
+  "s2_rdemux.o0": {
+   "side": "left",
+   "order": 0
+  },
+  "s2_rdemux.o1": {
+   "side": "left",
+   "order": 1
+  }
+ }
+}

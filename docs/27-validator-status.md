@@ -1,10 +1,17 @@
-# 規則判定エンジンと Rule Registry の実装状況（v0.9、v0.10・v0.11 で一部更新）
+# 規則判定エンジンと Rule Registry の実装状況（v0.9、v0.10〜v0.12 で一部更新）
 
-`harness/rules.js` が docs 内の全規則（現在186件）を判定し、`validation.json` の `rule_results` に記録する。規則の一覧と検査方法は `rules/registry.json`（Rule Registry）で一元管理する。要件は [14-rule-compliance-spec](14-rule-compliance-spec.md) の QA-001〜QA-004 と、開発継続指示 §4。
+`harness/rules.js` が docs 内の全規則（現在205件）を判定し、`validation.json` の `rule_results` に記録する。規則の一覧と検査方法は `rules/registry.json`（Rule Registry）で一元管理する。要件は [14-rule-compliance-spec](14-rule-compliance-spec.md) の QA-001〜QA-004 と、開発継続指示 §4。
 
 v0.11 で描画結果の Hard Gate（HG-001〜HG-008、[30-hard-gate](30-hard-gate.md)）を追加した。
 HG 規則は、Layout の座標と実際に描画した SVG から判定する。IR の正しさだけでは PASS にしない。
 HG の FAIL がある候補は自動配置の比較から除外する。正式生成でも成果物を出力しない。
+LC-001（[31-lane-consistency](31-lane-consistency.md)）は同型 Lane の視覚的一致を、記号・Port・配線・曲がり・Feedback・ラベル・枠の項目ごとに判定する（SHOULD、計測専用）。
+GL-007（ゲートレベル図は矢印なし）と SYM-005（DFF の縦横比 1:1.15）と SYM-006（ゲート外形が寸法表どおり）と SYM-007（1:N・N:1 の switch を台形で描く）は自動判定する。矢印の方針は図ごとに `arrow_policy` で決まり、HG-007 は方針に合わない矢印も検出する。
+
+v0.12 で View Planning と Interface Bundle の規則（VIEW-001〜VIEW-005、IFB-001〜IFB-007、[32-view-planning](32-view-planning.md)）を追加した。
+- IFB-001〜IFB-007 は View IR と Circuit IR の対応、および描画上の Bundle 表現を判定する。HG と同じく、FAIL なら成果物を出力しない。Detail 表示では NOT_APPLICABLE。
+- VIEW-001（Circuit IR の不変）と VIEW-004（Port 数だけで伸びた箱）は自動判定する。
+- VIEW-002・VIEW-003・VIEW-005 の検査器は未実装（NOT_CHECKED）。
 
 ## 判定の種類
 
@@ -46,7 +53,7 @@ HG の FAIL がある候補は自動配置の比較から除外する。正式�
 
 旧 OVL-002 の 0.35〜0.55 が OP-009 の 0.65〜0.85 と矛盾していたケースは、この検出器で再現できることを確認済み。
 
-## 自動判定する規則（34件）
+## 自動判定する規則（56件）
 
 | 規則 | 計測内容 |
 |---|---|
@@ -59,6 +66,7 @@ HG の FAIL がある候補は自動配置の比較から除外する。正式�
 | ARCH-003 | 制御線を描いていないこと（制御線だけを持つ資源は一覧にして目視確認に回す） |
 | FLOW-001 | 全シンクが矢印で終わること。データ端子があるのに配線のない資源がないこと |
 | FLOW-007 / RT-006 | 並列バスのラベルを区別できること。ラベルに最も近い配線が自ネットであること。幹線上でラベルを重複させないこと |
+| LBL-001 | バスラベルの帰属（`harness/labels.js`）。自線まで10px以内、自線との間に他Net線分がない、他Net線の交点から12px以内にない、他Net線が自線以上に近くない（許容1px）。layout.js も同じ判定で候補を選ぶ |
 | RT-001 | 直交性、ポートでの始端・終端、貫通なし |
 | RT-002 | 異なるネットが線分を共有しないこと |
 | RT-003 | 線幅がビット幅に対して単調であること、全バスにラベルがあること |
@@ -126,7 +134,7 @@ Circuit IR から構造を認識し、生成先の `structure.json` に出力す
   - ELK / libavoid / OR-Tools / Graphviz の比較評価も未実施
 - **cache 作例が FAIL（LAY-002）:** requested と allocate の配線が、placement.json の手置きビアで迂回させられている。ビアを外すとルーターが `wire collision` で失敗するため、ルーターの能力不足として残っている。
 - **RT-010:** v0.10 から、認識した Feedback ループには理由を自動で付ける（判定は NOT_CHECKED のまま）。v0.9 時点では、detail の係数幹線（weight→mul3、3曲がり）と cache の allocate に理由の記録がない。
-- **検査器が未実装の規則（112件）:** LAY-001/004〜008、CMP-002〜006/008/009、FLOW-002〜006、SYM-*、RT-004/005/007/009/011/012/014、OVL-001/003/004、OP-001/003〜005/008/010、GL-001〜003、FF-001/003/005/006、SC-*、QA-006/007、SQ-001/003〜007/009/010、上流で追加された FC-*、ほか。
+- **検査器が未実装の規則（117件）:** LAY-001/004〜008、CMP-002〜006/008/009、FLOW-002〜006、SYM-*、RT-004/005/007/009/011/012/014、OVL-001/003/004、OP-001/003〜005/008/010、GL-001〜003、FF-001/003/005/006、SC-*、QA-006/007、SQ-001/003〜007/009/010、上流で追加された FC-*、ほか。
 - **目視レビューが必要な規則（30件）:** G08、QA-005、OP-011、GOLD-*、REF-*、CX-*、TEST-*、ALG-*。独立レビューは未実施。
 - **数値範囲の矛盾検出:** 対象は opacity と offset だけ。他のパラメーターには未対応。
 - **正例・負例テストの対応付け:** テスト本文から自動抽出しているため、規則IDを含まないテストは対応付けられない。

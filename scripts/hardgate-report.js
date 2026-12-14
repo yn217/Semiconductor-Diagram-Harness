@@ -5,11 +5,15 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 
 import { join } from 'node:path'
 import { load } from './poc/common.js'
 import { hardGate } from '../harness/hardgate.js'
+import { planView, parseView } from '../harness/view.js'
 
 const [out = 'samples/hardgate'] = process.argv.slice(2)
 const rows = []
 function check(ex, source, layoutFile, svgFile) {
-  const { top } = load(ex)
+  const loaded = load(ex)
+  // Own automatic drawings use the default View IR (docs/32); hand layouts and
+  // PoC outputs are drawn from the projected Circuit IR.
+  const top = /^own auto/.test(source) ? planView(loaded.circuit, loaded.top, parseView()) : loaded.top
   const l = JSON.parse(readFileSync(layoutFile))
   const svg = existsSync(svgFile) ? readFileSync(svgFile, 'utf8') : null
   const r = hardGate(top, l, svg)

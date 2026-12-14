@@ -35,13 +35,21 @@ test('Vector MAC: automatic placement beats the hand placement on area, length, 
   assert.ok(ma.total_length < mh.total_length * 0.8)
   assert.ok(ma.total_bends < mh.total_bends)
   assert.ok(ma.lane_gap_mean < mh.lane_gap_mean / 2)
-  // Repeated structure: every lane has the same node offsets and wire shapes.
-  assert.equal(ma.lane_consistency, 1)
+  // Repeated structure, earlier definition: every lane has the same node
+  // offsets and intra-lane wire shapes. The stricter definition is below.
+  assert.equal(ma.lane_offset_consistency, 1)
   assert.equal(a.comparison.report.metrics.missingArrows, 0)
   assert.equal(a.comparison.report.issues.length, 0)
   // No resource or net dropped (CMP-007 signature checked inside evaluate).
   assert.equal(Object.keys(a.l.node_rects).length, top.instances.length)
   assert.equal(a.l.routes.length, top.nets.filter(visible).flatMap((n) => n.sinks).length)
+})
+
+// docs/31-lane-consistency.md: every compared attribute must match. The
+// broadcast root route labels its last segment like its branches (layout.js).
+test('Vector MAC: automatic placement gives visually identical lanes', () => {
+  const { ma } = both('detail')
+  assert.equal(ma.lane_consistency, 1, JSON.stringify(ma.repeated_structure.flatMap((x) => x.mismatches)))
 })
 
 test('feedback loops stay inside their functional group frame', () => {

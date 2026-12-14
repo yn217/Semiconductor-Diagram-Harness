@@ -1,0 +1,139 @@
+{
+ "reviewer": "independent image reviewer (Sonnet)",
+ "images": {
+  "top.png": "1c4078604e10e9a145a6cefc78e2b8cbb36b18d95e598908b4bee19ffd4586ba",
+  "chan.png": "1498c0d91917465fcaf0f719dda7ccab5c33df6bb6c1673092a1b82b6258d0b6"
+ },
+ "readback": [
+  {
+   "q": "Which wire carries the doorbell for channel 0?",
+   "answer": "csr.k0 -> ch0.kick, 1b",
+   "confidence": "high",
+   "result": "correct",
+   "score": 1
+  },
+  {
+   "q": "AR grant to channel 1?",
+   "answer": "ar_arb -> ch1.argnt (arg1, 1b); grant pin not identified",
+   "confidence": "medium",
+   "result": "correct",
+   "score": 1
+  },
+  {
+   "q": "W order queue push / data?",
+   "answer": "aw_arb.push -> w_ord.push 1b; stores granted channel (gch)",
+   "confidence": "medium",
+   "result": "correct",
+   "score": 1
+  },
+  {
+   "q": "What stops AW arbiter?",
+   "answer": "w_ord (full) -> aw_arb.hold, 1b",
+   "confidence": "medium-high",
+   "result": "correct",
+   "score": 1
+  },
+  {
+   "q": "Which block selects desc over data on AR?",
+   "answer": "armux ('desc wins'); selector arpri/arsel not drawn",
+   "confidence": "high",
+   "result": "partial (true source arpri.sel, not drawn; no sel wire)",
+   "score": 0.5
+  },
+  {
+   "q": "Slot release block / strobe?",
+   "answer": "ret.release -> issue.release, labelled 3b",
+   "confidence": "medium",
+   "result": "partial (IR: ret.rv -> issue.rv, 1b strobe; drawn as release.3)",
+   "score": 0.5
+  },
+  {
+   "q": "Wire stopping Issue on ticket-queue full?",
+   "answer": "cannot tell (note says 'hold, not drawn')",
+   "confidence": "none",
+   "result": "cannot tell (hor.hold -> issue.hold omitted)",
+   "score": 0
+  },
+  {
+   "q": "Status write completed to Issue?",
+   "answer": "ret.dne -> issue.dne, 1b",
+   "confidence": "high",
+   "result": "correct",
+   "score": 1
+  },
+  {
+   "q": "What clears burst-complete bit in ROB?",
+   "answer": "cannot tell (ROB is an opaque box)",
+   "confidence": "none",
+   "result": "cannot tell",
+   "score": 0
+  },
+  {
+   "q": "Done pulse of ch0?",
+   "answer": "ch0.done -> csr.dn0, 4b",
+   "confidence": "high",
+   "result": "correct",
+   "score": 1
+  }
+ ],
+ "own_questions": [
+  "How is a descriptor fetched? csr.hd0 head(48)+kick -> fetch; fetch.ar dar66 -> armux i0 -> ar; R returns via rsplit(isDesc) rd136 -> fetch.r; desc304 -> dq -> fork. (answerable)",
+  "Where is W ordering enforced? w_mux passes W of the channel at head of w_ord; wsel from w_ord, wlast pops (red group + note). (answerable)",
+  "How is a channel slot released? ret.release(3) -> issue.release; strobe not distinguished from slot id. (partial)",
+  "How is status write-back arbitrated vs data? ret.wbsel -> wmux; awmux select has no visible driver wire. (partial)",
+  "What backpressures descriptor fetch? dq.full -> fetch.full (dfull 1b). (answerable)"
+ ],
+ "accuracy": 0.7,
+ "findings": [
+  {
+   "severity": "major",
+   "category": "circuit/omission",
+   "detail": "Chan: hor.hold->issue.hold, arpri/arsel, ardec, rv strobe, awmux select not drawn; Issue stop and desc priority exist only in notes",
+   "fix": "Add the OR block and hold wire, and visible sel pins on armux/awmux",
+   "level": "blocks/pins"
+  },
+  {
+   "severity": "major",
+   "category": "circuit/mismatch",
+   "detail": "Chan ret->issue 'release . 3' vs IR 1b strobe rv",
+   "fix": "Reconcile IR and picture",
+   "level": "pins"
+  },
+  {
+   "severity": "major",
+   "category": "circuit/omission",
+   "detail": "Rob is an opaque box; burst-complete clear (rslot) untraceable; rtick/beat/rdone semantics unexplained",
+   "fix": "Add a Rob sub-diagram or expanded view",
+   "level": "view/concept"
+  },
+  {
+   "severity": "major",
+   "category": "visual",
+   "detail": "Chan: meta.96 and dne/release dashed returns run the whole left side crossing nets; hard to trace",
+   "fix": "Place ret closer to issue; column layout for read/write/retire; reroute",
+   "level": "grouping/wire"
+  },
+  {
+   "severity": "minor",
+   "category": "rule",
+   "detail": "Top: hd0.48/k0.1/dn0.4 labels sit on wires; grant dashed lines run along data buses at x~445/565",
+   "fix": "Offset labels, separate grant from data buses",
+   "level": "wire"
+  },
+  {
+   "severity": "minor",
+   "category": "visual",
+   "detail": "Top: w_ord and ch boxes oversized for content; big empty areas; arrowheads on hold/push small",
+   "fix": "Shrink boxes, tighten band",
+   "level": "blocks"
+  },
+  {
+   "severity": "minor",
+   "category": "visual",
+   "detail": "Chan: wbsel dashed loop to wmux long; kick label overlaps head wire region",
+   "fix": "Reroute wbsel, move label",
+   "level": "wire"
+  }
+ ],
+ "verdict": "changes"
+}

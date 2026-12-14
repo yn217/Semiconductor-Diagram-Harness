@@ -1,0 +1,14 @@
+import { writeFileSync } from 'node:fs'
+const common={fetch:[290,96,180,110],dq:[570,96,140,90],armux:[160,92,30,110],arpri:[100,240,120,80],ardec:[100,360,120,100],issue:[330,255,170,140],hor:[360,450,150,80],rob:[330,560,170,100]}
+const cp={kick:[10,70,'L'],arvo:[10,280,'L'],argnt:[10,400,'L']}
+const V={
+v0:{P:{...common,ret:[710,255,220,215],wr:[590,540,200,160],awpri:[1090,240,110,70],awdec:[1090,409,114,90],awmux:[1250,325,30,90],wmux:[1230,530,30,130],wdec:[1175,684,150,104]},S:{ports:{...cp,done:[820,10,'T'],awvo:[1330,260,'R'],awgnt:[1330,460,'R'],wvo:[1330,600,'R'],wacc:[1250,820,'B']}}},
+v1:{P:{...common,ret:[690,215,330,110],wr:[700,590,330,110],awpri:[700,400,110,70],awdec:[850,400,114,80],awmux:[1250,330,30,90],wmux:[1030,390,30,130],wdec:[1110,430,150,100]},S:{ret:{wbawv:'B',wbwv:'B',wbsel:'B',sgnt:'B',swadv:'B'},wr:{awv:'T',wv:'T',agn:'T',wadv:'T'},awpri:{vs:'T',vd:'B'},awdec:{advs:'T',advd:'B'},wdec:{sel:'T',advs:'T',advd:'B'},wmux:{sel:'T'},ports:{...cp,done:[800,10,'T'],awvo:[1330,300,'R'],awgnt:[1330,350,'R'],wvo:[1330,470,'R'],wacc:[1250,820,'B']}}},
+v2:{P:{...common,ret:[710,255,200,160],wr:[590,540,200,130],awpri:[1000,60,110,70],awdec:[1000,160,114,90],awmux:[1200,130,30,90],wmux:[900,540,30,130],wdec:[1000,560,150,104]},S:{ports:{...cp,done:[800,10,'T'],awvo:[1330,80,'R'],awgnt:[1330,190,'R'],wvo:[1330,600,'R'],wacc:[1100,820,'B']}}},
+v3:{P:{...common,ret:[700,255,200,160],wr:[590,560,200,130],awpri:[1090,240,110,70],awdec:[930,300,114,90],awmux:[1250,325,30,90],wmux:[1100,540,30,130],wdec:[850,560,150,104]},S:{wdec:{vo:'R'},awdec:{sel:'R',gnt:'T'},ports:{...cp,done:[800,10,'T'],awvo:[1330,260,'R'],awgnt:[1000,10,'T'],wvo:[1330,600,'R'],wacc:[950,820,'B']}}}}
+writeFileSync(new URL('./flow-variants.json', import.meta.url), JSON.stringify(V,null,1))
+// v4: W cluster directly below ret, wr left of it, aw cluster top right (D2)
+V.v4={P:{...common,issue:[330,255,190,130],ret:[700,255,190,150],wr:[560,600,190,130],awpri:[1000,50,110,70],awdec:[1000,150,114,90],awmux:[1200,100,30,90],wmux:[880,520,30,130],wdec:[980,560,150,104]},S:{ret:{wbawv:'T',sgnt:'T',wbwv:'B',wbsel:'B',swadv:'R'},wr:{wv:'R',wadv:'R'},wdec:{sel:'T',advs:'T'},ports:{...cp,done:[720,10,'T'],awvo:[1330,70,'R'],awgnt:[1330,200,'R'],wvo:[1330,560,'R'],wacc:[1100,820,'B']}}}
+// v5: sandwich vertical stack: ret / W cluster / wr, aw top right, wr right pins rising on the far right
+V.v5={P:{...common,issue:[330,255,190,130],ret:[640,255,190,150],wmux:[700,470,30,130],wdec:[800,480,150,104],wr:[640,650,300,110],awpri:[1000,50,110,70],awdec:[1000,150,114,90],awmux:[1200,100,30,90]},S:{ret:{wbawv:'R',sgnt:'R',wbwv:'B',wbsel:'B',swadv:'B'},wdec:{sel:'T',advs:'T',advd:'B',vo:'L'},wr:{wv:'T',wadv:'T',awv:'R',agn:'R'},ports:{...cp,done:[700,10,'T'],awvo:[1330,70,'R'],awgnt:[1330,200,'R'],wvo:[1330,540,'R'],wacc:[1100,820,'B']}}}
+writeFileSync(new URL('./flow-variants.json', import.meta.url), JSON.stringify(V,null,1))

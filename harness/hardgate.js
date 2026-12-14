@@ -19,6 +19,7 @@ import { visible, key } from './model.js'
 import { segments, overlaps } from './geometry.js'
 import { font } from './layout.js'
 import { render, svg as toSvg } from './render.js'
+import { arrowPolicy } from './view.js'
 
 const EPS = 1e-6
 const same = (p, q) => Math.abs(p[0] - q[0]) < EPS && Math.abs(p[1] - q[1]) < EPS
@@ -152,7 +153,7 @@ export function layoutGate(top, l) {
     const end = r.points.at(-1),
       rect = rects[s.instance_id],
       port = l.port_positions?.[key(s)]
-    if (!port || !same(end, port)) add('HG-003', r.net_id + '>' + key(s), '矢印の終点が Sink Port にない ' + fmt(end))
+    if (!port || !same(end, port)) add('HG-003', r.net_id + '>' + key(s), '配線の終点が Sink Port にない ' + fmt(end))
     else if (rect && !outward(end, r.points.at(-2), rect)) add('HG-003', r.net_id + '>' + key(s), 'Sink Port に外側から入っていない')
     const at = end.join(',')
     endsAt.set(at, new Set([...(endsAt.get(at) ?? []), r.net_id]))
@@ -180,6 +181,7 @@ export function layoutGate(top, l) {
 
   // HG-004: symbol piercing (wires, junction dots, arrow heads).
   const rectList = Object.entries(rects)
+  const heads = arrowPolicy(top) !== 'none'
   for (const r of routes.filter(ok)) {
     const s = sinkOf(r)
     const sinkId = s?.instance_id
@@ -187,7 +189,8 @@ export function layoutGate(top, l) {
       for (const [id, rect] of rectList)
         if (pierces(seg, rect)) add('HG-004', r.net_id, '配線が記号内部を通過 ' + id)
     if (r.junction) for (const [id, rect] of rectList) if (pierces([r.junction, r.junction], rect, -0.01) && !onBoundary(r.junction, rect)) add('HG-004', r.net_id, '接続点が記号内部 ' + id)
-    // Arrow head: 9 px back from the tip, 10 px wide.
+    // Arrow head: 9 px back from the tip, 10 px wide (none in gate-level views).
+    if (!heads) continue
     const [tip, prev] = [r.points.at(-1), r.points.at(-2)]
     const dx = Math.sign(prev[0] - tip[0]),
       dy = Math.sign(prev[1] - tip[1])
@@ -303,6 +306,8 @@ export function parseSvg(src) {
     if (close || tag === 'title' || tag === 'style' || tag === 'svg') continue
     const sw = Number(attr(attrs, 'stroke-width') ?? (attr(attrs, 'stroke') && attr(attrs, 'stroke') !== 'none' ? 1 : 0))
     if (tag === 'polyline') {
+      // The white core of a hollow bundle line lies inside its outer stroke.
+      if (attr(attrs, 'data-inner') || attr(attrs, 'data-halo')) continue
       const nums = (attr(attrs, 'points') ?? '').split(/[ ,]+/).filter(Boolean).map(Number)
       const pts = []
       for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i] + top.dx, nums[i + 1] + top.dy])
@@ -336,9 +341,17 @@ export function svgGate(top, l, src) {
   const rects = l.node_rects ?? {}
 
   // HG-007: wires, arrows and dots equal the layout.
+  const withHeads = arrowPolicy(top) !== 'none'
   const wires = svg.polylines.filter((p) => p.owner.startsWith('net:'))
   const arrows = svg.paths.filter((p) => p.owner.startsWith('net:') && p.arrow)
-  for (const r of routes) {
+  const netOf_ = new Map(top.nets.map((n) => [n.id, n]))
+  for (const r0 of routes) {
+    // IFB-007: a reverse indexed bundle is drawn from the hub; its root route
+    // is reversed (head into the hub) and its taps have no head.
+    const n0 = netOf_.get(r0.net_id)
+    const rev = n0?.indexed && n0.flow === 'reverse'
+    const r = rev && !r0.junction ? { ...r0, points: [...r0.points].reverse() } : r0
+    const head = withHeads && !(rev && r0.junction)
     const tag = 'net:' + r.net_id + (r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : '')
     const w = wires.filter((x) => x.owner === tag)
     const a = arrows.filter((x) => x.owner === tag)
@@ -349,12 +362,16 @@ export function svgGate(top, l, src) {
     const pts = w[0].pts,
       lp = r.points
     const body = pts.length === lp.length && pts.slice(0, -1).every((p, i) => same(p, lp[i]))
-    // The last point is pulled back 8 px for the arrow head.
+    // The last point is pulled back 8 px for the arrow head, if any.
     const [x, y] = lp.at(-1),
       [u, vv] = lp.at(-2)
-    const back = [x - Math.sign(x - u) * 8, y - Math.sign(y - vv) * 8]
+    const back = head ? [x - Math.sign(x - u) * 8, y - Math.sign(y - vv) * 8] : [x, y]
     if (!body || !same(pts.at(-1), back)) add('HG-007', tag, 'SVG の配線経路が Layout と異なる')
     if (Math.abs(w[0].sw - r.stroke) > EPS) add('HG-007', tag, 'SVG の線幅が Layout と異なる')
+    if (!head) {
+      if (a.length) add('HG-007', tag, withHeads ? '逆向き Indexed Bundle の Tap に矢印がある' : '矢印なしの図（GL-007）に矢印がある')
+      continue
+    }
     if (a.length !== 1 || !same([a[0].arrow.x, a[0].arrow.y], [x, y])) add('HG-007', tag, 'SVG の矢印が Layout の終点にない')
     else {
       const deg = (Math.atan2(y - vv, x - u) * 180) / Math.PI
@@ -364,7 +381,8 @@ export function svgGate(top, l, src) {
   const tags = new Set(routes.map((r) => 'net:' + r.net_id + (r.sink ? '.' + r.sink.instance_id + '.' + r.sink.port_id : '')))
   for (const w of wires) if (!tags.has(w.owner)) add('HG-007', w.owner, 'Layout にない配線が SVG にある')
   const dots = svg.circles.filter((c) => !c.owner.startsWith('node:'))
-  const junctions = routes.filter((r) => r.junction)
+  // Indexed bundle taps are not electrical branches: no dot (IFB-007).
+  const junctions = routes.filter((r) => r.junction && !netOf_.get(r.net_id)?.indexed)
   for (const c of dots) {
     const r = junctions.find((r) => same(r.junction, [c.x, c.y]) && c.junction === r.net_id)
     if (!r) add('HG-007', c.junction ?? c.owner, 'Layout にない接続ドット ' + fmt([c.x, c.y]))

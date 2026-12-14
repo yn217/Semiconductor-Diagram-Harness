@@ -1,0 +1,242 @@
+{
+ "O1": {
+  "answer": "mrqe=1",
+  "source": "Bank 2 Read cmd block mrqe",
+  "destination": "Mem read arbiter e[2]",
+  "width": "1",
+  "direction": "bank->arbiter",
+  "value_meaning": "1 = empty (no command)",
+  "confidence": 0.9,
+  "basis": "traced"
+ },
+ "O2": {
+  "answer": null,
+  "source": "Bank 1 Response block rspe",
+  "destination": "Response arbiter e[1] via rspe 4x1 bundle",
+  "width": "1",
+  "direction": "bank->arbiter",
+  "value_meaning": "1 = no response",
+  "confidence": 0.85,
+  "basis": "traced"
+ },
+ "O3": {
+  "answer": null,
+  "source": "Bank 2 Write-back block mwb",
+  "destination": "Mem write arbiter i[2] -> mem_wr (560) -> mem_wr ports",
+  "width": "560",
+  "direction": "bank->arbiter->port",
+  "value_meaning": "payload (data bus)",
+  "confidence": 0.85,
+  "basis": "traced"
+ },
+ "O4": {
+  "answer": null,
+  "source": "Rsp FIFO 0 empty (dotted)",
+  "destination": "through NOT gate to rsp0 port as rsp0_v",
+  "width": "1",
+  "direction": "FIFO->port",
+  "value_meaning": "1 = response valid = NOT empty",
+  "confidence": 0.9,
+  "basis": "traced"
+ },
+ "O5": {
+  "answer": null,
+  "source": "Bank 3 Request block full (dashed)",
+  "destination": "Bank dispatch busy[3] via full 4x1 bundle",
+  "width": "1",
+  "direction": "bank->dispatch (back)",
+  "value_meaning": "1 = full/stop",
+  "confidence": 0.85,
+  "basis": "traced"
+ },
+ "F1": {
+  "answer": "0",
+  "source": "Bank 2 rspe",
+  "destination": "Response e2",
+  "width": "1",
+  "direction": "bank->arbiter",
+  "value_meaning": "e2=0 (1 = empty)",
+  "confidence": 0.9,
+  "basis": "traced"
+ },
+ "F2": {
+  "answer": null,
+  "source": "Dispatch pop0",
+  "destination": "Req FIFO 0 pop",
+  "width": "1",
+  "direction": "dispatch->FIFO (dashed back)",
+  "value_meaning": "1 = pop/go",
+  "confidence": 0.8,
+  "basis": "traced"
+ },
+ "F3": {
+  "answer": null,
+  "source": "Req FIFO 0 full",
+  "destination": "NOT gate -> req0_rdy",
+  "width": "1",
+  "direction": "FIFO->port",
+  "value_meaning": "full=1 makes rdy 0",
+  "confidence": 0.9,
+  "basis": "traced"
+ },
+ "F4": {
+  "answer": null,
+  "source": "Bank 3 rsp (144)",
+  "destination": "Response rsp3; arbiter out1/push1 -> Rsp FIFO 1 -> rsp1",
+  "width": "144",
+  "direction": "bank->arbiter->FIFO->port",
+  "value_meaning": "payload",
+  "confidence": 0.6,
+  "basis": "traced to arbiter; guessed for how requester 1 is selected (no requester id drawn)"
+ },
+ "M1": {
+  "answer": null,
+  "source": "rd arb inputs",
+  "destination": "",
+  "width": "1",
+  "direction": "",
+  "value_meaning": "e0..e3 = 1 (empty); v0..v3 = 0 (no valid)",
+  "confidence": 0.8,
+  "basis": "traced"
+ },
+ "M2": {
+  "answer": null,
+  "source": "fqfull[k] of addressed bank",
+  "destination": "mem_fill_rdy",
+  "width": "1",
+  "direction": "",
+  "value_meaning": "low when the bank selected by the ID bits has fqfull=1; not AND of all",
+  "confidence": 0.8,
+  "basis": "traced from note"
+ },
+ "M3": {
+  "answer": null,
+  "source": "Bank 0 fqfull",
+  "destination": "Fill demux f0 (-> rdy select)",
+  "width": "1",
+  "direction": "bank->demux (dashed back)",
+  "value_meaning": "1 = fill queue full",
+  "confidence": 0.85,
+  "basis": "traced"
+ },
+ "M4": {
+  "answer": null,
+  "source": "",
+  "destination": "",
+  "width": "",
+  "direction": "",
+  "value_meaning": "only 5 of 8 fill ID bits (bank2+slot3) and 4 of 8 ack ID bits assigned; bit numbers and remaining bits undefined",
+  "confidence": 0.9,
+  "basis": "traced from red text"
+ },
+ "B1": {
+  "answer": "0",
+  "source": "MSHR rqe",
+  "destination": "",
+  "width": "1",
+  "direction": "",
+  "value_meaning": "rqe=0 (1 = empty)",
+  "confidence": 0.85,
+  "basis": "traced"
+ },
+ "B2": {
+  "answer": null,
+  "source": "MSHR rcnt",
+  "destination": "Refill rcnt",
+  "width": "2",
+  "direction": "MSHR->Refill",
+  "value_meaning": "count",
+  "confidence": 0.7,
+  "basis": "traced; arrowhead hard to see at this resolution"
+ },
+ "B3": {
+  "answer": null,
+  "source": "Refill slot",
+  "destination": "MSHR rslot",
+  "width": "3",
+  "direction": "Refill->MSHR",
+  "value_meaning": "slot index",
+  "confidence": 0.7,
+  "basis": "traced"
+ },
+ "B4": {
+  "answer": null,
+  "source": "Refill done",
+  "destination": "MSHR done",
+  "width": "1",
+  "direction": "Refill->MSHR",
+  "value_meaning": "pulse/flag when fill finished (meaning not stated)",
+  "confidence": 0.7,
+  "basis": "traced"
+ },
+ "B5": {
+  "answer": null,
+  "source": "Array write arb wg",
+  "destination": "Refill wg",
+  "width": "1",
+  "direction": "arb->Refill (dashed grant)",
+  "value_meaning": "1 = grant",
+  "confidence": 0.8,
+  "basis": "traced"
+ },
+ "B6": {
+  "answer": null,
+  "source": "Lookup victim 552 + vvalid/push",
+  "destination": "WB buffer victim/push -> wb 560 + ov -> mwb/mwbv to memory",
+  "width": "552->560",
+  "direction": "Lookup->WB buffer->memory",
+  "value_meaning": "ends with wb_gnt grant then ack 8 back into WB buffer",
+  "confidence": 0.7,
+  "basis": "traced"
+ },
+ "B7": {
+  "answer": null,
+  "source": "Refill block rblk",
+  "destination": "Refill blk",
+  "width": "1",
+  "direction": "Refill block->Refill",
+  "value_meaning": "1 = blocked (guess)",
+  "confidence": 0.55,
+  "basis": "traced; block fed by ents 36 from In-flight sets chain; the exact feed is guessed"
+ },
+ "B8": {
+  "answer": null,
+  "source": "Lookup hit (144) and hv (1)",
+  "destination": "Reply arb hit and hv",
+  "width": "144 / 1",
+  "direction": "Lookup->Reply arb",
+  "value_meaning": "hv=1 hit valid",
+  "confidence": 0.8,
+  "basis": "traced"
+ },
+ "A1": {
+  "answer": null,
+  "source": "Response Q full",
+  "destination": "Admission rfull",
+  "width": "1",
+  "direction": "back",
+  "value_meaning": "rfull=1 stops",
+  "confidence": 0.8,
+  "basis": "traced"
+ },
+ "A2": {
+  "answer": null,
+  "source": "Refill wreq, rreq, beat (each 1 bit)",
+  "destination": "Refill age -> rstv",
+  "width": "1",
+  "direction": "",
+  "value_meaning": "sees write-port wait, reply-port wait, beat",
+  "confidence": 0.8,
+  "basis": "traced"
+ },
+ "A3": {
+  "answer": null,
+  "source": "Admission go",
+  "destination": "In-flight sets ins",
+  "width": "1",
+  "direction": "Admission->sets",
+  "value_meaning": "when request admitted (no stall)",
+  "confidence": 0.8,
+  "basis": "traced"
+ }
+}

@@ -1,0 +1,36 @@
+{"reviewer":"review-2","phase":1,"note":"pictures only; conf=confidence; t=traced, g=guessed",
+"overview":{
+"O1":{"a":"Four separate nets, one per bank. Shown by the sheet subtitle 'Four dedicated nets per interface', the hollow double-line bundle with slash 'req 4 x 200' and the [0]..[3] strands from Bank dispatch req[0..3] to each bank's Request block; busy[0..3] returns the same way (dashed).","conf":0.9,"m":"traced"},
+"O2":{"a":"mem_fill ports (mem_fill 520 + mem_fill_v 1, thick/thin up arrows) -> Fill demux (1 to 4 by bank bits) -> o,fv[0..3] -> teal bundle running up the left of the Fill column ('fill 4 x 520, fillv 4 x 1') -> strand [3] -> Bank 3 Fill block (fill, fillv, fqfull). Width 520 data + 1 valid. Direction toward the bank.","conf":0.85,"m":"traced"},
+"O3":{"a":"Source: Mem write arbiter g[0..3] -> dashed red bundle 'wb_gnt 4 x 1' going up -> strand [0] -> Bank 0 Write-back block pin gnt. Width 1, back direction (arbiter to bank).","conf":0.85,"m":"traced"},
+"O4":{"a":"Pop is a dashed back net from Bank dispatch pop1 to Req FIFO 1 pop (1 bit). What withholds pop1 is not shown as a line: the dispatch receives busy[0..3] from the banks and arbitrates round robin, so presumably a busy target bank or losing arbitration blocks pop. Sheet does not draw the condition.","conf":0.5,"m":"guessed"},
+"O5":{"a":"Rsp FIFO 0 'empty' -> NOT gate -> rsp0_v (1) at rsp0 port; payload rsp 144 beside it. So rsp0_v = not empty tells requester 0 a response is available; rsp0_rdy returns dashed to the FIFO pop.","conf":0.85,"m":"traced"},
+"O6":{"a":"Per bank (stripes Bank 0..3): Read cmd, Write-back, Request, Response, Fill, Ack endpoints. Shared: Req FIFO 0/1, Bank dispatch, Response arbiter, Rsp FIFO 0/1, Mem read arbiter, Mem write arbiter, Fill demux, Ack demux, and the memory/requester ports. Banks themselves are drawn only as endpoint blocks.","conf":0.85,"m":"traced"}},
+"front":{
+"F1":{"a":"req1 (200) -> Req FIFO 1 in; out 200 -> dispatch in1; dispatch output req3 (200, blue thick) -> Bank 3 req. A tap from the FIFO out also feeds Bank select PA[7:6] (2 bits sel1) into dispatch sel1. Dispatch selects the bank; per-bank req[k] lines are the straight lines at each bank's height.","conf":0.85,"m":"traced"},
+"F2":{"a":"Bank 2 rsp_gnt (1, dashed) <- Response arbiter g2 (1), arrow pointing into the bank. Back direction, arbiter to bank.","conf":0.85,"m":"traced"},
+"F3":{"a":"sel1 (2 bits) is driven by the Bank select PA[7:6] box, which taps the Req FIFO 1 out line (200-bit) and extracts address bits [7:6]; goes into Dispatch sel1.","conf":0.85,"m":"traced"},
+"F4":{"a":"Rsp FIFO 1 pop is driven by rsp1_rdy (1, dashed, from outside right) entering the pop pin from above. Nothing else drawn.","conf":0.85,"m":"traced"},
+"F5":{"a":"Response RR pointer: receives nptr (4) and fire (1) from the Response arbiter into d and en; returns ptr (4) from q to the arbiter ptr. Text: loads nptr only when fire is high.","conf":0.85,"m":"traced"}},
+"mem":{
+"M1":{"a":"mem_fill 520 + mem_fill_v 1 -> Fill demux 'in'/'v' -> o2 (520, fl[2]) and fv2 (1) -> Bank 2 fill and fillv pins; fqfull (1, dashed) goes back from Bank 2 to demux f2. Widths 520/1/1.","conf":0.9,"m":"traced"},
+"M2":{"a":"Mem write arb g3 (1, dashed) -> Bank 3 wb_gnt, direction toward bank, width 1.","conf":0.9,"m":"traced"},
+"M3":{"a":"Terminal 'rdy' of the Fill demux, drawn dashed to the right. What produces rdy inside the demux (e.g. function of f0..f3 fqfull) is not drawn: cannot tell.","conf":0.6,"m":"cannot tell (inferred only)"},
+"M4":{"a":"mem_ack (8) -> Ack demux in -> o1 (8, ak[1]) -> Bank 1 ack pin. One way, no handshake.","conf":0.9,"m":"traced"}},
+"bank":{
+"B1":{"a":"req 200 -> Request FF (S0) -> query 200 -> Arrays query; Arrays ways 1279 -> Lookup record; Lookup hit 144 (+hv 1) -> Reply arb hit/hv -> return 144 + rvld 1 -> Response Q in/push -> out 144 -> rsp, empty -> rspe. Arrays also gets rsv/lruupd/tchv from Lookup.","conf":0.85,"m":"traced"},
+"B2":{"a":"Miss: Lookup miss 208 + mv 1 -> MSHR alloc/mv; MSHR sec -> back to Lookup; MSHR read 48 -> mrq, rqe -> mrqe, gnt <- rd_gnt. Fill: fill 520 + fillv -> Refill line/fillv; Refill write 547 -> Array write arb refill -> commit 547 to Arrays write; Refill rsp 144 -> Reply arb refilled (rreq, beat) -> return 144 -> Response Q -> rsp.","conf":0.8,"m":"traced"},
+"B3":{"a":"Request FF query 200 trunk with dots: Arrays query, In-flight sets q0, Same-set q0, Refill vs S0 q0, MSHR chk.","conf":0.8,"m":"traced"},
+"B4":{"a":"Array write arb drives Arrays write (547) and wv (1) via commit/cv. Competitors: Lookup store (547) + sv (1) and Refill write (547) + wreq (1) (plus f0 pin). Label 'store hit first' = store wins; wg (1, dashed) back to Refill.","conf":0.8,"m":"traced"},
+"B5":{"a":"MSHR->Refill: pending 416 (thick, down). Refill->MSHR: slot 3, done 1, rcnt 2 (all up).","conf":0.8,"m":"traced"},
+"B6":{"a":"Enters: chk (maddr 40) from Lookup, victim 552 + push 1 from Lookup; ack 8 from outside. Leaves: wb 560 -> mwb, ov 1 -> mwbv, hit 3 -> MSHR wbw, fidx 3 -> MSHR wfr; gnt input from wb_gnt (dashed).","conf":0.8,"m":"traced"},
+"B7":{"a":"Refill write 547: Array write arb refill input; branch to Refill vs S0 rw and Refill block rw (thick teal). wreq (1) to arb wreq as well. Whether the branch also goes elsewhere: cannot tell.","conf":0.65,"m":"traced"},
+"B8":{"a":"fin (1): from Lookup fin pin on top edge, grey line up and left around the sheet to the In-flight sets fin pin. Source Lookup, destination In-flight sets.","conf":0.8,"m":"traced"},
+"B9":{"a":"In-flight sets ents (36, dark thick) -> Same-set ents and Refill block ents.","conf":0.8,"m":"traced"},
+"B10":{"a":"Reply arb rvld (1) drives Response Q push; stopped by Response Q full -> rfull (dashed back to Reply arb). Also hv/hit/refilled inputs. Pop driven by rsp_gnt.","conf":0.8,"m":"traced"},
+"B11":{"a":"stall: flag on Request FF hold; go: flag on In-flight sets go. Other ends on sheet 2 (admission): Admission stall -> Request FF hold, and go -> In-flight ins. Flag text only, net not drawn here.","conf":0.85,"m":"traced (via flag text and admission sheet)"}},
+"admission":{
+"A1":{"a":"Credit (C): lqf, mfree, mfull, wfree, wfull, rfull. Hazard (H): npend, wcf, sset, rcf. Starvation (R): rstv. Tags are printed beside each pin.","conf":0.9,"m":"traced"},
+"A2":{"a":"stall (1) -> Request FF hold (dashed), and branch (dot) -> 'full' to requester side (dashed, 1).","conf":0.9,"m":"traced"},
+"A3":{"a":"Refill age box produces rstv (1) from wreq, rreq, beat (each 1, from Refill). rstv -> Admission rstv (R).","conf":0.9,"m":"traced"},
+"A4":{"a":"infl is 3 bits, from In-flight sets cnt into Admission (arrow into Admission). go (1) goes to ins.","conf":0.9,"m":"traced"}}}

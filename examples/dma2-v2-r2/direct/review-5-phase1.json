@@ -1,0 +1,25 @@
+{"phase":1,"method":"pictures only: top.png, chan-data.png, chan-flow.png",
+"top":{
+"T1":{"a":"INTO w_ord: awpush(1, from aw_arb, dashed orange), gch(1, from aw_arb, solid orange), wlast(1, from w_mux, dashed, arrow up into w_ord bottom). OUT of w_ord: awhold(1, to aw_arb, dashed, arrowhead at aw_arb), wsel(1, to w_mux top, solid), wemp(1, to w_mux, dashed, arrowhead at w_mux).","conf":0.8,"how":"traced"},
+"T2":{"a":"ch1.ar pin (bottom of ch1) -> ar1.66 up the x=345 vertical through the shared-AXI group -> ar_arb bottom; ar_arb -> m_ar.66 -> right edge (AXI port). 66 bits.","conf":0.85,"how":"traced"},
+"T3":{"a":"m_b.7 enters b_dmx from the right; b_dmx left side -> pink vertical at x~1033 up to ch0.b via b0.7 (the other branch is b1.7 to ch1.b). Reaches ch0 through b_dmx only.","conf":0.8,"how":"traced"},
+"T4":{"a":"dn1.4: ch1.done (left) -> left to x~240 -> up -> csr right side near y=425, pink dashed, arrowhead at csr. Source ch1, sink csr, 4 bits. No csr pin label on the sink.","conf":0.7,"how":"traced"},
+"T5":{"a":"awg0.1 from aw_arb top, dashed orange up to ch0.awgnt.","conf":0.85,"how":"traced"},
+"T6":{"a":"w_mux select = wsel.1 from w_ord (solid orange, down into w_mux top). wemp also goes w_ord->w_mux (dashed).","conf":0.75,"how":"traced"}},
+"chan-data":{
+"D1":{"a":"issue: ar (rar.66 to armux, green), ord.4 to ret.ord (olive), rtick.16 to rob.rtick (green), wtick.96 to wr.wtick (green). Also receives cmd.","conf":0.8,"how":"traced"},
+"D2":{"a":"wr in: wtick.96 from issue; beat.129 from rob.beat. rdone is NOT into wr (rob.rdone -> ret.rdone, 5 bits). wr out: aw -> daw.66 -> awmux; w -> dw.145 -> wmux.","conf":0.75,"how":"traced"},
+"D3":{"a":"ret.wbaw -> sa.66 -> awmux (address); ret.wbw -> sw.145 -> wmux (data). Both pink, then through awmux/wmux to aw.66 / w.145 on right edge.","conf":0.8,"how":"traced"},
+"D4":{"a":"fork.cmd pin -> down and left, cmd.128 -> issue.cmd (blue).","conf":0.85,"how":"traced"},
+"D5":{"a":"Flag stubs at wmux: wvs.1, wvo.1, wvd.1 (left/right pins), wbsel.1 (bottom); awmux has awsel.1, armux arsel.1. Data pins carry flags to sheet 1 only by the sheet note.","conf":0.6,"how":"partly guessed"}},
+"chan-flow":{
+"F1":{"a":"agd.1: awdec.advd (left side, y~470) -> left to x~975 -> down -> wr.agn, arrowhead at wr.","conf":0.6,"how":"traced"},
+"F2":{"a":"awvd.1: wr.awv -> right to x~958 -> up -> awpri.vd.","conf":0.65,"how":"traced"},
+"F3":{"a":"hor in: tft (from ret.tfull), tfw (from wr.tfull), tfr (from rob.tfull). Out: hold.1 to issue.hold. OR of three full flags stops issue.","conf":0.8,"how":"traced"},
+"F4":{"a":"ret out: done.4 up to top edge (to csr/top), release.3/rvr.1/dne.1 to issue, tft to hor, wbawv->awvs to awpri.vs, wbwv->wvs and wbsel->wbsel toward wmux/wdec area (these two traced poorly). ret in: mv (ldp from issue.pop), sgnt (ags from awdec), swadv (was from wdec).","conf":0.55,"how":"partly guessed for wbwv/wbsel"},
+"F5":{"a":"wvo.1 (from wmux right flag via dot) -> wdec.vo, and flag to sheet 1.","conf":0.55,"how":"partly guessed"},
+"F6":{"a":"wdec receives vo (wvo), acc (wacc from bottom edge), sel (from wbsel net, uncertain). Sends advs->was->ret.swadv, advd (route unclear, goes left/up toward wr).","conf":0.5,"how":"partly guessed"},
+"F7":{"a":"dvf.1: fetch.arv <-> arpri.dv (vertical x~238), direction fetch->arpri by arrowhead at arpri. dgnt.1: ardec.advd -> fetch.gnt (arrowhead at fetch).","conf":0.6,"how":"traced"},
+"F8":{"a":"ret.release.3 (plus rvr.1, dne.1) -> issue.release/rv/dne.","conf":0.85,"how":"traced"},
+"F9":{"a":"arpri.sel up to a dot, then to armux (sel) and left/down x~80 to ardec.sel; arsel.1 flag.","conf":0.65,"how":"traced"},
+"F10":{"a":"wr.dfull -> stall.1 -> rob.stall (gray flow control).","conf":0.85,"how":"traced"}}}

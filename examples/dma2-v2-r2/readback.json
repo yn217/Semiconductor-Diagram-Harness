@@ -1,0 +1,86 @@
+{
+  "circuit": "dma2-v2-r2",
+  "note": "Answers are derived from circuit.json. A reviewer must answer each question from the picture alone. 'from'/'to' are instance.port (or the boundary port).",
+  "questions": [
+    {
+      "q": "Which wire carries the doorbell for channel 0 and where does it end?",
+      "module": "DMA2V2",
+      "net": "k0",
+      "from": "csr.k0",
+      "to": "ch0.kick",
+      "width": 1
+    },
+    {
+      "q": "Which wire returns the AR grant to channel 1?",
+      "module": "DMA2V2",
+      "net": "arg1",
+      "from": "ar_arb.g1",
+      "to": "ch1.argnt",
+      "width": 1
+    },
+    {
+      "q": "What drives the W order queue push and what data does it store?",
+      "module": "DMA2V2",
+      "net": "awpush",
+      "from": "aw_arb.push",
+      "to": "w_ord.push",
+      "width": 1
+    },
+    {
+      "q": "What stops the AW arbiter when the W order queue is full?",
+      "module": "DMA2V2",
+      "net": "awhold",
+      "from": "w_ord.full",
+      "to": "aw_arb.hold",
+      "width": 1
+    },
+    {
+      "q": "Inside a channel, which block selects descriptor fetch over data read on the AR bus?",
+      "module": "Chan",
+      "net": "arsel",
+      "from": "arpri.sel",
+      "to": "armux.sel, ardec.sel",
+      "width": 1
+    },
+    {
+      "q": "Which block releases a slot back to the splitter, and what strobes it?",
+      "module": "Chan",
+      "net": "rvr",
+      "from": "ret.rv",
+      "to": "issue.rv",
+      "width": 1
+    },
+    {
+      "q": "Which wire stops Issue when any ticket queue is full?",
+      "module": "Chan",
+      "net": "hold",
+      "from": "hor.hold",
+      "to": "issue.hold",
+      "width": 1
+    },
+    {
+      "q": "Which wire tells Issue that the descriptor status write completed?",
+      "module": "Chan",
+      "net": "dne",
+      "from": "ret.dne",
+      "to": "issue.dne",
+      "width": 1
+    },
+    {
+      "q": "What clears the burst-complete bit of a slot in the reorder buffer?",
+      "module": "Rob",
+      "net": "rslot",
+      "from": "drain.rslot",
+      "to": "rob.rslot, valid.clr",
+      "width": 3
+    },
+    {
+      "q": "Where does the done pulse of channel 0 go?",
+      "module": "DMA2V2",
+      "net": "dn0",
+      "from": "ch0.done",
+      "to": "csr.dn0",
+      "width": 4
+    }
+  ]
+}

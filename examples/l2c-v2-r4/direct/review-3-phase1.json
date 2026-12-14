@@ -1,0 +1,11 @@
+{"phase":1,"source":"mem.png only","answers":{
+"Q1":{"ans":"Fill demux output is selected by the bank bits of the ID inside mem_fill (ID = 8 b of the 520 = {bank, MSHR slot}); in(520) -> o0..o3","width":"520 in, 8-bit ID","conf":"high","basis":"traced (sheet annotation)"},
+"Q2":{"ans":"mem_fill_rdy stays 1 (not blocked): rdy = not fqfull[k], k = bank of the ID, addressed bank only; Bank 1 full is irrelevant to a Bank 2 fill","width":"1","dir":"demux -> mem_fill_rdy (dashed, outward)","conf":"high","basis":"traced from annotation; the physical f2->rdy wire not individually followed"},
+"Q3":{"ans":"Bank 2 mwb -> wb[2] 560b thick red -> Mem write arb i2 -> o (560b) -> mem_wr","width":"560","dir":"bank to arb to external","conf":"high","basis":"traced"},
+"Q4":{"ans":"Mem read arb g0 -> rd_gnt[0] dashed thin -> Bank 0 rd_gnt","width":"1","dir":"arb to bank","conf":"high","basis":"traced"},
+"Q5":{"ans":"mem_ack (8b) -> Ack demux in -> select by bank bits of ID ({bank, WB entry index}) -> o[k] -> ak[k] 8b -> Bank k ack. No rdy: ack has no backpressure, bank cannot refuse","width":"8","dir":"external to bank","conf":"high","basis":"traced/annotation"},
+"Q6":{"ans":"arb nptr (2b) -> RR pointer d; arb fire (1b) -> RR en; RR ptr q (2b) -> arb","width":"2/1/2","dir":"as stated","conf":"high","basis":"traced"},
+"Q7":{"ans":"Fill demux o3 -> fv3 thin solid 1b -> Bank 3 fillv; demux v input from mem_fill_v (1b); it is routed with fill","width":"1","dir":"demux to bank","conf":"medium","basis":"traced demux->bank; mem_fill_v to per-bank gating is not shown explicitly"},
+"Q8":{"ans":"Bit numbers of bank and slot inside the ID are not defined in the source (same gap noted for ack ID)","conf":"high","basis":"read"},
+"Q9":{"ans":"Bank 2 mrqe -> e2 thin 1b -> Mem read arb e2 (valid); arb ov -> mem_rd_v","width":"1","dir":"bank to arb","conf":"high","basis":"traced"},
+"Q10":{"ans":"Mem write arb ov output, from the banks' mwbv v0..v3 (1b each) via arbitration","width":"1","conf":"medium","basis":"traced ov; internal arbitration logic not shown"}}}

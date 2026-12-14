@@ -1,0 +1,111 @@
+{
+  "circuit": "l2c-v2-r3",
+  "note": "Answers are derived from circuit.json. A reviewer must answer each question from the picture alone. 'from'/'to' are instance.port (or the boundary port).",
+  "questions": [
+    {
+      "q": "What signal tells upstream client 0 that it may send, and which block drives it?",
+      "net": "t_rdy0",
+      "from": "rdy0.y",
+      "to": "req0_rdy (boundary)",
+      "width": 1
+    },
+    {
+      "q": "Which wire tells the dispatch switch that bank 2 is full?",
+      "net": "t_b2full",
+      "from": "b2.full",
+      "to": "issue.busy2",
+      "width": 1
+    },
+    {
+      "q": "Where does the fill demux send a line destined to bank 3, and what signal does bank 3 return to the demux?",
+      "net": "t_b3fill",
+      "from": "fdemux.o3",
+      "to": "b3.fill",
+      "width": 520
+    },
+    {
+      "q": "What does the write-back buffer address-check output set?",
+      "net": "bk_wbhit",
+      "from": "wbuf.hit",
+      "to": "miss.wbw",
+      "width": 3
+    },
+    {
+      "q": "Which wire stops request admission at S0, and what does it also drive?",
+      "net": "bk_stall",
+      "from": "adm.stall",
+      "to": "s0.hold, full (boundary)",
+      "width": 1
+    },
+    {
+      "q": "What blocks a refill write while a request of the same set is in flight?",
+      "net": "bk_blk",
+      "from": "rbcmp.rblk",
+      "to": "install.blk",
+      "width": 1
+    },
+    {
+      "q": "Which wire marks the victim way as pending, and where does it go?",
+      "net": "bk_rsv",
+      "from": "probe.rsv",
+      "to": "array.pset",
+      "width": 10
+    },
+    {
+      "q": "Which wire returns the write ack entry index to the write-back buffer and the Read Q?",
+      "net": "bk_fidx",
+      "from": "wbuf.fidx",
+      "to": "miss.wfr",
+      "width": 3
+    },
+    {
+      "q": "What tells the refill sequencer how many waiters to answer?",
+      "net": "bk_rcnt",
+      "from": "miss.rcnt",
+      "to": "install.rcnt",
+      "width": 2
+    },
+    {
+      "q": "Which wire gives the refill engine permission to write the arrays?",
+      "net": "bk_wg",
+      "from": "update.wg",
+      "to": "install.wg",
+      "width": 1
+    },
+    {
+      "q": "Which wire tells admission that a refill write is happening in the S0 request set this cycle?",
+      "net": "bk_rcf",
+      "from": "rcmp.rcf",
+      "to": "adm.rcf",
+      "width": 1
+    },
+    {
+      "q": "What does the refill block check compare against, and which wire carries it?",
+      "net": "bk_ents",
+      "from": "ifs.ents",
+      "to": "sscmp.ents, rbcmp.ents",
+      "width": 36
+    },
+    {
+      "q": "Which wire carries the line after the first waiter store to the word mux?",
+      "net": "rf_l0",
+      "from": "m0.l0",
+      "to": "m1.l0, word.l0",
+      "width": 512
+    },
+    {
+      "q": "Which wire enables a write of the LRU array, and which block drives it?",
+      "net": "ar_lwe",
+      "from": "lrua.we",
+      "to": "lru.we",
+      "width": 1
+    },
+    {
+      "q": "What enables the round-robin pointer register of the memory read arbiter?",
+      "net": "t_mre",
+      "from": "mrd.fire",
+      "to": "rp_mrd.en",
+      "width": 1
+    }
+  ]
+}

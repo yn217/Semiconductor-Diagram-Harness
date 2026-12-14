@@ -1,0 +1,136 @@
+{
+  "Write M0 to S2": [
+    [
+      "m0_aw",
+      "M0 issues AW"
+    ],
+    [
+      "m0_awq",
+      "Spill register"
+    ],
+    [
+      "m0_aw_s2",
+      "Demux selects S2"
+    ],
+    [
+      "s2_awm",
+      "S2 arbiter grants M0"
+    ],
+    [
+      "s2_awx",
+      "Prepend manager index"
+    ],
+    [
+      "s2_aw",
+      "AW to S2"
+    ],
+    [
+      "m0_w",
+      "M0 write data"
+    ],
+    [
+      "m0_w_s2",
+      "W follows AW target"
+    ],
+    [
+      "s2_wm",
+      "W to S2"
+    ],
+    [
+      "s2_b",
+      "S2 responds"
+    ],
+    [
+      "b_s2_m0",
+      "Route by ID MSB to M0"
+    ],
+    [
+      "m0_b",
+      "B to M0"
+    ]
+  ],
+  "Read M1 from S0": [
+    [
+      "m1_ar",
+      "M1 issues AR"
+    ],
+    [
+      "m1_arq",
+      "Spill register"
+    ],
+    [
+      "m1_ar_s0",
+      "Demux selects S0"
+    ],
+    [
+      "s0_arm",
+      "S0 arbiter grants M1"
+    ],
+    [
+      "s0_arx",
+      "Prepend manager index"
+    ],
+    [
+      "s0_ar",
+      "AR to S0"
+    ],
+    [
+      "s0_r",
+      "S0 returns data"
+    ],
+    [
+      "r_s0_m1",
+      "Route by ID MSB to M1"
+    ],
+    [
+      "m1_r",
+      "R to M1"
+    ]
+  ],
+  "Both managers write S1": [
+    [
+      "m0_aw_s1",
+      "M0 AW to S1"
+    ],
+    [
+      "m1_aw_s1",
+      "M1 AW to S1"
+    ],
+    [
+      "s1_awm",
+      "S1 arbiter picks one"
+    ],
+    [
+      "s1_awx",
+      "Prepend manager index"
+    ],
+    [
+      "s1_aw",
+      "AW to S1"
+    ],
+    [
+      "m0_w_s1",
+      "M0 W (if granted first)"
+    ],
+    [
+      "m1_w_s1",
+      "M1 W (waits its turn)"
+    ],
+    [
+      "s1_wm",
+      "W in AW grant order"
+    ],
+    [
+      "s1_b",
+      "S1 responds"
+    ],
+    [
+      "b_s1_m0",
+      "B routed to M0"
+    ],
+    [
+      "b_s1_m1",
+      "B routed to M1"
+    ]
+  ]
+}

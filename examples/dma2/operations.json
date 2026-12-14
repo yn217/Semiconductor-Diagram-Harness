@@ -1,0 +1,130 @@
+{
+  "Launch": [
+    [
+      "desc0",
+      "Load descriptor"
+    ],
+    [
+      "read0",
+      "Reserve slot"
+    ],
+    [
+      "issue",
+      "Issue 32 bytes"
+    ]
+  ],
+  "Copy": [
+    [
+      "returned",
+      "Receive tagged beat"
+    ],
+    [
+      "data1",
+      "Match channel 1"
+    ],
+    [
+      "beat1",
+      "Split into two beats"
+    ],
+    [
+      "send",
+      "Write pair"
+    ]
+  ],
+  "Contest": [
+    [
+      "beat0 beat1",
+      "Both request"
+    ],
+    [
+      "send",
+      "Lock for two beats"
+    ]
+  ],
+  "Complete": [
+    [
+      "status",
+      "Second response"
+    ],
+    [
+      "ack0",
+      "Match slot"
+    ],
+    [
+      "done0",
+      "Publish cookie"
+    ]
+  ],
+  "Issue/Reserve": [
+    [
+      "map",
+      "Check slots"
+    ],
+    [
+      "slot",
+      "Allocate"
+    ],
+    [
+      "dst",
+      "Keep destination"
+    ],
+    [
+      "src",
+      "Form read"
+    ]
+  ],
+  "Stream/Drain": [
+    [
+      "head",
+      "Oldest slot"
+    ],
+    [
+      "word",
+      "Read returned data"
+    ],
+    [
+      "lo",
+      "Select low half"
+    ],
+    [
+      "packet",
+      "Store beat"
+    ]
+  ],
+  "Stream/High": [
+    [
+      "hi",
+      "Select high half"
+    ],
+    [
+      "pa",
+      "Add 16 bytes"
+    ],
+    [
+      "packet",
+      "Retain on stall"
+    ],
+    [
+      "beat",
+      "Resume"
+    ]
+  ],
+  "Retire/Join": [
+    [
+      "ack",
+      "Identify half"
+    ],
+    [
+      "update",
+      "Mark beat"
+    ],
+    [
+      "mask",
+      "Check pair"
+    ],
+    [
+      "cookie",
+      "Last slot of descriptor"
+    ]
+  ]
+}

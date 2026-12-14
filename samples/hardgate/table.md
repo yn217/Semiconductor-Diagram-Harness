@@ -5,6 +5,9 @@
 | broadcast | own auto-top3 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | broadcast | own auto | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | broadcast | own hand | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cache | own auto-top1 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cache | own auto-top2 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cache | own auto-top3 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | cache | own auto | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | cache | own hand | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | detail | own auto-top1 | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -69,12 +72,12 @@
 | detail | poc graphviz | ILLEGAL | 0 | 0 | 157 | 0 | 0 | 0 | 0 | 33 |
 | detail | poc libavoid-pins | ILLEGAL | 0 | 22 | 42 | 61 | 86 | 5 | 0 | 161 |
 | detail | poc libavoid | ILLEGAL | 0 | 0 | 3 | 0 | 6 | 1 | 0 | 5 |
-| gates | poc cola/libavoid | ILLEGAL | 0 | 0 | 6 | 8 | 2 | 8 | 0 | 13 |
-| gates | poc cpsat/libavoid | ILLEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 11 |
-| gates | poc elk-base | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| gates | poc elk-tuned | ILLEGAL | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 |
+| gates | poc cola/libavoid | ILLEGAL | 0 | 0 | 6 | 4 | 2 | 8 | 72 | 13 |
+| gates | poc cpsat/libavoid | ILLEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 72 | 11 |
+| gates | poc elk-base | ILLEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 72 | 0 |
+| gates | poc elk-tuned | ILLEGAL | 0 | 0 | 0 | 0 | 3 | 0 | 72 | 0 |
 | gates | poc graphviz | ILLEGAL | 0 | 0 | 144 | 0 | 0 | 0 | 0 | 0 |
-| gates | poc libavoid | ILLEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
+| gates | poc libavoid | ILLEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 72 | 4 |
 | h1 | poc cola/libavoid | ILLEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 78 |
 | h1 | poc cpsat/libavoid | ILLEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
 | h1 | poc elk-base | LEGAL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |

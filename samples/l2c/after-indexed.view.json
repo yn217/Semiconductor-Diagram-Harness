@@ -1,0 +1,368 @@
+{
+  "schema_version": "0.1",
+  "mode": "indexed",
+  "expand": [],
+  "circuit_module": "L2C",
+  "bundles": [
+    {
+      "id": "ixb_fill_Bank_out",
+      "indexed": true,
+      "flow": "forward",
+      "name": "Fill demux → Bank[0:3]",
+      "source": "fill",
+      "destination": "b0,b1,b2,b3",
+      "source_port": "ix_Bank_out",
+      "destination_port": null,
+      "channels": 4,
+      "channel_width_bits": 520,
+      "members": [
+        {
+          "net_id": "fill0",
+          "name": "fill0",
+          "width_bits": 520,
+          "direction": "forward",
+          "index": 0,
+          "member": "b0",
+          "member_port": "fill",
+          "hub_port": "fill0",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "fill1",
+          "name": "fill1",
+          "width_bits": 520,
+          "direction": "forward",
+          "index": 1,
+          "member": "b1",
+          "member_port": "fill",
+          "hub_port": "fill1",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "fill2",
+          "name": "fill2",
+          "width_bits": 520,
+          "direction": "forward",
+          "index": 2,
+          "member": "b2",
+          "member_port": "fill",
+          "hub_port": "fill2",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "fill3",
+          "name": "fill3",
+          "width_bits": 520,
+          "direction": "forward",
+          "index": 3,
+          "member": "b3",
+          "member_port": "fill",
+          "hub_port": "fill3",
+          "function": "Unknown"
+        }
+      ],
+      "function": "Unknown",
+      "function_source": null,
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Fill demux → Bank"
+    },
+    {
+      "id": "ixb_issue_Bank_out",
+      "indexed": true,
+      "flow": "forward",
+      "name": "Bank dispatch → Bank[0:3]",
+      "source": "issue",
+      "destination": "b0,b1,b2,b3",
+      "source_port": "ix_Bank_out",
+      "destination_port": null,
+      "channels": 4,
+      "channel_width_bits": 200,
+      "members": [
+        {
+          "net_id": "req0",
+          "name": "req0",
+          "width_bits": 200,
+          "direction": "forward",
+          "index": 0,
+          "member": "b0",
+          "member_port": "req",
+          "hub_port": "req0",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "req1",
+          "name": "req1",
+          "width_bits": 200,
+          "direction": "forward",
+          "index": 1,
+          "member": "b1",
+          "member_port": "req",
+          "hub_port": "req1",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "req2",
+          "name": "req2",
+          "width_bits": 200,
+          "direction": "forward",
+          "index": 2,
+          "member": "b2",
+          "member_port": "req",
+          "hub_port": "req2",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "req3",
+          "name": "req3",
+          "width_bits": 200,
+          "direction": "forward",
+          "index": 3,
+          "member": "b3",
+          "member_port": "req",
+          "hub_port": "req3",
+          "function": "Unknown"
+        }
+      ],
+      "function": "Unknown",
+      "function_source": null,
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Bank dispatch → Bank"
+    },
+    {
+      "id": "ixb_mem_Bank_in",
+      "indexed": true,
+      "flow": "reverse",
+      "name": "Memory arb ← Bank[0:3]",
+      "source": "mem",
+      "destination": "b0,b1,b2,b3",
+      "source_port": "ix_Bank_in",
+      "destination_port": null,
+      "channels": 4,
+      "channel_width_bits": 560,
+      "members": [
+        {
+          "net_id": "cmd0",
+          "name": "cmd0",
+          "width_bits": 560,
+          "direction": "forward",
+          "index": 0,
+          "member": "b0",
+          "member_port": "cmd",
+          "hub_port": "cmd0",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "cmd1",
+          "name": "cmd1",
+          "width_bits": 560,
+          "direction": "forward",
+          "index": 1,
+          "member": "b1",
+          "member_port": "cmd",
+          "hub_port": "cmd1",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "cmd2",
+          "name": "cmd2",
+          "width_bits": 560,
+          "direction": "forward",
+          "index": 2,
+          "member": "b2",
+          "member_port": "cmd",
+          "hub_port": "cmd2",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "cmd3",
+          "name": "cmd3",
+          "width_bits": 560,
+          "direction": "forward",
+          "index": 3,
+          "member": "b3",
+          "member_port": "cmd",
+          "hub_port": "cmd3",
+          "function": "Unknown"
+        }
+      ],
+      "function": "Unknown",
+      "function_source": null,
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Memory arb ← Bank"
+    },
+    {
+      "id": "ixb_reply_Bank_in",
+      "indexed": true,
+      "flow": "reverse",
+      "name": "Response ← Bank[0:3]",
+      "source": "reply",
+      "destination": "b0,b1,b2,b3",
+      "source_port": "ix_Bank_in",
+      "destination_port": null,
+      "channels": 4,
+      "channel_width_bits": 144,
+      "members": [
+        {
+          "net_id": "rsp0",
+          "name": "rsp0",
+          "width_bits": 144,
+          "direction": "forward",
+          "index": 0,
+          "member": "b0",
+          "member_port": "rsp",
+          "hub_port": "rsp0",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "rsp1",
+          "name": "rsp1",
+          "width_bits": 144,
+          "direction": "forward",
+          "index": 1,
+          "member": "b1",
+          "member_port": "rsp",
+          "hub_port": "rsp1",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "rsp2",
+          "name": "rsp2",
+          "width_bits": 144,
+          "direction": "forward",
+          "index": 2,
+          "member": "b2",
+          "member_port": "rsp",
+          "hub_port": "rsp2",
+          "function": "Unknown"
+        },
+        {
+          "net_id": "rsp3",
+          "name": "rsp3",
+          "width_bits": 144,
+          "direction": "forward",
+          "index": 3,
+          "member": "b3",
+          "member_port": "rsp",
+          "hub_port": "rsp3",
+          "function": "Unknown"
+        }
+      ],
+      "function": "Unknown",
+      "function_source": null,
+      "protocol": "TBD",
+      "clock_domain": "Unknown",
+      "bandwidth": "TBD",
+      "latency": "TBD",
+      "bidirectional": false,
+      "expanded": false,
+      "title": "Response ← Bank"
+    }
+  ],
+  "net_map": {
+    "ixb_fill_Bank_out": [
+      "fill0",
+      "fill1",
+      "fill2",
+      "fill3"
+    ],
+    "ixb_issue_Bank_out": [
+      "req0",
+      "req1",
+      "req2",
+      "req3"
+    ],
+    "ixb_mem_Bank_in": [
+      "cmd0",
+      "cmd1",
+      "cmd2",
+      "cmd3"
+    ],
+    "ixb_reply_Bank_in": [
+      "rsp0",
+      "rsp1",
+      "rsp2",
+      "rsp3"
+    ],
+    "memory": [
+      "memory"
+    ],
+    "response": [
+      "response"
+    ],
+    "in0": [
+      "in0"
+    ],
+    "out0": [
+      "out0"
+    ],
+    "in1": [
+      "in1"
+    ],
+    "out1": [
+      "out1"
+    ]
+  },
+  "port_map": {
+    "fill.fill0": "fill.ix_Bank_out",
+    "b0.fill": "b0.fill",
+    "fill.fill1": "fill.ix_Bank_out",
+    "b1.fill": "b1.fill",
+    "fill.fill2": "fill.ix_Bank_out",
+    "b2.fill": "b2.fill",
+    "fill.fill3": "fill.ix_Bank_out",
+    "b3.fill": "b3.fill",
+    "issue.req0": "issue.ix_Bank_out",
+    "b0.req": "b0.req",
+    "issue.req1": "issue.ix_Bank_out",
+    "b1.req": "b1.req",
+    "issue.req2": "issue.ix_Bank_out",
+    "b2.req": "b2.req",
+    "issue.req3": "issue.ix_Bank_out",
+    "b3.req": "b3.req",
+    "mem.cmd0": "mem.ix_Bank_in",
+    "b0.cmd": "b0.cmd",
+    "mem.cmd1": "mem.ix_Bank_in",
+    "b1.cmd": "b1.cmd",
+    "mem.cmd2": "mem.ix_Bank_in",
+    "b2.cmd": "b2.cmd",
+    "mem.cmd3": "mem.ix_Bank_in",
+    "b3.cmd": "b3.cmd",
+    "reply.rsp0": "reply.ix_Bank_in",
+    "b0.rsp": "b0.rsp",
+    "reply.rsp1": "reply.ix_Bank_in",
+    "b1.rsp": "b1.rsp",
+    "reply.rsp2": "reply.ix_Bank_in",
+    "b2.rsp": "b2.rsp",
+    "reply.rsp3": "reply.ix_Bank_in",
+    "b3.rsp": "b3.rsp",
+    "mem.memory": "mem.memory",
+    "cmd.memory": "cmd.memory",
+    "ret.response": "ret.response",
+    "fill.response": "fill.response",
+    "req0.in0": "req0.in0",
+    "issue.in0": "issue.in0",
+    "reply.out0": "reply.out0",
+    "out0.out0": "out0.out0",
+    "req1.in1": "req1.in1",
+    "issue.in1": "issue.in1",
+    "reply.out1": "reply.out1",
+    "out1.out1": "out1.out1"
+  },
+  "instance_map": {},
+  "omitted_hidden_nets": []
+}

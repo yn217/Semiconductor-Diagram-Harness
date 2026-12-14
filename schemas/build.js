@@ -53,9 +53,13 @@ const instance = obj(
     module_ref: id,
     generate_index: { type: 'integer', minimum: 0 },
     parameters: map({ type: 'integer' }),
+    // VIEW-006: this interface instance is a set of external ports, not a
+    // resource (declared in the IR, never inferred from names or types).
+    external_ports: { type: 'boolean' },
     ports: list(port),
   },
   [
+    'external_ports',
     'detail',
     'module_ref',
     'gate',
@@ -267,6 +271,8 @@ const schemas = {
     group_rects: map(rect),
     heading_rects: map(rect),
     port_positions: map(point),
+    // View-level frame around a regular array (comb.js); not an IR group.
+    array_rects: map(obj({ x: num, y: num, w: num, h: num, label: str, heading: rect })),
     routes: list(
       obj(
         {
@@ -276,11 +282,12 @@ const schemas = {
           label: rect,
           sink: end,
           junction: point,
+          bundle_label: rect,
         },
-        ['sink', 'junction'],
+        ['sink', 'junction', 'bundle_label'],
       ),
     ),
-  }),
+  }, ['array_rects']),
   overlay: obj({
     ...version,
     id,

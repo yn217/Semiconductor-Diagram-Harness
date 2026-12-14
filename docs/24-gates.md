@@ -46,3 +46,5 @@ node harness/cli.js validate runs/short-01
 [MIL-STD-806B（1962年版）](https://www.vincenzov.net/tutorial/elettronica-di-base/Digitale/MIL-STD-806B_Graphical_Symbols_For_Logic_Diagrams_19620226.pdf) の本文4、5、13ページを参照した。§5.1、5.2、5.4〜5.6の例と§7.1の Detail A、C を目視確認。AND は高さ32に対し幅40、出力側半径16。OR は円弧半径32を用いた近似で、XOR は入力側に弧を追加。反転出力には直径6の丸を付ける。細身SELは幅14、高さ32。D型FFは暫定描画。規格のS/C/T型とは区別する。原図の重ね合わせ、NOTとD型FFの個別原図照合、RTLからの選択真理値の独立検証、多入力SEL、階層横断の集計は未実施。規格準拠は未判定。
 
 Windows、Node.js 24.18.0、Arial、固定座標。対象テスト `node --test tests/gates.test.js` の6件を実施し、両作例を再生成して照合した。Low の画像で上1・下0、下側の強調、各列の段番号を確認した。負例の画像で最下段のFFが2個、直上が3個、右側NORへの色分けと注記を確認した。複雑回路全体の受入、独立レビュー、ブラウザー操作は未実施。
+
+v0.12 で Launch と Result に `external_ports: true` を付けた。どちらも回路の外部入出力であり、機能を持つ資源ではない。図では Port 記号として描き（[VIEW-006](32-view-planning.md)）、FF 段数の解析は従来どおり Circuit IR の Launch を起点にする。
