@@ -58,7 +58,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /@ 3/)
   assert.match(svg, /stall=true/)
   assert.match(svg, /backpressure=true/)
-  assert.match(svg, /(?:MUL 0|mul0): fifo_level=2, credit=0/)
+  assert.match(svg, /(?:MUL 0|mul0): STALL · fifo_level=2, credit=0/)
   assert.match(svg, /class="op-state" data-instance="mul0" data-steps="1,2,3"/)
   assert.match(svg, /class="op-port-marker" data-port="mul0\.qproduct0"/)
   assert.match(svg, /class="op-resource-status" data-instance="mul0" data-status="stall" data-step="1"/)
@@ -71,7 +71,9 @@ test('compile generic trace and render over immutable saved layout', () => {
   const blockedSvg = readFileSync(join(blockedOverlayDir, 'overlay.svg'), 'utf8')
   assert.match(blockedSvg, /class="op-active" data-net="product0" data-net-state="blocked" stroke-dasharray="7 5"/)
   const stateCaption = svg.match(/<g class="op-caption" data-event="e1">([\s\S]*?)<\/g>/)?.[1]
-  assert.ok((stateCaption?.match(/<text /g) ?? []).length >= 4)
+  assert.ok((stateCaption?.match(/<text /g) ?? []).length >= 1)
+  assert.doesNotMatch(svg, /Ports: mul0|mode=active/)
+  assert.match(svg, /Credit wait/)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
 
   const longText = Array(18).fill('credit wait state remains associated with the selected FIFO and grant').join(' ')
@@ -84,9 +86,8 @@ test('compile generic trace and render over immutable saved layout', () => {
   const longResult = cli('overlay', base, longOverlay, longIr, '--event', 'long-caption-event')
   assert.equal(longResult.status, 0, longResult.stderr)
   const longSvg = readFileSync(join(longOverlay, 'overlay.svg'), 'utf8')
-  const captionGroup = longSvg.match(/<g class="op-caption" data-event="long-caption-event">([\s\S]*?)<\/g>/)?.[1]
-  assert.ok(captionGroup)
-  assert.ok((captionGroup.match(/<text /g) ?? []).length > 1)
+  const captionLines = longSvg.match(/<g class="op-caption" data-event="long-caption-event">/g) ?? []
+  assert.ok(captionLines.length > 1)
   assert.equal(readFileSync(join(base, 'diagram.svg'), 'utf8'), before)
 
   const selectedDir = join(root, 'overlay-e1')
@@ -96,7 +97,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.equal(selectedManifest.selected_event_id, 'e1')
   assert.equal(selectedManifest.base_diagram_hash, json(join(overlayDir, 'manifest.json')).base_diagram_hash)
   const selectedSvg = readFileSync(join(selectedDir, 'overlay.svg'), 'utf8')
-  assert.match(selectedSvg, /STEP 1\s+Product held/)
+  assert.match(selectedSvg, /STEP 1 @ 3\s+Product held/)
   assert.doesNotMatch(selectedSvg, /STEP 1 OF 1/)
   assert.match(selectedSvg, /Product held/)
   assert.doesNotMatch(selectedSvg, /Credit wait|Product resumes/)

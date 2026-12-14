@@ -18,3 +18,7 @@ The bounded reference scenario assumes round robin initially selects channel 0, 
 `candidates/001-dma2-agent-overlay/operation-overlays/` contains `cycle_0` through `cycle_4`, each with SVG, PNG, Operation IR, and a manifest. All five manifests use the same layout and diagram hashes; geometry modification, placement recomputation, and routing recomputation are all false.
 
 The Agent Core run verdict is `BLOCKED`: fixture output is not a live AI result and no independent image review was obtained. A blind Claude operation-image review was attempted on the exact `cycle_1` PNG, but the CLI hit its session limit; the preview hash, reviewer prompt hash, exclusions, and failure are recorded in [the review attempt](reviews/cycle_1-review-attempt.json). No approval is claimed. This is evidence that the generic pipeline executes and preserves the base, not a production-quality or RTL correctness claim. The model encodes explicit assumptions; it does not establish that the RTL implements this exact schedule.
+
+The event caption stays compact so the state summary does not dominate or push down the frozen circuit. It shows sequence, time, stall/backpressure, arbiter lock/grant, and FIFO occupancy; full event values, status details, and Port/Net references remain in the saved Operation IR.
+
+![DMA2 cycle 1 operation overlay](candidates/001-dma2-agent-overlay/operation-overlays/dma2-pair-lock-backpressure-cycle_1/overlay.png)

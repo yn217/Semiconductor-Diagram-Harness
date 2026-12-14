@@ -27,6 +27,12 @@ const operationStatusNames = {
   stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-return': 'CREDIT RETURN',
   resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
 }
+function compactOperationValues(values, limit = 4) {
+  const entries = Object.entries(values ?? {})
+  const shown = entries.slice(0, limit).map(([key, value]) => `${key}=${value}`)
+  if (entries.length > limit) shown.push(`+${entries.length - limit}`)
+  return shown.join(', ')
+}
 const operationRouteColors = ['#c54b09', '#1769aa', '#8b4f9f', '#008577', '#b12c57', '#765b00']
 const operationRouteColor = (index) => operationRouteColors[index % operationRouteColors.length]
 const operationStatusColor = (status) =>
@@ -271,25 +277,20 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         const time = e.time === undefined ? '' : ` @ ${e.time}`
         const module = circuit.modules.find((m) => m.id === op.module_id)
         const state = Object.entries(e.states ?? {}).map(([k, v]) => `${k}=${v}`).join(' · ')
-        const ports = (e.port_refs ?? []).length ? `Ports: ${e.port_refs.join(', ')}` : ''
-        const signalStates = (e.net_states ?? []).map((state) => `${state.net_ref}=${state.status}${state.status_detail ? ' (' + state.status_detail + ')' : ''}`).join(' · ')
         const resources = (e.resource_states ?? []).map((r) => {
           const label = module?.instances.find((x) => x.id === r.instance_ref)?.label ?? r.instance_ref
-          const values = Object.entries(r.values).map(([k, v]) => `${k}=${v}`).join(', ')
+          const values = compactOperationValues(r.values)
           const status = r.status ? `${operationStatusNames[r.status]}${r.status_detail ? ' ' + r.status_detail : ''}` : ''
           return `${label}: ${[status, values].filter(Boolean).join(' · ')}`
         })
         const lines = [`STEP ${sequence} OF ${op.events.length}  ${e.label || e.kind}${time}`]
-        if ((e.net_refs ?? []).length || (e.control_net_refs ?? []).length) lines.push('Active: solid / Waiting or held: dashed / Control: purple / Dot: resource state')
-        if (hasIndexedBundleRef) lines.push('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
         if (state) lines.push(`Event: ${state}`)
-        if (ports) lines.push(ports)
-        if (signalStates) lines.push(`Nets: ${signalStates}`)
         lines.push(...resources)
-        const referencedInstances = [...new Set([...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((r) => r.instance_ref)])]
-        if (referencedInstances.some((id) => activeInstances(baseSvg, id).length > 1)) lines.push('Repeated instance IDs are not attached to child boxes; their state stays in this header.')
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
       }) : []
+    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift('Active: solid / Waiting or held: dashed / Control: purple / Status: marked on resource')
+    if (captionLines.length && hasIndexedBundleRef) captionLines.unshift('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
+    if (captionLines.length > 8) captionLines.splice(8, captionLines.length - 8, 'Additional event details are retained in Operation IR.')
     const headerHeight = captionLines.length ? 20 + captionLines.length * 18 : 0
     let body = `<g id="base" opacity="0.32">${content(baseSvg)}</g><g id="operation">${activeBlocks}`
     for (const e of events) for (const portId of e.port_refs ?? []) {

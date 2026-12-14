@@ -362,6 +362,14 @@ export function png(source) {
 }
 // OVL-002 / OP-002 / OP-009 (2026-12 revision).
 export const OVERLAY = { base: 0.3, baseText: 0.78, arrow: 0.82, wire: 0.45, text: 1 }
+function compactStateValues(values, limit = 4) {
+  const entries = Object.entries(values ?? {})
+  const priority = ['occupancy', 'fifo_occupancy', 'fifo_level', 'credit', 'grant', 'owner', 'lock', 'beat_index', 'beats_remaining', 'waiting', 'full', 'ready']
+  const ordered = [...priority.flatMap((key) => entries.filter(([name]) => name === key)), ...entries.filter(([key]) => !priority.includes(key))]
+  const shown = ordered.slice(0, limit).map(([key, value]) => `${key}=${value}`)
+  if (entries.length > limit) shown.push(`+${entries.length - limit}`)
+  return shown.join(', ')
+}
 function hiddenBoundaryOverlayPoint(ref, step, layout, module) {
   const endpointRef = (endpoint) => {
     const instance = endpoint.instance_id
@@ -424,42 +432,38 @@ export function overlay(view, l, op, digest, top) {
     stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-return': 'CREDIT RETURN',
     resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
   }
-  const captionWidthLimit = Math.max(20, Math.min(w - 40, 720))
+  const captionWidthLimit = Math.max(20, w - 40)
   const captionGroups = []
   for (const [i, step] of op.steps.entries()) {
     const sequence = step.sequence ?? i + 1
     const when = step.time === undefined ? '' : `  @ ${step.time}`
     const order = op.steps.length > 1 ? `STEP ${sequence} OF ${op.steps.length}` : `STEP ${sequence}`
-    const segments = [`${order}  ${step.text || step.id}${when}`]
-    if (step.port_refs?.length) segments.push(`Ports: ${step.port_refs.join(', ')}`)
+    const segments = [`${order}${when}  ${step.text || step.id}`]
     const eventState = Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`).join(' · ')
-    if (eventState) segments.push(`Event: ${eventState}`)
-    const netStates = (step.net_states ?? []).map((state) => `${state.net_ref}=${state.status}${state.status_detail ? ' (' + state.status_detail + ')' : ''}`).join(' · ')
-    if (netStates) segments.push(`Nets: ${netStates}`)
+    if (eventState) segments.push(eventState)
     segments.push(...(step.resource_states ?? []).flatMap((r) => {
       const resource = instanceLabels.get(r.instance_ref) ?? r.instance_ref
-      const status = r.status ? `${resource}: ${statusNames[r.status]}${r.status_detail ? ' ' + r.status_detail : ''}` : null
-      const values = Object.entries(r.values).map(([k, v]) => `${k}=${v}`).join(', ')
-      return [[status, values && `${resource}: ${values}`].filter(Boolean).join(' · ')]
+      const status = r.status ? statusNames[r.status] : null
+      const values = compactStateValues(r.values)
+      return [`${resource}: ${[status, values].filter(Boolean).join(' · ')}`]
     }))
-    captionGroups.push({ id: step.id, lines: segments.flatMap((segment) => wrapCaption(segment, captionWidthLimit, 12)) })
+    const compact = segments.join('  ·  ')
+    const lines = wrapCaption(compact, captionWidthLimit, 10)
+    captionGroups.push({ id: step.id, lines })
   }
-  const captionLineCount = 2 + captionGroups.reduce((sum, group) => sum + group.lines.length, 0)
-  const headerHeight = 24 + captionLineCount * 15
+  const allCaptionLines = captionGroups.flatMap((group) => group.lines.map((line) => ({ id: group.id, line })))
+  const visibleCaptionLines = allCaptionLines.slice(0, 10)
+  if (allCaptionLines.length > visibleCaptionLines.length) visibleCaptionLines[visibleCaptionLines.length - 1] = { id: visibleCaptionLines.at(-1)?.id, line: 'Additional event details are retained in Operation IR.' }
+  const captionLineCount = 2 + visibleCaptionLines.length
+  const headerHeight = 24 + captionLineCount * 12
   let layer = '<g id="operation">'
   if (captionGroups.length) {
     layer += box({ x: x + 10, y: y - headerHeight + 6, w: w - 20, h: headerHeight - 12 }, '#fff1de', 'class="op-state-panel" stroke="#c54b09" stroke-width="1.2" rx="6"')
     layer += `<text class="op-caption-title" x="${x + 16}" y="${y - headerHeight + 21}" text-anchor="start" fill="${accent}" font-size="12" font-weight="700">${esc(op.operation + ' / Operation Overlay')}</text>`
-    layer += `<text x="${x + 16}" y="${y - headerHeight + 36}" text-anchor="start" fill="#566b7f" font-size="10">Solid highlight: active data / Muted dashed: waiting or held Net / Purple dashed: control / Colored dot: resource state</text>`
-    let lineIndex = 2
-    for (const group of captionGroups) {
-      layer += `<g class="op-caption" data-event="${esc(group.id)}">`
-      group.lines.forEach((line) => {
-        layer += `<text x="${x + 16}" y="${y - headerHeight + 21 + lineIndex * 15}" text-anchor="start" fill="${accent}" font-size="12" font-weight="${line.startsWith('STEP ') ? 700 : 400}">${esc(line)}</text>`
-        lineIndex++
-      })
-      layer += '</g>'
-    }
+    layer += `<text x="${x + 16}" y="${y - headerHeight + 34}" text-anchor="start" fill="#566b7f" font-size="9">Solid: active / Dashed: waiting or held / Purple: control / Dot: resource state</text>`
+    visibleCaptionLines.forEach(({ id, line }, index) => {
+      layer += `<g class="op-caption" data-event="${esc(id)}"><text x="${x + 16}" y="${y - headerHeight + 21 + (index + 2) * 12}" text-anchor="start" fill="${accent}" font-size="10" font-weight="${line.startsWith('STEP ') ? 700 : 400}">${esc(line)}</text></g>`
+    })
   }
   for (const [i, step] of op.steps.entries()) {
     const sequence = step.sequence ?? i + 1
