@@ -1,0 +1,65 @@
+# NoC5 user-provided diagram review
+
+Date: 2026-12-15
+
+Repository baseline: `bc7a0df27989780fc5cdf819390259f1b1c584b4` (`origin/main`)
+
+Review input: user-provided image, title “NoC5 Router (5 Ports, 2 VC/Port)”
+Image provenance: **unknown**. No generating commit, Circuit IR, View/Layout, SVG, or run manifest accompanied the image.
+
+## Verdict
+
+**NOT APPROVED for circuit correctness or as a Golden/reference diagram.** The visual composition communicates more actual router structure than a simple process flow: five ingress units, a shared central crossbar, five egress units, allocator blocks, and repeated per-port resources are visible. However, this image cannot be matched to a source revision, and one visible resource claim conflicts with the repository’s pinned NoC5 v2-r2 input-queued fixture if that is the intended source. This is a source-to-image mismatch to resolve, not proof that the image itself is universally incorrect.
+
+**Visual review: CONDITIONAL.** The main ingress–crossbar–egress organization is easy to scan and the five port rows are regular. The control presentation and repeated stage annotations still make the image read partly as a pipeline presentation rather than a compact structural schematic. This review is image-only, not a blind independent review, and cannot approve geometry-to-Net correspondence.
+
+## Image-only findings
+
+### Strengths
+
+- The five directions (N/E/S/W/Local) are represented symmetrically on both sides.
+- Input buffering, route computation, shared allocation, the central crossbar, and output-side processing are identified as distinct hardware resources/stages.
+- Per-VC FIFO labels and the 5×5 crossbar size communicate meaningful architectural scale.
+- A legend distinguishes flit/data, request, grant, and credit-return classes; labels are generally near the corresponding ports.
+
+### Visual concerns
+
+1. The top banner enumerates `BW → RC → VA → SA → ST → LT`, while similar stages are repeated across every port tile and central control section. This duplicates stage information and gives pipeline order more visual weight than shared-state and arbitration relationships. Keep the stage contract in one compact annotation; use the body to show resources and their actual dependencies.
+2. The ten per-output select/grant registers occupy a tall central-bottom stack. Their relationship to the allocator, crossbar select pins, and output grants is not self-evident from the image alone. Group by port and place each pair next to the controlled output/port interface, or provide a dedicated allocation view while retaining all instance identities.
+3. Credit-return paths run around the outside perimeter and join visually busy regions at the input/output rows. Although the green legend helps, the long loops compete with the data path. Show local port-to-credit-counter relationships in a flow-control view, or use indexed summaries that retain a one-to-one Net/VC mapping; do not imply an electrical join among independent credit Nets.
+4. The crossbar is drawn as a 5×5 node lattice with diagonal internal strokes. The image does not establish that these strokes represent actual selectable paths, nor how the five input and output ports map to matrix rows/columns. The symbol should follow the Circuit IR’s select and data-port structure; otherwise use a labeled crossbar body without invented internal wiring.
+5. `VC0 FIFO` and `VC1 FIFO` are shown inside every **Output Unit**, in addition to the two FIFOs in each Input Unit. This is a potentially material architectural claim, not decoration. It needs explicit source/IR support.
+6. Color is doing substantial work to separate classes. Verify grayscale/low-saturation readability and keep line patterns or nearby signal-class labels sufficient to distinguish request, grant, data, and credit routes.
+
+## Source comparison and evidence limits
+
+The current main branch’s `examples/noc/circuit.json` is a small synthetic four-direction fixture (four ingress FIFOs, a 4×4 switch, eight data Nets). It is not the 5-port/2-VC circuit in this image and must not be reported as its validation.
+
+The existing NoC5 v2-r2 evaluation artifact on `origin/astra/complex-evaluation` contains a different, richer fixture. Its pinned source is `samples/astra/noc5-v2-r2-target/source/spec.md` and `circuit.json`:
+
+- The spec defines an **input-queued** router: two per-VC input FIFOs per input port, a separate VC allocator and switch allocator, one 5×5 crossbar, and output units with output-VC state and per-VC credit counters.
+- The source IR’s `InputUnit` includes `q0` and `q1` FIFO instances. Its `OutputUnit` contains flit decode, output VC state, credit counters, TX flit and valid registers; it does **not** contain VC0/VC1 FIFO instances.
+- If the screenshot claims to depict that fixture, the ten output-side FIFO symbols are inconsistent with its source. Correct the image from the source or identify a distinct output-queued design and provide its specification/IR. Do not silently choose between these architectures.
+- The repository’s pinned fixture is synthetic/specification-derived, not RTL-verified. Its cycle semantics and hardware implementation remain separate from this structural comparison.
+
+The pinned v2-r2 audit already identifies the main generic failure: control relations and register-to-resource dependencies can be displaced into a footer/isolated control region, while the image still appears structurally complete. The current screenshot improves the visibility of control hardware but needs endpoint-level source mapping before its wiring or crossbar internals can be accepted. Related existing contracts are `CX-003`/`CX-007` in `docs/20-complex-diagram-review.md`, `FC-001`/`FC-008` in `docs/23-flow-control-benchmark-spec.md`, and the Circuit Understanding Gate in [Issue #38](https://github.com/yn217/Semiconductor-Diagram-Harness/issues/38).
+
+## Required next evidence / acceptance
+
+1. Attach this image to a specific source revision and provide the matching spec, Circuit IR, View, Layout, SVG, PNG, and generation command/hash.
+2. Compare every visible FIFO, register, allocator, and crossbar port against stable instance/port IDs. Produce a view-coverage map for hidden, summarized, and drawn relations; no relation may be inferred from color alone.
+3. Specifically resolve whether output-side VC FIFOs exist. For the v2-r2 fixture, they must not be drawn as real resources unless the source revision is changed and independently reviewed.
+4. Trace each direction’s `select` and `grant` register through the crossbar/output using actual Net IDs, including which stage/cycle the register boundary denotes. Keep cycle behavior labeled as fixture/model evidence unless RTL or a validated trace exists.
+5. Render PNG at normal viewing size and grayscale; have a reviewer who did not create the image identify the five port mappings, per-VC buffers, selected crossbar path, credit ownership/return direction, and stage boundary without reading a prose footer. Record wrong answers as failures.
+6. Keep the datapath overview and control/flow-control detail as views of the same circuit model. Preserve instance/net identity across them; do not “fix” clarity by deleting hardware or joining independent credit Nets.
+
+## Status
+
+| Dimension | Result | Basis |
+|---|---|---|
+| Visual organization | CONDITIONAL | Screenshot only; strengths and concerns above |
+| Circuit/source correctness | BLOCKED | No provenance or source package for this image |
+| Match to pinned NoC5 v2-r2 | FAIL if claimed as same circuit | Output VC FIFOs shown in image are absent from pinned OutputUnit IR/spec |
+| Wiring/Net endpoint accuracy | NOT CHECKED | No SVG, source map, or Net mapping |
+| Cycle/credit behavior | NOT CHECKED | No operation binding or trace for this image |
+| Golden/reference approval | NOT APPROVED | Provenance and independent readback acceptance incomplete |
