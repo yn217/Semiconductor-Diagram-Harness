@@ -151,3 +151,69 @@ const B2 = (() => {
     groups: [], texts: [[1330, 906, 'Sheet 1 of 2 (bank.svg): data paths. Sheet 2 (admission.svg): Admission, Refill age and the stall conditions.', { size: 12, anchor: 'end', cls: 'sheetref' }], [670, 26, 'Bank2 internal view (one of 4 identical banks)', { size: 20, weight: 'bold' }]] }
 })()
 PLANS.B2 = B2
+
+// ---- Plan B3 (round 8): B2 floorplan, hazard checks gathered at the left, third row = Refill | Reply arb | Response Q (all straight),
+// shared notation (colour per interface, role by weight/dash), single-row pin labels (no guide lines), off-sheet flags instead of dashed stubs.
+// Horizontal pin groups use a 26-28 px pitch so that a width label sits clearly nearer its own wire than the neighbour.
+const B3 = (() => {
+  const SP = 180 // query spine x
+  const Y = 317
+  const boxes = {
+    s0: ['register', 44, 245, 106, 110, ['Request FF', 'S0'], { ty: 288, size: 14 }],
+    array: ['box', 205, 225, 180, 150, ['Arrays', 'tag/data, LRU'], { fill: '#eaf1fb', ty: 282 }],
+    probe: ['box', 440, 225, 510, 135, ['Lookup', 'tag compare, way select, S2-S3'], { fill: '#eaf1fb', ty: 290 }],
+    update: ['arb', 310, 420, 230, 100, ['Array write arb', 'store hit first'], { ty: 472 }],
+    miss: ['box', 560, 420, 185, 210, ['MSHR', '8 entries'], { fill: '#eaf1fb', ty: 505 }],
+    wbuf: ['box', 790, 420, 170, 110, ['WB buffer', '4 entries'], { fill: '#eaf1fb', ty: 485 }],
+    install: ['box', 235, 700, 565, 140, ['Refill', 'fill queue, replay, S4'], { fill: '#eaf1fb', ty: 775 }],
+    reply: ['arb', 905, 700, 165, 140, ['Reply arb', 'hit first'], { ty: 805 }],
+    rsq: ['fifo', 1125, 700, 125, 140, ['Response Q', '8 x 144'], { ty: 800 }],
+    ifs: ['ram', 30, 400, 130, 85, ['In-flight sets', '4 x 9'], { ty: 440, size: 13 }],
+    sscmp: ['box', 30, 505, 130, 55, ['Same-set'], { size: 13, rx: 14, ty: 548 }],
+    rcmp: ['box', 30, 572, 130, 108, ['Refill vs S0'], { size: 13, rx: 14, ty: 590 }],
+    rbcmp: ['box', 30, 700, 130, 110, ['Refill block'], { size: 13, rx: 14, ty: 745 }],
+  }
+  const P = {
+    ...at('s0', 'T', 245, { input: 70, hold: 130 }), ...at('s0', 'R', 150, { query: Y }),
+    ...at('array', 'L', 205, { query: Y }), ...at('array', 'R', 385, { ways: 257, pset: 283, lruw: 309, lruv: 335 }), ...at('array', 'B', 375, { write: 340, wv: 372 }),
+    ...at('probe', 'L', 440, { record: 257, rsv: 283, lruupd: 309, tchv: 335 }), ...at('probe', 'T', 225, { fin: 470 }), ...at('probe', 'R', 950, { hit: 255, hv: 283 }),
+    ...at('probe', 'B', 360, { store: 470, sv: 510, miss: 590, mv: 630, sec: 666, maddr: 820, victim: 862, vvalid: 907 }),
+    ...at('update', 'T', 420, { commit: 340, cv: 372, store: 470, sv: 510 }), ...at('update', 'B', 520, { f0: 340, refill: 385, wreq: 430, wg: 475 }),
+    ...at('miss', 'T', 420, { alloc: 590, mv: 630, sec: 666 }), ...at('miss', 'L', 560, { chk: 565 }),
+    ...at('miss', 'R', 745, { wbw: 450, wfr: 478, read: 540, rqe: 568, gnt: 596 }), ...at('miss', 'B', 630, { pending: 600, rslot: 650, done: 692, rcnt: 728 }),
+    ...at('wbuf', 'T', 420, { chk: 820, victim: 862, push: 907 }), ...at('wbuf', 'L', 790, { hit: 450, fidx: 478 }), ...at('wbuf', 'B', 530, { wb: 845, ov: 877, gnt: 909, ack: 941 }),
+    ...at('install', 'T', 700, { f0: 340, write: 385, wreq: 430, wg: 475, pending: 600, slot: 650, done: 692, rcnt: 728 }),
+    ...at('install', 'R', 800, { rsp: 722, rreq: 750, beat: 778, rg: 806 }), ...at('install', 'B', 840, { line: 330, fillv: 400, fqfull: 470 }), ...at('install', 'L', 235, { blk: 790 }),
+    ...at('reply', 'T', 700, { hit: 1005, hv: 975 }), ...at('reply', 'L', 905, { refilled: 722, rreq: 750, beat: 778, rg: 806 }), ...at('reply', 'R', 1070, { return: 722, rvld: 750, rfull: 778 }),
+    ...at('rsq', 'L', 1125, { in: 722, push: 750, full: 778 }), ...at('rsq', 'R', 1250, { out: 722, empty: 750 }), ...at('rsq', 'T', 700, { pop: 1190 }),
+    ...at('ifs', 'T', 400, { fin: 60, ins: 120 }), ...at('ifs', 'L', 30, { ents: 450 }), ...at('ifs', 'R', 160, { q0: 450 }),
+    ...at('sscmp', 'L', 30, { ents: 528 }), ...at('sscmp', 'R', 160, { q0: 528 }),
+    ...at('rcmp', 'R', 160, { q0: 605, f0: 627, rw: 663 }),
+    ...at('rbcmp', 'L', 30, { ents: 760 }), ...at('rbcmp', 'R', 160, { rw: 722, rblk: 790 }),
+  }
+  const top = {
+    req: ['T', 70, 205, 'req', false, 'in'],
+    rsp: ['R', 1275, 722, 'rsp', false, 'out'], rspe: ['R', 1275, 750, 'rspe', true, 'out'], rsp_gnt: ['T', 1190, 650, 'rsp_gnt', true, 'in'],
+    mrq: ['R', 775, 540, 'mrq', false, 'out'], mrqe: ['R', 775, 568, 'mrqe', true, 'out'], rd_gnt: ['R', 775, 596, 'rd_gnt', true, 'in'],
+    mwb: ['B', 845, 600, 'mwb', false, 'out'], mwbv: ['B', 877, 625, 'mwbv', true, 'out'], wb_gnt: ['B', 909, 600, 'wb_gnt', true, 'in'], ack: ['B', 941, 625, 'ack', false, 'in'],
+    fill: ['B', 330, 880, 'fill', false, 'in'], fillv: ['B', 400, 880, 'fillv', true, 'in'], fqfull: ['B', 470, 880, 'fqfull', true, 'out'],
+  }
+  const wires = {
+    bk_query: { 'ifs.q0': [[SP, Y], [SP, 450]], 'sscmp.q0': [[SP, Y], [SP, 528]], 'rcmp.q0': [[SP, Y], [SP, 605]], 'miss.chk': [[SP, Y], [SP, 565]], 'array.query': [[SP, Y]] },
+    bk_ents: { 'sscmp.ents': [[12, 450], [12, 528]], 'rbcmp.ents': [[12, 450], [12, 528], [12, 760]] },
+    bk_fin: { 'ifs.fin': [[470, 152], [26, 152], [26, 385], [60, 385]], label: [476, 212, 'start'] },
+    bk_hit: { 'reply.hit': [[1005, 255]] }, bk_hv: { 'reply.hv': [[975, 283]] },
+    bk_refwr: { 'update.refill': [], 'rcmp.rw': [[385, 663]], 'rbcmp.rw': [[385, 663], [205, 663], [205, 722]], label: [380, 686, 'end'] },
+    bk_rfire: { 'update.f0': [], 'rcmp.f0': [[340, 627]] },
+    bk_ways: { label: [393, 252, 'start'] },
+  }
+  return { W: 1320, H: 915, boxes, pins: P, top, wires, router: false, out: 'bank', rows: 1, inset: { sscmp: 15, rcmp: 15, rbcmp: 15 },
+    omitNets: ['bk_go', 'bk_stall'], omitItems: ['inst:adm', 'inst:rage', 'bk_wreq:rage.wreq', 'bk_rreq:rage.rreq', 'bk_rbeat:rage.beat'],
+    labL: ['store', 'miss', 'maddr', 'hit', 'refwr', 'commit', 'refrsp', 'ways', 'pending', 'wb'],
+    flags: [[130, 245, 'D', 'stall', 'bk_stall', 's0.hold'], [120, 400, 'D', 'go', 'bk_go', 'ifs.ins']],
+    frames: [['Hazard checks', 6, 372, 160, 478, ['sscmp', 'ifs', 'rcmp', 'rbcmp']]],
+    texts: [[1312, 908, 'Sheet 1 of 2 (bank.svg): data paths. Sheet 2 (admission.svg): Admission, Refill age and the stall conditions.', { size: 12, anchor: 'end', cls: 'sheetref' }]],
+    notes: [40, 64, ['Stalls are decided only in Admission, at S0 (sheet 2); nothing after S0 stalls.', 'Store hit wins the array write port, hit wins the reply port; the refill', 'waits (bounded by Refill age). Not modelled: ECC, byte lanes, coherence,', 'memory-side READY. Dot = fan-out of one net. Pentagon flag on a pin = its wire', 'is drawn on sheet 2 (the flag text is the net).']],
+    legendAt: [700, 58, 610] }
+})()
+PLANS.B3 = B3

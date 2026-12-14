@@ -172,3 +172,22 @@ Before: `rounds/r8-overview-before.png`, `r8-front-before.png`, `r8-mem-before.p
 ## Round 2 (overview re-placement, the 5.9 pt claim was only true for that arrangement)
 - Situation: the six bus columns started at x=420 because the requester chain sat left of the dispatch, and a yellow note plus a Key box took 300 px at the right. Action (compared by image against the old arrangement): column order is now read cmd, write-back | request, response | fill, ack, so the dispatch and response blocks stand over the two middle columns and the requester chain sits over the two empty left columns (the response chain over the right ones); the memory blocks are below the outer columns, which leaves the middle bottom free for the legend (short texts). Yellow note and Key box removed: their content is two 12 px lines under the title. Drops 20 px pitch, block 190 wide, cell 104, trunk arrowhead 15 (was 11, now clearly larger than the hollow stroke), companion tap labels off the cell border, bundle labels in the 32 px row gap, pop1 off req[0..3], row frames get class row-frame so the checker sees them.
 - Effect: 1320 x 920 -> 7.0 pt (12 px * min(785/1320, 538/920)); was 1606 x 900 (5.9 pt). check-direct-bundles 0 errors on front+mem+overview, 110/110 nets. Second arrangement tried on paper only (rq/rsp first and chains above the blocks): needs a third row of chains in 922 px height, rejected before drawing.
+# Round 8: bank + admission on the shared notation, hazard checks regrouped (3 rounds, PNG viewed each round)
+Before: `rounds/r8-bank-before.png`, `rounds/r8-admission-before.png`. After: bank.png, admission.png, `rounds/r8-bank-r1.png`, `rounds/r8-admission-r2.png`. Metrics from a temporary script (outside the repo), wire length counts shared trunks once; crossings of different nets, true count (the script double counts a crossing when a wire is split at a branch).
+| | before (B2) | after (B3) |
+|---|---|---|
+| bank page px (A4 pt of 12 px) | 1340 x 920 (7.1) | 1320 x 915 (7.06) |
+| bank wire length / bends / crossings | 8284 / 21 / 6 | 7499 / 23 / 5 |
+| admission page px (pt of 12 px) | 1340 x 830 (7.1) | 1000 x 788 (8.2) |
+| admission wire length | 5200 | 2130 |
+| check-direct-svg errors | 0 | 0 |
+- Notation: RULES got a `bk_*` block (interface per path, role per signal); payload thick solid, valid thin solid, back dashed, colour per interface (bank: all 7). Stubs are now pentagon flags (white, outlined, a shape, never a line) with the net name; C/H/R tags on sheet 2 are black (colour is reserved for interfaces, the old blue/purple/red tags collided with request/read/write-back).
+- Situation: `ents` ran round the page edge (36-bit, ~1100 px). Action: gathered Same-set, In-flight sets, Refill vs S0, Refill block in one column at the left (band "Hazard checks"), query spine feeds them from the right, `ents` is a rail on their left edge. Cost: the 1-bit `fin` from Lookup takes the long way (top margin and left edge, ~940 px), but it is thin and crosses nothing. Applies when: one signal links two distant blocks and a bus links the others: put the long run on the narrowest net.
+- Situation: Reply arb sat above Refill with four L-bends. Action: third row Refill | Reply arb | Response Q, all seven wires between them straight; `hit`/`hv` come down the right of WB buffer instead (one bend each). Lookup lost its right-hand pins' spread.
+- Situation: labels beside close parallel wires were attributed ambiguously. Action: horizontal pin groups at 26 to 28 px pitch (checker needs the label clearly nearer its own wire than a neighbour). Pin labels: one row, no guide lines; boxes with rounded ends inset their labels.
+- Admission: tabs stacked as cells (28 px per pin), box as tall as its eleven pins, wires 150 px instead of 430, Refill age title above its pins, ins/cnt clear of the memory glyph, tags explained in a key.
+## Remaining weaknesses (not self-approved)
+- `chk` (200-bit query to MSHR) still crosses wg, wreq, f0, refwr; inherent unless MSHR moves left of the Array write arb (rejected: separates it from WB buffer). `refwr` crosses `f0` once near the Refill checks (planar embedding needs one crossing).
+- Lookup is still 510 px wide for 106 px of content; the right middle of the sheet (x 1000-1320, y 340-640) is empty; bank sheet is 7.06 pt, admission 8.2 pt.
+- bank-plans.mjs keeps plans A and B2 for history; gen-bank.mjs now only supports the notation plan (B3).
+- Net semantics (interface class of each `bk_*` net in RULES) is my reading of the net names, not verified.
