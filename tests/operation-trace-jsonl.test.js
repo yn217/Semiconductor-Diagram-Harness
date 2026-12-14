@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync, cpSync, mkdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, writeFileSync, readFileSync, cpSync, mkdirSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readOperationTrace } from '../harness/operation-ir.js'
@@ -86,4 +87,49 @@ test('Agent Core Operation Overlay consumes JSONL on the frozen DMA2 direct base
   assert.equal(manifest.geometry_modified, false)
   assert.equal(ir.events.length, readOperationTrace(tracePath).events.length)
   assert.ok(readFileSync(join(result.overlay_dir, 'overlay.png')).length > 0)
+})
+
+test('Agent Core reuses one authored L2C JSONL trace across six frozen-base overlays', () => {
+  const root = mkdtempSync(join(tmpdir(), 'operation-jsonl-l2c-agent-'))
+  const input = join(root, 'input'), run = join(root, 'run')
+  mkdirSync(input); mkdirSync(run)
+  for (const file of ['circuit.json', 'bindings.json', 'trace.jsonl', 'agent-operation-script.json'])
+    cpSync(join('samples/l2c-operation-agent', file), join(input, file))
+  cpSync('samples/l2c-operation-agent/base-run', join(input, 'base-run'), { recursive: true })
+  const trace = readOperationTrace(join(input, 'trace.jsonl'))
+  assert.equal(trace.provenance.kind, 'authored')
+  assert.equal(trace.events.length, 6)
+
+  const result = spawnSync(process.execPath, [
+    'harness/cli.js', 'agent', input, run, '--method', 'plan', '--model', 'fixture',
+    '--script', join(input, 'agent-operation-script.json'), '--max', '1', '--max-calls', '20',
+  ], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 })
+  assert.notEqual(result.status, null, result.error?.message)
+  assert.match(result.stdout, /BLOCKED:/)
+  const manifest = JSON.parse(readFileSync(join(run, 'manifest.json'), 'utf8'))
+  assert.equal(manifest.verdict, 'BLOCKED')
+  const candidate = manifest.candidates[0]
+  const overlays = join(candidate.dir, 'operation-overlays')
+  const expectedEvents = trace.events.map((event) => event.id).sort()
+  const actualDirs = readdirSync(overlays).filter((name) => name.startsWith('l2c-read-refill-')).sort()
+  assert.deepEqual(actualDirs.map((name) => name.slice('l2c-read-refill-'.length)), expectedEvents)
+
+  const expectedLayout = '326a60fc03cac8c0106568f0e3575131c79ffad1e45d21ce800c2f77dfc4517f'
+  const expectedDiagram = '50fda4342bbdee6aa94c05087e7c67dc7302b8d95001d648c7fc3f581846bfc8'
+  let operationHash
+  for (const eventId of expectedEvents) {
+    const dir = join(overlays, 'l2c-read-refill-' + eventId)
+    const overlayManifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))
+    const review = JSON.parse(readFileSync(join('samples/l2c-operation-agent/agent-run-4/candidates/001-l2c-read-refill-overlay/operation-overlays', 'l2c-read-refill-' + eventId, 'independent-image-review.json'), 'utf8'))
+    const pngHash = createHash('sha256').update(readFileSync(join(dir, 'overlay.png'))).digest('hex')
+    assert.equal(overlayManifest.base_layout_hash, expectedLayout)
+    assert.equal(overlayManifest.base_diagram_hash, expectedDiagram)
+    assert.equal(overlayManifest.placement_recomputed, false)
+    assert.equal(overlayManifest.geometry_modified, false)
+    assert.equal(overlayManifest.routing_recomputed, false)
+    operationHash ??= overlayManifest.operation_ir_hash
+    assert.equal(overlayManifest.operation_ir_hash, operationHash)
+    assert.equal(review.verdict, 'approve')
+    assert.equal(pngHash, review.image_sha256)
+  }
 })

@@ -4,11 +4,11 @@
   {"tool_calls":[{"name":"plan_patch","input":{"candidate_id":"l2c-read-refill-overlay","reset":true,"patch":{"schema":"layout-plan/0.1","circuit_revision":"L2C-1","module":"L2C","candidate_id":"l2c-read-refill-overlay","restart":"cold","strategy":"adopt-frozen-base","intent":"Reuse a saved standard-renderer L2C base after exact replay verification.","risk":"The historical base has not passed a fresh full hard-gate review; keep that result blocked.","blocks":{}}}}]},
   {"tool_calls":[{"name":"adopt_frozen_base","input":{"candidate_dir":"base-run","id":"l2c-read-refill-overlay"}}]},
   {"tool_calls":[{"name":"validate","input":{}}]},
-  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.json","bindings":"bindings.json","id":"l2c-read-refill","event_id":"hit-request"}}]},
-  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.json","bindings":"bindings.json","id":"l2c-read-refill","event_id":"hit-response"}}]},
-  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.json","bindings":"bindings.json","id":"l2c-read-refill","event_id":"miss-request"}}]},
-  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.json","bindings":"bindings.json","id":"l2c-read-refill","event_id":"miss-command"}}]},
-  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.json","bindings":"bindings.json","id":"l2c-read-refill","event_id":"refill-arrival"}}]},
-  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.json","bindings":"bindings.json","id":"l2c-read-refill","event_id":"refill-response"}}]},
+  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.jsonl","bindings":"bindings.json","id":"l2c-read-refill","event_id":"hit-request"}}]},
+  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.jsonl","bindings":"bindings.json","id":"l2c-read-refill","event_id":"hit-response"}}]},
+  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.jsonl","bindings":"bindings.json","id":"l2c-read-refill","event_id":"miss-request"}}]},
+  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.jsonl","bindings":"bindings.json","id":"l2c-read-refill","event_id":"miss-command"}}]},
+  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.jsonl","bindings":"bindings.json","id":"l2c-read-refill","event_id":"refill-arrival"}}]},
+  {"tool_calls":[{"name":"operation_overlay","input":{"trace":"trace.jsonl","bindings":"bindings.json","id":"l2c-read-refill","event_id":"refill-response"}}]},
   {"tool_calls":[{"name":"finish","input":{"summary":"Imported a byte-identical frozen L2C base and generated six event overlays from one cached Operation IR. Full hard-gate validation of the historical base remains blocked."}}]}
 ]
