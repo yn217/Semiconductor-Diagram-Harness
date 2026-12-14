@@ -91,7 +91,7 @@ for (const c of CH) {
       S.text(blkR - 6, y + 4, a, { size: 12, anchor: 'end', fill: '#333' }); S.text(rx + 6, y + 4, b, { size: 12, anchor: 'start', fill: '#333' })
       const nn = net['t_' + nid]
       const [f, t] = d1 === 'out' ? [`${c.blk}.${a}`, `rp_${c.blk}.${b}`] : [`rp_${c.blk}.${b}`, `${c.blk}.${a}`]
-      done.add('t_' + nid); S.wire('t_' + nid, nn.payload_width_bits, f, [{ to: t }], { col, labelAt: [(blkR + rx) / 2, y - 5, 'middle'] })
+      done.add('t_' + nid); S.wire('t_' + nid, nn.payload_width_bits, f, [{ to: t }], wireOpts('t_' + nid, nn.payload_width_bits, { labelAt: [(blkR + rx) / 2, y - 5, 'middle'] }))
     })
   } else if (c.id === 'fl') {
     const x2 = blkL + bw

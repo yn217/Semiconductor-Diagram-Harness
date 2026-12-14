@@ -85,7 +85,7 @@ export function legend(S, x, y, w, o) {
   }
   if (o.bundle) {
     parts.push(`<g data-legend-role="bundle"><line x1="${x + 14}" y1="${cy}" x2="${x + 68}" y2="${cy}" stroke="#333" stroke-width="7"/></g><line x1="${x + 14}" y1="${cy}" x2="${x + 68}" y2="${cy}" stroke="#fff" stroke-width="3"/><line x1="${x + 38}" y1="${cy + 7}" x2="${x + 44}" y2="${cy - 7}" stroke="#333" stroke-width="1.6"/>`)
-    S.text(x + 82, cy + 4, 'hollow thick stroke with slash "4": bundle of 4 dedicated nets (never time-shared); a thin strand [k] leaves per bank', { size: 13, anchor: 'start', fill: '#222' }); cy += 24
+    S.text(x + 82, cy + 4, 'hollow stroke + slash: bundle of 4 dedicated nets; strand [k] = bank k', { size: 13, anchor: 'start', fill: '#222' }); cy += 24
   }
   S.text(x + 12, cy + 4, o.compact ? 'Arrowhead = flow. Colour:' : 'Arrowhead = direction of flow. Colour = interface:', { size: 13, anchor: 'start', fill: '#222' }); if (!o.compact) cy += 22
   let ix = o.compact ? x + 190 : x + 14
