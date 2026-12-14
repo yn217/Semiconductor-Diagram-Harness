@@ -1,0 +1,350 @@
+{
+  "source_revision": "l2cv2-r4",
+  "scope": "L2C2",
+  "purpose": "Bank Dispatchと要求受付",
+  "reader": "Cache設計・検証担当",
+  "source": "specs/l2c-v2-r4.md, What the designer wants to see",
+  "questions": [
+    {
+      "id": "L1",
+      "text": "要求アドレスのどのビットがBankを選び、どこで振り分けるか",
+      "required_nets": [
+        "t_q0",
+        "t_sel0",
+        "t_q1",
+        "t_sel1",
+        "t_b0req",
+        "t_b1req",
+        "t_b2req",
+        "t_b3req"
+      ]
+    },
+    {
+      "id": "L2",
+      "text": "対象Bankが満杯の際、どのQueueをpopせず、外部readyは何に依存するか",
+      "required_nets": [
+        "t_pop0",
+        "t_full0",
+        "t_rdy0",
+        "t_pop1",
+        "t_full1",
+        "t_rdy1",
+        "t_b0full",
+        "t_b1full",
+        "t_b2full",
+        "t_b3full"
+      ]
+    }
+  ],
+  "required_instances": [
+    "rq0",
+    "rq1",
+    "rdy0",
+    "rdy1",
+    "bs0",
+    "bs1",
+    "issue",
+    "b0",
+    "b1",
+    "b2",
+    "b3"
+  ],
+  "required_nets": [
+    {
+      "id": "t_q0",
+      "kind": "data",
+      "bits": 200,
+      "source": {
+        "instance_id": "rq0",
+        "port_id": "out"
+      },
+      "sinks": [
+        {
+          "instance_id": "issue",
+          "port_id": "in0"
+        },
+        {
+          "instance_id": "bs0",
+          "port_id": "req"
+        }
+      ]
+    },
+    {
+      "id": "t_sel0",
+      "kind": "control",
+      "bits": 2,
+      "source": {
+        "instance_id": "bs0",
+        "port_id": "sel"
+      },
+      "sinks": [
+        {
+          "instance_id": "issue",
+          "port_id": "sel0"
+        }
+      ]
+    },
+    {
+      "id": "t_pop0",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "issue",
+        "port_id": "pop0"
+      },
+      "sinks": [
+        {
+          "instance_id": "rq0",
+          "port_id": "pop"
+        }
+      ]
+    },
+    {
+      "id": "t_full0",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "rq0",
+        "port_id": "full"
+      },
+      "sinks": [
+        {
+          "instance_id": "rdy0",
+          "port_id": "a"
+        }
+      ]
+    },
+    {
+      "id": "t_rdy0",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "rdy0",
+        "port_id": "y"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "req0_rdy"
+        }
+      ]
+    },
+    {
+      "id": "t_q1",
+      "kind": "data",
+      "bits": 200,
+      "source": {
+        "instance_id": "rq1",
+        "port_id": "out"
+      },
+      "sinks": [
+        {
+          "instance_id": "issue",
+          "port_id": "in1"
+        },
+        {
+          "instance_id": "bs1",
+          "port_id": "req"
+        }
+      ]
+    },
+    {
+      "id": "t_sel1",
+      "kind": "control",
+      "bits": 2,
+      "source": {
+        "instance_id": "bs1",
+        "port_id": "sel"
+      },
+      "sinks": [
+        {
+          "instance_id": "issue",
+          "port_id": "sel1"
+        }
+      ]
+    },
+    {
+      "id": "t_pop1",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "issue",
+        "port_id": "pop1"
+      },
+      "sinks": [
+        {
+          "instance_id": "rq1",
+          "port_id": "pop"
+        }
+      ]
+    },
+    {
+      "id": "t_full1",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "rq1",
+        "port_id": "full"
+      },
+      "sinks": [
+        {
+          "instance_id": "rdy1",
+          "port_id": "a"
+        }
+      ]
+    },
+    {
+      "id": "t_rdy1",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "rdy1",
+        "port_id": "y"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "req1_rdy"
+        }
+      ]
+    },
+    {
+      "id": "t_b0req",
+      "kind": "data",
+      "bits": 200,
+      "source": {
+        "instance_id": "issue",
+        "port_id": "req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "b0",
+          "port_id": "req"
+        }
+      ]
+    },
+    {
+      "id": "t_b0full",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "b0",
+        "port_id": "full"
+      },
+      "sinks": [
+        {
+          "instance_id": "issue",
+          "port_id": "busy0"
+        }
+      ]
+    },
+    {
+      "id": "t_b1req",
+      "kind": "data",
+      "bits": 200,
+      "source": {
+        "instance_id": "issue",
+        "port_id": "req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "b1",
+          "port_id": "req"
+        }
+      ]
+    },
+    {
+      "id": "t_b1full",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "b1",
+        "port_id": "full"
+      },
+      "sinks": [
+        {
+          "instance_id": "issue",
+          "port_id": "busy1"
+        }
+      ]
+    },
+    {
+      "id": "t_b2req",
+      "kind": "data",
+      "bits": 200,
+      "source": {
+        "instance_id": "issue",
+        "port_id": "req2"
+      },
+      "sinks": [
+        {
+          "instance_id": "b2",
+          "port_id": "req"
+        }
+      ]
+    },
+    {
+      "id": "t_b2full",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "b2",
+        "port_id": "full"
+      },
+      "sinks": [
+        {
+          "instance_id": "issue",
+          "port_id": "busy2"
+        }
+      ]
+    },
+    {
+      "id": "t_b3req",
+      "kind": "data",
+      "bits": 200,
+      "source": {
+        "instance_id": "issue",
+        "port_id": "req3"
+      },
+      "sinks": [
+        {
+          "instance_id": "b3",
+          "port_id": "req"
+        }
+      ]
+    },
+    {
+      "id": "t_b3full",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "b3",
+        "port_id": "full"
+      },
+      "sinks": [
+        {
+          "instance_id": "issue",
+          "port_id": "busy3"
+        }
+      ]
+    }
+  ],
+  "required_behavior": [
+    {
+      "question": "L1",
+      "claim": "Bank index = PA[7:6]",
+      "representation": "Bank-select出力とBank index対応"
+    },
+    {
+      "question": "L2",
+      "claim": "満杯Bank向けの要求を保持する。外部readyは各要求Queueの満杯状態に依存する",
+      "representation": "内部のBank fullと外部readyを別経路として表示"
+    }
+  ],
+  "reference": [
+    {
+      "target": "L2C2-bank-admission",
+      "why": "Bank内部の受付判定、同一setハザード、MSHRの解放"
+    }
+  ]
+}

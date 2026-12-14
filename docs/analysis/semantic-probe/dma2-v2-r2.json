@@ -1,0 +1,58 @@
+{
+  "fixture": "dma2-v2-r2",
+  "revision": "dma2v2-r2",
+  "source": "understanding.md D7; circuit.assumptions (external READY omitted)",
+  "state": "DMA2V2/w_ord",
+  "unit": "AW winner channel per burst",
+  "rules": [
+    [
+      "enqueue",
+      "DMA2V2/awpush",
+      "DMA2V2/gch"
+    ],
+    [
+      "select",
+      "DMA2V2/wsel",
+      "DMA2V2/w_mux"
+    ],
+    [
+      "block",
+      "DMA2V2/awhold",
+      "DMA2V2/aw_arb"
+    ],
+    [
+      "block",
+      "DMA2V2/wemp",
+      "DMA2V2/w_mux"
+    ],
+    [
+      "dequeue",
+      "DMA2V2/wlast",
+      null
+    ]
+  ],
+  "observations": [
+    {
+      "before": [
+        0
+      ],
+      "push": 1,
+      "pop": false,
+      "after": [
+        0,
+        1
+      ]
+    },
+    {
+      "before": [
+        0,
+        1
+      ],
+      "push": null,
+      "pop": true,
+      "after": [
+        1
+      ]
+    }
+  ]
+}

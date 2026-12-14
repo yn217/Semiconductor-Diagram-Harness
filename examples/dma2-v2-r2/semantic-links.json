@@ -1,0 +1,165 @@
+{
+  "revision": "dma2v2-r2",
+  "source": "specs/dma2-v2-r2.md and examples/dma2-v2-r2/understanding.md. Grant implies acceptance in this fixture. External READY is unmodelled.",
+  "states": [
+    {
+      "module": "DMA2V2",
+      "resource": "w_ord",
+      "stores": "channel per granted burst, FIFO order",
+      "evidence": "understanding.md D7",
+      "ports": [
+        [
+          "push",
+          "in",
+          "record AW winner"
+        ],
+        [
+          "in",
+          "in",
+          "winner channel"
+        ],
+        [
+          "pop",
+          "in",
+          "release on last W beat"
+        ],
+        [
+          "out",
+          "out",
+          "select W channel from head"
+        ],
+        [
+          "full",
+          "out",
+          "inhibit AW grant"
+        ],
+        [
+          "empty",
+          "out",
+          "inhibit W forwarding"
+        ]
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "module": "DMA2V2",
+      "role": "AW winner stored until final W beat",
+      "resources": {
+        "w_ord": "fifo",
+        "aw_arb": "switch",
+        "w_mux": "switch"
+      },
+      "links": [
+        ["awpush","control",1,"aw_arb.push","w_ord.push"],
+        ["gch","data",1,"aw_arb.gch","w_ord.in"],
+        ["awhold","control",1,"w_ord.full","aw_arb.hold"],
+        ["wsel","data",1,"w_ord.out","w_mux.sel"],
+        ["wemp","control",1,"w_ord.empty","w_mux.emp"],
+        ["wlast","control",1,"w_mux.wlast","w_ord.pop"]
+      ]
+    },
+    {
+      "module": "DMA2V2",
+      "role": "Shared AXI boundary",
+      "resources": {},
+      "links": [
+        ["m_ar","data",66,"ar_arb.o","@.m_ar"],
+        ["m_r","data",136,"@.m_r","r_dmx.r"],
+        ["m_aw","data",66,"aw_arb.o","@.m_aw"],
+        ["m_w","data",145,"w_mux.o","@.m_w"],
+        ["m_b","data",7,"@.m_b","b_dmx.b"],
+        ["irq","control",1,"csr.irq","@.irq"]
+      ]
+    },
+    {
+      "module": "DMA2V2",
+      "role": "Independent request, beat acceptance and returns for channel 0",
+      "resources": {
+        "ch0": "module:Chan"
+      },
+      "links": [
+        ["ar0","data",66,"ch0.ar","ar_arb.i0"],
+        ["arg0","control",1,"ar_arb.g0","ch0.argnt"],
+        ["r0","data",136,"r_dmx.o0","ch0.r"],
+        ["aw0","data",66,"ch0.aw","aw_arb.i0"],
+        ["awg0","control",1,"aw_arb.g0","ch0.awgnt"],
+        ["w0","data",145,"ch0.w","w_mux.i0"],
+        ["wa0","control",1,"w_mux.a0","ch0.wacc"],
+        ["b0","data",7,"b_dmx.o0","ch0.b"],
+        ["dn0","control",4,"ch0.done","csr.dn0"]
+      ]
+    },
+    {
+      "module": "DMA2V2",
+      "role": "Independent request, beat acceptance and returns for channel 1",
+      "resources": {
+        "ch1": "module:Chan"
+      },
+      "links": [
+        ["ar1","data",66,"ch1.ar","ar_arb.i1"],
+        ["arg1","control",1,"ar_arb.g1","ch1.argnt"],
+        ["r1","data",136,"r_dmx.o1","ch1.r"],
+        ["aw1","data",66,"ch1.aw","aw_arb.i1"],
+        ["awg1","control",1,"aw_arb.g1","ch1.awgnt"],
+        ["w1","data",145,"ch1.w","w_mux.i1"],
+        ["wa1","control",1,"w_mux.a1","ch1.wacc"],
+        ["b1","data",7,"b_dmx.o1","ch1.b"],
+        ["dn1","control",4,"ch1.done","csr.dn1"]
+      ]
+    },
+    {
+      "module": "Chan",
+      "role": "Descriptor and payload share AR. Only payload drains through ROB",
+      "resources": {
+        "rob": "module:Rob",
+        "wr": "module:WrGen",
+        "ret": "module:Retire"
+      },
+      "links": [
+        ["dar","data",66,"fetch.ar","armux.i0"],
+        ["rar","data",66,"issue.ar","armux.i1"],
+        ["ar","data",66,"armux.o","@.ar"],
+        ["r","data",136,"@.r","rsplit.r"],
+        ["rd","data",136,"rsplit.od","fetch.r"],
+        ["rr","data",136,"rsplit.or","rob.r"],
+        ["beat","data",129,"rob.beat","wr.beat"],
+        ["stall","control",1,"wr.dfull","rob.stall"],
+        ["rdone","data",5,"rob.rdone","ret.rdone"],
+        ["b","data",7,"@.b","ret.b"],
+        ["release","control",3,"ret.release","issue.release"]
+      ]
+    },
+    {
+      "module": "Chan",
+      "role": "Status write-back shares AW and W with data",
+      "resources": {},
+      "links": [
+        ["daw","data",66,"wr.aw","awmux.i0"],
+        ["sa","data",66,"ret.wbaw","awmux.i1"],
+        ["aw","data",66,"awmux.o","@.aw"],
+        ["dw","data",145,"wr.w","wmux.i0"],
+        ["sw","data",145,"ret.wbw","wmux.i1"],
+        ["wbsel","control",1,"ret.wbsel","wmux.sel","wdec.sel"],
+        ["w","data",145,"wmux.o","@.w"],
+        ["done","control",4,"ret.done","@.done"]
+      ]
+    },
+    {
+      "module": "Retire",
+      "role": "Join read drain and B status before release. Status response returns to write-back FSM",
+      "resources": {},
+      "links": [
+        ["rdone","data",5,"@.rdone","seen.rd","acc.rd"],
+        ["b","data",7,"@.b","bdec.b"],
+        ["bd","data",5,"bdec.bd","seen.bd","acc.bd"],
+        ["flags","data",16,"seen.flags","both.flags"],
+        ["ohead","data",4,"order.out","both.head"],
+        ["rel","control",3,"both.rel","@.release","seen.clr"],
+        ["lastc","control",1,"both.lastc","wbfsm.lastc"],
+        ["wback","control",2,"bdec.wback","wbfsm.wback"],
+        ["done","control",4,"wbfsm.done","@.done"]
+      ]
+    }
+  ]
+}

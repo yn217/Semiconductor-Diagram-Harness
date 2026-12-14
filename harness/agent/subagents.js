@@ -29,7 +29,7 @@ export const ROLES = {
 export const toolAllowed = (role, name) => !!ROLES[role] && ROLES[role].tools.includes(name)
 
 // Fraction of readback answers that must be correct before an approve stands.
-export const READBACK_THRESHOLD = 0.8
+export const READBACK_THRESHOLD = 1
 
 export function questionTexts(readback) {
   return (readback.questions ?? []).map((q, i) => ({ id: 'q' + (i + 1), q: q.q }))
@@ -44,12 +44,12 @@ export function assertNoAnswers(readback, ...texts) {
   }
 }
 
-const norm = (s) => String(s ?? '').toLowerCase().replace(/\(boundary\)/g, '').replace(/[^a-z0-9_.]/g, '')
-// Phase 2 scoring, by the harness. Width is compared only when the model gave one.
+const norm = (s) => String(s ?? '').toLowerCase().replace(/\(boundary\)/g, '').trim()
+// Phase 2 scoring, by the harness. Every connection question requires a positive integer width.
 export function scoreReadback(answers, readback) {
   const rows = (readback.questions ?? []).map((q, i) => {
     const a = answers.find((x) => x.id === 'q' + (i + 1)) ?? {}
-    const correct = norm(a.from) === norm(q.from) && norm(a.to) === norm(q.to) && (a.width == null || Number(a.width) === q.width)
+    const correct = norm(a.from) === norm(q.from) && norm(a.to) === norm(q.to) && Number.isSafeInteger(q.width) && q.width > 0 && a.width === q.width && !!norm(q.from) && !!norm(q.to)
     return { net: q.net, from: a.from ?? null, to: a.to ?? null, width: a.width ?? null, correct }
   })
   const ok = rows.filter((r) => r.correct).length
@@ -123,9 +123,9 @@ export function runReviewer({ complete, candidateId, candidateDir, readbackPath,
     if (!parsed) throw new Error('reviewer output malformed after retry: ' + lastErr)
     const score = scoreReadback(parsed.answers, readback)
     const findings = [...parsed.findings]
-    let verdict = parsed.verdict
+    let verdict = findings.some(f => f.severity === 'MUST') ? 'changes' : parsed.verdict
     if (score.accuracy < READBACK_THRESHOLD) {
-      score.rows.forEach((r, i) => { if (!r.correct) findings.push({ target: r.net, where: 'readback question ' + questions[i].id, issue: 'reviewer could not read the connection from the picture: ' + questions[i].q + ' (answered ' + r.from + ' -> ' + r.to + ')', severity: 'major', request: 'make net ' + r.net + ' traceable in the drawing' }) })
+      score.rows.forEach((r, i) => { if (!r.correct) findings.push({ target: r.net, where: 'readback question ' + questions[i].id, issue: 'reviewer could not read the connection from the picture: ' + questions[i].q + ' (answered ' + r.from + ' -> ' + r.to + ', width ' + (r.width ?? 'unknown') + ')', severity: 'major', request: 'make net ' + r.net + ' traceable in the drawing' }) })
       verdict = 'changes'
     }
     const review = {

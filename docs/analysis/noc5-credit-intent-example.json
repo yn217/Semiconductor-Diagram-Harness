@@ -1,0 +1,90 @@
+{
+  "source_revision": "noc5v2-2",
+  "scope": "NOC5",
+  "purpose": "Credit制御図",
+  "reader": "NoC設計・検証担当",
+  "source": "examples/noc5-v2-r2/understanding.md, r2 T3",
+  "questions": [
+    {
+      "id": "C1",
+      "text": "Eastの送信可否はどの資源からSAへ伝わるか",
+      "required_nets": [
+        "crokE"
+      ]
+    },
+    {
+      "id": "C2",
+      "text": "EastのCreditはどの接続で消費・返却されるか",
+      "required_nets": [
+        "sadecE",
+        "cinE"
+      ]
+    }
+  ],
+  "required_instances": [
+    "ouE",
+    "sa"
+  ],
+  "required_nets": [
+    {
+      "id": "cinE",
+      "kind": "control",
+      "bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "cinE"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouE",
+          "port_id": "credit_in"
+        }
+      ]
+    },
+    {
+      "id": "crokE",
+      "kind": "control",
+      "bits": 2,
+      "source": {
+        "instance_id": "ouE",
+        "port_id": "cred_ok"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "cr1"
+        }
+      ]
+    },
+    {
+      "id": "sadecE",
+      "kind": "control",
+      "bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "dec1"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouE",
+          "port_id": "dec_vc"
+        }
+      ]
+    }
+  ],
+  "expand": [
+    {
+      "instance": "ouE",
+      "required_children": [
+        "cred"
+      ],
+      "why": "Creditの保持場所を確認するため"
+    }
+  ],
+  "reference": [
+    {
+      "target": "NoC5-datapath",
+      "why": "フリットの経路とパイプラインの詳細"
+    }
+  ]
+}

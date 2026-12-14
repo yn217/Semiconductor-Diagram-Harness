@@ -1,0 +1,368 @@
+[
+  {
+    "id": "l2",
+    "fixture": "l2c-v2-r4",
+    "revision": "l2cv2-r4",
+    "entries": [
+      {
+        "reference": 1,
+        "segments": [
+          {
+            "path": "t_q0",
+            "width_bits": 200,
+            "source": {
+              "instance_id": "rq0",
+              "port_id": "out"
+            },
+            "sinks": [
+              {
+                "instance_id": "issue",
+                "port_id": "in0"
+              },
+              {
+                "instance_id": "bs0",
+                "port_id": "req"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 2,
+        "segments": [
+          {
+            "path": "t_b2req",
+            "width_bits": 200,
+            "source": {
+              "instance_id": "issue",
+              "port_id": "req2"
+            },
+            "sinks": [
+              {
+                "instance_id": "b2",
+                "port_id": "req"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 3,
+        "segments": [
+          {
+            "path": "t_b2full",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "b2",
+              "port_id": "full"
+            },
+            "sinks": [
+              {
+                "instance_id": "issue",
+                "port_id": "busy2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 4,
+        "segments": [
+          {
+            "path": "t_pop0",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "issue",
+              "port_id": "pop0"
+            },
+            "sinks": [
+              {
+                "instance_id": "rq0",
+                "port_id": "pop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 5,
+        "segments": [
+          {
+            "path": "t_full0",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "rq0",
+              "port_id": "full"
+            },
+            "sinks": [
+              {
+                "instance_id": "rdy0",
+                "port_id": "a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 6,
+        "segments": [
+          {
+            "path": "t_rdy0",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "rdy0",
+              "port_id": "y"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "req0_rdy"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dma",
+    "fixture": "dma2-v2-r2",
+    "revision": "dma2v2-r2",
+    "entries": [
+      {
+        "reference": 1,
+        "segments": [
+          {
+            "path": "awpush",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "aw_arb",
+              "port_id": "push"
+            },
+            "sinks": [
+              {
+                "instance_id": "w_ord",
+                "port_id": "push"
+              }
+            ]
+          },
+          {
+            "path": "gch",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "aw_arb",
+              "port_id": "gch"
+            },
+            "sinks": [
+              {
+                "instance_id": "w_ord",
+                "port_id": "in"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 2,
+        "segments": [
+          {
+            "path": "wsel",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "w_ord",
+              "port_id": "out"
+            },
+            "sinks": [
+              {
+                "instance_id": "w_mux",
+                "port_id": "sel"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 3,
+        "segments": [
+          {
+            "path": "m_w",
+            "width_bits": 145,
+            "source": {
+              "instance_id": "w_mux",
+              "port_id": "o"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "m_w"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 4,
+        "segments": [
+          {
+            "path": "wlast",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "w_mux",
+              "port_id": "wlast"
+            },
+            "sinks": [
+              {
+                "instance_id": "w_ord",
+                "port_id": "pop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 5,
+        "segments": [
+          {
+            "path": "awhold",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "w_ord",
+              "port_id": "full"
+            },
+            "sinks": [
+              {
+                "instance_id": "aw_arb",
+                "port_id": "hold"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "noc",
+    "fixture": "noc5-v2-r2",
+    "revision": "noc5v2-2",
+    "entries": [
+      {
+        "reference": 1,
+        "segments": [
+          {
+            "path": "sadecE",
+            "width_bits": 2,
+            "source": {
+              "instance_id": "sa",
+              "port_id": "dec1"
+            },
+            "sinks": [
+              {
+                "instance_id": "ouE",
+                "port_id": "dec_vc"
+              }
+            ]
+          },
+          {
+            "path": "ouE/dec_vc",
+            "width_bits": 2,
+            "source": {
+              "instance_id": null,
+              "port_id": "dec_vc"
+            },
+            "sinks": [
+              {
+                "instance_id": "cred",
+                "port_id": "dec"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 2,
+        "segments": [
+          {
+            "path": "ouE/cred_ok",
+            "width_bits": 2,
+            "source": {
+              "instance_id": "cred",
+              "port_id": "ok"
+            },
+            "sinks": [
+              {
+                "instance_id": null,
+                "port_id": "cred_ok"
+              }
+            ]
+          },
+          {
+            "path": "crokE",
+            "width_bits": 2,
+            "source": {
+              "instance_id": "ouE",
+              "port_id": "cred_ok"
+            },
+            "sinks": [
+              {
+                "instance_id": "sa",
+                "port_id": "cr1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 3,
+        "segments": [
+          {
+            "path": "cinE",
+            "width_bits": 2,
+            "source": {
+              "instance_id": null,
+              "port_id": "cinE"
+            },
+            "sinks": [
+              {
+                "instance_id": "ouE",
+                "port_id": "credit_in"
+              }
+            ]
+          },
+          {
+            "path": "ouE/credit_in",
+            "width_bits": 2,
+            "source": {
+              "instance_id": null,
+              "port_id": "credit_in"
+            },
+            "sinks": [
+              {
+                "instance_id": "cred",
+                "port_id": "inc"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "reference": 4,
+        "segments": [
+          {
+            "path": "gvrE",
+            "width_bits": 1,
+            "source": {
+              "instance_id": "gvrE",
+              "port_id": "q"
+            },
+            "sinks": [
+              {
+                "instance_id": "ouE",
+                "port_id": "grant"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

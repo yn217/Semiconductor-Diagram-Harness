@@ -2,7 +2,8 @@
 // decides positions or routes. Everything is derived from the Circuit IR
 // structure (module, ports, kinds, widths, peers), never from names alone.
 // Interface groupings are CANDIDATES; the Designer decides.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { verifyLinks } from './semantic-links.js'
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { json, boundaryId } from './model.js'
 import { measureModule } from './measure.js'
@@ -330,6 +331,8 @@ export function analyze(dir, out, planFile) {
   const modules = {}
   for (const m of circuit.modules) if (!m.black_box) modules[m.id] = { top: m.id === circuit.top_module_id, ...analyzeModule(circuit, m, plan) }
   const result = { schema: 'analysis-wiring/0.1', circuit_revision: circuit.revision, plan: planFile ?? null, assumptions: ASSUMPTIONS, modules }
+  const evidence = join(dir, 'semantic-links.json')
+  if (existsSync(evidence)) result.semantic_links = verifyLinks(circuit, JSON.parse(readFileSync(evidence)))
   mkdirSync(out, { recursive: true })
   writeFileSync(join(out, 'analysis.json'), json(result))
   writeFileSync(join(out, 'analysis.md'), markdown(result))
@@ -357,6 +360,7 @@ export function compact(r, moduleId) {
   const m = r.modules[id]
   if (!m) return null
   return {
+    ...(r.semantic_links ? { semantic_links: r.semantic_links } : {}),
     module: id, instances: m.instances, nets: m.nets, assumptions: r.assumptions.slice(0, 2),
     connections: m.connections.sort((a, b) => b.count - a.count).slice(0, 15).map((c) => c.a + '<->' + c.b + ': ' + c.a_to_b.count + '>/' + c.b_to_a.count + '< nets, ' + (c.a_to_b.data.bits + c.b_to_a.data.bits) + 'b data'),
     fanout_nets: m.fanout_nets.slice(0, 20).map((f) => f.net + ' ' + f.from + '->' + f.to.join(',') + ' ' + f.bits + 'b'),

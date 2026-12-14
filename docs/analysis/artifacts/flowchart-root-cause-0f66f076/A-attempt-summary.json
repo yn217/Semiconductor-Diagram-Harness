@@ -1,0 +1,89 @@
+{
+  "source_commit": "0f66f0763101ee199330cd49f62bf0daeebfc707",
+  "circuit_ir_sha256": "c10a0d479978f83ab2c7ba59b143a5dc6ec7808a393dd36a4b107ff2bbe3166a",
+  "run_artifact": "samples/goal-flowchart/A-current-noc5-v2-r2/manifest.json",
+  "run_version": "0.10.0",
+  "seed": null,
+  "attempt_count": 42,
+  "attempts_by_family": {
+    "center": {
+      "count": 1,
+      "feasible": 0,
+      "failure": "no automatic route xinS"
+    },
+    "right": {
+      "count": 1,
+      "feasible": 0,
+      "failure": "no automatic route xinS"
+    },
+    "fold": {
+      "count": 1,
+      "feasible": 0,
+      "failure": "no automatic route xinS"
+    },
+    "grid": {
+      "count": 1,
+      "feasible": 0,
+      "failure": "no automatic route xinS"
+    },
+    "columns": {
+      "count": 1,
+      "feasible": 0,
+      "failure": "no automatic route xinS"
+    },
+    "lanegrid": {
+      "count": 4,
+      "feasible": 0,
+      "failure": "node overlap boundary_rxE boundary_rxN"
+    },
+    "structured": {
+      "count": 33,
+      "feasible": 33,
+      "structural_family_count": 1,
+      "selected_params": {
+        "spread": true,
+        "pitch": 48,
+        "capPitch": false,
+        "fold": false,
+        "gapX": 44,
+        "multiGap": 96,
+        "trunkOffset": 100,
+        "fbReserve": 40,
+        "gapY": 20,
+        "blockGap": 26
+      },
+      "selected_geometry": {
+        "length": 2548,
+        "crossings": 0,
+        "bends": 0,
+        "area": 790560,
+        "fill": 0.22,
+        "peak_density": 1.08,
+        "repeat_mismatch": 1
+      }
+    }
+  },
+  "candidate_images_saved": 1,
+  "candidate_images_note": "Only the selected preview.png and diagram.svg are present. The 41 nonselected candidates have metrics and/or errors in manifest.json but no per-candidate images for visual comparison.",
+  "quality_scope": "quality.json declares geometry-only scope and score=null; it does not measure semantic readback or visual approval.",
+  "candidate_activation_audit": {
+    "xbar": {
+      "code_path": "harness/auto.js choose() calls xbarPlan(top, plan) as a gate before parameterized attempts; harness/xbar.js xbarPlan() rejects if any net has sink count other than 1.",
+      "fixture_observation": "The NOC5 top IR has one multi-sink net, coord, with 5 sinks.",
+      "result": "The xbar candidate gate returns null before any xbar attempt is recorded. The 5-way coordinate control broadcast suppresses this structural candidate even though xbar geometry later uses only visible nets.",
+      "evidence_scope": "Code predicate plus input IR; this explains candidate non-invocation, not whether a relaxed xbar candidate would be feasible or visually good."
+    },
+    "array2d": {
+      "code_path": "harness/auto.js choose() calls bankArray(top) and only adds array2d if it returns a grid.",
+      "fixture_observation": "The projected top has repeated InputUnit and OutputUnit module_ref groups (5 each).",
+      "result": "bankArray() requires every repeated instance to have identical visible external driver and receiver ID sets. InputUnits each have a different rx boundary driver; OutputUnits each have a different tx boundary receiver, so the repeated port groups do not qualify.",
+      "evidence_scope": "Direct evaluation of current predicates against the fixture; whether index-aware boundary equivalence should qualify them is a design decision, not proven by this audit."
+    },
+    "comb": {
+      "code_path": "harness/auto.js choose() invokes comb candidates only if arrayOf(top) succeeds; arrayOf() uses visible nets and requires repeated instances with identical external driver and receiver sets.",
+      "fixture_observation": "The projected top has repeated InputUnit and OutputUnit module_ref groups (5 each).",
+      "result": "arrayOf() returns false because each repeated InputUnit has a distinct rx boundary driver and each OutputUnit has a distinct tx boundary receiver; exact external endpoint IDs differ by port.",
+      "evidence_scope": "Direct evaluation of current predicates against the fixture; index-aware repeated boundary equivalence is a possible capability, not yet implemented or evaluated."
+    }
+  }
+}

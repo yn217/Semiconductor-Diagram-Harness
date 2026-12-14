@@ -1,0 +1,139 @@
+{
+  "source_revision": "dma2v2-r2",
+  "scope": "DMA2V2",
+  "purpose": "AW/W調停と順序保持",
+  "reader": "DMA設計・検証担当",
+  "source": "examples/dma2-v2-r2/understanding.md D7",
+  "questions": [
+    {
+      "id": "W1",
+      "text": "W選択に使うチャネル番号はどこに保持され、どの接続で読み出されるか",
+      "required_nets": [
+        "awpush",
+        "gch",
+        "wsel"
+      ]
+    },
+    {
+      "id": "W2",
+      "text": "どの条件で先頭を解放し、満杯と空はそれぞれどこを止めるか",
+      "required_nets": [
+        "wlast",
+        "awhold",
+        "wemp"
+      ]
+    }
+  ],
+  "required_instances": [
+    "aw_arb",
+    "w_ord",
+    "w_mux"
+  ],
+  "required_nets": [
+    {
+      "id": "awpush",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "aw_arb",
+        "port_id": "push"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_ord",
+          "port_id": "push"
+        }
+      ]
+    },
+    {
+      "id": "gch",
+      "kind": "data",
+      "bits": 1,
+      "source": {
+        "instance_id": "aw_arb",
+        "port_id": "gch"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_ord",
+          "port_id": "in"
+        }
+      ]
+    },
+    {
+      "id": "wsel",
+      "kind": "data",
+      "bits": 1,
+      "source": {
+        "instance_id": "w_ord",
+        "port_id": "out"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_mux",
+          "port_id": "sel"
+        }
+      ]
+    },
+    {
+      "id": "wlast",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "w_mux",
+        "port_id": "wlast"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_ord",
+          "port_id": "pop"
+        }
+      ]
+    },
+    {
+      "id": "awhold",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "w_ord",
+        "port_id": "full"
+      },
+      "sinks": [
+        {
+          "instance_id": "aw_arb",
+          "port_id": "hold"
+        }
+      ]
+    },
+    {
+      "id": "wemp",
+      "kind": "control",
+      "bits": 1,
+      "source": {
+        "instance_id": "w_ord",
+        "port_id": "empty"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_mux",
+          "port_id": "emp"
+        }
+      ]
+    }
+  ],
+  "required_behavior": [
+    {
+      "question": "W1",
+      "claim": "新しいAW勝者の追加後も、WはFIFO先頭のチャネルを選択する",
+      "representation": "FIFO記号にhead端子と選択方向を示す"
+    },
+    {
+      "question": "W2",
+      "claim": "最後のWビートの受理で先頭を解放する",
+      "representation": "pop経路と成立条件を明記する"
+    }
+  ],
+  "unknown": [
+    "外部AXI READYのタイミングはこのIRでは未モデル化"
+  ]
+}

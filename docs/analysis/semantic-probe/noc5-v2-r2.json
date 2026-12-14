@@ -1,0 +1,38 @@
+{
+  "fixture": "noc5-v2-r2",
+  "revision": "noc5v2-2",
+  "source": "understanding.md r2 T1/T3; circuit.assumptions (inc and dec cancel)",
+  "state": "NOC5/ouE/cred",
+  "unit": "downstream free slots per output VC",
+  "rules": [
+    [
+      "increment",
+      "NOC5/ouE/credit_in",
+      null
+    ],
+    [
+      "decrement",
+      "NOC5/ouE/dec_vc",
+      null
+    ],
+    [
+      "enable",
+      "NOC5/ouE/cred_ok",
+      "NOC5/ouE"
+    ]
+  ],
+  "observations": [
+    {
+      "before": 1,
+      "increment": 0,
+      "decrement": 1,
+      "after": 0
+    },
+    {
+      "before": 1,
+      "increment": 1,
+      "decrement": 1,
+      "after": 1
+    }
+  ]
+}
