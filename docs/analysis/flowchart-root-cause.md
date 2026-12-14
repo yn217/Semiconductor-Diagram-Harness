@@ -143,3 +143,11 @@ node --test tests/readback-required.test.js と node --test tests/subagents.test
 標準CLIで node harness/cli.js generate examples/noc5-v2-r2 runs/boundary --auto --view detail:labels=boundary を実行。境界と内部を結ぶ可視の1対1配線に内部端子IDを付ける。全線両端表示の試作ではafifoでラベル場所不足と見出し配置失敗が発生し不採用。
 
 [新画像](artifacts/boundary-labels/preview.png) のSHA-256は5DF2BBC0DABB7D1204640C452A71D79BEB6FFCEB3EADD71C10565F0F0D5CCBF8。別コンテキストで同じ2問を画像から読解。rxW → iuW.rx 64 bit は正答に改善。非表示のvalidは依然確認不能。交差・折点はともに0を維持したが配線長2548→2893、面積790560→846450。表示条件の変更実験であり配置性能比較には使わない。下部の制御資源の孤立も残り総合BLOCKED。限定テスト tests/boundary-labels.test.js 成功。
+
+## CSC-006 作図前の構造確認
+
+node harness/cli.js analyze examples/noc5-v2-r2 runs/noc5-links で analysis.json の semantic_links に12群を出力。semantic-links.json がある入力では宣言した方向、端子集合、物理幅、種別、レジスタの存在を照合する。不一致時は分析を中断する。未指定の回路は未検査。通常のgenerate単独では強制しない。
+
+W→Eの例では入力3の5 bit選択をsxrWが保持し、出力1の1 bit有効情報をgvrEが保持する。両者の添字は独立。出力VC確保はVA、転送時のcredit消費はSA、データ通過はST。隣接リンクからのcinEと上流へのcoutWを同一Netとして扱わない。
+
+仕様とT1〜T4を参考に人手で定義した80件の接続条件が一致。モジュール定義単位であり全階層の展開数ではない。tests/semantic-links.test.js と tests/analyze.test.js の9件成功。等幅の東西入れ替え、段レジスタ欠落、credit幅誤り、旧revisionを拒否。実際の選択値、同時性、競合勝者、RTL動作は未検証。配置候補の採用判断には使用していない。

@@ -1,0 +1,195 @@
+{
+  "revision": "noc5v2-2",
+  "source": "specs/noc5-v2-r2.md r2 additions + understanding.md T1-T4, repeated for N/E/S/W/L",
+  "groups": [
+    {
+      "role": "SA to ST flit storage",
+      "module": "InputUnit",
+      "registers": [
+        "str"
+      ],
+      "links": [
+        ["stp","data",64,"stamp.o","str.d"],
+        ["xin","data",64,"str.q","@.xin"],
+        ["sa_gnt","control",2,"@.sa_gnt","pop.g","xmux.sel","stamp.sel"],
+        ["credit","control",2,"pop.credit","@.credit_out"]
+      ]
+    },
+    {
+      "role": "Downstream credit and link launch",
+      "module": "OutputUnit",
+      "registers": [
+        "tx",
+        "txv"
+      ],
+      "links": [
+        ["credit_in","control",2,"@.credit_in","cred.inc"],
+        ["dec_vc","control",2,"@.dec_vc","cred.dec"],
+        ["cred_ok","control",2,"cred.ok","@.cred_ok"],
+        ["grant","control",1,"@.grant","dec.grant","txv.d"],
+        ["flit","data",64,"@.flit","dec.flit","tx.d"],
+        ["tail","control",2,"dec.tail","vst.tail"]
+      ]
+    },
+    {
+      "role": "Input N selects crossbar destination",
+      "module": "NOC5",
+      "registers": [
+        "sxrN"
+      ],
+      "links": [
+        ["rxvN","control",1,"@.rxvN","iuN.rx_v"],
+        ["sagntN","control",2,"sa.gnt0","iuN.sa_gnt"],
+        ["xselN","control",5,"sa.xsel0","sxrN.d"],
+        ["xselrN","control",5,"sxrN.q","xbar.s0"],
+        ["xinN","data",64,"iuN.xin","xbar.in0"],
+        ["coutN","control",2,"iuN.credit_out","@.coutN"]
+      ]
+    },
+    {
+      "role": "Output N grant qualifies link data",
+      "module": "NOC5",
+      "registers": [
+        "gvrN"
+      ],
+      "links": [
+        ["gvN","control",1,"sa.gv0","gvrN.d"],
+        ["gvrN","control",1,"gvrN.q","ouN.grant"],
+        ["xoN","data",64,"xbar.out0","ouN.flit"],
+        ["cinN","control",2,"@.cinN","ouN.credit_in"],
+        ["crokN","control",2,"ouN.cred_ok","sa.cr0"],
+        ["sadecN","control",2,"sa.dec0","ouN.dec_vc"],
+        ["vfreeN","control",2,"ouN.vc_free","va.free0"],
+        ["vallocN","control",2,"va.alloc0","ouN.alloc"]
+      ]
+    },
+    {
+      "role": "Input E selects crossbar destination",
+      "module": "NOC5",
+      "registers": [
+        "sxrE"
+      ],
+      "links": [
+        ["rxvE","control",1,"@.rxvE","iuE.rx_v"],
+        ["sagntE","control",2,"sa.gnt1","iuE.sa_gnt"],
+        ["xselE","control",5,"sa.xsel1","sxrE.d"],
+        ["xselrE","control",5,"sxrE.q","xbar.s1"],
+        ["xinE","data",64,"iuE.xin","xbar.in1"],
+        ["coutE","control",2,"iuE.credit_out","@.coutE"]
+      ]
+    },
+    {
+      "role": "Output E grant qualifies link data",
+      "module": "NOC5",
+      "registers": [
+        "gvrE"
+      ],
+      "links": [
+        ["gvE","control",1,"sa.gv1","gvrE.d"],
+        ["gvrE","control",1,"gvrE.q","ouE.grant"],
+        ["xoE","data",64,"xbar.out1","ouE.flit"],
+        ["cinE","control",2,"@.cinE","ouE.credit_in"],
+        ["crokE","control",2,"ouE.cred_ok","sa.cr1"],
+        ["sadecE","control",2,"sa.dec1","ouE.dec_vc"],
+        ["vfreeE","control",2,"ouE.vc_free","va.free1"],
+        ["vallocE","control",2,"va.alloc1","ouE.alloc"]
+      ]
+    },
+    {
+      "role": "Input S selects crossbar destination",
+      "module": "NOC5",
+      "registers": [
+        "sxrS"
+      ],
+      "links": [
+        ["rxvS","control",1,"@.rxvS","iuS.rx_v"],
+        ["sagntS","control",2,"sa.gnt2","iuS.sa_gnt"],
+        ["xselS","control",5,"sa.xsel2","sxrS.d"],
+        ["xselrS","control",5,"sxrS.q","xbar.s2"],
+        ["xinS","data",64,"iuS.xin","xbar.in2"],
+        ["coutS","control",2,"iuS.credit_out","@.coutS"]
+      ]
+    },
+    {
+      "role": "Output S grant qualifies link data",
+      "module": "NOC5",
+      "registers": [
+        "gvrS"
+      ],
+      "links": [
+        ["gvS","control",1,"sa.gv2","gvrS.d"],
+        ["gvrS","control",1,"gvrS.q","ouS.grant"],
+        ["xoS","data",64,"xbar.out2","ouS.flit"],
+        ["cinS","control",2,"@.cinS","ouS.credit_in"],
+        ["crokS","control",2,"ouS.cred_ok","sa.cr2"],
+        ["sadecS","control",2,"sa.dec2","ouS.dec_vc"],
+        ["vfreeS","control",2,"ouS.vc_free","va.free2"],
+        ["vallocS","control",2,"va.alloc2","ouS.alloc"]
+      ]
+    },
+    {
+      "role": "Input W selects crossbar destination",
+      "module": "NOC5",
+      "registers": [
+        "sxrW"
+      ],
+      "links": [
+        ["rxvW","control",1,"@.rxvW","iuW.rx_v"],
+        ["sagntW","control",2,"sa.gnt3","iuW.sa_gnt"],
+        ["xselW","control",5,"sa.xsel3","sxrW.d"],
+        ["xselrW","control",5,"sxrW.q","xbar.s3"],
+        ["xinW","data",64,"iuW.xin","xbar.in3"],
+        ["coutW","control",2,"iuW.credit_out","@.coutW"]
+      ]
+    },
+    {
+      "role": "Output W grant qualifies link data",
+      "module": "NOC5",
+      "registers": [
+        "gvrW"
+      ],
+      "links": [
+        ["gvW","control",1,"sa.gv3","gvrW.d"],
+        ["gvrW","control",1,"gvrW.q","ouW.grant"],
+        ["xoW","data",64,"xbar.out3","ouW.flit"],
+        ["cinW","control",2,"@.cinW","ouW.credit_in"],
+        ["crokW","control",2,"ouW.cred_ok","sa.cr3"],
+        ["sadecW","control",2,"sa.dec3","ouW.dec_vc"],
+        ["vfreeW","control",2,"ouW.vc_free","va.free3"],
+        ["vallocW","control",2,"va.alloc3","ouW.alloc"]
+      ]
+    },
+    {
+      "role": "Input L selects crossbar destination",
+      "module": "NOC5",
+      "registers": [
+        "sxrL"
+      ],
+      "links": [
+        ["rxvL","control",1,"@.rxvL","iuL.rx_v"],
+        ["sagntL","control",2,"sa.gnt4","iuL.sa_gnt"],
+        ["xselL","control",5,"sa.xsel4","sxrL.d"],
+        ["xselrL","control",5,"sxrL.q","xbar.s4"],
+        ["xinL","data",64,"iuL.xin","xbar.in4"],
+        ["coutL","control",2,"iuL.credit_out","@.coutL"]
+      ]
+    },
+    {
+      "role": "Output L grant qualifies link data",
+      "module": "NOC5",
+      "registers": [
+        "gvrL"
+      ],
+      "links": [
+        ["gvL","control",1,"sa.gv4","gvrL.d"],
+        ["gvrL","control",1,"gvrL.q","ouL.grant"],
+        ["xoL","data",64,"xbar.out4","ouL.flit"],
+        ["cinL","control",2,"@.cinL","ouL.credit_in"],
+        ["crokL","control",2,"ouL.cred_ok","sa.cr4"],
+        ["sadecL","control",2,"sa.dec4","ouL.dec_vc"],
+        ["vfreeL","control",2,"ouL.vc_free","va.free4"],
+        ["vallocL","control",2,"va.alloc4","ouL.alloc"]
+      ]
+    }
+  ]
+}
