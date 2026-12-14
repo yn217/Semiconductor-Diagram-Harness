@@ -317,7 +317,9 @@ const schemas = {
         resource_states: list(obj({
           instance_ref: id,
           values: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
-        }), 0),
+          status: { enum: ['stall', 'backpressure', 'credit-return', 'resumed', 'selected', 'full', 'ready'] },
+          status_detail: str,
+        }, ['status', 'status_detail']), 0),
         control_net_refs: list(id),
       }, ['time', 'sequence', 'instance_refs', 'port_refs', 'states', 'resource_states', 'control_net_refs']),
       1,
@@ -352,7 +354,9 @@ const schemas = {
       resource_states: list(obj({
         instance_ref: id,
         values: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
-      }), 0),
+        status: { enum: ['stall', 'backpressure', 'credit-return', 'resumed', 'selected', 'full', 'ready'] },
+        status_detail: str,
+      }, ['status', 'status_detail']), 0),
       predecessors: list(id),
       concurrent_group: str,
       label: str,

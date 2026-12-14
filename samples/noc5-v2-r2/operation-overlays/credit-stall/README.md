@@ -23,6 +23,7 @@ Each image uses the same saved base geometry. The selected-event caption is atta
 - [VC0 credit return](03-credit-return/overlay.png)
 - [VC0 resume](04-vc0-resume/overlay.png)
 - [VC0 transfer](05-vc0-transfer/overlay.png)
+- [Independent image review with PNG hashes](image-review.json)
 - [Base validation](base-run/validation.json)
 
 ## Reproduce
@@ -58,6 +59,6 @@ The current base generation reports `BLOCKED` because many quality rules remain 
 
 This is an explicit **reference model**, not an RTL simulation log. Initial credits, FIFO occupancy, the incoming credit, and model-cycle boundaries are assumptions recorded in the trace provenance. The example demonstrates the generic Operation IR, event selection, resource states, data/control references, and immutable-layout overlay; it does not validate the NoC RTL timing.
 
-The base NoC drawing remains visually weak and validation is `BLOCKED`. An independent image-only review approved the two data-transfer images (02, 05): the active W→crossbar→E data path, muted inactive circuit, and sequence/time are readable. It requested changes to the three control-only states (01, 03, 04): captions and resource associations are understandable, but purple dashed control emphasis does not itself read as a data path. Those events have no transfer path to show; the next generic renderer improvement should give stall, credit-return, and resume resource states a compact visual marker tied to their actual Instance IDs. Control lines are routed as temporary overlays and may cross dimmed base wires using the existing no-join convention. This sample is evidence that the operation path works, not a visual-quality pass. The review cannot verify circuit connectivity or protocol timing.
+The base NoC drawing remains visually weak and validation is `BLOCKED`. An independent image-only review approved all five current overlay states. It confirmed the status markers are on the mapped W input, allocator, and E output resources; the solid W→crossbar→E data paths are clear on transfer events; and the legend makes dashed control references distinct from data flow on stall, credit-return, and resume events. It noted that the base's explanatory text block remains dense. A first status-pill attempt was rejected because it visually associated W/VC0 with the neighboring S input unit; the current small in-box markers and per-instance caption lines resolve that ambiguity. Control lines are routed as temporary overlays and may cross dimmed base wires using the existing no-join convention. This sample is evidence that the operation overlay path works, not a visual-quality pass for the base diagram. Image review cannot verify circuit connectivity or protocol timing.
 
 All five manifests share base layout hash `95cd27501cd9a13b7d70902dbaa3807ff45b2e9e5baf4ece9eb27949bd257d3b` and base diagram hash `142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8`; each reports `placement_recomputed: false`. Independent review: blind image-only review completed 2026-12-14; findings are summarized above for the five `overlay.png` files in this directory.

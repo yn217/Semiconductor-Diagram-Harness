@@ -41,8 +41,8 @@ add({
   states: { 'W/VC0': 'stall:no-credit', 'W/VC1': 'grant:E' },
   resource_states: [
     { instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` } },
-    { instance: 'iuW', values: { fifo: `VC0:${occupancy.vc0},VC1:${occupancy.vc1}` } },
-    { instance: 'sa', values: { winner: 'W/VC1', blocked: 'W/VC0' } },
+    { instance: 'iuW', values: { fifo: `VC0:${occupancy.vc0},VC1:${occupancy.vc1}` }, status: 'stall', status_detail: 'VC0' },
+    { instance: 'sa', values: { winner: 'W/VC1', blocked: 'W/VC0' }, status: 'selected', status_detail: 'W/VC1 → E' },
   ], label: 'E credit mask; VC1 granted',
 })
 
@@ -54,7 +54,7 @@ add({
   states: { 'payload': 'W/VC1 to E', 'W/VC0': 'still-stalled' },
   resource_states: [
     { instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` } },
-    { instance: 'iuW', values: { fifo: `VC0:${occupancy.vc0},VC1:${occupancy.vc1}` } },
+    { instance: 'iuW', values: { fifo: `VC0:${occupancy.vc0},VC1:${occupancy.vc1}` }, status: 'stall', status_detail: 'VC0' },
   ], predecessors: ['vc0-stall-vc1-grant'], label: 'VC1 traverses switch and link',
 })
 
@@ -67,7 +67,7 @@ add({
   instances: ['ouE', 'sa'], signals: ['cinE', 'crokE'],
   ports: ['@.cinE', 'ouE.credit_in', 'ouE.cred_ok', 'sa.cr1'],
   states: { credit: 'E/VC0 +1', 'W/VC0': 'eligible-next-SA-cycle' },
-  resource_states: [{ instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` } }],
+  resource_states: [{ instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` }, status: 'credit-return', status_detail: 'VC0 +1' }],
   predecessors: ['vc1-flit-through-east'], label: 'Downstream returns E/VC0 credit',
 })
 
@@ -83,8 +83,8 @@ add({
   states: { 'W/VC0': 'grant:E; resumed' },
   resource_states: [
     { instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` } },
-    { instance: 'iuW', values: { fifo: `VC0:${occupancy.vc0},VC1:${occupancy.vc1}` } },
-    { instance: 'sa', values: { winner: 'W/VC0' } },
+    { instance: 'iuW', values: { fifo: `VC0:${occupancy.vc0},VC1:${occupancy.vc1}` }, status: 'resumed', status_detail: 'VC0' },
+    { instance: 'sa', values: { winner: 'W/VC0' }, status: 'selected', status_detail: 'W/VC0 → E' },
   ], predecessors: ['east-vc0-credit-return'], label: 'VC0 resumes after credit',
 })
 
@@ -94,7 +94,7 @@ add({
   signals: ['xinW', 'xselrW', 'xoE', 'gvrE', 'txE', 'txvE'],
   ports: ['iuW.xin', 'xbar.in3', 'xbar.out1', 'ouE.flit', 'ouE.tx'],
   states: { payload: 'W/VC0 to E', 'credit-use': 'one E/VC0 token' },
-  resource_states: [{ instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` } }],
+  resource_states: [{ instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` }, status: 'selected', status_detail: 'VC0 transfer' }],
   predecessors: ['vc0-resumes'], label: 'VC0 traverses switch and link',
 })
 

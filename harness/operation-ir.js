@@ -35,6 +35,8 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
     const resourceStates = (e.resource_states ?? []).map((r) => ({
       instance_ref: mapRefs([r.instance], bindings.instances, instIds, 'instance')[0],
       values: r.values,
+      ...(r.status ? { status: r.status } : {}),
+      ...(r.status_detail ? { status_detail: r.status_detail } : {}),
     }))
     return {
       id: e.id, kind: e.kind,

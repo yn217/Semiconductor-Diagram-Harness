@@ -371,6 +371,7 @@ export function overlay(view, l, op, digest, top) {
   const controlRoutes = new Set(l.control_routes ?? [])
   const drawnRoutes = new Set()
   const instanceSteps = new Map()
+  const instanceStatuses = new Map()
   const instanceLabels = new Map((top.instances ?? []).map((instance) => [instance.id, instance.label ?? instance.id]))
   for (const [i, step] of op.steps.entries()) {
     const sequence = step.sequence ?? i + 1
@@ -382,8 +383,18 @@ export function overlay(view, l, op, digest, top) {
       steps.push(sequence)
       instanceSteps.set(ref, steps)
     }
+    for (const state of step.resource_states ?? []) {
+      if (!state.status) continue
+      const states = instanceStatuses.get(state.instance_ref) ?? []
+      states.push({ sequence, status: state.status, detail: state.status_detail })
+      instanceStatuses.set(state.instance_ref, states)
+    }
   }
   const { x, y, w, h } = view.frame
+  const statusNames = {
+    stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-return': 'CREDIT RETURN',
+    resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
+  }
   const captionWidthLimit = Math.max(20, Math.min(w - 40, 720))
   const captionGroups = []
   for (const [i, step] of op.steps.entries()) {
@@ -392,18 +403,21 @@ export function overlay(view, l, op, digest, top) {
     const order = op.steps.length > 1 ? `STEP ${sequence} OF ${op.steps.length}` : `STEP ${sequence}`
     const segments = [`${order}  ${step.text || step.id}${when}`]
     segments.push(...Object.entries(step.states ?? {}).map(([k, v]) => `Event: ${k}=${v}`))
-    segments.push(...(step.resource_states ?? []).flatMap((r) =>
-      Object.entries(r.values).map(([k, v]) => `${instanceLabels.get(r.instance_ref) ?? r.instance_ref}: ${k}=${v}`),
-    ))
+    segments.push(...(step.resource_states ?? []).flatMap((r) => {
+      const resource = instanceLabels.get(r.instance_ref) ?? r.instance_ref
+      const status = r.status ? `${resource}: ${statusNames[r.status]}${r.status_detail ? ' ' + r.status_detail : ''}` : null
+      return [status, ...Object.entries(r.values).map(([k, v]) => `${resource}: ${k}=${v}`)].filter(Boolean)
+    }))
     captionGroups.push({ id: step.id, lines: segments.flatMap((segment) => wrapCaption(segment, captionWidthLimit, 12)) })
   }
-  const captionLineCount = 1 + captionGroups.reduce((sum, group) => sum + group.lines.length, 0)
+  const captionLineCount = 2 + captionGroups.reduce((sum, group) => sum + group.lines.length, 0)
   const headerHeight = 24 + captionLineCount * 15
   let layer = '<g id="operation">'
   if (captionGroups.length) {
     layer += box({ x: x + 10, y: y - headerHeight + 6, w: w - 20, h: headerHeight - 12 }, '#fff1de', 'class="op-state-panel" stroke="#c54b09" stroke-width="1.2" rx="6"')
     layer += `<text class="op-caption-title" x="${x + 16}" y="${y - headerHeight + 21}" text-anchor="start" fill="${accent}" font-size="12" font-weight="700">${esc(op.operation + ' / Operation Overlay')}</text>`
-    let lineIndex = 1
+    layer += `<text x="${x + 16}" y="${y - headerHeight + 36}" text-anchor="start" fill="#566b7f" font-size="10">Solid highlight: data path / Purple dashed: control reference / Colored dot: typed state on mapped resource</text>`
+    let lineIndex = 2
     for (const group of captionGroups) {
       layer += `<g class="op-caption" data-event="${esc(group.id)}">`
       group.lines.forEach((line) => {
@@ -461,6 +475,15 @@ export function overlay(view, l, op, digest, top) {
     const badgeWidth = Math.max(16, width(label, 9) + 8)
     const cx = r.x + r.w - 7
     layer += `<g class="op-state" data-instance="${instanceId}" data-steps="${stepNumbers.join(',')}"><rect x="${cx - badgeWidth / 2}" y="${r.y - 8}" width="${badgeWidth}" height="16" rx="8" fill="${accent}"/>` + text(cx, r.y, label, 9, 'middle', 'white') + '</g>'
+  }
+  for (const [instanceId, states] of instanceStatuses) {
+    const r = l.node_rects[instanceId]
+    check(r, 'unknown Operation IR resource-state instance ' + instanceId)
+    const state = states.at(-1)
+    const fill = state.status === 'stall' || state.status === 'backpressure' ? '#b53b36'
+      : state.status === 'credit-return' ? '#c17a1a' : state.status === 'full' ? '#6e4b94' : '#26735f'
+    const label = [statusNames[state.status], state.detail].filter(Boolean).join(' ')
+    layer += `<g class="op-resource-status" data-instance="${esc(instanceId)}" data-status="${esc(state.status)}" data-step="${state.sequence}"><title>${esc(label)}</title><circle cx="${r.x + 7}" cy="${r.y + 7}" r="4.5" fill="${fill}" stroke="white" stroke-width="1.25"/></g>`
   }
   // Keep the exact base markup and style only the standalone operation SVG.
   const traces = [...used]
