@@ -53,3 +53,22 @@ test('boundary names sit outside the line end; clipped text and the page budget 
   assert.ok(t && +t[1] < 5) // left of the pin at x=5, wire runs right
   assert.ok(!r.errors.some((e) => /label|non-orthogonal/.test(e.msg)), r.errors.map((e) => e.msg).join('|'))
 })
+
+const ribSpec = (rib) => base({ blocks: [{ id: 'dm0', rect: [100, 40, 110, 440] }, { id: 'mx0', rect: [640, 200, 110, 250] }], pinlists: [{ id: 'a', block: 'dm0', side: 'R', ports: [{ to: 'mx0' }], pitch: 16, start: 30 }, { id: 'b', block: 'mx0', side: 'L', ports: [{ to: 'dm0' }], pitch: 16, start: 40 }], ribbons: [rib] })
+test('ribbon: all nets between two blocks, one data-ifbundle, members keep data-net, both checkers satisfied, opposite directions distinct', () => {
+  const out = tmp(), r = drawApply(XB, ribSpec({ id: 'r0', a: 'dm0', b: 'mx0', via: [[400, null]] }), out)
+  const svg = geom(out)
+  assert.match(svg, /data-ifbundle="r0"[^>]*data-bits-a2b="203" data-bits-b2a="80"/)
+  assert.equal((svg.match(/<g data-net="/g) ?? []).length, 8)
+  assert.ok(/ifline-rev/.test(svg) || /ifline/.test(svg))
+  const mine = r.errors.filter((e) => !/^missing net|neither drawn|IR nets drawn|coverage/.test(e.msg))
+  assert.deepEqual(mine.map((e) => e.msg), [])
+  assert.ok(/stroke-dasharray/.test(svg.match(/data-net="b_s0_m0"[^>]*>(.*?)<\/g>/)[1])) // reverse member dashed
+})
+test('ribbon: a partial net list is drawn but not declared as ifbundle (checker needs all members); unknown block refused', () => {
+  const out = tmp(), r = drawApply(XB, ribSpec({ id: 'r0', a: 'dm0', b: 'mx0', nets: ['m0_aw_s0', 'm0_w_s0'], via: [[400, null]] }), out)
+  assert.ok(!/data-ifbundle/.test(geom(out)))
+  assert.ok(r.reports.some((x) => x.kind === 'ribbon_partial'))
+  const r2 = drawApply(XB, ribSpec({ id: 'r1', a: 'dm0', b: 'nope' }), tmp())
+  assert.ok(r2.errors.some((e) => /ribbon r1: block "nope"/.test(e.msg)))
+})

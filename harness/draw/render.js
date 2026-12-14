@@ -4,7 +4,7 @@
 // pin directions, bundle/xbus member endpoints and directions.
 import { symbolSvg, symbolIssues, COLORS, FONT, esc } from './symbols.js'
 import { expandRep } from './spec.js'
-import { expandPinlists, makeRouter, elbow, shareTrunk, SIDE_V } from './ops.js'
+import { expandPinlists, buildRibbon, makeRouter, elbow, shareTrunk, SIDE_V } from './ops.js'
 
 export const PAGE_BUDGET = [1346, 925]
 const f = (n) => Number(Number(n).toFixed(1))
@@ -131,6 +131,22 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   const wireSpecs = new Map()
   const bundleXml = []
   for (const B of expandRep(sheet.bundles)) renderBundle(B)
+  const ribbonLabels = []
+  for (const R0 of expandRep(sheet.ribbons)) {
+    const list = R0.pairs ? R0.pairs.map((p) => ({ ...R0, ...p, pairs: undefined, id: R0.id + '.' + p.a + '-' + p.b })) : [R0]
+    for (const R of list) {
+      const rb = buildRibbon(R, { IR, pins, blocks, issue, partial: (id) => reports.push({ kind: 'ribbon_partial', ribbon: id, note: 'not declared as data-ifbundle: the checker needs every net between the two blocks as a member' }) })
+      if (!rb) continue
+      const col = R.color ?? COLORS.data
+      for (const m of rb.members) wireSpecs.set(m.net.id, { net: m.net.id, dash: m.dir === 'b2a', ...(R.color ? { color: R.color } : {}), _pts: m.dir === 'b2a' ? m.pts.slice().reverse() : m.pts })
+      if (rb.complete) {
+        const ln = (cls, w, dash, op) => `<polyline class="${cls}" points="${rb.C.map(pt).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-opacity="${op}" stroke-linejoin="round"/>`
+        const hasF = rb.bits.a2b > 0, hasR = rb.bits.b2a > 0
+        under.push(`<g class="ifbundle" data-ifbundle="${esc(R.id)}" data-end-a-inst="${esc(rb.A)}" data-end-b-inst="${esc(rb.B)}" data-bits-a2b="${rb.bits.a2b}" data-bits-b2a="${rb.bits.b2a}" data-pin-a="${pt(rb.S)}" data-pin-b="${pt(rb.E)}">` + rb.members.map((m) => `<g data-if-member="${esc(m.net.id)}" data-net-id="${esc(m.net.id)}" data-from="${esc(epKey(m.net.source))}" data-to="${esc(m.net.sinks.map(epKey).sort().join(','))}" data-width="${m.net.payload_width_bits}" data-dir="${m.dir}"/>`).join('') + (hasF ? ln('ifline', rb.span, '', 0.1) : '') + (hasR ? ln(hasF ? 'ifline ifline-rev' : 'ifline ifline-rev', hasF ? 1.2 : rb.span, hasF ? '9 5' : '', hasF ? 0.5 : 0.1) : '') + '</g>')
+      }
+      if (R.label !== false) ribbonLabels.push({ R, rb, text: typeof R.label === 'string' ? R.label : `${R.a}-${R.b}: ${rb.members.length} nets, ${rb.bits.a2b} bit ${'\u2192'}, ${rb.bits.b2a} bit ${'\u2190'}`, col })
+    }
+  }
   for (const w of expandRep(sheet.wires)) {
     const prev = wireSpecs.get(w.net)
     wireSpecs.set(w.net, { ...(prev ?? {}), ...w })
@@ -141,7 +157,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   const pendingLabels = [], autoWires = [], autoTrack = new Map(), autoStats = {}
   for (const [net, w] of wireSpecs) {
     const r = IR.nets[net], sp = r && pins[epKey(r.source)]
-    const mis = w.route !== 'straight' && sheet.route !== 'straight' && !w.via && !w.routes && sp && (w.sinks ?? r.sinks.map(epKey)).some((k) => pins[k] && Math.abs(pins[k].x - sp.x) > 0.5 && Math.abs(pins[k].y - sp.y) > 0.5)
+    const mis = !w._pts && w.route !== 'straight' && sheet.route !== 'straight' && !w.via && !w.routes && sp && (w.sinks ?? r.sinks.map(epKey)).some((k) => pins[k] && Math.abs(pins[k].x - sp.x) > 0.5 && Math.abs(pins[k].y - sp.y) > 0.5)
     if (mis) autoWires.push([net, w]); else drawWire(net, w)
   }
   for (const [net, w] of autoWires) drawWire(net, w, true)
@@ -216,7 +232,8 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
         const e = elbow([s.x, s.y], s.nw, [t.x, t.y], t.nw, { router, net, own, fixed: autoTrack.get(net) })
         if (e.fail) { issue('wire', [net, k], `wire ${net} -> ${k}: no clean simple path (${e.fail}); give via waypoints or move the pins`, { fix: 'wire' }); pts = [[s.x, s.y], [t.x, t.y]] }
         else { pts = e.pts; if (e.v != null && !autoTrack.has(net)) autoTrack.set(net, e.v); autoStats[e.kind] = (autoStats[e.kind] ?? 0) + 1 }
-      } else pts = dedupe([[s.x, s.y], ...(w.via ?? []), ...((w.routes ?? {})[k] ?? []), [t.x, t.y]])
+      } else if (w._pts && sinks.length === 1) pts = w._pts
+      else pts = dedupe([[s.x, s.y], ...(w.via ?? []), ...((w.routes ?? {})[k] ?? []), [t.x, t.y]])
       router.add(net, pts)
       paths.push(pts); wires[net + '>' + k] = pts
       okSinks.push(k)
@@ -321,6 +338,19 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
   const shr = (b, d) => ({ x0: b.x0 + d, x1: b.x1 - d, y0: b.y0 + d, y1: b.y1 - d })
   const segDist = (bx, sg) => { const q = { x0: Math.min(sg.a[0], sg.b[0]) - 0.5, x1: Math.max(sg.a[0], sg.b[0]) + 0.5, y0: Math.min(sg.a[1], sg.b[1]) - 0.5, y1: Math.max(sg.a[1], sg.b[1]) + 0.5 }; return Math.hypot(Math.max(q.x0 - bx.x1, 0, bx.x0 - q.x1), Math.max(q.y0 - bx.y1, 0, bx.y0 - q.y1)) }
+  const clearAt = (bx) => !frames.some((fr) => hit(bx, fr)) && !tboxes.some((t) => hit(shr(bx, 1), shr(t, 1))) && !router.segs.some((sg) => segDist(bx, sg) < 2.5)
+  for (const L of ribbonLabels) {
+    const { rb, text: tx, R } = L, cands = []
+    if (R.label_at) cands.push(R.label_at)
+    for (let i = 0; i + 1 < rb.C.length; i++) {
+      const a = rb.C[i], b = rb.C[i + 1], h = Math.abs(a[1] - b[1]) < 0.5, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, o = rb.span / 2 + 10
+      if (h) for (const sg of [-1, 1]) { const lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]); cands.push([lo + 16, my + sg * o + (sg > 0 ? 8 : 0), 'start'], [hi - 16, my + sg * o + (sg > 0 ? 8 : 0), 'end']) }
+      for (const sg of [-1, 1]) cands.push(h ? [mx, my + sg * o + (sg > 0 ? 8 : 0), 'middle'] : [mx + sg * (o + 2), my + 4, sg > 0 ? 'start' : 'end'])
+    }
+    let pick = cands.find((c) => clearAt(estBox(c[0], c[1], tx, 13, c[2] ?? 'start', 'bold')))
+    if (!pick) { pick = cands[0]; reports.push({ kind: 'label_unplaced', ribbon: R.id }) }
+    body.push(text(pick[0], pick[1], tx, { size: 13, weight: 'bold', fill: L.col, anchor: pick[2] ?? 'start' }))
+  }
   let wsvg = wiresSvg.join('')
   for (const L of pendingLabels) {
     const cands = []

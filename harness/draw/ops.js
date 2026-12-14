@@ -199,3 +199,84 @@ export function shareTrunk(paths) {
   }
   return paths
 }
+
+// ---------------------------------------------------------------------------------------------
+// Ribbons: all nets between two blocks as one bundle along designer waypoints. Lanes copy the pin spacing at the A end
+// (no pitch is invented); every member keeps its own wire with data-net identity. Returns member paths + data for data-ifbundle.
+const clean = (pts) => pts.filter((p, i) => !i || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]).filter((p, i, a) => i === 0 || i === a.length - 1 || !((a[i - 1][0] === p[0] && p[0] === a[i + 1][0]) || (a[i - 1][1] === p[1] && p[1] === a[i + 1][1])))
+export function orthoPath(S, via, E, startH) {
+  const pts = [S]; let lastH = !startH // orientation of the last segment; the next one turns
+  const targets = []; let prev = S
+  for (const v of via) { const t = [v[0] ?? prev[0], v[1] ?? prev[1]]; targets.push(t); prev = t }
+  targets.push(E)
+  for (const T of targets) {
+    const c = pts.at(-1)
+    if (c[0] === T[0] && c[1] === T[1]) continue
+    if (c[0] === T[0] || c[1] === T[1]) { pts.push(T); lastH = c[1] === T[1]; continue }
+    const turnH = lastH ? false : true // next segment starts perpendicular to the last
+    const corner = turnH ? [T[0], c[1]] : [c[0], T[1]]
+    pts.push(corner, T); lastH = !turnH
+  }
+  return clean(pts)
+}
+export function offsetPath(C, dd) {
+  const seg = C.slice(1).map((p, i) => { const a = C[i], dx = Math.sign(p[0] - a[0]), dy = Math.sign(p[1] - a[1]); return { h: dy === 0, n: [-dy, dx] } })
+  return C.map((p, i) => {
+    if (i === 0) return [p[0] + seg[0].n[0] * dd, p[1] + seg[0].n[1] * dd]
+    if (i === C.length - 1) { const s = seg[i - 1]; return [p[0] + s.n[0] * dd, p[1] + s.n[1] * dd] }
+    const s1 = seg[i - 1], s2 = seg[i], v = s1.h ? s2 : s1, h = s1.h ? s1 : s2
+    return [p[0] + v.n[0] * dd, p[1] + h.n[1] * dd]
+  })
+}
+export function buildRibbon(R, { IR, pins, blocks, issue, partial }) {
+  const A = blocks[R.a]?.inst, B = blocks[R.b]?.inst
+  if (!A || !B) { issue('id', [R.id], `ribbon ${R.id}: block "${!A ? R.a : R.b}" not on this sheet`, { fix: 'bundles' }); return null }
+  let nets = IR.mod.nets.filter((n) => n.sinks.length === 1 && ((n.source.instance_id === A && n.sinks[0].instance_id === B) || (n.source.instance_id === B && n.sinks[0].instance_id === A)))
+  const all = nets.map((n) => n.id)
+  if (R.nets) nets = R.nets.map((id) => IR.nets[id]).filter(Boolean)
+  if (!nets.length) { issue('id', [R.id], `ribbon ${R.id}: no nets between ${A} and ${B}${R.nets ? ' in the given list' : ''}`, { fix: 'bundles' }); return null }
+  const mem = nets.map((n) => {
+    const fwd = n.source.instance_id === A
+    const ea = fwd ? n.source : n.sinks[0], eb = fwd ? n.sinks[0] : n.source
+    return { net: n, dir: fwd ? 'a2b' : 'b2a', ka: epKey(ea), kb: epKey(eb), pa: pins[epKey(ea)], pb: pins[epKey(eb)] }
+  })
+  for (const m of mem) for (const [k, p] of [[m.ka, m.pa], [m.kb, m.pb]]) if (!p) { issue('pin', [R.id, k], `ribbon ${R.id}: pin ${k} is not defined on this sheet (pinlist {to:"${k.startsWith(A) ? B : A}"})`, { fix: 'pins' }); return null }
+  const nwA = mem[0].pa.nw, nwB = mem[0].pb.nw, hA = nwA[1] === 0, hB = nwB[1] === 0
+  const mean = (a, i) => a.reduce((s, x) => s + x, 0) / a.length
+  const S = hA ? [mem[0].pa.x, mean(mem.map((m) => m.pa.y))] : [mean(mem.map((m) => m.pa.x)), mem[0].pa.y]
+  const E = hB ? [mem[0].pb.x, mean(mem.map((m) => m.pb.y))] : [mean(mem.map((m) => m.pb.x)), mem[0].pb.y]
+  const C = orthoPath(S, R.via ?? [], E, hA)
+  if (C.length < 2) { issue('geometry', [R.id], `ribbon ${R.id}: empty path`, { fix: 'bundles' }); return null }
+  const firstH = Math.abs(C[1][1] - C[0][1]) < 0.5, lastH = Math.abs(C.at(-1)[1] - C.at(-2)[1]) < 0.5
+  if (firstH !== hA) issue('geometry', [R.id], `ribbon ${R.id}: the path leaves ${A} ${hA ? 'horizontally' : 'vertically'} but starts ${firstH ? 'horizontally' : 'vertically'}`, { fix: 'bundles' })
+  if (lastH !== hB) issue('geometry', [R.id], `ribbon ${R.id}: the path must arrive at ${B} ${hB ? 'horizontally' : 'vertically'}; add a waypoint`, { fix: 'bundles' })
+  const un = [Math.sign(C[1][0] - C[0][0]), Math.sign(C[1][1] - C[0][1])], n0 = [-un[1], un[0]]
+  const members = mem.map((m) => {
+    const d = firstH ? m.pa.y - S[1] : m.pa.x - S[0]
+    const dd = d / (firstH ? n0[1] : n0[0])
+    let pts = offsetPath(C, dd)
+    pts[0] = [m.pa.x, m.pa.y]
+    const end = pts.at(-1), q = [m.pb.x, m.pb.y]
+    return { ...m, d, pts, end, q, mismatch: Math.abs(end[0] - q[0]) > 0.5 || Math.abs(end[1] - q[1]) > 0.5 }
+  })
+  // lanes that do not meet their pin at B jog near the pin; the lane that must travel furthest jogs first (nested, no crossings)
+  const mis = members.filter((m) => m.mismatch)
+  if (mis.length) {
+    const key = (m) => (lastH ? m.q[1] - m.end[1] : m.q[0] - m.end[0])
+    const co = (m) => (lastH ? m.end[1] : m.end[0])
+    mis.sort((x, y) => (key(x) > 0 ? co(y) - co(x) : co(x) - co(y)))
+    mis.forEach((m, k) => {
+      const dist = STUB + MIN_LANE * (mis.length - 1 - k)
+      const a = m.pts.at(-1), j = lastH ? m.q[0] + nwB[0] * dist : m.q[1] + nwB[1] * dist
+      m.pts.pop(); m.pts.push(lastH ? [j, a[1]] : [a[0], j], lastH ? [j, m.q[1]] : [m.q[0], j], m.q)
+      m.pts = clean(m.pts)
+    })
+  }
+  for (const m of members) if (!m.mismatch) m.pts[m.pts.length - 1] = m.q
+  const bits = { a2b: 0, b2a: 0 }
+  for (const m of members) bits[m.dir] += m.net.payload_width_bits
+  const complete = !R.nets || (all.length === nets.length && all.every((id) => nets.some((n) => n.id === id)))
+  if (!complete) partial?.(R.id)
+  const span = Math.max(...members.map((m) => Math.abs(m.d))) * 2 + MIN_LANE
+  return { A, B, S, E, C, members, bits, complete, span }
+}
