@@ -69,7 +69,9 @@ test('positive: Bank2 bank.svg + admission.svg cover all nets, including a net s
   const b = JSON.parse(readFileSync(D + 'circuit.json', 'utf8')).modules.find(m => m.id === 'Bank2')
   const bank = readFileSync(D + 'direct/bank.svg', 'utf8'), adm = readFileSync(D + 'direct/admission.svg', 'utf8')
   assert.deepEqual(checkSheets(b, [bank, adm]).errors, [])
-  const e = checkSheets(b, [bank]).errors
+  // the omitted declarations of bank.svg make it complete on its own (as in check-direct-svg); without them the lost sink and nets are reported
+  assert.deepEqual(checkSheets(b, [bank]).errors, [])
+  const e = checkSheets(b, [bank.replace(/<g class="omitted"[^>]*>/, '')]).errors
   assert.ok(e.some(x => /bk_rsqf sink\(s\) adm.rfull drawn on none/.test(x)) && e.some(x => /coverage: \d+ IR nets drawn on none/.test(x)), e.join('\n'))
 })
 
@@ -209,4 +211,24 @@ test('text: sheets without the notation marker are not checked', () => {
 test('text: a text inside a box, clear of its border, is accepted', () => {
   const [x, y] = /data-inst="b0" data-symbol="[a-z]+" data-bbox="([\d.]+),([\d.]+)/.exec(mem).slice(1).map(Number)
   assert.ok(!tx(mem, `<text x="${x + 8}" y="${y + 16}" font-size="12" text-anchor="start">ok</text>`).some(e => /"ok"/.test(e)))
+})
+
+// ---- omitted control nets are treated like check-direct-svg treats them (docs/39)
+const ep = (i, p) => ({ instance_id: i, port_id: p })
+const M3 = { id: 'M', instances: [], ports: [], nets: [
+  { id: 'n1', kind: 'data', payload_width_bits: 8, source: ep('A', 'o'), sinks: [ep('B', 'i')] },
+  { id: 'c1', kind: 'control', payload_width_bits: 1, source: ep('A', 'c'), sinks: [ep('B', 'k'), ep('B', 'k2')] }] }
+const sh = (extra = '', c1 = '') => `<svg xmlns="http://www.w3.org/2000/svg"><g data-net="n1" data-from="A.o" data-to="B.i" data-width="8"></g>${c1}${extra}</svg>`
+test('omitted control net: declared with a reason it counts as covered; undeclared, reasonless, or a data net still fails', () => {
+  assert.ok(checkSheets(M3, [sh()]).errors.some(e => /1 IR nets drawn on none/.test(e)))
+  assert.deepEqual(checkSheets(M3, [sh('<g class="omitted" data-items="c1" data-reason="not part of the data path"/>')]).errors, [])
+  assert.deepEqual(checkSheets(M3, [sh('<g class="omitted" data-reason="x" data-items="c1"/>')]).errors, [])
+  assert.ok(checkSheets(M3, [sh('<g class="omitted" data-items="c1" data-reason=""/>')]).errors.length > 0)
+  // data nets cannot be waived
+  assert.ok(checkSheets(M3, [`<svg xmlns="http://www.w3.org/2000/svg"><g class="omitted" data-items="n1,c1" data-reason="x"/></svg>`]).errors.some(e => /IR nets drawn on none of the 1 sheet\(s\): n1/.test(e)))
+})
+test('omitted control sink: a drawn control net with one sink declared omitted is complete; another lost sink still fails', () => {
+  const c = '<g data-net="c1" data-from="A.c" data-to="B.k" data-width="1"></g>'
+  assert.deepEqual(checkSheets(M3, [sh('<g class="omitted" data-items="c1:B.k2" data-reason="r"/>', c)]).errors, [])
+  assert.ok(checkSheets(M3, [sh('', c)]).errors.some(e => /sink\(s\) B\.k2 drawn on none/.test(e)))
 })

@@ -221,7 +221,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     const dash = w.dash ?? st.dash
     const sw = st.width ?? (ctl ? 1.3 : width > 64 ? 2.8 : 2.2)
     const mid = 'm' + col.slice(1) + (ctl ? 'c' : 'd'); markers.add(mid + '|' + col + '|' + (ctl ? 7 : 9))
-    let g = `<g data-net="${esc(net)}"${auto ? ' data-route="auto"' : ''} data-from="${esc(src)}" data-to="${esc(sinks.join(','))}" data-width="${width}" data-kind="${ctl ? 'control' : 'data'}">`
+    let g = `<g data-net="${esc(net)}"${auto ? ' data-route="auto"' : ''} data-from="${esc(src)}" data-to="${esc(sinks.join(','))}" data-width="${width}"${w.path || w.color || st.color ? ` data-path="${esc(w.path ?? 'colour-' + col)}"` : ''}${w.sinks && w.sinks.length < sinkAll.length ? ' data-partial="1"' : ''} data-kind="${ctl ? 'control' : 'data'}">`
     const paths = [], okSinks = []
     for (const k of sinks) {
       const t = pins[k]
