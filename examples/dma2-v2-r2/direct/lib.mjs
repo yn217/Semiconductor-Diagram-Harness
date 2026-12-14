@@ -137,10 +137,10 @@ export function canvas(W, H) {
       const [dx, dy] = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir], Ls = dx ? 8 : 16, FW = 18, FH = 14, hw = FH / 2
       const e = [p.x + dx * Ls, p.y + dy * Ls], f = [e[0] + dx * FW, e[1] + dy * FW], tip = [f[0] + dx * 5, f[1] + dy * 5]
       const pts = dx ? [[e[0], e[1] - hw], [f[0], f[1] - hw], tip, [f[0], f[1] + hw], [e[0], e[1] + hw]] : [[e[0] - hw, e[1]], [f[0] - hw, f[1]], tip, [f[0] + hw, f[1]], [e[0] + hw, e[1]]]
-      const lab = `${net} · ${n.payload_width_bits}${note ? ' ' + note : ''}`, w = lab.length * 7.2
+      const lab = note === false ? net : `${net} · ${n.payload_width_bits}${note ? ' ' + note : ''}`, w = lab.length * 7.2
       const mid = [(e[0] + f[0]) / 2, (e[1] + f[1]) / 2]
       let lx, ly, an
-      if (dir === 'l') { lx = f[0] + 4; ly = p.y - 9; an = 'end'; lx = p.x - 6 } else if (dir === 'r') { lx = p.x + 6; ly = p.y - 9; an = 'start' } else { lx = p.x + 12; ly = tip[1] + (dir === 'u' ? -2 : 12); an = 'start' }
+      if (dir === 'l') { lx = f[0] + 4; ly = p.y - 9; an = 'end'; lx = p.x - 10 } else if (dir === 'r') { lx = p.x + 10; ly = p.y - 9; an = 'start' } else { lx = p.x + 12; ly = tip[1] + (dir === 'u' ? -2 : 12); an = 'start' }
       const x0 = an === 'end' ? lx - w : lx
       api.tb.push({ x0, x1: x0 + w, y0: ly - 9.6, y1: ly + 3 }); api.used.stub = true
       o.push(`<g class="stub" data-port="${port}" data-net="${net}"><line x1="${p.x}" y1="${p.y}" x2="${e[0]}" y2="${e[1]}" stroke="${col}" stroke-width="2"/>`)

@@ -183,3 +183,14 @@ Metrics (before = commit before v12 / after):
 | chan-flow | 2175000 -> 1226100 | 5.2 -> 7.03 | 0.836 -> 0.795 | 38 -> 37 | 26 -> 18 | 0.50 -> 0.475 |
 
 Caveats: top has slightly more bends and crossings than before (the landscape plan trades them for the page budget); box empty ratios are still near 0.8; chan-flow keeps about 12 inherent K2,2 crossings in the aw/W corridor; the "clusters elsewhere" variant (pocket) was only sketched and rejected, not refined; ring/pocket numbers come from a crude router.
+
+## v12 round 2 (boxes, mux flags, label clearance)
+
+Which techniques carry to another circuit, and why (circuit-independent):
+- Per-sheet frame height (data sheet cropped, canvas 1340 x 830): works whenever the page-fit is width-limited, because cutting empty height changes page fill but not pt. Does not raise pt; to raise pt the width must shrink.
+- Flag on every data pin of a mux drawn on a control sheet (labels without width, `stub(..., false)`): works whenever a selector block must not look unconnected; the reader sees each input continue elsewhere. Needs a clear 26-unit run left or right of the pin and no lane through the label: shift the mux sideways to make that run instead of dropping the pins into a footer declaration.
+- Shortening a flag label to the net name removes lane/label collisions at the cost of the width; the width stays on the other sheet.
+- Moving a lane by one pitch is cheaper than forcing a label when the label is simply wider than the gap (awg lane 590 -> 580). Works when lane pitch is free; not when pins are fixed by a neighbour block.
+- Box height from pin rows: issue 165 -> 150, wr 170 -> 160 by cutting sub-text to what fits between pin names; hor widened and made taller instead of squeezing the title. Works when the sub-text is the limiting item; ret keeps 215 because 8 right-side pins at 20 pitch need it (union of both sheets), so only reordering pins to share rows between sheets would shrink it further (not done).
+- wacc detour on top: the outer lane is kept on purpose; an inner lane would cross the r and b returns four times. Worth revisiting only if wacc moves to a bottom pin.
+Weak points: csr and ch0/ch1 on top still hold three short lines (pins and 5 bottom pins set the size); ret/wr only partly reduced.
