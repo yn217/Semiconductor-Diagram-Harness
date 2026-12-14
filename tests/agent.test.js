@@ -2,6 +2,7 @@
 // limits are enforced; no PASS without an independent review.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, existsSync, cpSync, writeFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -114,6 +115,60 @@ test('DMA2 Agent Core reuses routed layout and typed operation evidence', () => 
     else canonicalIr = eventIr
   }
   assert.deepEqual(JSON.parse(readFileSync(join(candidateDir, 'operation-overlays/dma2-write-pair.operation-ir.json'), 'utf8')), canonicalIr)
+})
+
+test('DMA2 Agent Core adopts the saved candidate and renders five states without placement or routing', () => {
+  const input = join(tmp(), 'dma2-input')
+  cpSync('examples/dma2', input, { recursive: true })
+  const sourceCandidate = 'samples/dma2/operation-overlays/agent-core-pair-lock-backpressure-compact/candidates/001-dma2-agent-overlay'
+  cpSync(sourceCandidate, join(input, 'candidate-base'), { recursive: true })
+  const sourceSvg = readFileSync(join(input, 'candidate-base/diagram.svg'), 'utf8')
+  const sourceLayout = readFileSync(join(input, 'candidate-base/layout.json'), 'utf8')
+  const trace = join(input, 'model/pair-lock-backpressure-trace.jsonl')
+  const modelRun = spawnSync(process.execPath, ['examples/dma2/model/run-pair-lock-backpressure-model.mjs', trace], { encoding: 'utf8' })
+  assert.equal(modelRun.status, 0, modelRun.stderr)
+
+  const out = join(tmp(), 'dma2-adopt-agent')
+  const result = runAgent(input, out, {
+    model: fixtureModel('examples/dma2/model/agent-operation-script-pair-lock-adopt.json'),
+    maxSteps: 12,
+    maxModelCalls: 22,
+  })
+  assert.equal(result.verdict, 'BLOCKED')
+  assert.ok(result.steps.some((step) => step.tool === 'adopt_candidate' && step.tool_status === 'RENDERED'))
+  assert.ok(!result.steps.some((step) => step.tool === 'plan_apply'))
+  const overlaySteps = result.steps.filter((step) => step.tool === 'operation_overlay')
+  assert.equal(overlaySteps.length, 5)
+  assert.ok(overlaySteps.every((step) => step.tool_status === 'OK'), JSON.stringify(overlaySteps))
+
+  const candidateDir = result.candidates[0].dir
+  assert.equal(readFileSync(join(candidateDir, 'diagram.svg'), 'utf8'), sourceSvg)
+  assert.equal(readFileSync(join(candidateDir, 'layout.json'), 'utf8'), sourceLayout)
+  assert.equal(JSON.parse(readFileSync(join(candidateDir, 'candidate-adoption.json'), 'utf8')).placement_recomputed, false)
+
+  const expected = JSON.parse(readFileSync(join(sourceCandidate, 'operation-overlays/dma2-pair-lock-backpressure.operation-ir.json'), 'utf8'))
+  const expectedBase = JSON.parse(readFileSync(join(sourceCandidate, 'operation-overlays/dma2-pair-lock-backpressure-cycle_0/manifest.json'), 'utf8'))
+  let canonicalIr
+  const manifests = []
+  for (const [index, eventId] of ['cycle_0', 'cycle_1', 'cycle_2', 'cycle_3', 'cycle_4'].entries()) {
+    const overlayDir = join(candidateDir, 'operation-overlays', 'dma2-pair-lock-backpressure-replay-cycle_' + index)
+    const manifest = JSON.parse(readFileSync(join(overlayDir, 'manifest.json'), 'utf8'))
+    manifests.push(manifest)
+    assert.equal(manifest.selected_event_id, eventId)
+    assert.equal(manifest.base_layout_hash, expectedBase.base_layout_hash)
+    assert.equal(manifest.base_diagram_hash, expectedBase.base_diagram_hash)
+    assert.equal(manifest.geometry_modified, false)
+    assert.equal(manifest.placement_recomputed, false)
+    assert.equal(manifest.routing_recomputed, false)
+    assert.ok(existsSync(join(overlayDir, 'overlay.png')))
+    const ir = JSON.parse(readFileSync(join(overlayDir, 'operation-ir.json'), 'utf8'))
+    if (canonicalIr) assert.deepEqual(ir, canonicalIr)
+    else canonicalIr = ir
+  }
+  assert.equal(new Set(manifests.map((manifest) => manifest.base_layout_hash)).size, 1)
+  assert.equal(new Set(manifests.map((manifest) => manifest.base_diagram_hash)).size, 1)
+  assert.equal(new Set(manifests.map((manifest) => manifest.operation_ir_hash)).size, 1)
+  assert.deepEqual(JSON.parse(readFileSync(join(candidateDir, 'operation-overlays/dma2-pair-lock-backpressure-replay.operation-ir.json'), 'utf8')), canonicalIr)
 })
 
 test('NOC5 Agent Core adopts a generated base and emits stateful overlays without rerouting', () => {

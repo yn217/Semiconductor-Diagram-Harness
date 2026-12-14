@@ -1,0 +1,73 @@
+[
+  {
+    "tool_calls": [
+      { "name": "read_circuit", "input": { "module": "DMA2" } },
+      { "name": "read_understanding", "input": {} },
+      { "name": "analyze", "input": { "module": "DMA2" } },
+      { "name": "measure", "input": { "module": "DMA2" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "write_concept", "input": { "text": "Adopt the saved DMA2 candidate as the immutable base and generate pair-lock/backpressure states from the bounded reference trace. Do not re-place or reroute the base." } }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "plan_patch",
+        "input": {
+          "candidate_id": "dma2-pair-lock-overlay",
+          "reset": true,
+          "patch": {
+            "schema": "layout-plan/0.1",
+            "circuit_revision": "DMA2-1",
+            "module": "DMA2",
+            "candidate_id": "dma2-pair-lock-overlay",
+            "restart": "cold",
+            "strategy": "adopt-frozen-standard-candidate",
+            "intent": "Reuse the saved DMA2 candidate geometry, ports, and routes for all operation states.",
+            "risk": "The source candidate remains BLOCKED by unresolved quality rules; overlays do not change or certify it.",
+            "blocks": {}
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "adopt_candidate", "input": { "candidate_dir": "candidate-base", "id": "dma2-pair-lock-overlay" } }
+    ]
+  },
+  { "tool_calls": [{ "name": "validate", "input": {} }] },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/pair-lock-backpressure-trace.jsonl", "bindings": "model/pair-lock-backpressure-bindings.json", "id": "dma2-pair-lock-backpressure-replay", "event_id": "cycle_0" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/pair-lock-backpressure-trace.jsonl", "bindings": "model/pair-lock-backpressure-bindings.json", "id": "dma2-pair-lock-backpressure-replay", "event_id": "cycle_1" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/pair-lock-backpressure-trace.jsonl", "bindings": "model/pair-lock-backpressure-bindings.json", "id": "dma2-pair-lock-backpressure-replay", "event_id": "cycle_2" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/pair-lock-backpressure-trace.jsonl", "bindings": "model/pair-lock-backpressure-bindings.json", "id": "dma2-pair-lock-backpressure-replay", "event_id": "cycle_3" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "operation_overlay", "input": { "trace": "model/pair-lock-backpressure-trace.jsonl", "bindings": "model/pair-lock-backpressure-bindings.json", "id": "dma2-pair-lock-backpressure-replay", "event_id": "cycle_4" } }
+    ]
+  },
+  {
+    "tool_calls": [
+      { "name": "finish", "input": { "summary": "Rendered all five DMA2 pair-lock states from one Operation IR on the adopted frozen candidate; no placement or routing was repeated." } }
+    ]
+  }
+]

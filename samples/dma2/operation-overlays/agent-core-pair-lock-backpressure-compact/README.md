@@ -7,9 +7,16 @@ This run exercises the generic trace compiler and frozen-base Operation Overlay 
 From the repository root:
 
 ```powershell
-node examples/dma2/model/run-pair-lock-backpressure-model.mjs examples/dma2/model/pair-lock-backpressure-trace.jsonl
-node harness/cli.js agent examples/dma2 samples/dma2/operation-overlays/agent-core-pair-lock-backpressure-compact --model fixture --script examples/dma2/model/agent-operation-script-pair-lock-backpressure.json --max 12 --max-calls 22
+$tag = [guid]::NewGuid().ToString('N')
+$input = Join-Path $env:TEMP "dma2-operation-input-$tag"
+$out = Join-Path $env:TEMP "dma2-operation-agent-$tag"
+Copy-Item examples/dma2 $input -Recurse
+Copy-Item samples/dma2/operation-overlays/agent-core-pair-lock-backpressure-compact/candidates/001-dma2-agent-overlay (Join-Path $input 'candidate-base') -Recurse
+node examples/dma2/model/run-pair-lock-backpressure-model.mjs (Join-Path $input 'model/pair-lock-backpressure-trace.jsonl')
+node harness/cli.js agent $input $out --model fixture --script examples/dma2/model/agent-operation-script-pair-lock-adopt.json --max 12 --max-calls 22
 ```
+
+The fresh Agent Core run adopts the saved candidate from `candidate-base`, validates it, and renders all five event states. It does not call the plan executor. The final process exit code is 2 (`BLOCKED`) because this reproduction uses the fixture designer and supplies no Agent Core reviewer; the overlay steps should still complete successfully. The saved base remains the source of the published sample images and independent visual review.
 
 The bounded reference scenario assumes round robin initially selects channel 0, both channels request a pair, the sink stalls for one cycle between beats, and the lock is retained until beat 2 is accepted. The trace is a reference model, not RTL simulation. The model includes arbiter grant/owner/lock, waiting channel, FIFO occupancy, stall/backpressure, per-Net held/waiting state, and explicit source Port references. The bindings map those stable IDs to DMA2 Circuit IR objects; there is no name-based guessing.
 

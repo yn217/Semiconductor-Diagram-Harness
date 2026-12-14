@@ -106,11 +106,16 @@ Trace events may include optional `net_states` entries of `{signal, status, stat
 The DMA2 pair-lock/backpressure example demonstrates the same path with five selected states through Agent Core. Reproduce the reference trace and frozen-base overlays with:
 
 ```powershell
-node examples/dma2/model/run-pair-lock-backpressure-model.mjs examples/dma2/model/pair-lock-backpressure-trace.jsonl
-node harness/cli.js agent examples/dma2 samples/dma2/operation-overlays/agent-core-pair-lock-backpressure-compact --model fixture --script examples/dma2/model/agent-operation-script-pair-lock-backpressure.json --max 12 --max-calls 22
+$tag = [guid]::NewGuid().ToString('N')
+$input = Join-Path $env:TEMP "dma2-operation-input-$tag"
+$out = Join-Path $env:TEMP "dma2-operation-agent-$tag"
+Copy-Item examples/dma2 $input -Recurse
+Copy-Item samples/dma2/operation-overlays/agent-core-pair-lock-backpressure-compact/candidates/001-dma2-agent-overlay (Join-Path $input 'candidate-base') -Recurse
+node examples/dma2/model/run-pair-lock-backpressure-model.mjs (Join-Path $input 'model/pair-lock-backpressure-trace.jsonl')
+node harness/cli.js agent $input $out --model fixture --script examples/dma2/model/agent-operation-script-pair-lock-adopt.json --max 12 --max-calls 22
 ```
 
-This bounded reference scenario assumes channel 0 wins round robin, the sink backpressures for one cycle between the two beats, and the arbiter retains ownership until beat 2 is accepted. It is not RTL evidence. All five saved images use the same layout and diagram hashes and record no geometry, placement, or routing recomputation. The run remains `BLOCKED` because fixture execution and missing independent visual review do not satisfy acceptance. See the [saved CLI run](../samples/dma2/operation-overlays/agent-core-pair-lock-backpressure-compact/README.md) for per-run evidence.
+This adopts the saved standard candidate before validation and Overlay generation; it does not invoke the plan executor. The output directory is unique for each run. The final CLI code is 2 (`BLOCKED`) because the designer is a fixture and no Agent Core reviewer was configured. This bounded reference scenario assumes channel 0 wins round robin, the sink backpressures for one cycle between the two beats, and the arbiter retains ownership until beat 2 is accepted. It is not RTL evidence. All five saved images use the same layout and diagram hashes and record no geometry, placement, or routing recomputation. See the [saved CLI run](../samples/dma2/operation-overlays/agent-core-pair-lock-backpressure-compact/README.md) for per-run evidence.
 
 The generic trace compiler and frozen renderer do not infer a simulator's signal mapping. A project must provide a bindings crosswalk. A requested hidden control net must be routable against the saved geometry or the overlay fails explicitly. The NoC, DMA2 and L2C Agent Core examples use the same compiler/renderer across distinct Circuit IRs and preserve each chosen base geometry. Independent blind image-only review records are SHA-256 bound to all 16 current PNGs: NoC (5), DMA2 (5), L2C (6). These reviews assess visible readability only; they do not verify circuit connectivity, timing or base quality. The historical NoC and L2C bases and the DMA2 fixture verdict remain `BLOCKED` for their unresolved validation/reviewer conditions. The NoC trace is a bounded reference model, not RTL simulation; upstream full-FIFO backpressure is not demonstrated. A live Claude Designer run and a real RTL simulator exporter remain outstanding.
 
