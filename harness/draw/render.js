@@ -45,7 +45,10 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     return `<text x="${f(x)}" y="${f(y)}" font-size="${Math.max(12, size)}" text-anchor="${anchor}" font-weight="${weight}" fill="${fill}"${tr}${cls ? ` class="${cls}"` : ''}>${esc(s)}</text>`
   }
   const arrowHead = (tip, prev, size, col, cls, data = '') => {
-    const dx = Math.sign(tip[0] - prev[0]), dy = Math.sign(tip[1] - prev[1]), L = size, Wd = size * (cls === 'arrow' ? 0.45 : 0.42)
+    const k = cls === 'arrow' ? 0.45 : 0.42
+    // scripts/check-direct-svg.mjs: arrowhead length and width >= 2.5 mm on the 277 x 190 mm target page (sheet fitted uniformly)
+    const need = 2.5 / Math.min(277 / W, 190 / H) * 1.03, L = Math.max(size, need / (2 * k)), Wd = L * k
+    const dx = Math.sign(tip[0] - prev[0]), dy = Math.sign(tip[1] - prev[1])
     const b1 = [tip[0] - dx * L - dy * Wd, tip[1] - dy * L + dx * Wd], b2 = [tip[0] - dx * L + dy * Wd, tip[1] - dy * L - dx * Wd]
     return `<polygon class="${cls}" ${data || `data-tip="${pt(tip)}"`} points="${pt(tip)} ${pt(b1)} ${pt(b2)}" fill="${col}"/>`
   }
