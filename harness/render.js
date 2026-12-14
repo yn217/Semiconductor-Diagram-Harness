@@ -1,5 +1,4 @@
 import { netFamilies } from './families.js'
-import { overlayObstacles, reserveArrow, reserveAll, wireHighlight } from './arrows.js'
 import { Resvg } from '@resvg/resvg-js'
 import { gateSymbol } from './gates.js'
 import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel, textDx, boxDetail, detailNotes } from './layout.js'
@@ -368,16 +367,17 @@ export function overlay(view, l, op, digest, top) {
   check(op.base_layout_hash === digest, 'stale layout hash')
   const used = new Set(),
     steps = new Set()
-  const blocked = overlayObstacles(l)
-  const reserved = reserveAll(l)
   const allRoutes = [...l.routes, ...(l.control_routes ?? [])]
   const controlRoutes = new Set(l.control_routes ?? [])
   const drawnRoutes = new Set()
   const instanceSteps = new Map()
+  const instanceLabels = new Map((top.instances ?? []).map((instance) => [instance.id, instance.label ?? instance.id]))
   for (const [i, step] of op.steps.entries()) {
     const sequence = step.sequence ?? i + 1
-    const refs = new Set([...(step.instance_refs ?? []), ...(step.resource_states ?? []).map((r) => r.instance_ref)])
-    for (const ref of refs) {
+    const refs = [...new Set([...(step.instance_refs ?? []), ...(step.resource_states ?? []).map((r) => r.instance_ref)])]
+    // One sequence marker at the event's leading resource is enough: full
+    // highlighted Nets and arrowheads show the rest of the connected path.
+    for (const ref of refs.slice(0, 1)) {
       const steps = instanceSteps.get(ref) ?? []
       steps.push(sequence)
       instanceSteps.set(ref, steps)
@@ -407,12 +407,15 @@ export function overlay(view, l, op, digest, top) {
     )
     steps.add(step.id)
     const when = step.time === undefined ? '' : `  @ ${step.time}`
-    const stateText = [
+    const captionWidthLimit = Math.max(20, Math.min(w - 40, 720))
+    const captionSegments = [
+      sequence + '   ' + (step.text || step.id) + when,
       ...Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`),
-      ...(step.resource_states ?? []).flatMap((r) => Object.entries(r.values).map(([k, v]) => `${r.instance_ref}.${k}=${v}`)),
-    ].join('  ')
-    const caption = sequence + '   ' + (step.text || step.id) + when + (stateText ? `  /  ${stateText}` : '')
-    const captionLines = wrapCaption(caption, Math.max(20, w - 40), 12)
+      ...(step.resource_states ?? []).flatMap((r) =>
+        Object.entries(r.values).map(([k, v]) => `${instanceLabels.get(r.instance_ref) ?? r.instance_ref}: ${k}=${v}`),
+      ),
+    ]
+    const captionLines = captionSegments.flatMap((segment) => wrapCaption(segment, captionWidthLimit, 12))
     const captionWidth = Math.min(w - 20, Math.max(...captionLines.map((line) => width(line, 12))) + 10)
     const captionHeight = captionLines.length * 15 + 6
     layer += `<g class="op-caption" data-event="${esc(step.id)}">` + box(
@@ -437,45 +440,24 @@ export function overlay(view, l, op, digest, top) {
         'unknown or hidden net ' + ref,
       )
       used.add(net)
-      let badged = false
       for (const route of paths) {
         const control = controlRoutes.has(route)
         const routeColor = control ? '#8a4a9f' : accent
-        const routeLine = (points, stroke) => {
-          const rendered = line(points, stroke, routeColor, false)
-          return control ? rendered.replace('<polyline points=', '<polyline data-control="1" stroke-dasharray="7 5" points=') : rendered
+        const routeLine = (points, stroke, end = false) => {
+          const halo = line(points, stroke + 4, 'white', end)
+          let rendered = line(points, stroke, routeColor, end).replace('<polyline points=', '<polyline class="op-active" points=')
+          if (control) rendered = rendered.replace('<polyline class="op-active"', '<polyline class="op-active" data-control="1" stroke-dasharray="7 5"')
+          return halo + rendered
         }
         const routeKey = route.net_id + '@' + (route.sink ? route.sink.instance_id + '.' + route.sink.port_id : '')
-        if (drawnRoutes.has(routeKey)) {
-          badged = true
-          continue
-        }
+        if (drawnRoutes.has(routeKey)) continue
         drawnRoutes.add(routeKey)
         // A short branch of a net whose other route already carries the
         // step badge is highlighted without a second badge.
-        const arrow =
-          (reserved.size === l.routes.length
-            ? reserved.get(route)
-            : reserveArrow(route, blocked)) ?? wireHighlight(route, blocked) ?? (badged ? { wire: true, badge: null } : null)
-        check(arrow, 'no overlay clearance ' + ref + ' (' + op.operation + ')')
-        badged = true
-        if (arrow.wire) {
-          layer += `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${routeLine(route.points, control ? 2.5 : route.stroke + 4)}</g>`
-          if (arrow.badge) {
-            const [u, v] = arrow.badge
-            layer += `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` + text(u, v, sequence, 10, 'middle', 'white')
-          }
-          continue
-        }
-        const tag = `class="op-arrow" data-net="${net}" data-off="${arrow.off}" opacity="${OVERLAY.arrow}"`
-        if (arrow.trunk)
-          layer += `<g ${tag.replace(arrow.off, arrow.trunk.off)}>${routeLine([arrow.trunk.start, arrow.trunk.end], control ? 2.5 : 6)}</g>`
-        const { start, end } = arrow,
-          [u, v] = start
-        layer +=
-          `<g ${tag}>${routeLine([start, end], control ? 2.5 : 6)}</g>` +
-          `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
-          text(u, v, sequence, 10, 'middle', 'white')
+        const [lastA, lastB] = route.points.slice(-2)
+        const lastLength = Math.abs(lastB[0] - lastA[0]) + Math.abs(lastB[1] - lastA[1])
+        const routeWidth = control ? 2.5 : Math.min(3.5, Math.max(2.5, route.stroke + 1.25))
+        layer += `<g class="op-arrow op-full-route" data-net="${net}" data-off="0" opacity="${OVERLAY.arrow}">${routeLine(route.points, routeWidth, lastLength >= 10)}</g>`
       }
     }
   }

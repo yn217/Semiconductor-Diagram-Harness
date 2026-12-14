@@ -1,0 +1,48 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-agent-overlay",
+  "event_id": "cycle_0-post-full-route",
+  "preview_sha256": "cab9c9f4fdfee74cbbeaea69acb14463335ff68393759a3bea0477556cbbbc68",
+  "verdict": "approve",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "yes",
+      "from": "Stream 0 (256 to 128)",
+      "to": "Write cmd (4 x 176) via Write RR (lock pair)",
+      "width": 176
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "yes"
+    },
+    {
+      "id": "q4",
+      "answer": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "where": "Stream 0 and Write RR boxes",
+      "issue": "Each box carries two identical orange step-badges ('1' appears twice on Stream 0 and twice on Write RR), which is redundant and adds visual clutter without encoding extra information.",
+      "severity": "minor",
+      "request": "Use a single badge per component (or differentiate badges, e.g., entry/exit sub-labels) to avoid duplicate markers on the same node."
+    },
+    {
+      "where": "Orange highlighted path near Retire 0 / Done 0 (around the '176' label at mid-height)",
+      "issue": "The highlighted orange route crosses the gray Retire0→Done0 connector at a point where both lines run close together without a junction dot, which per the legend means 'no join', but the proximity could momentarily suggest the orange path bends toward Done0.",
+      "severity": "minor",
+      "request": "Add a slightly larger gap or a subtle under/over-pass break where the orange highlighted line crosses unrelated dimmed lines, to remove any momentary ambiguity."
+    },
+    {
+      "where": "Bottom orange annotation panel ('dma2-write-pair-lock / Transfer steps')",
+      "issue": "The step-state text block is readable and color-matched to the highlighted path, but it is not directly connected (no leader line/pointer) to the specific boxes (Write RR, Write cmd) it describes.",
+      "severity": "minor",
+      "request": "Add a thin connector or pointer from the annotation panel to the Write RR/Write cmd boxes to make the association explicit rather than relying on color/number matching alone."
+    }
+  ]
+}

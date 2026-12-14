@@ -1,0 +1,47 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-agent-core",
+  "event_id": "cycle_0-final",
+  "preview_sha256": "6e0ea9580d2e0a7efb8bb02875e2179e41bd66556caf569afa8b72570ee9f336",
+  "verdict": "approve",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "yes",
+      "from": "Stream 0 (256 to 128)",
+      "to": "Write cmd (4 x 176)"
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "yes"
+    },
+    {
+      "id": "q4",
+      "answer": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "where": "Orange highlighted path from Stream 0 to Write RR to Write cmd",
+      "issue": "The highlighted route only begins at the Stream 0 output; the upstream portion (Desc 0/AGU 0/R ID feeding Stream 0) is shown only in the generic dimmed bus color, so a viewer cannot tell from the highlight alone whether the 'source' of this operation is Stream 0 itself or an earlier stage.",
+      "severity": "minor",
+      "request": "Either extend the highlight back to the true originating node (e.g., AGU 0 or R ID) or add a small source marker/label at Stream 0 clarifying it is the start point for this overlay."
+    },
+    {
+      "where": "Vertical orange segment near x≈990, between Retire 0/Done 0 and Write RR",
+      "issue": "The active orange line crosses two gray horizontal buses (the '16' line to Done 0 and the '176' label line) without a junction dot, which is consistent with the legend but adds a moment of visual clutter where three lines meet near the Write port label.",
+      "severity": "minor",
+      "request": "Add slightly more spacing or an offset bend so the orange line’s crossing point with the gray buses is visually separated, reducing the brief ambiguity at that intersection."
+    },
+    {
+      "where": "Orange numbered badge '1' on Write RR vs. the 'dma2-write-pair-lock / Transfer steps' text box below the diagram",
+      "issue": "The association between the badge and the step-list text box relies only on matching color and the shared number, with no leader line or arrow connecting them, since the text box sits outside the bordered diagram area.",
+      "severity": "minor",
+      "request": "Add a short connecting line, arrow, or footnote marker between the numbered badge and the transfer-steps box so the link is explicit rather than inferred from color/number alone."
+    }
+  ]
+}

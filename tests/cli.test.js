@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdtempSync, cpSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { VALIDATORS } from '../harness/rules.js'
+import { VALIDATORS, overlayMeasure } from '../harness/rules.js'
 
 const tmp = mkdtempSync(join(tmpdir(), 'diagram-cli-'))
 const cli = (...args) => spawnSync(process.execPath, ['harness/cli.js', ...args], { encoding: 'utf8' })
@@ -156,6 +156,18 @@ test('動作説明対象外の経路強調 (arrow on a non-target net) fails SQ-
   const dim = { ...ok, svg: svg.replace(/(#base circle\{opacity:)[\d.]+/, '$10.9') }
   assert.equal(VALIDATORS['OVL-002']({ overlays: [dim] }).status, 'FAIL')
   assert.equal(VALIDATORS['OP-007']({ overlays: [dim] }).status, 'FAIL')
+})
+test('OVL-002 accepts a complete highlighted Net route with its own width range', () => {
+  const svg = '<style>#base rect,#base polyline,#base path,#base circle{opacity:0.3}#base text{opacity:0.78}</style>' +
+    '<g class="op-arrow op-full-route" data-net="beat0" data-off="10" opacity="0.82"><polyline points="0 0 40 0 40 60" fill="none" stroke="#c54b09" stroke-width="3.5"/></g>'
+  const full = { scope: 'DMA2', id: 'pair', svg, op: { steps: [{ net_refs: ['beat0'] }] }, ink: '#20344a', accent: '#c54b09' }
+  const measured = overlayMeasure(full)
+  assert.equal(measured.arrows, 1)
+  assert.deepEqual(measured.full_route_width_px, [3.5])
+  assert.deepEqual(measured.untargeted_steps, [])
+  assert.equal(VALIDATORS['OVL-002']({ overlays: [full] }).status, 'PASS')
+  assert.equal(VALIDATORS['OP-007']({ overlays: [full] }).status, 'PASS')
+  assert.equal(VALIDATORS['SQ-008']({ overlays: [full] }).status, 'PASS')
 })
 test('registry --check reports no drift for the committed registry', () => {
   const r = cli('registry', '--check')

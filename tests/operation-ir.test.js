@@ -53,11 +53,15 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /@ 3/)
   assert.match(svg, /stall=true/)
   assert.match(svg, /backpressure=true/)
-  assert.match(svg, /mul0\.fifo_level=2/)
-  assert.match(svg, /mul0\.credit=0/)
+  assert.match(svg, /(?:MUL 0|mul0): fifo_level=2/)
+  assert.match(svg, /(?:MUL 0|mul0): credit=0/)
   assert.match(svg, /class="op-state" data-instance="mul0" data-steps="1,2,3"/)
   assert.match(svg, /Credit wait/)
   assert.match(svg, /data-net="mode"/)
+  assert.match(svg, /class="op-arrow op-full-route" data-net="product0"/)
+  assert.match(svg, /class="op-arrow op-full-route" data-net="mode"[^>]*>[\s\S]*?<polyline data-control="1"/)
+  const stateCaption = svg.match(/<g class="op-caption" data-event="e1">([\s\S]*?)<\/g>/)?.[1]
+  assert.ok((stateCaption?.match(/<text /g) ?? []).length >= 4)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
 
   const longText = Array(18).fill('credit wait state remains associated with the selected FIFO and grant').join(' ')

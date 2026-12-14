@@ -451,7 +451,11 @@ const contrast = (a, b) => {
 export function overlayMeasure(o) {
   const base = Number(o.svg.match(/#base rect,#base polyline,#base path,#base circle\{opacity:([\d.]+)\}/)?.[1])
   const baseText = Number(o.svg.match(/#base text\{opacity:([\d.]+)\}/)?.[1])
-  const arrows = [...o.svg.matchAll(/<g class="op-arrow" data-net="([^"]+)" data-off="(-?[\d.]+)" opacity="([\d.]+)">.*?stroke-width="([\d.]+)"/g)].map((m) => ({ net: m[1], off: Number(m[2]), opacity: Number(m[3]), width: Number(m[4]) }))
+  const arrows = [...o.svg.matchAll(/<g class="op-arrow( op-full-route)?" data-net="([^"]+)" data-off="(-?[\d.]+)" opacity="([\d.]+)">([\s\S]*?)<\/g>/g)].map((m) => {
+    const activeWidth = m[5].match(/<polyline class="op-active"[^>]*stroke-width="([\d.]+)"/)
+    const widthMatch = activeWidth ?? m[5].match(/<polyline points=[^>]*stroke-width="([\d.]+)"/)
+    return { full_route: !!m[1], net: m[2], off: Number(m[3]), opacity: Number(m[4]), width: Number(widthMatch?.[1] ?? NaN) }
+  })
   const targets = new Set(o.op.steps.flatMap((s) => s.net_refs.map((r) => r.split('@')[0])))
   const ink = hex(o.ink), accent = hex(o.accent)
   return {
@@ -461,8 +465,9 @@ export function overlayMeasure(o) {
     base_text_opacity: baseText,
     arrows: arrows.length,
     arrow_opacity: [...new Set(arrows.map((a) => a.opacity))],
-    arrow_offset_px: [...new Set(arrows.map((a) => Math.abs(a.off)))],
-    arrow_width_px: [...new Set(arrows.map((a) => a.width))],
+    arrow_offset_px: [...new Set(arrows.filter((a) => !a.full_route).map((a) => Math.abs(a.off)))],
+    arrow_width_px: [...new Set(arrows.filter((a) => !a.full_route).map((a) => a.width))],
+    full_route_width_px: [...new Set(arrows.filter((a) => a.full_route).map((a) => a.width))],
     base_contrast: contrast(over(ink, base || 0), [1, 1, 1]),
     arrow_contrast: arrows.length ? contrast(over(accent, arrows[0].opacity), [1, 1, 1]) : null,
     off_target: [...new Set(arrows.filter((a) => !targets.has(a.net)).map((a) => a.net))],
@@ -481,6 +486,7 @@ function overlayVerdict(ctx, part) {
       for (const a of m.arrow_opacity) if (a < 0.65 || a > 0.85) bad.push(t + ' arrow opacity ' + a)
       for (const d of m.arrow_offset_px) if (d < 6 || d > 12) bad.push(t + ' arrow offset ' + d)
       for (const w of m.arrow_width_px) if (w < 6 || w > 10) bad.push(t + ' arrow width ' + w)
+      for (const w of m.full_route_width_px) if (w < 2.5 || w > 4) bad.push(t + ' full-route width ' + w)
     }
     if (part === 'all' || part === 'contrast') {
       // Base structure still discernible, operation arrows clearly dominant.
@@ -502,6 +508,7 @@ function overlayVerdict(ctx, part) {
       arrow_opacity: '0.65–0.85 (default 0.82)',
       arrow_offset_px: '6–12',
       arrow_width_px: '6–10',
+      full_route_width_px: '2.5–4.0 for continuous net tracing',
       composite: 'base contrast ≥ 1.4:1 on white, arrow contrast ≥ 1.5 × base',
       targets: 'arrows only on nets referenced by steps',
     },
