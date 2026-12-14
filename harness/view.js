@@ -28,6 +28,10 @@ export function parseView(text) {
   const spec = { mode, expand: [] }
   for (const o of opts) {
     const [k, v] = o.split('=')
+    if (o === 'labels=boundary' && mode === 'detail') {
+      spec.endpoints = true
+      continue
+    }
     check((k === 'expand' || k === 'color') && v, 'unknown view option ' + o)
     if (k === 'color') {
       check(['mono', 'family'].includes(v), 'unknown color option ' + v + ' (mono|family)')
@@ -224,6 +228,18 @@ function splitPorts(top) {
 
 // Build the View IR from the projected top module (model.project).
 export function planView(circuit, top0, spec = { mode: 'detail', expand: [] }) {
+  // Resolve original endpoint IDs before any display-only port splitting.
+  if (spec.endpoints) {
+    const boundary = new Set(top0.instances.filter(i => i.type === 'boundary').map(i => i.id))
+
+    top0 = { ...top0, nets: top0.nets.map(n => {
+      if (!visible(n) || n.sinks.length !== 1 || n.kind === 'bundle') return n
+      const [sink] = n.sinks
+      const externalIn = boundary.has(n.source.instance_id)
+      if (externalIn === boundary.has(sink.instance_id)) return n
+      return { ...n, label_name: key(externalIn ? sink : n.source) }
+    }) }
+  }
   const split = splitPorts(top0)
   // color=mono: the renderer draws every wire in ink (families.js).
   const style = spec.color ? { render: { color: spec.color } } : {}

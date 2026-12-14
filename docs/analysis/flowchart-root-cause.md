@@ -137,3 +137,9 @@ Allocatorとレジスタの存在は読めたが、経由する接続は追え�
 Agent Coreの採点を変更し、全接続設問で正の整数幅と両端を要求した。部分点は順位付け用に残す。端点名の大小文字は既存互換で区別しないため、大文字小文字だけが異なるIDの厳密照合は未対応。モデルの承認とMUST指摘が競合した場合は修正へ戻す。
 
 node --test tests/readback-required.test.js と node --test tests/subagents.test.js で計7件成功。fixtureによる判定検証であり、全問の実画像承認は未達。
+
+## 境界端子の読解実験
+
+標準CLIで node harness/cli.js generate examples/noc5-v2-r2 runs/boundary --auto --view detail:labels=boundary を実行。境界と内部を結ぶ可視の1対1配線に内部端子IDを付ける。全線両端表示の試作ではafifoでラベル場所不足と見出し配置失敗が発生し不採用。
+
+[新画像](artifacts/boundary-labels/preview.png) のSHA-256は5DF2BBC0DABB7D1204640C452A71D79BEB6FFCEB3EADD71C10565F0F0D5CCBF8。別コンテキストで同じ2問を画像から読解。rxW → iuW.rx 64 bit は正答に改善。非表示のvalidは依然確認不能。交差・折点はともに0を維持したが配線長2548→2893、面積790560→846450。表示条件の変更実験であり配置性能比較には使わない。下部の制御資源の孤立も残り総合BLOCKED。限定テスト tests/boundary-labels.test.js 成功。
