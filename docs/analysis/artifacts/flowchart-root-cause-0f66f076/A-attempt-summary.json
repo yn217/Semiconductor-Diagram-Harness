@@ -65,5 +65,25 @@
   },
   "candidate_images_saved": 1,
   "candidate_images_note": "Only the selected preview.png and diagram.svg are present. The 41 nonselected candidates have metrics and/or errors in manifest.json but no per-candidate images for visual comparison.",
-  "quality_scope": "quality.json declares geometry-only scope and score=null; it does not measure semantic readback or visual approval."
+  "quality_scope": "quality.json declares geometry-only scope and score=null; it does not measure semantic readback or visual approval.",
+  "candidate_activation_audit": {
+    "xbar": {
+      "code_path": "harness/auto.js choose() calls xbarPlan(top, plan) as a gate before parameterized attempts; harness/xbar.js xbarPlan() rejects if any net has sink count other than 1.",
+      "fixture_observation": "The NOC5 top IR has one multi-sink net, coord, with 5 sinks.",
+      "result": "The xbar candidate gate returns null before any xbar attempt is recorded. The 5-way coordinate control broadcast suppresses this structural candidate even though xbar geometry later uses only visible nets.",
+      "evidence_scope": "Code predicate plus input IR; this explains candidate non-invocation, not whether a relaxed xbar candidate would be feasible or visually good."
+    },
+    "array2d": {
+      "code_path": "harness/auto.js choose() calls bankArray(top) and only adds array2d if it returns a grid.",
+      "fixture_observation": "The projected top has repeated InputUnit and OutputUnit module_ref groups (5 each).",
+      "result": "bankArray() requires every repeated instance to have identical visible external driver and receiver ID sets. InputUnits each have a different rx boundary driver; OutputUnits each have a different tx boundary receiver, so the repeated port groups do not qualify.",
+      "evidence_scope": "Direct evaluation of current predicates against the fixture; whether index-aware boundary equivalence should qualify them is a design decision, not proven by this audit."
+    },
+    "comb": {
+      "code_path": "harness/auto.js choose() invokes comb candidates only if arrayOf(top) succeeds; arrayOf() uses visible nets and requires repeated instances with identical external driver and receiver sets.",
+      "fixture_observation": "The projected top has repeated InputUnit and OutputUnit module_ref groups (5 each).",
+      "result": "arrayOf() returns false because each repeated InputUnit has a distinct rx boundary driver and each OutputUnit has a distinct tx boundary receiver; exact external endpoint IDs differ by port.",
+      "evidence_scope": "Direct evaluation of current predicates against the fixture; index-aware repeated boundary equivalence is a possible capability, not yet implemented or evaluated."
+    }
+  }
 }

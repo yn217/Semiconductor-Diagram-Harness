@@ -19,6 +19,8 @@ PR #24監査の画像所見では、方向別Input/Output Unitと中央5×5 Cros
 
 今回取得した`origin/main`（`bc7a0df`）とClaude候補（`0f66f076`）のソース差分では、`harness/auto.js`にBank Array 2D、comb/lane/tree/mirror/xbar等の構造候補生成が追加され、`placer.js`・`model.js`・`render.js`も変更、`planapi.js`は候補側で新規追加されている。したがってmainの21候補失敗と候補版の42試行後BLOCKED画像生成は、少なくとも配置候補集合と実装が同一ではない。現状は候補別の構造署名・採否を含む対照表がなく、「追加アルゴリズムが配置可能性を上げた」「視覚品質を上げた」のどちらも因果としては未証明である。
 
+今回追加で受け取ったNoC5概念図は、5方向の入力・出力を対称に並べ、VCごとのFIFOを入力Unit内に見せ、Crossbarを中央に置くため、反復構造と主データパスを一見して追いやすい。これは表現・視線誘導の参考であり、回路仕様の正解やGoldenではない。`examples/noc5-v2-r2/understanding.md`とCircuit IRに照合すると、図の「各Output Unit内のVC0/VC1 FIFO」はIRのOutputUnitにはなく、OutputUnitの`vst`/`cred`/`tx`（VC状態、credit counter、LT register）と取り違える。Credit returnは隣接Router境界をまたぐcredit信号であり、各ポート内の自己完結した緑色ループとして解釈できない。さらに、図中のVA/SA機能の粒度・register接続・credit/ready信号の正確な配線は添付画像から検証できない。従って、採用可能なのはポート反復の整列、中央Crossbar、階層の視認性という構図上の示唆に限り、個別資源、信号矢印、記号をIRへ転記してはならない。画像ファイル、生成条件、元データがリポジトリにないため、画素比較・IRとのNet単位照合は未実施。
+
 ## 再現した評価
 
 | ID | 入力と方法 | 結果 | 判定 |
@@ -35,6 +37,12 @@ PR #24監査の画像所見では、方向別Input/Output Unitと中央5×5 Cros
 `node --test tests/planapi.test.js`: 15/15 PASS（219.66 s）。既存テストは非grouped AFIFO control-only instanceの近傍配置を確認する。E2のgrouped NoC5 `va` caseは対象外で、現行APIがREJECTEDするnegative evidenceを新たに保存した。全回帰suiteは実行していない。
 
 Aの再現画像: [NoC5 v2-r2 current baseline](artifacts/flowchart-root-cause-0f66f076/noc5-v2-r2-current.png)。A/Dの同じPNG hashは、同一画像を示す。42試行のfamily内訳と画像保存範囲は[候補サマリー](artifacts/flowchart-root-cause-0f66f076/A-attempt-summary.json)、検査件数と主要artifact hashは[検証要約](artifacts/flowchart-root-cause-0f66f076/A-validation-summary.json)に保存した。Cの候補と拒否理由、Bの実行ログは同じ artifacts ディレクトリ内にある。
+
+### 候補生成コードと実行時の活性化
+
+コードに候補関数が存在するだけでは、候補比較を実行した証拠にならない。今回の`manifest.json`には`array2d`/`comb`/`xbar`が一件もない。コードを確認すると、`xbarPlan()`は構造解析の冒頭で全Netを検査し、任意の多sink Netがあれば即`null`を返す。一方、対象NOC5 IRのtopには5 sinkを持つmulti-sink Net `coord`が一つあり、これは全RC unitに配るcontrol信号である。このため`choose()`がパラメータ探索前に置く`xbarPlan(top, plan)` gateは必ず閉じ、候補は一度も呼び出されない。候補の幾何計算はvisible Netのみを描画対象にする設計なのに、gateはhidden control broadcastを含む全Netで棄却しており、構造検出と描画配線条件の境界が過度に結合している。
+
+`array2d`は`bankArray(top)`成功時だけ、`comb`は`arrayOf(top)`成功時だけ探索される。対象IRを関数へ直接渡して述語を評価すると、どちらもNoC5の5個のInputUnit/OutputUnitを反復配列として認識しない。両関数は反復instanceの可視外部driver/receiver ID集合が完全一致することを要求するが、各InputUnitの外部driverは`boundary_rxN/E/S/W/L`で異なり、各OutputUnitの外部receiverも`boundary_txN/E/S/W/L`で異なる。すなわち方角indexを保った反復構造でも、境界端点が違うため候補ゲートで落ちる。NoC RouterのPort配列に対して、今の等価条件は厳しすぎる可能性がある。これは`arrayOf`/`bankArray`の候補認識範囲に関する事実であり、index対応配列を正規の配列として扱うべきか、どの配置が良いかは設計判断・未評価である。対応するコードは`harness/auto.js`、`harness/xbar.js`、`harness/array.js`、実行証拠は[A候補サマリー](artifacts/flowchart-root-cause-0f66f076/A-attempt-summary.json)にある。
 
 ## 原因の所在（確認事実と仮説を分離）
 
@@ -82,6 +90,7 @@ Aは206検査のうち必須失敗ゼロでも、未実装75、入力不足30、
 5. 対照実験は同一commit・Circuit IR・View・表示instance/net・抽象度で行う。AI枠制限が解除された後にのみB/Cを最大3案で再試行する。A/Cで同一表示条件を作れなければ比較結果をPASSにしない。
 6. `--auto`と`plan-apply`の制御only resource placementを同じ構造依存契約に揃える。NoC5のAllocatorとSA→ST register関係で近接配置を実測し、表示されるdata routesのhashと接続同一性を確認する。
 7. `plan-apply`の省略control-only member配置について、同じfunctional groupの残りmemberとnear partnerに対するGroup frame計算を修正する。`va`省略のREJECTED fixtureを回帰条件に含める。
+8. 候補manifestに「候補実装済み」だけでなく「適用可能性判定・不適用理由」を記録する。NoCの方角別port arrayを境界IDの完全一致ではなく、仕様上のindex対応で安全に認識できるかを検討し、control broadcastの存在だけでxbar構造候補全体を抑止しない契約を定義する。Netの意味的接続は保持し、描画可能性・候補適合性・配置品質を個別に報告する。
 
 ## 残る比較と完了条件
 
