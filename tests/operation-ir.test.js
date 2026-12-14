@@ -122,6 +122,40 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(staleValidation.reason, /validate the current candidate/)
 })
 
+test('reuse one Operation IR across distinct frozen layouts of the same Circuit IR', () => {
+  const inputA = join(root, 'reuse-input-a'), inputB = join(root, 'reuse-input-b')
+  const baseA = join(root, 'reuse-base-a'), baseB = join(root, 'reuse-base-b')
+  mkdirSync(inputA, { recursive: true })
+  cpSync('examples/detail/circuit.json', join(inputA, 'circuit.json'))
+  cpSync('examples/detail/placement.json', join(inputA, 'placement.json'))
+  cpSync(inputA, inputB, { recursive: true })
+  const alternatePlacement = json(join(inputB, 'placement.json'))
+  alternatePlacement.centers.mul0[0] += 40
+  writeFileSync(join(inputB, 'placement.json'), JSON.stringify(alternatePlacement))
+
+  for (const [input, baseDir] of [[inputA, baseA], [inputB, baseB]]) {
+    const generated = cli('generate', input, baseDir)
+    assert.equal(generated.status, 2, generated.stderr)
+  }
+  const trace = join(inputA, 'reuse-trace.json'), bindings = join(inputA, 'reuse-bindings.json')
+  writeFileSync(trace, JSON.stringify({ id: 'layout-reuse', events: [
+    { id: 'transfer', kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], label: 'Product transfer' },
+  ] }))
+  writeFileSync(bindings, JSON.stringify({ module_id: 'dot', instances: { mul: 'mul0' }, nets: { product: 'product0' }, ports: { mulOut: 'mul0.qproduct0' } }))
+  const operationIr = join(root, 'layout-reuse-operation-ir.json')
+  assert.equal(cli('operation-ir', baseA, trace, bindings, operationIr).status, 0)
+  const baseBefore = [readFileSync(join(baseA, 'diagram.svg'), 'utf8'), readFileSync(join(baseB, 'diagram.svg'), 'utf8')]
+  const overlayA = join(root, 'reuse-overlay-a'), overlayB = join(root, 'reuse-overlay-b')
+  assert.equal(cli('overlay', baseA, overlayA, operationIr).status, 0)
+  assert.equal(cli('overlay', baseB, overlayB, operationIr).status, 0)
+  const manifestA = json(join(overlayA, 'manifest.json')), manifestB = json(join(overlayB, 'manifest.json'))
+  assert.equal(manifestA.operation_ir_hash, manifestB.operation_ir_hash)
+  assert.deepEqual(json(join(overlayA, 'operation-ir.json')), json(join(overlayB, 'operation-ir.json')))
+  assert.notEqual(manifestA.base_layout_hash, manifestB.base_layout_hash)
+  assert.notEqual(manifestA.base_diagram_hash, manifestB.base_diagram_hash)
+  assert.deepEqual([readFileSync(join(baseA, 'diagram.svg'), 'utf8'), readFileSync(join(baseB, 'diagram.svg'), 'utf8')], baseBefore)
+})
+
 test('Operation IR compiler rejects duplicate events and invalid or cyclic predecessor links', () => {
   const bindings = join(circuitDir, 'bindings.json')
   writeFileSync(bindings, JSON.stringify({ module_id: 'dot', instances: {}, nets: {}, ports: {} }))
