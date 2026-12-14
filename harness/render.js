@@ -345,6 +345,7 @@ export function overlay(view, l, op, digest, top) {
   const blocked = overlayObstacles(l)
   const reserved = reserveAll(l)
   const allRoutes = [...l.routes, ...(l.control_routes ?? [])]
+  const controlRoutes = new Set(l.control_routes ?? [])
   const drawnRoutes = new Set()
   const instanceSteps = new Map()
   for (const [i, step] of op.steps.entries()) {
@@ -405,6 +406,12 @@ export function overlay(view, l, op, digest, top) {
       used.add(net)
       let badged = false
       for (const route of paths) {
+        const control = controlRoutes.has(route)
+        const routeColor = control ? '#8a4a9f' : accent
+        const routeLine = (points, stroke) => {
+          const rendered = line(points, stroke, routeColor, false)
+          return control ? rendered.replace('<polyline points=', '<polyline data-control="1" stroke-dasharray="7 5" points=') : rendered
+        }
         const routeKey = route.net_id + '@' + (route.sink ? route.sink.instance_id + '.' + route.sink.port_id : '')
         if (drawnRoutes.has(routeKey)) {
           badged = true
@@ -420,7 +427,7 @@ export function overlay(view, l, op, digest, top) {
         check(arrow, 'no overlay clearance ' + ref + ' (' + op.operation + ')')
         badged = true
         if (arrow.wire) {
-          layer += `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${line(route.points, route.stroke + 4, accent, false)}</g>`
+          layer += `<g class="op-arrow op-wire" data-net="${net}" data-off="0" opacity="${OVERLAY.wire}">${routeLine(route.points, control ? 2.5 : route.stroke + 4)}</g>`
           if (arrow.badge) {
             const [u, v] = arrow.badge
             layer += `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` + text(u, v, sequence, 10, 'middle', 'white')
@@ -429,11 +436,11 @@ export function overlay(view, l, op, digest, top) {
         }
         const tag = `class="op-arrow" data-net="${net}" data-off="${arrow.off}" opacity="${OVERLAY.arrow}"`
         if (arrow.trunk)
-          layer += `<g ${tag.replace(arrow.off, arrow.trunk.off)}>${line([arrow.trunk.start, arrow.trunk.end], 6, accent)}</g>`
+          layer += `<g ${tag.replace(arrow.off, arrow.trunk.off)}>${routeLine([arrow.trunk.start, arrow.trunk.end], control ? 2.5 : 6)}</g>`
         const { start, end } = arrow,
           [u, v] = start
         layer +=
-          `<g ${tag}>${line([start, end], 6, accent)}</g>` +
+          `<g ${tag}>${routeLine([start, end], control ? 2.5 : 6)}</g>` +
           `<circle cx="${u}" cy="${v}" r="7" fill="${accent}"/>` +
           text(u, v, sequence, 10, 'middle', 'white')
       }

@@ -522,32 +522,41 @@ export function routeControlOverlay(top, l, plan, requested) {
   const nodes = top.instances.map((n) => ({ ...l.node_rects[n.id], id: n.id }))
   const obstacles = [...nodes]
   for (const [id, r] of Object.entries(l.heading_rects)) obstacles.push({ ...r, id: 'heading:' + id })
+  // Operation wires are a temporary overlay and may cross the dimmed base
+  // nets (the drawing's crossing convention is no-join). Keep only other
+  // overlay wires as route obstacles; node rectangles remain hard obstacles.
   const wires = []
-  for (const route of l.routes) for (const seg of segments(route.points)) {
-    const box = strip(seg, route.stroke / 2 + 1)
-    wires.push({ ...box, vertical: seg[0][0] === seg[1][0], id: route.net_id })
-  }
-  for (const [id, r] of Object.entries(l.group_rects)) {
-    wires.push({ x: r.x - 0.5, y: r.y, w: 1, h: r.h, vertical: true, border: true, id })
-    wires.push({ x: r.x + r.w - 0.5, y: r.y, w: 1, h: r.h, vertical: true, border: true, id })
-    wires.push({ x: r.x, y: r.y - 0.5, w: r.w, h: 1, vertical: false, border: true, id })
-    wires.push({ x: r.x, y: r.y + r.h - 0.5, w: r.w, h: 1, vertical: false, border: true, id })
-  }
-  const terminal = (e) => {
+  const terminal = (e, other) => {
     const rect = l.node_rects[e.instance_id], pin = plan.pins?.[key(e)]
-    return pin ? [pinPoint(rect, pin), { w: 0, h: 0 }] : [plan.centers[e.instance_id], rect]
+    if (rect) return pin ? [pinPoint(rect, pin), { w: 0, h: 0 }] : [plan.centers[e.instance_id], rect]
+
+    // Control-only top-level ports have no visible boundary block in the base
+    // View IR. Render an unjoined stub beside the connected resource instead
+    // of borrowing a data boundary node (which would imply an electrical join).
+    const port = top.ports?.find((p) => p.id === e.port_id)
+    check(e.instance_id?.startsWith('boundary_') && port, 'missing overlay terminal ' + key(e))
+    const host = l.node_rects[other?.instance_id]
+    check(host, 'missing overlay host for boundary port ' + e.port_id)
+    const point = [host.x + host.w / 2, port.direction === 'in' ? host.y - 18 : host.y + host.h + 18]
+    return [point, { x: point[0], y: point[1], w: 0, h: 0 }]
   }
   const result = []
   for (const net of top.nets.filter((n) => wanted.has(n.id))) {
     check(['control', 'clock', 'reset'].includes(net.kind), 'not a control net: ' + net.id)
     const stroke = 1.5
-    const [start, src] = terminal(net.source)
-    const distance = (sink) => plan.centers[sink.instance_id].reduce((d, v, i) => d + Math.abs(v - start[i]), 0)
+    const [start, src] = terminal(net.source, net.sinks[0])
+    const distance = (sink) => terminal(sink, net.source)[0].reduce((d, v, i) => d + Math.abs(v - start[i]), 0)
     const targets = [...net.sinks].sort((a, b) => distance(b) - distance(a))
     for (const [i, sink] of targets.entries()) {
-      const [end, dst] = terminal(sink)
-      const branch = i ? branchRoute(end, dst, obstacles, wires, stroke, net.id, true) : null
-      const via = branch ? branch.via : findRoute(start, end, src, dst, obstacles, wires, stroke, net.id, undefined, true)
+      const [end, dst] = terminal(sink, net.source)
+      // Hidden controls have no saved port anchors. Remove only this net's
+      // endpoint boxes so the router can escape/enter them via the rectangle
+      // anchors; every other resource remains a hard obstacle.
+      const routeObstacles = obstacles.filter((o) => o.id !== net.source.instance_id && o.id !== sink.instance_id)
+      // Simultaneously selected control nets may cross one another; crossings
+      // remain no-join in the SVG. Nodes, unlike wires, are never crossed.
+      const branch = i ? branchRoute(end, dst, routeObstacles, [], stroke, net.id, true) : null
+      const via = branch ? branch.via : findRoute(start, end, src, dst, routeObstacles, [], stroke, net.id, undefined, true)
       const points = branch
         ? [branch.start, ...via, anchor(end, via.at(-1) ?? branch.start, dst, net.id)]
         : [anchor(start, via[0] ?? end, src, net.id), ...via, anchor(end, via.at(-1) ?? start, dst, net.id)]

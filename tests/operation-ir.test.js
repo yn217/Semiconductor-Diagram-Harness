@@ -156,6 +156,57 @@ test('Agent Core Operation IR path also maps an authored NoC operation without i
   assert.ok(readFileSync(result.overlay_png).length > 0)
 })
 
+test('NOC5 r2 credit reference trace compiles and overlays hidden controls on its frozen auto layout', () => {
+  const base = join(root, 'noc5-r2-base')
+  cpSync('samples/noc5-v2-r2/operation-overlays/credit-stall/base-run', base, { recursive: true })
+  const beforeSvg = readFileSync(join(base, 'diagram.svg'), 'utf8')
+  const beforeLayout = readFileSync(join(base, 'layout.json'), 'utf8')
+  const modelDir = join(root, 'noc5-r2-model')
+  mkdirSync(modelDir)
+  const model = spawnSync(process.execPath, ['examples/noc5-v2-r2/model/credit-stall-reference-model.mjs', modelDir], { encoding: 'utf8' })
+  assert.equal(model.status, 0, model.stderr)
+  const trace = join(modelDir, 'credit-stall-trace.json')
+  const bindings = join(modelDir, 'credit-stall-bindings.json')
+  const traceJson = json(trace)
+  assert.equal(traceJson.provenance.kind, 'reference_model')
+  assert.equal(traceJson.provenance.tool_sha256, createHash('sha256').update(readFileSync('examples/noc5-v2-r2/model/credit-stall-reference-model.mjs')).digest('hex'))
+  assert.deepEqual(traceJson.events.map((e) => e.time), [0, 1, 2, 3, 4])
+  const registry = createRegistry()
+  const context = {
+    circuitDir: 'examples/noc5-v2-r2', runDir: root,
+    current: { id: 'noc5-r2-reference', dir: base, status: 'RENDERED' },
+  }
+  const validated = registry.call('validate', {}, context)
+  assert.equal(validated.status, 'OK')
+  assert.equal(validated.validation_status, 'BLOCKED')
+  const manifests = []
+  for (const [event, id] of [['vc1-flit-through-east', 'transfer'], ['east-vc0-credit-return', 'credit']]) {
+    const rendered = registry.call('operation_overlay', {
+      trace: 'model/credit-stall-trace.json', bindings: 'model/credit-stall-bindings.json',
+      id: 'credit-stall-' + id, event_id: event,
+    }, context)
+    assert.equal(rendered.status, 'OK', rendered.reason)
+    assert.equal(rendered.placement_recomputed, false)
+    const ir = json(rendered.operation_ir)
+    assert.equal(ir.module_id, 'NOC5')
+    assert.ok(ir.events[0].control_net_refs.includes('sagntW'))
+    assert.ok(ir.events[2].control_net_refs.includes('cinE'))
+    assert.deepEqual(ir, json('samples/noc5-v2-r2/operation-overlays/credit-stall/operation-ir.json'))
+    const manifest = json(join(rendered.overlay_dir, 'manifest.json'))
+    manifests.push(manifest)
+    assert.equal(manifest.placement_recomputed, false)
+    assert.equal(manifest.provenance.kind, 'reference_model')
+    const svg = readFileSync(join(rendered.overlay_dir, 'overlay.svg'), 'utf8')
+    assert.match(svg, /data-control="1" stroke-dasharray="7 5"/)
+    if (id === 'credit') assert.match(svg, /data-net="cinE"/)
+    assert.ok(readFileSync(rendered.overlay_png).length > 0)
+  }
+  assert.equal(new Set(manifests.map((m) => m.base_layout_hash)).size, 1)
+  assert.equal(new Set(manifests.map((m) => m.base_diagram_hash)).size, 1)
+  assert.equal(readFileSync(join(base, 'diagram.svg'), 'utf8'), beforeSvg)
+  assert.equal(readFileSync(join(base, 'layout.json'), 'utf8'), beforeLayout)
+})
+
 test('render a submodule Operation IR on the exact saved hierarchical base', () => {
   const base = join(root, 'tile-base')
   const generated = cli('generate', 'examples/tile', base)

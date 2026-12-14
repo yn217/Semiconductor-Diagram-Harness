@@ -527,12 +527,15 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile, eventId = 
   check(eventId === null || selectedEventIndex >= 0, 'unknown Operation IR event ' + eventId)
   const selectedEvents = eventId === null ? opIr.events : [opIr.events[selectedEventIndex]]
   const requestedControl = [...new Set(selectedEvents.flatMap((e) => e.control_net_refs))]
+  // Automatic placement intentionally persists no input coordinates. Recover
+  // the final centers from the frozen layout so a control-net overlay can be
+  // routed around the saved geometry without invoking placement again.
+  const frozenCenters = Object.fromEntries(
+    Object.entries(layout.node_rects).map(([id, r]) => [id, [r.x + r.w / 2, r.y + r.h / 2]]),
+  )
   const modulePlacement = moduleScoped
-    ? {
-        centers: Object.fromEntries(Object.entries(layout.node_rects).map(([id, r]) => [id, [r.x + r.w / 2, r.y + r.h / 2]])),
-        pins: placement.modules?.[moduleId]?.pins ?? {},
-      }
-    : placement
+    ? { centers: frozenCenters, pins: placement.modules?.[moduleId]?.pins ?? {} }
+    : { ...placement, centers: { ...frozenCenters, ...placement.centers } }
   const controlRoutes = routeControlOverlay(top, layout, modulePlacement, requestedControl)
   const overlayLayout = { ...layout, control_routes: controlRoutes }
   const overlayOp = {
