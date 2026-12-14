@@ -1,0 +1,56 @@
+{
+  "review_date": "2026-12-15",
+  "scope": "independent blind image-only review; source connectivity was not evaluated",
+  "reviewer_context": "separate model context without the author's findings or candidate descriptions",
+  "results": [
+    {
+      "image": "dma2-lr.png",
+      "sha256": "b16fcf3fe44a5698a96be31ce3dd95724266441cd5feb5691ae4d18f71b8ecbc",
+      "verdict": "CONDITIONAL",
+      "findings": [
+        "Shared arbitration and steering group is clear.",
+        "Several long horizontal traces cross or run close together.",
+        "Labels are tiny at fit-to-page scale.",
+        "The image reads as hardware architecture."
+      ]
+    },
+    {
+      "image": "dma2-fabric-split.png",
+      "sha256": "bfa62c0304c10d07c01c3226b74c1a767bdcbca4e550178e348c2cc9917b68cb",
+      "verdict": "CONDITIONAL",
+      "findings": [
+        "Read and write group distinction is clear and page use is good.",
+        "Several long traces pass through the open center.",
+        "Labels are small at fit-to-page scale.",
+        "The boundary between functional groups and channels is crowded."
+      ]
+    },
+    {
+      "image": "noc5-lr.png",
+      "sha256": "f698037b5fcb5d51a5fafa684b67920cc7825e8b40cc0de9bc9654077bb8526d",
+      "verdict": "PASS",
+      "findings": [
+        "The input-to-crossbar-to-output path is easy to follow at normal screen scale.",
+        "The allocator's dashed select line is visually distinct.",
+        "The image is somewhat wide and the select route crosses open space.",
+        "The diagram reads clearly as hardware."
+      ]
+    },
+    {
+      "image": "noc5-tb.png",
+      "sha256": "3c295153c4baf345ef8717670e80f75eafeb7c4bdd1d15eef09e922aabc8fd6c",
+      "verdict": "CONDITIONAL",
+      "findings": [
+        "Port arrangement is orderly with a central crossbar.",
+        "Long routes and labels take substantial space.",
+        "The tall page-fit arrangement reads more like a flow than the left-to-right alternative."
+      ]
+    }
+  ],
+  "preference": ["noc5-lr", "noc5-tb", "dma2-fabric-split", "dma2-lr"],
+  "limits": [
+    "This review evaluates rendered appearance only; it does not validate circuit semantics or Net endpoint correctness.",
+    "PASS is a visual review result for an architecture view, not user acceptance or design sign-off.",
+    "dma2-tb and noc5-port-tiles were not included in the blind review; their visual rejections are author assessments."
+  ]
+}
