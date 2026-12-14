@@ -75,12 +75,21 @@ for (const p of directions) {
 // Shared 5x5 switching resource, with five explicitly indexed data ports.
 rect(680,183,420,820,'crossbar',10)
 t(890,215,'5 × 5 CROSSBAR','nodeTitle','middle')
-t(890,240,'registered switch selection','nodeDetail','middle')
+t(890,240,'symbolic crosspoint fabric','nodeDetail','middle')
+// Generic crosspoint symbol communicates the 5x5 switching function without
+// asserting a particular mux-cell or transistor implementation in the IR.
+const matrixX = [760,825,890,955,1020]
+const matrixY = [330,455,580,705,830]
+for (const y of matrixY) body.push(`<path d="M740 ${y} H1040" class="matrixRail"/>`)
+for (const x of matrixX) body.push(`<path d="M${x} 305 V855" class="matrixRail"/>`)
+for (const x of matrixX) for (const y of matrixY) body.push(`<circle cx="${x}" cy="${y}" r="5" class="crosspoint"/>`)
+for (let i=0;i<5;i++) {
+  t(matrixX[i],292,`O${i}`,'matrixIndex','middle')
+  t(727,matrixY[i]+4,`I${i}`,'matrixIndex','end')
+}
 for (let i=0;i<5;i++) {
   const y= centerY(directions[i])
   body.push(`<path d="M680 ${y} h24 M1076 ${y} h24" class="portTick"/>`)
-  t(712,y-8,`I${i}`,'portIndex')
-  t(1065,y-8,`O${i}`,'portIndex','end')
 }
 
 // The top-level Circuit IR has one Output RR and one 15-bit select Net.
@@ -98,9 +107,9 @@ t(1065,1164,'20 distinct control Nets are listed in the map, omitted here to kee
 body.push('<path d="M48 1210 H95" class="data"/>'); t(107,1215,'Flit data 64b · solid','legend')
 body.push('<path d="M330 1210 H377" class="control"/>'); t(389,1215,'backpressure / credit 2b · dashed','legend')
 body.push('<path d="M700 1210 H747" class="select"/>'); t(759,1215,'registered select 15b · purple dashed','legend')
-t(48,1244,'The overview draws 31 of 51 Nets. The 20 request / accept / permit / grant Nets remain independent in the source map.','footnote')
+t(48,1244,'Matrix marks are symbolic; the IR specifies 5×5 ports, not internal switch cells. 20 request / accept / permit / grant Nets remain in the source map.','footnote')
 
-const style = `<style>text{font-family:Arial,sans-serif;fill:#20364e}.title{font-size:28px;font-weight:700}.subtitle{font-size:16px;fill:#52677c}.group{fill:#f8fafc;stroke:#8ea4b9;stroke-width:1.5;stroke-dasharray:7 6}.groupTitle{font-size:17px;font-weight:700;fill:#435d76}.ingress{fill:#e8f1f2;stroke:#263e56;stroke-width:2}.egress{fill:#e5eff4;stroke:#263e56;stroke-width:2}.crossbar{fill:#fff0d2;stroke:#263e56;stroke-width:2}.allocator{fill:#eee8f5;stroke:#263e56;stroke-width:2}.controlNote{fill:#f7f2fa;stroke:#8b739f;stroke-width:1.5}.boundary{fill:#deebf3;stroke:#536f89;stroke-width:1.5}.nodeTitle{font-size:17px;font-weight:700}.nodeDetail{font-size:13px;fill:#435d76}.portText{font-size:12px;font-weight:700}.portIndex{font-size:13px;font-weight:700;fill:#435d76}.net{font-size:11px;font-weight:700;fill:#344f69;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.legend{font-size:14px;fill:#435d76}.footnote{font-size:13px;fill:#52677c}.portTick{stroke:#7e94aa;stroke-width:1.4}.data{fill:none;stroke:#243c56;stroke-width:2.2;marker-end:url(#arrow)}.control{fill:none;stroke:#717e8b;stroke-width:1.8;stroke-dasharray:7 5;marker-end:url(#arrowGray)}.select{fill:none;stroke:#80629a;stroke-width:2.2;stroke-dasharray:8 5;marker-end:url(#arrowPurple)}</style>`
+const style = `<style>text{font-family:Arial,sans-serif;fill:#20364e}.title{font-size:28px;font-weight:700}.subtitle{font-size:16px;fill:#52677c}.group{fill:#f8fafc;stroke:#8ea4b9;stroke-width:1.5;stroke-dasharray:7 6}.groupTitle{font-size:17px;font-weight:700;fill:#435d76}.ingress{fill:#e8f1f2;stroke:#263e56;stroke-width:2}.egress{fill:#e5eff4;stroke:#263e56;stroke-width:2}.crossbar{fill:#fff0d2;stroke:#263e56;stroke-width:2}.matrixRail{stroke:#c1ad7a;stroke-width:1.5}.crosspoint{fill:#806b3d;stroke:#fff;stroke-width:1}.matrixIndex{font-size:12px;font-weight:700;fill:#806b3d}.allocator{fill:#eee8f5;stroke:#263e56;stroke-width:2}.controlNote{fill:#f7f2fa;stroke:#8b739f;stroke-width:1.5}.boundary{fill:#deebf3;stroke:#536f89;stroke-width:1.5}.nodeTitle{font-size:17px;font-weight:700}.nodeDetail{font-size:13px;fill:#435d76}.portText{font-size:12px;font-weight:700}.portIndex{font-size:13px;font-weight:700;fill:#435d76}.net{font-size:11px;font-weight:700;fill:#344f69;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.legend{font-size:14px;fill:#435d76}.footnote{font-size:13px;fill:#52677c}.portTick{stroke:#7e94aa;stroke-width:1.4}.data{fill:none;stroke:#243c56;stroke-width:2.2;marker-end:url(#arrow)}.control{fill:none;stroke:#717e8b;stroke-width:1.8;stroke-dasharray:7 5;marker-end:url(#arrowGray)}.select{fill:none;stroke:#80629a;stroke-width:2.2;stroke-dasharray:8 5;marker-end:url(#arrowPurple)}</style>`
 const defs = `<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#243c56"/></marker><marker id="arrowGray" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#717e8b"/></marker><marker id="arrowPurple" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#80629a"/></marker></defs>`
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" role="img" aria-labelledby="title desc"><title id="title">NOC5 hand-authored architecture target</title><desc id="desc">Five repeated ingress ports feed a shared crossbar, then five egress ports. Credit, backpressure, and allocator selection are shown separately.</desc>${defs}${style}${body.join('')}</svg>`
 
