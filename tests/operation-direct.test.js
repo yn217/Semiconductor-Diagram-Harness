@@ -1,0 +1,60 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, cpSync, writeFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { runAgent } from '../harness/agent/loop.js'
+import { fixtureModel } from '../harness/agent/model.js'
+
+const call = (name, input = {}) => ({ name, input })
+const fixture = (name) => JSON.parse(readFileSync('tests/fixtures/tiny/' + name, 'utf8'))
+const approve = { name: 'fixture-reviewer', real_ai: false, complete: () => ({ text: JSON.stringify({ verdict: 'approve', answers: ['q1', 'q2', 'q3', 'q4'].map((id) => ({ id, answer: 'yes' })), findings: [] }), tool_calls: [] }) }
+
+test('direct Agent Core compiles generic state trace into overlay on frozen drawing geometry', () => {
+  const input = mkdtempSync(join(tmpdir(), 'direct-op-input-'))
+  cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
+  writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'tiny-runtime', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
+    { id: 'fifo-write', time: 7, kind: 'transfer', instances: ['queue'], signals: ['payload'], ports: ['sink'], states: { stall: false, backpressure: false }, resource_states: [{ instance: 'queue', values: { occupancy: 3, full: false } }], label: 'Write accepted' },
+    { id: 'credit-wait', time: 8, kind: 'credit-wait', instances: ['queue'], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'queue', values: { occupancy: 4, full: true, credit: 0 } }], label: 'Blocked at full FIFO' },
+  ] }))
+  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q' }, ports: { sink: 'r.d' } }))
+  const spec = fixture('spec-1sheet.json')
+  const patch = { candidate_id: 'tiny-direct-op', reset: true, sheet_def: { id: 'main', size: spec.sheets[0].size, title: spec.sheets[0].title }, set: {
+    blocks: spec.sheets[0].blocks, pins: spec.sheets[0].pins, wires: spec.sheets[0].wires,
+  } }
+  const turns = [
+    { tool_calls: [call('read_circuit', { module: 'T' })] },
+    { tool_calls: [call('write_concept', { text: 'Direct drawing, one frozen base' })] },
+    { tool_calls: [call('draw_patch', patch)] },
+    { tool_calls: [call('draw_apply')] },
+    { tool_calls: [call('validate')] },
+    { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'fifo-op', event_id: 'fifo-write' })] },
+    { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'fifo-op', event_id: 'credit-wait' })] },
+    { tool_calls: [call('finish', { summary: 'Overlay generated' })] },
+  ]
+  const out = process.env.OPERATION_DIRECT_OUT || join(mkdtempSync(join(tmpdir(), 'direct-op-run-')), 'run')
+  const result = runAgent(input, out, { model: fixtureModel(turns), reviewerModel: approve, method: 'direct', maxSteps: 8 })
+  const overlayStep = result.steps.find((s) => s.tool === 'operation_overlay')
+  assert.equal(overlayStep?.tool_status, 'OK', JSON.stringify(overlayStep))
+  const candidate = result.candidates[0].dir
+  const overlay = join(candidate, 'operation-overlays', 'fifo-op-fifo-write')
+  const sourceSvg = readFileSync(join(candidate, 'sheets/main.svg'), 'utf8')
+  const outputSvg = readFileSync(join(overlay, 'overlay.svg'), 'utf8')
+  assert.match(outputSvg, /data-net="n_q"/)
+  assert.match(outputSvg, /data-event="fifo-write"/)
+  assert.match(outputSvg, /Input FIFO: occupancy=3/)
+  assert.match(outputSvg, /@ 7/)
+  assert.ok(existsSync(join(overlay, 'overlay.png')))
+  assert.equal(readFileSync(join(candidate, 'sheets/main.svg'), 'utf8'), sourceSvg)
+  const manifest = JSON.parse(readFileSync(join(overlay, 'manifest.json'), 'utf8'))
+  assert.equal(manifest.geometry_modified, false)
+  assert.equal(manifest.placement_recomputed, false)
+  assert.equal(manifest.routing_recomputed, false)
+  const stateOverlay = join(candidate, 'operation-overlays', 'fifo-op-credit-wait')
+  const stateSvg = readFileSync(join(stateOverlay, 'overlay.svg'), 'utf8')
+  assert.match(stateSvg, /data-instance="q"/)
+  assert.match(stateSvg, /credit=0/)
+  assert.match(stateSvg, /stroke="#c54b09" stroke-width="3"/)
+  assert.equal(JSON.parse(readFileSync(join(stateOverlay, 'manifest.json'), 'utf8')).geometry_modified, false)
+  assert.equal(result.subagents.filter((s) => s.role === 'operation_image_reviewer').length, 2)
+})

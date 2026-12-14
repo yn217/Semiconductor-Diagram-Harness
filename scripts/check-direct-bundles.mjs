@@ -71,6 +71,7 @@ export function checkSheets(irModule, svgs) {
     }
     for (const I of sh.ifb) checkIf(I, sh, tag, IR, err, info)
     checkShapes(svg, tag, err)
+    for (const e of checkText(svg, tag)) err(e)
     const boxes = boxesOf(svg); for (const X of parseXbus(svg)) checkXbus(X, sh, boxes, tag, IR, err, info, covered, sinksDrawn)
     for (const B of sh.bundles) {
       const name = B.a['data-bundle'], lo = num(B.a['data-index-from']), hi = num(B.a['data-index-to'])
@@ -139,6 +140,7 @@ export function checkSheets(irModule, svgs) {
       info.push(`${at}: ${names.length} members x ${hi - lo + 1} indices`)
     }
   })
+  for (const e of checkNotation(svgs)) err(e)
   const missing = irModule.nets.filter(n => !covered.has(n.id)).map(n => n.id)
   for (const n of irModule.nets) if (covered.has(n.id)) { const lost = n.sinks.map(epKey).filter(k => !sinksDrawn[n.id]?.has(k)); if (lost.length) err(`coverage: net ${n.id} sink(s) ${lost.join(',')} drawn on none of the sheets`) }
   if (missing.length) err(`coverage: ${missing.length} IR nets drawn on none of the ${svgs.length} sheet(s): ${missing.slice(0, 12).join(' ')}${missing.length > 12 ? ' ...' : ''}`)
@@ -344,4 +346,101 @@ function checkShapes(svg, tag, err) {
     if (sym === 'arbiter') err(`${tag}: instance ${id} is an arbiter drawn with a cut or slanted outline; arbiters must be plain rectangles`)
     else if ((sym === 'mux' || sym === 'demux') && Math.min(w, h) > SLIM) err(`${tag}: instance ${id} (${sym}) has a cut or slanted outline but is not slim (${w} x ${h}); use a slim fixed-width symbol or a labelled rectangle`)
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Shared notation (direct/notation.mjs). A sheet opts in with data-notation="v1" on the root svg; other sheets are skipped (not checked).
+// Wires carry data-nrole (payload|valid|back) and data-niface; overview members carry data-nrole and take the style of their xline trunk.
+//   N1 sheets of one set agree on the style (colour, dashed or not, role) of every net drawn on more than one sheet.
+//   N2 payload is never dashed; only role "back" is dashed and every "back" net is dashed.
+//   N3 the legend matches the drawing: each role drawn has a legend item with the same dashed state, no legend role/interface is undrawn,
+//      and the legend colour of an interface equals the colour of its nets.
+//   N4 group frames (class group-frame) have no outline stroke and no dash (they must not look like signals).
+export function checkNotation(svgs) {
+  const errors = [], seen = {}
+  svgs.forEach((svg, si) => {
+    if (!/<svg[^>]*data-notation="v1"/.test(svg)) return
+    const tag = `sheet${si + 1}`, recs = []
+    const sh = parseSheet(svg)
+    for (const n of sh.nets) if (n.a['data-nrole'] && n.wires[0]) recs.push({ id: n.a['data-net'], role: n.a['data-nrole'], iface: n.a['data-niface'], col: n.wires[0].stroke, dash: !!n.wires[0].dash })
+    for (const X of parseXbus(svg)) for (const L of X.lines) for (const m of L.members) if (m['data-nrole'] && L.trunk) recs.push({ id: m['data-net-id'], role: m['data-nrole'], iface: null, col: L.trunk.stroke, dash: !!L.trunk.dash })
+    for (const r of recs) {
+      if (r.role === 'payload' && r.dash) errors.push(`${tag}: net ${r.id} is payload but drawn dashed (payload is never dashed)`)
+      if (r.role === 'back' && !r.dash) errors.push(`${tag}: net ${r.id} is a back handshake but not dashed`)
+      if (r.role !== 'back' && r.role !== 'payload' && r.dash) errors.push(`${tag}: net ${r.id} (${r.role}) drawn dashed; only back handshakes are dashed`)
+      const o = seen[r.id]
+      if (o && (o.col !== r.col || o.dash !== r.dash || o.role !== r.role)) errors.push(`notation: net ${r.id} is drawn differently on ${o.tag} (${o.role}, ${o.col}, ${o.dash ? 'dashed' : 'solid'}) and ${tag} (${r.role}, ${r.col}, ${r.dash ? 'dashed' : 'solid'})`)
+      else if (!o) seen[r.id] = { ...r, tag }
+    }
+    // legend
+    const lroles = {}, lif = {}
+    for (const m of svg.matchAll(/<g data-legend-role="(\w+)"><line ([^>]*)\/>/g)) lroles[m[1]] = /stroke-dasharray/.test(m[2])
+    for (const m of svg.matchAll(/<g data-legend-iface="(\w+)" data-col="([^"]+)"><line ([^>]*)\/>/g)) lif[m[1]] = m[2]
+    const drawnRoles = new Set(recs.map(r => r.role)), drawnIf = {}
+    for (const r of recs) if (r.iface) drawnIf[r.iface] ??= r.col
+    for (const role of drawnRoles) {
+      if (!(role in lroles)) errors.push(`${tag}: role "${role}" is drawn but has no legend entry`)
+      else if (lroles[role] !== (role === 'back')) errors.push(`${tag}: legend shows role "${role}" ${lroles[role] ? 'dashed' : 'solid'} but the drawing uses ${role === 'back' ? 'dashed' : 'solid'}`)
+    }
+    for (const role of Object.keys(lroles)) if (role !== 'bundle' && !drawnRoles.has(role)) errors.push(`${tag}: legend lists role "${role}" which is not drawn on this sheet`)
+    const drawnCols = new Set(recs.map(r => r.col))
+    for (const [i, c] of Object.entries(lif)) if (!drawnCols.has(c)) errors.push(`${tag}: legend lists interface ${i} (${c}) which is not drawn on this sheet`)
+    for (const [i, c] of Object.entries(lif)) { if (drawnIf[i] !== undefined && drawnIf[i] !== c) errors.push(`${tag}: legend colour of interface ${i} is ${c}, drawn ${drawnIf[i]}`) }
+    for (const i of Object.keys(drawnIf)) if (!(i in lif)) errors.push(`${tag}: interface ${i} is drawn but has no legend entry`)
+    for (const m of svg.matchAll(/<rect class="group-frame"([^>]*)>/g)) { if (/stroke-dasharray/.test(m[1]) || !/stroke="none"/.test(m[1])) errors.push(`${tag}: a group frame has an outline or dash (frames are tinted areas without outline so they cannot be read as signals)`) }
+  })
+  return errors
+}
+
+// ---------------------------------------------------------------------------------------------
+// Text collisions (generic). Text extents are estimated from the font size (DejaVu-like advance widths; rotated text is rotated).
+//   T1 text must not touch a box outline (instance bbox) or a panel edge (group-frame, legend-frame, row-frame): it is inside or clearly outside.
+//   T2 text must not overlap another text.
+//   T3 text must not touch a FIFO cell glyph.
+export function textWidth(s, size, bold) {
+  const NARROW = new Set("iljtfrI.,:;'|!()[]/ 1".split('')), WIDE = new Set('mwMW@'.split(''))
+  let w = 0
+  for (const ch of s) {
+    const cp = ch.codePointAt(0)
+    w += cp > 0x2e80 ? 1.0 : NARROW.has(ch) ? (ch === ' ' ? 0.32 : 0.34) : WIDE.has(ch) ? 0.9 : /[A-Z]/.test(ch) ? 0.68 : /[0-9]/.test(ch) ? 0.64 : 0.58
+  }
+  return w * size * (bold ? 1.08 : 1)
+}
+export function parseTexts(svg) {
+  const out = []
+  for (const m of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+    const a = attrs(m[1]), size = num(a['font-size'] || 12), str = m[2].replace(/&lt;/g, '<').replace(/&amp;/g, '&')
+    const x = num(a.x), y = num(a.y), anchor = a['text-anchor'] || 'start', w = textWidth(str, size, a['font-weight'] === 'bold')
+    const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
+    let pts = [[x0, y - 0.72 * size], [x0 + w, y - 0.72 * size], [x0 + w, y + 0.2 * size], [x0, y + 0.2 * size]]
+    const r = /rotate\(([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\)/.exec(a.transform || '')
+    if (r) { const t = num(r[1]) * Math.PI / 180, cx = num(r[2]), cy = num(r[3]); pts = pts.map(([px, py]) => [cx + (px - cx) * Math.cos(t) - (py - cy) * Math.sin(t), cy + (px - cx) * Math.sin(t) + (py - cy) * Math.cos(t)]) }
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1])
+    out.push({ str, size, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) })
+  }
+  return out
+}
+export function checkText(svg, tag) {
+  if (!/<svg[^>]*data-notation="v1"/.test(svg)) return []   // opt-in, like checkNotation (bank.svg / admission.svg are not on the notation yet)
+  const errs = [], T = parseTexts(svg)
+  const hit = (a, b, m = 0) => a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.y0 < b.y1 - m && a.y1 > b.y0 + m
+  const lab = t => `"${t.str}" at (${Math.round(t.x0)},${Math.round(t.y0)})`
+  const edges = [], cells = []
+  for (const m of svg.matchAll(/<g data-inst="([^"]+)" data-symbol="([^"]+)" data-bbox="([^"]+)">(.*?)<\/g>/g)) {
+    const [x, y, w, h] = m[3].split(',').map(Number)
+    edges.push({ name: 'box ' + m[1], x, y, w, h, t: 2.4 })
+    if (m[2] === 'fifo') for (const r of [...m[4].matchAll(/<rect ([^>]*)>/g)].slice(1)) { const a = attrs(r[1]); cells.push({ name: m[1], x0: num(a.x), y0: num(a.y), x1: num(a.x) + num(a.width), y1: num(a.y) + num(a.height) }) }
+  }
+  for (const m of svg.matchAll(/<rect class="(group-frame|legend-frame|row-frame)"([^>]*)>/g)) { const a = attrs(m[2]); edges.push({ name: m[1] + ' ' + Math.round(num(a.x)) + ',' + Math.round(num(a.y)), x: num(a.x), y: num(a.y), w: num(a.width), h: num(a.height), t: 1.2 }) }
+  for (const t of T) {
+    for (const e of edges) {
+      const outer = { x0: e.x - e.t, y0: e.y - e.t, x1: e.x + e.w + e.t, y1: e.y + e.h + e.t }
+      if (!hit(t, outer)) continue
+      const inside = t.x0 >= e.x + e.t && t.x1 <= e.x + e.w - e.t && t.y0 >= e.y + e.t && t.y1 <= e.y + e.h - e.t
+      if (!inside) errs.push(`${tag}: text ${lab(t)} touches the outline of ${e.name}`)
+    }
+    for (const c of cells) if (hit(t, { x0: c.x0 - 0.5, y0: c.y0 - 0.5, x1: c.x1 + 0.5, y1: c.y1 + 0.5 })) errs.push(`${tag}: text ${lab(t)} touches a FIFO cell of ${c.name}`)
+  }
+  for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) if (hit(T[i], T[j], 0.5)) errs.push(`${tag}: text ${lab(T[i])} overlaps text ${lab(T[j])}`)
+  return errs
 }

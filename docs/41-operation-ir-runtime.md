@@ -23,6 +23,8 @@ This path reuses the saved `circuit.json`, `placement.json`, `layout.json`, and 
 
 Selecting `--event` renders one time point/state while retaining its original sequence number. It uses the same saved base hashes and placement as the full overlay, so a sequence of state images can share one Operation IR without recomputing the circuit layout. In Agent Core, `operation_overlay` accepts optional `event_id` for the same behavior.
 
+The direct drawing-spec path uses the same Operation IR and Agent Core tool. It reads the candidate's saved `spec.json`, exact Circuit IR snapshot, and rendered sheet SVGs; active Net IDs select the saved orthogonal paths, while instance-only events highlight the referenced resource box. Control Nets use a dashed overlay. It writes `geometry_modified: false`, `placement_recomputed: false`, and `routing_recomputed: false` to its manifest. This path adds event state presentation to an existing direct drawing; the tiny direct fixture is a renderer smoke test, not a semiconductor design-quality example.
+
 The legacy `operations.json` / overlay path remains compatible.
 
 The existing DMA2 examples include bounded executable reference models: v2 models shared AW arbitration and W-order FIFO behavior; the earlier fixture models the documented two-beat write-grant lock. These are reference models, not RTL simulations, and do not model the complete DMA. A CLI replay is saved at `samples/dma2/operation-overlays/write-pair/`; that earlier generated base validates `BLOCKED`, so it proves replay behavior only, not drawing acceptance. Reproduce a selected state with:
@@ -40,9 +42,15 @@ The NOC5 r2 fixture provides a stateful reference-model trace for W/VC0 credit s
 
 ## Agent Core
 
-After `validate` in an `agent` session, the Designer may call the `operation_overlay` tool with an `id`, a trace JSON path, and a bindings JSON path relative to the circuit input directory. An optional `event_id` creates one state image. The Coordinator writes the Operation IR and overlay below the current rendered candidate and returns the PNG path and base-layout hash. The tool is unavailable until a rendered candidate exists and refuses paths outside the circuit input directory. Traces remain optional: without simulator/model evidence, the Designer must not invent event states.
+After `validate` in an `agent` session, the Designer may call the `operation_overlay` tool with an `id`, a trace JSON path, and a bindings JSON path relative to the circuit input directory. An optional `event_id` creates one state image. The Coordinator writes the Operation IR and overlay below the current rendered candidate and returns the overlay directory and frozen geometry hash. The tool is unavailable until the current candidate has been validated and refuses paths outside the circuit input directory. Traces remain optional: without simulator/model evidence, the Designer must not invent event states.
 
 For an already rendered run, `adopt_candidate` can seed the Agent Core execution. It accepts a relative candidate directory inside the circuit input tree only when the candidate's Circuit IR matches the current input and the saved geometry/render/validation files are present. It copies that run into the Agent Core output, where validation and overlays can run without plan execution, placement or visible-net rerouting. The NoC r2 fixture demonstrates this import path from the standard `agent` CLI. Repeated `operation_overlay` calls may use the same operation `id` to render multiple events from one cached Operation IR; the trace and binding file hashes must remain identical for that id.
+
+The direct-drawing frozen-overlay smoke test runs through Agent Core, including a data transfer and a state-only FIFO/Credit event, and checks that the base sheet SVG is byte-identical after both overlays:
+
+```text
+node --test tests/operation-direct.test.js
+```
 
 When an independent reviewer model is enabled, each successfully generated Operation Overlay is also sent to an image-only review context. That sandbox contains exactly `preview.png` and neutral visual questions; the reviewer receives no Circuit IR, layout, Operation IR, trace, bindings, or designer intent. A missing or non-approved Operation Overlay review prevents an otherwise eligible Agent Core run from returning `PASS`.
 

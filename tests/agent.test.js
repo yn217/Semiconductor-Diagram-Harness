@@ -82,7 +82,7 @@ test('Agent Core renders a trace overlay on the candidate after validate without
   assert.equal(JSON.parse(readFileSync(join(overlay, 'manifest.json'))).placement_recomputed, false)
   assert.equal(JSON.parse(readFileSync(join(overlay, 'manifest.json'))).selected_event_id, 'write')
   assert.ok(existsSync(join(overlay, 'overlay.png')))
-  assert.match(readFileSync(join(overlay, 'overlay.svg'), 'utf8'), /ram\.occupancy=3/)
+  assert.match(readFileSync(join(overlay, 'overlay.svg'), 'utf8'), /FIFO RAM: occupancy=3/)
 })
 
 test('DMA2 Agent Core reuses routed layout and typed operation evidence', () => {

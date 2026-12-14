@@ -59,7 +59,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /Credit wait/)
   assert.match(svg, /data-net="mode"/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="product0"/)
-  assert.match(svg, /class="op-arrow op-full-route" data-net="mode"[^>]*>[\s\S]*?<polyline data-control="1"/)
+  assert.match(svg, /class="op-arrow op-full-route" data-net="mode"[^>]*>[\s\S]*?<polyline class="op-active" data-control="1"/)
   const stateCaption = svg.match(/<g class="op-caption" data-event="e1">([\s\S]*?)<\/g>/)?.[1]
   assert.ok((stateCaption?.match(/<text /g) ?? []).length >= 4)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
@@ -103,7 +103,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   const agentResult = registry.call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'agent-replay' }, agentContext)
   assert.equal(agentResult.status, 'OK', agentResult.reason)
   assert.equal(agentResult.placement_recomputed, false)
-  assert.ok(readFileSync(agentResult.overlay_png).length > 0)
+  assert.ok(readFileSync(join(agentResult.overlay_dir, 'overlay.png')).length > 0)
   agentContext.current = { id: 'next-candidate', dir: base, status: 'RENDERED' }
   const staleValidation = registry.call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'stale-candidate' }, agentContext)
   assert.equal(staleValidation.status, 'REFUSED')
@@ -172,7 +172,7 @@ test('Agent Core Operation IR path also maps an authored NoC operation without i
   assert.ok(ir.events.every((e) => !('time' in e) && !e.resource_states?.length))
   assert.equal(readFileSync(join(nocBase, 'diagram.svg'), 'utf8'), beforeSvg)
   assert.equal(readFileSync(join(nocBase, 'layout.json'), 'utf8'), beforeLayout)
-  assert.ok(readFileSync(result.overlay_png).length > 0)
+  assert.ok(readFileSync(join(result.overlay_dir, 'overlay.png')).length > 0)
 })
 
 test('NOC5 r2 credit reference trace compiles and overlays hidden controls on its frozen auto layout', () => {
@@ -218,7 +218,7 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
     const svg = readFileSync(join(rendered.overlay_dir, 'overlay.svg'), 'utf8')
     assert.match(svg, /data-control="1" stroke-dasharray="7 5"/)
     if (id === 'credit') assert.match(svg, /data-net="cinE"/)
-    assert.ok(readFileSync(rendered.overlay_png).length > 0)
+    assert.ok(readFileSync(join(rendered.overlay_dir, 'overlay.png')).length > 0)
   }
   assert.equal(new Set(manifests.map((m) => m.base_layout_hash)).size, 1)
   assert.equal(new Set(manifests.map((m) => m.base_diagram_hash)).size, 1)

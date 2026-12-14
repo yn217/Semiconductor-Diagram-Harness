@@ -141,3 +141,45 @@ Honest caveats:
 - chan-flow right zone (was, wvs, wbsel, agd, awvd lanes) still has about 26 crossings and long detours. The compaction pass was limited to column widths and lane pitch, not a second rework.
 - Round budget: 2 of 4 used for Chan; checker 0 errors on all four sheets.
 - Not implemented: semantic readability judgement remains with the reviewer; no self-approval.
+
+## v12 page-budget redesign (top, chan-data, chan-flow)
+
+Technique entries (situation / action / effect / applies when / does not apply when). All circuit-independent.
+
+1. Page budget first
+   - Situation: sheets were drawn at 1330 x 1340 and 1330 x ~1635 units; fitted to A4 landscape (277 x 190 mm) the 12-unit text came out at 4.8 to 5.2 pt.
+   - Action: fix the canvas at 1340 x 915 before placing anything (pt = 12 * min(277/W, 190/H) * 72/25.4 = 7.03), keep title, notes and legend inside it, and design the floorplan landscape.
+   - Effect: all three sheets 7.03 pt, fitted page fill 0.996. check-direct-svg now fails below --min-pt on --page.
+   - Applies when: a sheet must be printable on one page with a minimum point size. Does not apply to sheets that are only viewed on screen, or to approved legacy sheets (declare the exception with --accept-pt=P:reason; rob stays 6.3 pt that way).
+2. Floorplan comparison by sketch
+   - Situation: the previous Chan plan was never compared with alternatives.
+   - Action: rounds/floorplan-sketch.mjs renders three structurally different plans (rows, ring, pocket) with one crude shared router; compare crossings and view the PNGs. Rows 14, ring 15, pocket 23 crossings.
+   - Effect: rows chosen (fewest crossings, short lanes); ring needs long beat lanes under the W cluster; pocket forces aw outputs across the ret-to-W lane bundle. The ret/wr to aw/W link is a K2,2 and crosses in every plan.
+   - Applies when: two groups of blocks are connected by a many-to-many bundle. Does not apply when the sketch router is too crude to rank plans that differ by a few crossings (the sketch boxes overlap; numbers are indicative only).
+3. Lane order by brute force
+   - Situation: seven parallel control lanes in one corridor crossed each other in a hand-chosen order.
+   - Action: rounds/lane-order*.mjs enumerates all orders of the lanes, counts crossings against the fixed endpoints, and keeps the minimum with the straight wires pinned.
+   - Effect: minimum 12 crossings, found rather than guessed. Applies when: at most about 8 lanes share a corridor with fixed pin rows. Not when lanes branch (multi-sink) or the corridor has bends.
+4. Off-page flag instead of an open stub
+   - Situation: selector stubs ended in open circles and the label touched the mux outline.
+   - Action: lib stub2 draws a short lead line plus a pentagon flag holding the sheet number, label above the lead line; vertical stubs get a longer lead so the flag clears the body.
+   - Effect: reads as "continues on sheet N". Applies when a net leaves the sheet. Not when the other end is on the same sheet.
+5. Label gap and forced labels
+   - Situation: with 14 px lane pitch, auto labels were attributed to the neighbouring lane.
+   - Action: labelGap [5,14]; where two wires are closer than a label is wide, force the label (AF; needed because auto-label mode ignores a forced position without the flag) to the side of its own wire away from foreign lanes.
+   - Effect: attribution errors went to zero without moving wires. Not when the wires themselves are too close: then change the lane pitch.
+6. Machine-readable legend generated from use
+   - Action: legendUsed(c, ...) builds one compact table from what the canvas actually drew (fills, path colours, dash, bus slash, flag); the checker fails an unused entry, a missing entry or a colour mismatch, and --colour-with checks that one colour means one path across the sheet set.
+   - Effect: top and both Chan sheets share one colour meaning, verified by the checker. Not when a sheet uses colour for something that is not a data path.
+7. Compaction rules used
+   - Boxes are text plus pins; no box was stretched to align a pin. A block was moved instead (rsplit y so rr is straight, ret.done moved to a T pin on the top edge, hor and rob moved down so hold and tfr are longer than 24 px).
+   - Declared omissions (mux data pins, fork, rsplit on the flow sheet) are listed on the sheet; the measure tool reads declared omitted pins so they do not count as unconnected.
+
+Metrics (before = commit before v12 / after):
+| sheet | page area | pt | empty mean | bends | crossings | straight share |
+|---|---|---|---|---|---|---|
+| top | 1782200 -> 1226100 | 4.82 -> 7.03 | 0.909 -> 0.879 | 21 -> 27 | 23 -> 25 | 0.583 -> 0.583 |
+| chan-data | 2175000 -> 1226100 | 5.2 -> 7.03 | 0.89 -> 0.869 | 15 -> 13 | 3 -> 3 | 0.652 -> 0.652 |
+| chan-flow | 2175000 -> 1226100 | 5.2 -> 7.03 | 0.836 -> 0.795 | 38 -> 37 | 26 -> 18 | 0.50 -> 0.475 |
+
+Caveats: top has slightly more bends and crossings than before (the landscape plan trades them for the page budget); box empty ratios are still near 0.8; chan-flow keeps about 12 inherent K2,2 crossings in the aw/W corridor; the "clusters elsewhere" variant (pocket) was only sketched and rejected, not refined; ring/pocket numbers come from a crude router.

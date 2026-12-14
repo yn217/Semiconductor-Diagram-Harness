@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { checkSheets } from '../scripts/check-direct-bundles.mjs'
+import { checkSheets, checkNotation } from '../scripts/check-direct-bundles.mjs'
 
 const D = 'examples/l2c-v2-r4/'
 const mod = JSON.parse(readFileSync(D + 'circuit.json', 'utf8')).modules.find(m => m.id === 'L2C2')
@@ -50,7 +50,7 @@ test('negative: wrong direction (grant declared bank to block)', () => {
 })
 
 test('negative: opposite directions drawn with the same style are rejected', () => {
-  const m = mem.replace(/ stroke-dasharray="9 5"/g, '')
+  const m = mem.replace(/ stroke-dasharray="7 4"/g, '')
   assert.ok(run(m).some(x => /not distinguishable/.test(x)))
 })
 
@@ -103,7 +103,7 @@ test('negative overview: missing tap', () => {
   assert.ok(runOv(o).some(e => /fl.*tap a\[3\]: missing/.test(e)))
 })
 test('negative overview: missing member and swapped member net', () => {
-  let o = inBus('rd', p => p.replace(/<g data-xmember="mrq" data-index="2"[^>]*\/>/, ''))
+  let o = inBus('rd', p => p.replace(/<g data-xmember="mrq" data-nrole="\w+" data-index="2"[^>]*\/>/, ''))
   assert.ok(runOv(o).some(e => /mrq\[2\] missing/.test(e)))
   o = inBus('ak', p => p.replace('data-net-id="t_b1ack"', 'data-net-id="t_b2ack"'))
   assert.ok(runOv(o).some(e => /ack\[1\].*declared from/.test(e) || /t_b2ack/.test(e)))
@@ -111,7 +111,7 @@ test('negative overview: missing member and swapped member net', () => {
 test('negative overview: reversed direction (declared dir, and trunk drawn backwards)', () => {
   let o = inBus('rd', p => p.replace('data-role="payload" data-dir="a2b"', 'data-role="payload" data-dir="b2a"'))
   assert.ok(runOv(o).some(e => /declared b2a.*opposite direction/.test(e)))
-  o = inBus('rd', p => p.replace(/(<polyline class="trunk" points=")([^"]*)(" fill="none" stroke="#8e44ad" stroke-width="3.4")/, (m, a, pts, c) => a + pts.split(' ').reverse().join(' ') + c))
+  o = inBus('rd', p => p.replace(/(<polyline class="trunk" points=")([^"]*)(" fill="none" stroke="#8e44ad" stroke-width="6.5")/, (m, a, pts, c) => a + pts.split(' ').reverse().join(' ') + c))
   const e = runOv(o); assert.ok(e.some(x => /trunk has no arrowhead at its flow end|does not run from the source taps/.test(x)), e.join('\n'))
 })
 test('negative overview: reversed stub (arrowhead at the wrong end)', () => {
@@ -119,12 +119,12 @@ test('negative overview: reversed stub (arrowhead at the wrong end)', () => {
   assert.ok(runOv(o).some(e => /ak.*tap a\[0\]/.test(e)))
 })
 test('negative overview: payload must be the dominant stroke (companion thicker; widest member on the companion line)', () => {
-  let o = inBus('rq', p => p.replace(/stroke="#1f5fa8" stroke-width="1.5"/, 'stroke="#1f5fa8" stroke-width="4.5"'))
-  assert.ok(runOv(o).some(e => /rq.*payload stroke \(3.4\) must be thicker than companion stroke \(4.5\)/.test(e)))
+  let o = inBus('rq', p => p.replace(/stroke="#1f5fa8" stroke-width="1.5"/, 'stroke="#1f5fa8" stroke-width="7.5"'))
+  assert.ok(runOv(o).some(e => /rq.*payload stroke \(6.5\) must be thicker than companion stroke \(7.5\)/.test(e)))
   o = inBus('rq', p => p.replace('data-role="payload"', 'data-role="TMP"').replace('data-role="companion"', 'data-role="payload"').replace('data-role="TMP"', 'data-role="companion"'))
   assert.ok(runOv(o).some(e => /widest member \(200 bit\) is on a companion line|must be thicker/.test(e)))
-  o = inBus('rq', p => p.replace(/data-size="7"/g, 'data-size="14"'))
-  assert.ok(runOv(o).some(e => /payload arrowhead \(11\) must be larger than companion arrowhead \(14\)/.test(e)))
+  o = inBus('rq', p => p.replace(/data-size="7"/g, 'data-size="17"'))
+  assert.ok(runOv(o).some(e => /payload arrowhead \(15\) must be larger than companion arrowhead \(17\)/.test(e)))
 })
 test('negative overview: wrong width and width label', () => {
   let o = inBus('wb', p => p.replace('data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="560"', 'data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="56"'))
@@ -151,4 +151,62 @@ test('negative overview: bus width label must say N independent nets x width ("4
   assert.ok(runOv(o).some(e => /width label of req says 3 x 200, IR gives 4 x 200/.test(e)))
   o = inBus('rq', p => p.replace('>req 4 x 200<', '>req 200<'))
   assert.ok(runOv(o).some(e => /must read "N x W"/.test(e)))
+})
+
+// ---- shared notation across sheets (checkNotation)
+const nerr = (a = front, b = mem, c = ov) => checkNotation([a, b, c])
+test('positive notation: front, mem and overview agree on style and legends', () => { assert.deepEqual(nerr(), []) })
+test('negative notation: payload drawn dashed', () => {
+  const m = mem.replace(/(<g data-net="t_b0mwb"[^>]*><polyline class="wire"[^>]*?)(\/>)/, '$1 stroke-dasharray="9 5"$2')
+  assert.notEqual(m, mem); assert.ok(nerr(front, m).some(e => /t_b0mwb is payload but drawn dashed/.test(e)))
+})
+test('negative notation: a net has another colour on another sheet', () => {
+  const f = front.replace(/(<g data-net="t_b1req"[^>]*><polyline class="wire"[^>]*stroke=")#1f5fa8/, '$1#2a8a4a')
+  assert.notEqual(f, front); assert.ok(nerr(f).some(e => /net t_b1req is drawn differently/.test(e)))
+})
+test('negative notation: back handshake drawn solid', () => {
+  const f = front.replace(/(<g data-net="t_b0full"[^>]*><polyline class="wire"[^>]*?) stroke-dasharray="[^"]*"/, '$1')
+  assert.notEqual(f, front); assert.ok(nerr(f).some(e => /t_b0full is a back handshake but not dashed/.test(e)))
+})
+test('negative notation: legend lies about the payload style or lacks an interface', () => {
+  let f = front.replace('<g data-legend-role="payload"><line ', '<g data-legend-role="payload"><line stroke-dasharray="7 4" ')
+  assert.ok(nerr(f).some(e => /legend shows role "payload" dashed/.test(e)))
+  f = front.replace(/<g data-legend-iface="rsp"[^>]*><line [^>]*\/><\/g>/, '')
+  assert.ok(nerr(f).some(e => /interface rsp is drawn but has no legend entry|legend entry/.test(e)))
+  f = front.replace(/<g data-legend-role="valid">/, '<g data-legend-role="TMP">')
+  assert.ok(nerr(f).some(e => /role "valid" is drawn but has no legend entry/.test(e)))
+})
+test('negative notation: group frame with a dashed outline', () => {
+  const f = front.replace('class="group-frame"', 'class="group-frame" stroke-dasharray="7 5"')
+  assert.ok(nerr(f).some(e => /group frame has an outline or dash/.test(e)))
+})
+
+// ---- text collisions (checkText) ----
+import { checkText } from '../scripts/check-direct-bundles.mjs'
+const tx = (svg, s) => checkText(svg.replace('</svg>', s + '</svg>'), 't')
+test('text: current front/mem sheets have no text collisions', () => {
+  assert.deepEqual(checkText(front, 'front'), [])
+  assert.deepEqual(checkText(mem, 'mem'), [])
+})
+test('negative text: text on a box outline is reported', () => {
+  const [x, y] = /data-inst="b0" data-symbol="[a-z]+" data-bbox="([\d.]+),([\d.]+)/.exec(mem).slice(1).map(Number)
+  assert.ok(tx(mem, `<text x="${x + 20}" y="${y + 4}" font-size="12" text-anchor="start">edge</text>`).some(e => /touches the outline of box b0/.test(e)))
+})
+test('negative text: two overlapping texts are reported', () => {
+  assert.ok(tx(mem, '<text x="400" y="30" font-size="12">abcdef</text><text x="410" y="33" font-size="12">xyzxyz</text>').some(e => /overlaps text/.test(e)))
+})
+test('negative text: text straddling a panel edge is reported', () => {
+  assert.ok(tx(mem, '<text x="600" y="300" font-size="12" text-anchor="start">straddles_panel_edge</text>').some(e => /group-frame/.test(e)))
+})
+test('negative text: text over a FIFO cell glyph is reported', () => {
+  const m = /<g data-inst="[^"]+" data-symbol="fifo"[^>]*>(?:<rect[^>]*>)<rect x="([\d.]+)" y="([\d.]+)"/.exec(front)
+  assert.ok(m, 'fifo cell not found')
+  assert.ok(tx(front, `<text x="${+m[1] + 2}" y="${+m[2] + 7}" font-size="12" text-anchor="start">cc</text>`).some(e => /FIFO cell/.test(e)))
+})
+test('text: sheets without the notation marker are not checked', () => {
+  assert.deepEqual(checkText(mem.replace(' data-notation="v1"', '').replace('</svg>', '<text x="30" y="170" font-size="12">edge edge edge</text></svg>'), 'x'), [])
+})
+test('text: a text inside a box, clear of its border, is accepted', () => {
+  const [x, y] = /data-inst="b0" data-symbol="[a-z]+" data-bbox="([\d.]+),([\d.]+)/.exec(mem).slice(1).map(Number)
+  assert.ok(!tx(mem, `<text x="${x + 8}" y="${y + 16}" font-size="12" text-anchor="start">ok</text>`).some(e => /"ok"/.test(e)))
 })

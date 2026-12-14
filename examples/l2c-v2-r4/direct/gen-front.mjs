@@ -1,143 +1,102 @@
-// Direct drawing of L2C2 top level (concept 2: banks in a row, front shared blocks above,
-// memory-side shared blocks below). Coordinates are chosen here by hand; nets are taken from the IR
-// only to look up ids/widths/endpoints (so every drawn wire carries the IR net id).
-import { Scene, Router, save, loadIR, C } from './lib.mjs'
+// Sheet 1/2 (front side), floorplan v2 (round 7): requesters -> dispatch -> banks (one row per bank) -> response arbiter -> response FIFOs.
+// Floorplan decision: the four banks are a column; the dispatch pins req[k] / busy[k] and the response arbiter pins rsp[k], e[k], g[k] sit at the
+// y of bank k, so every one of the 4 x 5 bank nets is one straight horizontal wire and nothing crosses. Notation: notation.mjs (shared by all sheets).
+import { Scene, save, loadIR, C } from './lib.mjs'
+import { wireOpts, groupFrame, title, legend, markNotation } from './notation.mjs'
 import { fileURLToPath } from 'node:url'
 const dir = fileURLToPath(new URL('.', import.meta.url))
 const ir = loadIR(dir + '../circuit.json', 'L2C2')
 const net = {}; for (const n of ir.nets) net[n.id] = n
-const S = new Scene(2560, 900)
+const S = new Scene(1340, 930)
 const key = e => (e.instance_id || 'TOP') + '.' + e.port_id
-
-// ---- banks ----
-const BX = j => 650 + 324 * j, BY = 564, BW = 240, BH = 84
-const topP = [['req', 24, 'in'], ['full', 72, 'out'], ['rsp', 120, 'out'], ['rspe', 168, 'out'], ['rsp_gnt', 216, 'in']]
-const botP0 = ['mrq', 'mrqe', 'rd_gnt', 'mwb', 'mwbv', 'wb_gnt', 'fill', 'fillv', 'fqfull', 'ack']
-const botDir = { mrq: 'out', mrqe: 'out', rd_gnt: 'in', mwb: 'out', mwbv: 'out', wb_gnt: 'in', fill: 'in', fillv: 'in', fqfull: 'out', ack: 'in' }
-const bx = (j, o) => BX(j) + o
+const BT = k => 112 + 104 * k, BH = 90, DT = 98, DB = 578
+const DX = 410, DW = 110, BX = DX + DW + 70, BW = 176, RX = BX + BW + 90, RW = 120, FX = RX + RW + 42, FW = 140, PX = FX + FW + 112
+const topPort = (id, x, y, dir, side, ctl) => { S.port('TOP.' + id, x, y, side, dir, false, { ctl }); S.text(side === 'L' ? x - 6 : x + 8, y + 4, id, { size: 13, anchor: side === 'L' ? 'end' : 'start', fill: '#222', weight: 'bold' }) }
 for (let j = 0; j < 4; j++) {
-  S.inst('b' + j, 'module', 'box', BX(j), BY, BW, BH, ['Bank ' + j, '32 KiB, 2-way', 'MSHR 8, WB 4'], { fill: C.bank, ty: BY + 56 })
-  for (const [p, o, d] of topP) { S.port(`b${j}.${p}`, bx(j, o), BY, 'T', d, p, { ctl: p !== 'req' && p !== 'rsp' }) }
+  S.inst('b' + j, 'module', 'box', BX, BT(j), BW, BH, ['Bank ' + j, '32 KiB, 2-way'], { fill: C.bank, ty: BT(j) + 36 })
+  S.port(`b${j}.req`, BX, BT(j) + 24, 'L', 'in', 'req'); S.port(`b${j}.full`, BX, BT(j) + 64, 'L', 'out', 'full', { ctl: true })
+  S.port(`b${j}.rsp`, BX + BW, BT(j) + 18, 'R', 'out', 'rsp'); S.port(`b${j}.rspe`, BX + BW, BT(j) + 44, 'R', 'out', 'rspe', { ctl: true }); S.port(`b${j}.rsp_gnt`, BX + BW, BT(j) + 70, 'R', 'in', 'rsp_gnt', { ctl: true })
 }
-
-// ---- front-left: requesters ----
-const topPort = (id, x, y, dir, lx, anchor, ctl) => { S.port('TOP.' + id, x, y, x < 100 ? 'L' : 'R', dir, false, { ctl }); S.text(lx, x < 100 ? y - 6 : y - 14, id, { size: 13, anchor, fill: '#222', weight: 'bold' }) }
+S.inst('issue', 'switch', 'arb', DX, DT, DW, DB - DT, ['Dispatch', '2 to 4, RR'], { ty: 316 })
 for (const r of [0, 1]) {
-  const o = r * 230
-  topPort('req' + r, 40, 110 + o, 'in', 8, 'start')
-  topPort('req' + r + '_v', 40, 132 + o, 'in', 8, 'start', true)
-  topPort('req' + r + '_rdy', 40, r ? 290 : 190, 'out', 8, 'start', true)
-  S.inst('rq' + r, 'fifo', 'fifo', 100, 90 + o, 150, 62, ['Req FIFO ' + r, '4 x 200'], { ty: 110 + o })
-  S.port(`rq${r}.in`, 100, 110 + o, 'L', 'in', 'in')
-  S.port(`rq${r}.push`, 100, 132 + o, 'L', 'in', 'push', { ctl: true })
-  S.port(`rq${r}.pop`, 140, r ? 152 + o : 90, r ? 'B' : 'T', 'in', false, { ctl: true })
-  S.port(`rq${r}.out`, 250, 110 + o, 'R', 'out', 'out')
-  S.port(`rq${r}.empty`, 250, 134 + o, 'R', 'out', 'empty', { ctl: true })
-  S.port(`rq${r}.full`, 140, r ? 90 + o : 152, r ? 'T' : 'B', 'out', false, { ctl: true })
-  const ry = r ? 275 : 175
-  S.inst('rdy' + r, 'compute', 'inv', 90, ry, 50, 30, [], { flip: true })
-  S.text(92, ry + (r ? -8 : 48), 'Ready = NOT full', { size: 12, fill: '#444', anchor: 'start' })
-  S.port(`rdy${r}.a`, 140, ry + 15, 'R', 'in', false, { ctl: true })
-  S.port(`rdy${r}.y`, 90, ry + 15, 'L', 'out', false, { ctl: true })
-  S.inst('bs' + r, 'compute', 'box', 310, 150 + o, 100, 40, ['Bank select', 'PA[7:6]'], { size: 13, lh: 15 })
-  S.port(`bs${r}.req`, 310, 170 + o, 'L', 'in', false)
-  S.port(`bs${r}.sel`, 410, 170 + o, 'R', 'out', false, { ctl: true })
+  const o = r * 250, y = 132 + o
+  topPort('req' + r, 74, y, 'in', 'L'); topPort('req' + r + '_v', 74, y + 22, 'in', 'L', true); topPort('req' + r + '_rdy', 74, y + 68, 'out', 'L', true)
+  S.inst('rq' + r, 'fifo', 'fifo', 140, y - 40, 120, 90, ['Req FIFO ' + r, '4 x 200'], { ty: y - 23, lh: 16, size: 14, cells: [46, 96, 58] })
+  S.port(`rq${r}.in`, 140, y, 'L', 'in', 'in'); S.port(`rq${r}.push`, 140, y + 22, 'L', 'in', 'push', { ctl: true })
+  S.port(`rq${r}.out`, 260, y, 'R', 'out', 'out')
+  S.port(`rq${r}.full`, 164, y + 50, 'B', 'out', 'full', { ctl: true }); S.port(`rq${r}.pop`, 202, y + 50, 'B', 'in', 'pop', { ctl: true }); S.port(`rq${r}.empty`, 238, y + 50, 'B', 'out', 'empty', { ctl: true })
+  S.inst('rdy' + r, 'compute', 'inv', 112, y + 55, 40, 26, [], { flip: true })
+  S.port(`rdy${r}.a`, 152, y + 68, 'R', 'in', false, { ctl: true }); S.port(`rdy${r}.y`, 112, y + 68, 'L', 'out', false, { ctl: true })
+  S.text(138, y + 96, 'NOT full', { size: 12, fill: '#444' })
+  S.inst('bs' + r, 'compute', 'box', 304, y + 62, 84, 40, ['Bank select', 'PA[7:6]'], { size: 12, lh: 15 })
+  S.port(`bs${r}.req`, 304, y + 82, 'L', 'in', false); S.port(`bs${r}.sel`, 388, y + 82, 'R', 'out', false, { ctl: true })
+  S.port(`issue.in${r}`, DX, y, 'L', 'in', 'in' + r); S.port(`issue.sel${r}`, DX, y + 82, 'L', 'in', 'sel' + r, { ctl: true })
+  S.port(`issue.e${r}`, DX, y + 120, 'L', 'in', 'e' + r, { ctl: true }); S.port(`issue.pop${r}`, DX, y + 158, 'L', 'out', 'pop' + r, { ctl: true })
 }
-// issue
-S.inst('issue', 'switch', 'arb', 470, 90, 150, 360, ['Bank dispatch', '2 x 4, RR', 'per bank'], { ty: 270 })
-const iss = (p, y, dir, ctl = true) => S.port('issue.' + p, 470, y, 'L', dir, p, { ctl })
-iss('in0', 110, 'in', false); iss('e0', 134, 'in'); iss('sel0', 170, 'in')
-iss('in1', 340, 'in', false); iss('e1', 364, 'in'); iss('sel1', 400, 'in')
-S.port('issue.pop0', 500, 90, 'T', 'out', false, { ctl: true })
-S.port('issue.pop1', 490, 450, 'B', 'out', false, { ctl: true })
-;[0, 1, 2, 3].forEach(j => { S.port('issue.busy' + j, 525 + 22 * j, 450, 'B', 'in', false, { ctl: true }); S.vlab(525 + 22 * j + 4, 442, 'busy' + j, 11) })
-const ISSY = { 3: 120, 2: 200, 1: 280, 0: 360 }
-;[0, 1, 2, 3].forEach(j => { S.port('issue.req' + j, 620, ISSY[j], 'R', 'out', 'req' + j, { }) })
-
-// ---- front-right: response ----
-S.inst('reply', 'switch', 'arb', 1900, 90, 160, 320, ['Response', 'arbiter', '4 x 2, RR'], { ty: 250 })
-for (let j = 0; j < 4; j++) {
-  ;[['rsp', 'in', false], ['e', 'in', true], ['g', 'out', true]].forEach(([p, d, c], i) => S.port(`reply.${p === 'rsp' ? 'rsp' + j : p + j}`, 1900, 115 + 24 * (3 * j + i), 'L', d, (p === 'rsp' ? 'rsp' : p) + j, { ctl: c, size: 11 }))
-}
+for (let j = 0; j < 4; j++) { S.port(`issue.req${j}`, DX + DW, BT(j) + 24, 'R', 'out', 'req' + j); S.port(`issue.busy${j}`, DX + DW, BT(j) + 64, 'R', 'in', 'busy' + j, { ctl: true }) }
+S.inst('reply', 'switch', 'arb', RX, DT, RW, DB - DT, ['Response', '4 to 2, RR'], { ty: 316 })
+for (let j = 0; j < 4; j++) { S.port(`reply.rsp${j}`, RX, BT(j) + 18, 'L', 'in', 'rsp' + j); S.port(`reply.e${j}`, RX, BT(j) + 44, 'L', 'in', 'e' + j, { ctl: true }); S.port(`reply.g${j}`, RX, BT(j) + 70, 'L', 'out', 'g' + j, { ctl: true }) }
 for (let r = 0; r < 2; r++) {
-  const o = r * 160, y0 = 115 + o
-  S.port(`reply.out${r}`, 2060, y0, 'R', 'out', 'out' + r, { size: 11 })
-  S.port(`reply.push${r}`, 2060, y0 + 24, 'R', 'out', 'push' + r, { ctl: true, size: 11 })
-  S.port(`reply.f${r}`, 2060, y0 + 48, 'R', 'in', 'f' + r, { ctl: true, size: 11 })
-  S.inst('rs' + r, 'fifo', 'fifo', 2110, 90 + o, 150, 90, ['Rsp FIFO ' + r, '4 x 144'], { ty: 110 + o })
-  S.port(`rs${r}.in`, 2110, y0, 'L', 'in', 'in', { size: 11 })
-  S.port(`rs${r}.push`, 2110, y0 + 24, 'L', 'in', 'push', { ctl: true, size: 11 })
-  S.port(`rs${r}.full`, 2110, y0 + 48, 'L', 'out', 'full', { ctl: true, size: 11 })
-  S.port(`rs${r}.pop`, 2185, 90 + o, 'T', 'in', false, { ctl: true })
-  S.port(`rs${r}.out`, 2260, y0, 'R', 'out', 'out', { size: 11 })
-  S.port(`rs${r}.empty`, 2260, y0 + 36, 'R', 'out', 'empty', { ctl: true, size: 11 })
-  S.inst('rsv' + r, 'compute', 'inv', 2290, 160 + o + 0, 50, 26, [])
-  S.text(2300, 205 + o, 'Valid = NOT empty', { size: 12, fill: '#444' })
-  S.port(`rsv${r}.a`, 2290, 173 + o, 'L', 'in', false, { ctl: true })
-  S.port(`rsv${r}.y`, 2340, 173 + o, 'R', 'out', false, { ctl: true })
-  topPort('rsp' + r, 2420, y0, 'out', 2430, 'start')
-  topPort('rsp' + r + '_v', 2420, 173 + o, 'out', 2430, 'start', true)
-  topPort('rsp' + r + '_rdy', 2420, r ? 225 : 60, 'in', 2430, 'start', true)
+  const o = r * 250, y = 132 + o
+  S.port(`reply.out${r}`, RX + RW, y, 'R', 'out', 'out' + r); S.port(`reply.push${r}`, RX + RW, y + 22, 'R', 'out', 'push' + r, { ctl: true }); S.port(`reply.f${r}`, RX + RW, y + 44, 'R', 'in', 'f' + r, { ctl: true })
+  S.inst('rs' + r, 'fifo', 'fifo', FX, y - 34, FW, 100, ['Rsp FIFO ' + r, '4 x 144'], { ty: y + 3, lh: 16, size: 14, cells: [50, 100, 60] })
+  S.port(`rs${r}.in`, FX, y, 'L', 'in', 'in'); S.port(`rs${r}.push`, FX, y + 22, 'L', 'in', 'push', { ctl: true }); S.port(`rs${r}.full`, FX, y + 44, 'L', 'out', 'full', { ctl: true })
+  S.port(`rs${r}.pop`, FX + FW - 26, y - 34, 'T', 'in', 'pop', { ctl: true })
+  S.port(`rs${r}.out`, FX + FW, y, 'R', 'out', 'out'); S.port(`rs${r}.empty`, FX + FW, y + 44, 'R', 'out', 'empty', { ctl: true })
+  S.inst('rsv' + r, 'compute', 'inv', FX + FW + 22, y + 31, 40, 26, [])
+  S.port(`rsv${r}.a`, FX + FW + 22, y + 44, 'L', 'in', false, { ctl: true }); S.port(`rsv${r}.y`, FX + FW + 62, y + 44, 'R', 'out', false, { ctl: true })
+  S.text(FX + FW + 42, y + 74, 'NOT empty', { size: 12, fill: '#444' })
+  topPort('rsp' + r, PX, y, 'out', 'R'); topPort('rsp' + r + '_v', PX, y + 44, 'out', 'R', true); topPort('rsp' + r + '_rdy', PX, y - 46, 'in', 'R', true)
 }
-
-// ---- RR pointer registers (next to their arbiters, short straight wires) ----
-const rp = (id, x, y, w, h) => S.inst(id, 'register', 'register', x, y, w, h, [id === 'rp_issue' ? 'RR' : 'RR pointer'], { size: 13, ty: y + h / 2 - 4 })
-rp('rp_issue', 640, 132, 66, 52)
-S.port('issue.nptr', 620, 142, 'R', 'out', false, { ctl: true }); S.port('issue.fire', 620, 160, 'R', 'out', false, { ctl: true }); S.port('issue.ptr', 620, 178, 'R', 'in', false, { ctl: true })
-S.port('rp_issue.d', 640, 142, 'L', 'in', false, { ctl: true }); S.port('rp_issue.en', 640, 160, 'L', 'in', false, { ctl: true }); S.port('rp_issue.q', 640, 178, 'L', 'out', false, { ctl: true })
-rp('rp_reply', 1900, 470, 150, 50)
-;[['nptr', 1920, 'out', 'd', 'in'], ['fire', 1960, 'out', 'en', 'in'], ['ptr', 2000, 'in', 'q', 'out']].forEach(([a, x, d1, b, d2]) => { S.port('reply.' + a, x, 410, 'B', d1, false, { ctl: true }); S.port('rp_reply.' + b, x, 470, 'T', d2, false, { ctl: true }) })
-// ---- wires ----
+const RRY = 620
+const rr = (id, x) => { S.inst(id, 'register', 'register', x, RRY, 110, 52, ['RR pointer'], { size: 13, ty: RRY + 30 }) }
+rr('rp_issue', DX); rr('rp_reply', RX)
+;[['issue', DX, 'rp_issue'], ['reply', RX, 'rp_reply']].forEach(([a, x, b]) => [['nptr', 18, 'out', 'd', 'in'], ['fire', 55, 'out', 'en', 'in'], ['ptr', 94, 'in', 'q', 'out']].forEach(([p, ox, d1, q, d2]) => { S.port(`${a}.${p}`, x + ox, DB, 'B', d1, p, { ctl: true }); S.port(`${b}.${q}`, x + ox, RRY, 'T', d2, q, { ctl: true }) }))
 const done = new Set()
-const colOf = id => {
-  if (/^t_b\dreq$/.test(id)) return '#1f5fa8'
-  if (/^t_b\d(rsp|rse|rsg)$/.test(id)) return '#2a8a4a'
-  if (/^t_b\dfull$/.test(id)) return '#666666'
-  if (/^t_b\d(mrq|mre|rdg)$/.test(id) || /^t_memrd/.test(id)) return '#8e44ad'
-  if (/^t_b\d(mwb|mwv|wbg)$/.test(id) || /^t_memwr/.test(id)) return '#c0392b'
-  if (/^t_b\d(fill|fv|fqf)$/.test(id) || /^t_memfill/.test(id)) return '#0e8a8a'
-  if (/^t_b\dack$/.test(id) || /^t_memack/.test(id)) return '#d17b00'
-  return null
-}
-const W = (id, sinks, o = {}) => { o = { col: colOf(id) || undefined, ...o }; done.add(id); const n = net[id]; if (!n) throw new Error('net ' + id); S.wire(id, n.payload_width_bits, key(n.source), sinks.map(s => (typeof s === 'string' ? { to: s } : s)), o) }
-const sinkKeys = id => net[id].sinks.map(key)
+const W = (id, sinks, o = {}) => { done.add(id); const n = net[id]; S.wire(id, n.payload_width_bits, key(n.source), sinks.map(s => (typeof s === 'string' ? { to: s } : s)), wireOpts(id, n.payload_width_bits, o)) }
+const gx1 = DX + DW + 36, gx2 = RX - 40, fx = RX + RW + 23
 for (const r of [0, 1]) {
-  const o = r * 230
-  W('t_req' + r, [{ to: `rq${r}.in` }], { labelAt: [76, 105 + o] })
-  W('t_reqv' + r, [{ to: `rq${r}.push` }], { labelAt: [76, 127 + o] })
-  W('t_full' + r, [{ to: `rdy${r}.a` }])
-  W('t_rdy' + r, [{ to: `TOP.req${r}_rdy` }], { labelAt: [58, (r ? 290 : 190) + 15] })
-  W('t_q' + r, [{ to: `issue.in${r}` }, { to: `bs${r}.req`, mode: 'H', lane: 280 }])
-  W('t_qe' + r, [{ to: `issue.e${r}` }])
-  W('t_sel' + r, [{ to: `issue.sel${r}` }])
-  W('t_rrdy' + r, [{ to: `rs${r}.pop`, mode: 'HV' }])
-  W('t_o' + r, [{ to: `rs${r}.in` }])
-  W('t_push' + r, [{ to: `rs${r}.push` }])
-  W('t_rsf' + r, [{ to: `reply.f${r}` }])
-  W('t_rsp' + r, [{ to: `TOP.rsp${r}` }])
-  W('t_rse' + r, [{ to: `rsv${r}.a`, mode: 'H', lane: 2275 }])
-  W('t_rspv' + r, [{ to: `TOP.rsp${r}_v` }])
+  const o = r * 250, y = 132 + o
+  W('t_req' + r, [{ to: `rq${r}.in` }], { labelAt: [91, y - 5] })
+  W('t_reqv' + r, [{ to: `rq${r}.push` }], { labelAt: [91, y + 17] })
+  W('t_full' + r, [{ to: `rdy${r}.a`, via: [[164, y + 68]] }], { labelAt: [168, y + 64, 'start'] })
+  W('t_rdy' + r, [{ to: `TOP.req${r}_rdy` }], { labelAt: [93, y + 63, 'middle'] })
+  W('t_q' + r, [{ to: `issue.in${r}` }, { to: `bs${r}.req`, via: [[280, y], [280, y + 82]] }], { labelAt: [276, y - 5] })
+  W('t_qe' + r, [{ to: `issue.e${r}`, via: [[238, y + 120]] }], { labelAt: [330, y + 115] })
+  W('t_sel' + r, [{ to: `issue.sel${r}` }], { labelAt: [399, y + 77] })
+  W('t_pop' + r, [{ to: `rq${r}.pop`, via: [[202, y + 158]] }], { labelAt: [330, y + 153] })
+  W('t_o' + r, [{ to: `rs${r}.in` }], { labelAt: [fx, y - 5] })
+  W('t_push' + r, [{ to: `rs${r}.push` }], { labelAt: [fx, y + 17] })
+  W('t_rsf' + r, [{ to: `reply.f${r}` }], { labelAt: [fx, y + 39] })
+  W('t_rsp' + r, [{ to: `TOP.rsp${r}` }], { labelAt: [FX + FW + 60, y - 5] })
+  W('t_rse' + r, [{ to: `rsv${r}.a` }], { labelAt: [FX + FW + 11, y + 39] })
+  W('t_rspv' + r, [{ to: `TOP.rsp${r}_v` }], { labelAt: [PX - 14, y + 39] })
+  W('t_rrdy' + r, [{ to: `rs${r}.pop`, mode: 'HV' }], { labelAt: [PX - 40, y - 51] })
 }
-W('t_pop0', [{ to: 'rq0.pop', mode: 'V', lane: 60 }])
-W('t_pop1', [{ to: 'rq1.pop', mode: 'V', lane: 470 }])
-// bank front nets
 for (let j = 0; j < 4; j++) {
-  W(`t_b${j}req`, [{ to: `b${j}.req`, mode: 'HV' }])
-  W(`t_b${j}full`, [{ to: `issue.busy${j}`, mode: 'V', lane: 480 + 14 * j }])
-  W(`t_b${j}rsp`, [{ to: `reply.rsp${j}`, mode: 'VH' }])
-  W(`t_b${j}rse`, [{ to: `reply.e${j}`, mode: 'VH' }])
-  W(`t_b${j}rsg`, [{ to: `b${j}.rsp_gnt`, mode: 'HV' }])
+  W(`t_b${j}req`, [{ to: `b${j}.req` }], { labelAt: [gx1 + 4, BT(j) + 19] })
+  W(`t_b${j}full`, [{ to: `issue.busy${j}` }], { labelAt: [gx1 + 4, BT(j) + 59] })
+  W(`t_b${j}rsp`, [{ to: `reply.rsp${j}` }], { labelAt: [gx2 + 4, BT(j) + 13] })
+  W(`t_b${j}rse`, [{ to: `reply.e${j}` }], { labelAt: [gx2 + 4, BT(j) + 39] })
+  W(`t_b${j}rsg`, [{ to: `b${j}.rsp_gnt` }], { labelAt: [gx2 + 4, BT(j) + 65] })
 }
 for (const [a, b] of [['t_isn', 'rp_issue.d'], ['t_ise', 'rp_issue.en'], ['t_isp', 'issue.ptr'], ['t_rpn', 'rp_reply.d'], ['t_rpe', 'rp_reply.en'], ['t_rpp', 'reply.ptr']]) W(a, [{ to: b }])
-// issue.pop etc. ports named in IR
-// ---- groups, bundles, notes ----
-S.group('Admission', 78, 70, 582, 430, ['rq0', 'rq1', 'rdy0', 'rdy1', 'bs0', 'bs1', 'issue'])
-S.group('Response egress', 1880, 70, 500, 360, ['reply', 'rs0', 'rs1', 'rsv0', 'rsv1'], true)
-S.text(1200, 36, 'L2C2 sheet 1/2: requesters, dispatch, 4 banks (front side), responses', { size: 22, weight: 'bold' })
-S.text(60, 740, 'Reading guide', { size: 15, weight: 'bold', anchor: 'start' })
-const note = (y, t) => S.text(60, y, t, { size: 13, anchor: 'start', fill: '#333' })
-note(762, 'Sheet 1 of 2 (front side). Sheet 2 (mem.svg) holds the memory side as four channel panels (read, write-back, fill, ack): Mem read/write arbiters, Fill and Ack demux, RR pointers, and the 40 per-bank memory nets (mrq, mrqe, rd_gnt, mwb, mwbv, wb_gnt, fill, fillv, fqfull, ack). Banks are drawn on both sheets with the pins that belong to that sheet.')
-note(782, 'Colors: blue request, green response, grey bank-busy. Thick = data bus (bits annotated); thin = 1-bit control. Bank k uses only its own nets; the four banks are the same module (Bank2, see bank.svg).')
-note(802, 'Head-of-line blocking: a requester queue pops in order, so a head request to a busy bank blocks younger requests (accepted). rsp_rdy must be drained independent of req_rdy. RR pointers load only when a grant is taken. Not modelled: memory READY, errors, coherence.')
+// ---- frames, title, legend, notes ----
+groupFrame(S, 'Admission', 108, 62, 480, 650, ['rq0', 'rq1', 'rdy0', 'rdy1', 'bs0', 'bs1', 'issue', 'rp_issue'])
+groupFrame(S, 'Response egress', RX - 20, 62, PX - 8 - RX + 20, 650, ['reply', 'rs0', 'rs1', 'rsv0', 'rsv1', 'rp_reply'], true)
+title(S, 'L2C2 sheet 1/2: requesters, dispatch, 4 banks (front side), responses', 'Memory side (read/write arbiters, fill/ack demux, per-bank memory nets): mem.svg. Bank internals: bank.svg. Overview: overview.svg.')
+const LH = legend(S, 20, 730, 628, { roles: ['payload', 'valid', 'back'], ifaces: ['rq', 'rsp', 'fe'], symbols: ['inv', 'fifo', 'rr'] })
+const note = (y, t, b) => S.text(690, y, t, { size: 13, anchor: 'start', fill: '#333', weight: b ? 'bold' : 'normal' })
+note(746, 'Reading guide', true)
+note(768, 'Each bank is one row: dispatch req[k] / busy[k] and arbiter rsp[k], e[k], g[k]', 0)
+note(786, 'sit at the height of bank k, so every bank wire is straight. Widths in bits.', 0)
+note(808, 'busy[k] = bank k full (dashed, back to dispatch). Ready = NOT full, valid = NOT empty.', 0)
+note(830, 'RR pointers: nptr = next pointer, fire = grant taken, ptr = current pointer;', 0)
+note(848, 'the register loads nptr only when fire is high. A requester queue pops in order,', 0)
+note(866, 'so a busy head blocks younger requests (head-of-line, accepted).', 0)
+note(888, 'Not modelled: memory READY, errors, coherence.', 0)
+S.H = 730 + LH + 12
+S.W = PX + 78
+markNotation(S)
 save(S, dir, 'front')
-console.log('drawn nets', done.size, 'of', ir.nets.length)
+console.log('drawn nets', done.size, 'of', ir.nets.length, 'height', S.H)

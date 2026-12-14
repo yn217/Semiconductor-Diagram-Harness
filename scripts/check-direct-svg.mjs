@@ -4,6 +4,15 @@
 //   One module may be drawn on several sheets (comma separated, or repeated svg arguments before circuit.json).
 //   Geometry checks run on every sheet; coverage (every net / instance drawn or declared omitted) uses the UNION of the sheets.
 //   --min-lane=N : minimum spacing (px) between parallel wire segments of different nets (default 14).
+//   --page=WxH   : target page in mm (default 277x190 = printable A4 landscape). Each sheet is fitted to it (uniform scale, whole sheet
+//                  including title/notes/legend); the effective size of the smallest text is reported per sheet.
+//   --min-pt=N   : minimum effective text size in pt on the target page (default 7). A sheet below it is an ERROR.
+//   --accept-pt=P:reason : declared exception: a sheet whose effective size is below --min-pt but at least P pt passes with a WARNING
+//                  (never silent). Below P it is an error again.
+//   --colour-with=a.svg,b.svg : further sheets (other modules) whose colour meaning must agree with this set (path -> colour, one to one).
+//   Legend (optional but checked when present): <g class="legend"> with <g class="legend-entry" data-kind="fill|path|dash|wide|stub" data-fill|data-stroke|data-path>.
+//     Every legend entry must be drawn on this sheet, every drawn fill / path colour / dash / wide / stub style must have an entry,
+//     and a path entry must carry the colour the nets of that path are drawn with (net groups carry data-path).
 //
 // SVG conventions the drawing must follow (generic, not circuit specific):
 //   <g data-inst="id" data-symbol="module|mux|demux|arbiter|fifo|memory|compute|control" data-bbox="x,y,w,h"> ...instance symbol and its texts...
@@ -31,10 +40,18 @@
 import { readFileSync } from 'node:fs'
 
 const args = process.argv.slice(2)
-let minLane = 14
+let minLane = 14, pageW = 277, pageH = 190, minPt = 7, acceptPt = null, acceptWhy = '', colourWith = []
 const pos = []
-for (const a of args) { const m = a.match(/^--min-lane=(\d+(?:\.\d+)?)$/); if (m) minLane = +m[1]; else pos.push(a) }
-if (pos.length < 3) { console.error('usage: check-direct-svg.mjs <svg[,svg...]> <circuit.json> <ModuleId> [--min-lane=N]'); process.exit(2) }
+for (const a of args) {
+  let m
+  if ((m = a.match(/^--min-lane=(\d+(?:\.\d+)?)$/))) minLane = +m[1]
+  else if ((m = a.match(/^--page=(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/))) { pageW = +m[1]; pageH = +m[2] }
+  else if ((m = a.match(/^--min-pt=(\d+(?:\.\d+)?)$/))) minPt = +m[1]
+  else if ((m = a.match(/^--accept-pt=(\d+(?:\.\d+)?)(?::(.*))?$/))) { acceptPt = +m[1]; acceptWhy = m[2] || '' }
+  else if ((m = a.match(/^--colour-with=(.+)$/))) colourWith = m[1].split(',').filter(Boolean)
+  else pos.push(a)
+}
+if (pos.length < 3) { console.error('usage: check-direct-svg.mjs <svg[,svg...]> <circuit.json> <ModuleId> [--min-lane=N] [--page=WxH] [--min-pt=N] [--accept-pt=P:reason] [--colour-with=a.svg,b.svg]'); process.exit(2) }
 const modId = pos[pos.length - 1], irPath = pos[pos.length - 2]
 const svgPaths = pos.slice(0, -2).flatMap(s => s.split(',')).filter(Boolean)
 const ir = JSON.parse(readFileSync(irPath, 'utf8'))
@@ -42,7 +59,7 @@ const mod = ir.modules.find(m => m.id === modId)
 if (!mod) { console.error('module not found: ' + modId); process.exit(2) }
 
 const attrs = s => { const a = {}; for (const m of s.matchAll(/([\w:-]+)="([^"]*)"/g)) a[m[1]] = m[2]; return a }
-const errors = [], notes = []
+const errors = [], notes = [], warnings = []
 const multi = svgPaths.length > 1
 const TOL = 1.5
 const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= TOL
@@ -325,6 +342,68 @@ function checkSheet(S, name) {
 const sheets = svgPaths.map(p => ({ name: p.split(/[\\/]/).pop(), S: parse(readFileSync(p, 'utf8')) }))
 const sheetInfo = sheets.map(s => ({ ...s, ...checkSheet(s.S, s.name) }))
 
+// ---- page budget, legend and colour meaning (style scan of the raw SVG; generic)
+function styleScan(svg) {
+  const root = (svg.match(/<svg[^>]*>/) || [''])[0], ra = attrs(root)
+  const R = { W: +ra.width, H: +ra.height, minFs: Infinity, minText: '', fills: new Set(), paths: {}, dashed: false, wide: false, stub: false, legend: null }
+  if (!(R.W > 0 && R.H > 0)) { const vb = (ra.viewBox || '').split(/[ ,]+/).map(Number); R.W = vb[2]; R.H = vb[3] }
+  for (const m of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) { const a = attrs(m[1]), fs = +(a['font-size'] || 16); if (m[2].trim() && fs < R.minFs) { R.minFs = fs; R.minText = m[2].trim().slice(0, 30) } }
+  for (const m of svg.matchAll(/<g data-net="[^"]*"([^>]*)>([\s\S]*?)<\/g>/g)) {
+    const a = attrs(m[1]), pl = (m[2].match(/<polyline\b[^>]*>/) || [''])[0], pa = attrs(pl)
+    const path = a['data-path'] || 'kind-' + (a['data-kind'] || '?'), stroke = (pa.stroke || '').toLowerCase()
+    ;(R.paths[path] ||= new Set()).add(stroke)
+    if (pa['stroke-dasharray']) R.dashed = true
+    if (+pa['stroke-width'] >= 3) R.wide = true
+  }
+  if (/<g class="stub"/.test(svg)) R.stub = true
+  const lgStart = svg.indexOf('<g class="legend"')
+  const legendEnd = lgStart >= 0 ? svg.indexOf('<!--/legend-->', lgStart) : -1
+  const lgText = lgStart >= 0 ? svg.slice(lgStart, legendEnd > 0 ? legendEnd : svg.length) : ''
+  const body = lgStart >= 0 ? svg.slice(0, lgStart) + (legendEnd > 0 ? svg.slice(legendEnd) : '') : svg
+  for (const m of body.matchAll(/<g data-inst="[^"]*"[^>]*>([\s\S]*?)<\/g>/g)) {
+    const f = (m[1].match(/<(?:rect|polygon)\b[^>]*\bfill="(#[0-9a-fA-F]+)"/) || [])[1]; if (f) R.fills.add(f.toLowerCase())
+  }
+  for (const m of body.matchAll(/<rect class="group"[^>]*\bfill="(#[0-9a-fA-F]+)"/g)) R.fills.add(m[1].toLowerCase())
+  if (lgStart >= 0) { R.legend = []; for (const m of lgText.matchAll(/<g class="legend-entry"([^>]*)>/g)) R.legend.push(attrs(m[1])) }
+  return R
+}
+const fmt = n => (Math.round(n * 10) / 10).toString()
+const allStyles = svgPaths.map(p => ({ name: p.split(/[\\/]/).pop(), R: styleScan(readFileSync(p, 'utf8')) }))
+for (const { name, R } of allStyles) {
+  const E = m => errors.push((multi ? `[${name}] ` : '') + m)
+  const sc = Math.min(pageW / R.W, pageH / R.H), pt = R.minFs * sc * 72 / 25.4
+  const fill = (R.W * sc) * (R.H * sc) / (pageW * pageH)
+  console.log(`  page budget ${name}: ${R.W}x${R.H} units -> ${fmt(R.W * sc)}x${fmt(R.H * sc)} mm on ${pageW}x${pageH} mm (fill ${(fill * 100).toFixed(0)}%), smallest text ${R.minFs} units "${R.minText}" = ${pt.toFixed(1)} pt`)
+  if (pt < minPt - 1e-9) {
+    if (acceptPt != null && pt >= acceptPt - 0.05) warnings.push(`${name}: effective text size ${pt.toFixed(1)} pt is below the minimum ${minPt} pt; DECLARED EXCEPTION (--accept-pt=${acceptPt}${acceptWhy ? ': ' + acceptWhy : ''})`)
+    else E(`effective text size ${pt.toFixed(1)} pt on ${pageW}x${pageH} mm is below the minimum ${minPt} pt (smallest text "${R.minText}", ${R.minFs} units, sheet fitted at ${sc.toFixed(4)} mm/unit)`)
+  }
+  if (!R.legend) { notes.push(`${name}: no machine-readable legend (<g class="legend">); legend not checked`); continue }
+  const ent = k => R.legend.filter(e => e['data-kind'] === k)
+  for (const e of ent('fill')) if (!R.fills.has((e['data-fill'] || '').toLowerCase())) E(`legend entry for fill ${e['data-fill']} ("${e['data-label'] || ''}") is not used on this sheet`)
+  const lf = new Set(ent('fill').map(e => (e['data-fill'] || '').toLowerCase()))
+  for (const f of R.fills) if (!lf.has(f)) E(`box fill ${f} is drawn but has no legend entry`)
+  for (const e of ent('path')) {
+    const cols = R.paths[e['data-path']]
+    if (!cols) E(`legend path "${e['data-path']}" has no net drawn on this sheet`)
+    else if (!cols.has((e['data-stroke'] || '').toLowerCase())) E(`legend says path "${e['data-path']}" is ${e['data-stroke']} but its nets are drawn ${[...cols].join('/')}`)
+  }
+  const lp = new Set(ent('path').map(e => e['data-path']))
+  for (const p of Object.keys(R.paths)) if (!lp.has(p)) E(`nets of path "${p}" are drawn (${[...R.paths[p]].join('/')}) but have no legend entry`)
+  for (const [k, used, what] of [['dash', R.dashed, 'dashed wire'], ['wide', R.wide, 'wide (bus) wire'], ['stub', R.stub, 'stub']]) {
+    const has = ent(k).length > 0
+    if (has && !used) E(`legend has an entry for ${what} but none is drawn on this sheet`)
+    if (!has && used) E(`${what} is drawn but has no legend entry`)
+  }
+}
+{ // colour meaning: path -> colour one to one over this set and the --colour-with sheets
+  const sets = [...allStyles.map(s => ({ name: s.name, R: s.R })), ...colourWith.map(p => ({ name: p.split(/[\\/]/).pop(), R: styleScan(readFileSync(p, 'utf8')) }))]
+  const byPath = {}, byCol = {}
+  for (const { name, R } of sets) for (const [p, cols] of Object.entries(R.paths)) for (const c of cols) if (c) { (byPath[p] ||= {})[c] = name; (byCol[c] ||= {})[p] = name }
+  for (const [p, m] of Object.entries(byPath)) if (Object.keys(m).length > 1) errors.push(`colour meaning: path "${p}" is drawn in several colours: ${Object.entries(m).map(([c, n]) => c + ' (' + n + ')').join(', ')}`)
+  for (const [c, m] of Object.entries(byCol)) if (Object.keys(m).length > 1) errors.push(`colour meaning: colour ${c} stands for several paths: ${Object.entries(m).map(([p, n]) => p + ' (' + n + ')').join(', ')}`)
+}
+
 // ---- coverage over the union of the sheets
 const drawnU = new Set(sheetInfo.flatMap(s => s.drawn))
 const boxesU = new Set(sheetInfo.flatMap(s => s.boxes.map(b => b.id)))
@@ -357,5 +436,6 @@ console.log(`control nets declared omitted: ${ctlNot.filter(x => omitted.has(x))
 console.log(`label/lane checks use estimated text size (0.60 em per char) and min lane spacing ${minLane} px`)
 console.log('NOT_CHECKED: semantic readability (crossing count, symbol choice, grouping quality), semantic correctness of the circuit, whether declared omissions are acceptable, actual font metrics')
 for (const n of notes) console.log('note: ' + n)
+for (const w of warnings) console.log('WARNING: ' + w)
 if (errors.length) { console.log(`ERRORS: ${errors.length}`); for (const e of errors) console.log('  ' + e); process.exit(1) }
 console.log('ERRORS: 0')
