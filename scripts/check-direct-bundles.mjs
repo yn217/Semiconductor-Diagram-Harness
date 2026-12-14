@@ -139,6 +139,7 @@ export function checkSheets(irModule, svgs) {
       info.push(`${at}: ${names.length} members x ${hi - lo + 1} indices`)
     }
   })
+  for (const e of checkNotation(svgs)) err(e)
   const missing = irModule.nets.filter(n => !covered.has(n.id)).map(n => n.id)
   for (const n of irModule.nets) if (covered.has(n.id)) { const lost = n.sinks.map(epKey).filter(k => !sinksDrawn[n.id]?.has(k)); if (lost.length) err(`coverage: net ${n.id} sink(s) ${lost.join(',')} drawn on none of the sheets`) }
   if (missing.length) err(`coverage: ${missing.length} IR nets drawn on none of the ${svgs.length} sheet(s): ${missing.slice(0, 12).join(' ')}${missing.length > 12 ? ' ...' : ''}`)
@@ -344,4 +345,48 @@ function checkShapes(svg, tag, err) {
     if (sym === 'arbiter') err(`${tag}: instance ${id} is an arbiter drawn with a cut or slanted outline; arbiters must be plain rectangles`)
     else if ((sym === 'mux' || sym === 'demux') && Math.min(w, h) > SLIM) err(`${tag}: instance ${id} (${sym}) has a cut or slanted outline but is not slim (${w} x ${h}); use a slim fixed-width symbol or a labelled rectangle`)
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Shared notation (direct/notation.mjs). A sheet opts in with data-notation="v1" on the root svg; other sheets are skipped (not checked).
+// Wires carry data-nrole (payload|valid|back) and data-niface; overview members carry data-nrole and take the style of their xline trunk.
+//   N1 sheets of one set agree on the style (colour, dashed or not, role) of every net drawn on more than one sheet.
+//   N2 payload is never dashed; only role "back" is dashed and every "back" net is dashed.
+//   N3 the legend matches the drawing: each role drawn has a legend item with the same dashed state, no legend role/interface is undrawn,
+//      and the legend colour of an interface equals the colour of its nets.
+//   N4 group frames (class group-frame) have no outline stroke and no dash (they must not look like signals).
+export function checkNotation(svgs) {
+  const errors = [], seen = {}
+  svgs.forEach((svg, si) => {
+    if (!/<svg[^>]*data-notation="v1"/.test(svg)) return
+    const tag = `sheet${si + 1}`, recs = []
+    const sh = parseSheet(svg)
+    for (const n of sh.nets) if (n.a['data-nrole'] && n.wires[0]) recs.push({ id: n.a['data-net'], role: n.a['data-nrole'], iface: n.a['data-niface'], col: n.wires[0].stroke, dash: !!n.wires[0].dash })
+    for (const X of parseXbus(svg)) for (const L of X.lines) for (const m of L.members) if (m['data-nrole'] && L.trunk) recs.push({ id: m['data-net-id'], role: m['data-nrole'], iface: null, col: L.trunk.stroke, dash: !!L.trunk.dash })
+    for (const r of recs) {
+      if (r.role === 'payload' && r.dash) errors.push(`${tag}: net ${r.id} is payload but drawn dashed (payload is never dashed)`)
+      if (r.role === 'back' && !r.dash) errors.push(`${tag}: net ${r.id} is a back handshake but not dashed`)
+      if (r.role !== 'back' && r.role !== 'payload' && r.dash) errors.push(`${tag}: net ${r.id} (${r.role}) drawn dashed; only back handshakes are dashed`)
+      const o = seen[r.id]
+      if (o && (o.col !== r.col || o.dash !== r.dash || o.role !== r.role)) errors.push(`notation: net ${r.id} is drawn differently on ${o.tag} (${o.role}, ${o.col}, ${o.dash ? 'dashed' : 'solid'}) and ${tag} (${r.role}, ${r.col}, ${r.dash ? 'dashed' : 'solid'})`)
+      else if (!o) seen[r.id] = { ...r, tag }
+    }
+    // legend
+    const lroles = {}, lif = {}
+    for (const m of svg.matchAll(/<g data-legend-role="(\w+)"><line ([^>]*)\/>/g)) lroles[m[1]] = /stroke-dasharray/.test(m[2])
+    for (const m of svg.matchAll(/<g data-legend-iface="(\w+)" data-col="([^"]+)"><line ([^>]*)\/>/g)) lif[m[1]] = m[2]
+    const drawnRoles = new Set(recs.map(r => r.role)), drawnIf = {}
+    for (const r of recs) if (r.iface) drawnIf[r.iface] ??= r.col
+    for (const role of drawnRoles) {
+      if (!(role in lroles)) errors.push(`${tag}: role "${role}" is drawn but has no legend entry`)
+      else if (lroles[role] !== (role === 'back')) errors.push(`${tag}: legend shows role "${role}" ${lroles[role] ? 'dashed' : 'solid'} but the drawing uses ${role === 'back' ? 'dashed' : 'solid'}`)
+    }
+    for (const role of Object.keys(lroles)) if (role !== 'bundle' && !drawnRoles.has(role)) errors.push(`${tag}: legend lists role "${role}" which is not drawn on this sheet`)
+    const drawnCols = new Set(recs.map(r => r.col))
+    for (const [i, c] of Object.entries(lif)) if (!drawnCols.has(c)) errors.push(`${tag}: legend lists interface ${i} (${c}) which is not drawn on this sheet`)
+    for (const [i, c] of Object.entries(lif)) { if (drawnIf[i] !== undefined && drawnIf[i] !== c) errors.push(`${tag}: legend colour of interface ${i} is ${c}, drawn ${drawnIf[i]}`) }
+    for (const i of Object.keys(drawnIf)) if (!(i in lif)) errors.push(`${tag}: interface ${i} is drawn but has no legend entry`)
+    for (const m of svg.matchAll(/<rect class="group-frame"([^>]*)>/g)) { if (/stroke-dasharray/.test(m[1]) || !/stroke="none"/.test(m[1])) errors.push(`${tag}: a group frame has an outline or dash (frames are tinted areas without outline so they cannot be read as signals)`) }
+  })
+  return errors
 }
