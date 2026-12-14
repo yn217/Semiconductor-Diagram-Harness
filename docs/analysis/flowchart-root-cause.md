@@ -1,8 +1,8 @@
 # フローチャート化の原因分析（Claude 0f66f076・NoC5再現）
 
-更新日: 2026-12-15  
-対象リポジトリ: `yn217/Semiconductor-Diagram-Harness`  
-評価ブランチ基点: `0f66f0763101ee199330cd49f62bf0daeebfc707` (`harness-v0.12-view`)  
+更新日: 2026-12-15\
+対象リポジトリ: `yn217/Semiconductor-Diagram-Harness`\
+評価ブランチ基点: `0f66f0763101ee199330cd49f62bf0daeebfc707` (`harness-v0.12-view`)\
 評価入力: `examples/noc5-v2-r2` / top module `NOC5`
 
 ## 判定
@@ -96,4 +96,3 @@ node harness/cli.js plan-apply examples/noc5-v2-r2 samples/agent-runs/noc5-v2-r2
 node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/D-detail-noc5-v2-r2 --auto --view detail
 node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/D-interface-noc5-v2-r2 --auto --view interface
 ```
-
