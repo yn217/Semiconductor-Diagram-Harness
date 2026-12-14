@@ -35,10 +35,11 @@ Image provenance: **unknown**. No generating commit, Circuit IR, View/Layout, SV
 
 The current main branch’s `examples/noc/circuit.json` is a small synthetic four-direction fixture (four ingress FIFOs, a 4×4 switch, eight data Nets). It is not the 5-port/2-VC circuit in this image and must not be reported as its validation.
 
-The existing NoC5 v2-r2 evaluation artifact on `origin/astra/complex-evaluation` contains a different, richer fixture. Its pinned source is `samples/astra/noc5-v2-r2-target/source/spec.md` and `circuit.json`:
+The existing NoC5 v2-r2 evaluation artifact is pinned at evaluation commit `3413238fc6d392be51f1464f18104ca5e14a2a8f`; its `samples/astra/noc5-v2-r2-target/source/SOURCE.json` pins the underlying synthetic fixture at source commit `f956f409599e3a92c3ce2277abfef2a6a12e9a66`. The relevant files are `samples/astra/noc5-v2-r2-target/source/spec.md` and `circuit.json`:
 
 - The spec defines an **input-queued** router: two per-VC input FIFOs per input port, a separate VC allocator and switch allocator, one 5×5 crossbar, and output units with output-VC state and per-VC credit counters.
 - The source IR’s `InputUnit` includes `q0` and `q1` FIFO instances. Its `OutputUnit` contains flit decode, output VC state, credit counters, TX flit and valid registers; it does **not** contain VC0/VC1 FIFO instances.
+- The top-level fixture has 24 instances and 122 Nets. Repeated `InputUnit` and `OutputUnit` module definitions are shared by the five directional instances; this exact instance inventory is the basis for the conditional comparison above.
 - If the screenshot claims to depict that fixture, the ten output-side FIFO symbols are inconsistent with its source. Correct the image from the source or identify a distinct output-queued design and provide its specification/IR. Do not silently choose between these architectures.
 - The repository’s pinned fixture is synthetic/specification-derived, not RTL-verified. Its cycle semantics and hardware implementation remain separate from this structural comparison.
 
