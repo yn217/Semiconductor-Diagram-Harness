@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
 import { inspect } from '../../../harness/model.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -16,6 +17,35 @@ const placement = {
   centers: {},
   via: {},
 }
+const executionCheckoutRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const targetMainRevision = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim()
+const runtimeFiles = [
+  'harness/model.js',
+  'harness/pipeline.js',
+  'schemas/circuit.schema.json',
+  'schemas/placement.schema.json',
+]
+const runtimeFileGitBlobs = Object.fromEntries(
+  runtimeFiles.map((relativePath) => [
+    relativePath,
+    execFileSync('git', ['hash-object', `--path=${relativePath}`, relativePath], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim(),
+  ]),
+)
+const targetMainRuntimeFileGitBlobs = Object.fromEntries(
+  runtimeFiles.map((relativePath) => [
+    relativePath,
+    execFileSync('git', ['rev-parse', `origin/main:${relativePath}`], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim(),
+  ]),
+)
+const runtimeFilesMatchTargetMain = runtimeFiles.every(
+  (relativePath) => runtimeFileGitBlobs[relativePath] === targetMainRuntimeFileGitBlobs[relativePath],
+)
 const cases = [
   {
     id: 'cross-slice-data-net',
@@ -62,7 +92,11 @@ const results = cases.map((testCase) => {
 
 const summary = {
   audit: 'gate-simd8-production-inspect-probe-v1',
-  engine_revision: '8a59010b66d24c9a681e4c7a4c39b48729492add',
+  engine_revision: targetMainRevision,
+  execution_checkout_revision: executionCheckoutRevision,
+  runtime_files_match_target_main: runtimeFilesMatchTargetMain,
+  runtime_file_git_blobs: runtimeFileGitBlobs,
+  target_main_runtime_file_git_blobs: targetMainRuntimeFileGitBlobs,
   checker: 'harness/model.js inspect(circuit, autoPlacement)',
   fixture_revision: source.revision,
   source_sha256: crypto.createHash('sha256').update(sourceBytes).digest('hex'),

@@ -27,9 +27,15 @@ To separate Circuit IR rejection from the later no-feasible-placement failure, t
 node samples/astra/gate-simd8/probe-production-inspect.mjs
 ```
 
-All three were rejected before placement: the cross-slice sink was rejected as a reused input port (`and1.a`), the width mutation as a port/Net mismatch (`a_ff0.q`), and the missing MUX input by the Circuit schema's nonempty-sink constraint. The recorded results and source hash are in [`production-inspect-probe/summary.json`](../production-inspect-probe/summary.json).
+All three were rejected before placement: the cross-slice sink was rejected as a reused input port (`and1.a`), the width mutation as a port/Net mismatch (`a_ff0.q`), and the missing MUX input by the Circuit schema's nonempty-sink constraint. The initial results and source hash are in [`production-inspect-probe/summary.json`](../production-inspect-probe/summary.json).
 
 This confirms these three malformed Circuit IR cases are rejected by the production model inspector. It does **not** prove the full CLI Validator covers all defect classes, test mutated drawings/rendering, or provide an image-level assessment; the full 8-slice fixture still fails automatic placement and emits no PNG.
+
+## Latest-main pre-placement recheck (2026-12-14)
+
+The production `inspect()` probe was rerun after fetching `origin/main` at `bc7a0df27989780fc5cdf819390259f1b1c584b4`. The execution checkout was `4ef93b6e98c3fbdc716197d343945ee82445f8e2`; the four runtime files used by this probe (`harness/model.js`, `harness/pipeline.js`, `schemas/circuit.schema.json`, `schemas/placement.schema.json`) have the same Git blob IDs as latest main. All three malformed IR mutations were rejected before placement again. Exact blob IDs and diagnostics are recorded in [`production-inspect-probe/summary.json`](../production-inspect-probe/summary.json).
+
+This confirms only the targeted structural inspection behavior on the latest-main runtime code. It does not establish semantic circuit understanding, image generation, or visual-quality acceptance. The full 8-slice automatic-generation case remains a separate failure with no PNG.
 
 ## Current main automatic-generation recheck (2026-12-14)
 
