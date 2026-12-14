@@ -288,7 +288,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         lines.push(...resources)
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
       }) : []
-    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift('Active: solid / Waiting or held: dashed / Control: purple / Status: marked on resource')
+    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift('Solid=active / dashed=waiting or held / purple=control / dots: red=stall or backpressure, purple=full, amber=credit return, green=ready/resumed/selected')
     if (captionLines.length && hasIndexedBundleRef) captionLines.unshift('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
     if (captionLines.length > 8) captionLines.splice(8, captionLines.length - 8, 'Additional event details are retained in Operation IR.')
     const headerHeight = captionLines.length ? 20 + captionLines.length * 18 : 0

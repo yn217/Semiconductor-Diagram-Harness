@@ -199,7 +199,7 @@ test('direct Operation Overlay separates concurrent data Nets from control refer
   assert.match(svg, /data-net="n_q"[^>]*points="[^"]+"[^>]*stroke="#c54b09"/)
   assert.match(svg, /data-control="true" data-net="c_sel"[^>]*stroke="#7046a3"[^>]*stroke-width="2\.8"[^>]*stroke-dasharray="7 5"/)
   assert.match(svg, /data-net="c_sel"[^>]*fill="#7046a3"/)
-  assert.match(svg, /Active: solid \/ Waiting or held: dashed \/ Control: purple \/ Status: marked on resource/)
+  assert.match(svg, /dots: red=stall or backpressure, purple=full, amber=credit return, green=ready\/resumed\/selected/)
   assert.match(svg, /data-status="ready"[\s\S]*?>READY<\/text>/)
 })
 

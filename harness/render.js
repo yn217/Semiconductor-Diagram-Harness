@@ -432,7 +432,10 @@ export function overlay(view, l, op, digest, top) {
     stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-return': 'CREDIT RETURN',
     resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
   }
-  const captionWidthLimit = Math.max(20, w - 40)
+  // The SVG renderer's font metrics are narrower than the fallback fonts used
+  // in PNG previews. Keep a generous side margin so long status text cannot
+  // bleed past the panel/viewBox edge.
+  const captionWidthLimit = Math.max(20, Math.min(w - 80, 520))
   const captionGroups = []
   for (const [i, step] of op.steps.entries()) {
     const sequence = step.sequence ?? i + 1
@@ -440,15 +443,14 @@ export function overlay(view, l, op, digest, top) {
     const order = op.steps.length > 1 ? `STEP ${sequence} OF ${op.steps.length}` : `STEP ${sequence}`
     const segments = [`${order}${when}  ${step.text || step.id}`]
     const eventState = Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`).join(' · ')
-    if (eventState) segments.push(eventState)
+    if (eventState) segments.push(`State: ${eventState}`)
     segments.push(...(step.resource_states ?? []).flatMap((r) => {
       const resource = instanceLabels.get(r.instance_ref) ?? r.instance_ref
       const status = r.status ? statusNames[r.status] : null
       const values = compactStateValues(r.values)
       return [`${resource}: ${[status, values].filter(Boolean).join(' · ')}`]
     }))
-    const compact = segments.join('  ·  ')
-    const lines = wrapCaption(compact, captionWidthLimit, 10)
+    const lines = segments.flatMap((segment) => wrapCaption(segment, captionWidthLimit, 10))
     captionGroups.push({ id: step.id, lines })
   }
   const allCaptionLines = captionGroups.flatMap((group) => group.lines.map((line) => ({ id: group.id, line })))
@@ -460,7 +462,7 @@ export function overlay(view, l, op, digest, top) {
   if (captionGroups.length) {
     layer += box({ x: x + 10, y: y - headerHeight + 6, w: w - 20, h: headerHeight - 12 }, '#fff1de', 'class="op-state-panel" stroke="#c54b09" stroke-width="1.2" rx="6"')
     layer += `<text class="op-caption-title" x="${x + 16}" y="${y - headerHeight + 21}" text-anchor="start" fill="${accent}" font-size="12" font-weight="700">${esc(op.operation + ' / Operation Overlay')}</text>`
-    layer += `<text x="${x + 16}" y="${y - headerHeight + 34}" text-anchor="start" fill="#566b7f" font-size="9">Solid: active / Dashed: waiting or held / Purple: control / Dot: resource state</text>`
+    layer += `<text x="${x + 16}" y="${y - headerHeight + 34}" text-anchor="start" fill="#566b7f" font-size="9">Solid=active / dashed=waiting or held / purple=control / dots: red=stall or backpressure, purple=full, amber=credit return, green=ready/resumed/selected</text>`
     visibleCaptionLines.forEach(({ id, line }, index) => {
       layer += `<g class="op-caption" data-event="${esc(id)}"><text x="${x + 16}" y="${y - headerHeight + 21 + (index + 2) * 12}" text-anchor="start" fill="${accent}" font-size="10" font-weight="${line.startsWith('STEP ') ? 700 : 400}">${esc(line)}</text></g>`
     })
@@ -516,8 +518,9 @@ export function overlay(view, l, op, digest, top) {
     check(r, 'unknown overlay instance ' + instanceId)
     const label = stepNumbers.join(',')
     const badgeWidth = Math.max(16, width(label, 9) + 8)
-    const cx = r.x + r.w - 7
-    layer += `<g class="op-state" data-instance="${instanceId}" data-steps="${stepNumbers.join(',')}"><rect x="${cx - badgeWidth / 2}" y="${r.y - 8}" width="${badgeWidth}" height="16" rx="8" fill="${accent}"/>` + text(cx, r.y, label, 9, 'middle', 'white') + '</g>'
+    const cx = r.x + r.w + badgeWidth / 2 + 2
+    const cy = r.y - 7
+    layer += `<g class="op-state" data-instance="${instanceId}" data-steps="${stepNumbers.join(',')}" data-placement="outside-upper-right"><rect x="${cx - badgeWidth / 2}" y="${cy - 8}" width="${badgeWidth}" height="16" rx="8" fill="${accent}"/>` + text(cx, cy, label, 9, 'middle', 'white') + '</g>'
   }
   for (const [instanceId, states] of instanceStatuses) {
     const r = l.node_rects[instanceId]
@@ -526,11 +529,26 @@ export function overlay(view, l, op, digest, top) {
     const fill = state.status === 'stall' || state.status === 'backpressure' ? '#b53b36'
       : state.status === 'credit-return' ? '#c17a1a' : state.status === 'full' ? '#6e4b94' : '#26735f'
     const label = [statusNames[state.status], state.detail].filter(Boolean).join(' ')
-    layer += `<g class="op-resource-status" data-instance="${esc(instanceId)}" data-status="${esc(state.status)}" data-step="${state.sequence}"><title>${esc(label)}</title><circle cx="${r.x + 7}" cy="${r.y + 7}" r="4.5" fill="${fill}" stroke="white" stroke-width="1.25"/></g>`
+    layer += `<g class="op-resource-status" data-instance="${esc(instanceId)}" data-status="${esc(state.status)}" data-step="${state.sequence}" data-placement="outside-upper-left"><title>${esc(label)}</title><circle cx="${r.x + 7}" cy="${r.y - 7}" r="4.5" fill="${fill}" stroke="white" stroke-width="1.25"/></g>`
   }
   for (const [portId, { point, sequences }] of portSteps) {
     const [px, py] = point
-    layer += `<g class="op-port-marker" data-port="${esc(portId)}" data-steps="${sequences.join(',')}"><title>${esc(portId)} · step ${sequences.join(',')}</title><circle cx="${px}" cy="${py}" r="6.5" fill="white" fill-opacity="0.82" stroke="#c54b09" stroke-width="2.5"/><circle cx="${px}" cy="${py}" r="1.8" fill="#c54b09"/></g>`
+    const instanceId = portId.startsWith('@.') ? `boundary_${portId.slice(2)}` : portId.slice(0, portId.lastIndexOf('.'))
+    const rect = l.node_rects[instanceId]
+    let mx = px, my = py
+    if (rect) {
+      const sides = [
+        { distance: Math.abs(px - rect.x), x: rect.x - 9, y: py, edgeX: rect.x, edgeY: py },
+        { distance: Math.abs(px - (rect.x + rect.w)), x: rect.x + rect.w + 9, y: py, edgeX: rect.x + rect.w, edgeY: py },
+        { distance: Math.abs(py - rect.y), x: px, y: rect.y - 9, edgeX: px, edgeY: rect.y },
+        { distance: Math.abs(py - (rect.y + rect.h)), x: px, y: rect.y + rect.h + 9, edgeX: px, edgeY: rect.y + rect.h },
+      ].sort((a, b) => a.distance - b.distance)
+      if (sides[0].distance <= 12) {
+        mx = sides[0].x; my = sides[0].y
+        layer += `<line class="op-port-leader" data-port="${esc(portId)}" x1="${sides[0].edgeX}" y1="${sides[0].edgeY}" x2="${mx}" y2="${my}" stroke="#c54b09" stroke-width="1.4"/>`
+      }
+    }
+    layer += `<g class="op-port-marker" data-port="${esc(portId)}" data-steps="${sequences.join(',')}"><title>${esc(portId)} · step ${sequences.join(',')}</title><circle cx="${mx}" cy="${my}" r="4" fill="white" fill-opacity="0.88" stroke="#c54b09" stroke-width="1.8"/><circle cx="${mx}" cy="${my}" r="1.2" fill="#c54b09"/></g>`
   }
   // Keep the exact base markup and style only the standalone operation SVG.
   const traces = [...used]
