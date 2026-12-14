@@ -27,7 +27,7 @@ const num = x => Number(x)
 const SLIM = 48
 
 export function parseSheet(svg) {
-  const bundles = [], nets = [], ports = {}, ifb = [], bbox = {}
+  const bundles = [], nets = [], ports = {}, ifb = [], bbox = {}, bboxes = {}
   let curB = null, curN = null, curI = null
   const re = /<(\/?)(g|text|polyline|circle)\b([^>]*?)(\/?)>([^<]*)/g
   let m
@@ -36,7 +36,7 @@ export function parseSheet(svg) {
     const a = attrs(rest)
     if (tag === 'g' && close) { if (curN) curN = null; else if (curB) curB = null; else if (curI) curI = null; continue }
     if (tag === 'g') {
-      if (a['data-inst'] !== undefined && a['data-bbox']) bbox[a['data-inst']] = a['data-bbox'].split(',').map(Number)
+      if (a['data-inst'] !== undefined && a['data-bbox']) { bbox[a['data-inst']] = a['data-bbox'].split(',').map(Number); (bboxes[a['data-inst']] ||= []).push(bbox[a['data-inst']]) }
       if (a['data-ifbundle'] !== undefined && !self) { curI = { a, members: [], lines: [] }; ifb.push(curI) }
       else if (a['data-if-member'] !== undefined && curI) curI.members.push(a)
       else if (a['data-bundle'] !== undefined && !self) { curB = { a, members: [], widths: [] }; bundles.push(curB) }
@@ -49,7 +49,7 @@ export function parseSheet(svg) {
     if (tag === 'polyline' && curN) curN.wires.push({ pts: (a.points || '').trim().split(/\s+/).map(p => p.split(',').map(Number)), stroke: a.stroke, dash: a['stroke-dasharray'] || '' })
     if (tag === 'circle' && /\bport\b/.test(a.class || '') && a['data-port']) (ports[a['data-port']] ||= []).push([num(a.cx), num(a.cy)])
   }
-  return { bundles, nets, ports, ifb, bbox }
+  return { bundles, nets, ports, ifb, bbox, bboxes }
 }
 
 export function checkSheets(irModule, svgs) {
@@ -57,6 +57,9 @@ export function checkSheets(irModule, svgs) {
   const err = s => errors.push(s)
   const IR = {}; for (const n of irModule.nets) IR[n.id] = n
   const covered = new Set(), sinksDrawn = {}
+  // control nets declared omitted (<g class="omitted" data-items="net,net:inst.port">) count as covered, exactly as in check-direct-svg (non-control nets never)
+  const omitted = new Set(svgs.flatMap(sv => [...sv.matchAll(/<g class="omitted"[^>]*data-items="([^"]*)"[^>]*data-reason="([^"]*)"|<g class="omitted"[^>]*data-reason="([^"]*)"[^>]*data-items="([^"]*)"/g)].filter(m => (m[2] ?? m[3] ?? '').trim()).flatMap(m => (m[1] ?? m[4]).split(',').map(x => x.trim()).filter(Boolean))))
+  const isOmitted = (n, sink) => n.kind === 'control' && (omitted.has(n.id) || (sink && omitted.has(n.id + ':' + sink)))
   svgs.forEach((svg, si) => {
     const sh = parseSheet(svg), tag = `sheet${si + 1}`
     const drawn = {}
@@ -142,8 +145,8 @@ export function checkSheets(irModule, svgs) {
   })
   for (const e of checkNotation(svgs)) err(e)
   for (const e of checkPolarity(svgs, irModule)) err(e)
-  const missing = irModule.nets.filter(n => !covered.has(n.id)).map(n => n.id)
-  for (const n of irModule.nets) if (covered.has(n.id)) { const lost = n.sinks.map(epKey).filter(k => !sinksDrawn[n.id]?.has(k)); if (lost.length) err(`coverage: net ${n.id} sink(s) ${lost.join(',')} drawn on none of the sheets`) }
+  const missing = irModule.nets.filter(n => !covered.has(n.id) && !isOmitted(n)).map(n => n.id)
+  for (const n of irModule.nets) if (covered.has(n.id)) { const lost = n.sinks.map(epKey).filter(k => !sinksDrawn[n.id]?.has(k) && !isOmitted(n, k)); if (lost.length) err(`coverage: net ${n.id} sink(s) ${lost.join(',')} drawn on none of the sheets`) }
   if (missing.length) err(`coverage: ${missing.length} IR nets drawn on none of the ${svgs.length} sheet(s): ${missing.slice(0, 12).join(' ')}${missing.length > 12 ? ' ...' : ''}`)
   info.push(`coverage: ${irModule.nets.length - missing.length}/${irModule.nets.length} IR nets drawn`)
   return { errors, info }
@@ -184,7 +187,7 @@ function checkIf(I, sh, tag, IR, err, info) {
   }
   for (const d of ['a2b', 'b2a']) if (Number(I.a['data-bits-' + d]) !== sum[d]) err(at + ': declared bits ' + d + ' ' + I.a['data-bits-' + d] + ', members sum to ' + sum[d])
   // geometry: pins on the instance edges, ribbon lines start and end at the pins, opposite directions look different
-  const onEdge = (inst, p) => { const b = sh.bbox[inst]; if (!b) return false; const [x, y, w, h] = b, t = 1.5; const inX = p[0] >= x - t && p[0] <= x + w + t, inY = p[1] >= y - t && p[1] <= y + h + t; return inX && inY && (Math.abs(p[0] - x) < t || Math.abs(p[0] - x - w) < t || Math.abs(p[1] - y) < t || Math.abs(p[1] - y - h) < t) }
+  const onEdge = (inst, p) => (sh.bboxes[inst] || []).some(b => { const [x, y, w, h] = b, t = 1.5; const inX = p[0] >= x - t && p[0] <= x + w + t, inY = p[1] >= y - t && p[1] <= y + h + t; return inX && inY && (Math.abs(p[0] - x) < t || Math.abs(p[0] - x - w) < t || Math.abs(p[1] - y) < t || Math.abs(p[1] - y - h) < t) })
   const pa = (I.a['data-pin-a'] || '').split(',').map(Number), pb = (I.a['data-pin-b'] || '').split(',').map(Number)
   if (!onEdge(A, pa)) err(at + ': pin-a ' + pa + ' is not on the edge of instance ' + A)
   if (!onEdge(B, pb)) err(at + ': pin-b ' + pb + ' is not on the edge of instance ' + B)

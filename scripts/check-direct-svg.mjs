@@ -153,7 +153,8 @@ function checkSheet(S, name) {
     if (from !== irFrom) E(`${n.id}: wrong source ${from}, IR ${irFrom}`)
     const isCtl = r.kind === 'control'
     for (const t of to) if (!irTo.includes(t)) E(`${n.id}: sink ${t} is not an IR sink (${irTo.join(',')})`)
-    if (!isCtl) for (const t of irTo) if (!to.includes(t)) E(`${n.id}: IR sink ${t} not drawn`)
+    // a net split over sheets by sink must be declared on every part (data-partial) and the union of the sheets must cover all sinks (checked below)
+    if (!isCtl && !n.a['data-partial']) for (const t of irTo) if (!to.includes(t)) E(`${n.id}: IR sink ${t} not drawn`)
     if (isCtl && to.length < irTo.length) notes.push(`${multi ? `[${name}] ` : ''}${n.id} (control): ${to.length}/${irTo.length} sinks drawn`)
     if (+n.a['data-width'] !== r.payload_width_bits) E(`${n.id}: width ${n.a['data-width']}, IR ${r.payload_width_bits}`)
     const lab = texts.filter(t => t.net === n.id && /wlabel/.test(t.a.class || ''))
@@ -204,10 +205,15 @@ function checkSheet(S, name) {
   for (const n of nets) { if (!irNets[n.id]) continue; for (const p of [n.a['data-from'], ...(n.a['data-to'] || '').split(',')]) { const i = p.slice(0, p.indexOf('.')); if (i !== 'top' && !boxIds.has(i)) E(`${n.id}: endpoint instance ${i} has no drawn box`) } }
   for (const [id, p] of Object.entries(ports)) {
     const i = id.slice(0, id.indexOf('.')); if (i === 'top') continue
-    const b = boxes.find(x => x.id === i); if (!b) { E(`pin ${id}: no drawn box for ${i}`); continue }
-    if (p.x < b.x - 2 || p.x > b.x + b.w + 2 || p.y < b.y - 2 || p.y > b.y + b.h + 2) E(`pin ${id} lies outside its box`)
-    const onEdge = Math.min(Math.abs(p.x - b.x), Math.abs(p.x - b.x - b.w), Math.abs(p.y - b.y), Math.abs(p.y - b.y - b.h)) <= 28
-    if (!onEdge) E(`pin ${id} is not near the box edge`)
+    const bs = boxes.filter(x => x.id === i); if (!bs.length) { E(`pin ${id}: no drawn box for ${i}`); continue }
+    // one instance may be drawn by several boxes (repeated copies): the pin is tested against the box it lies in
+    const inBox = b => !(p.x < b.x - 2 || p.x > b.x + b.w + 2 || p.y < b.y - 2 || p.y > b.y + b.h + 2)
+    const b = bs.find(inBox)
+    if (!b) E(`pin ${id} lies outside its box`)
+    else {
+      const onEdge = Math.min(Math.abs(p.x - b.x), Math.abs(p.x - b.x - b.w), Math.abs(p.y - b.y), Math.abs(p.y - b.y - b.h)) <= 28
+      if (!onEdge) E(`pin ${id} is not near the box edge`)
+    }
     const irp = irInst[i] && irInst[i].ports.find(q => q.id === id.slice(i.length + 1)); if (!irp) E(`pin ${id} does not exist in the IR instance`)
   }
 
@@ -317,13 +323,17 @@ function checkSheet(S, name) {
   for (const n of nets) for (const w of n.wires) for (const [id, p] of Object.entries(ports)) if (near(w[0], [p.x, p.y]) || near(w[w.length - 1], [p.x, p.y])) wired.add(id)
   const declaredPin = new Set()
   for (const o of S.omits) for (const it of (o['data-items'] || '').split(',').map(x => x.trim())) if (it.startsWith('pin:')) declaredPin.add(it.slice(4))
-  for (const inst of S.insts) {
-    if (!['mux', 'demux'].includes(inst.a['data-symbol'])) continue
+  const muxCopies = {}
+  for (const inst of S.insts) if (['mux', 'demux'].includes(inst.a['data-symbol'])) (muxCopies[inst.id] ||= []).push(inst)
+  for (const copies of Object.values(muxCopies)) {
+    const inst = copies[0]
     const it = irInst[inst.id]
     for (const [id, p] of Object.entries(ports)) {
       if (!id.startsWith(inst.id + '.')) continue
-      if (inst.poly) {
-        const d = Math.min(...inst.poly.map((q, i) => distSeg([p.x, p.y], q, inst.poly[(i + 1) % inst.poly.length])))
+      // repeated copies of one instance: the pin must lie on the outline of one of them
+      const dOf = c => c.poly ? Math.min(...c.poly.map((q, i) => distSeg([p.x, p.y], q, c.poly[(i + 1) % c.poly.length]))) : Infinity
+      if (copies.some(c => c.poly)) {
+        const d = Math.min(...copies.map(dOf))
         if (d > 1.5) E(`pin ${id} is ${d.toFixed(1)} px off the ${inst.a['data-symbol']} outline (wire end must lie on the symbol outline)`)
       } else E(`${inst.id}: mux/demux symbol has no outline polygon`)
       if (!wired.has(id) && !stubPorts.has(id) && !declaredPin.has(id)) E(`pin ${id} of ${inst.a['data-symbol']} is neither wired nor stubbed nor declared (looks unconnected)`)
@@ -369,12 +379,16 @@ const sheetInfo = sheets.map(s => ({ ...s, ...checkSheet(s.S, s.name) }))
 // ---- page budget, legend and colour meaning (style scan of the raw SVG; generic)
 function styleScan(svg) {
   const root = (svg.match(/<svg[^>]*>/) || [''])[0], ra = attrs(root)
-  const R = { W: +ra.width, H: +ra.height, minFs: Infinity, minText: '', fills: new Set(), paths: {}, dashed: false, wide: false, stub: false, legend: null }
+  const R = { W: +ra.width, H: +ra.height, minFs: Infinity, minText: '', fills: new Set(), paths: {}, dashed: false, wide: false, stub: false, legend: null, ifaceDecl: new Set() }
   if (!(R.W > 0 && R.H > 0)) { const vb = (ra.viewBox || '').split(/[ ,]+/).map(Number); R.W = vb[2]; R.H = vb[3] }
   for (const m of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) { const a = attrs(m[1]), fs = +(a['font-size'] || 16); if (m[2].trim() && fs < R.minFs) { R.minFs = fs; R.minText = m[2].trim().slice(0, 30) } }
+  // notation legend (data-legend-role / data-legend-iface lines) also declares dashed and wide strokes
+  for (const m of svg.matchAll(/<g data-legend-(?:role|iface)="[^"]*"[^>]*><line ([^>]*)\/>/g)) { const a = attrs(m[1]); if (a['stroke-dasharray']) R.noteDash = true; if (+a['stroke-width'] >= 3) R.noteWide = true }
+  const ifaceDecl = R.ifaceDecl = new Set([...svg.matchAll(/<g data-legend-iface="([^"]+)"/g)].map(m => m[1]))
   for (const m of svg.matchAll(/<g data-net="[^"]*"([^>]*)>([\s\S]*?)<\/g>/g)) {
     const a = attrs(m[1]), pl = (m[2].match(/<polyline\b[^>]*>/) || [''])[0], pa = attrs(pl)
-    const path = a['data-path'] || 'kind-' + (a['data-kind'] || '?'), stroke = (pa.stroke || '').toLowerCase()
+    // meaning of a colour: explicit path, else the interface declared in the sheet's legend, else (undeclared) the net kind
+    const path = a['data-path'] || (a['data-niface'] && ifaceDecl.has(a['data-niface']) ? 'iface-' + a['data-niface'] : 'kind-' + (a['data-kind'] || '?')), stroke = (pa.stroke || '').toLowerCase()
     ;(R.paths[path] ||= new Set()).add(stroke)
     if (pa['stroke-dasharray']) R.dashed = true
     if (+pa['stroke-width'] >= 3) R.wide = true
@@ -412,12 +426,12 @@ for (const { name, R } of allStyles) {
     if (!cols) E(`legend path "${e['data-path']}" has no net drawn on this sheet`)
     else if (!cols.has((e['data-stroke'] || '').toLowerCase())) E(`legend says path "${e['data-path']}" is ${e['data-stroke']} but its nets are drawn ${[...cols].join('/')}`)
   }
-  const lp = new Set(ent('path').map(e => e['data-path']))
+  const lp = new Set([...ent('path').map(e => e['data-path']), ...[...R.ifaceDecl].map(i => 'iface-' + i)]) // an interface declared in the notation legend (data-legend-iface) is a legend entry for its path
   for (const p of Object.keys(R.paths)) if (!lp.has(p)) E(`nets of path "${p}" are drawn (${[...R.paths[p]].join('/')}) but have no legend entry`)
   for (const [k, used, what] of [['dash', R.dashed, 'dashed wire'], ['wide', R.wide, 'wide (bus) wire'], ['stub', R.stub, 'stub']]) {
-    const has = ent(k).length > 0
+    const has = ent(k).length > 0, hasNote = has || (k === 'dash' && R.noteDash) || (k === 'wide' && R.noteWide)
     if (has && !used) E(`legend has an entry for ${what} but none is drawn on this sheet`)
-    if (!has && used) E(`${what} is drawn but has no legend entry`)
+    if (!hasNote && used) E(`${what} is drawn but has no legend entry`)
   }
 }
 { // colour meaning: path -> colour one to one over this set and the --colour-with sheets
@@ -444,6 +458,8 @@ const declaredU = new Set(sheets.flatMap(s => s.S.omits.flatMap(o => (o['data-it
 for (const it of mod.instances) if (['switch'].includes(it.type) && /mux|demux|split/i.test((it.label || '') + it.id)) for (const q of it.ports) {
   const id = it.id + '.' + q.id; if (!pinsU.has(id) && !declaredU.has(id) && boxesU.has(it.id)) errors.push(`mux/demux pin ${id} is not drawn on any sheet and not declared (pin:${id})`)
 }
+const partialU = new Set(sheets.flatMap(s => s.S.nets.filter(n => n.a['data-partial']).map(n => n.id)))
+for (const id of partialU) { const r = irNets[id]; if (!r || r.kind === 'control') continue; const lost = r.sinks.map(ep).filter(t => !sinksU[id].has(t)); if (lost.length) errors.push(`${id}: split over sheets (data-partial) but sink(s) ${lost.join(',')} are drawn on none of the sheets`) }
 const required = mod.nets.filter(n => n.kind !== 'control').map(n => n.id)
 for (const id of required) if (!drawnU.has(id)) errors.push(`missing net: ${id} (non-control IR net not drawn on any sheet)`)
 for (const r of mod.nets) {
