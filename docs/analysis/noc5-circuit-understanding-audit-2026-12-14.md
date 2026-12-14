@@ -1,7 +1,7 @@
 # NoC5 v2-r2 回路理解・作図反映監査
 
 日付: 2026-12-14  
-対象: PR #15 head `f956f409599e3a92c3ce2277abfef2a6a12e9a66` の `examples/noc5-v2-r2`。添付図と同じNoC5 familyを調査したが、添付画像そのものとPNG/IR/runの一対一対応は特定できていない。  
+対象: PR #15 head `f956f409599e3a92c3ce2277abfef2a6a12e9a66` の `examples/noc5-v2-r2`。後続のpixel comparisonで、添付画像は `samples/label-split/noc5-v2-r2-after.png` と画素単位で一致することを確認した。この画像は `e22875342f0be1fcf3eeabb3a7208c7bea5eaf79` で追加され、PR #15のCircuit IR blob (`cf763408533f528b8841a7dbfe9724ae679b98c6`) と同一。ただし、独立したagent run IDや再生成コマンドの詳細は当該画像と結び付いていない。
 状態: **回路の意図は理解資料とCircuit IRから相当部分を説明できる。一方、対象RTLとの一致は未検証で、生成AIが理解を作図に反映した証拠は不足。**
 
 ## 結論
@@ -10,11 +10,11 @@
 
 ただし、理解資料の一部は一般文献をNoC5固有の事実に使っており、設計者の選択・推定・未確認項目が混在する。実行ハーネスには独立したCircuit Understanding Gateがなく、実モデルrunはCircuit IR/understandingを読んだ後もCONCEPT段階に留まり、候補図を作れずBLOCKED。したがって、証拠が示す主な欠陥は **意味理解の有無よりも、根拠・仮定・Unknownを独立検証し、承認済み理解をView/Planへ引き渡す工程がないこと**である。
 
-添付図は実行run・commit・回路IRに結び付いていないため、どの中間工程が当該画像を生んだかは未確定。画像上の孤立配置はView/配置の問題を示すが、作図AIが理解できなかったことの証明ではない。
+添付図はpixel一致により `label-split` after artifactとcommitへ対応付けられ、対応するr2 Circuit IRも特定できた。一方、独立したAI agent run IDや完全な中間planは見つからず、どのAI推論が当該画像を生んだかは未確定。画像上の孤立配置はView/配置の問題を示すが、作図AIが理解できなかったことの証明ではない。
 
 ## 追加の画像レビュー（今回提示された5-port図）
 
-この追加レビューはユーザー添付画像だけを根拠にし、既存PR #15のr2 IR/仕様との同一性は確認できていない。PNG自体のファイルhash、生成commit、CLI run、Circuit IR、View/Layout Planは不明なので、以下は**画像から直接確認できる所見**であり、回路正誤の判定ではない。
+ユーザー添付PNG (SHA-256 `2D8AFD39CE79A87801DA71C2E384AD7786562C8E3EFB129A960F303B9FF3D627`, 2048×2536) と、リポジトリPNG `samples/label-split/noc5-v2-r2-after.png` (SHA-256 `11A777188F441F12587A7BF12924EDB5C8F18F8D429D12D493F24CBD7FA5CF4A`) をデコードして画素比較し、全画素一致を確認した。画像の生成commitは `e228753`。`docs/38-appendix-sizing.md` はこのafter画像を、長いdetailを箱からnotesへ移す `boxDetail`/`detailNotes` による自動配置結果として記録している。NOC5 frameは旧版1753×1050からafter版1004×1248へ変化し、同資料はIRを変更していないとする。従って、添付図とNoC5 v2-r2 Circuit IRの対応は確認できたが、保存manifestに個別run ID/完全な再現コマンドはなく、実RTL由来でもない。以下の所見は画像と保存済みIR/仮想仕様に基づく監査であり、RTL同等性の証明ではない。
 
 - 図は5方向のRX/TX、方向別Input/Output Unit、中央の5×5 Crossbarを主な横一列のデータ経路として表す。各Input Unitには「2 VC × 4 flits」、各Output Unitには「output VC state」と記載される。
 - VC Allocator、Switch Allocator、Router coordinateは左下の別Groupに置かれ、中央下には方向ごとのCrossbar Select RegとGrant Regが10個の矩形として縦積みされる。図面上にこれらの制御接続はなく、長い下部テキストが「Control only (wires hidden)」として関係を列挙する。
@@ -22,9 +22,9 @@
 - 画像下半分の大部分をRegister列と説明文が占める一方、5方向の反復資源、allocator、出力credit stateとのまとまりが視覚的に結ばれていない。64-bitラベルも方向ごとに反復される。
 - これは「AIが回路機能を理解していない」ことの証明ではない。registerとallocatorを個別資源として認識し、表示対象にした形跡はあるが、意味・制御依存・周期対応をViewへ表現した証拠が見当たらない。**理解不足、理解結果の未引継ぎ、抽象度の選択失敗は、画像だけでは切り分けられない。**
 
-この画像で確定できる表示上の問題は、重要な制御関係が線ではなく文章に退避していること、反復RegisterのGroup化/局所配置がないこと、Main datapathとcontrol viewの目的・階層が区別されていないこと。よって既存監査の結論（意味理解の失敗と断定せず、根拠付き理解の承認とViewへの引継ぎを検証する）を補強するが、以前の添付画像やPR #15成果物と同一のrunとして混同しない。
+この画像で確定できる表示上の問題は、重要な制御関係が線ではなく文章に退避していること、反復RegisterのGroup化/局所配置がないこと、Main datapathとcontrol viewの目的・階層が区別されていないこと。label/detail splitは箱の幅を抑えnotesへ全文を移す変更であり、これらの意味関係や表示抽象度を改善するものではなかった。画像は保存済みPR #15 r2 after artifactと同一だが、AI run1/run2や現行Claude HEADで生成した図とは扱わない。
 
-この画像から作図の正確性を主張するには、画像に記載された各Unit/Reg/AllocatorのInstance IDと全Net IDをIRに照合し、隠した制御依存も含めたView mappingとcycle traceを得る必要がある。その照合入力が特定できるまでは接続・機能の正確性は**UNKNOWN**。今回、この図の再生成や配置案作成は行っていない。
+画像とCircuit IRの対象関係は確定したため、各Unit/Reg/Allocatorの資源一覧・Net接続は `examples/noc5-v2-r2/circuit.json` を照合元にできる。これはViewが各端子とNetを正しく描いたことの証明ではない。個々の可視線・非表示制御依存に対するimage-to-Net endpoint対応とcycle traceは未検証なので、**図面上の接続正確性と周期整合は依然UNKNOWN**。今回、この図の再生成や配置案作成は行っていない。
 
 ## 監査した証拠と限界
 
@@ -37,7 +37,7 @@
 | `examples/noc5-v2-r2/readback.json` | 図だけからNet ID/幅/方向を答える画像読解質問 | 回路意味・状態遷移の独立審査ではない |
 | `samples/agent-runs/noc5-v2-r2-run1`, `run2` | 実AI call、状態遷移、plan/reject、時間・回数制限のmanifest/log | どちらも最終候補なし。図の品質比較には使えない |
 | `docs/agent-core-status.md`, Issue #38 | CSC-001..009は未接続、意味理解artifact/source-map/独立review/hash gate不足 | 状況記録はPR #15のコード監査。未実装をPASSと読まない |
-| 添付PNG | ユーザーが示した現在図 | 生成commit・回路revision・SVG・実行ログ未特定。画像だけでIR照合不可 |
+| 添付PNG | `samples/label-split/noc5-v2-r2-after.png` と全画素一致。artifact追加commit `e228753`、回路blob `cf763408...` | run ID、SVG/Layout Planとの対応、Netごとのendpoint描画検証は未特定 |
 
 PR #15の`understanding.md`は「r2節がr1本文より優先」と明記するが、r1記述（旧count、未配線とした端子、以前のsource状態）が先頭に残る。これは読者・後段AIに古い理解を混入させる文書品質上の問題。
 
@@ -96,24 +96,24 @@ PR #15の`understanding.md`は「r2節がr1本文より優先」と明記する�
 
 一方、左右対称な配置、最短hub経路、空き配線チャネル等はconcept上の配置仮説にすぎず、図がないため確かめられない。`VA/SA ↔ IU/OU` という要約も、方向ごとの実際の接続端点を示さず、対称接続と誤読され得る。allocator内部、Input/Output Unit内の状態、credit条件、Select/Grant registerとflitのSA→ST cycle対応を各claimからInstance/Net/state/cycleへ追う証拠表も出力されていない。上位Viewで省略すること自体は許容されるが、意図的な抽象化か理解不足かを区別する根拠は不足する。
 
-従って、今回の実行証拠が示すのは「上位構造の部分理解は見られるが、意味・状態・サイクル理解が独立承認され、Diagram Intent/Viewへ確実に渡った証拠はない」という点である。候補図と画像レビューが0件なので、回路理解と配置/Executorのどちらが添付図を悪化させたかは依然切り分け不能。NoC5 RTLもリポジトリで見つからず、Cycleの主張は仮想仕様/reference modelの範囲を越えて認定しない。
+従って、今回の実行証拠が示すのは「上位構造の部分理解は見られるが、意味・状態・サイクル理解が独立承認され、Diagram Intent/Viewへ確実に渡った証拠はない」という点である。保存PNGの出自は特定できたが、run1/run2は候補図も画像レビューも0件であり、この図の生成に使われたAI conceptと画像との因果関係は切り分け不能。NoC5 RTLもリポジトリで見つからず、Cycleの主張は仮想仕様/reference modelの範囲を越えて認定しない。
 
 ## 根本原因の評価
 
 - **回路知識がない:** 現時点では断定できない。understanding.mdは相当詳細だが自己生成物であり、審査済み理解証拠ではない。
 - **IRが不十分:** 主要資源・Net・width・階層はr2で充実し独立review済み。ただしbehavioral assumptionsと実RTLの結び付きがないため、実設計の証拠として不十分。
 - **理解結果がViewへ届かない:** 強い証拠あり。10個の方向別select/grant registerとallocator/control依存を、各port/path/SA→ST関係の中で見せるのではなく縦積み・孤立させている図があり、control netsはViewで非表示。`read_understanding`があってもplanに必須semantic constraintsを渡す/検査するGateが確認できない。
-- **配置/Rendererだけが原因:** 未確定。添付画像のrun provenanceと中間planがない。従って位置調整のみの修正を着手する根拠は不足。
+- **配置/Rendererだけが原因:** 未確定。添付画像のartifact provenanceは分かったが、対応するView/Layout PlanやAI runがない。従って位置調整のみの修正を着手する根拠は不足。
 
 ## 既存成果を使う改善境界
 
 - **Codex評価:** understandingの各claimを`[source/spec/RTL/model/assumption] + source locator + resource/net/state ID + confidence`へ対応付け、各Unknownを保つ。回路理解reviewは生成AIの`understanding.md`をそのまま読まず、原資料から独立回答する。
 - **Claude実装候補:** #38 CSC-001..009と既存Agent Coreを再利用。独立understanding reviewとsource map、Circuit IR hash approvalをPLAN前のGateへ接続する。新規IR群の追加やEngine書換えは、既存契約調査・小PoC・#48境界合意前に始めない。
 - **View契約:** 制御線を非表示にしても、座標/近接/機能Group/動作因果のsemantic dependencyは配置入力から残す。Select/Grant registerはcrossbar port/SA outputと対応付ける。Group表示・省略は別Viewに保持しNet/Instance IDの対応を失わない。
-- **添付画像再評価:** 次の比較前にPNG/SVG、IR、View、Layout、commit、run ID/hashを同定する。QFR-002/003/009の同一入力比較、目標案とユーザー承認を経る。
+- **添付画像再評価:** PNG、r2 Circuit IR blob、artifact commitは同定済み。SVG/View/Layout Planとrun IDは未回収。次の比較では同じIRを固定し、QFR-002/003/009に沿って全中間成果物のhashと画像読解結果を保存する。
 
 ## 再現・作業範囲
 
-PR #15 run commandは`docs/agent-core-status.md`記載の `node harness/cli.js agent examples/noc5-v2-r2 samples/agent-runs/noc5-v2-r2-run1 --model command --reviewer command --max 2 --max-calls 12 --time-ms 1200000`。run2も同資料と保存manifestに記録。保存されたrun1/2、understanding/readback、independent review、Circuit IRを読み合わせた。今回、新たな図生成・全テスト・RTL simulationは行っていない。run1/2はBLOCKEDであり、添付画像の再現は未確認。
+PR #15 run commandは`docs/agent-core-status.md`記載の `node harness/cli.js agent examples/noc5-v2-r2 samples/agent-runs/noc5-v2-r2-run1 --model command --reviewer command --max 2 --max-calls 12 --time-ms 1200000`。run2も同資料と保存manifestに記録。保存されたrun1/2、understanding/readback、independent review、Circuit IRを読み合わせた。追加で添付PNGと保存済みafter PNGの全画素比較、Circuit IR blob比較を行った。今回、新たな図生成・全テスト・RTL simulationは行っていない。run1/2はBLOCKEDであり、このafter PNGを生成したAI runは未特定。
 
 関連資料: PR #15 `docs/agent-core-status.md`, `docs/circuit-review-r2-axi-noc5.md`, `examples/noc5-v2-r2/understanding.md`, `readback.json`, `specs/noc5-v2-r2.md`; #38 Circuit Understanding Gate; QFR-007/008/009.
