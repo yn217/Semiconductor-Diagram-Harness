@@ -93,12 +93,13 @@ test('Agent Core reuses one authored L2C JSONL trace across six frozen-base over
   const root = mkdtempSync(join(tmpdir(), 'operation-jsonl-l2c-agent-'))
   const input = join(root, 'input'), run = join(root, 'run')
   mkdirSync(input); mkdirSync(run)
-  for (const file of ['circuit.json', 'bindings.json', 'trace.jsonl', 'agent-operation-script.json'])
+  for (const file of ['circuit.json', 'bindings.json', 'trace.json', 'trace.jsonl', 'agent-operation-script.json'])
     cpSync(join('samples/l2c-operation-agent', file), join(input, file))
   cpSync('samples/l2c-operation-agent/base-run', join(input, 'base-run'), { recursive: true })
   const trace = readOperationTrace(join(input, 'trace.jsonl'))
   assert.equal(trace.provenance.kind, 'authored')
   assert.equal(trace.events.length, 6)
+  assert.deepEqual(trace, JSON.parse(readFileSync(join(input, 'trace.json'), 'utf8')))
 
   const result = spawnSync(process.execPath, [
     'harness/cli.js', 'agent', input, run, '--method', 'plan', '--model', 'fixture',
