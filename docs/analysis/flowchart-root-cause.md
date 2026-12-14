@@ -9,9 +9,11 @@
 
 **PASSではない。根本原因は複数層に確認できたが、A/B/Cの同条件比較、独立AI readback、DMA2/L2C2の再現性は未達。** 既存の [過去分析（初版・後続追記）](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/astra/complex-evaluation/docs/analysis/flowchart-root-cause.md) と[QFR-007〜011](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/main/docs/quality-first-recovery.md)を再掲せず、現Claude HEADのNoC5新証拠をそれらへ接続し、残る因果切り分けを記録する。独立PR #51にはcurrent-mainのP0/NoC5再実行と今回の添付図レビューがあるため、このレポートは重複生成せず同PRの証跡を参照する。
 
-添付された画像生成AIのNoC5図は、反復Portと中央Crossbarの配置、情報密度の参考例に限る。Circuit IR、RTL、または期待接続の正解資料として扱っていない。現行NoC5の入力 `understanding.md` はVA/SA段、VCごとのFIFO、共有資源、Credit loopを記述する一方、一部パラメータ・RTL選択を仮定と明記している。従って、図の形状評価と回路仕様の真偽は別々に扱う。
+このターンの縦長NoC5画像（2048×2536）は、Astraの[PR #24監査](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/astra/complex-evaluation/docs/analysis/noc5-circuit-understanding-audit-2026-12-14.md)が `samples/label-split/noc5-v2-r2-after.png` と画素単位で一致すると確認した画像である。保存済みCircuit IRはNoC5 v2-r2のIRに結び付く。ただし画像の完全なagent run ID、Layout、個別Netから画素への対応表は見つからず、RTL由来でもない。したがって保存済みfixtureの同定はできるが、画像内の全配線がIRどおり描かれた証明や、実RTL正確性の証明ではない。
 
-このユーザー添付画像は、Astraの[PR #51による出典条件付きレビュー](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/astra/complex-goal/docs/analysis/noc5-user-upload-review-2026-12-15.md)でも確認されている。同レビューは5列の対称配置と中央Crossbarを概要図として視認しやすいと評価する一方、Allocator依存、VC ownership、Credit loopが回路接続として追えないとする。画像がNoC5 v2-r2を主張する場合、Output Unit内のVC FIFO、5-bit Credit表記、ready/VCの個別境界信号は該当fixtureのIRと不一致になる（出典未提示のため条件付き）。したがって、レイアウトの参考にはできるが、回路構成や配線をGoldenとして移植できない。
+PR #24監査の画像所見では、方向別Input/Output Unitと中央5×5 Crossbar、VC別Input FIFOが示される一方、Allocator/Coordinateの孤立、10個のSA→ST registerの縦積み、制御接続の脚注化、64-bit表記の反復が確認されている。重要な制御関係が図の線として追えず、図の目的（構成/制御/動作）も分離されていない。この画像の配置改善参考には使えるが、別設計へ無条件に転記するGoldenではない。
+
+別物として、PR #51の[ユーザー添付図レビュー](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/astra/complex-goal/docs/analysis/noc5-user-upload-review-2026-12-15.md)は1536×1024の横長画像を扱う。その画像にはOutput Unit内VC FIFO、5-bit Credit、境界ready/VC信号があり、NoC5 v2-r2のIRとの不一致は同fixtureを主張する場合に限る。このレビュー所見を今回の2048×2536画像へ適用してはならない。
 
 同じPR #51では、current `main` `bc7a0df`に対して同じNoC5 v2-r2 IR（SHA-256 `C10A0D47…E3166A`）を`--auto`で再実行し、21候補後に配置・配線失敗、画像未生成となった結果も記録している。一方、本レポートのAはClaude候補`0f66f076`で画像を生成した。これは同一設計入力に対する異なるエンジン版の結果であり、候補版の画像をmainの現行品質とみなせないことを示す。エンジン差の因果を分離した比較実験ではないため、どの変更が成否を生んだかは未確定である。
 
@@ -93,7 +95,7 @@ Aは206検査のうち必須失敗ゼロでも、未実装75、入力不足30、
 | 独立レビュー修正IRのF | 未実施。RTL照合済みGoldenなし |
 | DMA2/L2C2への汎用性 | 未実施。この作業単位はNoC5の原因特定まで |
 | 外部公開図の比較を現行HEADで再実施 | 未実施。本レポートは既存調査を重複させない |
-| 今回のユーザー添付NoC5参考図の位置付け | PR #51の画像レビューを参照。概要の視認性は条件付き評価、詳細回路/Net対応は未証明。v2-r2と主張する場合は出力FIFO、credit幅、境界信号の条件付き不一致がある |
+| NoC5ユーザー画像の位置付け | 今回の2048×2536画像はPR #24監査で`label-split/noc5-v2-r2-after.png`と画素一致。IR fixtureは特定済みだがrun/Layout/Net-to-pixel provenanceは不足。PR #51の1536×1024別画像の所見を混同しない |
 | 全回帰テスト | 未実施。実装変更を行わず、過剰なフルテストも未実施 |
 
 同じ原因に対する拒否候補を繰り返さない。次の比較は、#32でcontrol edgeとrender visibilityを分離した実装が入った時点か、AI quotaが利用可能になった時点のどちらかで開始する。NoC5の原因報告を、ハーネス完成の主張へ拡大しない。
