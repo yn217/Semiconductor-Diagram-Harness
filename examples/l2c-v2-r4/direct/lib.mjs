@@ -44,8 +44,8 @@ export class Scene {
       g += `<circle cx="${bx}" cy="${y + h / 2}" r="4.5" fill="#fff" stroke="${C.box}" stroke-width="${sw}"/>`
     } else if (symbol === 'fifo') {
       g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="${C.box}" stroke-width="${sw}"/>`
-      const n = 4, cw = (w - 16) / n
-      for (let i = 0; i < n; i++) g += `<rect x="${x + 8 + i * cw}" y="${y + h - 13}" width="${cw - 3}" height="8" fill="#dbe6f5" stroke="${C.box}" stroke-width="1"/>`
+      const n = 4, cl = o.cells ? o.cells[0] : 8, cr = o.cells ? o.cells[1] : w - 8, cyy = o.cells ? o.cells[2] : h - 13, cw = (cr - cl) / n   // additive: o.cells = [x0, x1, y] relative to the box
+      for (let i = 0; i < n; i++) g += `<rect x="${x + cl + i * cw}" y="${y + cyy}" width="${cw - 3}" height="8" fill="#dbe6f5" stroke="${C.box}" stroke-width="1"/>`
     } else if (symbol === 'ram') {
       g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${C.box}" stroke-width="${sw}"/>`
       for (let i = 1; i < 4; i++) g += `<line x1="${x}" y1="${y + h - 4 - i * 6}" x2="${x + 18}" y2="${y + h - 4 - i * 6}" stroke="${C.box}" stroke-width="1"/>`
@@ -88,17 +88,18 @@ export class Scene {
     const s = this.ports[src]; if (!s) throw new Error('no port ' + src)
     const ctl = o.ctl ?? width <= 8
     const col = o.col || (ctl ? C.ctl : C.data)
-    const sw = ctl ? 1.3 : (width > 64 ? 2.8 : 2.2)
-    const mid = 'm' + col.slice(1) + (ctl ? 'c' : 'd'); this.markers.add(mid + '|' + col + '|' + (ctl ? 7 : 9))
+    const sw = o.sw ?? (ctl ? 1.3 : (width > 64 ? 2.8 : 2.2))
+    const asz = o.asz ?? (ctl ? 7 : 9)   // additive: notation.mjs passes sw/asz/dash/nrole/niface
+    const mid = 'm' + col.slice(1) + (ctl ? 'c' : 'd') + (o.asz ? 's' + o.asz : ''); this.markers.add(mid + '|' + col + '|' + asz)
     const marker = `url(#${mid})`
-    let g = `<g data-net="${net}" data-from="${src}" data-to="${sinks.map(k => k.to).join(',')}" data-width="${width}" data-kind="${ctl ? 'control' : 'data'}">`
+    let g = `<g data-net="${net}" data-from="${src}" data-to="${sinks.map(k => k.to).join(',')}" data-width="${width}" data-kind="${ctl ? 'control' : 'data'}"${o.nrole ? ` data-nrole="${o.nrole}" data-niface="${o.niface}"` : ''}>`
     const paths = []
     for (const k of sinks) {
       const t = this.ports[k.to]; if (!t) throw new Error('no port ' + k.to)
       const pts = route(s, t, k)
       paths.push(pts)
-      g += `<polyline class="wire" data-to="${k.to}" points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"${o.dash ? ' stroke-dasharray="9 5"' : ''}/>`
-      const e = pts[pts.length - 1], p0 = pts[pts.length - 2], dx = Math.sign(e[0] - p0[0]), dy = Math.sign(e[1] - p0[1]), L = ctl ? 8 : 10, Wd = ctl ? 3.5 : 4.5
+      g += `<polyline class="wire" data-to="${k.to}" points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"${o.dash ? ` stroke-dasharray="${o.dashArr || '9 5'}"` : ''}/>`
+      const e = pts[pts.length - 1], p0 = pts[pts.length - 2], dx = Math.sign(e[0] - p0[0]), dy = Math.sign(e[1] - p0[1]), L = o.asz ? o.asz : (ctl ? 8 : 10), Wd = o.asz ? L * 0.45 : (ctl ? 3.5 : 4.5)
       const b1 = [e[0] - dx * L - dy * Wd, e[1] - dy * L + dx * Wd], b2 = [e[0] - dx * L + dy * Wd, e[1] - dy * L - dx * Wd]
       g += `<polygon class="arrow" data-tip="${e[0]},${e[1]}" points="${e[0]},${e[1]} ${b1[0]},${b1[1]} ${b2[0]},${b2[1]}" fill="${col}"/>`
     }
@@ -139,7 +140,7 @@ export class Scene {
   }
   toSvg() {
     const defs = '<defs>' + [...this.markers].map(m => { const [id, col, z] = m.split('|'); const n = +z; return `<marker id="${id}" markerWidth="${n}" markerHeight="${n}" refX="${n - 1}" refY="${n / 2}" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L${n} ${n / 2} L0 ${n} Z" fill="${col}"/></marker>` }).join('') + '</defs>'
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.W} ${this.H}" width="${this.W}" height="${this.H}" font-family="${FONT}">${defs}<rect width="${this.W}" height="${this.H}" fill="#fff"/>${this.under.join('')}${this.bundles.join('')}${this.body.join('')}${this.wires.join('')}</svg>`
+    return `<svg ${this.rootAttr || ""} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.W} ${this.H}" width="${this.W}" height="${this.H}" font-family="${FONT}">${defs}<rect width="${this.W}" height="${this.H}" fill="#fff"/>${this.under.join('')}${this.bundles.join('')}${this.body.join('')}${this.wires.join('')}</svg>`
   }
 }
 
