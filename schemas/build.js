@@ -321,7 +321,9 @@ const schemas = {
           status_detail: str,
         }, ['status', 'status_detail']), 0),
         control_net_refs: list(id),
-      }, ['time', 'sequence', 'instance_refs', 'port_refs', 'states', 'resource_states', 'control_net_refs']),
+        net_states: list(obj({ net_ref: id, status: { enum: ['active', 'waiting', 'blocked', 'held'] }, status_detail: str }, ['status_detail']), 0),
+        path_groups: list(obj({ id, label: str, transaction_id: str, net_refs: list(str), control_net_refs: list(id) }, ['transaction_id']), 1),
+      }, ['time', 'sequence', 'instance_refs', 'port_refs', 'states', 'resource_states', 'control_net_refs', 'path_groups', 'net_states']),
       1,
     ),
   }),
@@ -350,6 +352,8 @@ const schemas = {
       net_refs: list(str),
       port_refs: list(str),
       control_net_refs: list(id),
+      path_groups: list(obj({ id, label: str, transaction_id: str, net_refs: list(str), control_net_refs: list(id) }, ['transaction_id']), 1),
+      net_states: list(obj({ net_ref: id, status: { enum: ['active', 'waiting', 'blocked', 'held'] }, status_detail: str }, ['status_detail']), 0),
       states: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
       resource_states: list(obj({
         instance_ref: id,
@@ -360,7 +364,7 @@ const schemas = {
       predecessors: list(id),
       concurrent_group: str,
       label: str,
-    }, ['time', 'instance_refs', 'net_refs', 'port_refs', 'control_net_refs', 'states', 'predecessors', 'concurrent_group', 'label']), 1),
+    }, ['time', 'instance_refs', 'net_refs', 'port_refs', 'control_net_refs', 'path_groups', 'net_states', 'states', 'predecessors', 'concurrent_group', 'label']), 1),
   }, ['provenance', 'base_layout_hash', 'base_diagram_hash']),
 }
 for (const [name, schema] of Object.entries(schemas))

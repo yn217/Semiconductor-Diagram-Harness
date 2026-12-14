@@ -23,6 +23,23 @@
         "order_queue_push",
         "order_queue_channel"
       ],
+      "ports": [
+        "aw_arb_output",
+        "master_aw"
+      ],
+      "path_groups": [
+        {
+          "id": "aw",
+          "label": "AW address and grant",
+          "signals": [
+            "aw_ch0",
+            "aw_master",
+            "aw_grant_ch0",
+            "order_queue_push",
+            "order_queue_channel"
+          ]
+        }
+      ],
       "resource_states": [
         {
           "instance": "arbitration",
@@ -60,6 +77,35 @@
         "w_ch0",
         "w_master",
         "w_select"
+      ],
+      "ports": [
+        "aw_arb_output",
+        "master_aw",
+        "order_queue_output",
+        "write_mux_output",
+        "master_w"
+      ],
+      "path_groups": [
+        {
+          "id": "aw",
+          "label": "AW address and grant",
+          "signals": [
+            "aw_ch1",
+            "aw_master",
+            "aw_grant_ch1",
+            "order_queue_push",
+            "order_queue_channel"
+          ]
+        },
+        {
+          "id": "w",
+          "label": "W data and selection",
+          "signals": [
+            "w_ch0",
+            "w_master",
+            "w_select"
+          ]
+        }
       ],
       "resource_states": [
         {
@@ -107,6 +153,23 @@
         "w_select",
         "w_last"
       ],
+      "ports": [
+        "order_queue_output",
+        "write_mux_output",
+        "master_w"
+      ],
+      "path_groups": [
+        {
+          "id": "w",
+          "label": "W data and selection",
+          "signals": [
+            "w_ch0",
+            "w_master",
+            "w_select",
+            "w_last"
+          ]
+        }
+      ],
       "resource_states": [
         {
           "instance": "order_queue",
@@ -145,6 +208,22 @@
         "w_master",
         "w_select"
       ],
+      "ports": [
+        "order_queue_output",
+        "write_mux_output",
+        "master_w"
+      ],
+      "path_groups": [
+        {
+          "id": "w",
+          "label": "W data and selection",
+          "signals": [
+            "w_ch1",
+            "w_master",
+            "w_select"
+          ]
+        }
+      ],
       "resource_states": [
         {
           "instance": "order_queue",
@@ -182,6 +261,23 @@
         "w_master",
         "w_select",
         "w_last"
+      ],
+      "ports": [
+        "order_queue_output",
+        "write_mux_output",
+        "master_w"
+      ],
+      "path_groups": [
+        {
+          "id": "w",
+          "label": "W data and selection",
+          "signals": [
+            "w_ch1",
+            "w_master",
+            "w_select",
+            "w_last"
+          ]
+        }
       ],
       "resource_states": [
         {

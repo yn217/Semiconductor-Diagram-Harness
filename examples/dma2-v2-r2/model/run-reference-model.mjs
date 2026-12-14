@@ -7,8 +7,8 @@ const out = process.argv[2]
 if (!out) throw new Error('usage: node examples/dma2-v2/model/run-reference-model.mjs TRACE.json')
 
 const bursts = [
-  { channel: 0, beats: 2 },
-  { channel: 1, beats: 2 },
+  { channel: 0, beats: 2, transaction_id: 'ch0-burst0' },
+  { channel: 1, beats: 2, transaction_id: 'ch1-burst0' },
 ]
 const awQueue = []
 const accepted = []
@@ -20,21 +20,25 @@ let activeBeat = 0
 let cycle = 0
 
 while ((pending.length || awQueue.length) && cycle < 32) {
-  const signals = []
   const ports = []
   const instances = []
   const resource_states = []
+  const awSignals = []
+  const wSignals = []
   let grant = null
+  let awTransactionId = null
+  let wTransactionId = null
 
   if (pending.length) {
     const index = pending.findIndex((b) => b.channel >= rr)
     const selected = index < 0 ? 0 : index
     const [burst] = pending.splice(selected, 1)
     grant = burst.channel
+    awTransactionId = burst.transaction_id
     rr = (grant + 1) % 2
     awQueue.push({ ...burst, accepted_cycle: cycle })
     accepted.push(grant)
-    signals.push(`aw_ch${grant}`, 'aw_master', `aw_grant_ch${grant}`, 'order_queue_push', 'order_queue_channel')
+    awSignals.push(`aw_ch${grant}`, 'aw_master', `aw_grant_ch${grant}`, 'order_queue_push', 'order_queue_channel')
     ports.push('aw_arb_output', 'master_aw')
     instances.push('arbitration', 'order_queue')
     resource_states.push({ instance: 'arbitration', values: { grant: `ch${grant}` }, status: 'selected', status_detail: `AW ch${grant}` })
@@ -47,13 +51,14 @@ while ((pending.length || awQueue.length) && cycle < 32) {
   let poppedChannel = null
   if (head && head.accepted_cycle < cycle) {
     const channel = head.channel
+    wTransactionId = head.transaction_id
     wChannel = channel
     const last = activeBeat === head.beats - 1
-    signals.push(`w_ch${channel}`, 'w_master', 'w_select')
+    wSignals.push(`w_ch${channel}`, 'w_master', 'w_select')
     ports.push('order_queue_output', 'write_mux_output', 'master_w')
     instances.push('write_mux', 'order_queue')
     if (last) {
-      signals.push('w_last')
+      wSignals.push('w_last')
       written.push(channel)
       poppedChannel = channel
       awQueue.shift()
@@ -75,7 +80,11 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     const id = `cycle_${cycle}`
     events.push({
       id, time: cycle, kind: grant !== null && wChannel !== null ? 'aw_and_w' : grant !== null ? 'aw_grant' : 'w_transfer',
-      instances: [...new Set(instances)], signals: [...new Set(signals)], ports: [...new Set(ports)],
+      instances: [...new Set(instances)], signals: [...new Set([...awSignals, ...wSignals])], ports: [...new Set(ports)],
+      path_groups: [
+        ...(awSignals.length ? [{ id: 'aw', label: 'AW address and grant', transaction_id: awTransactionId, signals: [...new Set(awSignals)] }] : []),
+        ...(wSignals.length ? [{ id: 'w', label: 'W data and selection', transaction_id: wTransactionId, signals: [...new Set(wSignals)] }] : []),
+      ],
       resource_states,
       ...(events.length ? { predecessors: [events.at(-1).id] } : {}),
       label: grant !== null && wChannel !== null ? `AW ch${grant} granted; W ch${wChannel}${poppedChannel !== null ? ' final beat; queue popped' : ' beat'}` : grant !== null ? `AW ch${grant} granted` : `W ch${wChannel}${poppedChannel !== null ? ' final beat; queue popped' : ' beat'}`,

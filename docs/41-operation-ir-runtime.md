@@ -1,5 +1,11 @@
 # Operation IR runtime (v0.2)
 
+## Concurrent signal path groups
+
+Source JSON/JSONL events may carry `path_groups: [{id, label, signals}]` when one timestamp contains multiple independent flows. Group signals must uniquely and completely partition the event's signal IDs. The compiler resolves each source ID through the explicit bindings and retains separate Circuit `net_refs` and `control_net_refs`; grouping is a visual annotation and never merges or changes electrical Net identity. Direct-SVG and standard-layout frozen overlays assign colors from a deterministic palette by semantic group ID, so selecting one event does not change the path's color. The palette avoids the red, amber, purple, and green used for state annotations. Ungrouped Nets use a stable Net-ID-derived color. When one physical Net belongs to multiple semantic groups across a multi-event rendering, it uses a neutral shared-Net color and retains all group IDs in SVG metadata. `waiting`, `blocked`, and `held` states use a dashed stroke and state metadata without replacing the path hue; control Nets retain their control style. Events without `path_groups` retain their prior event-level rendering semantics, with stable per-Net hues.
+
+The DMA2 AW/W reference model demonstrates this for cycles where address arbitration and write-data transfer occur concurrently. Both flows are members of the same timestamped event, while the AW and W Net identities remain separate. Regenerate the JSONL trace with `node examples/dma2-v2-r2/model/run-reference-model.mjs examples/dma2-v2-r2/model/aw-w-trace.jsonl`. The saved Claude-authored direct base is `samples/dma2-v2-r2-operation-agent/candidates/001-dma2-v2-r2-claude-base/`; standard Agent Core overlay generation can consume the JSONL trace through that frozen base. Functional tests cover trace compilation and frozen rendering. The DMA2 layout remains visually crowded around shared arbiters, queue, and mux, so path grouping is not a visual-quality acceptance or RTL correctness result.
+
 Operation IR stores behavior events separately from a rendered base diagram. It is tied to a Circuit revision/hash and module, but is not tied to a layout hash. A revised base layout can therefore use the same event IR as long as the Circuit IR remains the same.
 
 ## Compile a model trace

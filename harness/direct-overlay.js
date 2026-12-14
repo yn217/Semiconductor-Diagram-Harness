@@ -7,6 +7,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { createCanvas, Image } from '@napi-rs/canvas'
 import { check, hash, json, project, validate } from './model.js'
 import { routeControlOverlay } from './layout.js'
+import { operationNetColor, operationPathColor, operationSharedPathColor } from './operation-presentation.js'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const projected = (module) => project({ ...module, groups: module.groups ?? [] })
@@ -24,16 +25,14 @@ function compactOperationValues(values, limit = 4) {
   if (entries.length > limit) shown.push(`+${entries.length - limit}`)
   return shown.join(', ')
 }
-const operationRouteColors = ['#c54b09', '#1769aa', '#8b4f9f', '#008577', '#b12c57', '#765b00']
-const operationRouteColor = (index) => operationRouteColors[index % operationRouteColors.length]
+const operationRouteColor = (id) => operationPathColor(id)
 const operationStatusColor = (status) =>
   status === 'stall' || status === 'backpressure' ? '#b53b36'
     : status === 'credit-wait' ? '#8a5e24'
       : status === 'credit-return' ? '#c17a1a' : status === 'full' ? '#6e4b94' : '#26735f'
 
-function activeNets(svg, netId, dataColor = operationRouteColor(0), isControlRef = false, netState = null) {
-  const stateColor = netState?.status === 'blocked' ? '#b53b36' : netState?.status === 'waiting' ? '#64748b' : netState?.status === 'held' ? '#8a5e24' : dataColor
-  const routeColor = isControlRef ? '#7046a3' : stateColor
+function activeNets(svg, netId, dataColor = operationNetColor(netId), isControlRef = false, netState = null, pathGroupIds = []) {
+  const routeColor = isControlRef ? '#7046a3' : dataColor
   const routeWidth = netState && netState.status !== 'active' ? '2.8' : isControlRef ? '2.8' : '3.6'
   const routeDash = isControlRef || (netState && netState.status !== 'active') ? ' stroke-dasharray="7 5"' : ''
   const stateAttr = netState ? ` data-net-state="${esc(netState.status)}"` : ''
@@ -43,9 +42,9 @@ function activeNets(svg, netId, dataColor = operationRouteColor(0), isControlRef
     const inner = m[1]
     const control = /data-kind="control"/.test(m[0].slice(0, m[0].indexOf('>')))
     const paths = [...inner.matchAll(/<polyline class="wire"[^>]*points="([^"]+)"[^>]*\/>/g)]
-      .map((p) => `<polyline class="op-active" data-control="${control}" data-net="${esc(netId)}"${stateAttr} points="${p[1]}" fill="none" stroke="${control ? '#7046a3' : stateColor}" stroke-width="${routeWidth}" stroke-linejoin="round"${routeDash}/>`)
+      .map((p) => `<polyline class="op-active" data-control="${control}" data-net="${esc(netId)}"${pathGroupIds.length === 1 ? ` data-path-group="${esc(pathGroupIds[0])}"` : ''}${pathGroupIds.length ? ` data-path-groups="${esc(pathGroupIds.join(','))}"` : ''}${stateAttr} points="${p[1]}" fill="none" stroke="${control ? '#7046a3' : routeColor}" stroke-width="${routeWidth}" stroke-linejoin="round"${routeDash}/>`)
     const arrows = [...inner.matchAll(/<polygon class="arrow"[^>]*points="([^"]+)"[^>]*\/>/g)]
-      .map((p) => `<polygon class="op-active-arrow" data-control="${control}" data-net="${esc(netId)}"${stateAttr} points="${p[1]}" fill="${control ? '#7046a3' : stateColor}"/>`)
+      .map((p) => `<polygon class="op-active-arrow" data-control="${control}" data-net="${esc(netId)}"${pathGroupIds.length === 1 ? ` data-path-group="${esc(pathGroupIds[0])}"` : ''}${pathGroupIds.length ? ` data-path-groups="${esc(pathGroupIds.join(','))}"` : ''}${stateAttr} points="${p[1]}" fill="${control ? '#7046a3' : routeColor}"/>`)
     return [...paths, ...arrows]
   })
   const attr = (tag, key) => tag.match(new RegExp(`\\b${key}="([^"]*)"`))?.[1]
@@ -242,15 +241,14 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     const baseContent = content(baseSvg)
     const readableBaseLabels = [...baseContent.matchAll(/<text\b[\s\S]*?<\/text>/g)].map(([text]) => text).join('')
     let routes = ''
-    const netColors = new Map()
-    events.forEach((event, index) => {
-      const color = operationRouteColor(index)
-      for (const net of event.net_refs ?? []) if (!netColors.has(net)) netColors.set(net, color)
-    })
     for (const net of netIds) {
       const isControl = events.some((e) => e.control_net_refs.includes(net))
+      const groupIds = [...new Set(events.flatMap((e) => e.path_groups ?? [])
+        .filter((candidate) => candidate.net_refs?.includes(net) || candidate.control_net_refs?.includes(net))
+        .map((candidate) => candidate.id))].sort()
       const netState = [...events].reverse().flatMap((e) => e.net_states ?? []).find((state) => state.net_ref === net)
-      const paths = activeNets(baseSvg, net, isControl ? '#7046a3' : netColors.get(net) ?? operationRouteColor(0), isControl, netState)
+      const semanticColor = groupIds.length ? operationSharedPathColor(groupIds) : operationNetColor(net)
+      const paths = activeNets(baseSvg, net, semanticColor, isControl, netState, groupIds)
       if (paths.length) found.add(net)
       routes += paths.join('')
     }
@@ -283,6 +281,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         const lines = [`STEP ${sequence} OF ${op.events.length} · EVENT ${e.id}${time} · ${e.label || e.kind}`]
         if (state) lines.push(`Event: ${state}`)
         lines.push(...resources)
+        for (const group of e.path_groups ?? []) lines.push(`PATH ${group.id} · ${group.label}`)
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
       }) : []
     if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift(...wrapOperationText('Solid=event data path / dashed=waiting or held / purple dashed=control / orange outline=participating resource / number=STEP index / dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready/resumed/selected', Math.max(32, Math.floor((width - 64) / 8))))

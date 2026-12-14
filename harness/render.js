@@ -4,6 +4,7 @@ import { gateSymbol } from './gates.js'
 import { bounds, font, width, segments, strip, bus, funnel, FUNNEL_INSET, routeLabel, trunkLabel, textDx, boxDetail, detailNotes } from './layout.js'
 import { check, validate } from './model.js'
 import { arrowPolicy } from './view.js'
+import { operationNetColor, operationPathColor, operationSharedPathColor } from './operation-presentation.js'
 
 export const ink = '#20344a',
   accent = '#c54b09'
@@ -451,6 +452,7 @@ export function overlay(view, l, op, digest, top) {
       return [`${resource}: ${[status, values].filter(Boolean).join(' · ')}`]
     }))
     const lines = segments.flatMap((segment) => wrapCaption(segment, captionWidthLimit, 10))
+    for (const group of step.path_groups ?? []) lines.push(...wrapCaption(`PATH ${group.id} · ${group.label}${group.transaction_id ? ` · TX ${group.transaction_id}` : ''}`, captionWidthLimit, 10))
     captionGroups.push({ id: step.id, lines })
   }
   const allCaptionLines = captionGroups.flatMap((group) => group.lines.map((line) => ({ id: group.id, line })))
@@ -490,14 +492,16 @@ export function overlay(view, l, op, digest, top) {
       used.add(net)
       for (const route of paths) {
         const control = controlRoutes.has(route)
+        const pathGroups = op.steps.flatMap((event) => event.path_groups ?? []).filter((group) => [...(group.net_refs ?? []), ...(group.control_net_refs ?? [])].includes(net))
+        const pathGroupIds = [...new Set(pathGroups.map((group) => group.id))]
+        const pathGroup = pathGroupIds.length === 1 ? pathGroups[0] : null
         const routeColor = control ? '#8a4a9f'
-          : signalState?.status === 'blocked' ? '#b53b36'
-            : signalState?.status === 'waiting' ? '#64748b'
-              : signalState?.status === 'held' ? '#8a5e24' : accent
+          : pathGroupIds.length > 1 ? operationSharedPathColor(pathGroupIds)
+            : pathGroup ? operationPathColor(pathGroup.id) : operationNetColor(net)
         const routeLine = (points, stroke, end = false) => {
           const halo = line(points, stroke + 4, 'white', end)
           const stateAttrs = signalState ? ` data-net-state="${esc(signalState.status)}"${signalState.status !== 'active' ? ' stroke-dasharray="7 5"' : ''}` : ''
-          let rendered = line(points, stroke, routeColor, end).replace('<polyline points=', `<polyline class="op-active" data-net="${esc(net)}"${stateAttrs} points=`)
+          let rendered = line(points, stroke, routeColor, end).replace('<polyline points=', `<polyline class="op-active" data-net="${esc(net)}"${pathGroup ? ` data-path-group="${esc(pathGroup.id)}"` : ''}${pathGroupIds.length ? ` data-path-groups="${esc(pathGroupIds.join(','))}"` : ''}${stateAttrs} points=`)
           if (control) rendered = rendered.replace('<polyline class="op-active"', '<polyline class="op-active" data-control="1" stroke-dasharray="7 5"')
           return halo + rendered
         }

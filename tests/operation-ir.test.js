@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { createRegistry } from '../harness/agent/tools.js'
 import { toolAllowed } from '../harness/agent/subagents.js'
 import { readOperationTrace } from '../harness/operation-ir.js'
+import { operationPathColor } from '../harness/operation-presentation.js'
 
 const root = mkdtempSync(join(tmpdir(), 'operation-ir-'))
 const cli = (...args) => spawnSync(process.execPath, ['harness/cli.js', ...args], { encoding: 'utf8' })
@@ -25,9 +26,9 @@ test('compile generic trace and render over immutable saved layout', () => {
   const trace = join(circuitDir, 'trace.json'), bindings = join(circuitDir, 'bindings.json'), irFile = join(root, 'op.json')
   writeFileSync(trace, JSON.stringify({
     id: 'mac-step', timebase: 'cycle', events: [
-      { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'mul', values: { fifo_level: 2, credit: 0 }, status: 'stall', status_detail: 'VC0' }], label: 'Product held' },
+      { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], path_groups: [{ id: 'mac-product', label: 'MAC product', signals: ['product'] }], ports: ['mulOut'], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'mul', values: { fifo_level: 2, credit: 0 }, status: 'stall', status_detail: 'VC0' }], label: 'Product held' },
       { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
-      { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode', 'product'], net_states: [{ signal: 'product', status: 'blocked', status_detail: 'credit=0' }], states: { credit: 0 }, label: 'Credit wait' },
+      { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode', 'product'], path_groups: [{ id: 'mac-product', label: 'MAC product', signals: ['product'] }, { id: 'mac-control', label: 'MAC control', signals: ['mode'] }], net_states: [{ signal: 'product', status: 'blocked', status_detail: 'credit=0' }], states: { credit: 0 }, label: 'Credit wait' },
     ], provenance: { kind: 'reference_model', tool: 'test-model', version: '1', scenario: 'fifo-state' },
   }))
   writeFileSync(bindings, JSON.stringify({
@@ -45,6 +46,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.equal(ir.events[0].states.backpressure, true)
   assert.equal(ir.events[0].resource_states[0].status, 'stall')
   assert.equal(ir.events[0].resource_states[0].status_detail, 'VC0')
+  assert.deepEqual(ir.events[0].path_groups, [{ id: 'mac-product', label: 'MAC product', net_refs: ['product0'], control_net_refs: [] }])
   assert.deepEqual(ir.events[2].control_net_refs, ['mode'])
   assert.deepEqual(ir.events[2].net_states, [{ net_ref: 'product0', status: 'blocked', status_detail: 'credit=0' }])
   assert.equal(Object.hasOwn(ir, 'base_layout_hash'), false)
@@ -68,11 +70,16 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /Credit wait/)
   assert.match(svg, /data-net="mode"/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="product0"/)
+  assert.ok(svg.includes(`data-path-group="mac-product"`))
+  assert.ok(svg.includes(`stroke="${operationPathColor('mac-product')}"`))
+  assert.match(svg, /PATH mac-product · MAC product/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="mode"[^>]*>[\s\S]*?<polyline class="op-active" data-control="1"/)
   const blockedOverlayDir = join(root, 'blocked-overlay')
   assert.equal(cli('overlay', base, blockedOverlayDir, irFile, '--event', 'e3').status, 0)
   const blockedSvg = readFileSync(join(blockedOverlayDir, 'overlay.svg'), 'utf8')
-  assert.match(blockedSvg, /class="op-active" data-net="product0" data-net-state="blocked" stroke-dasharray="7 5"/)
+  assert.match(blockedSvg, /class="op-active" data-net="product0"[^>]*data-net-state="blocked"[^>]*stroke-dasharray="7 5"/)
+  assert.match(blockedSvg, /data-net="product0"[^>]*data-path-group="mac-product"[^>]*data-path-groups="mac-product"[^>]*data-net-state="blocked"/)
+  assert.ok(blockedSvg.includes(`stroke="${operationPathColor('mac-product')}"`))
   const stateCaption = svg.match(/<g class="op-caption" data-event="e1">([\s\S]*?)<\/g>/)?.[1]
   assert.ok((stateCaption?.match(/<text /g) ?? []).length >= 1)
   assert.doesNotMatch(svg, /Ports: mul0|mode=active/)

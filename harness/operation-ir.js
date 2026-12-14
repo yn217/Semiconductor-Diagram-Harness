@@ -5,7 +5,7 @@ import { check, hash, json, validate } from './model.js'
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const TRACE_EVIDENCE_KINDS = ['rtl_simulation', 'behavioral_model', 'reference_model', 'authored']
 const RESOURCE_STATUSES = ['stall', 'backpressure', 'credit-wait', 'credit-return', 'resumed', 'selected', 'full', 'ready']
-const TRACE_EVENT_FIELDS = new Set(['id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'net_states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
+const TRACE_EVENT_FIELDS = new Set(['id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'net_states', 'resource_states', 'predecessors', 'concurrent_group', 'path_groups', 'label'])
 const RESOURCE_STATE_FIELDS = new Set(['instance', 'values', 'status', 'status_detail'])
 const TRACE_NET_STATE_FIELDS = new Set(['signal', 'status', 'status_detail'])
 const NET_STATUSES = ['active', 'waiting', 'blocked', 'held']
@@ -28,6 +28,23 @@ function validateTraceNetState(state, label) {
   if (state.status_detail !== undefined) check(typeof state.status_detail === 'string' && state.status_detail.trim(), `${label} net state status_detail must be a non-empty string`)
 }
 
+function validateTracePathGroups(groups, signals, label) {
+  check(Array.isArray(groups) && groups.length > 0, `${label} path_groups must be a non-empty array`)
+  const ids = new Set(), grouped = []
+  for (const group of groups) {
+    check(group && typeof group === 'object' && !Array.isArray(group), `${label} path group must be an object`)
+    check(Object.keys(group).every((key) => ['id', 'label', 'transaction_id', 'signals'].includes(key)), `${label} path group has unsupported fields`)
+    check(typeof group.id === 'string' && group.id.trim() && !ids.has(group.id), `${label} path group id must be unique and non-empty`)
+    check(typeof group.label === 'string' && group.label.trim(), `${label} path group label must be non-empty`)
+    if (group.transaction_id !== undefined) check(typeof group.transaction_id === 'string' && group.transaction_id.trim(), `${label} path group transaction_id must be a non-empty string`)
+    check(Array.isArray(group.signals) && group.signals.length > 0 && group.signals.every((signal) => typeof signal === 'string' && signal.trim()), `${label} path group signals must be a non-empty array of source IDs`)
+    check(new Set(group.signals).size === group.signals.length, `${label} path group signals must be unique`)
+    ids.add(group.id); grouped.push(...group.signals)
+  }
+  check(new Set(grouped).size === grouped.length, `${label} path group signals must not overlap`)
+  check(Array.isArray(signals) && grouped.length === signals.length && grouped.every((signal) => signals.includes(signal)), `${label} path groups must partition event signals`)
+}
+
 function validateJsonOperationTrace(trace) {
   check(trace && typeof trace === 'object' && !Array.isArray(trace), 'operation trace must be an object')
   check(Object.keys(trace).every((key) => ['id', 'timebase', 'provenance', 'events'].includes(key)), 'operation trace has unsupported fields')
@@ -48,6 +65,7 @@ function validateJsonOperationTrace(trace) {
     for (const key of ['instances', 'signals', 'ports', 'predecessors']) {
       if (event[key] !== undefined) check(Array.isArray(event[key]) && event[key].every((item) => typeof item === 'string'), `${label} field ${key} must be an array of source IDs`)
     }
+    if (event.path_groups !== undefined) validateTracePathGroups(event.path_groups, event.signals, label)
     if (event.states !== undefined) {
       check(event.states && typeof event.states === 'object' && !Array.isArray(event.states), `${label} states must be an object`)
       check(Object.values(event.states).every((v) => v === null || ['string', 'number', 'boolean'].includes(typeof v)), `${label} state values must be scalar`)
@@ -87,7 +105,7 @@ function parseOperationTraceJsonl(text) {
     const value = parseRecord(record)
     check(value?.record === 'event', `trace JSONL line ${record.number} must be an event record`)
     check(!Array.isArray(value), `trace JSONL line ${record.number} event must be an object`)
-    const allowedEvent = new Set(['record', 'id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'net_states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
+    const allowedEvent = new Set(['record', 'id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'net_states', 'resource_states', 'predecessors', 'concurrent_group', 'path_groups', 'label'])
     check(Object.keys(value).every((key) => allowedEvent.has(key)), `trace JSONL line ${record.number} has unsupported event fields`)
     check(typeof value.id === 'string' && value.id.trim(), `trace JSONL line ${record.number} requires a non-empty event id`)
     check(typeof value.kind === 'string' && value.kind.trim(), `trace JSONL line ${record.number} requires an event kind`)
@@ -96,6 +114,7 @@ function parseOperationTraceJsonl(text) {
       if (value[key] === undefined) continue
       check(Array.isArray(value[key]) && value[key].every((item) => typeof item === 'string'), `trace JSONL line ${record.number} field ${key} must be an array of source IDs`)
     }
+    if (value.path_groups !== undefined) validateTracePathGroups(value.path_groups, value.signals, `trace JSONL line ${record.number}`)
     if (value.resource_states !== undefined) {
       check(Array.isArray(value.resource_states), `trace JSONL line ${record.number} field resource_states must be an array`)
       for (const state of value.resource_states) {
@@ -144,7 +163,7 @@ export function readOperationTrace(file) {
 }
 
 // Compile a tool-neutral event trace through an explicit source-ID crosswalk.
-// Trace event fields: {id,time,kind,instances,signals,ports,states,net_states,resource_states,predecessors,concurrent_group,label}.
+// Trace event fields: {id,time,kind,instances,signals,ports,states,net_states,resource_states,predecessors,concurrent_group,path_groups,label}.
 // Bindings maps source IDs to Circuit IR instance/net IDs and `instance.port` refs.
 export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
   const circuit = read(join(runDir, 'circuit.json'))
@@ -170,6 +189,11 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
     const instances = mapRefs(e.instances, bindings.instances, instIds, 'instance')
     const nets = mapRefs(e.signals, bindings.nets, netIds, 'net')
     const ports = mapRefs(e.ports, bindings.ports, portIds, 'port')
+    const pathGroups = e.path_groups?.map((group) => ({
+      id: group.id, label: group.label, ...(group.transaction_id ? { transaction_id: group.transaction_id } : {}),
+      net_refs: [...new Set(mapRefs(group.signals.filter((source) => module.nets.find((net) => net.id === bindings.nets?.[source])?.kind !== 'control'), bindings.nets, netIds, 'path-group net'))],
+      control_net_refs: [...new Set(mapRefs(group.signals.filter((source) => module.nets.find((net) => net.id === bindings.nets?.[source])?.kind === 'control'), bindings.nets, netIds, 'path-group net'))],
+    }))
     if (nets.length && ports.length) {
       const eventEndpoints = new Set(nets.flatMap((id) => {
         const net = module.nets.find((item) => item.id === id)
@@ -196,6 +220,7 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
       ...(e.time !== undefined ? { time: e.time } : {}),
       instance_refs: [...new Set(instances)], net_refs: [...new Set(nets.filter((n) => !control.includes(n)))],
       port_refs: [...new Set(ports)], control_net_refs: [...new Set(control)],
+      ...(pathGroups ? { path_groups: pathGroups } : {}),
       ...(netStates.length ? { net_states: netStates } : {}),
       states: e.states ?? {}, predecessors: e.predecessors ?? [],
       resource_states: resourceStates,

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readOperationTrace } from '../harness/operation-ir.js'
 import { createRegistry } from '../harness/agent/tools.js'
+import { operationPathColor } from '../harness/operation-presentation.js'
 
 const dir = mkdtempSync(join(tmpdir(), 'operation-trace-jsonl-'))
 const bindings = join(dir, 'bindings.json')
@@ -21,7 +22,7 @@ test('compile JSONL event records through explicit Circuit ID bindings', () => {
   const trace = join(dir, 'observed.jsonl')
   writeFileSync(trace, [
     JSON.stringify({ record: 'trace', schema_version: 'operation-trace/0.1', id: 'run42', timebase: 'cycle', provenance: { kind: 'rtl_simulation', tool: 'sim-test', version: '1', scenario: 'response' } }),
-    JSON.stringify({ record: 'event', id: 'cycle_0', time: 0, kind: 'transfer', instances: ['bank0'], signals: ['bank0_rsp'], ports: ['bank0_rsp_port'], resource_states: [{ instance: 'bank0', values: { fifo_occupancy: 1 }, status: 'ready' }] }),
+    JSON.stringify({ record: 'event', id: 'cycle_0', time: 0, kind: 'transfer', instances: ['bank0'], signals: ['bank0_rsp'], path_groups: [{ id: 'response', label: 'Bank response', signals: ['bank0_rsp'] }], ports: ['bank0_rsp_port'], resource_states: [{ instance: 'bank0', values: { fifo_occupancy: 1 }, status: 'ready' }] }),
   ].join('\n') + '\n')
 
   const irPath = join(dir, 'operation-ir.json')
@@ -33,6 +34,7 @@ test('compile JSONL event records through explicit Circuit ID bindings', () => {
   assert.equal(ir.provenance.kind, 'rtl_simulation')
   assert.equal(ir.events[0].instance_refs[0], 'mul0')
   assert.equal(ir.events[0].net_refs[0], 'product0')
+  assert.deepEqual(ir.events[0].path_groups, [{ id: 'response', label: 'Bank response', net_refs: ['product0'], control_net_refs: [] }])
   assert.equal(ir.events[0].port_refs[0], 'mul0.qproduct0')
   assert.equal(ir.events[0].resource_states[0].values.fifo_occupancy, 1)
   assert.equal(JSON.parse(readFileSync(irPath, 'utf8')).events.length, 1)
@@ -48,6 +50,7 @@ test('reject empty, header-only, malformed and unsupported JSONL records', () =>
     [header + '\n' + JSON.stringify({ record: 'summary' }) + '\n', /line 2 must be an event record/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', fifo_state: 2 }) + '\n', /line 2 has unsupported event fields/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', signals: 'net0' }) + '\n', /field signals must be an array/],
+    [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', signals: ['a', 'b'], path_groups: [{ id: 'only-a', label: 'Only A', signals: ['a'] }] }) + '\n', /must partition event signals/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: {}, extra_status: true }] }) + '\n', /resource state has unsupported fields/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: {}, status: 'waiting' }] }) + '\n', /resource state status is unsupported/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', states: { occupancy: [0, 1] } }) + '\n', /state values must be scalar/],
@@ -104,6 +107,17 @@ test('Agent Core Operation Overlay consumes JSONL on the frozen DMA2 direct base
   assert.deepEqual(ir.events[0].port_refs, ['aw_arb.o', '@.m_aw'])
   assert.match(readFileSync(join(result.overlay_dir, 'overlay.svg'), 'utf8'), /class="op-port-marker" data-event="cycle_0" data-port="@\.m_aw"/)
   assert.ok(readFileSync(join(result.overlay_dir, 'overlay.png')).length > 0)
+  const cycle1 = registry.call('operation_overlay', {
+    trace: 'aw-w.jsonl', bindings: 'bindings.json', id: 'jsonl-agent', event_id: 'cycle_1',
+  }, context)
+  assert.equal(cycle1.status, 'OK', cycle1.reason)
+  const cycle0Svg = readFileSync(join(result.overlay_dir, 'overlay.svg'), 'utf8')
+  const cycle1Svg = readFileSync(join(cycle1.overlay_dir, 'overlay.svg'), 'utf8')
+  assert.ok(cycle0Svg.includes(`stroke="${operationPathColor('aw')}"`))
+  assert.ok(cycle1Svg.includes(`stroke="${operationPathColor('aw')}"`))
+  assert.ok(cycle1Svg.includes(`stroke="${operationPathColor('w')}"`))
+  assert.notEqual(operationPathColor('aw'), operationPathColor('w'))
+  assert.equal(readFileSync(join(base, 'sheets', 'base.svg'), 'utf8'), before)
 })
 
 test('Agent Core reuses one authored L2C JSONL trace across six frozen-base overlays', () => {

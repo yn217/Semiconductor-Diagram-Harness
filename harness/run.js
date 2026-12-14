@@ -1,4 +1,5 @@
 import { automatic, makeView, hierarchy, markOperationNets, timing } from './hierarchy.js'
+import { operationPathColor } from './operation-presentation.js'
 import { viewer } from './viewer.js'
 import { expandedFiles } from './expanded.js'
 import { pipelineReport } from './pipeline.js'
@@ -536,6 +537,7 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile, eventId = 
       port_refs: e.port_refs,
       ...(e.net_states?.length ? { net_states: e.net_states } : {}),
       control_net_refs: e.control_net_refs,
+      ...(e.path_groups?.length ? { path_groups: e.path_groups } : {}),
       states: e.states,
       resource_states: e.resource_states,
     })),
