@@ -1,0 +1,56 @@
+{
+  "HeadFlitWtoE": [
+    [
+      "rxW",
+      "Head flit enters W input (BW; RC, VA, SA run on hidden control nets)"
+    ],
+    [
+      "xinW",
+      "Flit from the SA/ST register to the crossbar input (ST)"
+    ],
+    [
+      "xoE",
+      "Crossbar output E"
+    ],
+    [
+      "txE",
+      "Link traversal (LT)"
+    ]
+  ],
+  "ParallelNtoSWtoE": [
+    [
+      "rxN rxW",
+      "Two inputs, different outputs"
+    ],
+    [
+      "xinN xinW",
+      "Both cross at once"
+    ],
+    [
+      "xoS xoE",
+      "Two grants"
+    ],
+    [
+      "txS txE",
+      "Concurrent launch"
+    ]
+  ],
+  "ContendNWforE": [
+    [
+      "rxN rxW",
+      "Both want output E"
+    ],
+    [
+      "xinW",
+      "SA output arbiter E grants W; N retries"
+    ],
+    [
+      "xoE",
+      "Winner at output E"
+    ],
+    [
+      "txE",
+      "Flit leaves on E"
+    ]
+  ]
+}

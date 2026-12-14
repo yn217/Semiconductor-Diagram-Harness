@@ -1,0 +1,4208 @@
+{
+  "schema_version": "1.0",
+  "circuit_revision": "noc5v2-2",
+  "source_commit": "f956f409599e3a92c3ce2277abfef2a6a12e9a66",
+  "source_circuit_sha256": "c10a0d479978f83ab2c7ba59b143a5dc6ec7808a393dd36a4b107ff2bbe3166a",
+  "candidate_id": "candidate-a-shared-fabric",
+  "concept": "linear shared-fabric; allocators below the data path, registered select/grant near the crossbar",
+  "status": "candidate only; conditional structural review; not user-approved; not RTL or cycle verified",
+  "counts": {
+    "source_nets": 122,
+    "source_endpoints": 248,
+    "individually_drawn_data_nets": 20,
+    "summarized_control_nets": 102,
+    "omitted_nets": 0
+  },
+  "data_edges": [
+    {
+      "net_id": "rxN",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxN"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuN",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-N",
+      "display_label": "rxN"
+    },
+    {
+      "net_id": "xinN",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuN",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in0"
+        }
+      ],
+      "display_group_id": "data-N",
+      "display_label": "xinN"
+    },
+    {
+      "net_id": "xoN",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out0"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouN",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-N",
+      "display_label": "xoN"
+    },
+    {
+      "net_id": "txN",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouN",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txN"
+        }
+      ],
+      "display_group_id": "data-N",
+      "display_label": "txN"
+    },
+    {
+      "net_id": "rxE",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxE"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuE",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-E",
+      "display_label": "rxE"
+    },
+    {
+      "net_id": "xinE",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuE",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in1"
+        }
+      ],
+      "display_group_id": "data-E",
+      "display_label": "xinE"
+    },
+    {
+      "net_id": "xoE",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out1"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouE",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-E",
+      "display_label": "xoE"
+    },
+    {
+      "net_id": "txE",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouE",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txE"
+        }
+      ],
+      "display_group_id": "data-E",
+      "display_label": "txE"
+    },
+    {
+      "net_id": "rxS",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxS"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuS",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-S",
+      "display_label": "rxS"
+    },
+    {
+      "net_id": "xinS",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuS",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in2"
+        }
+      ],
+      "display_group_id": "data-S",
+      "display_label": "xinS"
+    },
+    {
+      "net_id": "xoS",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out2"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouS",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-S",
+      "display_label": "xoS"
+    },
+    {
+      "net_id": "txS",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouS",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txS"
+        }
+      ],
+      "display_group_id": "data-S",
+      "display_label": "txS"
+    },
+    {
+      "net_id": "rxW",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxW"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuW",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-W",
+      "display_label": "rxW"
+    },
+    {
+      "net_id": "xinW",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuW",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in3"
+        }
+      ],
+      "display_group_id": "data-W",
+      "display_label": "xinW"
+    },
+    {
+      "net_id": "xoW",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out3"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouW",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-W",
+      "display_label": "xoW"
+    },
+    {
+      "net_id": "txW",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouW",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txW"
+        }
+      ],
+      "display_group_id": "data-W",
+      "display_label": "txW"
+    },
+    {
+      "net_id": "rxL",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxL"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuL",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-L",
+      "display_label": "rxL"
+    },
+    {
+      "net_id": "xinL",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuL",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in4"
+        }
+      ],
+      "display_group_id": "data-L",
+      "display_label": "xinL"
+    },
+    {
+      "net_id": "xoL",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out4"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouL",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-L",
+      "display_label": "xoL"
+    },
+    {
+      "net_id": "txL",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouL",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txL"
+        }
+      ],
+      "display_group_id": "data-L",
+      "display_label": "txL"
+    }
+  ],
+  "display_groups": [
+    {
+      "id": "data-N",
+      "title": "N port data",
+      "display_type": "individual-data-edges",
+      "net_ids": [
+        "rxN",
+        "xinN",
+        "xoN",
+        "txN"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxN",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxN"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "net_id": "xinN",
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in0"
+            }
+          ]
+        },
+        {
+          "net_id": "xoN",
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "net_id": "txN",
+          "source": {
+            "instance_id": "ouN",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txN"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input-control-N",
+      "title": "N input/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "rxvN",
+        "ovfN",
+        "coutN",
+        "vareqN_0",
+        "vareqN_1",
+        "vagntN_0",
+        "vagntN_1",
+        "sareqN_0",
+        "sareqN_1",
+        "sagntN"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxvN",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxvN"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "rx_v"
+            }
+          ]
+        },
+        {
+          "net_id": "ovfN",
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "ovf"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "ovfN"
+            }
+          ]
+        },
+        {
+          "net_id": "coutN",
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutN"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqN_0",
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq0_0"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqN_1",
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq0_1"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntN_0",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt0_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntN_1",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt0_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqN_0",
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq0_0"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqN_1",
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq0_1"
+            }
+          ]
+        },
+        {
+          "net_id": "sagntN",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "sa_gnt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "output-control-N",
+      "title": "N output/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "cinN",
+        "txvN",
+        "vfreeN",
+        "vallocN",
+        "crokN",
+        "sadecN",
+        "xselN",
+        "xselrN",
+        "gvN",
+        "gvrN"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "cinN",
+          "source": {
+            "instance_id": null,
+            "port_id": "cinN"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "net_id": "txvN",
+          "source": {
+            "instance_id": "ouN",
+            "port_id": "tx_v"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txvN"
+            }
+          ]
+        },
+        {
+          "net_id": "vfreeN",
+          "source": {
+            "instance_id": "ouN",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free0"
+            }
+          ]
+        },
+        {
+          "net_id": "vallocN",
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "net_id": "crokN",
+          "source": {
+            "instance_id": "ouN",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr0"
+            }
+          ]
+        },
+        {
+          "net_id": "sadecN",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "dec0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "dec_vc"
+            }
+          ]
+        },
+        {
+          "net_id": "xselN",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sxrN",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "xselrN",
+          "source": {
+            "instance_id": "sxrN",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s0"
+            }
+          ]
+        },
+        {
+          "net_id": "gvN",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv0"
+          },
+          "sinks": [
+            {
+              "instance_id": "gvrN",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "gvrN",
+          "source": {
+            "instance_id": "gvrN",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "grant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-E",
+      "title": "E port data",
+      "display_type": "individual-data-edges",
+      "net_ids": [
+        "rxE",
+        "xinE",
+        "xoE",
+        "txE"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxE",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxE"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "net_id": "xinE",
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in1"
+            }
+          ]
+        },
+        {
+          "net_id": "xoE",
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "net_id": "txE",
+          "source": {
+            "instance_id": "ouE",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input-control-E",
+      "title": "E input/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "rxvE",
+        "ovfE",
+        "coutE",
+        "vareqE_0",
+        "vareqE_1",
+        "vagntE_0",
+        "vagntE_1",
+        "sareqE_0",
+        "sareqE_1",
+        "sagntE"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxvE",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxvE"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "rx_v"
+            }
+          ]
+        },
+        {
+          "net_id": "ovfE",
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "ovf"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "ovfE"
+            }
+          ]
+        },
+        {
+          "net_id": "coutE",
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutE"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqE_0",
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq1_0"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqE_1",
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq1_1"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntE_0",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt1_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntE_1",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt1_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqE_0",
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq1_0"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqE_1",
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq1_1"
+            }
+          ]
+        },
+        {
+          "net_id": "sagntE",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "sa_gnt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "output-control-E",
+      "title": "E output/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "cinE",
+        "txvE",
+        "vfreeE",
+        "vallocE",
+        "crokE",
+        "sadecE",
+        "xselE",
+        "xselrE",
+        "gvE",
+        "gvrE"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "cinE",
+          "source": {
+            "instance_id": null,
+            "port_id": "cinE"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "net_id": "txvE",
+          "source": {
+            "instance_id": "ouE",
+            "port_id": "tx_v"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txvE"
+            }
+          ]
+        },
+        {
+          "net_id": "vfreeE",
+          "source": {
+            "instance_id": "ouE",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free1"
+            }
+          ]
+        },
+        {
+          "net_id": "vallocE",
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "net_id": "crokE",
+          "source": {
+            "instance_id": "ouE",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr1"
+            }
+          ]
+        },
+        {
+          "net_id": "sadecE",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "dec1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "dec_vc"
+            }
+          ]
+        },
+        {
+          "net_id": "xselE",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sxrE",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "xselrE",
+          "source": {
+            "instance_id": "sxrE",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s1"
+            }
+          ]
+        },
+        {
+          "net_id": "gvE",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv1"
+          },
+          "sinks": [
+            {
+              "instance_id": "gvrE",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "gvrE",
+          "source": {
+            "instance_id": "gvrE",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "grant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-S",
+      "title": "S port data",
+      "display_type": "individual-data-edges",
+      "net_ids": [
+        "rxS",
+        "xinS",
+        "xoS",
+        "txS"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxS",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxS"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "net_id": "xinS",
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in2"
+            }
+          ]
+        },
+        {
+          "net_id": "xoS",
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out2"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "net_id": "txS",
+          "source": {
+            "instance_id": "ouS",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input-control-S",
+      "title": "S input/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "rxvS",
+        "ovfS",
+        "coutS",
+        "vareqS_0",
+        "vareqS_1",
+        "vagntS_0",
+        "vagntS_1",
+        "sareqS_0",
+        "sareqS_1",
+        "sagntS"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxvS",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxvS"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "rx_v"
+            }
+          ]
+        },
+        {
+          "net_id": "ovfS",
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "ovf"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "ovfS"
+            }
+          ]
+        },
+        {
+          "net_id": "coutS",
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutS"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqS_0",
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq2_0"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqS_1",
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq2_1"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntS_0",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt2_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntS_1",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt2_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqS_0",
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq2_0"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqS_1",
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq2_1"
+            }
+          ]
+        },
+        {
+          "net_id": "sagntS",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt2"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "sa_gnt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "output-control-S",
+      "title": "S output/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "cinS",
+        "txvS",
+        "vfreeS",
+        "vallocS",
+        "crokS",
+        "sadecS",
+        "xselS",
+        "xselrS",
+        "gvS",
+        "gvrS"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "cinS",
+          "source": {
+            "instance_id": null,
+            "port_id": "cinS"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "net_id": "txvS",
+          "source": {
+            "instance_id": "ouS",
+            "port_id": "tx_v"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txvS"
+            }
+          ]
+        },
+        {
+          "net_id": "vfreeS",
+          "source": {
+            "instance_id": "ouS",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free2"
+            }
+          ]
+        },
+        {
+          "net_id": "vallocS",
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc2"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "net_id": "crokS",
+          "source": {
+            "instance_id": "ouS",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr2"
+            }
+          ]
+        },
+        {
+          "net_id": "sadecS",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "dec2"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "dec_vc"
+            }
+          ]
+        },
+        {
+          "net_id": "xselS",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel2"
+          },
+          "sinks": [
+            {
+              "instance_id": "sxrS",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "xselrS",
+          "source": {
+            "instance_id": "sxrS",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s2"
+            }
+          ]
+        },
+        {
+          "net_id": "gvS",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv2"
+          },
+          "sinks": [
+            {
+              "instance_id": "gvrS",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "gvrS",
+          "source": {
+            "instance_id": "gvrS",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "grant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-W",
+      "title": "W port data",
+      "display_type": "individual-data-edges",
+      "net_ids": [
+        "rxW",
+        "xinW",
+        "xoW",
+        "txW"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxW",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxW"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "net_id": "xinW",
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in3"
+            }
+          ]
+        },
+        {
+          "net_id": "xoW",
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out3"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "net_id": "txW",
+          "source": {
+            "instance_id": "ouW",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txW"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input-control-W",
+      "title": "W input/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "rxvW",
+        "ovfW",
+        "coutW",
+        "vareqW_0",
+        "vareqW_1",
+        "vagntW_0",
+        "vagntW_1",
+        "sareqW_0",
+        "sareqW_1",
+        "sagntW"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxvW",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxvW"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "rx_v"
+            }
+          ]
+        },
+        {
+          "net_id": "ovfW",
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "ovf"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "ovfW"
+            }
+          ]
+        },
+        {
+          "net_id": "coutW",
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutW"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqW_0",
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq3_0"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqW_1",
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq3_1"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntW_0",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt3_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntW_1",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt3_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqW_0",
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq3_0"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqW_1",
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq3_1"
+            }
+          ]
+        },
+        {
+          "net_id": "sagntW",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt3"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "sa_gnt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "output-control-W",
+      "title": "W output/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "cinW",
+        "txvW",
+        "vfreeW",
+        "vallocW",
+        "crokW",
+        "sadecW",
+        "xselW",
+        "xselrW",
+        "gvW",
+        "gvrW"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "cinW",
+          "source": {
+            "instance_id": null,
+            "port_id": "cinW"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "net_id": "txvW",
+          "source": {
+            "instance_id": "ouW",
+            "port_id": "tx_v"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txvW"
+            }
+          ]
+        },
+        {
+          "net_id": "vfreeW",
+          "source": {
+            "instance_id": "ouW",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free3"
+            }
+          ]
+        },
+        {
+          "net_id": "vallocW",
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc3"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "net_id": "crokW",
+          "source": {
+            "instance_id": "ouW",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr3"
+            }
+          ]
+        },
+        {
+          "net_id": "sadecW",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "dec3"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "dec_vc"
+            }
+          ]
+        },
+        {
+          "net_id": "xselW",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel3"
+          },
+          "sinks": [
+            {
+              "instance_id": "sxrW",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "xselrW",
+          "source": {
+            "instance_id": "sxrW",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s3"
+            }
+          ]
+        },
+        {
+          "net_id": "gvW",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv3"
+          },
+          "sinks": [
+            {
+              "instance_id": "gvrW",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "gvrW",
+          "source": {
+            "instance_id": "gvrW",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "grant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-L",
+      "title": "L port data",
+      "display_type": "individual-data-edges",
+      "net_ids": [
+        "rxL",
+        "xinL",
+        "xoL",
+        "txL"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxL",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxL"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "net_id": "xinL",
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in4"
+            }
+          ]
+        },
+        {
+          "net_id": "xoL",
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out4"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "net_id": "txL",
+          "source": {
+            "instance_id": "ouL",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input-control-L",
+      "title": "L input/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "rxvL",
+        "ovfL",
+        "coutL",
+        "vareqL_0",
+        "vareqL_1",
+        "vagntL_0",
+        "vagntL_1",
+        "sareqL_0",
+        "sareqL_1",
+        "sagntL"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "rxvL",
+          "source": {
+            "instance_id": null,
+            "port_id": "rxvL"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "rx_v"
+            }
+          ]
+        },
+        {
+          "net_id": "ovfL",
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "ovf"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "ovfL"
+            }
+          ]
+        },
+        {
+          "net_id": "coutL",
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutL"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqL_0",
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq4_0"
+            }
+          ]
+        },
+        {
+          "net_id": "vareqL_1",
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq4_1"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntL_0",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt4_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "net_id": "vagntL_1",
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt4_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqL_0",
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq4_0"
+            }
+          ]
+        },
+        {
+          "net_id": "sareqL_1",
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq4_1"
+            }
+          ]
+        },
+        {
+          "net_id": "sagntL",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt4"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "sa_gnt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "output-control-L",
+      "title": "L output/control relations",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "cinL",
+        "txvL",
+        "vfreeL",
+        "vallocL",
+        "crokL",
+        "sadecL",
+        "xselL",
+        "xselrL",
+        "gvL",
+        "gvrL"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "cinL",
+          "source": {
+            "instance_id": null,
+            "port_id": "cinL"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "net_id": "txvL",
+          "source": {
+            "instance_id": "ouL",
+            "port_id": "tx_v"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txvL"
+            }
+          ]
+        },
+        {
+          "net_id": "vfreeL",
+          "source": {
+            "instance_id": "ouL",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free4"
+            }
+          ]
+        },
+        {
+          "net_id": "vallocL",
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc4"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "net_id": "crokL",
+          "source": {
+            "instance_id": "ouL",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr4"
+            }
+          ]
+        },
+        {
+          "net_id": "sadecL",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "dec4"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "dec_vc"
+            }
+          ]
+        },
+        {
+          "net_id": "xselL",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel4"
+          },
+          "sinks": [
+            {
+              "instance_id": "sxrL",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "xselrL",
+          "source": {
+            "instance_id": "sxrL",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s4"
+            }
+          ]
+        },
+        {
+          "net_id": "gvL",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv4"
+          },
+          "sinks": [
+            {
+              "instance_id": "gvrL",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "gvrL",
+          "source": {
+            "instance_id": "gvrL",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "grant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coordinate-control",
+      "title": "router coordinate and fanout",
+      "display_type": "indexed-summary",
+      "net_ids": [
+        "coord_in",
+        "coord"
+      ],
+      "member_endpoint_mapping": [
+        {
+          "net_id": "coord_in",
+          "source": {
+            "instance_id": null,
+            "port_id": "coord_in"
+          },
+          "sinks": [
+            {
+              "instance_id": "coord",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "net_id": "coord",
+          "source": {
+            "instance_id": "coord",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "iuE",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "iuS",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "iuW",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "iuL",
+              "port_id": "coord"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "net_mappings": [
+    {
+      "net_id": "rxN",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxN"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuN",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-N"
+    },
+    {
+      "net_id": "xinN",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuN",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in0"
+        }
+      ],
+      "display_group_id": "data-N"
+    },
+    {
+      "net_id": "xoN",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out0"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouN",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-N"
+    },
+    {
+      "net_id": "txN",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouN",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txN"
+        }
+      ],
+      "display_group_id": "data-N"
+    },
+    {
+      "net_id": "rxvN",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxvN"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuN",
+          "port_id": "rx_v"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "ovfN",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuN",
+        "port_id": "ovf"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "ovfN"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "coutN",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuN",
+        "port_id": "credit_out"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "coutN"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "vareqN_0",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuN",
+        "port_id": "va_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq0_0"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "vareqN_1",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuN",
+        "port_id": "va_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq0_1"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "vagntN_0",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt0_0"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuN",
+          "port_id": "va_gnt0"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "vagntN_1",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt0_1"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuN",
+          "port_id": "va_gnt1"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "sareqN_0",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuN",
+        "port_id": "sa_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq0_0"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "sareqN_1",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuN",
+        "port_id": "sa_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq0_1"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "sagntN",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gnt0"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuN",
+          "port_id": "sa_gnt"
+        }
+      ],
+      "display_group_id": "input-control-N"
+    },
+    {
+      "net_id": "cinN",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "cinN"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouN",
+          "port_id": "credit_in"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "txvN",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ouN",
+        "port_id": "tx_v"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txvN"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "vfreeN",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouN",
+        "port_id": "vc_free"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "free0"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "vallocN",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "alloc0"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouN",
+          "port_id": "alloc"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "crokN",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouN",
+        "port_id": "cred_ok"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "cr0"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "sadecN",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "dec0"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouN",
+          "port_id": "dec_vc"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "xselN",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "xsel0"
+      },
+      "sinks": [
+        {
+          "instance_id": "sxrN",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "xselrN",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sxrN",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "s0"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "gvN",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gv0"
+      },
+      "sinks": [
+        {
+          "instance_id": "gvrN",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "gvrN",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "gvrN",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouN",
+          "port_id": "grant"
+        }
+      ],
+      "display_group_id": "output-control-N"
+    },
+    {
+      "net_id": "rxE",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxE"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuE",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-E"
+    },
+    {
+      "net_id": "xinE",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuE",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in1"
+        }
+      ],
+      "display_group_id": "data-E"
+    },
+    {
+      "net_id": "xoE",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out1"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouE",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-E"
+    },
+    {
+      "net_id": "txE",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouE",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txE"
+        }
+      ],
+      "display_group_id": "data-E"
+    },
+    {
+      "net_id": "rxvE",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxvE"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuE",
+          "port_id": "rx_v"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "ovfE",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuE",
+        "port_id": "ovf"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "ovfE"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "coutE",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuE",
+        "port_id": "credit_out"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "coutE"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "vareqE_0",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuE",
+        "port_id": "va_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq1_0"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "vareqE_1",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuE",
+        "port_id": "va_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq1_1"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "vagntE_0",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt1_0"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuE",
+          "port_id": "va_gnt0"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "vagntE_1",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt1_1"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuE",
+          "port_id": "va_gnt1"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "sareqE_0",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuE",
+        "port_id": "sa_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq1_0"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "sareqE_1",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuE",
+        "port_id": "sa_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq1_1"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "sagntE",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gnt1"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuE",
+          "port_id": "sa_gnt"
+        }
+      ],
+      "display_group_id": "input-control-E"
+    },
+    {
+      "net_id": "cinE",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "cinE"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouE",
+          "port_id": "credit_in"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "txvE",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ouE",
+        "port_id": "tx_v"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txvE"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "vfreeE",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouE",
+        "port_id": "vc_free"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "free1"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "vallocE",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "alloc1"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouE",
+          "port_id": "alloc"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "crokE",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouE",
+        "port_id": "cred_ok"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "cr1"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "sadecE",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "dec1"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouE",
+          "port_id": "dec_vc"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "xselE",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "xsel1"
+      },
+      "sinks": [
+        {
+          "instance_id": "sxrE",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "xselrE",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sxrE",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "s1"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "gvE",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gv1"
+      },
+      "sinks": [
+        {
+          "instance_id": "gvrE",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "gvrE",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "gvrE",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouE",
+          "port_id": "grant"
+        }
+      ],
+      "display_group_id": "output-control-E"
+    },
+    {
+      "net_id": "rxS",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxS"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuS",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-S"
+    },
+    {
+      "net_id": "xinS",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuS",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in2"
+        }
+      ],
+      "display_group_id": "data-S"
+    },
+    {
+      "net_id": "xoS",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out2"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouS",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-S"
+    },
+    {
+      "net_id": "txS",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouS",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txS"
+        }
+      ],
+      "display_group_id": "data-S"
+    },
+    {
+      "net_id": "rxvS",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxvS"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuS",
+          "port_id": "rx_v"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "ovfS",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuS",
+        "port_id": "ovf"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "ovfS"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "coutS",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuS",
+        "port_id": "credit_out"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "coutS"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "vareqS_0",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuS",
+        "port_id": "va_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq2_0"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "vareqS_1",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuS",
+        "port_id": "va_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq2_1"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "vagntS_0",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt2_0"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuS",
+          "port_id": "va_gnt0"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "vagntS_1",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt2_1"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuS",
+          "port_id": "va_gnt1"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "sareqS_0",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuS",
+        "port_id": "sa_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq2_0"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "sareqS_1",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuS",
+        "port_id": "sa_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq2_1"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "sagntS",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gnt2"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuS",
+          "port_id": "sa_gnt"
+        }
+      ],
+      "display_group_id": "input-control-S"
+    },
+    {
+      "net_id": "cinS",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "cinS"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouS",
+          "port_id": "credit_in"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "txvS",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ouS",
+        "port_id": "tx_v"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txvS"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "vfreeS",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouS",
+        "port_id": "vc_free"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "free2"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "vallocS",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "alloc2"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouS",
+          "port_id": "alloc"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "crokS",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouS",
+        "port_id": "cred_ok"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "cr2"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "sadecS",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "dec2"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouS",
+          "port_id": "dec_vc"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "xselS",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "xsel2"
+      },
+      "sinks": [
+        {
+          "instance_id": "sxrS",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "xselrS",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sxrS",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "s2"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "gvS",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gv2"
+      },
+      "sinks": [
+        {
+          "instance_id": "gvrS",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "gvrS",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "gvrS",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouS",
+          "port_id": "grant"
+        }
+      ],
+      "display_group_id": "output-control-S"
+    },
+    {
+      "net_id": "rxW",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxW"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuW",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-W"
+    },
+    {
+      "net_id": "xinW",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuW",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in3"
+        }
+      ],
+      "display_group_id": "data-W"
+    },
+    {
+      "net_id": "xoW",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out3"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouW",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-W"
+    },
+    {
+      "net_id": "txW",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouW",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txW"
+        }
+      ],
+      "display_group_id": "data-W"
+    },
+    {
+      "net_id": "rxvW",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxvW"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuW",
+          "port_id": "rx_v"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "ovfW",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuW",
+        "port_id": "ovf"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "ovfW"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "coutW",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuW",
+        "port_id": "credit_out"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "coutW"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "vareqW_0",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuW",
+        "port_id": "va_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq3_0"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "vareqW_1",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuW",
+        "port_id": "va_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq3_1"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "vagntW_0",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt3_0"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuW",
+          "port_id": "va_gnt0"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "vagntW_1",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt3_1"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuW",
+          "port_id": "va_gnt1"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "sareqW_0",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuW",
+        "port_id": "sa_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq3_0"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "sareqW_1",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuW",
+        "port_id": "sa_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq3_1"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "sagntW",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gnt3"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuW",
+          "port_id": "sa_gnt"
+        }
+      ],
+      "display_group_id": "input-control-W"
+    },
+    {
+      "net_id": "cinW",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "cinW"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouW",
+          "port_id": "credit_in"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "txvW",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ouW",
+        "port_id": "tx_v"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txvW"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "vfreeW",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouW",
+        "port_id": "vc_free"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "free3"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "vallocW",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "alloc3"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouW",
+          "port_id": "alloc"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "crokW",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouW",
+        "port_id": "cred_ok"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "cr3"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "sadecW",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "dec3"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouW",
+          "port_id": "dec_vc"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "xselW",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "xsel3"
+      },
+      "sinks": [
+        {
+          "instance_id": "sxrW",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "xselrW",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sxrW",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "s3"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "gvW",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gv3"
+      },
+      "sinks": [
+        {
+          "instance_id": "gvrW",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "gvrW",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "gvrW",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouW",
+          "port_id": "grant"
+        }
+      ],
+      "display_group_id": "output-control-W"
+    },
+    {
+      "net_id": "rxL",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxL"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuL",
+          "port_id": "rx"
+        }
+      ],
+      "display_group_id": "data-L"
+    },
+    {
+      "net_id": "xinL",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "iuL",
+        "port_id": "xin"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "in4"
+        }
+      ],
+      "display_group_id": "data-L"
+    },
+    {
+      "net_id": "xoL",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "xbar",
+        "port_id": "out4"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouL",
+          "port_id": "flit"
+        }
+      ],
+      "display_group_id": "data-L"
+    },
+    {
+      "net_id": "txL",
+      "kind": "data",
+      "width_bits": 64,
+      "source": {
+        "instance_id": "ouL",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txL"
+        }
+      ],
+      "display_group_id": "data-L"
+    },
+    {
+      "net_id": "rxvL",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxvL"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuL",
+          "port_id": "rx_v"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "ovfL",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuL",
+        "port_id": "ovf"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "ovfL"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "coutL",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "iuL",
+        "port_id": "credit_out"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "coutL"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "vareqL_0",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuL",
+        "port_id": "va_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq4_0"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "vareqL_1",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "iuL",
+        "port_id": "va_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "rq4_1"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "vagntL_0",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt4_0"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuL",
+          "port_id": "va_gnt0"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "vagntL_1",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "gnt4_1"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuL",
+          "port_id": "va_gnt1"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "sareqL_0",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuL",
+        "port_id": "sa_req0"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq4_0"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "sareqL_1",
+      "kind": "control",
+      "width_bits": 7,
+      "source": {
+        "instance_id": "iuL",
+        "port_id": "sa_req1"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "rq4_1"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "sagntL",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gnt4"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuL",
+          "port_id": "sa_gnt"
+        }
+      ],
+      "display_group_id": "input-control-L"
+    },
+    {
+      "net_id": "cinL",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "cinL"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouL",
+          "port_id": "credit_in"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "txvL",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "ouL",
+        "port_id": "tx_v"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txvL"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "vfreeL",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouL",
+        "port_id": "vc_free"
+      },
+      "sinks": [
+        {
+          "instance_id": "va",
+          "port_id": "free4"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "vallocL",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "va",
+        "port_id": "alloc4"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouL",
+          "port_id": "alloc"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "crokL",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "ouL",
+        "port_id": "cred_ok"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "cr4"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "sadecL",
+      "kind": "control",
+      "width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "dec4"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouL",
+          "port_id": "dec_vc"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "xselL",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "xsel4"
+      },
+      "sinks": [
+        {
+          "instance_id": "sxrL",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "xselrL",
+      "kind": "control",
+      "width_bits": 5,
+      "source": {
+        "instance_id": "sxrL",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "xbar",
+          "port_id": "s4"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "gvL",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "gv4"
+      },
+      "sinks": [
+        {
+          "instance_id": "gvrL",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "gvrL",
+      "kind": "control",
+      "width_bits": 1,
+      "source": {
+        "instance_id": "gvrL",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "ouL",
+          "port_id": "grant"
+        }
+      ],
+      "display_group_id": "output-control-L"
+    },
+    {
+      "net_id": "coord_in",
+      "kind": "control",
+      "width_bits": 8,
+      "source": {
+        "instance_id": null,
+        "port_id": "coord_in"
+      },
+      "sinks": [
+        {
+          "instance_id": "coord",
+          "port_id": "d"
+        }
+      ],
+      "display_group_id": "coordinate-control"
+    },
+    {
+      "net_id": "coord",
+      "kind": "control",
+      "width_bits": 8,
+      "source": {
+        "instance_id": "coord",
+        "port_id": "q"
+      },
+      "sinks": [
+        {
+          "instance_id": "iuN",
+          "port_id": "coord"
+        },
+        {
+          "instance_id": "iuE",
+          "port_id": "coord"
+        },
+        {
+          "instance_id": "iuS",
+          "port_id": "coord"
+        },
+        {
+          "instance_id": "iuW",
+          "port_id": "coord"
+        },
+        {
+          "instance_id": "iuL",
+          "port_id": "coord"
+        }
+      ],
+      "display_group_id": "coordinate-control"
+    }
+  ],
+  "warnings": [
+    "Dashed group connectors summarize indexed independent nets; they do not imply electrical joining.",
+    "Card-to-port placement is a conceptual view anchor, not pin geometry.",
+    "The symbolic crossbar does not assert internal cells.",
+    "Cycle behavior, arbitration semantics, RTL equivalence, and deadlock properties are not verified."
+  ],
+  "artifacts": {
+    "svg_sha256": "a6c985b111be3cbdbc36b01186cc3eeeb5f913322ca0762141e75f9bca0e6c77",
+    "png_sha256": "389d605e18a0fb65fb273e29f3497e3e8492340a2f92197d2fb9457e49373226"
+  }
+}
