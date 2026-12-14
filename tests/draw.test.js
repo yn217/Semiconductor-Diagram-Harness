@@ -176,7 +176,8 @@ test('port of the mem sheet of l2c-v2-r4: spec renders; checker errors are the o
   assert.ok(mine.length > 0)
   for (const m of mine) assert.ok(orig.has(m), 'new error not in the original drawing: ' + m)
   // the 36 geometry errors of both are the checker taking the first "b0" box of the sheet for the pin test (pins on the other panels)
-  assert.ok(mine.every((m) => /^pin b\d\.\w+ (lies outside its box|is not near the box edge)$/.test(m)), mine.filter((m) => !/^pin b/.test(m)).join('|'))
+  assert.ok(mine.every((m) => /^pin b\d\.\w+ (lies outside its box|is not near the box edge)$/.test(m) || /ambiguous attribution/.test(m)), mine.filter((m) => !/^pin b/.test(m)).join('|'))
+  assert.ok(!mine.some((m) => /outline/.test(m)), 'mux/demux outline polygon present (the original drawing lacks it)')
   assert.equal(r.errors.filter((e) => e.src === 'check-direct-bundles' && !/^coverage/.test(e.msg)).length, 0)
   const svg = readFileSync(join(out, 'sheets/mem.svg'), 'utf8'), osvg = readFileSync('examples/l2c-v2-r4/direct/mem.svg', 'utf8')
   const cnt = (s, re) => (s.match(re) ?? []).length

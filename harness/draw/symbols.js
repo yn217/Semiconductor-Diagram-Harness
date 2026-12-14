@@ -14,7 +14,8 @@ export function symbolSvg({ symbol, x, y, w, h, fill = COLORS.fill, dataInst }) 
   let g = `<g data-inst="${esc(dataInst)}" data-symbol="${symbol}" data-bbox="${x},${y},${w},${h}">`
   if (symbol === 'mux' || symbol === 'demux') {
     const b = 7 // slim chamfered selector, not a trapezoid
-    g += `<path d="M${x} ${y + b} L${x + b} ${y} L${x + w - b} ${y} L${x + w} ${y + b} L${x + w} ${y + h - b} L${x + w - b} ${y + h} L${x + b} ${y + h} L${x} ${y + h - b} Z" ${st}/>`
+    // <polygon>: the checker verifies that every pin lies on this outline
+    g += `<polygon points="${x},${y + b} ${x + b},${y} ${x + w - b},${y} ${x + w},${y + b} ${x + w},${y + h - b} ${x + w - b},${y + h} ${x + b},${y + h} ${x},${y + h - b}" ${st}/>`
   } else if (symbol === 'fifo') {
     g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ${st}/>`
     const n = 4, cw = (w - 16) / n
