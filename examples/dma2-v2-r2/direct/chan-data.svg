@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="915" viewBox="0 0 1340 915" font-family="Segoe UI, Arial, sans-serif"><rect width="1340" height="915" fill="#fff"/>
-<rect x="10" y="10" width="1320" height="810" rx="12" fill="#fff" stroke="#333" stroke-width="2.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="830" viewBox="0 0 1340 830" font-family="Segoe UI, Arial, sans-serif"><rect width="1340" height="830" fill="#fff"/>
+<rect x="10" y="10" width="1320" height="725" rx="12" fill="#fff" stroke="#333" stroke-width="2.2"/>
 <text x="24" y="34" font-size="16" font-weight="700" text-anchor="start" fill="#222">Chan 1/2: datapath (data and address nets)</text>
 <g data-inst="armux" data-symbol="mux" data-bbox="160,92,30,110">
 <polygon points="190,92 160,114 160,180 190,202" fill="#e9f2e3" stroke="#222" stroke-width="1.8"/>
@@ -43,13 +43,12 @@
 <text x="825" y="155" font-size="12" font-weight="400" text-anchor="middle" fill="#444">cmd</text>
 <circle class="port" data-port="fork.meta" data-dir="out" cx="870" cy="162" r="2" fill="none" stroke="none"/>
 <text x="870" y="155" font-size="12" font-weight="400" text-anchor="middle" fill="#444">meta</text>
-<g data-inst="issue" data-symbol="module" data-bbox="330,255,200,165">
-<rect x="330" y="255" width="200" height="165" rx="6" fill="#ffffff" stroke="#222" stroke-width="1.8"/>
+<g data-inst="issue" data-symbol="module" data-bbox="330,255,200,150">
+<rect x="330" y="255" width="200" height="150" rx="6" fill="#ffffff" stroke="#222" stroke-width="1.8"/>
 <text x="430" y="303.5" font-size="14" font-weight="700" text-anchor="middle" fill="#222">issue</text>
 <text x="430" y="319.5" font-size="12" font-weight="400" text-anchor="middle" fill="#444">burst split</text>
 <text x="430" y="334.5" font-size="12" font-weight="400" text-anchor="middle" fill="#444">8 slots</text>
-<text x="430" y="349.5" font-size="12" font-weight="400" text-anchor="middle" fill="#444">stops at</text>
-<text x="430" y="364.5" font-size="12" font-weight="400" text-anchor="middle" fill="#444">descriptor end</text>
+<text x="430" y="349.5" font-size="12" font-weight="400" text-anchor="middle" fill="#444">desc end</text>
 </g>
 <circle class="port" data-port="issue.ar" data-dir="out" cx="330" cy="285" r="2" fill="none" stroke="none"/>
 <text x="337" y="289" font-size="12" font-weight="400" text-anchor="start" fill="#444">ar</text>
@@ -57,10 +56,10 @@
 <text x="523" y="325" font-size="12" font-weight="400" text-anchor="end" fill="#444">ord</text>
 <circle class="port" data-port="issue.cmd" data-dir="in" cx="355" cy="255" r="2" fill="none" stroke="none"/>
 <text x="355" y="272" font-size="12" font-weight="400" text-anchor="middle" fill="#444">cmd</text>
-<circle class="port" data-port="issue.rtick" data-dir="out" cx="355" cy="420" r="2" fill="none" stroke="none"/>
-<text x="355" y="413" font-size="12" font-weight="400" text-anchor="middle" fill="#444">rtick</text>
-<circle class="port" data-port="issue.wtick" data-dir="out" cx="510" cy="420" r="2" fill="none" stroke="none"/>
-<text x="510" y="413" font-size="12" font-weight="400" text-anchor="middle" fill="#444">wtick</text>
+<circle class="port" data-port="issue.rtick" data-dir="out" cx="355" cy="405" r="2" fill="none" stroke="none"/>
+<text x="355" y="398" font-size="12" font-weight="400" text-anchor="middle" fill="#444">rtick</text>
+<circle class="port" data-port="issue.wtick" data-dir="out" cx="510" cy="405" r="2" fill="none" stroke="none"/>
+<text x="510" y="398" font-size="12" font-weight="400" text-anchor="middle" fill="#444">wtick</text>
 <g data-inst="ret" data-symbol="module" data-bbox="710,255,220,215">
 <rect x="710" y="255" width="220" height="215" rx="6" fill="#ffffff" stroke="#222" stroke-width="1.8"/>
 <text x="820" y="336" font-size="14" font-weight="700" text-anchor="middle" fill="#222">ret</text>
@@ -94,11 +93,11 @@
 <text x="493" y="620" font-size="12" font-weight="400" text-anchor="end" fill="#444">beat</text>
 <circle class="port" data-port="rob.rtick" data-dir="in" cx="355" cy="560" r="2" fill="none" stroke="none"/>
 <text x="355" y="577" font-size="12" font-weight="400" text-anchor="middle" fill="#444">rtick</text>
-<g data-inst="wr" data-symbol="module" data-bbox="590,540,200,170">
-<rect x="590" y="540" width="200" height="170" rx="6" fill="#ffffff" stroke="#222" stroke-width="1.8"/>
-<text x="690" y="606" font-size="14" font-weight="700" text-anchor="middle" fill="#222">wr</text>
-<text x="690" y="622" font-size="12" font-weight="400" text-anchor="middle" fill="#444">AW + W generator</text>
-<text x="690" y="637" font-size="12" font-weight="400" text-anchor="middle" fill="#444">data buffer</text>
+<g data-inst="wr" data-symbol="module" data-bbox="590,540,200,160">
+<rect x="590" y="540" width="200" height="160" rx="6" fill="#ffffff" stroke="#222" stroke-width="1.8"/>
+<text x="690" y="601" font-size="14" font-weight="700" text-anchor="middle" fill="#222">wr</text>
+<text x="690" y="617" font-size="12" font-weight="400" text-anchor="middle" fill="#444">AW + W generator</text>
+<text x="690" y="632" font-size="12" font-weight="400" text-anchor="middle" fill="#444">data buffer</text>
 </g>
 <circle class="port" data-port="wr.wtick" data-dir="in" cx="590" cy="570" r="2" fill="none" stroke="none"/>
 <text x="597" y="574" font-size="12" font-weight="400" text-anchor="start" fill="#444">wtick</text>
@@ -115,14 +114,14 @@
 <circle class="port" data-port="rsplit.od" data-dir="out" cx="130" cy="585" r="2" fill="none" stroke="none"/>
 <circle class="port" data-port="rsplit.or" data-dir="out" cx="130" cy="616" r="2" fill="none" stroke="none"/>
 <circle class="port" data-port="rsplit.r" data-dir="in" cx="100" cy="610" r="2" fill="none" stroke="none"/>
-<g data-inst="awmux" data-symbol="mux" data-bbox="1230,325,30,90">
-<polygon points="1230,325 1260,343 1260,397 1230,415" fill="#e9f2e3" stroke="#222" stroke-width="1.8"/>
-<text x="1245" y="429" font-size="14" font-weight="700" text-anchor="middle" fill="#222">awmux</text>
+<g data-inst="awmux" data-symbol="mux" data-bbox="1250,325,30,90">
+<polygon points="1250,325 1280,343 1280,397 1250,415" fill="#e9f2e3" stroke="#222" stroke-width="1.8"/>
+<text x="1265" y="429" font-size="14" font-weight="700" text-anchor="middle" fill="#222">awmux</text>
 </g>
-<circle class="port" data-port="awmux.i1" data-dir="in" cx="1230" cy="343" r="2" fill="none" stroke="none"/>
-<circle class="port" data-port="awmux.i0" data-dir="in" cx="1230" cy="393" r="2" fill="none" stroke="none"/>
-<circle class="port" data-port="awmux.o" data-dir="out" cx="1260" cy="368" r="2" fill="none" stroke="none"/>
-<circle class="port" data-port="awmux.sel" data-dir="in" cx="1245" cy="334" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awmux.i1" data-dir="in" cx="1250" cy="343" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awmux.i0" data-dir="in" cx="1250" cy="393" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awmux.o" data-dir="out" cx="1280" cy="368" r="2" fill="none" stroke="none"/>
+<circle class="port" data-port="awmux.sel" data-dir="in" cx="1265" cy="334" r="2" fill="none" stroke="none"/>
 <g data-inst="wmux" data-symbol="mux" data-bbox="1230,530,30,130">
 <polygon points="1230,530 1260,556 1260,634 1230,660" fill="#e9f2e3" stroke="#222" stroke-width="1.8"/>
 <text x="1245" y="522" font-size="14" font-weight="700" text-anchor="middle" fill="#222">wmux</text>
@@ -159,10 +158,10 @@
 <text class="wlabel" data-for="ar" x="85" y="142" font-size="12" text-anchor="middle" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">ar · 66</text>
 </g>
 <g data-net="aw" data-from="awmux.o" data-to="top.aw" data-width="66" data-kind="data" data-path="write">
-<polyline class="wire" points="1260,368 1330,368" fill="none" stroke="#D55E00" stroke-width="3.2" stroke-linejoin="round"/>
+<polyline class="wire" points="1280,368 1330,368" fill="none" stroke="#D55E00" stroke-width="3.2" stroke-linejoin="round"/>
 <polygon class="arrow" data-tip="1330,368" points="1330,368 1319,373 1319,363" fill="#D55E00"/>
-<line x1="1291" y1="374" x2="1299" y2="362" stroke="#D55E00" stroke-width="2"/>
-<text class="wlabel" data-for="aw" x="1295" y="363" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">aw · 66</text>
+<line x1="1301" y1="374" x2="1309" y2="362" stroke="#D55E00" stroke-width="2"/>
+<text class="wlabel" data-for="aw" x="1312.5" y="363" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">aw · 66</text>
 </g>
 <g data-net="w" data-from="wmux.o" data-to="top.w" data-width="145" data-kind="data" data-path="write">
 <polyline class="wire" points="1260,570 1330,570" fill="none" stroke="#D55E00" stroke-width="3.2" stroke-linejoin="round"/>
@@ -224,16 +223,16 @@
 <text class="wlabel" data-for="meta" x="877" y="212.5" font-size="12" text-anchor="start" fill="#00436b" stroke="#fff" stroke-width="3" paint-order="stroke">meta · 96</text>
 </g>
 <g data-net="rtick" data-from="issue.rtick" data-to="rob.rtick" data-width="16" data-kind="data" data-path="read">
-<polyline class="wire" points="355,420 355,560" fill="none" stroke="#009E73" stroke-width="3.2" stroke-linejoin="round"/>
+<polyline class="wire" points="355,405 355,560" fill="none" stroke="#009E73" stroke-width="3.2" stroke-linejoin="round"/>
 <polygon class="arrow" data-tip="355,560" points="355,560 350,549 360,549" fill="#009E73"/>
-<line x1="350" y1="495" x2="360" y2="485" stroke="#009E73" stroke-width="2"/>
-<text class="wlabel" data-for="rtick" x="362" y="494" font-size="12" text-anchor="start" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">rtick · 16</text>
+<line x1="350" y1="487.5" x2="360" y2="477.5" stroke="#009E73" stroke-width="2"/>
+<text class="wlabel" data-for="rtick" x="362" y="486.5" font-size="12" text-anchor="start" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">rtick · 16</text>
 </g>
 <g data-net="wtick" data-from="issue.wtick" data-to="wr.wtick" data-width="96" data-kind="data" data-path="read">
-<polyline class="wire" points="510,420 510,570 590,570" fill="none" stroke="#009E73" stroke-width="3.2" stroke-linejoin="round"/>
+<polyline class="wire" points="510,405 510,570 590,570" fill="none" stroke="#009E73" stroke-width="3.2" stroke-linejoin="round"/>
 <polygon class="arrow" data-tip="590,570" points="590,570 579,575 579,565" fill="#009E73"/>
-<line x1="505" y1="500" x2="515" y2="490" stroke="#009E73" stroke-width="2"/>
-<text class="wlabel" data-for="wtick" x="503" y="476.5" font-size="12" text-anchor="end" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">wtick · 96</text>
+<line x1="505" y1="492.5" x2="515" y2="482.5" stroke="#009E73" stroke-width="2"/>
+<text class="wlabel" data-for="wtick" x="503" y="466.8" font-size="12" text-anchor="end" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">wtick · 96</text>
 </g>
 <g data-net="ord" data-from="issue.ord" data-to="ret.ord" data-width="4" data-kind="data" data-path="release">
 <polyline class="wire" points="530,321 710,321" fill="none" stroke="#8a7400" stroke-width="1.8" stroke-linejoin="round"/>
@@ -252,10 +251,10 @@
 <text class="wlabel" data-for="rdone" x="567" y="511.5" font-size="12" text-anchor="start" fill="#005c43" stroke="#fff" stroke-width="3" paint-order="stroke">rdone · 5</text>
 </g>
 <g data-net="sa" data-from="ret.wbaw" data-to="awmux.i1" data-width="66" data-kind="data" data-path="status">
-<polyline class="wire" points="930,343 1230,343" fill="none" stroke="#CC79A7" stroke-width="3.2" stroke-linejoin="round"/>
-<polygon class="arrow" data-tip="1230,343" points="1230,343 1219,348 1219,338" fill="#CC79A7"/>
-<line x1="1076" y1="349" x2="1084" y2="337" stroke="#CC79A7" stroke-width="2"/>
-<text class="wlabel" data-for="sa" x="1080" y="338" font-size="12" text-anchor="middle" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">sa · 66</text>
+<polyline class="wire" points="930,343 1250,343" fill="none" stroke="#CC79A7" stroke-width="3.2" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1250,343" points="1250,343 1239,348 1239,338" fill="#CC79A7"/>
+<line x1="1086" y1="349" x2="1094" y2="337" stroke="#CC79A7" stroke-width="2"/>
+<text class="wlabel" data-for="sa" x="1090" y="338" font-size="12" text-anchor="middle" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">sa · 66</text>
 </g>
 <g data-net="sw" data-from="ret.wbw" data-to="wmux.i1" data-width="145" data-kind="data" data-path="status">
 <polyline class="wire" points="930,403 960,403 960,542 1230,542" fill="none" stroke="#CC79A7" stroke-width="3.2" stroke-linejoin="round"/>
@@ -264,10 +263,10 @@
 <text class="wlabel" data-for="sw" x="1095" y="537" font-size="12" text-anchor="middle" fill="#7d2e5a" stroke="#fff" stroke-width="3" paint-order="stroke">sw · 145</text>
 </g>
 <g data-net="daw" data-from="wr.aw" data-to="awmux.i0" data-width="66" data-kind="data" data-path="write">
-<polyline class="wire" points="790,560 980,560 980,393 1230,393" fill="none" stroke="#D55E00" stroke-width="3.2" stroke-linejoin="round"/>
-<polygon class="arrow" data-tip="1230,393" points="1230,393 1219,398 1219,388" fill="#D55E00"/>
-<line x1="1101" y1="399" x2="1109" y2="387" stroke="#D55E00" stroke-width="2"/>
-<text class="wlabel" data-for="daw" x="1105" y="388" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">daw · 66</text>
+<polyline class="wire" points="790,560 980,560 980,393 1250,393" fill="none" stroke="#D55E00" stroke-width="3.2" stroke-linejoin="round"/>
+<polygon class="arrow" data-tip="1250,393" points="1250,393 1239,398 1239,388" fill="#D55E00"/>
+<line x1="1111" y1="399" x2="1119" y2="387" stroke="#D55E00" stroke-width="2"/>
+<text class="wlabel" data-for="daw" x="1115" y="388" font-size="12" text-anchor="middle" fill="#8a3a00" stroke="#fff" stroke-width="3" paint-order="stroke">daw · 66</text>
 </g>
 <g data-net="dw" data-from="wr.w" data-to="wmux.i0" data-width="145" data-kind="data" data-path="write">
 <polyline class="wire" points="790,620 1230,620" fill="none" stroke="#D55E00" stroke-width="3.2" stroke-linejoin="round"/>
@@ -279,10 +278,10 @@
 <polygon points="168,207 168,225 175,230 182,225 182,207" fill="#fff" stroke="#0072B2" stroke-width="1.5"/>
 <text x="175" y="220.2" font-size="12" font-weight="700" text-anchor="middle" fill="#00436b">2</text>
 <text x="187" y="242" font-size="12" font-style="italic" text-anchor="start" fill="#00436b">arsel · 1</text></g>
-<g class="stub" data-port="awmux.sel" data-net="awsel"><line x1="1245" y1="334" x2="1245" y2="318" stroke="#D55E00" stroke-width="2"/>
-<polygon points="1238,318 1238,300 1245,295 1252,300 1252,318" fill="#fff" stroke="#D55E00" stroke-width="1.5"/>
-<text x="1245" y="313.2" font-size="12" font-weight="700" text-anchor="middle" fill="#8a3a00">2</text>
-<text x="1257" y="293" font-size="12" font-style="italic" text-anchor="start" fill="#8a3a00">awsel · 1</text></g>
+<g class="stub" data-port="awmux.sel" data-net="awsel"><line x1="1265" y1="334" x2="1265" y2="318" stroke="#D55E00" stroke-width="2"/>
+<polygon points="1258,318 1258,300 1265,295 1272,300 1272,318" fill="#fff" stroke="#D55E00" stroke-width="1.5"/>
+<text x="1265" y="313.2" font-size="12" font-weight="700" text-anchor="middle" fill="#8a3a00">2</text>
+<text x="1277" y="293" font-size="12" font-style="italic" text-anchor="start" fill="#8a3a00">awsel · 1</text></g>
 <g class="stub" data-port="wmux.sel" data-net="wbsel"><line x1="1245" y1="647" x2="1245" y2="663" stroke="#CC79A7" stroke-width="2"/>
 <polygon points="1238,663 1238,681 1245,686 1252,681 1252,663" fill="#fff" stroke="#CC79A7" stroke-width="1.5"/>
 <text x="1245" y="676.2" font-size="12" font-weight="700" text-anchor="middle" fill="#7d2e5a">2</text>
@@ -290,51 +289,51 @@
 <g class="stub" data-port="wmux.v0" data-net="wvd"><line x1="1230" y1="640" x2="1222" y2="640" stroke="#D55E00" stroke-width="2"/>
 <polygon points="1222,633 1204,633 1199,640 1204,647 1222,647" fill="#fff" stroke="#D55E00" stroke-width="1.5"/>
 <text x="1213" y="644.2" font-size="12" font-weight="700" text-anchor="middle" fill="#8a3a00">2</text>
-<text x="1224" y="631" font-size="12" font-style="italic" text-anchor="end" fill="#8a3a00">wvd · 1</text></g>
+<text x="1220" y="631" font-size="12" font-style="italic" text-anchor="end" fill="#8a3a00">wvd · 1</text></g>
 <g class="stub" data-port="wmux.v1" data-net="wvs"><line x1="1230" y1="562" x2="1222" y2="562" stroke="#CC79A7" stroke-width="2"/>
 <polygon points="1222,555 1204,555 1199,562 1204,569 1222,569" fill="#fff" stroke="#CC79A7" stroke-width="1.5"/>
 <text x="1213" y="566.2" font-size="12" font-weight="700" text-anchor="middle" fill="#7d2e5a">2</text>
-<text x="1224" y="553" font-size="12" font-style="italic" text-anchor="end" fill="#7d2e5a">wvs · 1</text></g>
+<text x="1220" y="553" font-size="12" font-style="italic" text-anchor="end" fill="#7d2e5a">wvs · 1</text></g>
 <g class="stub" data-port="wmux.vo" data-net="wvo"><line x1="1260" y1="610" x2="1268" y2="610" stroke="#D55E00" stroke-width="2"/>
 <polygon points="1268,603 1286,603 1291,610 1286,617 1268,617" fill="#fff" stroke="#D55E00" stroke-width="1.5"/>
 <text x="1277" y="614.2" font-size="12" font-weight="700" text-anchor="middle" fill="#8a3a00">2</text>
-<text x="1266" y="601" font-size="12" font-style="italic" text-anchor="start" fill="#8a3a00">wvo · 1</text></g>
-<text class="sheetref" x="24" y="842" font-size="12.5" font-weight="400" text-anchor="start" fill="#7a2d2d">Sheet 1/2 (this sheet): all 23 data and address nets. Selects and valids of the muxes are flag stubs (wires on sheet 2). Block positions are identical on both sheets.</text>
-<text x="24" y="858" font-size="12" font-weight="400" text-anchor="start" fill="#222">rsplit: R beats by ID bit isDesc, descriptor beats to fetch (rd), data beats to rob (rr).   armux / awmux / wmux: descriptor or status path wins over the data path (select on sheet 2).</text>
+<text x="1270" y="601" font-size="12" font-style="italic" text-anchor="start" fill="#8a3a00">wvo · 1</text></g>
+<text class="sheetref" x="24" y="757" font-size="12.5" font-weight="400" text-anchor="start" fill="#7a2d2d">Sheet 1/2 (this sheet): all 23 data and address nets. Selects and valids of the muxes are flag stubs (wires on sheet 2); on sheet 2 every mux data pin carries a flag to sheet 1. Block positions are identical on both sheets.</text>
+<text x="24" y="773" font-size="12" font-weight="400" text-anchor="start" fill="#222">rsplit: R beats by ID bit isDesc, descriptor beats to fetch (rd), data beats to rob (rr).   armux / awmux / wmux: descriptor or status path wins over the data path (select on sheet 2).</text>
 <g class="legend">
-<text x="24" y="884" font-size="12" font-weight="700" text-anchor="start" fill="#222">Legend</text>
-<g class="legend-entry" data-kind="fill" data-fill="#ffffff" data-label="module / block"><rect x="82" y="873" width="26" height="14" rx="3" fill="#ffffff" stroke="#222" stroke-width="1.3"/>
-<text x="116" y="884.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">module / block</text>
+<text x="24" y="799" font-size="12" font-weight="700" text-anchor="start" fill="#222">Legend</text>
+<g class="legend-entry" data-kind="fill" data-fill="#ffffff" data-label="module / block"><rect x="82" y="788" width="26" height="14" rx="3" fill="#ffffff" stroke="#222" stroke-width="1.3"/>
+<text x="116" y="799.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">module / block</text>
 </g>
-<g class="legend-entry" data-kind="fill" data-fill="#f1f1f1" data-label="compute / logic"><rect x="242.8" y="873" width="26" height="14" rx="3" fill="#f1f1f1" stroke="#222" stroke-width="1.3"/>
-<text x="276.8" y="884.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">compute / logic</text>
+<g class="legend-entry" data-kind="fill" data-fill="#f1f1f1" data-label="compute / logic"><rect x="242.8" y="788" width="26" height="14" rx="3" fill="#f1f1f1" stroke="#222" stroke-width="1.3"/>
+<text x="276.8" y="799.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">compute / logic</text>
 </g>
-<g class="legend-entry" data-kind="fill" data-fill="#fffbe8" data-label="FIFO / queue"><rect x="410.8" y="873" width="26" height="14" rx="3" fill="#fffbe8" stroke="#222" stroke-width="1.3"/>
-<text x="444.8" y="884.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">FIFO / queue</text>
+<g class="legend-entry" data-kind="fill" data-fill="#fffbe8" data-label="FIFO / queue"><rect x="410.8" y="788" width="26" height="14" rx="3" fill="#fffbe8" stroke="#222" stroke-width="1.3"/>
+<text x="444.8" y="799.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">FIFO / queue</text>
 </g>
-<g class="legend-entry" data-kind="fill" data-fill="#e9f2e3" data-label="mux / demux"><polygon points="557.2,873 579.2,876 579.2,884 557.2,887" fill="#e9f2e3" stroke="#222" stroke-width="1.3"/>
-<text x="591.2" y="884.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">mux / demux</text>
+<g class="legend-entry" data-kind="fill" data-fill="#e9f2e3" data-label="mux / demux"><polygon points="557.2,788 579.2,791 579.2,799 557.2,802" fill="#e9f2e3" stroke="#222" stroke-width="1.3"/>
+<text x="591.2" y="799.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">mux / demux</text>
 </g>
-<g class="legend-entry" data-kind="path" data-path="descriptor" data-stroke="#0072B2" data-label="descriptor fetch"><line x1="696.4000000000001" y1="880" x2="726.4000000000001" y2="880" stroke="#0072B2" stroke-width="3"/>
-<text x="734.4000000000001" y="884.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">descriptor fetch</text>
+<g class="legend-entry" data-kind="path" data-path="descriptor" data-stroke="#0072B2" data-label="descriptor fetch"><line x1="696.4000000000001" y1="795" x2="726.4000000000001" y2="795" stroke="#0072B2" stroke-width="3"/>
+<text x="734.4000000000001" y="799.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">descriptor fetch</text>
 </g>
-<g class="legend-entry" data-kind="path" data-path="read" data-stroke="#009E73" data-label="read data"><line x1="875.6000000000001" y1="880" x2="905.6000000000001" y2="880" stroke="#009E73" stroke-width="3"/>
-<text x="913.6000000000001" y="884.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">read data</text>
+<g class="legend-entry" data-kind="path" data-path="read" data-stroke="#009E73" data-label="read data"><line x1="875.6000000000001" y1="795" x2="905.6000000000001" y2="795" stroke="#009E73" stroke-width="3"/>
+<text x="913.6000000000001" y="799.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">read data</text>
 </g>
-<g class="legend-entry" data-kind="path" data-path="write" data-stroke="#D55E00" data-label="write data"><line x1="1004.4000000000001" y1="880" x2="1034.4" y2="880" stroke="#D55E00" stroke-width="3"/>
-<text x="1042.4" y="884.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">write data</text>
+<g class="legend-entry" data-kind="path" data-path="write" data-stroke="#D55E00" data-label="write data"><line x1="1004.4000000000001" y1="795" x2="1034.4" y2="795" stroke="#D55E00" stroke-width="3"/>
+<text x="1042.4" y="799.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">write data</text>
 </g>
-<g class="legend-entry" data-kind="path" data-path="status" data-stroke="#CC79A7" data-label="status write-back"><line x1="82" y1="902" x2="112" y2="902" stroke="#CC79A7" stroke-width="3"/>
-<text x="120" y="906.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">status write-back</text>
+<g class="legend-entry" data-kind="path" data-path="status" data-stroke="#CC79A7" data-label="status write-back"><line x1="82" y1="817" x2="112" y2="817" stroke="#CC79A7" stroke-width="3"/>
+<text x="120" y="821.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">status write-back</text>
 </g>
-<g class="legend-entry" data-kind="path" data-path="release" data-stroke="#8a7400" data-label="slot release / ticket"><line x1="268.4" y1="902" x2="298.4" y2="902" stroke="#8a7400" stroke-width="3"/>
-<text x="306.4" y="906.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">slot release / ticket</text>
+<g class="legend-entry" data-kind="path" data-path="release" data-stroke="#8a7400" data-label="slot release / ticket"><line x1="268.4" y1="817" x2="298.4" y2="817" stroke="#8a7400" stroke-width="3"/>
+<text x="306.4" y="821.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">slot release / ticket</text>
 </g>
-<g class="legend-entry" data-kind="wide"  data-label="thick + slash = bus >= 8 bit"><line x1="483.6" y1="902" x2="513.6" y2="902" stroke="#555" stroke-width="3.2"/><line x1="494.6" y1="907" x2="502.6" y2="897" stroke="#555" stroke-width="2"/>
-<text x="521.6" y="906.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">thick + slash = bus >= 8 bit</text>
+<g class="legend-entry" data-kind="wide"  data-label="thick + slash = bus >= 8 bit"><line x1="483.6" y1="817" x2="513.6" y2="817" stroke="#555" stroke-width="3.2"/><line x1="494.6" y1="822" x2="502.6" y2="812" stroke="#555" stroke-width="2"/>
+<text x="521.6" y="821.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">thick + slash = bus >= 8 bit</text>
 </g>
-<g class="legend-entry" data-kind="stub"  data-label="flag N = wire continues on sheet N"><line x1="749.2" y1="902" x2="757.2" y2="902" stroke="#555" stroke-width="2"/><polygon points="757.2,895 771.2,895 777.2,902 771.2,909 757.2,909" fill="#fff" stroke="#555" stroke-width="1.4"/>
-<text x="787.2" y="906.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">flag N = wire continues on sheet N</text>
+<g class="legend-entry" data-kind="stub"  data-label="flag N = wire continues on sheet N"><line x1="749.2" y1="817" x2="757.2" y2="817" stroke="#555" stroke-width="2"/><polygon points="757.2,810 771.2,810 777.2,817 771.2,824 757.2,824" fill="#fff" stroke="#555" stroke-width="1.4"/>
+<text x="787.2" y="821.5" font-size="12" font-weight="400" text-anchor="start" fill="#222">flag N = wire continues on sheet N</text>
 </g>
 </g><!--/legend-->
 </svg>

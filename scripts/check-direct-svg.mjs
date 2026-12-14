@@ -219,6 +219,12 @@ function checkSheet(S, name) {
       const sx0 = Math.min(s.a[0], s.b[0]), sx1 = Math.max(s.a[0], s.b[0]), sy0 = Math.min(s.a[1], s.b[1]), sy1 = Math.max(s.a[1], s.b[1])
       if (sx1 > x0 && sx0 < x1 && sy1 > y0 && sy0 < y1) E(`${s.net}: wire passes through box ${b.id}`)
     }
+    for (const b of boxes) {   // a wire may cross an outline at a pin, never run along it
+      const vx = Math.abs(s.a[0] - s.b[0]) < 0.5, hy = Math.abs(s.a[1] - s.b[1]) < 0.5
+      const ov = (p0, p1, q0, q1) => Math.min(Math.max(p0, p1), q1) - Math.max(Math.min(p0, p1), q0)
+      if (vx && [b.x, b.x + b.w].some(ex => Math.abs(s.a[0] - ex) <= 1.5) && ov(s.a[1], s.b[1], b.y, b.y + b.h) > 6) E(`${s.net}: wire runs along the outline of box ${b.id} (vertical edge)`)
+      if (hy && [b.y, b.y + b.h].some(ey => Math.abs(s.a[1] - ey) <= 1.5) && ov(s.a[0], s.b[0], b.x, b.x + b.w) > 6) E(`${s.net}: wire runs along the outline of box ${b.id} (horizontal edge)`)
+    }
     for (const [id, p] of Object.entries(ports)) {
       const n = nets.find(q => q.id === s.net); const mine = n && ((n.a['data-from'] === id) || (n.a['data-to'] || '').split(',').includes(id))
       if (mine) continue
@@ -322,6 +328,7 @@ function checkSheet(S, name) {
       if (!left || !last) continue
       if (near(last, w[0])) continue                      // fork exactly at the source pin: the pin is the branch
       const key = Math.round(last[0]) + ',' + Math.round(last[1]); if (seen.has(key)) continue; seen.add(key)
+      for (const b of boxes) if (last[0] >= b.x - 1.5 && last[0] <= b.x + b.w + 1.5 && last[1] >= b.y - 1.5 && last[1] <= b.y + b.h + 1.5 && (Math.abs(last[0] - b.x) <= 1.5 || Math.abs(last[0] - b.x - b.w) <= 1.5 || Math.abs(last[1] - b.y) <= 1.5 || Math.abs(last[1] - b.y - b.h) <= 1.5) && !near(last, w[0])) E(`${n.id}: branch point (${Math.round(last[0])},${Math.round(last[1])}) lies on the outline of box ${b.id}`)
       if (!junctions.some(j => Math.hypot(j.x - last[0], j.y - last[1]) <= 3)) E(`${n.id}: branch point (${Math.round(last[0])},${Math.round(last[1])}) of a multi-sink net has no junction dot`)
     }
   }

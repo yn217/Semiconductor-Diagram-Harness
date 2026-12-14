@@ -10,7 +10,8 @@ import { slimMux, legendUsed } from './symbols.mjs'
 const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
 const mod = ir.modules.find(m => m.id === 'Chan')
 const OUT = (process.argv.find(a => a.startsWith('--out=')) || '--out=').slice(6)
-const PW = 1340, PH = 915, FX = 10, FY = 10, FR = 1330, FB = 820
+const PW = 1340, FX = 10, FY = 10, FR = 1330
+const FBk = k => k === 'data' ? 735 : 820, PHk = k => k === 'data' ? 830 : 915   // data sheet has no empty band at the bottom (width, not height, sets the pt)
 const PATH = {
   descriptor: 'head kick rd dar dvf dgnt dv desc dfull dout dqe ldp cmd meta arsel',
   read: 'r rr rar rvf rgnt rtick wtick beat rdone ar arvo argnt',
@@ -21,7 +22,7 @@ const PATH = {
 }
 function sheet(kind) {
   const D = kind === 'data', F = !D
-  const c = canvas(PW, PH); c.useIR(mod); c.stubStyle = { sheet: D ? 2 : 1 }; c.labelGap = [5, 14]
+  const FB = FBk(kind); const c = canvas(PW, PHk(kind)); c.useIR(mod); c.stubStyle = { sheet: D ? 2 : 1 }; c.labelGap = [5, 14]
   for (const [p, l] of Object.entries(PATH)) for (const n of l.split(' ')) c.pathMap[n] = p
   const W = (id, v, l) => c.W(id, v, l)
   const BL = {}
@@ -33,7 +34,7 @@ function sheet(kind) {
     const lab = side === 'L' ? [7, 4, 'start'] : side === 'R' ? [-7, 4, 'end'] : side === 'T' ? [0, 17, 'middle'] : [0, -7, 'middle']
     c.pin(id, name, px, py, dir, name, lab)
   }
-  const TXO = { awdec: 2, wdec: 16, awpri: 0, rob: -15, arpri: -4, ardec: -8, fork: 8 }, TDY = { hor: 14, arpri: 4 }   // title centre shift (clear of the pin names on the box sides)
+  const TXO = { awdec: 2, wdec: 16, awpri: 0, rob: -15, arpri: -4, ardec: -8, fork: 8 }, TDY = { hor: 16, arpri: 4 }   // title centre shift (clear of the pin names on the box sides)
   const box = (id, sym, bx, by, w, h, t, sub, body) => { BL[id] = { x: bx, y: by, w, h }; const n = sub ? sub.split('|').length : 0; c.inst(id, sym, bx, by, w, h, body || c.rectBody(bx, by, w, h), t, sub, [bx + w / 2 + (TXO[id] || 0), by + h / 2 - (n ? 4 + 7.5 * n : -4) + (TDY[id] || 0)]) }
   const mdl = (id, bx, by, w, h, t, sub) => box(id, 'module', bx, by, w, h, t, sub)
   const ctl = (id, bx, by, w, h, t, sub) => { BL[id] = { x: bx, y: by, w, h }; if (F) box(id, 'control', bx, by, w, h, t, sub, c.ctlBody(bx, by, w, h)) }
@@ -52,7 +53,7 @@ function sheet(kind) {
   if (D) box('fork', 'compute', 800, 96, 130, 66, 'fork', 'cmd, meta', c.rectBody(800, 96, 130, 66, '#f1f1f1'))
   if (D) { BL.fork = { x: 800, y: 96, w: 130, h: 66 }; pin('fork', 'desc', 'L', 26, 'in', 'd'); pin('fork', 'cmd', 'B', 25, 'out', 'd'); pin('fork', 'meta', 'B', 70, 'out', 'd') }
   // ===== row B (y 255): issue | ret
-  mdl('issue', 330, 255, 200, 165, 'issue', 'burst split|8 slots|stops at|descriptor end')
+  mdl('issue', 330, 255, 200, 150, 'issue', 'burst split|8 slots|desc end')
   pin('issue', 'ar', 'L', 30, 'out', 'd'); pin('issue', 'arv', 'L', 60, 'out', 'f'); pin('issue', 'gnt', 'L', 90, 'in', 'f')
   pin('issue', 'ce', 'R', 22, 'in', 'f'); pin('issue', 'pop', 'R', 44, 'out', 'f'); pin('issue', 'ord', 'R', 66, 'out', 'd'); pin('issue', 'release', 'R', 88, 'in', 'f'); pin('issue', 'rv', 'R', 112, 'in', 'f'); pin('issue', 'dne', 'R', 136, 'in', 'f')
   pin('issue', 'cmd', 'T', 25, 'in', 'd'); pin('issue', 'rtick', 'B', 25, 'out', 'd'); pin('issue', 'hold', 'B', 85, 'in', 'f'); pin('issue', 'wtick', 'B', 180, 'out', 'd')
@@ -62,12 +63,12 @@ function sheet(kind) {
   pin('ret', 'sgnt', 'R', 176, 'in', 'f'); pin('ret', 'swadv', 'R', 196, 'in', 'f')
   pin('ret', 'dmeta', 'T', 160, 'in', 'd'); pin('ret', 'tfull', 'B', 30, 'out', 'f'); pin('ret', 'done', 'T', 50, 'out', 'f')
   // ===== hor, rob, wr
-  ctl('hor', 360, 450, 130, 70, 'hor', 'any ticket|Q full')
+  ctl('hor', 360, 450, 150, 80, 'hor', 'any ticket|Q full')
   pin('hor', 'hold', 'T', 55, 'out', 'f'); pin('hor', 'rf', 'B', 35, 'in', 'f'); pin('hor', 'tf', 'R', 24, 'in', 'f'); pin('hor', 'wf', 'R', 46, 'in', 'f')
   mdl('rob', 330, 560, 170, 100, 'rob', 'reorder buffer|(see rob sheet)')
   pin('rob', 'r', 'L', 56, 'in', 'd'); pin('rob', 'rdone', 'R', 24, 'out', 'd'); pin('rob', 'beat', 'R', 56, 'out', 'd'); pin('rob', 'stall', 'R', 80, 'in', 'f')
   pin('rob', 'rtick', 'T', 25, 'in', 'd'); pin('rob', 'tfull', 'T', 65, 'out', 'f')
-  mdl('wr', 590, 540, 200, 170, 'wr', 'AW + W generator|data buffer')
+  mdl('wr', 590, 540, 200, 160, 'wr', 'AW + W generator|data buffer')
   pin('wr', 'wtick', 'L', 30, 'in', 'd'); pin('wr', 'beat', 'L', 76, 'in', 'd'); pin('wr', 'dfull', 'L', 100, 'out', 'f')
   pin('wr', 'aw', 'R', 20, 'out', 'd'); pin('wr', 'awv', 'R', 40, 'out', 'f'); pin('wr', 'w', 'R', 80, 'out', 'd'); pin('wr', 'wv', 'R', 100, 'out', 'f'); pin('wr', 'agn', 'R', 126, 'in', 'f'); pin('wr', 'wadv', 'R', 146, 'in', 'f')
   pin('wr', 'tfull', 'T', 170, 'out', 'f')
@@ -80,7 +81,7 @@ function sheet(kind) {
     pin('ardec', 'sel', 'L', 25, 'in', 'f'); pin('ardec', 'gnt', 'L', 70, 'in', 'f'); pin('ardec', 'advd', 'R', 35, 'out', 'f'); pin('ardec', 'advr', 'R', 60, 'out', 'f')
   }
   // ===== right zone
-  slimMux(c, { id: 'awmux', kind: 'mux', x: 1230, y: 325, h: 90, wide: 'L', wideP: [['i1', 18, 'in'], ['i0', 68, 'in']], narrowP: [['o', 43, 'out']], edgeP: [['sel', 15, 'top', 'in']], title: 'awmux', titleXY: [1245, 429, 'middle'] })
+  slimMux(c, { id: 'awmux', kind: 'mux', x: 1250, y: 325, h: 90, wide: 'L', wideP: [['i1', 18, 'in'], ['i0', 68, 'in']], narrowP: [['o', 43, 'out']], edgeP: [['sel', 15, 'top', 'in']], title: 'awmux', titleXY: [1265, 429, 'middle'] })
   slimMux(c, { id: 'wmux', kind: 'mux', x: 1230, y: 530, h: 130, wide: 'L', wideP: [['i1', 12, 'in'], ['v1', 32, 'in'], ['i0', 90, 'in'], ['v0', 110, 'in']], narrowP: [['o', 40, 'out'], ['vo', 80, 'out']], edgeP: [['sel', 15, 'bottom', 'in']], title: 'wmux', titleXY: [1245, 522, 'middle'] })
   ctl('awpri', 1090, 240, 110, 70, 'awpri', 'status|wins')
   ctl('awdec', 1090, 409, 114, 90, 'awdec', 'grant|source')
@@ -88,7 +89,7 @@ function sheet(kind) {
   if (F) {
     pin('awpri', 'vs', 'L', 22, 'in', 'f'); pin('awpri', 'vd', 'L', 46, 'in', 'f'); pin('awpri', 'v', 'R', 22, 'out', 'f'); pin('awpri', 'sel', 'R', 46, 'out', 'f')
     pin('awdec', 'advs', 'L', 22, 'out', 'f'); pin('awdec', 'advd', 'L', 62, 'out', 'f'); pin('awdec', 'sel', 'R', 22, 'in', 'f'); pin('awdec', 'gnt', 'R', 54, 'in', 'f')
-    pin('wdec', 'sel', 'L', 20, 'in', 'f'); pin('wdec', 'advs', 'L', 40, 'out', 'f'); pin('wdec', 'advd', 'L', 60, 'out', 'f'); pin('wdec', 'vo', 'T', 105, 'in', 'f'); pin('wdec', 'acc', 'B', 110, 'in', 'f')
+    pin('wdec', 'sel', 'L', 20, 'in', 'f'); pin('wdec', 'advs', 'L', 40, 'out', 'f'); pin('wdec', 'advd', 'L', 60, 'out', 'f'); pin('wdec', 'vo', 'T', 135, 'in', 'f'); pin('wdec', 'acc', 'B', 110, 'in', 'f')
   }
   // ---- module pins
   const T = (n, px, py, d) => c.pin('top', n, px, py, d)
@@ -124,11 +125,11 @@ function sheet(kind) {
     W('awsel', [[[x('awmux.sel'), y('awpri.sel')]], [[1216, y('awpri.sel')], [1216, y('awdec.sel')]]])
     W('awvo'); W('awgnt'); W('ags', [], [null, 0, 0, 'middle', [1063, y('awdec.advs') - 4]]); W('agd', [[[973, y('awdec.advd')], [973, y('wr.agn')]]])
     W('wvd'); W('wvs', [[[1029, y('ret.wbwv')], [1029, y('wmux.v1')]]])
-    W('wvo', [null, [[x('wdec.vo'), y('wmux.vo')]]])
+    W('wvo', [null, [[x('wdec.vo'), y('wmux.vo')]]], ['wvo', 0, 0, 'start', [x('wmux.vo') + 8, y('wmux.vo') - 6], true])
     W('wbsel', [[[1015, y('ret.wbsel')], [1015, 672], [x('wmux.sel'), 672]], [[1015, y('ret.wbsel')], [1015, y('wdec.sel')]]])
     W('wad', [[[987, y('wdec.advd')], [987, y('wr.wadv')]]]); W('was', [[[1001, y('wdec.advs')], [1001, y('ret.swadv')]]], [null, 0, 0, 'middle', [1100, y('wdec.advs') - 3]]); W('wacc', [], [null, 0, 0, 'end', [x('wdec.acc') - 7, FB - 12]])
-    for (const [p, n, d] of [['armux.o', 'ar', 'l'], ['awmux.o', 'aw', 'r'], ['wmux.o', 'w', 'r']]) c.stub(p, n, d)
-    c.omit('pin:armux.i0,pin:armux.i1,pin:awmux.i0,pin:awmux.i1,pin:wmux.i0,pin:wmux.i1', 'data inputs of the three muxes (dar, rar, daw, sa, dw, sw): wires are on sheet 1; no room for flags between the control lanes')
+    for (const [p, n, d] of [['armux.o', 'ar', 'l'], ['awmux.o', 'aw', 'r'], ['wmux.o', 'w', 'r']]) c.stub(p, n, d, n === 'ar' ? undefined : false)
+    for (const [p, n, d] of [['armux.i0', 'dar', 'r'], ['armux.i1', 'rar', 'r'], ['awmux.i0', 'daw', 'l'], ['awmux.i1', 'sa', 'l'], ['wmux.i0', 'dw', 'l'], ['wmux.i1', 'sw', 'l']]) c.stub(p, n, d, false)
     c.omit('tkv', 'ticket valid strobe of rtick/wtick/ord (3 sinks); travels with the three ticket buses on sheet 1')
     c.omit('bvn', 'beat valid of rob.beat into wr; travels with beat on sheet 1')
     c.omit('cidn,inst:cid', 'constant channel id (parameter chan_id) fan-out to fetch/issue/wr/ret')
@@ -140,17 +141,17 @@ export { sheet, PATH }
 
 const NOTES = {
   data: [
-    'Sheet 1/2 (this sheet): all 23 data and address nets. Selects and valids of the muxes are flag stubs (wires on sheet 2). Block positions are identical on both sheets.',
+    'Sheet 1/2 (this sheet): all 23 data and address nets. Selects and valids of the muxes are flag stubs (wires on sheet 2); on sheet 2 every mux data pin carries a flag to sheet 1. Block positions are identical on both sheets.',
     'rsplit: R beats by ID bit isDesc, descriptor beats to fetch (rd), data beats to rob (rr).   armux / awmux / wmux: descriptor or status path wins over the data path (select on sheet 2).'
   ],
   flow: [
     'Sheet 2/2 (this sheet): every control net except the declared omissions: tkv (ticket valid of rtick/wtick/ord), bvn (beat valid rob to wr), cidn (channel id constant), fb/rb/busy (busy to top).',
-    'Declared omissions: data pins of the muxes (wires on sheet 1); blocks without control nets (fork, rsplit) are on sheet 1 only.   hor: OR of the ticket-queue full flags stops issue; wdec/awdec return grant / accepted beat.'
+    'Declared omissions: blocks without control nets (fork, rsplit) are on sheet 1 only.   hor: OR of the ticket-queue full flags stops issue; wdec/awdec return grant / accepted beat.'
   ]
 }
 for (const k of ['data', 'flow']) {
   const { c } = sheet(k)
-  const ly = FB + 22
+  const ly = FBk(k) + 22
   c.sheetref(24, ly, [NOTES[k][0]]); c.text(24, ly + 16, NOTES[k][1], { size: 12 })
   legendUsed(c, 24, ly + 16 + 26, 1290)
   writeFileSync(new URL(`./chan-${k}${OUT}.svg`, import.meta.url), c.done())
