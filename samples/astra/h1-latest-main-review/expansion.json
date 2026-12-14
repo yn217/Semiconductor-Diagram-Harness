@@ -1,0 +1,331 @@
+{
+  "depth": 5,
+  "leaves": 106,
+  "views": [
+    {
+      "name": "full",
+      "folded": [],
+      "width": 1132,
+      "height": 2934,
+      "area": 3321288,
+      "tracks": 28,
+      "bends": 0,
+      "crossings": 0,
+      "visible_leaves": 106,
+      "hidden_leaves": 0,
+      "visible_nets": 316,
+      "hash": "26d84328016aa718da1ee424f2e6ab9e09110a74b4cd04fdb9d4f9a431408f69"
+    },
+    {
+      "name": "partial",
+      "folded": [
+        "L2/bank2",
+        "L2/bank3"
+      ],
+      "width": 1132,
+      "height": 2296,
+      "area": 2599072,
+      "tracks": 28,
+      "bends": 0,
+      "crossings": 0,
+      "visible_leaves": 54,
+      "hidden_leaves": 52,
+      "visible_nets": 186,
+      "hash": "a38804cb8d42f5ce37708e2c2064172993cae7af2a128579ca8857874ecaa3c9"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "sync0",
+      "start": "L2/issue",
+      "end": "L2/arb",
+      "launch_ports": [
+        "bank0_ticket",
+        "bank0_address"
+      ],
+      "through": "L2/bank0/context",
+      "clock_domain": "core",
+      "transaction": "Bank 0 request",
+      "condition": "Accepted on same edge, no stall",
+      "expected": 3,
+      "module_id": "L2",
+      "status": "MATCH",
+      "spread": 0,
+      "paths": [
+        {
+          "port": "bank0_address",
+          "nets": [
+            "L2/issue_bank0_address",
+            "L2/bank0/in_inaddress",
+            "L2/bank0/context/in_inaddress",
+            "L2/bank0/context/address/in_inaddress",
+            "L2/bank0/context/address/ff1_q",
+            "L2/bank0/context/address/ff2_q",
+            "L2/bank0/context/address/ff3_q",
+            "L2/bank0/context/address_outaddress",
+            "L2/bank0/context_outaddress",
+            "L2/bank0_outaddress"
+          ],
+          "ff": [
+            "L2/bank0/context/address/ff1",
+            "L2/bank0/context/address/ff2",
+            "L2/bank0/context/address/ff3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH",
+          "launch_port": "bank0_address"
+        },
+        {
+          "port": "bank0_ticket",
+          "nets": [
+            "L2/issue_bank0_ticket",
+            "L2/bank0/in_inticket",
+            "L2/bank0/context/in_inticket",
+            "L2/bank0/context/ticket/in_inticket",
+            "L2/bank0/context/ticket/ff1_q",
+            "L2/bank0/context/ticket/ff2_q",
+            "L2/bank0/context/ticket/ff3_q",
+            "L2/bank0/context/ticket_outticket",
+            "L2/bank0/context_outticket",
+            "L2/bank0_outticket"
+          ],
+          "ff": [
+            "L2/bank0/context/ticket/ff1",
+            "L2/bank0/context/ticket/ff2",
+            "L2/bank0/context/ticket/ff3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH",
+          "launch_port": "bank0_ticket"
+        }
+      ]
+    },
+    {
+      "id": "sync1",
+      "start": "L2/issue",
+      "end": "L2/arb",
+      "launch_ports": [
+        "bank1_ticket",
+        "bank1_address"
+      ],
+      "through": "L2/bank1/context",
+      "clock_domain": "core",
+      "transaction": "Bank 1 request",
+      "condition": "Accepted on same edge, no stall",
+      "expected": 3,
+      "module_id": "L2",
+      "status": "MATCH",
+      "spread": 0,
+      "paths": [
+        {
+          "port": "bank1_address",
+          "nets": [
+            "L2/issue_bank1_address",
+            "L2/bank1/in_inaddress",
+            "L2/bank1/context/in_inaddress",
+            "L2/bank1/context/address/in_inaddress",
+            "L2/bank1/context/address/ff1_q",
+            "L2/bank1/context/address/ff2_q",
+            "L2/bank1/context/address/ff3_q",
+            "L2/bank1/context/address_outaddress",
+            "L2/bank1/context_outaddress",
+            "L2/bank1_outaddress"
+          ],
+          "ff": [
+            "L2/bank1/context/address/ff1",
+            "L2/bank1/context/address/ff2",
+            "L2/bank1/context/address/ff3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH",
+          "launch_port": "bank1_address"
+        },
+        {
+          "port": "bank1_ticket",
+          "nets": [
+            "L2/issue_bank1_ticket",
+            "L2/bank1/in_inticket",
+            "L2/bank1/context/in_inticket",
+            "L2/bank1/context/ticket/in_inticket",
+            "L2/bank1/context/ticket/ff1_q",
+            "L2/bank1/context/ticket/ff2_q",
+            "L2/bank1/context/ticket/ff3_q",
+            "L2/bank1/context/ticket_outticket",
+            "L2/bank1/context_outticket",
+            "L2/bank1_outticket"
+          ],
+          "ff": [
+            "L2/bank1/context/ticket/ff1",
+            "L2/bank1/context/ticket/ff2",
+            "L2/bank1/context/ticket/ff3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH",
+          "launch_port": "bank1_ticket"
+        }
+      ]
+    },
+    {
+      "id": "sync2",
+      "start": "L2/issue",
+      "end": "L2/arb",
+      "launch_ports": [
+        "bank2_ticket",
+        "bank2_address"
+      ],
+      "through": "L2/bank2/context",
+      "clock_domain": "core",
+      "transaction": "Bank 2 request",
+      "condition": "Accepted on same edge, no stall",
+      "expected": 3,
+      "module_id": "L2",
+      "status": "MATCH",
+      "spread": 0,
+      "paths": [
+        {
+          "port": "bank2_address",
+          "nets": [
+            "L2/issue_bank2_address",
+            "L2/bank2/in_inaddress",
+            "L2/bank2/context/in_inaddress",
+            "L2/bank2/context/address/in_inaddress",
+            "L2/bank2/context/address/ff1_q",
+            "L2/bank2/context/address/ff2_q",
+            "L2/bank2/context/address/ff3_q",
+            "L2/bank2/context/address_outaddress",
+            "L2/bank2/context_outaddress",
+            "L2/bank2_outaddress"
+          ],
+          "ff": [
+            "L2/bank2/context/address/ff1",
+            "L2/bank2/context/address/ff2",
+            "L2/bank2/context/address/ff3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH",
+          "launch_port": "bank2_address"
+        },
+        {
+          "port": "bank2_ticket",
+          "nets": [
+            "L2/issue_bank2_ticket",
+            "L2/bank2/in_inticket",
+            "L2/bank2/context/in_inticket",
+            "L2/bank2/context/ticket/in_inticket",
+            "L2/bank2/context/ticket/ff1_q",
+            "L2/bank2/context/ticket/ff2_q",
+            "L2/bank2/context/ticket/ff3_q",
+            "L2/bank2/context/ticket_outticket",
+            "L2/bank2/context_outticket",
+            "L2/bank2_outticket"
+          ],
+          "ff": [
+            "L2/bank2/context/ticket/ff1",
+            "L2/bank2/context/ticket/ff2",
+            "L2/bank2/context/ticket/ff3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH",
+          "launch_port": "bank2_ticket"
+        }
+      ]
+    },
+    {
+      "id": "sync3",
+      "start": "L2/issue",
+      "end": "L2/arb",
+      "launch_ports": [
+        "bank3_ticket",
+        "bank3_address"
+      ],
+      "through": "L2/bank3/context",
+      "clock_domain": "core",
+      "transaction": "Bank 3 request",
+      "condition": "Accepted on same edge, no stall",
+      "expected": 3,
+      "module_id": "L2",
+      "status": "MATCH",
+      "spread": 0,
+      "paths": [
+        {
+          "port": "bank3_address",
+          "nets": [
+            "L2/issue_bank3_address",
+            "L2/bank3/in_inaddress",
+            "L2/bank3/context/in_inaddress",
+            "L2/bank3/context/address/in_inaddress",
+            "L2/bank3/context/address/ff1_q",
+            "L2/bank3/context/address/ff2_q",
+            "L2/bank3/context/address/ff3_q",
+            "L2/bank3/context/address_outaddress",
+            "L2/bank3/context_outaddress",
+            "L2/bank3_outaddress"
+          ],
+          "ff": [
+            "L2/bank3/context/address/ff1",
+            "L2/bank3/context/address/ff2",
+            "L2/bank3/context/address/ff3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH",
+          "launch_port": "bank3_address"
+        },
+        {
+          "port": "bank3_ticket",
+          "nets": [
+            "L2/issue_bank3_ticket",
+            "L2/bank3/in_inticket",
+            "L2/bank3/context/in_inticket",
+            "L2/bank3/context/ticket/in_inticket",
+            "L2/bank3/context/ticket/ff1_q",
+            "L2/bank3/context/ticket/ff2_q",
+            "L2/bank3/context/ticket/ff3_q",
+            "L2/bank3/context/ticket_outticket",
+            "L2/bank3/context_outticket",
+            "L2/bank3_outticket"
+          ],
+          "ff": [
+            "L2/bank3/context/ticket/ff1",
+            "L2/bank3/context/ticket/ff2",
+            "L2/bank3/context/ticket/ff3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH",
+          "launch_port": "bank3_ticket"
+        }
+      ]
+    }
+  ]
+}
