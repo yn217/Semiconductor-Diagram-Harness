@@ -38,6 +38,21 @@ These are block level layout hypotheses. A drawn arrow summarizes a subsystem re
 | B | Repeated per-port structure and visual symmetry | Crossbar connectivity can be obscured by the port columns; show port index mapping |
 | C | BW/RC → VA → SA → ST → LT and credit gating | Plane summary must retain per-port VC ownership and distinct allocator stages |
 
+### Image-only comparative review (Codex, 2026-12-15)
+
+This is a qualitative review of the six rendered PNGs, separate from the source-net audit and not an independent reviewer result.
+
+| Candidate | What reads well | Visible weakness / risk | Current assessment |
+|---|---|---|---|
+| DMA2 A — mirrored channel lanes | Ch0/Ch1 hierarchy and shared AR/AW/W-ordering resources are adjacent; repeated channel structure is explicit. | The thin text is difficult to read at page scale; R/B return paths are not drawn; some multi-net fan-in is a bundle-level summary. | Best starting point if per-channel behavior and symmetry are the main goal, after showing returns and exact endpoint mapping. |
+| DMA2 B — traffic planes | Read, Write and Completion responsibilities are separated into distinct regions. | The long horizontal bands emphasize operation order over actual resource ownership; cross-plane links and channel separation are ambiguous in the image. It risks the process-flow appearance the project is trying to avoid. | Do not use as the primary architecture target without a different resource-centered redraft. |
+| DMA2 C — shared AXI center | Shared arbiters and W-order resource are visually central; channel regions flank them. | The shared fabric is dense; R/B return demuxes and per-channel consumers are summarized or absent; some paths need explicit channel labels. | Strong alternative if shared-port contention is the main purpose; less complete for per-channel datapath review. |
+| NoC5 A — compass fabric | The physical N/E/S/W/Local relationship to the central crossbar is immediately apparent; VA and SA remain separate. | Allocators and pipeline registers sit outside the compass; the dashed relationships are planning cues, not detailed control connectivity. | Best starting point for an architecture overview, with per-port VC state and exact SA/VA mappings preserved in an expanded view. |
+| NoC5 B — repeated port columns | The repeated per-port InputUnit/OutputUnit structure and symmetry are prominent. | A crossbar spanning the columns obscures the detailed per-port port-to-port mapping; it is less effective at showing the physical compass topology. | Useful as a repeated-instance comparison, but weaker as the main router topology view. |
+| NoC5 C — input/allocation/output planes | BW/RC, allocation, switch and credit/output responsibilities are grouped by stage. | The three sequential planes read like a processing flow; aggregated boxes hide the repeated input/output resource pairing. | Do not use as the primary overview; retain only as a pipeline-focused companion view if needed. |
+
+**Provisional visual recommendation:** DMA2 A is the clearest starting topology for repeated channels, while C is a useful alternative for shared-resource contention. NoC5 A best conveys physical port topology; B can supplement it for repeated-instance structure. These are review recommendations only. They are not target approval, do not authorize any harness implementation, and do not replace the missing detailed leaf-level review.
+
 ## Top-level Circuit IR trace behind the summaries
 
 The candidates use an architectural grouping. The following top-level mapping names the exact IR relationships summarized by that grouping; it does not claim that every internal leaf net is drawn. `P ∈ {N,E,S,W,L}` and the NoC port index is `N=0, E=1, S=2, W=3, L=4`. The source checked is the corresponding r2 `circuit.json`; module internals remain expandable from their module definitions.
