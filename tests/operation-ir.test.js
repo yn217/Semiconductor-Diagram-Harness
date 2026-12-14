@@ -290,7 +290,8 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
   assert.equal(validated.status, 'OK')
   assert.equal(validated.validation_status, 'BLOCKED')
   const manifests = []
-  for (const [event, id] of [['vc1-flit-through-east', 'transfer'], ['east-vc0-credit-return', 'credit']]) {
+  const semanticPathColors = []
+  for (const [event, id] of [['vc1-flit-through-east', 'vc1-transfer'], ['east-vc0-credit-return', 'credit'], ['vc0-flit-through-east', 'vc0-transfer']]) {
     const rendered = registry.call('operation_overlay', {
       trace: 'model/credit-stall-trace.jsonl', bindings: 'model/credit-stall-bindings.json',
       id: 'credit-stall-' + id, event_id: event,
@@ -301,6 +302,11 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
     assert.equal(ir.module_id, 'NOC5')
     assert.ok(ir.events[0].control_net_refs.includes('sagntW'))
     assert.ok(ir.events[2].control_net_refs.includes('cinE'))
+    if (id.endsWith('transfer')) {
+      const grouped = ir.events.filter((step) => step.path_groups?.some((group) => group.id === 'w-to-e-flit'))
+      assert.deepEqual(grouped.map((step) => step.id), ['vc1-flit-through-east', 'vc0-flit-through-east'])
+      assert.ok(grouped.every((step) => step.path_groups.find((group) => group.id === 'w-to-e-flit').net_refs.includes('xinW')))
+    }
     const expectedIr = json('samples/noc5-v2-r2/operation-overlays/credit-stall/operation-ir.json')
     assert.equal(ir.id, expectedIr.id)
     assert.deepEqual(ir.events, expectedIr.events)
@@ -310,12 +316,18 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
     assert.equal(manifest.provenance.kind, 'reference_model')
     const svg = readFileSync(join(rendered.overlay_dir, 'overlay.svg'), 'utf8')
     assert.match(svg, /data-control="1" stroke-dasharray="7 5"/)
+    if (id.endsWith('transfer')) {
+      assert.ok(svg.includes(`data-path-group="w-to-e-flit"`))
+      assert.ok(svg.includes(`stroke="${operationPathColor('w-to-e-flit')}"`))
+      semanticPathColors.push(operationPathColor('w-to-e-flit'))
+    }
     if (id === 'credit') {
       assert.match(svg, /data-net="cinE"/)
       assert.match(svg, /class="op-port-marker" data-port="@\.cinE"/)
     }
     assert.ok(readFileSync(join(rendered.overlay_dir, 'overlay.png')).length > 0)
   }
+  assert.deepEqual(semanticPathColors, [operationPathColor('w-to-e-flit'), operationPathColor('w-to-e-flit')])
   assert.equal(new Set(manifests.map((m) => m.base_layout_hash)).size, 1)
   assert.equal(new Set(manifests.map((m) => m.base_diagram_hash)).size, 1)
   assert.equal(readFileSync(join(base, 'diagram.svg'), 'utf8'), beforeSvg)

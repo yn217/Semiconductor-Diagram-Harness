@@ -25,6 +25,13 @@ const add = (event) => {
   for (const id of event.instances) if (!instanceIds.has(id)) throw Error(`unknown instance ${id}`)
   for (const id of event.signals) if (!netIds.has(id)) throw Error(`unknown net ${id}`)
   for (const id of event.ports) if (!portIds.has(id)) throw Error(`unknown port ${id}`)
+  if (event.kind === 'switch_traversal') {
+    event.path_groups = [{
+      id: 'w-to-e-flit', label: 'W to E flit traversal',
+      transaction_id: event.id.startsWith('vc0-') ? 'vc0-flit' : 'vc1-flit',
+      signals: [...event.signals],
+    }]
+  }
   events.push(event)
 }
 

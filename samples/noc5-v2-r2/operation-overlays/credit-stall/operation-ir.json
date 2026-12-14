@@ -9,8 +9,8 @@
     "tool": "noc5-v2-r2-credit-stall-reference-model",
     "version": "1.0.0",
     "scenario": "understanding.md §§1,2a T3-T4; assumptions: E/VC0 credit=0, E/VC1=1, W VC0/VC1 occupancy=1 each; downstream E/VC0 credit arrives at model cycle 2; modeled stages, not measured RTL cycles",
-    "tool_sha256": "a9b21687ee075ac92f6b2892c4ffd74c109e01fac64c3d0b9ad57b9d9d8bd75d",
-    "artifact_sha256": "ec40d9df950c02493e45a25b9c93d311e585c590234e4c4f067ec1ed6a86cc6f"
+    "tool_sha256": "7418c6db117e4a736b4abc86f9cd080068a626217a1682413bdc9ebc94521956",
+    "artifact_sha256": "c0cd78e88789aaf0f41ecd0e73a5616c16e78aedb7594be5963edeabc1204b90"
   },
   "timebase": "model-cycle",
   "events": [
@@ -97,6 +97,22 @@
       "control_net_refs": [
         "xselrW",
         "gvrE"
+      ],
+      "path_groups": [
+        {
+          "id": "w-to-e-flit",
+          "label": "W to E flit traversal",
+          "transaction_id": "vc1-flit",
+          "net_refs": [
+            "xinW",
+            "xoE",
+            "txE"
+          ],
+          "control_net_refs": [
+            "xselrW",
+            "gvrE"
+          ]
+        }
       ],
       "states": {
         "payload": "W/VC1 to E",
@@ -244,6 +260,23 @@
         "xselrW",
         "gvrE",
         "txvE"
+      ],
+      "path_groups": [
+        {
+          "id": "w-to-e-flit",
+          "label": "W to E flit traversal",
+          "transaction_id": "vc0-flit",
+          "net_refs": [
+            "xinW",
+            "xoE",
+            "txE"
+          ],
+          "control_net_refs": [
+            "xselrW",
+            "gvrE",
+            "txvE"
+          ]
+        }
       ],
       "states": {
         "payload": "W/VC0 to E",
