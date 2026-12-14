@@ -15,7 +15,10 @@ import { applyPatch, newSpec, specSummary, expandRep } from '../draw/spec.js'
 import { drawApply, viewPng, schemaProblems } from '../draw/index.js'
 import { mkdtempSync, copyFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
 const typeOk = (v, t) => (t === 'array' ? Array.isArray(v) : t === 'object' ? !!v && typeof v === 'object' && !Array.isArray(v) : typeof v === t)
@@ -141,7 +144,7 @@ export function createRegistry({ method = 'plan' } = {}) {
     c.current = { id: c.pending.id, dir: out, status: r.status }
     const res = readJson(join(out, 'plan-result.json'))
     return { status: r.status, candidate_id: c.pending.id, dir: out, errors: (res.errors ?? []).slice(0, 8), routing_failure: res.routing_failure ?? null, metrics: res.metrics }
-  }, 'EXECUTE', ['plan'])
+  }, 'EXECUTE', ['plan', 'direct'])
   reg('adopt_candidate', 'Adopt a previously rendered standard-harness run for validation and Operation IR overlays without rerunning placement or routing. Candidate must be inside the circuit input directory and contain the same Circuit IR.', { required: ['candidate_dir', 'id'], properties: { candidate_dir: { type: 'string' }, id: { type: 'string' } } }, (i, c) => {
     if (isAbsolute(i.candidate_dir)) throw new Error('candidate_dir must be relative to and inside the circuit input directory')
     const inputRoot = realpathSync(c.circuitDir)
@@ -169,6 +172,44 @@ export function createRegistry({ method = 'plan' } = {}) {
     c.validatedCandidateId = null
     return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: validation.status, placement_recomputed: false }
   }, 'EXECUTE', ['plan'])
+  reg('adopt_direct_svg', 'Import a Claude/direct-drawing SVG into the standard candidate flow without changing its geometry. The SVG must be inside the circuit input directory, carry data-net and data-inst/data-bbox IDs, and pass the standard direct SVG checker against the current Circuit IR. Supply its matching PNG preview.', { required: ['svg', 'png', 'id', 'module'], properties: { svg: { type: 'string' }, png: { type: 'string' }, id: { type: 'string' }, module: { type: 'string' } } }, (i, c) => {
+    const inputRoot = realpathSync(c.circuitDir)
+    const inputFile = (p) => {
+      if (isAbsolute(p)) throw new Error('svg and png must be relative to circuit input directory')
+      const full = realpathSync(resolve(inputRoot, p)), rel = relative(inputRoot, full)
+      if (!rel || rel === '..' || rel.startsWith('..' + sep)) throw new Error('input path escapes circuit directory')
+      return full
+    }
+    const svgPath = inputFile(i.svg), pngPath = inputFile(i.png)
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(id)) throw new Error('candidate id must start with a letter and contain only letters, digits, _, - or .')
+    const irPath = join(c.circuitDir, 'circuit.json'), ir = readJson(irPath)
+    const mod = (ir.modules ?? []).find((m) => m.id === i.module)
+    if (!mod) throw new Error('unknown module ' + i.module)
+    const svgText = readFileSync(svgPath, 'utf8')
+    if (!/<svg\b/.test(svgText) || !/<g\b[^>]*data-net=/.test(svgText) || !/<g\b[^>]*data-inst=/.test(svgText)) throw new Error('SVG must expose data-net and data-inst groups')
+    const checkPath = join(ROOT, 'scripts/check-direct-svg.mjs')
+    const checked = spawnSync(process.execPath, [checkPath, svgPath, irPath, i.module], { encoding: 'utf8', timeout: 120000, maxBuffer: 16 << 20 })
+    const output = checked.stdout ?? ''
+    const errorCount = Number(output.match(/ERRORS:\s*(\d+)/)?.[1] ?? 1)
+    const errors = output.split(/\r?\n/).filter((line) => /^\s{2}\S/.test(line)).map((msg) => ({ kind: 'svg-check', ids: [], fix: 'source', msg: msg.trim() }))
+    if (checked.error || !output.includes('ERRORS:') || checked.status > 1 || errorCount) throw new Error('direct SVG checker rejected candidate: ' + (errors[0]?.msg ?? checked.stderr ?? output.slice(-500)))
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + id)
+    mkdirSync(join(out, 'sheets'), { recursive: true })
+    const svgOut = join(out, 'sheets', 'base.svg'), pngOut = join(out, 'sheets', 'base.png')
+    copyFileSync(svgPath, svgOut); copyFileSync(pngPath, pngOut); copyFileSync(pngPath, join(out, 'preview.png')); copyFileSync(irPath, join(out, 'circuit.json'))
+    const viewBox = svgText.match(/viewBox="\s*(-?[\d.]+)[ ,]+(-?[\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)\s*"/)
+    const width = Number(viewBox?.[3] ?? svgText.match(/\bwidth="([\d.]+)/)?.[1] ?? 0), height = Number(viewBox?.[4] ?? svgText.match(/\bheight="([\d.]+)/)?.[1] ?? 0)
+    if (!(width > 0 && height > 0)) throw new Error('SVG has no usable dimensions')
+    const spec = { schema: 'imported-direct-svg/0.1', module: i.module, candidate_id: id, sheets: [{ id: 'base', size: [width, height] }] }
+    const previewHash = sha(readFileSync(pngOut))
+    writeFileSync(join(out, 'spec.json'), json(spec))
+    writeFileSync(join(out, 'draw-result.json'), json({ status: 'RENDERED', method: 'direct-svg-import', candidate_id: id, errors_total: 0, errors: [], not_checked: ['geometry originated outside drawing-spec renderer'], checkers: { 'check-direct-svg': 0 }, preview_sha256: previewHash, sheets: [{ id: 'base', svg: svgOut, png: pngOut, width, height }] }))
+    writeFileSync(join(out, 'manifest.json'), json({ schema_version: '0.1', method: 'direct-svg-import', module: i.module, circuit_sha256: sha(json(ir)), source_svg_sha256: sha(readFileSync(svgPath)), source_png_sha256: previewHash, geometry_modified: false, placement_recomputed: false, routing_recomputed: false }))
+    c.current = { id, dir: out, status: 'RENDERED', method: 'direct' }
+    c.validatedCandidateId = null
+    return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: 'PASS', checker: 'check-direct-svg', geometry_modified: false, placement_recomputed: false, routing_recomputed: false, not_checked: ['geometry originated outside drawing-spec renderer'] }
+  }, 'EXECUTE', ['plan', 'direct'])
   reg('validate', 'Machine validation summary and preview hash of the current candidate.', { properties: {} }, (_, c) => {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
     if (c.current.method === 'direct') { c.validatedCandidateId = c.current.id; return directValidation(c.current) }

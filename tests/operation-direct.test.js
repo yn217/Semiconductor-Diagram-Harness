@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { runAgent } from '../harness/agent/loop.js'
 import { fixtureModel } from '../harness/agent/model.js'
+import { drawApply } from '../harness/draw/index.js'
 
 const call = (name, input = {}) => ({ name, input })
 const fixture = (name) => JSON.parse(readFileSync('tests/fixtures/tiny/' + name, 'utf8'))
@@ -57,4 +58,35 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   assert.match(stateSvg, /stroke="#c54b09" stroke-width="3"/)
   assert.equal(JSON.parse(readFileSync(join(stateOverlay, 'manifest.json'), 'utf8')).geometry_modified, false)
   assert.equal(result.subagents.filter((s) => s.role === 'operation_image_reviewer').length, 2)
+})
+
+test('Agent Core adopts an externally rendered SVG and overlays Operation IR without geometry changes', () => {
+  const input = mkdtempSync(join(tmpdir(), 'direct-svg-import-'))
+  cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
+  writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'tiny-runtime', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
+    { id: 'fifo-write', time: 7, kind: 'transfer', instances: ['queue'], signals: ['payload'], ports: ['sink'], resource_states: [{ instance: 'queue', values: { occupancy: 3 } }], label: 'Write accepted' },
+  ] }))
+  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q' }, ports: { sink: 'r.d' } }))
+  const source = join(input, 'source')
+  const rendered = drawApply(input, fixture('spec-1sheet.json'), source)
+  assert.equal(rendered.errors_total, 0, JSON.stringify(rendered.errors))
+  const turns = [
+    { tool_calls: [call('read_circuit', { module: 'T' })] },
+    { tool_calls: [call('write_concept', { text: 'Import latest direct drawing, preserve its base geometry' })] },
+    { tool_calls: [call('adopt_direct_svg', { svg: 'source/sheets/main.svg', png: 'source/sheets/main.png', id: 'imported-base', module: 'T' })] },
+    { tool_calls: [call('validate')] },
+    { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'imported-op', event_id: 'fifo-write' })] },
+    { tool_calls: [call('finish', { summary: 'Imported overlay generated' })] },
+  ]
+  const out = join(mkdtempSync(join(tmpdir(), 'direct-svg-import-run-')), 'run')
+  const result = runAgent(input, out, { model: fixtureModel(turns), reviewerModel: approve, method: 'direct', maxSteps: 6 })
+  assert.equal(result.steps.find((s) => s.tool === 'adopt_direct_svg')?.tool_status, 'RENDERED', JSON.stringify(result.steps))
+  const step = result.steps.find((s) => s.tool === 'operation_overlay')
+  assert.equal(step?.tool_status, 'OK', JSON.stringify(step))
+  const candidate = result.candidates[0].dir
+  const sourceSvg = readFileSync(join(input, 'source/sheets/main.svg'), 'utf8')
+  assert.equal(readFileSync(join(candidate, 'sheets/base.svg'), 'utf8'), sourceSvg)
+  const overlayDir = join(candidate, 'operation-overlays/imported-op-fifo-write')
+  assert.match(readFileSync(join(overlayDir, 'overlay.svg'), 'utf8'), /data-net="n_q"/)
+  assert.equal(JSON.parse(readFileSync(join(overlayDir, 'manifest.json'), 'utf8')).geometry_modified, false)
 })

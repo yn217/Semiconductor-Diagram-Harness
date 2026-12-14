@@ -17,7 +17,7 @@ export const ROLES = {
   designer: {
     inputs: ['circuit IR via Tool Registry', 'understanding.md', 'reviewer findings (text only)'],
     outputs: ['concept', 'layout plan'],
-    tools: ['read_circuit', 'read_understanding', 'analyze', 'measure', 'write_concept', 'plan_patch', 'write_plan', 'plan_apply', 'adopt_candidate', 'draw_patch', 'draw_apply', 'draw_view', 'validate', 'operation_overlay', 'read_diagnostic', 'finish'],
+    tools: ['read_circuit', 'read_understanding', 'analyze', 'measure', 'write_concept', 'plan_patch', 'write_plan', 'plan_apply', 'adopt_candidate', 'adopt_direct_svg', 'draw_patch', 'draw_apply', 'draw_view', 'validate', 'operation_overlay', 'read_diagnostic', 'finish'],
   },
   reviewer: {
     inputs: ['preview.png', 'questions.json (question texts only)'],
