@@ -1,9 +1,9 @@
 # Vector MAC 8-lane current auto-layout review
 
-Date: 2026-12-15  
-Artifact: `samples/astra/complex-vector-mac/artifacts/candidate-0f66f076-auto/`  
-Artifact hash: `e889e2823f70191e7042da9715f1b6a69ceb135584f2e00f711423494d742be6`  
-Preview SHA-256: `05ddbdab7f49d650b9f1a2950a0960e49bb78597cdcf948db6035b20155b1c67`  
+Date: 2026-12-15
+Artifact: `samples/astra/complex-vector-mac/artifacts/candidate-0f66f076-auto/`
+Artifact hash: `e889e2823f70191e7042da9715f1b6a69ceb135584f2e00f711423494d742be6`
+Preview SHA-256: `05ddbdab7f49d650b9f1a2950a0960e49bb78597cdcf948db6035b20155b1c67`
 Source provenance: directory name suggests `0f66f076`, but the manifest does not record source commit or reproduction command. Treat the association as **unverified**.
 
 ## Result
