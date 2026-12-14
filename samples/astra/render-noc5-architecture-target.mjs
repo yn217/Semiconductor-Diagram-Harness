@@ -14,7 +14,14 @@ const module = circuit.modules.find((m) => m.id === 'NOC5')
 const svgEscape = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const directions = ['N','E','S','W','L']
 const drawnIds = directions.flatMap((p) => [`rx${p}`,`head${p}`,`out${p}`,`tx${p}`,`back${p}`,`credit${p}`]).concat('select')
+const controlFamilies = [
+  { id:'request', label:'REQ [N,E,S,W,L] · 10b each', source:(p)=>endpoint(`i${p}`,'request'), sink:(p)=>endpoint('sa',`request${p}`), start:{x:548,y:1135}, end:{x:765,y:1135} },
+  { id:'accept', label:'ACCEPT [N,E,S,W,L] · 1b each', source:(p)=>endpoint('sa',`accept${p}`), sink:(p)=>endpoint(`i${p}`,'accept'), start:{x:765,y:1170}, end:{x:548,y:1170} },
+  { id:'permit', label:'PERMIT [N,E,S,W,L] · 2b each', source:(p)=>endpoint(`o${p}`,'permit'), sink:(p)=>endpoint('sa',`permit${p}`), start:{x:1252,y:1135}, end:{x:1015,y:1135} },
+  { id:'grant', label:'GRANT [N,E,S,W,L] · 2b each', source:(p)=>endpoint('sa',`grant${p}`), sink:(p)=>endpoint(`o${p}`,'grant'), start:{x:1015,y:1170}, end:{x:1252,y:1170} },
+]
 const endpoint = (instanceId, portId) => ({ instance_id: instanceId, port_id: portId })
+const sameEndpoint = (a,b) => a.instance_id === b.instance_id && a.port_id === b.port_id
 const pathBinding = (id) => {
   if (id === 'select') return { source: endpoint('sa','select'), sink: endpoint('x','select'), start: {x:890,y:1110}, end: {x:890,y:1003} }
   const p = id.at(-1)
@@ -139,18 +146,34 @@ t(890,1141,'OUTPUT RR · 5 GRANTS','nodeTitle','middle')
 t(890,1165,'shared switch allocator','nodeDetail','middle')
 line('M890 1110 V1003','select','select',908,1056)
 
-// Compact control explanation; these are separately mapped nets, not a joined bus.
-rect(1045,1110,690,78,'controlNote',10)
-t(1065,1140,'Per-port request / accept and permit / grant controls','nodeTitle')
-t(1065,1164,'Per port: request 10b / accept 1b · permit 2b / grant 2b; 20 distinct Nets mapped.','nodeDetail')
+// Indexed display bundles summarize independent Nets; the source map retains
+// every endpoint, so these strokes must never be interpreted as electrical joins.
+const bundledNets=[]
+for (const family of controlFamilies) {
+  const ids=directions.map((p)=>`${family.id}${p}`)
+  const route=`M${family.start.x} ${family.start.y} H${family.end.x}`
+  const routeEnd=routeEnds(route)
+  if(routeEnd.x!==family.end.x||routeEnd.y!==family.end.y) throw new Error(`${family.id}: bundle route endpoint mismatch`)
+  body.push(`<path d="${route}" class="controlBundle" data-bundle-id="${family.id}" data-net-ids="${ids.join(' ')}"/>`)
+  const y=family.start.y===1135?1124:1159
+  const left=family.id==='request'||family.id==='accept'
+  t(left?548:1252,y,family.label,'bundleLabel',left?'start':'end')
+  const netEndpoints=[]
+  for(const p of directions){
+    const id=`${family.id}${p}`,net=module.nets.find((n)=>n.id===id)
+    if(!net||net.sinks.length!==1||!sameEndpoint(net.source,family.source(p))||!sameEndpoint(net.sinks[0],family.sink(p))) throw new Error(`${id}: control bundle endpoint mismatch`)
+    netEndpoints.push({net_id:id,source:net.source,sink:net.sinks[0]})
+  }
+  bundledNets.push({bundle_id:family.id,label:family.label,net_ids:ids,endpoints:netEndpoints,start:family.start,end:routeEnd})
+}
 
 // Legend and disclosure.
 body.push('<path d="M48 1210 H95" class="data"/>'); t(107,1215,'Flit data 64b · solid','legend')
 body.push('<path d="M330 1210 H377" class="control"/>'); t(389,1215,'backpressure / credit 2b · dashed','legend')
 body.push('<path d="M700 1210 H747" class="select"/>'); t(759,1215,'registered select 15b · purple dashed','legend')
-t(48,1244,'Matrix marks are symbolic; the IR specifies 5×5 ports, not internal switch cells. 20 request / accept / permit / grant Nets remain in the source map.','footnote')
+t(48,1244,'Indexed control strokes group independent port Nets for display; no electrical join is implied. Matrix marks are symbolic, not asserted internal cells.','footnote')
 
-const style = `<style>text{font-family:Arial,sans-serif;fill:#20364e}.title{font-size:28px;font-weight:700}.subtitle{font-size:16px;fill:#52677c}.group{fill:#f8fafc;stroke:#8ea4b9;stroke-width:1.5;stroke-dasharray:7 6}.groupTitle{font-size:17px;font-weight:700;fill:#435d76}.ingress{fill:#e8f1f2;stroke:#263e56;stroke-width:2}.egress{fill:#e5eff4;stroke:#263e56;stroke-width:2}.crossbar{fill:#fff0d2;stroke:#263e56;stroke-width:2}.matrixRail{stroke:#c1ad7a;stroke-width:1.5}.crosspoint{fill:#806b3d;stroke:#fff;stroke-width:1}.matrixIndex{font-size:12px;font-weight:700;fill:#806b3d}.allocator{fill:#eee8f5;stroke:#263e56;stroke-width:2}.controlNote{fill:#f7f2fa;stroke:#8b739f;stroke-width:1.5}.boundary{fill:#deebf3;stroke:#536f89;stroke-width:1.5}.nodeTitle{font-size:17px;font-weight:700}.nodeDetail{font-size:13px;fill:#435d76}.portText{font-size:12px;font-weight:700}.portIndex{font-size:13px;font-weight:700;fill:#435d76}.net{font-size:11px;font-weight:700;fill:#344f69;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.legend{font-size:14px;fill:#435d76}.footnote{font-size:13px;fill:#52677c}.portTick{stroke:#7e94aa;stroke-width:1.4}.data{fill:none;stroke:#243c56;stroke-width:2.2;marker-end:url(#arrow)}.control{fill:none;stroke:#717e8b;stroke-width:1.8;stroke-dasharray:7 5;marker-end:url(#arrowGray)}.select{fill:none;stroke:#80629a;stroke-width:2.2;stroke-dasharray:8 5;marker-end:url(#arrowPurple)}</style>`
+const style = `<style>text{font-family:Arial,sans-serif;fill:#20364e}.title{font-size:28px;font-weight:700}.subtitle{font-size:16px;fill:#52677c}.group{fill:#f8fafc;stroke:#8ea4b9;stroke-width:1.5;stroke-dasharray:7 6}.groupTitle{font-size:17px;font-weight:700;fill:#435d76}.ingress{fill:#e8f1f2;stroke:#263e56;stroke-width:2}.egress{fill:#e5eff4;stroke:#263e56;stroke-width:2}.crossbar{fill:#fff0d2;stroke:#263e56;stroke-width:2}.matrixRail{stroke:#c1ad7a;stroke-width:1.5}.crosspoint{fill:#806b3d;stroke:#fff;stroke-width:1}.matrixIndex{font-size:12px;font-weight:700;fill:#806b3d}.allocator{fill:#eee8f5;stroke:#263e56;stroke-width:2}.boundary{fill:#deebf3;stroke:#536f89;stroke-width:1.5}.nodeTitle{font-size:17px;font-weight:700}.nodeDetail{font-size:13px;fill:#435d76}.portText{font-size:12px;font-weight:700}.portIndex{font-size:13px;font-weight:700;fill:#435d76}.net{font-size:11px;font-weight:700;fill:#344f69;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.bundleLabel{font-size:12px;font-weight:700;fill:#536f89;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.legend{font-size:14px;fill:#435d76}.footnote{font-size:13px;fill:#52677c}.portTick{stroke:#7e94aa;stroke-width:1.4}.data{fill:none;stroke:#243c56;stroke-width:2.2;marker-end:url(#arrow)}.control{fill:none;stroke:#717e8b;stroke-width:1.8;stroke-dasharray:7 5;marker-end:url(#arrowGray)}.controlBundle{fill:none;stroke:#717e8b;stroke-width:1.5;stroke-dasharray:5 4;marker-end:url(#arrowGray)}.select{fill:none;stroke:#80629a;stroke-width:2.2;stroke-dasharray:8 5;marker-end:url(#arrowPurple)}</style>`
 const defs = `<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#243c56"/></marker><marker id="arrowGray" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#717e8b"/></marker><marker id="arrowPurple" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#80629a"/></marker></defs>`
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" role="img" aria-labelledby="title desc"><title id="title">NOC5 hand-authored architecture target</title><desc id="desc">Five repeated ingress ports feed a shared crossbar, then five egress ports. Credit, backpressure, and allocator selection are shown separately.</desc>${defs}${style}${body.join('')}</svg>`
 
@@ -158,8 +181,10 @@ for (const id of drawnIds) {
   if (!module.nets.some((n) => n.id === id)) throw new Error(`unknown displayed Net ${id}`)
   if (!svg.includes(`>${id}<`)) throw new Error(`missing displayed Net label ${id}`)
 }
-const omitted = module.nets.filter((n) => !drawnIds.includes(n.id)).map((n) => n.id)
-if (drawnIds.length !== 31 || omitted.length !== 20) throw new Error('unexpected NOC5 view inventory')
+const bundledIds=bundledNets.flatMap((b)=>b.net_ids)
+const representedIds=[...drawnIds,...bundledIds]
+const omitted = module.nets.filter((n) => !representedIds.includes(n.id)).map((n) => n.id)
+if (drawnIds.length !== 31 || bundledIds.length !== 20 || omitted.length !== 0 || new Set(representedIds).size!==51) throw new Error('unexpected NOC5 view inventory')
 const svgPath = path.join(out,'noc5-architecture-target.svg')
 const pngPath = path.join(out,'noc5-architecture-target.png')
 fs.writeFileSync(svgPath,svg)
@@ -175,10 +200,13 @@ const netMap = {
   review_status:'author target sketch; not independently reviewed or user-approved',
   source_net_count:module.nets.length,
   checked_endpoint_references:endpoints,
-  drawn_net_ids:drawnIds,
+  drawn_net_ids:representedIds,
+  individually_drawn_net_ids:drawnIds,
+  bundled_net_ids:bundledIds,
   omitted_net_ids:omitted,
   drawn_path_bindings:drawnPathBindings,
+  control_bundles:bundledNets,
   nets:module.nets.map((n)=>({net_id:n.id,kind:n.kind,payload_width_bits:n.payload_width_bits??null,physical_width_bits:n.physical_width_bits??n.width_bits??null,source:n.source,sinks:n.sinks})),
 }
 fs.writeFileSync(path.join(out,'noc5-architecture-target.net-map.json'),JSON.stringify(netMap,null,2)+'\n')
-console.log(JSON.stringify({image:pngPath,source_nets:netIds.size,checked_endpoints:endpoints,drawn:drawnIds.length,omitted:omitted.length},null,2))
+console.log(JSON.stringify({image:pngPath,source_nets:netIds.size,checked_endpoints:endpoints,individual_nets:drawnIds.length,bundled_nets:bundledIds.length,omitted:omitted.length},null,2))
