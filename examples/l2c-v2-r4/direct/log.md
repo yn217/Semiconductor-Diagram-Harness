@@ -131,3 +131,32 @@ Overview does NOT meet 7 pt. Reason in numbers: 6 interface columns need payload
 - Tests: tests/direct-bundles.test.js 29 pass (trunk width 6.5, notation negatives). check-direct-bundles on front+mem+overview: 0 errors, 110/110.
 ## Honest status (not self-approved)
 Not done / open: overview below 7 pt (5.9); mem about 6.9 pt; bank.svg and admission.svg not on the notation yet; the checker does not verify that the strand really leaves the bundle visually (image review only); notation RULES is circuit specific (L2C2 net ids).
+# Round 5: bank.svg cold restart (floorplan A vs B, B refined)
+Before: `rounds/r5-bank-before.png`, `rounds/r5-admission-before.png` (97 checker errors over bank.svg + admission.svg, 1800 x 1230 px, labels 5.2 pt at A4). Metrics were computed by a temporary script (outside the repo): box empty ratio = 1 - (area of estimated text boxes inside boxes / box area); wire length = sum of orthogonal segment lengths, shared trunks counted once; bends = vertices where direction changes; crossings = proper crossings of segments of different nets; straight = share of wire polylines with 2 points.
+| | before | A v1 (router) | B1 (router) | B2 final (hand routed) |
+|---|---|---|---|---|
+| page px2 (A4 labels) | 2.21 M (5.2 pt) | 1.23 M (7.1 pt) | 1.23 M | 1.23 M (7.1 pt) |
+| boxes | 15 | 15 | 15 | 13 (+2 on sheet 2) |
+| box empty ratio | 0.80 | 0.74 | 0.78 | 0.84 |
+| wire length px | 24696 | 10681 | 9399 | 8284 |
+| bends | 106 | 36 | 32 | 15 |
+| crossings | 151 | 50 | 38 | 6 |
+| straight wires | 31 % | 69 % | 75 % | 80 % |
+| check-direct-svg errors | 97 | - | - | 0 |
+Floorplan A (`rounds/r5-bank-planA-v1.png`): hit path stays in the top row (Reply arb and Response Q to the right of Lookup), Refill wide at the bottom, MSHR and WB buffer under Lookup. Reply arb's four refill wires needed L bends. Floorplan B1 (`rounds/r5-bank-planB1-v1.png`): the hit path turns down under Lookup, so Reply arb sits above Refill and its refill wires are straight; costs a wide Lookup box. B chosen: fewer bends and crossings, one reading direction (down for everything that leaves Lookup). The empty ratio got worse (0.84 vs 0.80): Lookup and Refill are wide only because their pins are far apart; the page is 44 % smaller and every label is at least 7 pt, which was the harder constraint. Refill was narrowed again in B2 by turning its four Reply arb wires with one bend each.
+
+## Techniques (circuit-independent)
+1. Page budget first. Situation: labels came out at 5 pt on the printed page. Action: derive the maximum viewBox from page size, minimum point size and font px (here 277 mm / 2.47 mm * 12 px = 1346 px) before placing anything. Effect: every later decision had a width limit (wbuf ports moved below the box instead of widening the page). Applies always; does not apply when the sheet is screen-only.
+2. Outputs of the hub face the consumers. Situation: one block (Lookup) has 5 consumers. Action: put the pins on the side facing the consumers and place each consumer directly under its pin (boxes at different widths, staggered). Effect: 80 % of all wire polylines straight. Applies when one producer feeds several consumers that need not talk to each other; does not apply to a producer whose consumers are also mutual neighbours.
+3. Pin at the fan-out branch point. Situation: a 1-bit strobe goes to a neighbour and to a far checker. Action: take the branch from the straight run between the neighbours, keep the trunk straight, accept one crossing with the nearest sibling instead of a detour. Effect: 6 crossings in total instead of 50. Applies to control fan-outs; not to payload buses.
+4. Staggered horizontal pin labels on top/bottom pins. Situation: rotated pin labels collide when pins are 18 px apart and are read as overlapping by the label checker. Action: pin pitch 30 px, labels alternate between two rows with a thin tick to the pin. Effect: 0 label overlaps without rotated text. Applies to groups of 3 or more pins on one box edge; not needed on left/right edges.
+5. Wide label on the outer side of a vertical wire group. Situation: width labels ("1279", "552") run into the next wire at 24-30 px pitch. Action: wide numbers on the outer (left) side, 1-bit numbers on the right. Effect: no label lies over a wire. Applies to vertical groups of mixed widths.
+6. A hidden terminal gets a stub. Situation: Admission and its inputs moved to sheet 2. Action: dashed stub with the signal name at the pin; the net is declared omitted per sink and drawn on sheet 2. Effect: nothing looks unconnected; union-check 64/64. Applies when a block moves to another sheet but its pins stay.
+7. Group frames as filled bands without stroke. Situation: dashed frames look like companion signals. Action: `Scene.band` (filled, no outline). Applies always when dashes mean "companion".
+8. Router only to explore. Situation: the grid router threads late wires between earlier ones. Action: use it for the first two floorplans to compare, then give every wire explicit waypoints; the generator throws on an unplanned wire. Effect: the final sheet has no wire that was found rather than planned. Does not apply to throwaway exploration.
+9. Wire ends the wide box with one bend instead of widening the box. Situation: Refill had to span the x range of the Reply arb pins. Action: narrow Refill, four wires with one bend each. Effect: -365 px width, +4 bends. Applies when the far neighbour's wires are few and nested (no crossing); not when they would cross.
+
+## Status (honest)
+- bank.svg + admission.svg: check-direct-svg 0 errors, check-direct-bundles 0 errors, union-check 64/64. No bundle (ribbon) is used: all members are individual nets on one bank, there is no indexed repetition on this sheet.
+- Unverified / NOT_CHECKED: net semantics (e.g. that `bk_wb` means what its id suggests), orthogonality and crossings (my temp script only), box empty ratio is an estimate.
+- Remaining crossings (6): query to MSHR `chk` crosses the four Array write arb to Refill wires (`refill`, `f0`, `wreq`, `wg`), `ents` crosses the query branch, `f0` branch to Refill vs S0 crosses `refwr`. All named; they come from the 200-bit query needing to reach the MSHR CAM.

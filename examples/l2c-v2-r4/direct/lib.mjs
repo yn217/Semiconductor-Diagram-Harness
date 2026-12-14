@@ -277,3 +277,18 @@ export class Router {
 
 function hpush(h, v) { h.push(v); let i = h.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p } }
 function hpop(h) { const t = h[0], l = h.pop(); if (h.length) { h[0] = l; let i = 0; for (;;) { let m = i; const a = 2 * i + 1, b = a + 1; if (a < h.length && h[a][0] < h[m][0]) m = a; if (b < h.length && h[b][0] < h[m][0]) m = b; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m } } return t }
+
+// ---- additive (round 5): filled functional band, visually distinct from signal lines (no dashes, no stroke)
+Scene.prototype.band = function (label, x, y, w, h, members, o = {}) {
+  const fill = o.fill || '#f1f3f7'
+  this.under.push(`<g data-group="${label}" data-members="${members.join(',')}"><rect class="group" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="none"/><text x="${o.right ? x + w - 10 : x + 10}" y="${o.top ? y + 18 : y + h - 8}" text-anchor="${o.right ? 'end' : 'start'}" font-size="13" fill="#4a5568" font-weight="bold">${this.esc(label)}</text></g>`)
+}
+// stub for a pin whose other end is drawn on another sheet: short arrow plus text, not a net
+Scene.prototype.stub = function (x, y, dir, label, o = {}) {
+  const L = o.len || 26, col = o.col || '#555'
+  const [dx, dy] = { R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1] }[dir]
+  const x0 = x - dx * L, y0 = y - dy * L
+  this.body.push(`<polyline points="${x0},${y0} ${x},${y}" fill="none" stroke="${col}" stroke-width="1.3" stroke-dasharray="4 3"/><polygon points="${x},${y} ${x - dx * 8 - dy * 3.5},${y - dy * 8 + dx * 3.5} ${x - dx * 8 + dy * 3.5},${y - dy * 8 - dx * 3.5}" fill="${col}"/>`)
+  const [tx, ty, an] = dir === 'R' ? [x0, y0 - 6, 'start'] : dir === 'L' ? [x0, y0 - 6, 'end'] : dir === 'D' ? [x0 + 6, y0 + 4, 'start'] : [x0 + 6, y0 + 4, 'start']
+  this.text(tx, ty, label, { size: 12, anchor: an, fill: col })
+}
