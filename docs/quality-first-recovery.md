@@ -58,3 +58,12 @@ docs/32はView IRだけを配置入力とし、機能分類は主に階層接続
 
 ### P0 実行契約・リリース (#7/#14/#34/#36/#48)
 loop.jsには直接描画・概念候補・独立レビューの機構が既にあるため、全面新設しない。プロンプト上の指示と強制される状態遷移/停止条件を分けて監査。予算切れで未レビューの候補を正式採用しない。QFRのmain更新を両PRへ取り込む計画、親子PRの基準SHA、互換schema、CLI/API契約、統合後の同一commit回帰を記録。PR #47の報告では安定path色を実装済みだが新画像の独立レビュー・全テスト・RTL traceは未完了。古い承認を流用しない。PR #15本文とagent-core-status.mdの過去記述は現在の実装/証跡と区別し、現行状態表を更新。CIがない旨のPR記載に対し、決定的な単体/負例/契約テストのCI導入案を提示（実モデル・秘密情報は別の承認済み環境）。既存の手置き既定を無断変更しない。
+
+## QFR-011 提示画像から得た汎用配置・View契約
+詳細レビュー: [Claude L2C2/DMA2 8画像](review-2026-12-14-claude-l2c2-dma2.md)。
+L2C2 front/memory、DMA2 ROBを暫定品質参照とする。正式承認ではない。生成方法（手動、AI直接、汎用自動）、commit、IR/View/Layout、画像hashを確認し、再現性を検証する。
+- 汎用構造候補: dispatch→並列lane→arbiter、並列source→shared arbiter、demux→並列destination、resource status→admission、直線datapath＋局所制御、memory＋completion state＋ordered release、機能別独立View、階層付きinterface proxy。回路名や個別座標への依存禁止。
+- 独立したdata/control/detail Viewは目的に応じて再配置可能とする候補を検証。stable instance/net/port ID、sheet間対応、表示/省略/集約coverageを必須とする。同一承認済みViewのOperation Overlayは座標・配線固定を維持。既存規範と衝突する場合は承認・Registry同期後に変更。
+- L2C2 overviewのBank proxyと実instanceの混同、bundle端子密集、DMA controlの長い帰還・AW/W混雑を優先改善。良好なfront/memory/ROBを回帰参照として保持。
+- 仕様未定義のID bit、field pack、RR符号化、ROB状態遷移を推測で補わない。原資料照合と必須readbackを行い、未確認はUNKNOWN/BLOCKED。
+- Claudeは生成証跡と汎用配置PoC、Codexは独立評価とView/Overlay契約検証を担当。QFR-009比較・QFR-005停止条件を適用。
