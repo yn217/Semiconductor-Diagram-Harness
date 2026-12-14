@@ -1,0 +1,75 @@
+# 作図意図と表示情報の仕様案
+
+レビュー対象。採用後に既存View Planningへの接続方法を決める。
+
+Circuit IRは合意済み仕様の全資源・接続・幅・階層を保持する。仕様に不足があればunknownとして根拠と範囲を記録する。Viewは必須と指定した事実をすべて復元できるように表す。分母は意図に登録した必須事実。図に描画したNet本数は保持率に使わない。
+
+## 図種と読者
+
+L0はシステム、L1はアーキテクチャ、L2はマイクロアーキテクチャ、L3はRTL、L4は論理。表の「必須」は省略禁止。「任意・省略」欄は目的が追加されたら必須に昇格する。
+
+|図種・読者|必須情報と読解質問|任意／省略|記号・水準|
+|---|---|---|---|
+|システム・統合|装置境界、外部接続。通信先はどこか|実装寸法／内部制御|装置とリンク L0|
+|チップ・SoC設計|IP、共有資源、外部端子。どこを共有するか|容量／内部論理|IPとバス L0–1|
+|階層・RTL担当|実インスタンス、親子境界、ポート対応。定義はどこで再利用するか|パラメータ／内部Net|階層枠 L1–3|
+|マイクロアーキテクチャ・回路設計|記憶、選択、共有、帰還。状態はどこにあるか|サイズ／葉ゲート|FIFO・MUX・FF L2–3|
+|データパス・回路設計|源、変換、選択点、データ幅、終点。信号はどこへ届くか|選択条件／無関係制御|演算器・MUX・バス L2–3|
+|制御・設計検証|条件、制御対象、状態、停止・再開。何が制御を許可するか|タイミング参照／ペイロード詳細|Arbiter・FF・破線制御 L2–3|
+|パイプライン・タイミング|データと有効・選択情報の段境界。どこで段をまたぐか|実測遅延／段内論理|FF・段境界 L2–3|
+|インターフェース・統合|両端、方向、幅、必要な握手。いつ受理されるか|性能／内部演算|ポート・束 L1–3|
+|メモリ・回路設計|容量、Bank/Way、アドレス選択、ポート。どこを選ぶか|帯域／セル回路|RAM・Decoder L1–3|
+|クロック・実装|源、MUX、分周、ゲート、Domain。どのクロックが届くか|周波数／データ経路|PLL・ICG L1–3|
+|リセット・実装検証|起点、極性、解除と同期。いつ解除できるか|遅延／通常動作|同期FF・Domain境界 L2–3|
+|CDC・検証|両Domain、方向、同期方式。境界を何が保護するか|深さ／同域の演算|同期FF・Async FIFO L2–3|
+|性能・性能設計|幅、並列数、容量、律速、測定条件。何が帯域を制限するか|レイテンシー／無関係な制御|Queue・経路ラベル L1–2|
+|動作・設計検証|対象イベント、成立条件、順序、実資源ID。何が保持・更新されるか|補足時間／非対象の詳細|基本図上のOverlay L2–3|
+|エラー・設計検証|検出条件、伝搬先、回復・通知。どこで止まり誰に伝わるか|診断の詳細／通常データ|Comparator・状態FF L2–3|
+
+## Viewの操作
+
+|操作|適用と元IRの追跡|禁止|
+|---|---|---|
+|Display|元IDと端子を表示|未確認資源の追加|
+|Abstract|実階層を代表記号にする。子と境界端子の対応を保持|必要な内部状態や依存が読解不能になる畳み込み|
+|Aggregate|同型で対応が証明できる反復。各indexから個別instance/Netへ戻せる|異機能の混同、独立Netの電気的結合|
+|Expand|必須の質問に必要な子を展開。親境界と内外の端点を対応付ける|親と子の二重計数|
+|Omit|対象外の理由と元IDを残す。隠し制御関係は配置判断に利用可|必須事実の欠落|
+|Emphasize|根拠付きで主対象を強調。元IDと表示属性を記録|太線で根拠のない幅・帯域を示す|
+|De-emphasize|補助対象。視認性の下限を保つ|薄くして必須経路が消える|
+|Reference|詳細図IDと境界対応を記録|参照だけで現在図の必須質問を満たしたと扱う|
+
+一枚で複数の水準を使用できる。選択的詳細化には対象階層と質問IDを付ける。位置は依存・近接、寸法は文字と端子、太さは幅または明示した強調、色は一貫した機能分類に使う。線種は制御や境界の区別、背景は機能領域、実線枠は実階層、記号は回路の機能を示す。透明度は補助経路、ラベルは端点と単位、余白はまとまりと追跡性に使う。Overlayの動作状態は基本図の配色と独立に表す。
+
+## Diagram Intentの入力契約
+
+構造化レコードに source_revision、scope、purpose、reader、structure_claims、operation_claims、data_paths、control_paths を持つ。questions は id・質問・期待事実ID・必須区分を持つ。required_instances、required_nets と各事実の端点・方向・幅を指定する。decisions は対象ID、操作、理由、根拠、必要なら index 対応・参照View ID を持つ。評価条件は必須読解、幾何指標、比較条件を明示する。事実は Circuit IR の階層付きIDに結び付ける。AIは意図候補を提案し、検査で未解決ID、矛盾、必須欠落を拒否する。
+
+既存の docs/32 と view.js のモード、投影、Bundle対応をView実体として使う。Circuit IRは資源とNet、semantic-linksは仕様根拠付きの検査条件、Intentは質問と表示決定、Layout Planは座標・相対配置・端子制約を担当する。Agent Coreの文章のintentは説明として残せる。正確性と根拠が同じ候補の幾何比較にQFRを適用する。View間は別々の質問で評価する。必須項目は全件照合し、画像だけを渡す独立読解で確認する。接続、幾何、読解を別判定とし、他の高得点で必須欠落を相殺しない。
+
+## 作図計画
+
+根拠は specs と examples の同名版。以下は表示契約レビュー用の案。
+
+|対象・View|必須と強調|抽象化・省略・参照|質問|
+|---|---|---|---|
+|DMA2 v2-r2 全体|ch0/1、CSR、共有AR/R/AW/W/B、R/B Demux|Chan内部は下位図。内部制御を省略|5経路はどこで共有され、戻りはどう分かれるか|
+|DMA2 Chan|Fetch、Issue、ROB、WrGen、Retire、release・done|他チャネルとトップ調停は境界参照|どのRがROBへ入り、何がslotを解放するか|
+|DMA2 AW/Wと完了|AW Arbiter、順序FIFO、W MUX、full/empty/pop。Status AW/W・Bとdoneの条件を別詳細図に示す|AR/Rの詳細を省略。外部READYは未モデル化|後からAWを承認しても、なぜWの選択がすぐ切り替わらないか|
+|NoC5 v2-r2 全体とデータ|各IU/OU、共有Crossbar。詳細では入力FIFO、データとSelect/Grantの段境界|全体図ではIU/OUを折り畳む。VC/Creditを別図へ|入力Wから出力Eの途中の保持境界はどこか|
+|NoC5 VC/Credit|VC allocatorと出力VC状態をVC図に展開。Credit図でSA、出力ごとのカウンタ、消費・返却を強調|Crossbar内部を折り畳む。無関係な方角の詳細を省略|Creditがゼロのとき何を止め、どの境界から返るか|
+|L2C2 v2-r4 全体|2 requester、Bank Dispatch、4 Bank、応答、memory read/write/fill/ack|Bank[0:3]は独立IDを保持。Bank詳細を参照|PA[7:6]の選択と満杯時の停止はどこか|
+|L2C2 Bank詳細|Admission、Tag/Data 2 Way、比較と選択、MSHR、Refill、Write-back|他Bankを省略。MSHR待機順とackによる解放は制御詳細へ|二次Missの合流と新規確保はどう違い、何がWrite-backを解放するか|
+
+## 公開資料の図
+
+|資料|図で確認できる範囲・省略|作図判断の推定と限界|
+|---|---|---|
+|[OpenSPARC T1 Fig. 1-1](https://www.oracle.com/a/tech/docs/systems/t1-01-opensparct1-micro-arch.pdf#page=29)|CPU群、共有Crossbar、L2 Bank、DRAM Controller、外部IF。内部制御は省略|共有資源を境界と反復の間に配置すると接続が追える。調停条件は読めない|
+|[OpenSPARC T1 Fig. 4-1](https://www.oracle.com/a/tech/docs/systems/t1-01-opensparct1-micro-arch.pdf#page=153)|Bank内部へ展開しTag/VUAD、ARB、インターフェースを表示|全体図の一つの箱を別図で展開する選択。制御の全条件や実測遅延は別資料が必要|
+|[NVIDIA A100 Fig. 5](https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/)|SM内部の反復計算資源と共有キャッシュ。ゲートや全配線は省略|反復軸に揃えるとローカル資源と共有範囲の区別が読める。ポートレベルの接続は読めない|
+|[Garnet Fig. 1(a)](https://projects.csail.mit.edu/wiki/pub/LSPgroup/GarnetPage/garnet_tr08.pdf)|入力バッファ、RC、VC・Switch allocator、Crossbar。ビット配線は省略|競合と転送の資源を示す粒度。個別Credit値やリセット条件は読めない|
+|[AMD PG021 Fig. 1-1](https://docs.amd.com/api/khub/documents/wxbB1Swwv1aKm2Q7fI8BOQ/content#page=5)|AXI DMAの機能ブロックと境界IF|統合で必要なIFを外側に出す。実装固有の所有権やFIFO内状態はこの図から推定しない|
+|[Intel Cyclone 10 LP Fig. 27](https://www.intel.com/programmable/technical-pdfs/683777.pdf#page=31)|DCFIFOの書込側と読出側のクロック領域|境界を強調すれば接続ドメインは明瞭。同期段数やMTBFは別資料が必要|
+
+公開例の実装をfixtureへ転記しない。図から確認した範囲と、配置の意図についての推定を表の別列に記録した。Claude側と共通のView・Layout・Renderer責務を維持し、レビュー後に実装の担当範囲を確定する。
