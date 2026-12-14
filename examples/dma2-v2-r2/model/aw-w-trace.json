@@ -28,7 +28,9 @@
           "instance": "arbitration",
           "values": {
             "grant": "ch0"
-          }
+          },
+          "status": "selected",
+          "status_detail": "AW ch0"
         },
         {
           "instance": "order_queue",
@@ -64,20 +66,26 @@
           "instance": "arbitration",
           "values": {
             "grant": "ch1"
-          }
+          },
+          "status": "selected",
+          "status_detail": "AW ch1"
         },
         {
           "instance": "order_queue",
           "values": {
             "occupancy": 2,
             "head_channel": 0
-          }
+          },
+          "status": "ready",
+          "status_detail": "head ch0"
         },
         {
           "instance": "write_mux",
           "values": {
             "selected_channel": "ch0"
-          }
+          },
+          "status": "selected",
+          "status_detail": "W ch0"
         }
       ],
       "predecessors": [
@@ -104,20 +112,25 @@
           "instance": "order_queue",
           "values": {
             "occupancy": 1,
-            "head_channel": 1
-          }
+            "head_channel": 1,
+            "last_popped_channel": 0
+          },
+          "status": "selected",
+          "status_detail": "post-pop ch0"
         },
         {
           "instance": "write_mux",
           "values": {
             "selected_channel": "ch0"
-          }
+          },
+          "status": "selected",
+          "status_detail": "W ch0"
         }
       ],
       "predecessors": [
         "cycle_1"
       ],
-      "label": "W ch0 beat"
+      "label": "W ch0 final beat; queue popped"
     },
     {
       "id": "cycle_3",
@@ -138,13 +151,17 @@
           "values": {
             "occupancy": 1,
             "head_channel": 1
-          }
+          },
+          "status": "ready",
+          "status_detail": "head ch1"
         },
         {
           "instance": "write_mux",
           "values": {
             "selected_channel": "ch1"
-          }
+          },
+          "status": "selected",
+          "status_detail": "W ch1"
         }
       ],
       "predecessors": [
@@ -171,20 +188,25 @@
           "instance": "order_queue",
           "values": {
             "occupancy": 0,
-            "head_channel": null
-          }
+            "head_channel": null,
+            "last_popped_channel": 1
+          },
+          "status": "selected",
+          "status_detail": "post-pop ch1"
         },
         {
           "instance": "write_mux",
           "values": {
             "selected_channel": "ch1"
-          }
+          },
+          "status": "selected",
+          "status_detail": "W ch1"
         }
       ],
       "predecessors": [
         "cycle_3"
       ],
-      "label": "W ch1 beat"
+      "label": "W ch1 final beat; queue popped"
     }
   ]
 }

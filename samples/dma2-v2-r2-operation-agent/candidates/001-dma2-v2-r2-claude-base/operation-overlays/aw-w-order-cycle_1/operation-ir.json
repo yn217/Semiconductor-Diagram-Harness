@@ -9,7 +9,7 @@
     "tool": "dma2-aw-w-reference-model",
     "version": "1.0.0",
     "scenario": "two concurrent channel bursts; AW grants are queued and W follows grant order",
-    "artifact_sha256": "8bedcb3a8dc3c5258ce136babbe58dd45aece887c3ccb3104d4954a08b5821f8"
+    "artifact_sha256": "9840e497b24df46aa1441e4afc3742687b62da4b52cadd2ae0ad580ac72d62fd"
   },
   "timebase": "model-cycle",
   "events": [
@@ -44,20 +44,26 @@
           "instance_ref": "aw_arb",
           "values": {
             "grant": "ch1"
-          }
+          },
+          "status": "selected",
+          "status_detail": "AW ch1"
         },
         {
           "instance_ref": "w_ord",
           "values": {
             "occupancy": 2,
             "head_channel": 0
-          }
+          },
+          "status": "ready",
+          "status_detail": "head ch0"
         },
         {
           "instance_ref": "w_mux",
           "values": {
             "selected_channel": "ch0"
-          }
+          },
+          "status": "selected",
+          "status_detail": "W ch0"
         }
       ],
       "label": "AW ch1 granted; W ch0 beat"

@@ -34,13 +34,14 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     accepted.push(grant)
     signals.push(`aw_ch${grant}`, 'aw_master', `aw_grant_ch${grant}`, 'order_queue_push', 'order_queue_channel')
     instances.push('arbitration', 'order_queue')
-    resource_states.push({ instance: 'arbitration', values: { grant: `ch${grant}` } })
+    resource_states.push({ instance: 'arbitration', values: { grant: `ch${grant}` }, status: 'selected', status_detail: `AW ch${grant}` })
   }
 
   // W may start only from an entry accepted on an earlier cycle. This avoids
   // modelling same-cycle empty-FIFO bypass behavior that the fixture does not specify.
   const head = awQueue[0]
   let wChannel = null
+  let poppedChannel = null
   if (head && head.accepted_cycle < cycle) {
     const channel = head.channel
     wChannel = channel
@@ -50,6 +51,7 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     if (last) {
       signals.push('w_last')
       written.push(channel)
+      poppedChannel = channel
       awQueue.shift()
       activeBeat = 0
     } else activeBeat++
@@ -57,15 +59,22 @@ while ((pending.length || awQueue.length) && cycle < 32) {
 
   if (grant !== null || wChannel !== null) {
     const currentHead = awQueue[0]?.channel ?? null
-    resource_states.push({ instance: 'order_queue', values: { occupancy: awQueue.length, head_channel: currentHead } })
-    if (wChannel !== null) resource_states.push({ instance: 'write_mux', values: { selected_channel: `ch${wChannel}` } })
+    resource_states.push({
+      instance: 'order_queue', values: {
+        occupancy: awQueue.length, head_channel: currentHead,
+        ...(poppedChannel !== null ? { last_popped_channel: poppedChannel } : {}),
+      },
+      ...(wChannel !== null && currentHead !== null ? { status: 'ready', status_detail: `head ch${currentHead}` } : {}),
+      ...(poppedChannel !== null ? { status: 'selected', status_detail: `post-pop ch${poppedChannel}` } : {}),
+    })
+    if (wChannel !== null) resource_states.push({ instance: 'write_mux', values: { selected_channel: `ch${wChannel}` }, status: 'selected', status_detail: `W ch${wChannel}` })
     const id = `cycle_${cycle}`
     events.push({
       id, time: cycle, kind: grant !== null && wChannel !== null ? 'aw_and_w' : grant !== null ? 'aw_grant' : 'w_transfer',
       instances: [...new Set(instances)], signals: [...new Set(signals)],
       resource_states,
       ...(events.length ? { predecessors: [events.at(-1).id] } : {}),
-      label: grant !== null && wChannel !== null ? `AW ch${grant} granted; W ch${wChannel} beat` : grant !== null ? `AW ch${grant} granted` : `W ch${wChannel} beat`,
+      label: grant !== null && wChannel !== null ? `AW ch${grant} granted; W ch${wChannel}${poppedChannel !== null ? ' final beat; queue popped' : ' beat'}` : grant !== null ? `AW ch${grant} granted` : `W ch${wChannel}${poppedChannel !== null ? ' final beat; queue popped' : ' beat'}`,
     })
   }
   cycle++

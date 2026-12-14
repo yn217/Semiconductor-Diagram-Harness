@@ -12,6 +12,13 @@ const projected = (module) => project({ ...module, groups: module.groups ?? [] }
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const png = (svg) => new Resvg(svg, { fitTo: { mode: 'zoom', value: 1 }, font: { defaultFontFamily: 'Meiryo' } }).render().asPng()
+const operationStatusNames = {
+  stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-return': 'CREDIT RETURN',
+  resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
+}
+const operationStatusColor = (status) =>
+  status === 'stall' || status === 'backpressure' ? '#b53b36'
+    : status === 'credit-return' ? '#c17a1a' : status === 'full' ? '#6e4b94' : '#26735f'
 
 function activeNets(svg, netId) {
   const safe = netId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -181,9 +188,11 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         const resources = (e.resource_states ?? []).map((r) => {
           const label = module?.instances.find((x) => x.id === r.instance_ref)?.label ?? r.instance_ref
           const values = Object.entries(r.values).map(([k, v]) => `${k}=${v}`).join(', ')
-          return `${label}: ${values}`
+          const status = r.status ? `${operationStatusNames[r.status]}${r.status_detail ? ' ' + r.status_detail : ''}` : ''
+          return `${label}: ${[status, values].filter(Boolean).join(' · ')}`
         })
         const lines = [`STEP ${sequence} OF ${op.events.length}  ${e.label || e.kind}${time}`]
+        if ((e.net_refs ?? []).length || (e.control_net_refs ?? []).length) lines.push('Solid highlight: data path / Purple dashed: control reference / Colored dot: typed resource state')
         if (state) lines.push(`Event state: ${state}`)
         lines.push(...resources)
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
@@ -210,6 +219,14 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         if (!box) continue
         const [x, y, w] = box, cx = x + w - 4 + offset * 12, cy = y + 4
         body += `<g class="op-marker" data-event="${esc(e.id)}" data-instance="${esc(id)}"><circle cx="${cx}" cy="${cy}" r="9" fill="#c54b09"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
+      }
+      for (const state of e.resource_states ?? []) {
+        if (!state.status) continue
+        const box = activeInstance(baseSvg, state.instance_ref)
+        if (!box) continue
+        const [x, y] = box
+        const label = [operationStatusNames[state.status], state.status_detail].filter(Boolean).join(' ')
+        body += `<g class="op-resource-status" data-event="${esc(e.id)}" data-instance="${esc(state.instance_ref)}" data-status="${esc(state.status)}"><title>${esc(label)}</title><circle cx="${x + 7}" cy="${y + 7}" r="5" fill="${operationStatusColor(state.status)}" stroke="white" stroke-width="1.25"/></g>`
       }
     }
     if (captionLines.length) {
