@@ -110,6 +110,23 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(staleValidation.reason, /validate the current candidate/)
 })
 
+test('Operation IR compiler rejects duplicate events and invalid or cyclic predecessor links', () => {
+  const bindings = join(circuitDir, 'bindings.json')
+  writeFileSync(bindings, JSON.stringify({ module_id: 'dot', instances: {}, nets: {}, ports: {} }))
+  const trace = join(circuitDir, 'causality-trace.json')
+  const out = join(root, 'causality-operation.json')
+  const compile = (events) => {
+    writeFileSync(trace, JSON.stringify({ id: 'causality', events }))
+    return cli('operation-ir', base, trace, bindings, out)
+  }
+  assert.notEqual(compile([{ id: 'same', kind: 'state' }, { id: 'same', kind: 'state' }]).status, 0)
+  assert.notEqual(compile([{ id: 'event', kind: 'state', predecessors: ['missing'] }]).status, 0)
+  assert.notEqual(compile([
+    { id: 'first', kind: 'state', predecessors: ['second'] },
+    { id: 'second', kind: 'state', predecessors: ['first'] },
+  ]).status, 0)
+})
+
 test('reject an unmapped trace resource instead of guessing', () => {
   const run = join(root, 'base')
   const trace = join(circuitDir, 'bad-trace.json'), bindings = join(circuitDir, 'bindings.json')

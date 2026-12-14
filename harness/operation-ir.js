@@ -47,6 +47,25 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
       label: e.label ?? e.kind,
     }
   })
+  const byId = new Map()
+  for (const event of events) {
+    check(!byId.has(event.id), `duplicate Operation IR event id ${event.id}`)
+    byId.set(event.id, event)
+  }
+  for (const event of events) for (const predecessor of event.predecessors) {
+    check(predecessor !== event.id, `Operation IR event ${event.id} cannot precede itself`)
+    check(byId.has(predecessor), `Operation IR event ${event.id} has unknown predecessor ${predecessor}`)
+  }
+  const visiting = new Set(), visited = new Set()
+  const visit = (id) => {
+    check(!visiting.has(id), `Operation IR predecessor cycle includes ${id}`)
+    if (visited.has(id)) return
+    visiting.add(id)
+    for (const predecessor of byId.get(id).predecessors) visit(predecessor)
+    visiting.delete(id)
+    visited.add(id)
+  }
+  for (const id of byId.keys()) visit(id)
   const ir = {
     schema_version: '0.2', id: trace.id ?? 'operation', circuit_revision: circuit.revision,
     circuit_hash: hash(json(circuit)), module_id: moduleId,
