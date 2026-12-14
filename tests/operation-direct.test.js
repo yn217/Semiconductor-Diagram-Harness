@@ -136,6 +136,37 @@ test('direct SVG Operation Overlay temporarily routes an omitted control Net fro
   assert.equal(manifest.geometry_modified, false)
 })
 
+test('direct Operation Overlay separates concurrent data Nets from control references and names resource status', () => {
+  const input = mkdtempSync(join(tmpdir(), 'direct-op-styles-'))
+  cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
+  writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'typed-operation', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
+    { id: 'parallel-transfer', time: 12, kind: 'transfer', instances: ['queue'], signals: ['payload', 'select'], states: { stall: false }, resource_states: [{ instance: 'queue', values: { occupancy: 2 }, status: 'ready' }], label: 'Parallel transfer and selection' },
+  ] }))
+  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q', select: 'c_sel' }, ports: {} }))
+  const spec = fixture('spec-1sheet.json')
+  spec.candidate_id = 'direct-op-styles'
+  spec.sheets[0].wires = spec.sheets[0].wires.filter((wire) => wire.net !== 'c_sel')
+  spec.sheets[0].omitted = [{ id: 'base-control-hidden', items: ['c_sel', 'pin:m.sel'], reason: 'shown for operation event' }]
+  const rendered = drawApply(input, spec, join(input, 'source'))
+  assert.equal(rendered.checkers['check-direct-svg'], 0, JSON.stringify(rendered.errors))
+  const turns = [
+    { tool_calls: [call('read_circuit', { module: 'T' })] },
+    { tool_calls: [call('write_concept', { text: 'Show simultaneous data and control activity on a frozen base.' })] },
+    { tool_calls: [call('adopt_direct_svg', { svg: 'source/sheets/main.svg', png: 'source/sheets/main.png', id: 'style-base', module: 'T' })] },
+    { tool_calls: [call('validate')] },
+    { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'style-operation', event_id: 'parallel-transfer' })] },
+    { tool_calls: [call('finish', { summary: 'Separated operation styles' })] },
+  ]
+  const result = runAgent(input, join(mkdtempSync(join(tmpdir(), 'direct-op-styles-run-')), 'run'), { model: fixtureModel(turns), reviewerModel: approve, method: 'direct', maxSteps: 6 })
+  assert.equal(result.steps.find((step) => step.tool === 'operation_overlay')?.tool_status, 'OK')
+  const svg = readFileSync(join(result.candidates[0].dir, 'operation-overlays/style-operation-parallel-transfer/overlay.svg'), 'utf8')
+  assert.match(svg, /data-net="n_q"[^>]*points="[^"]+"[^>]*stroke="#c54b09"/)
+  assert.match(svg, /data-control="true" data-net="c_sel"[^>]*stroke="#7046a3"[^>]*stroke-width="2\.8"[^>]*stroke-dasharray="7 5"/)
+  assert.match(svg, /data-net="c_sel"[^>]*fill="#7046a3"/)
+  assert.match(svg, /State marker: typed resource status/)
+  assert.match(svg, /data-status="ready"[\s\S]*?>READY<\/text>/)
+})
+
 test('Agent Core adopts a byte-replayable standard base for frozen Operation IR overlays', () => {
   const input = mkdtempSync(join(tmpdir(), 'frozen-base-agent-input-'))
   cpSync('examples/cache/circuit.json', join(input, 'circuit.json'))

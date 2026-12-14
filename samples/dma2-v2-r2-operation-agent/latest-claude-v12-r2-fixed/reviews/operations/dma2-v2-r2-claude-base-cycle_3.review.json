@@ -1,0 +1,45 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-v2-r2-claude-base",
+  "event_id": "cycle_3",
+  "preview_sha256": "d4eb4ccbe5b5369dcbe6a0b5a5fe04f0f87453d5310a437c5b1dbbb2577c314b",
+  "verdict": "approve",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "yes"
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "yes"
+    },
+    {
+      "id": "q4",
+      "answer": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "where": "ch1.w → w1·145 → w_mux → m_w·145 line exiting right edge",
+      "issue": "The active route is clearly bold-colored (orange/blue) against the dimmed pastel background and is traceable end-to-end, but the final destination of m_w is simply an arrow at the canvas edge with no labeled sink (e.g., 'AXI Interconnect' or 'to slave'), so a viewer must infer the off-page destination.",
+      "severity": "minor",
+      "request": "Add a small terminator label or box at the right edge (e.g., 'to AXI slave / interconnect') where m_w, m_ar, m_aw exit the frame, so the destination of the highlighted route is explicit rather than implied by an arrow running off-canvas."
+    },
+    {
+      "where": "Two identical orange '4' badges near the w_ord/READY row and near ch1's 'w' pin / w_mux",
+      "issue": "The numeral '4' appears twice with no legend entry explaining what it denotes (step marker vs. channel vs. bit index), which is a minor ambiguity even though it does not block tracing the highlighted path.",
+      "severity": "minor",
+      "request": "Add a one-line legend entry (e.g., 'orange numbered badge = current step marker on active route') so the meaning of the repeated '4' marker is unambiguous."
+    },
+    {
+      "where": "ar0/arg0/awg0 and aw0/awg0/ar1/aw1 label columns in the dimmed region (x~440-660)",
+      "issue": "Several dimmed signal lines and their '·width' labels run close together in parallel columns, which adds background clutter, though it does not currently overlap or obscure the highlighted route.",
+      "severity": "minor",
+      "request": "Increase horizontal spacing between the ar_arb/aw_arb fan-in/fan-out label columns or stagger label vertical offsets to reduce visual density in the dimmed base layer."
+    }
+  ]
+}

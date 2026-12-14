@@ -1,0 +1,24 @@
+{
+  "role": "operation_reviewer",
+  "candidate_id": "dma2-v2-r2-claude-base",
+  "event_id": "cycle_2",
+  "files": [
+    {
+      "name": "preview.png",
+      "sha256": "bf73b9d9cdf52ec4007cbfcf0a75293bdea2e9a5459bd7be57571061213b49b1"
+    },
+    {
+      "name": "questions.json",
+      "sha256": "145203237c1e4faed04a2eb92d8e617d1ad8d7a8739551e8609458f6179bf554"
+    }
+  ],
+  "prompt_sha256": "d0c8b0ff2ddc0a89521f94b837ba01b162f73433aa8c930c8ae968142c077ae2",
+  "excluded": [
+    "Circuit IR",
+    "saved layout and routing data",
+    "Operation IR",
+    "trace and bindings",
+    "designer intent/messages"
+  ],
+  "prompt": "Review ./preview.png using only the image. It is an Operation Overlay over a semiconductor hardware diagram.\nDo not infer circuit facts from the event identifier. Assess only visible readability and traceability.\nQuestions (also in ./questions.json):\nq1: Can you follow the highlighted active route from its source to its destination in this image?\nq2: Does the dimmed base still show enough hardware structure to understand where that route belongs?\nq3: Are the event/time/state annotations readable and visually associated with the relevant route or resource?\nq4: Are crossings, overlap, clutter, or ambiguity low enough that a hardware designer can read this view?\nAnswer each question yes, no, or unclear. Approve only when every answer is yes. Findings must describe visible evidence and a concrete improvement.\nReply with exactly one JSON object: {\"verdict\":\"approve|changes\",\"answers\":[{\"id\":\"q1\",\"answer\":\"yes|no|unclear\"}],\"findings\":[{\"where\":\"...\",\"issue\":\"...\",\"severity\":\"MUST|major|minor\",\"request\":\"...\"}]}"
+}

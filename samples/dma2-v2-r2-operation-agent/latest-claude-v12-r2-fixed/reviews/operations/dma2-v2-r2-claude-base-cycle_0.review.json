@@ -1,0 +1,54 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-v2-r2-claude-base",
+  "event_id": "cycle_0",
+  "preview_sha256": "871d234e46f4d72fc9e572ea90e7099a6ea9dface6a981988f58352c335f3bf2",
+  "verdict": "approve",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "yes",
+      "from": "ch0.aw port",
+      "to": "shared AXI master port (m_aw·66, right edge of panel)",
+      "width": 66
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "yes"
+    },
+    {
+      "id": "q4",
+      "answer": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "where": "Corridor between csr/ch0/ch1 and ar_arb/aw_arb (x≈220-620, y≈170-400)",
+      "issue": "Many near-parallel thin lines (hd0, hd1, dn0, dn1, k0, k1, ar0, ar1, arg0, arg1, aw0, aw1, awg0, awg1) run in tight, closely spaced tracks even while dimmed, with several arrowheads converging in a small area near aw_arb/ar_arb top edge.",
+      "severity": "minor",
+      "request": "Increase lane spacing or add slight curvature/offset to parallel dimmed nets in this corridor so individual signals remain distinguishable even at reduced opacity."
+    },
+    {
+      "where": "Area around aw_arb/w_ord (awhold, awpush, gch, wemp, wlast labels, x≈680-860, y≈440-590)",
+      "issue": "Several short control-signal labels (awhold:1, awpush:1, gch:1, wemp:1, wlast:1) sit close together between overlapping arrows, requiring careful reading to match each label to its exact arrow.",
+      "severity": "minor",
+      "request": "Add small leader lines or slightly stagger label offsets so each annotation sits unambiguously next to only its own arrow."
+    },
+    {
+      "where": "Numbered circle badges at ch0.aw output and at w_ord top-right corner",
+      "issue": "Both badges show the digit '1' with no visible legend entry explaining whether they denote the same sequence step or distinct sub-events within STEP 1.",
+      "severity": "minor",
+      "request": "Add a one-line legend note (or tooltip-style caption) clarifying that the numbered badges mark sequence points within the current step, to remove any doubt they represent different steps."
+    },
+    {
+      "where": "Right edge of diagram where m_aw/m_ar/m_r/m_w/m_b lines terminate",
+      "issue": "The highlighted m_aw route ends at the panel border with only an arrowhead and no explicit port/sink label beyond the signal name, so the ultimate external destination is implicit rather than shown.",
+      "severity": "minor",
+      "request": "Add a small 'to AXI interconnect/master' off-page connector tag at the border to make the final destination explicit for readers unfamiliar with the convention."
+    }
+  ]
+}

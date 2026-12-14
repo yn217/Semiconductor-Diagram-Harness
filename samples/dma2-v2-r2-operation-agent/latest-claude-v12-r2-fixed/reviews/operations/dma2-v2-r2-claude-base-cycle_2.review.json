@@ -1,0 +1,45 @@
+{
+  "reviewer": "subagent:operation-image-reviewer",
+  "candidate_id": "dma2-v2-r2-claude-base",
+  "event_id": "cycle_2",
+  "preview_sha256": "bf73b9d9cdf52ec4007cbfcf0a75293bdea2e9a5459bd7be57571061213b49b1",
+  "verdict": "changes",
+  "answers": [
+    {
+      "id": "q1",
+      "answer": "unclear"
+    },
+    {
+      "id": "q2",
+      "answer": "yes"
+    },
+    {
+      "id": "q3",
+      "answer": "yes"
+    },
+    {
+      "id": "q4",
+      "answer": "unclear"
+    }
+  ],
+  "findings": [
+    {
+      "where": "Highlighted route segment from w_mux output to m_w (right edge of 'shared AXI port')",
+      "issue": "The active highlighted route is drawn in orange/red (consistent with the 'write data' color) from ch0.w through w_ord and into w_mux, but immediately after leaving w_mux it switches to a thick blue line for the m_w segment. Blue is the legend color for 'descriptor fetch', an unrelated signal class also used for hd0/hd1 lines elsewhere. This color break makes it ambiguous whether the blue m_w segment is still part of the same highlighted active route or a separate, unrelated path.",
+      "severity": "major",
+      "request": "Keep one single, consistent highlight color across the full active route (ch0.w → w_ord → w_mux → m_w), or if the AXI master channel must keep its own base color, give the 'active/selected' overlay a distinct outline/glow that is clearly different from any existing legend color so it cannot be mistaken for the unrelated descriptor-fetch class."
+    },
+    {
+      "where": "Top status panel ('STEP 3 OF 5 ... W mux: SELECTED W ch0 · selected_channel=ch0')",
+      "issue": "The event/state annotation block sits in a separate banner well above the diagram with no leader line or pointer tying its text fields to the specific SELECTED boxes (w_ord, w_mux) or the numbered '3' markers on the route; the only linkage is matching wording and matching circle numerals, which requires the reader to manually cross-reference rather than follow a direct visual connector.",
+      "severity": "minor",
+      "request": "Add a thin leader line or arrow from each key phrase in the status panel (e.g., 'W mux: SELECTED ch0') to the corresponding highlighted box/marker in the diagram so the association is immediate rather than inferred from text matching."
+    },
+    {
+      "where": "Arbiter region (ar_arb / aw_arb) and surrounding parallel signal lines (k0, dn0, hd0, ar0, arg0, awg0, aw0, argnt, awgnt, etc.)",
+      "issue": "Many pastel signal lines run in close, parallel, and crossing paths through the arbiter area; although dimmed, the density of near-identical light lines adds clutter that is unrelated to the highlighted path and could slow visual parsing for a designer scanning the whole view.",
+      "severity": "minor",
+      "request": "Increase lane spacing or stagger/offset the parallel signal routes near ar_arb/aw_arb so individual nets remain distinguishable even in the dimmed state."
+    }
+  ]
+}

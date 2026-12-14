@@ -115,7 +115,7 @@ export function stringifyOperationTraceJsonl(trace) {
 
 export function writeOperationTraceJsonl(trace, outPath) {
   const text = stringifyOperationTraceJsonl(trace)
-  writeFileSync(outPath, text, { flag: 'wx' })
+  writeFileSync(outPath, text)
   return text
 }
 
