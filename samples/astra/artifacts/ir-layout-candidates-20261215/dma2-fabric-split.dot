@@ -1,0 +1,49 @@
+digraph G {
+graph [bgcolor="#ffffff", pad="0.24", margin="0", nodesep="0.28", ranksep="0.62", splines="ortho", compound=true, newrank=true, fontname="Arial", fontsize=20, labelloc=t, labeljust=l, xlabel="Only selected signal classes are drawn; every source Net and endpoint remains in the adjacent net map.", label="DMA2V2 / separate read and write shared-resource groups"];
+node [shape=box, style="rounded,filled", color="#253c54", penwidth=1.25, fontname="Arial", fontsize=11, margin="0.13,0.09", fillcolor="#edf3f8", fontcolor="#1d3146"];
+edge [fontname="Arial", fontsize=8, arrowsize=0.62, penwidth=1.1, color="#356da2", fontcolor="#40556a"];
+layout=dot;
+rankdir=LR;
+"csr" [label="csr\nCSR\ndoorbell, status, IRQ", fillcolor="#e9e0f2"];
+"ch0" [label="ch0\nChannel 0\nfetch, split, ROB, retire", fillcolor="#e5f0f1"];
+"ch1" [label="ch1\nChannel 1\nfetch, split, ROB, retire", fillcolor="#e5f0f1"];
+"ar_arb" [label="ar arb\nAR arbiter\nround-robin between channels", fillcolor="#fff0d2"];
+"r_dmx" [label="r dmx\nR demux\nby ID[4] = channel", fillcolor="#fff0d2"];
+"aw_arb" [label="aw arb\nAW arbiter\nround-robin; grant recorded for W", fillcolor="#fff0d2"];
+"w_ord" [label="w ord\nW order Q\nchannel of each granted AW, 8 x 1", fillcolor="#fff0d2"];
+"w_mux" [label="w mux\nW mux\nchannel at W order Q head", fillcolor="#fff0d2"];
+"b_dmx" [label="b dmx\nB demux\nby ID[4] = channel", fillcolor="#fff0d2"];
+"PORT_csr_req" [shape=tab, label="csr_req\nIN · 64 bit · data", fillcolor="#dcebf4", color="#54718b"];
+"PORT_csr_rsp" [shape=tab, label="csr_rsp\nOUT · 32 bit · data", fillcolor="#dcebf4", color="#54718b"];
+"PORT_m_ar" [shape=tab, label="m_ar\nOUT · 66 bit · data", fillcolor="#dcebf4", color="#54718b"];
+"PORT_m_r" [shape=tab, label="m_r\nIN · 136 bit · data", fillcolor="#dcebf4", color="#54718b"];
+"PORT_m_aw" [shape=tab, label="m_aw\nOUT · 66 bit · data", fillcolor="#dcebf4", color="#54718b"];
+"PORT_m_w" [shape=tab, label="m_w\nOUT · 145 bit · data", fillcolor="#dcebf4", color="#54718b"];
+"PORT_m_b" [shape=tab, label="m_b\nIN · 7 bit · data", fillcolor="#dcebf4", color="#54718b"];
+subgraph cluster_0 { label="Read fabric"; color="#9db1c4"; style="rounded,dashed"; penwidth=1; "ar_arb"; "r_dmx"; }
+subgraph cluster_1 { label="Write fabric"; color="#9db1c4"; style="rounded,dashed"; penwidth=1; "aw_arb"; "w_ord"; "w_mux"; "b_dmx"; }
+"PORT_csr_req" -> "csr" [label="csr_req · 64b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"csr" -> "PORT_csr_rsp" [label="csr_rsp · 32b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"csr" -> "ch0" [label="hd0 · 48b", color="#267c79", fontcolor="#267c79", style=solid, minlen=1];
+"csr" -> "ch1" [label="hd1 · 48b", color="#267c79", fontcolor="#267c79", style=solid, minlen=1];
+"ch0" -> "ar_arb" [label="ar0 · 66b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"ch1" -> "ar_arb" [label="ar1 · 66b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"ar_arb" -> "PORT_m_ar" [label="m_ar · 66b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"PORT_m_r" -> "r_dmx" [label="m_r · 136b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"r_dmx" -> "ch0" [label="r0 · 136b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"r_dmx" -> "ch1" [label="r1 · 136b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"ch0" -> "aw_arb" [label="aw0 · 66b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"ch1" -> "aw_arb" [label="aw1 · 66b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"aw_arb" -> "PORT_m_aw" [label="m_aw · 66b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"aw_arb" -> "w_ord" [label="awgnt · 1b", color="#8a6a9b", fontcolor="#8a6a9b", style=dashed, minlen=1];
+"w_ord" -> "w_mux" [label="wsel · 1b", color="#8a6a9b", fontcolor="#8a6a9b", style=dashed, minlen=1];
+"w_mux" -> "w_ord" [label="wlast · 1b", color="#8a6a9b", fontcolor="#8a6a9b", style=dashed, minlen=1];
+"ch0" -> "w_mux" [label="w0 · 145b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"ch1" -> "w_mux" [label="w1 · 145b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"w_mux" -> "PORT_m_w" [label="m_w · 145b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"PORT_m_b" -> "b_dmx" [label="m_b · 7b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"b_dmx" -> "ch0" [label="b0 · 7b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+"b_dmx" -> "ch1" [label="b1 · 7b", color="#356da2", fontcolor="#356da2", style=solid, minlen=1];
+{ rank=source; "PORT_csr_req"; "PORT_m_r"; "PORT_m_b"; }
+{ rank=sink; "PORT_csr_rsp"; "PORT_m_ar"; "PORT_m_aw"; "PORT_m_w"; }
+}

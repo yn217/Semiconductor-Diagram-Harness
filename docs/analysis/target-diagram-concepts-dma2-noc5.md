@@ -285,8 +285,8 @@ flowchart LR
 
 **Trade-off:** N-A communicates compass topology best; N-B communicates port-level cohesion and proximity; N-C makes hidden control participation and registered allocation state most legible. N-C must be verified against exact control Net endpoints before acceptance; the dashed links denote categories of relation, not one electrical net.
 
-## Approval gate and next action
+## Rendered comparison and approval gate
 
-Please select one preferred direction per circuit (for example `DMA2 D-A`, `NoC5 N-C`), or describe a hybrid. This is the requested human-quality gate: no candidate is called a golden figure yet. After direction approval, the next artifact should be a source-mapped rendered target view, reviewed at page-fit scale and against the exact Circuit IR. Only after that target is approved should its visual conventions be translated into generic harness requirements.
+The six concepts above are structural thumbnails. A separate IR-driven render probe now provides actual SVG/PNG candidates, full top-module Net maps and visual findings at [`samples/astra/artifacts/ir-layout-candidates-20261215/README.md`](../../samples/astra/artifacts/ir-layout-candidates-20261215/README.md). Its generator checks the declared source/sink port, direction, kind and width for every top-level Net before rendering. In each overview, omitted control wiring remains in the per-candidate source map and is listed in the manifest.
 
-Current state: candidate directions exist as structural thumbnails only. No detailed diagram, SVG/PNG render, user approval, production-engine change, or Operation Overlay acceptance is claimed here.
+The rendered probe is not the production harness. DMA2 left-to-right and split-fabric views and NoC5 left-to-right and top-to-bottom views are review candidates; the mechanically generated DMA2 vertical and NoC5 port-tile layouts are visually rejected. No candidate has independent blind-review or user approval, and no view is called golden. Select one direction per circuit or describe a hybrid. After direction approval, produce a source-mapped target drawing with deliberate port assignment and routing; only after that target is approved should its visual conventions become generic harness requirements.
