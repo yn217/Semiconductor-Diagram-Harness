@@ -122,3 +122,26 @@ The fixed counts above come from the five repeated instances at top level; the P
 | Wiring/Net endpoint accuracy | NOT CHECKED | No SVG, source map, or Net mapping |
 | Cycle/credit behavior | NOT CHECKED | No operation binding or trace for this image |
 | Golden/reference approval | NOT APPROVED | Provenance and independent readback acceptance incomplete |
+
+## Same-IR classic auto-layout replay (Claude working source)
+
+To separate the real-model plan rejection from the existing renderer/layout path, I ran the current `generate --auto` CLI once on the exact NoC5 v2-r2 source at Claude working commit `0f66f0763101ee199330cd49f62bf0daeebfc707`. This is a classic auto-layout replay; it does **not** exercise the newer Agent Core plan-apply path and does not establish a production-quality drawing.
+
+Reproduce from the root of that checkout:
+
+```powershell
+$out = Join-Path $env:TEMP 'astra-noc5-v2-r2-auto-0f66f07'
+node harness/cli.js generate examples/noc5-v2-r2 $out --auto
+```
+
+The command exited `2` (`BLOCKED`) after 42 placement attempts. The selected variant was `structured`; validation summary was 206 criteria: 43 PASS, 2 SHOULD failures, 25 not applicable, 30 manual, 75 unimplemented, 30 input missing, 1 partial, 0 MUST failures, and 0 validator errors. The absence of MUST failures is not a pass: 105 checks remain unimplemented or lack inputs, with another 30 requiring manual review.
+
+The preserved [Circuit IR](../../samples/astra/noc5-v2-r2-classic-auto-0f66f07/circuit.json), [layout](../../samples/astra/noc5-v2-r2-classic-auto-0f66f07/layout.json), [SVG](../../samples/astra/noc5-v2-r2-classic-auto-0f66f07/diagram.svg), [PNG](../../samples/astra/noc5-v2-r2-classic-auto-0f66f07/preview.png), [manifest](../../samples/astra/noc5-v2-r2-classic-auto-0f66f07/manifest.json), and [validation results](../../samples/astra/noc5-v2-r2-classic-auto-0f66f07/validation.json) capture this run. SVG SHA-256: `142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8`; PNG SHA-256: `11a777188f441f12587a7bf12924edb5c8f18f8d429d12d493f24cbd7fa5cf4a`.
+
+### Visual and structural readback
+
+The replay is materially simpler than the user-supplied conceptual diagram: five input and five output units, an unlabeled internal 5×5 crossbar, and separated allocator/register blocks. The core flit path reads left-to-right, but the drawing remains a flow-oriented pipeline overview rather than an integrated router resource view. The allocator group sits far below the datapath; ten per-port select/grant registers form a tall isolated stack below the crossbar. The footer repeats lengthy control relationships, leaving substantial unused whitespace around the central drawing. The image does not expose how the allocator/register blocks connect to each port’s FIFO, crossbar selection, and output credit state. This agrees with the Agent Core rejection evidence: the candidate planning path could not produce an accepted/rendered candidate for this source, while classic auto layout can render a structurally sparse view but remains blocked by incomplete checks.
+
+This is a visual inspection of the generated PNG, not an independent blind review or endpoint-by-endpoint proof. The output still needs View/Circuit coverage mapping and a separate control/flow detail view before it can be accepted as a circuit-faithful NoC5 diagram. The image supplied by the user remains unprovenanced and is not treated as this run’s output.
+
+**Actionable split:** Claude’s Agent Core/layout path needs an accepted plan for the same 167-leaf/522-net source, including a placement where per-port control state is adjacent to the resources it governs and without a prose footer standing in for visible connectivity. The checker/view path needs to report unimplemented and input-missing MUST rules as blocking gaps. Preserve the existing source and compare the same input after both changes; do not infer correctness from the current zero-MUST-failure count.
