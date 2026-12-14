@@ -4,7 +4,8 @@
 // preview sha (orchestrator.independentReview). human_interventions is 0.
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, readdirSync, copyFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { Task } from './task.js'
 import { createRegistry } from './tools.js'
 import { independentReview } from '../orchestrator.js'
@@ -17,23 +18,31 @@ const DESIGNER_BRIEF = [
   'After validate, an independent reviewer (separate context, sees only the picture) may answer with findings; revise the plan accordingly or finish. Only the Coordinator issues the verdict.',
 ].join('\n')
 
+const DIRECT_BRIEF = [
+  'You are the Designer. You DRAW directly: you decide every block position, pin and wire waypoint; the tools only render, check and show. Nothing is placed, routed or repaired for you.',
+  'Method. 1 Understand: read_circuit (also {module} for detail), read_understanding. 2 Analyze: analyze, then list the flows (what goes where, widths, repeated sets, shared resources). 3 write_concept: at least 2 structurally different concepts (different representation/grouping/sheet split, not different coordinates); choose one and say why. 4 Plan rough routes for ALL nets together BEFORE coordinates: which side each pin faces, which lane each long wire uses, what is shared as a bundle/bus. 5 Set blocks, pins and wires jointly: give connected pins the same y (or x) so the wire is a straight line; put repeated parts on a regular pitch; keep wide gaps only where wires need lanes (>= 14 px apart). 6 Draw in steps with draw_patch (candidate_id + reset + sheet_def first, then groups/blocks, then pins, then wires/bundles; at most about 12 items per call; use rep for repeated items). 7 draw_apply (renders and runs both checkers), then draw_view and LOOK at the picture yourself. 8 Fix at the right level: wire (via waypoints) < pins (offset) < blocks (position/size) < grouping/sheet split < concept (new candidate_id, or draw_patch {from:"<candidate>"} to go back). 9 Make it compact (no empty areas, no stretched blocks), then validate when errors_total is 0, handle the independent reviewer\'s remarks, finish.',
+  'Format: see the draw_patch tool description. Pin id = <instance>.<port> or top.<port>; wire net = a net id of read_circuit. Never write endpoints, widths or directions: they come from circuit.json. Symbols: mux/demux are slim (<= 48 px wide), arbiters are rectangles. Several sheets are allowed (one module may be drawn on several sheets; every sheet needs sheetref text saying what the others contain).',
+  'Keep every reply SHORT: one draw_patch (or one other tool call) per reply and one sentence of text; a long JSON reply loses a brace and is discarded. A reply that takes too long is aborted and wastes budget. Unknown ids are refused with the list of accepted ids; use exactly those.',
+  'Only the Coordinator issues the verdict (it needs 0 checker errors and an independent review of the picture).',
+].join('\n')
+
 export function runAgent(circuitDir, out, opt = {}) {
-  const { model, budget = {}, review = null, maxSteps = 40, clock, reviewerModel = null, maxModelCalls: maxCallsOpt, modelName = null, callTimeoutMs = null, resume = false, effort = null, maxConsecutiveErrors = 2, readbackPath = join(circuitDir, 'readback.json') } = opt
+  const { model, budget = {}, review = null, maxSteps = 40, clock, reviewerModel = null, maxModelCalls: maxCallsOpt, modelName = null, callTimeoutMs = null, resume = false, effort = null, maxConsecutiveErrors = 2, method = 'plan', readbackPath = join(circuitDir, 'readback.json') } = opt
   mkdirSync(out, { recursive: true })
   const statePath = join(out, 'state.json')
   const loaded = resume && existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : null
   if (resume && !loaded) throw new Error('resume: no state.json in ' + out)
   const maxModelCalls = maxCallsOpt ?? loaded?.manifest.limits.max_model_calls ?? 40
-  const task = new Task({ ...(loaded?.manifest.budget ?? {}), ...budget }, clock)
+  const task = new Task({ ...(method === 'direct' ? { max_iterations: 8 } : {}), ...(loaded?.manifest.budget ?? {}), ...budget }, clock)
   if (loaded) task.restore(loaded.task)
-  const registry = createRegistry()
+  const registry = createRegistry({ method })
   if (loaded && existsSync(join(out, 'tool-log.json'))) registry.log.push(...JSON.parse(readFileSync(join(out, 'tool-log.json'), 'utf8')))
   const ctx = { circuitDir, runDir: out, executions: 0, ...(loaded?.ctx ?? {}) }
   const t0 = Date.now() - (loaded?.manifest.duration_ms ?? 0)
   const reviewing = !!reviewerModel && existsSync(readbackPath)
   const cands = loaded?.cands ?? []
-  const manifest = loaded?.manifest ?? { schema_version: '0.1', kind: 'agent', circuit_dir: circuitDir, model: { name: modelName ?? model.name, real_ai: model.real_ai, reported: [], effort: effort ?? 'cli-default' }, real_ai: model.real_ai, human_interventions: 0, budget: task.budget, limits: { max_model_calls: maxModelCalls, time_ms: task.budget.time_ms }, model_calls: [], errors: [], subagents: [], steps: [], candidates: [], verdict: null, reasons: [] }
-  const persist = () => writeFileSync(statePath, JSON.stringify({ manifest, task: task.snapshot(), ctx: { executions: ctx.executions, concepts: ctx.concepts, plans: ctx.plans, measures: ctx.measures, pending: ctx.pending, current: ctx.current, draft: ctx.draft }, cands, messages, finishRefusals }))
+  const manifest = loaded?.manifest ?? { schema_version: '0.1', kind: 'agent', method, circuit_dir: circuitDir, model: { name: modelName ?? model.name, real_ai: model.real_ai, reported: [], effort: effort ?? 'cli-default' }, real_ai: model.real_ai, human_interventions: 0, budget: task.budget, limits: { max_model_calls: maxModelCalls, time_ms: task.budget.time_ms }, model_calls: [], errors: [], subagents: [], steps: [], candidates: [], verdict: null, reasons: [] }
+  const persist = () => writeFileSync(statePath, JSON.stringify({ manifest, task: task.snapshot(), ctx: { executions: ctx.executions, concepts: ctx.concepts, plans: ctx.plans, measures: ctx.measures, pending: ctx.pending, current: ctx.current, draft: ctx.draft, draw: ctx.draw, drawCands: ctx.drawCands, drawSeq: ctx.drawSeq }, cands, messages, finishRefusals }))
   const save = () => { persist(); saveManifest() }
   const saveManifest = () => { manifest.task = task.snapshot(); manifest.tool_calls = registry.log.length; manifest.duration_ms = Date.now() - t0; writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n') }
   let messages, finishRefusals = 0
@@ -52,8 +61,10 @@ export function runAgent(circuitDir, out, opt = {}) {
     const u = rec.attempts.map((a) => a.usage).filter((x) => x && x !== 'unknown')
     if (u.length) rec.tokens = { input_tokens: u.reduce((n, x) => n + x.input_tokens, 0), output_tokens: u.reduce((n, x) => n + x.output_tokens, 0) }
   }
+  // The call budget counts every CLI attempt (an adapter retry after malformed output is a real model call).
+  const callsUsed = () => manifest.model_calls.reduce((n, r) => n + Math.max(1, r.cli_attempts ?? r.attempts?.length ?? 1), 0)
   const callModel = (role, m, msgs, tools, o = {}) => {
-    if (manifest.model_calls.length >= maxModelCalls) throw new Error('model call limit reached (' + maxModelCalls + ')')
+    if (callsUsed() >= maxModelCalls) throw new Error('model call limit reached (' + maxModelCalls + ')')
     const left = task.budget.time_ms - task.elapsed()
     if (left <= 0) throw new Error('wall-clock limit reached')
     const t = Date.now()
@@ -69,14 +80,24 @@ export function runAgent(circuitDir, out, opt = {}) {
       return r
     } catch (e) { rec.duration_ms = Date.now() - t; rec.outcome = 'error: ' + e.message.slice(0, 200); logAttempts(rec, e.meta); throw e }
   }
-  messages = loaded?.messages ?? [{ role: 'user', content: 'Draw the circuit in ' + circuitDir + ' following the task states CONCEPT, PLAN, EXECUTE, REVIEW, DIAGNOSE.\n\n' + DESIGNER_BRIEF }]
+  messages = loaded?.messages ?? [{ role: 'user', content: 'Draw the circuit in ' + circuitDir + ' following the task states CONCEPT, PLAN, EXECUTE, REVIEW, DIAGNOSE.\n\n' + (method === 'direct' ? DIRECT_BRIEF : DESIGNER_BRIEF) }]
   if (loaded) { finishRefusals = loaded.finishRefusals ?? 0; manifest.resumes = (manifest.resumes ?? 0) + 1; manifest.previous_stops = [...(manifest.previous_stops ?? []), { verdict: manifest.verdict, reasons: manifest.reasons }]; manifest.verdict = null; manifest.reasons = []; manifest.final_state = undefined }
   let consecutiveErrors = 0
   let finished = false, lastValidation = null
   for (let n = 1; n <= maxSteps && !finished; n++) {
     let reply
     if (task.elapsed() > task.budget.time_ms) { manifest.reasons.push('wall-clock limit reached'); break }
-    try { reply = callModel('designer', model, messages, registry.specs()); consecutiveErrors = 0 } catch (e) {
+    // draw_view: the next designer call gets a sandbox holding ONLY the picture (reviewer pattern); removed right after.
+    const view = ctx.pendingView ?? null
+    ctx.pendingView = null
+    let viewOpts = {}
+    if (view) {
+      const files = readdirSync(view.dir).sort()
+      if (JSON.stringify(files) !== JSON.stringify(['view.png'])) { rmSync(view.dir, { recursive: true, force: true }); throw new Error('view sandbox has unexpected content: ' + files.join(',')) }
+      viewOpts = { sandbox_dir: view.dir }
+      manifest.views = [...(manifest.views ?? []), { call: manifest.model_calls.length + 1, candidate_id: view.candidate_id, sha256: view.sha256, sheet: view.sheet, region: view.region }]
+    }
+    try { reply = callModel('designer', model, messages, registry.specs(), viewOpts); consecutiveErrors = 0 } catch (e) { if (view) rmSync(view.dir, { recursive: true, force: true })
       // Fatal: not signed in, call/time limits. Anything else (timeout, malformed, CLI error) is recorded and the designer is told to work in smaller steps; stop after maxConsecutiveErrors in a row.
       if (e.code === 7) { // usage limit of the model service: not the designer's fault; end resumable
         manifest.errors.push({ call: manifest.model_calls.length, role: 'designer', kind: 'usage_limit', resumable: true, message: e.message.slice(0, 300) })
@@ -87,10 +108,11 @@ export function runAgent(circuitDir, out, opt = {}) {
       manifest.errors.push({ call: manifest.model_calls.length, role: 'designer', kind: e.code === 5 ? 'timeout' : e.code === 6 ? 'malformed' : e.code === 3 ? 'not_signed_in' : 'error', message: e.message.slice(0, 300) })
       consecutiveErrors++
       if (fatal || consecutiveErrors >= maxConsecutiveErrors) { manifest.reasons.push((fatal ? 'model error: ' : consecutiveErrors + ' consecutive model errors, last: ') + e.message); break }
-      messages.push({ role: 'user', content: '[harness] Your last reply failed (' + manifest.errors.at(-1).kind + '; it was discarded). Reply much shorter and work in smaller steps: one small tool call per reply (e.g. plan_patch with only blocks, then one with relative, then ports, then write_plan {}); keep text to one sentence. [Remaining: model calls ' + (maxModelCalls - manifest.model_calls.length) + ']' })
+      messages.push({ role: 'user', content: '[harness] Your last reply failed (' + manifest.errors.at(-1).kind + '; it was discarded). Reply much shorter and work in smaller steps: one small tool call per reply (' + (method === 'direct' ? 'e.g. draw_patch with at most 8 items: blocks first, then pins, then wires, then draw_apply' : 'e.g. plan_patch with only blocks, then one with relative, then ports, then write_plan {}') + '); keep text to one sentence. [Remaining: model calls ' + (maxModelCalls - callsUsed()) + ']' })
       save()
       continue
     }
+    if (view) rmSync(view.dir, { recursive: true, force: true })
     if (!reply.tool_calls.length) { manifest.reasons.push('model made no tool call'); break }
     messages.push({ role: 'assistant', content: reply.text, tool_calls: reply.tool_calls })
     const notes = []
@@ -104,12 +126,19 @@ export function runAgent(circuitDir, out, opt = {}) {
         if (target === 'FINISH' && cands.at(-1)?.review?.verdict === 'changes' && task.iterations < task.budget.max_iterations && finishRefusals < 2) { finishRefusals++; gate = { ok: false, reason: 'reviewer requested changes and iterations remain; revise the plan (write_plan) or finish again to stop' } }
         else if (target === 'FINISH') gate = ctx.current ? (task.state === 'DIAGNOSE' ? { ok: true } : task.enter('DIAGNOSE')) : { ok: false, reason: 'finish requires an executed candidate' }
         else if (target === 'DIAGNOSE') gate = task.state === 'DIAGNOSE' ? { ok: true } : task.enter('DIAGNOSE', {})
-        else if (target) gate = task.enter(target, { candidate_id: target === 'PLAN' ? call.input?.candidate_id ?? call.input?.plan?.candidate_id : undefined })
+        else if (target) {
+          // direct drawing: after an apply/validate the designer patches again; the Coordinator routes through DIAGNOSE (as a failed plan_apply does)
+          if (target === 'PLAN' && method === 'direct' && (task.state === 'EXECUTE' || task.state === 'REVIEW')) task.enter('DIAGNOSE', {})
+          gate = task.enter(target, { candidate_id: target === 'PLAN' ? call.input?.candidate_id ?? call.input?.plan?.candidate_id : undefined })
+        }
         if (!gate.ok) result = { status: 'REFUSED', reason: gate.reason }
         else {
           result = registry.call(call.name, call.input, ctx)
-          if (call.name === 'plan_apply') {
-            if (result.status === 'RENDERED') { manifest.candidates.push({ id: result.candidate_id, dir: result.dir }); cands.push({ id: result.candidate_id, dir: result.dir, validation: null, review: null, reviewFile: null }) }
+          if (call.name === 'plan_apply' || call.name === 'draw_apply') {
+            if (result.status === 'RENDERED') {
+              manifest.candidates.push({ id: result.candidate_id, dir: result.dir }); cands.push({ id: result.candidate_id, dir: result.dir, validation: result.validation ?? null, review: null, reviewFile: null })
+              if (result.validation) task.enter('DIAGNOSE', {}) // checker errors: fix them (draw_patch) before any review
+            }
             else if (result.status !== 'REFUSED' && result.status !== 'ERROR') task.enter('DIAGNOSE', { routing_failure: result.routing_failure })
           }
           if (call.name === 'validate' && result.status === 'OK') {
@@ -122,10 +151,10 @@ export function runAgent(circuitDir, out, opt = {}) {
                 c.review = rr.review; c.reviewFile = rr.file
                 manifest.subagents.push({ role: 'reviewer', candidate_id: c.id, inputs: rr.inputs.files, prompt_sha256: rr.inputs.prompt_sha256, excluded: rr.inputs.excluded, verdict: rr.review.verdict, model_verdict: rr.review.model_verdict, readback: rr.review.readback_correct + '/' + rr.review.readback_total, accuracy: rr.review.readback_accuracy })
                 const wrong = rr.review.readback.filter((r) => !r.correct).map((r) => r.net)
-                notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - manifest.model_calls.length) + ', time ' + Math.max(0, Math.round((task.budget.time_ms - task.elapsed()) / 1000)) + ' s] Independent reviewer verdict for ' + c.id + ': ' + rr.review.verdict + '; readback ' + rr.review.readback_correct + '/' + rr.review.readback_total + (wrong.length ? ' (not readable from the picture: ' + wrong.join(', ') + ')' : '') + '. Findings: ' + JSON.stringify(rr.review.findings) + (rr.review.verdict === 'changes' ? ' Revise the plan (read_diagnostic then write_plan), or finish to stop.' : ''))
+                notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - callsUsed()) + ', time ' + Math.max(0, Math.round((task.budget.time_ms - task.elapsed()) / 1000)) + ' s] Independent reviewer verdict for ' + c.id + ': ' + rr.review.verdict + '; readback ' + rr.review.readback_correct + '/' + rr.review.readback_total + (wrong.length ? ' (not readable from the picture: ' + wrong.join(', ') + ')' : '') + '. Findings: ' + JSON.stringify(rr.review.findings) + (rr.review.verdict === 'changes' ? ' Revise the plan (read_diagnostic then write_plan), or finish to stop.' : ''))
               } catch (e) { manifest.subagents.push({ role: 'reviewer', candidate_id: c.id, error: e.message }); manifest.reasons.push('reviewer error: ' + e.message) }
             } else if (c && reviewerModel && !reviewing) manifest.reasons.push('no readback.json: reviewer not launched')
-            if (c && !c.review) notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - manifest.model_calls.length) + '] No independent review of ' + c.id + ' was obtained.')
+            if (c && !c.review) notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - callsUsed()) + '] No independent review of ' + c.id + ' was obtained.')
           }
           if (target === 'FINISH') finished = true
         }

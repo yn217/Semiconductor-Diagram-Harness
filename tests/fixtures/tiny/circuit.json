@@ -1,0 +1,27 @@
+{
+  "schema_version": "0.1",
+  "revision": "tiny-1",
+  "top_module_id": "T",
+  "modules": [
+    {
+      "id": "T", "name": "T",
+      "ports": [
+        { "id": "din", "direction": "in", "kind": "data", "width_bits": 32 },
+        { "id": "vld", "direction": "in", "kind": "control", "width_bits": 1 },
+        { "id": "dout", "direction": "out", "kind": "data", "width_bits": 32 }
+      ],
+      "instances": [
+        { "id": "q", "type": "fifo", "label": "Input FIFO", "ports": [{ "id": "in", "direction": "in", "kind": "data", "width_bits": 32 }, { "id": "out", "direction": "out", "kind": "data", "width_bits": 32 }] },
+        { "id": "r", "type": "register", "label": "Hold register", "ports": [{ "id": "d", "direction": "in", "kind": "data", "width_bits": 32 }, { "id": "q", "direction": "out", "kind": "data", "width_bits": 32 }] },
+        { "id": "m", "type": "switch", "label": "Output mux", "ports": [{ "id": "i0", "direction": "in", "kind": "data", "width_bits": 32 }, { "id": "i1", "direction": "in", "kind": "data", "width_bits": 32 }, { "id": "sel", "direction": "in", "kind": "control", "width_bits": 1 }, { "id": "o", "direction": "out", "kind": "data", "width_bits": 32 }] }
+      ],
+      "nets": [
+        { "id": "n_in", "kind": "data", "payload_width_bits": 32, "source": { "instance_id": null, "port_id": "din" }, "sinks": [{ "instance_id": "q", "port_id": "in" }] },
+        { "id": "n_q", "kind": "data", "payload_width_bits": 32, "source": { "instance_id": "q", "port_id": "out" }, "sinks": [{ "instance_id": "m", "port_id": "i0" }, { "instance_id": "r", "port_id": "d" }] },
+        { "id": "n_r", "kind": "data", "payload_width_bits": 32, "source": { "instance_id": "r", "port_id": "q" }, "sinks": [{ "instance_id": "m", "port_id": "i1" }] },
+        { "id": "n_out", "kind": "data", "payload_width_bits": 32, "source": { "instance_id": "m", "port_id": "o" }, "sinks": [{ "instance_id": null, "port_id": "dout" }] },
+        { "id": "c_sel", "kind": "control", "payload_width_bits": 1, "source": { "instance_id": null, "port_id": "vld" }, "sinks": [{ "instance_id": "m", "port_id": "sel" }] }
+      ]
+    }
+  ]
+}
