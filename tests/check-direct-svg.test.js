@@ -212,14 +212,14 @@ const LEG = [E('path', 'data-path="read" data-stroke="#009E73"', 'read'), E('pat
 test('page budget: text below the minimum pt on the target page fails, option sets page and minimum', () => {
   const big = svg({ size: [2000, 1000] })       // 12 units -> 12 x 0.1385 mm x 2.835 = 4.7 pt on 277x190
   let r = run(big); assert.equal(r.code, 1); assert.match(r.out, /effective text size 4\.7 pt .* below the minimum 7 pt/)
-  r = run(big, ['--min-pt=4']); assert.equal(r.code, 0, r.out)
+  r = run(big, ['--min-pt=4', '--min-arrow=0']); assert.equal(r.code, 0, r.out)
   r = run(big, ['--page=600x400']); assert.equal(r.code, 0, r.out)     // a larger target page makes the same sheet legible
   r = run(svg()); assert.equal(r.code, 0, r.out); assert.match(r.out, /page budget .* pt/)
 })
 
 test('declared pt exception is a WARNING, never silent; below the declared value it fails again', () => {
   const big = svg({ size: [1500, 1000] })      // 6.3 pt
-  let r = run(big, ['--accept-pt=6.3:approved image']); assert.equal(r.code, 0, r.out); assert.match(r.out, /WARNING: .*DECLARED EXCEPTION.*approved image/)
+  let r = run(big, ['--accept-pt=6.3:approved image', '--min-arrow=0']); assert.equal(r.code, 0, r.out); assert.match(r.out, /WARNING: .*DECLARED EXCEPTION.*approved image/)
   r = run(svg({ size: [2000, 1000] }), ['--accept-pt=6.3:approved image']); assert.equal(r.code, 1); assert.match(r.out, /below the minimum 7 pt/)
 })
 
@@ -323,4 +323,18 @@ test('real L2C bank.svg + admission.svg (legend-declared interface colours, data
   const bad = bank.replace(/(<g data-net="bk_req"[^>]*data-niface="rq"[^>]*>\s*<polyline[^>]*stroke=")#1f5fa8/, '$1#2a8a4a')
   assert.notEqual(bad, bank)
   assert.match(go(bad), /colour meaning: path "iface-rq" is drawn in several colours|colour #2a8a4a stands for several paths/)
+})
+
+// ---- arrowhead size on the target page, text outside the page
+test('arrowhead below the minimum size on the target page is reported (thin wires too); declared exception is a WARNING', () => {
+  const big = svg({ size: [1340, 800] })   // 11 x 10 unit arrowheads on a 1340-wide sheet = 2.3 x 2.1 mm on 277 mm
+  const r = run(big); assert.equal(r.code, 1); assert.match(r.out, /arrowhead \(length x width\) 2\.27 x 2\.07 mm .* below the minimum 2\.5 mm/)
+  const w = run(big, ['--accept-arrow=2:frozen sheet']); assert.equal(w.code, 0, w.out); assert.match(w.out, /WARNING: .*arrowhead .* DECLARED EXCEPTION/)
+  const below = run(big, ['--accept-arrow=2.2:frozen']); assert.equal(below.code, 1)
+  assert.equal(run(svg({ size: [600, 300] })).code, 0)   // same arrowheads are large on a small sheet
+})
+test('text outside the sheet (clipped) is reported; declared exception is a WARNING', () => {
+  const s = svg({ extra: '<text x="20" y="340" font-size="12">legend entry below the page</text>' })
+  const r = run(s); assert.equal(r.code, 1); assert.match(r.out, /text outside the page \(clipped\)/)
+  assert.equal(run(s, ['--accept-clipped=frozen']).code, 0)
 })

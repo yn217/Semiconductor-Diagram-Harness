@@ -8,7 +8,7 @@ import { legendUsed } from './symbols.mjs'
 
 const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
 const mod = ir.modules.find(m => m.id === 'Rob')
-const PW = 1340, PH = 915, FX = 10, FR = 1330, FB = 730
+const PW = 1340, PH = 880, FX = 10, FR = 1330, FB = 690
 const c = canvas(PW, PH); c.useIR(mod); c.autoLabels = true
 const PATH = {
   read: 'r entry rbeat pk beat rdone ready slot we rlast rslot re',
@@ -17,53 +17,50 @@ const PATH = {
 }
 for (const [p, l] of Object.entries(PATH)) for (const n of l.split(' ')) c.pathMap[n] = p
 // old x -> new x (piecewise linear; slope 1 inside blocks, < 1 only in gaps)
-const BP = [[20, 10], [140, 80], [310, 250], [420, 340], [620, 540], [740, 640], [940, 840], [1080, 980], [1270, 1170], [1480, 1330]]
-const X = x => { for (let i = 0; i + 1 < BP.length; i++) { const [a, A] = BP[i], [b, B] = BP[i + 1]; if (x <= b) return Math.round((A + (x - a) * (B - A) / (b - a)) * 10) / 10 } return BP[BP.length - 1][1] + (x - 1480) }
-const L = [8, 4, 'start'], Rr = [-8, 4, 'end'], DN = [0, -8, 'middle']
+const L = [8, 4, 'start'], Rr = [-8, 4, 'end'], DN = [0, -8, 'middle'], UP = [0, 17, 'middle']
+c.arrow = [13, 6.5]   // larger arrowheads (effective >= 2.5 mm on A4 landscape)
 c.raw(`<rect x="${FX}" y="10" width="${FR - FX}" height="${FB - 10}" rx="12" fill="#fff" stroke="#333" stroke-width="2.2"/>`)
 c.text(24, 34, 'Rob: reorder buffer (internals of the rob block in Chan)', { bold: 1, size: 16 })
-{ const gx = X(130), gw = X(950) - X(130); c.group(gx, 270, gw, 380, 'In-order release', 'tl') }
+c.group(74, 270, 841, 380, 'In-order release', 'tl')
 
-const P = (inst, n, x, y, d, lab, pos) => c.pin(inst, n, X(x), y, d, lab, pos)
-for (const [n, y, d] of [['r', 130, 'in'], ['rtick', 545, 'in'], ['tkv', 575, 'in'], ['tfull', 640, 'out']]) P('top', n, 20, y, d)
-for (const [n, y, d] of [['beat', 150, 'out'], ['rdone', 420, 'out'], ['bv', 560, 'out'], ['stall', 640, 'in']]) P('top', n, 1480, y, d)
+const P = (inst, n, x, y, d, lab, pos) => c.pin(inst, n, x, y, d, lab, pos)
+for (const [n, y, d] of [['r', 130, 'in'], ['rtick', 545, 'in'], ['tkv', 575, 'in'], ['tfull', 640, 'out']]) P('top', n, 10, y, d)
+for (const [n, y, d] of [['beat', 150, 'out'], ['rdone', 440, 'out'], ['bv', 340, 'out'], ['stall', 380, 'in']]) P('top', n, 1330, y, d)
 const BODY = { rect: (x, w, y, h, a) => c.rectBody(x, y, w, h, a || undefined), ram: (x, w, y, h) => c.ramBody(x, y, w, h), fifo: (x, w, y, h, a) => c.fifoBody(x, y, w, h, a), ctl: (x, w, y, h) => c.ctlBody(x, y, w, h) }
-const blk = (id, sym, x, y, w, h, kind, arg, t, sub, tx) => { const x0 = X(x), w0 = X(x + w) - X(x); let body = BODY[kind](x0, w0, y, h, arg)
+const blk = (id, sym, x, y, w, h, kind, arg, t, sub, tx) => { let body = BODY[kind](x, w, y, h, arg)
   // memory row lines must not run through the text: a plate in the box fill under title and sub-lines (pin labels stay outside it)
-  if (kind === 'ram') { const n = sub ? sub.split('|').length : 0, tw = Math.max(...[t, ...(sub ? sub.split('|') : [])].map(s => s.length)) * 6.6 + 12, cx = X(tx[0]); body += `<rect x="${(cx - tw / 2).toFixed(1)}" y="${tx[1] - 14}" width="${tw.toFixed(1)}" height="${18 + n * 15}" fill="${FILL.memory}" stroke="none"/>` }
-  c.inst(id, sym, x0, y, w0, h, body, t, sub, [X(tx[0]), tx[1]]) }
-blk('rdec', 'compute', 140, 100, 140, 130, 'rect', '#f1f1f1', 'rdec', 'ID -> slot|RLAST flag', [210, 170])
-P('rdec', 'r', 140, 130, 'in', 'r', L); for (const [n, y] of [['entry', 120], ['slot', 150], ['we', 180], ['rlast', 210]]) P('rdec', n, 280, y, 'out', n, Rr)
-blk('rob', 'memory', 420, 90, 200, 120, 'ram', 0, 'rob', '8 slots x 16 beats|x 128 b', [520, 150])
-for (const [n, y] of [['wr', 120], ['wslot', 150], ['we', 180]]) P('rob', n, 420, y, 'in', n, L)
-P('rob', 'rslot', 470, 210, 'in', 'rslot', DN); P('rob', 're', 540, 210, 'in', 're', DN); P('rob', 'beat', 620, 150, 'out', 'beat', Rr)
-blk('valid', 'memory', 420, 290, 200, 110, 'ram', 0, 'valid', 'complete bits|8 x 1', [520, 340])
-P('valid', 'slot', 420, 320, 'in', 'slot', L); P('valid', 'last', 420, 360, 'in', 'last', L); P('valid', 'clr', 470, 400, 'in', 'clr', DN); P('valid', 'clv', 540, 400, 'in', 'clv', DN); P('valid', 'ready', 620, 330, 'out', 'ready', Rr)
-blk('pack', 'compute', 780, 110, 110, 80, 'rect', '#f1f1f1', 'pack', 'data + last', [835, 150])
-P('pack', 'beat', 780, 150, 'in'); P('pack', 'o', 890, 150, 'out')
-blk('skid', 'fifo', 1080, 120, 170, 100, 'fifo', 2, 'skid', '2 x 129 b', [1165, 165])
-P('skid', 'in', 1080, 150, 'in'); P('skid', 'push', 1080, 185, 'in'); P('skid', 'pop', 1130, 220, 'in'); P('skid', 'out', 1250, 150, 'out'); P('skid', 'full', 1250, 185, 'out'); P('skid', 'empty', 1250, 205, 'out')
-blk('drain', 'control', 740, 300, 200, 170, 'ctl', 0, 'drain', 'head slot complete|and skid not full', [840, 385])
-for (const [n, y] of [['ready', 330], ['head', 365], ['oe', 400], ['sfull', 435]]) P('drain', n, 740, y, 'in', n, L)
-for (const [n, y] of [['rslot', 330], ['re', 360], ['pop', 390], ['done', 420]]) P('drain', n, 940, y, 'out', n, Rr)
-blk('order', 'fifo', 140, 520, 170, 90, 'fifo', 8, 'order', 'issue order Q 8 x 16 b', [225, 560])
-P('order', 'in', 140, 545, 'in'); P('order', 'push', 140, 575, 'in'); P('order', 'pop', 250, 610, 'in'); P('order', 'out', 310, 545, 'out'); P('order', 'empty', 310, 570, 'out'); P('order', 'full', 310, 595, 'out')
-blk('xfer', 'control', 1100, 480, 170, 120, 'ctl', 0, 'xfer', 'skid -> data buffer', [1185, 530])
-P('xfer', 'se', 1100, 510, 'in', 'se', L); P('xfer', 'dfull', 1150, 600, 'in'); P('xfer', 'pop', 1270, 510, 'out'); P('xfer', 'bv', 1270, 560, 'out')
+  if (kind === 'ram') { const n = sub ? sub.split('|').length : 0, tw = Math.max(...[t, ...(sub ? sub.split('|') : [])].map(s => s.length)) * 6.6 + 12; body += `<rect x="${(tx[0] - tw / 2).toFixed(1)}" y="${tx[1] - 14}" width="${tw.toFixed(1)}" height="${18 + n * 15}" fill="${FILL.memory}" stroke="none"/>` }
+  c.inst(id, sym, x, y, w, h, body, t, sub, tx) }
+blk('rdec', 'compute', 80, 100, 140, 130, 'rect', '#f1f1f1', 'rdec', 'ID -> slot|RLAST flag', [150, 170])
+P('rdec', 'r', 80, 130, 'in', 'r', L); for (const [n, y] of [['entry', 120], ['slot', 150], ['we', 180], ['rlast', 210]]) P('rdec', n, 220, y, 'out', n, Rr)
+blk('rob', 'memory', 340, 90, 200, 120, 'ram', 0, 'rob', '8 slots x 16 beats|x 128 b', [440, 150])
+for (const [n, y] of [['wr', 120], ['wslot', 150], ['we', 180]]) P('rob', n, 340, y, 'in', n, L)
+P('rob', 'rslot', 390, 210, 'in', 'rslot', DN); P('rob', 're', 460, 210, 'in', 're', DN); P('rob', 'beat', 540, 150, 'out', 'beat', Rr)
+blk('valid', 'memory', 340, 290, 200, 110, 'ram', 0, 'valid', 'complete bits|8 x 1', [440, 340])
+P('valid', 'slot', 340, 320, 'in', 'slot', L); P('valid', 'last', 340, 360, 'in', 'last', L); P('valid', 'clr', 390, 290, 'in', 'clr', UP); P('valid', 'clv', 460, 400, 'in', 'clv', DN); P('valid', 'ready', 540, 330, 'out', 'ready', Rr)
+blk('pack', 'compute', 640, 110, 100, 80, 'rect', '#f1f1f1', 'pack', 'data + last', [690, 150])
+P('pack', 'beat', 640, 150, 'in'); P('pack', 'o', 740, 150, 'out')
+blk('skid', 'fifo', 820, 120, 210, 100, 'fifo', 2, 'skid', '2 x 129 b', [925, 165])
+P('skid', 'in', 820, 150, 'in'); P('skid', 'push', 820, 185, 'in'); P('skid', 'out', 1030, 150, 'out'); P('skid', 'full', 850, 220, 'out', 'full', DN); P('skid', 'pop', 960, 220, 'in', 'pop', DN); P('skid', 'empty', 1010, 220, 'out', 'empty', DN)
+blk('drain', 'control', 700, 300, 200, 170, 'ctl', 0, 'drain', 'head slot complete|and skid not full', [800, 385])
+for (const [n, y] of [['ready', 330], ['head', 365], ['oe', 400]]) P('drain', n, 700, y, 'in', n, L)
+P('drain', 'rslot', 735, 300, 'out', 'rslot', UP); P('drain', 're', 780, 300, 'out', 're', UP); P('drain', 'sfull', 850, 300, 'in', 'sfull', UP)
+P('drain', 'pop', 800, 470, 'out', 'pop', DN); P('drain', 'done', 900, 440, 'out', 'done', Rr)
+blk('order', 'fifo', 80, 520, 170, 90, 'fifo', 8, 'order', 'issue order Q 8 x 16 b', [165, 560])
+P('order', 'in', 80, 545, 'in'); P('order', 'push', 80, 575, 'in'); P('order', 'pop', 200, 520, 'in'); P('order', 'out', 250, 545, 'out'); P('order', 'empty', 250, 570, 'out'); P('order', 'full', 250, 595, 'out')
+blk('xfer', 'control', 940, 300, 170, 110, 'ctl', 0, 'xfer', 'skid -> data buffer', [1025, 345])
+P('xfer', 'se', 1010, 300, 'in', 'se', UP); P('xfer', 'pop', 960, 300, 'out', 'pop', UP); P('xfer', 'dfull', 1110, 380, 'in', 'dfull', Rr); P('xfer', 'bv', 1110, 340, 'out', 'bv', Rr)
 
-const mapPts = v => (v === null || v === 'skip') ? v : v.map(([x, y]) => [X(x), y])
-const W = (id, vias, lab) => c.W(id, vias && vias.map(mapPts), lab && lab.map((e, i) => i === 4 && e ? [X(e[0]), e[1]] : e))
 const A = (x, y, a = 'middle') => [null, 0, 0, a, [x, y]]
-W('r'); W('rtick'); W('tkv'); W('tfull', [[[330, 595], [330, 640]]])
-W('entry'); W('slot', [null, [[350, 150], [350, 320]]], A(343, 235, 'end')); W('we', [], A(305, 172)); W('rlast', [[[380, 210], [380, 360]]], A(387, 285, 'start'))
+const W = (id, vias, lab) => c.W(id, vias, lab)
+W('r'); W('rtick'); W('tkv'); W('tfull', [[[265, 595], [265, 640]]])
+W('entry'); W('slot', [null, [[290, 150], [290, 320]]]); W('we'); W('rlast', [[[315, 210], [315, 360]]])
 W('ready')
-W('head', [[[680, 545], [680, 365]]]); W('oe', [[[705, 570], [705, 400]]]); W('sfull', [[[1300, 185], [1300, 660], [725, 660], [725, 435]]], A(1100, 652))
-W('pop', [[[1010, 390], [1010, 680], [250, 680]], [[975, 390], [975, 705], [540, 705]]])
-W('rslot', [[[960, 330], [960, 250], [470, 250]], [[960, 330], [960, 480], [470, 480]]])
-W('re', [[[990, 360], [990, 230], [540, 230]], [[990, 360], [990, 185]]])
-W('rbeat'); W('pk'); W('se', [[[1280, 205], [1280, 470], [1060, 470], [1060, 510]]], A(1273, 337, 'end'))
-W('spop', [[[1340, 510], [1340, 270], [1130, 270]]]); W('beat'); W('bv'); W('rdone')
-W('stall', [[[1150, 640]]], A(1400, 632))
+W('head', [[[590, 545], [590, 365]]]); W('oe', [[[610, 570], [610, 400]]])
+W('sfull'); W('pop', [[[800, 500], [200, 500]], [[800, 500], [460, 500]]])
+W('rslot', [[[735, 250], [390, 250]], [[735, 250], [390, 250]]])
+W('re', [[[780, 235], [460, 235]], [[780, 185]]])
+W('rbeat'); W('pk'); W('se'); W('spop'); W('beat'); W('bv'); W('rdone'); W('stall')
 
 const NOTES = [
   'Rob (this sheet): internals of the rob block of Chan. R beats are stored by slot; complete bits and an issue-order queue let the drain emit whole bursts in issue order.',

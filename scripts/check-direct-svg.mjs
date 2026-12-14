@@ -9,6 +9,9 @@
 //   --min-pt=N   : minimum effective text size in pt on the target page (default 7). A sheet below it is an ERROR.
 //   --accept-pt=P:reason : declared exception: a sheet whose effective size is below --min-pt but at least P pt passes with a WARNING
 //                  (never silent). Below P it is an error again.
+//   --min-arrow=MM : minimum arrowhead length AND width in mm on the target page (default 2.5; thin wires included). Smaller is an ERROR.
+//   --accept-arrow=MM:reason : declared exception: arrowheads below --min-arrow but at least MM pass with a WARNING (never silent).
+//   --accept-clipped=reason : declared exception for text outside the sheet (reported as WARNING).
 //   --colour-with=a.svg,b.svg : further sheets (other modules) whose colour meaning must agree with this set (path -> colour, one to one).
 //   Legend (optional but checked when present): <g class="legend"> with <g class="legend-entry" data-kind="fill|path|dash|wide|stub" data-fill|data-stroke|data-path>.
 //     Every legend entry must be drawn on this sheet, every drawn fill / path colour / dash / wide / stub style must have an entry,
@@ -40,7 +43,7 @@
 import { readFileSync } from 'node:fs'
 
 const args = process.argv.slice(2)
-let minLane = 14, pageW = 277, pageH = 190, minPt = 7, acceptPt = null, acceptWhy = '', colourWith = []
+let minLane = 14, pageW = 277, pageH = 190, minPt = 7, acceptPt = null, acceptWhy = '', colourWith = [], minArrow = 2.5, acceptArrow = null, acceptArrowWhy = '', acceptClipped = null
 const pos = []
 for (const a of args) {
   let m
@@ -48,6 +51,9 @@ for (const a of args) {
   else if ((m = a.match(/^--page=(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/))) { pageW = +m[1]; pageH = +m[2] }
   else if ((m = a.match(/^--min-pt=(\d+(?:\.\d+)?)$/))) minPt = +m[1]
   else if ((m = a.match(/^--accept-pt=(\d+(?:\.\d+)?)(?::(.*))?$/))) { acceptPt = +m[1]; acceptWhy = m[2] || '' }
+  else if ((m = a.match(/^--min-arrow=(\d+(?:\.\d+)?)$/))) minArrow = +m[1]
+  else if ((m = a.match(/^--accept-arrow=(\d+(?:\.\d+)?)(?::(.*))?$/))) { acceptArrow = +m[1]; acceptArrowWhy = m[2] || '' }
+  else if ((m = a.match(/^--accept-clipped=(.+)$/))) acceptClipped = m[1]
   else if ((m = a.match(/^--colour-with=(.+)$/))) colourWith = m[1].split(',').filter(Boolean)
   else pos.push(a)
 }
@@ -393,6 +399,9 @@ function styleScan(svg) {
     if (pa['stroke-dasharray']) R.dashed = true
     if (+pa['stroke-width'] >= 3) R.wide = true
   }
+  for (const m of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) { const a = attrs(m[1]); if (m[2].trim() && (+a.y > R.H + 0.5 || +a.y < 0 || +a.x > R.W)) { R.outside = `"${m[2].trim().slice(0, 40)}" at (${a.x},${a.y}) outside ${R.W}x${R.H}`; break } }
+  R.arrowMin = [Infinity, Infinity]
+  for (const m of svg.matchAll(/<polygon class="arrow"[^>]*\bpoints="([^"]+)"/g)) { const q = m[1].trim().split(/\s+/).map(p => p.split(',').map(Number)); if (q.length < 3) continue; const mid = [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2]; R.arrowMin = [Math.min(R.arrowMin[0], Math.hypot(q[0][0] - mid[0], q[0][1] - mid[1])), Math.min(R.arrowMin[1], Math.hypot(q[1][0] - q[2][0], q[1][1] - q[2][1]))] }
   if (/<g class="stub"/.test(svg)) R.stub = true
   const lgStart = svg.indexOf('<g class="legend"')
   const legendEnd = lgStart >= 0 ? svg.indexOf('<!--/legend-->', lgStart) : -1
@@ -412,9 +421,18 @@ for (const { name, R } of allStyles) {
   const sc = Math.min(pageW / R.W, pageH / R.H), pt = R.minFs * sc * 72 / 25.4
   const fill = (R.W * sc) * (R.H * sc) / (pageW * pageH)
   console.log(`  page budget ${name}: ${R.W}x${R.H} units -> ${fmt(R.W * sc)}x${fmt(R.H * sc)} mm on ${pageW}x${pageH} mm (fill ${(fill * 100).toFixed(0)}%), smallest text ${R.minFs} units "${R.minText}" = ${pt.toFixed(1)} pt`)
+  if (R.outside) { if (acceptClipped) warnings.push(`${name}: text outside the page (clipped): ${R.outside}; DECLARED EXCEPTION (--accept-clipped=${acceptClipped})`); else E(`text outside the page (clipped): ${R.outside}`) }
   if (pt < minPt - 1e-9) {
     if (acceptPt != null && pt >= acceptPt - 0.05) warnings.push(`${name}: effective text size ${pt.toFixed(1)} pt is below the minimum ${minPt} pt; DECLARED EXCEPTION (--accept-pt=${acceptPt}${acceptWhy ? ': ' + acceptWhy : ''})`)
     else E(`effective text size ${pt.toFixed(1)} pt on ${pageW}x${pageH} mm is below the minimum ${minPt} pt (smallest text "${R.minText}", ${R.minFs} units, sheet fitted at ${sc.toFixed(4)} mm/unit)`)
+  }
+  if (R.arrowMin[0] < Infinity) {
+    const aL = R.arrowMin[0] * sc, aW = R.arrowMin[1] * sc, a = Math.min(aL, aW)
+    console.log(`  arrowheads ${name}: smallest ${fmt(R.arrowMin[0])} x ${fmt(R.arrowMin[1])} units = ${aL.toFixed(2)} x ${aW.toFixed(2)} mm on the target page`)
+    if (a < minArrow - 1e-9) {
+      if (acceptArrow != null && a >= acceptArrow - 0.005) warnings.push(`${name}: arrowhead ${aL.toFixed(2)} x ${aW.toFixed(2)} mm is below the minimum ${minArrow} mm; DECLARED EXCEPTION (--accept-arrow=${acceptArrow}${acceptArrowWhy ? ': ' + acceptArrowWhy : ''})`)
+      else E(`arrowhead (length x width) ${aL.toFixed(2)} x ${aW.toFixed(2)} mm on ${pageW}x${pageH} mm is below the minimum ${minArrow} mm (smallest ${fmt(R.arrowMin[0])} x ${fmt(R.arrowMin[1])} units; thin wires need the same arrowhead size)`)
+    }
   }
   if (!R.legend) { notes.push(`${name}: no machine-readable legend (<g class="legend">); legend not checked`); continue }
   const ent = k => R.legend.filter(e => e['data-kind'] === k)
