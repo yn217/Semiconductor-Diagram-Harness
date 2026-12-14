@@ -7,9 +7,13 @@
 
 ## 判定
 
-**PASSではない。根本原因は複数層に確認できたが、A/B/Cの同条件比較、独立AI readback、DMA2/L2C2の再現性は未達。** 既存の [過去分析（初版・後続追記）](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/astra/complex-evaluation/docs/analysis/flowchart-root-cause.md) を再掲せず、現Claude HEADで再現したNoC5の新証拠と、残る因果切り分けをここに記録する。
+**PASSではない。根本原因は複数層に確認できたが、A/B/Cの同条件比較、独立AI readback、DMA2/L2C2の再現性は未達。** 既存の [過去分析（初版・後続追記）](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/astra/complex-evaluation/docs/analysis/flowchart-root-cause.md) と[QFR-007〜011](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/main/docs/quality-first-recovery.md)を再掲せず、現Claude HEADのNoC5新証拠をそれらへ接続し、残る因果切り分けを記録する。独立PR #51にはcurrent-mainのP0/NoC5再実行と今回の添付図レビューがあるため、このレポートは重複生成せず同PRの証跡を参照する。
 
 添付された画像生成AIのNoC5図は、反復Portと中央Crossbarの配置、情報密度の参考例に限る。Circuit IR、RTL、または期待接続の正解資料として扱っていない。現行NoC5の入力 `understanding.md` はVA/SA段、VCごとのFIFO、共有資源、Credit loopを記述する一方、一部パラメータ・RTL選択を仮定と明記している。従って、図の形状評価と回路仕様の真偽は別々に扱う。
+
+このユーザー添付画像は、Astraの[PR #51による出典条件付きレビュー](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/astra/complex-goal/docs/analysis/noc5-user-upload-review-2026-12-15.md)でも確認されている。同レビューは5列の対称配置と中央Crossbarを概要図として視認しやすいと評価する一方、Allocator依存、VC ownership、Credit loopが回路接続として追えないとする。画像がNoC5 v2-r2を主張する場合、Output Unit内のVC FIFO、5-bit Credit表記、ready/VCの個別境界信号は該当fixtureのIRと不一致になる（出典未提示のため条件付き）。したがって、レイアウトの参考にはできるが、回路構成や配線をGoldenとして移植できない。
+
+同じPR #51では、current `main` `bc7a0df`に対して同じNoC5 v2-r2 IR（SHA-256 `C10A0D47…E3166A`）を`--auto`で再実行し、21候補後に配置・配線失敗、画像未生成となった結果も記録している。一方、本レポートのAはClaude候補`0f66f076`で画像を生成した。これは同一設計入力に対する異なるエンジン版の結果であり、候補版の画像をmainの現行品質とみなせないことを示す。エンジン差の因果を分離した比較実験ではないため、どの変更が成否を生んだかは未確定である。
 
 ## 再現した評価
 
@@ -80,7 +84,7 @@ Aは206検査のうち必須失敗ゼロでも、未実装75、入力不足30、
 | Goal項目 | 状態 |
 |---|---|
 | 既存初版root cause reportとの重複回避 | 部分: 初版を参照し、現HEADのNoC証拠のみ追記 |
-| 最新Claude HEADでAを再現し画像を独立確認 | A生成・画像確認済み。専門Reviewer readback未実施 |
+| 最新Claude HEADでAを再現し画像を独立確認 | A生成・生成側の画像確認済み。専門Reviewer readback未実施。Current main `bc7a0df`の同一NoC5 r2 fixtureはPR #51でauto配置不可（画像なし）と記録されており、版間の動作差を分けて扱う |
 | A/B/C同条件比較 | 未達: Bはweekly model quotaでBLOCKED、Cは保存案がExecutor拒否 |
 | Cを有効Planで実行 | 未達: AI呼び出し制限中。2拒否で同じ原因の再試行停止 |
 | 記号だけを変えるC実験 | 未実施 |
@@ -89,6 +93,7 @@ Aは206検査のうち必須失敗ゼロでも、未実装75、入力不足30、
 | 独立レビュー修正IRのF | 未実施。RTL照合済みGoldenなし |
 | DMA2/L2C2への汎用性 | 未実施。この作業単位はNoC5の原因特定まで |
 | 外部公開図の比較を現行HEADで再実施 | 未実施。本レポートは既存調査を重複させない |
+| 今回のユーザー添付NoC5参考図の位置付け | PR #51の画像レビューを参照。概要の視認性は条件付き評価、詳細回路/Net対応は未証明。v2-r2と主張する場合は出力FIFO、credit幅、境界信号の条件付き不一致がある |
 | 全回帰テスト | 未実施。実装変更を行わず、過剰なフルテストも未実施 |
 
 同じ原因に対する拒否候補を繰り返さない。次の比較は、#32でcontrol edgeとrender visibilityを分離した実装が入った時点か、AI quotaが利用可能になった時点のどちらかで開始する。NoC5の原因報告を、ハーネス完成の主張へ拡大しない。
