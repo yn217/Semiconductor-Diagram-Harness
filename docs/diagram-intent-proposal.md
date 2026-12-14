@@ -72,6 +72,11 @@ L0はシステム、L1はアーキテクチャ、L2はマイクロアーキテ�
 |[AMD PG021 Fig. 1-1](https://docs.amd.com/api/khub/documents/wxbB1Swwv1aKm2Q7fI8BOQ/content#page=5)|AXI DMAの機能ブロックと境界IF|統合で必要なIFを外側に出す。実装固有の所有権やFIFO内状態はこの図から推定しない|
 |[Intel Cyclone 10 LP Fig. 27](https://www.intel.com/programmable/technical-pdfs/683777.pdf#page=31)|DCFIFOの書込側と読出側のクロック領域|境界を強調すれば接続ドメインは明瞭。同期段数やMTBFは別資料が必要|
 
+|[AMD UG572 BUFGCE Fig. 1/2](https://docs.amd.com/r/en-US/ug572-ultrascale-clocking/BUFGCE-Clock-Buffers)|Fig. 1はI・CE・Oの構造。Fig. 2は同じ端子の時間関係。端子・波形は原文の図キャプションと端子表で照合|ゲートの接続と成立時刻を別図にする。構成図から解除タイミングや配布先までは読めない|
+|[AMD PG150 Overall PHY Architecture Fig. 1](https://docs.amd.com/r/en-US/pg150-ultrascale-memory-ip/Overall-PHY-Architecture)|PHYをブロック単位に展開。本文はメモリコントローラのコマンド処理とPHYの責務、分周した領域での接続を明記|PHYの説明では校正と領域境界が必要。コントローラの要求順や仲裁を説明するには別図が必要。専用ブロックの物理近接は本文の設計説明であり、図の座標から推定しない|
+
+OpenSPARCの図は公開PDFの検索結果に含まれる図の説明と本文を確認した。PDF画像取得は失敗したため、視覚的な配置の再確認は未実施。表の主張は資料から確認できた構造と作図上の推定の範囲に留める。
+
 公開例の実装をfixtureへ転記しない。図から確認した範囲と、配置の意図についての推定を表の別列に記録した。Claude側と共通のView・Layout・Renderer責務を維持し、レビュー後に実装の担当範囲を確定する。
 
 ## 承認前の具体例と判定手順
