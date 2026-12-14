@@ -159,7 +159,7 @@ const B3 = (() => {
   const SP = 180 // query spine x
   const Y = 317
   const boxes = {
-    s0: ['register', 44, 245, 106, 110, ['Request FF', 'S0'], { ty: 312, size: 14 }],
+    s0: ['register', 44, 245, 106, 110, ['Request FF', 'S0'], { ty: 288, size: 14 }],
     array: ['box', 205, 225, 180, 150, ['Arrays', 'tag/data, LRU'], { fill: '#eaf1fb', ty: 282 }],
     probe: ['box', 440, 225, 510, 135, ['Lookup', 'tag compare, way select, S2-S3'], { fill: '#eaf1fb', ty: 290 }],
     update: ['arb', 310, 420, 230, 100, ['Array write arb', 'store hit first'], { ty: 472 }],

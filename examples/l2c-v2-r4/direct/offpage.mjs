@@ -7,7 +7,7 @@ export function offpage(S, x, y, dir, label, net, port) {
   else if (dir === 'U') { pts = [[x - w / 2, y + h + t + 2], [x + w / 2, y + h + t + 2], [x + w / 2, y + t + 2], [x, y], [x - w / 2, y + t + 2]]; tx = x; ty = y + t + 2 + 15 }
   else if (dir === 'R') { pts = [[x - w - t, y - h / 2], [x - t, y - h / 2], [x, y], [x - t, y + h / 2], [x - w - t, y + h / 2]]; tx = x - t - w / 2; ty = y + 4 }
   else { pts = [[x + w + t, y - h / 2], [x + t, y - h / 2], [x, y], [x + t, y + h / 2], [x + w + t, y + h / 2]]; tx = x + t + w / 2; ty = y + 4 }
-  S.body.push(`<g class="stub" data-port="${port}" data-net="${net}"><polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/><text x="${tx}" y="${ty}" font-size="12" text-anchor="middle" fill="#222">${S.esc(label)}</text></g>`)
+  S.body.push(`<g class="offpage" data-pin="${port}" data-for="${net}"><polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/><text x="${tx}" y="${ty}" font-size="12" text-anchor="middle" fill="#222">${S.esc(label)}</text></g>`)
 }
 // sample for the legend: pointing right
 export function offpageSample(S, x, y, label) {
