@@ -1,15 +1,45 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { check, hash, json, validate } from './model.js'
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
+
+// JSONL uses one explicit trace header followed by event records. The event
+// payload has the same source-ID fields as the JSON trace format; the compiler
+// below remains the single place that resolves and validates Circuit IDs.
+export function readOperationTrace(file) {
+  const text = readFileSync(file, 'utf8')
+  if (!/\.(?:jsonl|ndjson)$/i.test(file)) return JSON.parse(text)
+  const records = text.split(/\r?\n/).map((line, i) => ({ line: line.trim(), number: i + 1 })).filter((x) => x.line)
+  check(records.length > 0, 'trace JSONL is empty')
+  const parseRecord = ({ line, number }) => {
+    try { return JSON.parse(line) }
+    catch (error) { throw new Error(`trace JSONL line ${number} is invalid JSON: ${error.message}`) }
+  }
+  const header = parseRecord(records[0])
+  check(header?.record === 'trace' && header.schema_version === 'operation-trace/0.1', 'trace JSONL line 1 must be an operation-trace/0.1 header')
+  const allowedHeader = new Set(['record', 'schema_version', 'id', 'timebase', 'provenance'])
+  check(Object.keys(header).every((key) => allowedHeader.has(key)), 'trace JSONL header has unsupported fields')
+  check(typeof header.id === 'string' && header.id.trim(), 'trace JSONL header requires a non-empty id')
+  check(typeof header.timebase === 'string' && header.timebase.trim(), 'trace JSONL header requires a non-empty timebase')
+  check(header.provenance && typeof header.provenance === 'object' && !Array.isArray(header.provenance), 'trace JSONL header requires provenance')
+  check(['rtl_simulation', 'behavioral_model', 'reference_model', 'authored'].includes(header.provenance.kind), 'trace JSONL provenance.kind must classify the evidence')
+  const events = records.slice(1).map((record) => {
+    const value = parseRecord(record)
+    check(value?.record === 'event', `trace JSONL line ${record.number} must be an event record`)
+    const { record: _record, ...event } = value
+    return event
+  })
+  check(events.length > 0, 'trace JSONL has no event records')
+  return { id: header.id, timebase: header.timebase, provenance: header.provenance, events }
+}
 
 // Compile a tool-neutral event trace through an explicit source-ID crosswalk.
 // Trace event fields: {id,time,kind,instances,signals,ports,states,resource_states,predecessors,concurrent_group,label}.
 // Bindings maps source IDs to Circuit IR instance/net IDs and `instance.port` refs.
 export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
   const circuit = read(join(runDir, 'circuit.json'))
-  const trace = read(tracePath)
+  const trace = readOperationTrace(tracePath)
   const bindings = read(bindingsPath)
   const moduleId = bindings.module_id
   const module = circuit.modules.find((m) => m.id === moduleId)

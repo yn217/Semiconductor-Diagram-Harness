@@ -106,7 +106,7 @@ try {
   else if (mode === 'validate' && dir && !out) status = verify(dir)
   else
     throw Error(
-      'Usage: node harness/cli.js generate INPUT NEW_DIR [--auto] [--view detail|interface|functional[:expand=ID,...]] | validate RUN_DIR | overlay RUN_DIR NEW_DIR OPERATIONS_JSON | operation-ir RUN_DIR TRACE.json BINDINGS.json OUT.json | check-layout INPUT LAYOUT_JSON NEW_DIR | plan-apply INPUT PLAN.json NEW_DIR | measure INPUT OUT_DIR [PLAN.json] | analyze INPUT OUT_DIR [PLAN.json] | registry [--check]',
+      'Usage: node harness/cli.js generate INPUT NEW_DIR [--auto] [--view detail|interface|functional[:expand=ID,...]] | validate RUN_DIR | overlay RUN_DIR NEW_DIR OPERATIONS_JSON | operation-ir RUN_DIR TRACE.json|TRACE.jsonl BINDINGS.json OUT.json | check-layout INPUT LAYOUT_JSON NEW_DIR | plan-apply INPUT PLAN.json NEW_DIR | measure INPUT OUT_DIR [PLAN.json] | analyze INPUT OUT_DIR [PLAN.json] | registry [--check]',
     )
   const target = out || dir
   if (status === 'FAIL') {
