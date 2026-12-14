@@ -94,3 +94,5 @@ NoC5 v2-r2 のCredit図では、問い C1 を「EastのCreditが不足すると�
 [NoC5 Credit図のJSON例](analysis/noc5-credit-intent-example.json) は、必須端点と幅をIRに照合したレビュー用の部分例。配置・描画入力としての採用は承認後に検討する。
 
 [DMA2 AW/W図のJSON例](analysis/dma2-aw-w-intent-example.json) は同じ契約を順序保持へ適用したレビュー例。Net名だけでは「最終ビートを受理した時点でpop」の条件は確定できないため、質問ごとの必須動作と根拠を持たせる。画像読解では矢印が正しくても成立条件が読めなければ、該当質問を未達とする。
+
+[L2C2 Bank DispatchのJSON例](analysis/l2c2-admission-intent-example.json) は、Bank fullがDispatchのpop判断に戻る経路と、要求Queue fullから外部readyを生成する経路を区別する。Bank fullを外部readyへ直結する表示は不合格。Bank[0:3]を集約する場合も要求線と逆方向のfull線のindex対応を保持する。
