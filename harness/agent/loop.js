@@ -61,8 +61,10 @@ export function runAgent(circuitDir, out, opt = {}) {
     const u = rec.attempts.map((a) => a.usage).filter((x) => x && x !== 'unknown')
     if (u.length) rec.tokens = { input_tokens: u.reduce((n, x) => n + x.input_tokens, 0), output_tokens: u.reduce((n, x) => n + x.output_tokens, 0) }
   }
+  // The call budget counts every CLI attempt (an adapter retry after malformed output is a real model call).
+  const callsUsed = () => manifest.model_calls.reduce((n, r) => n + Math.max(1, r.cli_attempts ?? r.attempts?.length ?? 1), 0)
   const callModel = (role, m, msgs, tools, o = {}) => {
-    if (manifest.model_calls.length >= maxModelCalls) throw new Error('model call limit reached (' + maxModelCalls + ')')
+    if (callsUsed() >= maxModelCalls) throw new Error('model call limit reached (' + maxModelCalls + ')')
     const left = task.budget.time_ms - task.elapsed()
     if (left <= 0) throw new Error('wall-clock limit reached')
     const t = Date.now()
@@ -106,7 +108,7 @@ export function runAgent(circuitDir, out, opt = {}) {
       manifest.errors.push({ call: manifest.model_calls.length, role: 'designer', kind: e.code === 5 ? 'timeout' : e.code === 6 ? 'malformed' : e.code === 3 ? 'not_signed_in' : 'error', message: e.message.slice(0, 300) })
       consecutiveErrors++
       if (fatal || consecutiveErrors >= maxConsecutiveErrors) { manifest.reasons.push((fatal ? 'model error: ' : consecutiveErrors + ' consecutive model errors, last: ') + e.message); break }
-      messages.push({ role: 'user', content: '[harness] Your last reply failed (' + manifest.errors.at(-1).kind + '; it was discarded). Reply much shorter and work in smaller steps: one small tool call per reply (' + (method === 'direct' ? 'e.g. draw_patch with at most 8 items: blocks first, then pins, then wires, then draw_apply' : 'e.g. plan_patch with only blocks, then one with relative, then ports, then write_plan {}') + '); keep text to one sentence. [Remaining: model calls ' + (maxModelCalls - manifest.model_calls.length) + ']' })
+      messages.push({ role: 'user', content: '[harness] Your last reply failed (' + manifest.errors.at(-1).kind + '; it was discarded). Reply much shorter and work in smaller steps: one small tool call per reply (' + (method === 'direct' ? 'e.g. draw_patch with at most 8 items: blocks first, then pins, then wires, then draw_apply' : 'e.g. plan_patch with only blocks, then one with relative, then ports, then write_plan {}') + '); keep text to one sentence. [Remaining: model calls ' + (maxModelCalls - callsUsed()) + ']' })
       save()
       continue
     }
@@ -149,10 +151,10 @@ export function runAgent(circuitDir, out, opt = {}) {
                 c.review = rr.review; c.reviewFile = rr.file
                 manifest.subagents.push({ role: 'reviewer', candidate_id: c.id, inputs: rr.inputs.files, prompt_sha256: rr.inputs.prompt_sha256, excluded: rr.inputs.excluded, verdict: rr.review.verdict, model_verdict: rr.review.model_verdict, readback: rr.review.readback_correct + '/' + rr.review.readback_total, accuracy: rr.review.readback_accuracy })
                 const wrong = rr.review.readback.filter((r) => !r.correct).map((r) => r.net)
-                notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - manifest.model_calls.length) + ', time ' + Math.max(0, Math.round((task.budget.time_ms - task.elapsed()) / 1000)) + ' s] Independent reviewer verdict for ' + c.id + ': ' + rr.review.verdict + '; readback ' + rr.review.readback_correct + '/' + rr.review.readback_total + (wrong.length ? ' (not readable from the picture: ' + wrong.join(', ') + ')' : '') + '. Findings: ' + JSON.stringify(rr.review.findings) + (rr.review.verdict === 'changes' ? ' Revise the plan (read_diagnostic then write_plan), or finish to stop.' : ''))
+                notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - callsUsed()) + ', time ' + Math.max(0, Math.round((task.budget.time_ms - task.elapsed()) / 1000)) + ' s] Independent reviewer verdict for ' + c.id + ': ' + rr.review.verdict + '; readback ' + rr.review.readback_correct + '/' + rr.review.readback_total + (wrong.length ? ' (not readable from the picture: ' + wrong.join(', ') + ')' : '') + '. Findings: ' + JSON.stringify(rr.review.findings) + (rr.review.verdict === 'changes' ? ' Revise the plan (read_diagnostic then write_plan), or finish to stop.' : ''))
               } catch (e) { manifest.subagents.push({ role: 'reviewer', candidate_id: c.id, error: e.message }); manifest.reasons.push('reviewer error: ' + e.message) }
             } else if (c && reviewerModel && !reviewing) manifest.reasons.push('no readback.json: reviewer not launched')
-            if (c && !c.review) notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - manifest.model_calls.length) + '] No independent review of ' + c.id + ' was obtained.')
+            if (c && !c.review) notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - callsUsed()) + '] No independent review of ' + c.id + ' was obtained.')
           }
           if (target === 'FINISH') finished = true
         }

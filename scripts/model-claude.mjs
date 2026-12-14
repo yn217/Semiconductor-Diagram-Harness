@@ -24,7 +24,8 @@ const BIN_ARGS = process.env.HARNESS_CLAUDE_BIN_ARGS ? JSON.parse(process.env.HA
 const MODEL = process.env.HARNESS_CLAUDE_MODEL || 'sonnet'
 const PER_CALL_MS = Number(process.env.HARNESS_AI_TIMEOUT_MS || 420000) // whole call incl. retry; req.timeout_ms wins
 const EFFORT = process.env.HARNESS_CLAUDE_EFFORT || '' // '' = CLI default (never lowered silently)
-const SCHEMA = process.env.HARNESS_CLAUDE_JSON_SCHEMA === '1' // opt-in structured output (--json-schema)
+// Structured output (--json-schema) is ON by default: verified live (2 calls, also together with the Read tool of a view call); HARNESS_CLAUDE_JSON_SCHEMA=0 turns it off.
+const SCHEMA = process.env.HARNESS_CLAUDE_JSON_SCHEMA !== '0'
 const CAP = 20000
 
 // Failure: message on stderr, {error, meta} (with every attempt) on stdout, exit code.

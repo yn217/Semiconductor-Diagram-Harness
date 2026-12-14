@@ -306,3 +306,10 @@ test('cli: --method accepts direct|plan only', () => {
   assert.notEqual(r.status, 0)
   assert.match(r.stderr, /--method must be direct or plan/)
 })
+
+test('call budget counts adapter retries (CLI attempts) as model calls', () => {
+  const turn = () => ({ tool_calls: [call('read_circuit')], meta: { attempts: 2, model: 'x' } })
+  const m = runAgent(tinyDir(), join(tmp(), 'run'), { model: fixtureModel([turn, turn, turn, turn]), method: 'direct', maxModelCalls: 3 })
+  assert.equal(m.model_calls.length, 2) // 2 + 2 attempts used; the 3rd call is refused
+  assert.ok(m.reasons.some((r) => /call limit/.test(r)), m.reasons.join(';'))
+})
