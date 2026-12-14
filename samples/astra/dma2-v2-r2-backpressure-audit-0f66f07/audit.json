@@ -1,0 +1,151 @@
+{
+  "revision": "dma2v2-r2",
+  "top_module_id": "DMA2V2",
+  "external_w_channel_ports": [
+    {
+      "id": "m_w",
+      "direction": "out",
+      "kind": "data",
+      "width_bits": 145
+    }
+  ],
+  "any_external_ready_ports": [],
+  "aw_arbiter_ports": [
+    "i0",
+    "i1",
+    "v0",
+    "v1",
+    "hold",
+    "o",
+    "g0",
+    "g1",
+    "push",
+    "gch"
+  ],
+  "w_mux_ports": [
+    "i0",
+    "i1",
+    "v0",
+    "v1",
+    "sel",
+    "emp",
+    "o",
+    "a0",
+    "a1",
+    "wlast"
+  ],
+  "w_order_fifo_ports": [
+    "in",
+    "push",
+    "pop",
+    "out",
+    "full",
+    "empty"
+  ],
+  "relevant_top_nets": {
+    "awhold": {
+      "source": {
+        "instance_id": "w_ord",
+        "port_id": "full"
+      },
+      "sinks": [
+        {
+          "instance_id": "aw_arb",
+          "port_id": "hold"
+        }
+      ]
+    },
+    "awpush": {
+      "source": {
+        "instance_id": "aw_arb",
+        "port_id": "push"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_ord",
+          "port_id": "push"
+        }
+      ]
+    },
+    "wsel": {
+      "source": {
+        "instance_id": "w_ord",
+        "port_id": "out"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_mux",
+          "port_id": "sel"
+        }
+      ]
+    },
+    "wemp": {
+      "source": {
+        "instance_id": "w_ord",
+        "port_id": "empty"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_mux",
+          "port_id": "emp"
+        }
+      ]
+    },
+    "wlast": {
+      "source": {
+        "instance_id": "w_mux",
+        "port_id": "wlast"
+      },
+      "sinks": [
+        {
+          "instance_id": "w_ord",
+          "port_id": "pop"
+        }
+      ]
+    },
+    "wa0": {
+      "source": {
+        "instance_id": "w_mux",
+        "port_id": "a0"
+      },
+      "sinks": [
+        {
+          "instance_id": "ch0",
+          "port_id": "wacc"
+        }
+      ]
+    },
+    "wa1": {
+      "source": {
+        "instance_id": "w_mux",
+        "port_id": "a1"
+      },
+      "sinks": [
+        {
+          "instance_id": "ch1",
+          "port_id": "wacc"
+        }
+      ]
+    },
+    "m_w": {
+      "source": {
+        "instance_id": "w_mux",
+        "port_id": "o"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "m_w"
+        }
+      ]
+    }
+  },
+  "operation_scenarios": [
+    "Doorbell and descriptor fetch (ch0)",
+    "Copy one burst (ch0)",
+    "Completion and interrupt (ch0)"
+  ],
+  "operation_record_shape": "[net_id, prose_description] tuples",
+  "external_axi_ready_modelled": false,
+  "source_assumption": "Polarity: strobes, v, gnt, push, pop are active-high; full=1 means no space; empty=1 means no data; stall/hold=1 stops; busy=1 means busy. R and B are always accepted (space is reserved when the AR is issued); external AXI READY of m_* is not modelled (the memory accepts what is granted)."
+}
