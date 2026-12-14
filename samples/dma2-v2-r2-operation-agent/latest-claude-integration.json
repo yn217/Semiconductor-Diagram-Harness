@@ -16,5 +16,11 @@
   "failure": "direct SVG checker rejected candidate: page budget top.svg: 1330x1260 units -> 200.6x190 mm on 277x190 mm (fill 72%), smallest text 12 units \"doorbell, HEAD\" = 5.1 pt",
   "follow_on_calls": "validate and all five operation_overlay calls refused because no candidate was adopted",
   "no_checker_bypass": true,
-  "issue": "https://github.com/yn217/Semiconductor-Diagram-Harness/issues/49"
+  "issue": "https://github.com/yn217/Semiconductor-Diagram-Harness/issues/49",
+  "claude_standalone_checker": {
+    "command": "node scripts/check-direct-svg.mjs examples/dma2-v2-r2/direct/top.svg examples/dma2-v2-r2/circuit.json DMA2V2",
+    "result": "ERRORS: 0",
+    "explicit_not_checked": "visual quality (label/text overlap, readability)",
+    "limitation": "checks raw SVG font-size >= 12 units; does not calculate fit-to-page effective point size"
+  }
 }
