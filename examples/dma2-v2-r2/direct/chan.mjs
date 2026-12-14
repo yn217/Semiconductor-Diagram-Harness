@@ -82,14 +82,14 @@ function sheet(kind) {
   }
   // ===== right zone
   slimMux(c, { id: 'awmux', kind: 'mux', x: 1250, y: 325, h: 90, wide: 'L', wideP: [['i1', 18, 'in'], ['i0', 68, 'in']], narrowP: [['o', 43, 'out']], edgeP: [['sel', 15, 'top', 'in']], title: 'awmux', titleXY: [1265, 429, 'middle'] })
-  slimMux(c, { id: 'wmux', kind: 'mux', x: 1250, y: 530, h: 130, wide: 'L', wideP: [['i1', 12, 'in'], ['v1', 32, 'in'], ['i0', 90, 'in'], ['v0', 110, 'in']], narrowP: [['o', 40, 'out'], ['vo', 80, 'out']], edgeP: [['sel', 15, 'bottom', 'in']], title: 'wmux', titleXY: [1265, 522, 'middle'] })
+  slimMux(c, { id: 'wmux', kind: 'mux', x: 1230, y: 530, h: 130, wide: 'L', wideP: [['i1', 12, 'in'], ['v1', 32, 'in'], ['i0', 90, 'in'], ['v0', 110, 'in']], narrowP: [['o', 40, 'out'], ['vo', 80, 'out']], edgeP: [['sel', 15, 'bottom', 'in']], title: 'wmux', titleXY: [1245, 522, 'middle'] })
   ctl('awpri', 1090, 240, 110, 70, 'awpri', 'status|wins')
   ctl('awdec', 1090, 409, 114, 90, 'awdec', 'grant|source')
   ctl('wdec', 1175, 684, 150, 104, 'wdec', 'accept|source')
   if (F) {
     pin('awpri', 'vs', 'L', 22, 'in', 'f'); pin('awpri', 'vd', 'L', 46, 'in', 'f'); pin('awpri', 'v', 'R', 22, 'out', 'f'); pin('awpri', 'sel', 'R', 46, 'out', 'f')
     pin('awdec', 'advs', 'L', 22, 'out', 'f'); pin('awdec', 'advd', 'L', 62, 'out', 'f'); pin('awdec', 'sel', 'R', 22, 'in', 'f'); pin('awdec', 'gnt', 'R', 54, 'in', 'f')
-    pin('wdec', 'sel', 'L', 20, 'in', 'f'); pin('wdec', 'advs', 'L', 40, 'out', 'f'); pin('wdec', 'advd', 'L', 60, 'out', 'f'); pin('wdec', 'vo', 'T', 105, 'in', 'f'); pin('wdec', 'acc', 'B', 110, 'in', 'f')
+    pin('wdec', 'sel', 'L', 20, 'in', 'f'); pin('wdec', 'advs', 'L', 40, 'out', 'f'); pin('wdec', 'advd', 'L', 60, 'out', 'f'); pin('wdec', 'vo', 'T', 135, 'in', 'f'); pin('wdec', 'acc', 'B', 110, 'in', 'f')
   }
   // ---- module pins
   const T = (n, px, py, d) => c.pin('top', n, px, py, d)
@@ -125,10 +125,10 @@ function sheet(kind) {
     W('awsel', [[[x('awmux.sel'), y('awpri.sel')]], [[1216, y('awpri.sel')], [1216, y('awdec.sel')]]])
     W('awvo'); W('awgnt'); W('ags', [], [null, 0, 0, 'middle', [1063, y('awdec.advs') - 4]]); W('agd', [[[973, y('awdec.advd')], [973, y('wr.agn')]]])
     W('wvd'); W('wvs', [[[1029, y('ret.wbwv')], [1029, y('wmux.v1')]]])
-    W('wvo', [null, [[x('wdec.vo'), y('wmux.vo')]]])
+    W('wvo', [null, [[x('wdec.vo'), y('wmux.vo')]]], ['wvo', 0, 0, 'start', [x('wmux.vo') + 8, y('wmux.vo') - 6], true])
     W('wbsel', [[[1015, y('ret.wbsel')], [1015, 672], [x('wmux.sel'), 672]], [[1015, y('ret.wbsel')], [1015, y('wdec.sel')]]])
     W('wad', [[[987, y('wdec.advd')], [987, y('wr.wadv')]]]); W('was', [[[1001, y('wdec.advs')], [1001, y('ret.swadv')]]], [null, 0, 0, 'middle', [1100, y('wdec.advs') - 3]]); W('wacc', [], [null, 0, 0, 'end', [x('wdec.acc') - 7, FB - 12]])
-    for (const [p, n, d] of [['armux.o', 'ar', 'l'], ['awmux.o', 'aw', 'r'], ['wmux.o', 'w', 'r']]) c.stub(p, n, d)
+    for (const [p, n, d] of [['armux.o', 'ar', 'l'], ['awmux.o', 'aw', 'r'], ['wmux.o', 'w', 'r']]) c.stub(p, n, d, n === 'ar' ? undefined : false)
     for (const [p, n, d] of [['armux.i0', 'dar', 'r'], ['armux.i1', 'rar', 'r'], ['awmux.i0', 'daw', 'l'], ['awmux.i1', 'sa', 'l'], ['wmux.i0', 'dw', 'l'], ['wmux.i1', 'sw', 'l']]) c.stub(p, n, d, false)
     c.omit('tkv', 'ticket valid strobe of rtick/wtick/ord (3 sinks); travels with the three ticket buses on sheet 1')
     c.omit('bvn', 'beat valid of rob.beat into wr; travels with beat on sheet 1')

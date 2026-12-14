@@ -249,3 +249,13 @@ test('measure-direct-svg reports effective pt and page fill', async () => {
   assert.equal(m.effectivePt, 6.28); assert.ok(m.fittedPageFill > 0.9 && m.fittedPageFill < 1)
   assert.equal(measure(parseSheet('<svg width="1500" height="1000"><text x="1" y="2" font-size="12">a</text></svg>'), [554, 380]).effectivePt, 12.56)
 })
+
+test('wire running along a box outline is reported (only crossing at a pin is allowed)', () => {
+  const s = svg2().replace('200,170 230,170 230,60 315,60 315,110', '200,170 200,60 315,60 315,110')
+  const r = runIR2(s); assert.equal(r.code, 1); assert.match(r.out, /n3: wire runs along the outline of box A \(vertical edge\)/)
+  assert.equal(runIR2(svg2()).code, 0)
+})
+test('branch point of a multi-sink net on a symbol edge is reported', () => {
+  const s = svg2().replace('200,130 250,130 250,90 450,90 450,120 500,120', '200,130 300,130 300,60 450,60 450,120 500,120').replace('cx="250" cy="130"', 'cx="300" cy="130"')
+  const r = runIR2(s); assert.equal(r.code, 1); assert.match(r.out, /n1: branch point \(300,130\) lies on the outline of box X/)
+})
