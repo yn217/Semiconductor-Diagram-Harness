@@ -1,0 +1,1 @@
+Reuse the byte-identical saved L2C base and apply one authored read-hit/refill Operation IR trace without moving or rerouting the base.

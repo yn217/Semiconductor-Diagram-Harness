@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { runAgent } from '../harness/agent/loop.js'
 import { fixtureModel } from '../harness/agent/model.js'
 import { drawApply } from '../harness/draw/index.js'
+import { generate } from '../harness/run.js'
 
 const call = (name, input = {}) => ({ name, input })
 const fixture = (name) => JSON.parse(readFileSync('tests/fixtures/tiny/' + name, 'utf8'))
@@ -133,4 +134,43 @@ test('direct SVG Operation Overlay temporarily routes an omitted control Net fro
   assert.deepEqual(manifest.temporary_control_routes, ['c_sel'])
   assert.equal(manifest.temporary_control_route_count, 1)
   assert.equal(manifest.geometry_modified, false)
+})
+
+test('Agent Core adopts a byte-replayable standard base for frozen Operation IR overlays', () => {
+  const input = mkdtempSync(join(tmpdir(), 'frozen-base-agent-input-'))
+  cpSync('examples/cache/circuit.json', join(input, 'circuit.json'))
+  cpSync('examples/cache/placement.json', join(input, 'placement.json'))
+  const base = join(input, 'base-run')
+  assert.equal(generate(input, base), 'FAIL') // Rendered base; its unresolved quality gates must stay blocked.
+  writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'frozen-base-state', timebase: 'cycle', provenance: { kind: 'authored', scenario: 'fixture state render' }, events: [
+    { id: 'cache-request', time: 7, kind: 'lookup', instances: ['index'], signals: ['request'], resource_states: [{ instance: 'index', values: { request_valid: true }, status: 'ready', status_detail: 'request accepted' }], label: 'Lookup request' },
+  ] }))
+  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'cache', instances: { index: 'idx' }, nets: { request: 'requested' }, ports: {} }))
+  const turns = [
+    { tool_calls: [call('read_circuit', { module: 'cache' })] },
+    { tool_calls: [call('write_concept', { text: 'Adopt a saved and replay-verified base.' })] },
+    { tool_calls: [call('plan_patch', { candidate_id: 'frozen-base', reset: true, patch: { schema: 'layout-plan/0.1', circuit_revision: 'demo1', module: 'cache', candidate_id: 'frozen-base', restart: 'cold', strategy: 'adopt-frozen-base', blocks: {} } })] },
+    { tool_calls: [call('adopt_frozen_base', { candidate_dir: 'base-run', id: 'frozen-base' })] },
+    { tool_calls: [call('validate')] },
+    { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'frozen-operation', event_id: 'cache-request' })] },
+    { tool_calls: [call('finish', { summary: 'Frozen overlay generated; full base gates remain unresolved.' })] },
+  ]
+  const out = join(mkdtempSync(join(tmpdir(), 'frozen-base-agent-run-')), 'run')
+  const result = runAgent(input, out, { model: fixtureModel(turns), method: 'plan', maxSteps: 7 })
+  assert.equal(result.steps.find((s) => s.tool === 'adopt_frozen_base')?.tool_status, 'RENDERED')
+  const validation = result.steps.find((s) => s.tool === 'validate')
+  assert.equal(validation?.tool_status, 'OK')
+  assert.equal(validation?.verdict, 'BLOCKED')
+  const overlay = result.steps.find((s) => s.tool === 'operation_overlay')
+  assert.equal(overlay?.tool_status, 'OK')
+  const candidate = result.candidates[0].dir
+  assert.equal(readFileSync(join(candidate, 'diagram.svg'), 'utf8'), readFileSync(join(base, 'diagram.svg'), 'utf8'))
+  assert.equal(readFileSync(join(candidate, 'layout.json'), 'utf8'), readFileSync(join(base, 'layout.json'), 'utf8'))
+  const eventDir = join(candidate, 'operation-overlays', 'frozen-operation-cache-request')
+  const eventManifest = JSON.parse(readFileSync(join(eventDir, 'manifest.json'), 'utf8'))
+  assert.equal(eventManifest.geometry_modified, false)
+  assert.equal(eventManifest.placement_recomputed, false)
+  assert.equal(eventManifest.routing_recomputed, false)
+  assert.equal(JSON.parse(readFileSync(join(candidate, 'candidate-adoption.json'), 'utf8')).replay_verified, true)
+  assert.equal(result.verdict, 'BLOCKED')
 })

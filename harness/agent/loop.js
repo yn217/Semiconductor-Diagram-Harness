@@ -144,7 +144,7 @@ export function runAgent(circuitDir, out, opt = {}) {
         if (!gate.ok) result = { status: 'REFUSED', reason: gate.reason }
         else {
           result = registry.call(call.name, call.input, ctx)
-          if (call.name === 'plan_apply' || call.name === 'draw_apply' || call.name === 'adopt_candidate' || call.name === 'adopt_direct_svg') {
+          if (call.name === 'plan_apply' || call.name === 'draw_apply' || call.name === 'adopt_candidate' || call.name === 'adopt_frozen_base' || call.name === 'adopt_direct_svg') {
             if (result.status === 'RENDERED') {
               manifest.candidates.push({ id: result.candidate_id, dir: result.dir }); cands.push({ id: result.candidate_id, dir: result.dir, validation: result.validation ?? null, review: null, reviewFile: null })
               if (result.validation) task.enter('DIAGNOSE', {}) // checker errors: fix them (draw_patch) before any review

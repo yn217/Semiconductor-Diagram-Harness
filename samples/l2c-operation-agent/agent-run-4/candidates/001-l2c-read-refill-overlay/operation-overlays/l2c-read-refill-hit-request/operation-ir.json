@@ -1,0 +1,233 @@
+{
+  "schema_version": "0.2",
+  "id": "l2c-v1-read-and-refill-reference",
+  "circuit_revision": "L2C-1",
+  "circuit_hash": "74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3",
+  "module_id": "L2C",
+  "provenance": {
+    "kind": "authored",
+    "tool": "bounded-event-scenario",
+    "scenario": "single read hit plus bank-2 miss/refill path",
+    "version": "1",
+    "artifact_sha256": "f770f78a72ba75e372188286e65b9b39ffd41ee78e2cef932c369592958a1235"
+  },
+  "timebase": "cycle",
+  "events": [
+    {
+      "id": "hit-request",
+      "kind": "request",
+      "time": 1,
+      "instance_refs": [
+        "req0",
+        "issue"
+      ],
+      "net_refs": [
+        "in0",
+        "req0"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [],
+      "resource_states": [
+        {
+          "instance_ref": "issue",
+          "values": {
+            "selected_bank": 0
+          },
+          "status": "selected",
+          "status_detail": "bank 0"
+        }
+      ],
+      "label": "Client 0 request to bank 0"
+    },
+    {
+      "id": "hit-response",
+      "kind": "hit",
+      "time": 3,
+      "instance_refs": [
+        "b0",
+        "reply",
+        "out0"
+      ],
+      "net_refs": [
+        "rsp0",
+        "out0"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "hit-request"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "b0",
+          "values": {
+            "hit": true,
+            "miss": false
+          },
+          "status": "ready",
+          "status_detail": "read hit"
+        },
+        {
+          "instance_ref": "reply",
+          "values": {
+            "selected_client": 0
+          },
+          "status": "selected",
+          "status_detail": "client 0"
+        }
+      ],
+      "label": "Bank 0 hit response"
+    },
+    {
+      "id": "miss-request",
+      "kind": "request",
+      "time": 10,
+      "instance_refs": [
+        "req1",
+        "issue"
+      ],
+      "net_refs": [
+        "in1",
+        "req2"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [],
+      "resource_states": [
+        {
+          "instance_ref": "issue",
+          "values": {
+            "selected_bank": 2
+          },
+          "status": "selected",
+          "status_detail": "bank 2"
+        }
+      ],
+      "label": "Client 1 request to bank 2"
+    },
+    {
+      "id": "miss-command",
+      "kind": "miss",
+      "time": 12,
+      "instance_refs": [
+        "b2",
+        "mem",
+        "cmd"
+      ],
+      "net_refs": [
+        "cmd2",
+        "memory"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "miss-request"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "b2",
+          "values": {
+            "miss": true,
+            "hit": false,
+            "mshr_allocated": true
+          },
+          "status": "stall",
+          "status_detail": "waiting for refill"
+        },
+        {
+          "instance_ref": "mem",
+          "values": {
+            "selected_bank": 2
+          },
+          "status": "selected",
+          "status_detail": "bank 2 command"
+        }
+      ],
+      "label": "Bank 2 miss; issue memory command"
+    },
+    {
+      "id": "refill-arrival",
+      "kind": "refill",
+      "time": 24,
+      "instance_refs": [
+        "ret",
+        "fill",
+        "b2"
+      ],
+      "net_refs": [
+        "response",
+        "fill2"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "miss-command"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "ret",
+          "values": {
+            "occupancy": 1
+          },
+          "status": "ready",
+          "status_detail": "refill line received"
+        },
+        {
+          "instance_ref": "fill",
+          "values": {
+            "selected_bank": 2
+          },
+          "status": "selected",
+          "status_detail": "bank 2"
+        }
+      ],
+      "label": "Refill line routed to bank 2"
+    },
+    {
+      "id": "refill-response",
+      "kind": "response",
+      "time": 25,
+      "instance_refs": [
+        "b2",
+        "reply",
+        "out1"
+      ],
+      "net_refs": [
+        "rsp2",
+        "out1"
+      ],
+      "port_refs": [],
+      "control_net_refs": [],
+      "states": {},
+      "predecessors": [
+        "refill-arrival"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "b2",
+          "values": {
+            "miss": false,
+            "refill_complete": true
+          },
+          "status": "ready",
+          "status_detail": "MSHR completed"
+        },
+        {
+          "instance_ref": "reply",
+          "values": {
+            "selected_client": 1
+          },
+          "status": "selected",
+          "status_detail": "client 1"
+        }
+      ],
+      "label": "Bank 2 completes client 1 request"
+    }
+  ]
+}

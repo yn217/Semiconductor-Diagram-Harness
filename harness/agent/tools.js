@@ -9,7 +9,7 @@ import { measure } from '../measure.js'
 import { project, json } from '../model.js'
 import { analyze, compact } from '../analyze.js'
 import { compileOperationIR } from '../operation-ir.js'
-import { generateFrozenOverlay } from '../run.js'
+import { generateFrozenOverlay, replayFrozenBase } from '../run.js'
 import { generateFrozenDirectOverlay } from '../direct-overlay.js'
 import { applyPatch, newSpec, specSummary, expandRep } from '../draw/spec.js'
 import { drawApply, viewPng, schemaProblems } from '../draw/index.js'
@@ -172,6 +172,29 @@ export function createRegistry({ method = 'plan' } = {}) {
     c.validatedCandidateId = null
     return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: validation.status, placement_recomputed: false }
   }, 'EXECUTE', ['plan'])
+  reg('adopt_frozen_base', 'Adopt a saved standard-renderer base after byte-identical replay verification; full hard-gate validation remains explicitly unresolved. Use for immutable Operation IR overlays without placement or routing.', { required: ['candidate_dir', 'id'], properties: { candidate_dir: { type: 'string' }, id: { type: 'string' } } }, (i, c) => {
+    if (isAbsolute(i.candidate_dir)) throw new Error('candidate_dir must be relative to and inside the circuit input directory')
+    const inputRoot = realpathSync(c.circuitDir)
+    const source = realpathSync(resolve(inputRoot, i.candidate_dir))
+    const rel = relative(inputRoot, source)
+    if (!rel || rel === '..' || rel.startsWith('..' + sep)) throw new Error('candidate_dir must be relative to and inside the circuit input directory')
+    const inputHash = sha(json(readJson(join(c.circuitDir, 'circuit.json'))))
+    if (!existsSync(join(source, 'circuit.json')) || sha(json(readJson(join(source, 'circuit.json')))) !== inputHash) throw new Error('frozen base Circuit IR does not match the current circuit input')
+    for (const name of ['placement.json', 'layout.json', 'diagram.svg', 'preview.png'])
+      if (!existsSync(join(source, name))) throw new Error('frozen base is missing ' + name)
+    const replay = replayFrozenBase(source)
+    const id = safeId(i.id)
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(id)) throw new Error('candidate id must start with a letter and contain only letters, digits, _, - or .')
+    const out = join(c.runDir, 'candidates', String(++c.executions).padStart(3, '0') + '-' + id)
+    const nested = relative(source, resolve(out))
+    if (!nested.startsWith('..')) throw new Error('candidate output cannot be inside its source directory')
+    mkdirSync(join(c.runDir, 'candidates'), { recursive: true })
+    cpSync(source, out, { recursive: true, errorOnExist: true })
+    writeFileSync(join(out, 'candidate-adoption.json'), json({ schema_version: '0.1', id, source_dir: rel, circuit_sha256: inputHash, base_layout_sha256: sha(json(replay.layout)), base_diagram_sha256: sha(replay.diagram), replay_verified: true, placement_recomputed: false, hard_gate_validation: 'not_run' }))
+    c.current = { id, dir: out, status: 'RENDERED', method: 'frozen' }
+    c.validatedCandidateId = null
+    return { status: 'RENDERED', candidate_id: id, dir: out, validation_status: 'BLOCKED', replay_verified: true, placement_recomputed: false, routing_recomputed: false, unresolved: ['full hard-gate validation was not run on the imported base', 'base drawing requires independent visual review'] }
+  }, 'EXECUTE', ['plan'])
   reg('adopt_direct_svg', 'Import a Claude/direct-drawing SVG into the standard candidate flow without changing its geometry. The SVG must be inside the circuit input directory, carry data-net and data-inst/data-bbox IDs, and pass the standard direct SVG checker against the current Circuit IR. Supply its matching PNG preview.', { required: ['svg', 'png', 'id', 'module'], properties: { svg: { type: 'string' }, png: { type: 'string' }, id: { type: 'string' }, module: { type: 'string' } } }, (i, c) => {
     const inputRoot = realpathSync(c.circuitDir)
     const inputFile = (p) => {
@@ -213,6 +236,11 @@ export function createRegistry({ method = 'plan' } = {}) {
   reg('validate', 'Machine validation summary and preview hash of the current candidate.', { properties: {} }, (_, c) => {
     if (c.current?.status !== 'RENDERED') return { status: 'REFUSED', reason: 'no rendered candidate' }
     if (c.current.method === 'direct') { c.validatedCandidateId = c.current.id; return directValidation(c.current) }
+    if (c.current.method === 'frozen') {
+      const base = replayFrozenBase(c.current.dir)
+      c.validatedCandidateId = c.current.id
+      return { status: 'OK', candidate_id: c.current.id, validation_status: 'BLOCKED', must_fail: [], unresolved: ['full hard-gate validation was not run on this imported historical base', 'base drawing requires independent visual review'], replay_verified: true, base_layout_sha256: sha(json(base.layout)), base_diagram_sha256: sha(base.diagram), preview_sha256: existsSync(join(c.current.dir, 'preview.png')) ? sha(readFileSync(join(c.current.dir, 'preview.png'))) : null }
+    }
     const v = readJson(join(c.current.dir, 'validation.json'))
     c.validatedCandidateId = c.current.id
     const png = join(c.current.dir, 'preview.png')

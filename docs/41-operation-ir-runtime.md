@@ -57,6 +57,8 @@ After `validate` in an `agent` session, the Designer may call the `operation_ove
 
 For an already rendered run, `adopt_candidate` can seed the Agent Core execution. It accepts a relative candidate directory inside the circuit input tree only when the candidate's Circuit IR matches the current input and the saved geometry/render/validation files are present. It copies that run into the Agent Core output, where validation and overlays can run without plan execution, placement or visible-net rerouting. The NoC r2 fixture demonstrates this import path from the standard `agent` CLI. Repeated `operation_overlay` calls may use the same operation `id` to render multiple events from one cached Operation IR; the trace and binding file hashes must remain identical for that id.
 
+`adopt_frozen_base` imports a standard-renderer snapshot that has Circuit IR, placement, layout, SVG and PNG but no fresh full-harness validation result. It verifies a byte-identical SVG replay from the saved geometry, then permits `validate` and `operation_overlay` while keeping the candidate verdict `BLOCKED` with full hard gates explicitly unresolved. It never promotes a frozen snapshot to `PASS`. The L2C sample uses this route through Agent Core, with one Operation IR reused for a read hit and miss/refill path: [sample README](../samples/l2c-operation-agent/README.md). Its trace is authored and illustrative, not a simulator result.
+
 The direct-drawing frozen-overlay smoke test runs through Agent Core, including a data transfer and a state-only FIFO/Credit event, and checks that the base sheet SVG is byte-identical after both overlays:
 
 ```text

@@ -1,0 +1,280 @@
+{
+  "schema_version": "0.1",
+  "kind": "agent",
+  "method": "plan",
+  "circuit_dir": "samples/l2c-operation-agent",
+  "model": {
+    "name": "fixture",
+    "real_ai": false,
+    "reported": [],
+    "effort": "cli-default"
+  },
+  "real_ai": false,
+  "human_interventions": 0,
+  "budget": {
+    "max_iterations": 1,
+    "max_candidates": 6,
+    "time_ms": 900000,
+    "max_fixes_per_cause": 2
+  },
+  "limits": {
+    "max_model_calls": 20,
+    "time_ms": 900000
+  },
+  "model_calls": [
+    {
+      "n": 1,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 2,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 3,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 4,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 5,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 6,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 7,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 8,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 9,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 10,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 11,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    },
+    {
+      "n": 12,
+      "role": "designer",
+      "duration_ms": 0,
+      "tokens": "unknown",
+      "outcome": "ok"
+    }
+  ],
+  "errors": [],
+  "subagents": [],
+  "steps": [
+    {
+      "step": 1,
+      "state_before": "CONCEPT",
+      "tool": "read_circuit",
+      "state_after": "CONCEPT",
+      "input_sha256": "313eb46ee4fb1209513b7ef0d8f88b2987ffb9495d3363f62b5767b7fb8567ea",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 2,
+      "state_before": "CONCEPT",
+      "tool": "read_understanding",
+      "state_after": "CONCEPT",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "NOT_AVAILABLE",
+      "reason": "no understanding.md in samples/l2c-operation-agent",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 3,
+      "state_before": "CONCEPT",
+      "tool": "write_concept",
+      "state_after": "CONCEPT",
+      "input_sha256": "b8a3a7646313ac89b292f0d8d3cc494b3c68570249382db705df709f1761f1c4",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 4,
+      "state_before": "CONCEPT",
+      "tool": "plan_patch",
+      "state_after": "PLAN",
+      "input_sha256": "50ac77686a3d8d70c0d3b472c039389103a4f55ded6d6eb17129208fd0503634",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    },
+    {
+      "step": 5,
+      "state_before": "PLAN",
+      "tool": "adopt_frozen_base",
+      "state_after": "EXECUTE",
+      "input_sha256": "d7af56e360de5c10fb4ba6843ce7603636b16b274f7775b5688e39584ed9ab31",
+      "tool_status": "RENDERED",
+      "candidate_id": "l2c-read-refill-overlay",
+      "verdict": "BLOCKED"
+    },
+    {
+      "step": 6,
+      "state_before": "EXECUTE",
+      "tool": "validate",
+      "state_after": "REVIEW",
+      "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "tool_status": "OK",
+      "candidate_id": "l2c-read-refill-overlay",
+      "verdict": "BLOCKED"
+    },
+    {
+      "step": 7,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "81aea5651c4327a355cd7edc95cc2e5e3cd9df9a05b6651954ed4642af30d443",
+      "tool_status": "OK",
+      "candidate_id": "l2c-read-refill-overlay",
+      "verdict": null
+    },
+    {
+      "step": 8,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "486ed15424eb8732ca66cc993006be99455d459c8a3c17ca4f8d41a13f7bc605",
+      "tool_status": "OK",
+      "candidate_id": "l2c-read-refill-overlay",
+      "verdict": null
+    },
+    {
+      "step": 9,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "54b90b292cc1cdf4f50c0ec5d7572ffd07f1a3ca73f532f5d2d1fb6dcd5f868b",
+      "tool_status": "OK",
+      "candidate_id": "l2c-read-refill-overlay",
+      "verdict": null
+    },
+    {
+      "step": 10,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "6b313caf9eba03e07383c55f683622610fff8e317783de1d43f5cbe151136786",
+      "tool_status": "OK",
+      "candidate_id": "l2c-read-refill-overlay",
+      "verdict": null
+    },
+    {
+      "step": 11,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "0c06b5d5cd653916701a40144f55a7de5301a542e955cd49f63e6f40ac71c1c8",
+      "tool_status": "OK",
+      "candidate_id": "l2c-read-refill-overlay",
+      "verdict": null
+    },
+    {
+      "step": 12,
+      "state_before": "REVIEW",
+      "tool": "operation_overlay",
+      "state_after": "REVIEW",
+      "input_sha256": "0631ad3b8cdc103506b59616eb63a7beb89a6ab5b3db256c646beda634663853",
+      "tool_status": "OK",
+      "candidate_id": "l2c-read-refill-overlay",
+      "verdict": null
+    },
+    {
+      "step": 13,
+      "state_before": "REVIEW",
+      "tool": "finish",
+      "state_after": "DIAGNOSE",
+      "input_sha256": "fbe4aef82a347a258bf437bc2f380b807bca210d299fcd21b68186148b5dc8fa",
+      "tool_status": "OK",
+      "candidate_id": null,
+      "verdict": null
+    }
+  ],
+  "candidates": [
+    {
+      "id": "l2c-read-refill-overlay",
+      "dir": "samples\\l2c-operation-agent\\agent-run-4\\candidates\\001-l2c-read-refill-overlay"
+    }
+  ],
+  "verdict": "BLOCKED",
+  "reasons": [
+    "independent review NOT_CHECKED (no independent review supplied)",
+    "model from fixture (not an AI result)"
+  ],
+  "task": {
+    "lastCause": null,
+    "state": "BLOCKED",
+    "iterations": 1,
+    "candidates": [
+      "l2c-read-refill-overlay"
+    ],
+    "fixes": {},
+    "elapsed_ms": 14082,
+    "budget": {
+      "max_iterations": 1,
+      "max_candidates": 6,
+      "time_ms": 900000,
+      "max_fixes_per_cause": 2
+    }
+  },
+  "tool_calls": 13,
+  "duration_ms": 14080,
+  "best_candidate": "l2c-read-refill-overlay",
+  "independent_review": {
+    "status": "NOT_CHECKED",
+    "reason": "no independent review supplied"
+  },
+  "final_state": "BLOCKED"
+}
