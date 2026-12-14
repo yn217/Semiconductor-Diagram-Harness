@@ -83,6 +83,14 @@ PR #15の`understanding.md`は「r2節がr1本文より優先」と明記する�
 6. **Renderer/Overlay:** r2 understandingはcontrol netsを重要な情報としつつ「図では隠せる」としている。レビューではoperation Overlayがhidden control netsを参照できず、data pathからcredit/grantを追えない課題が報告される。非表示wireと配置・operation意味の消失を区別する契約が不足。
 7. **Quality gate:** PNG readback questionsはport/net tracingを検査するが、VC allocation/state hold/credit causalityの理解を評価しない。生成図の視認性、回路semantic correctness、動作意味は別判定にすべき。
 
+### PR #15 のplacement情報経路をソースで追跡
+
+対象はPR #15の現head `0f66f0763101ee199330cd49f62bf0daeebfc707`。`harness/model.js:10`の`visible()`は`data`、`address`、`bundle`だけを可視Netとする。`harness/placer.js:23`の`edgesOf()`がこの述語で配置グラフを作るため、そこから外れるcontrol Netは一般のlayered placementの辺にならない。`placer.js:429-430`の`connected`/`isolated`もこの辺集合から作られ、control Netしか持たないInstanceは孤立扱いになる。さらにgroup内では`placer.js:477-482`がcontrol-only memberを枠内に残す一方、内部配置の`inner`辺も可視辺のみである。これにより、そうした資源は制御対象との接続・近接を配置へ伝えられず、宣言順等に依存した位置になり得る。
+
+例外的に`harness/xbar.js`は全Netを使って配列とhubの構造を認識するが、コメントどおり幾何と配線は可視Netだけを使い、データハブ以外の制御hubを上側へ積む。したがって「制御接続が完全に失われる」ではなく、**一部テンプレートの構造分類には使うが、通常のplacement辺・描画経路には使わない**が正確な判定である。制御線を描かずに意味的近接を保つ独立制約の入力は、確認した経路には存在しない。
+
+これはNoC図でAllocator/Registerが関係する回路から離れて見えることに対する、実装上の根拠を示す。ただし添付PNGに対応する`layout.json`/candidate manifestがなく、当該画像がどのtemplate/candidateを選んだかは不明であるため、このコード経路だけを当該PNGの唯一の原因とは断定しない。AIの回路理解ができていたかという問いも別で、保存済みAI runは候補生成前にBLOCKEDだった。従って、確認できた因果は「placementが制御依存を一般に最適化していない」であり、「理解済みのAI構想をExecutorが壊した」までは証明できない。
+
 ### Real-AIの作図構想と独立照合
 
 保存済みの `samples/agent-runs/noc5-v2-r2-run1` と `run2` を、添付PNGから独立して確認した。両runとも実モデル呼出しを含むが、添付PNGの生成元ではない。
