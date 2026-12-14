@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -287,4 +287,15 @@ test('colour meaning follows the interface declared in the sheet legend; real co
   assert.ok(!/colour meaning/.test(runX([sh('#1f5fa8', '#2a8a4a')])))   // two interfaces, two colours, both data nets: no longer "colour stands for several paths"
   assert.match(runX([sh('#1f5fa8', '#1f5fa8')]), /colour meaning: colour #1f5fa8 stands for several paths/) // two interfaces share a colour
   assert.match(runX([sh('#1f5fa8', '#2a8a4a'), sh('#c0392b', '#2a8a4a')]), /colour meaning: path "iface-rq" is drawn in several colours/) // same interface, two colours over the set
+})
+
+test('real L2C bank.svg + admission.svg (legend-declared interface colours, data-notation v1): colour meaning and legend checks pass; a real contradiction still fails', () => {
+  const D = 'examples/l2c-v2-r4/'
+  const bank = readFileSync(D + 'direct/bank.svg', 'utf8'), adm = readFileSync(D + 'direct/admission.svg', 'utf8')
+  const go = (b) => { const p = join(dir, 'bank-' + k++ + '.svg'); writeFileSync(p, b); const r = spawnSync(process.execPath, [SCRIPT, p + ',' + D + 'direct/admission.svg', D + 'circuit.json', 'Bank2'], { encoding: 'utf8' }); return r.stdout + r.stderr }
+  assert.match(go(bank), /ERRORS: 0/)
+  // one request-interface net drawn in the response colour: the interface is now drawn in two colours and two interfaces share one
+  const bad = bank.replace(/(<g data-net="bk_req"[^>]*data-niface="rq"[^>]*>\s*<polyline[^>]*stroke=")#1f5fa8/, '$1#2a8a4a')
+  assert.notEqual(bad, bank)
+  assert.match(go(bad), /colour meaning: path "iface-rq" is drawn in several colours|colour #2a8a4a stands for several paths/)
 })

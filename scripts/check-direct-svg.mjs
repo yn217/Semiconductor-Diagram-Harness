@@ -355,10 +355,12 @@ const sheetInfo = sheets.map(s => ({ ...s, ...checkSheet(s.S, s.name) }))
 // ---- page budget, legend and colour meaning (style scan of the raw SVG; generic)
 function styleScan(svg) {
   const root = (svg.match(/<svg[^>]*>/) || [''])[0], ra = attrs(root)
-  const R = { W: +ra.width, H: +ra.height, minFs: Infinity, minText: '', fills: new Set(), paths: {}, dashed: false, wide: false, stub: false, legend: null }
+  const R = { W: +ra.width, H: +ra.height, minFs: Infinity, minText: '', fills: new Set(), paths: {}, dashed: false, wide: false, stub: false, legend: null, ifaceDecl: new Set() }
   if (!(R.W > 0 && R.H > 0)) { const vb = (ra.viewBox || '').split(/[ ,]+/).map(Number); R.W = vb[2]; R.H = vb[3] }
   for (const m of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) { const a = attrs(m[1]), fs = +(a['font-size'] || 16); if (m[2].trim() && fs < R.minFs) { R.minFs = fs; R.minText = m[2].trim().slice(0, 30) } }
-  const ifaceDecl = new Set([...svg.matchAll(/<g data-legend-iface="([^"]+)"/g)].map(m => m[1]))
+  // notation legend (data-legend-role / data-legend-iface lines) also declares dashed and wide strokes
+  for (const m of svg.matchAll(/<g data-legend-(?:role|iface)="[^"]*"[^>]*><line ([^>]*)\/>/g)) { const a = attrs(m[1]); if (a['stroke-dasharray']) R.noteDash = true; if (+a['stroke-width'] >= 3) R.noteWide = true }
+  const ifaceDecl = R.ifaceDecl = new Set([...svg.matchAll(/<g data-legend-iface="([^"]+)"/g)].map(m => m[1]))
   for (const m of svg.matchAll(/<g data-net="[^"]*"([^>]*)>([\s\S]*?)<\/g>/g)) {
     const a = attrs(m[1]), pl = (m[2].match(/<polyline\b[^>]*>/) || [''])[0], pa = attrs(pl)
     // meaning of a colour: explicit path, else the interface declared in the sheet's legend, else (undeclared) the net kind
@@ -400,12 +402,12 @@ for (const { name, R } of allStyles) {
     if (!cols) E(`legend path "${e['data-path']}" has no net drawn on this sheet`)
     else if (!cols.has((e['data-stroke'] || '').toLowerCase())) E(`legend says path "${e['data-path']}" is ${e['data-stroke']} but its nets are drawn ${[...cols].join('/')}`)
   }
-  const lp = new Set(ent('path').map(e => e['data-path']))
+  const lp = new Set([...ent('path').map(e => e['data-path']), ...[...R.ifaceDecl].map(i => 'iface-' + i)]) // an interface declared in the notation legend (data-legend-iface) is a legend entry for its path
   for (const p of Object.keys(R.paths)) if (!lp.has(p)) E(`nets of path "${p}" are drawn (${[...R.paths[p]].join('/')}) but have no legend entry`)
   for (const [k, used, what] of [['dash', R.dashed, 'dashed wire'], ['wide', R.wide, 'wide (bus) wire'], ['stub', R.stub, 'stub']]) {
-    const has = ent(k).length > 0
+    const has = ent(k).length > 0, hasNote = has || (k === 'dash' && R.noteDash) || (k === 'wide' && R.noteWide)
     if (has && !used) E(`legend has an entry for ${what} but none is drawn on this sheet`)
-    if (!has && used) E(`${what} is drawn but has no legend entry`)
+    if (!hasNote && used) E(`${what} is drawn but has no legend entry`)
   }
 }
 { // colour meaning: path -> colour one to one over this set and the --colour-with sheets

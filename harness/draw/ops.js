@@ -45,6 +45,7 @@ export function expandPinlists(lists, { blocks, IR, posOf, issue, listed, onPin 
         else if (it?.rest) { for (const q of (IR.insts[inst]?.ports ?? [])) if (!listed.has(inst + '.' + q.id) && !items.flat().includes(q.id)) push(g, q.id) }
         if (g.length) groups.push(g)
       }
+      if (L.reverse) for (const g of groups) g.reverse()   // reverse the order inside each group (rotated ribbons keep their lane order)
       const keys = groups.flat()
       if (!keys.length) { issue('pins', [L.id], `pinlist ${tag}: no ports resolved (ports: names, [group], {to:"inst"}, {rest:true})`, { fix: 'pins' }); continue }
       const horiz = L.side === 'L' || L.side === 'R'            // pins run along y
