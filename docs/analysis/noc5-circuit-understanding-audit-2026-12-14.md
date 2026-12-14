@@ -1,0 +1,90 @@
+# NoC5 v2-r2 回路理解・作図反映監査
+
+日付: 2026-12-14  
+対象: PR #15 head `f956f409599e3a92c3ce2277abfef2a6a12e9a66` の `examples/noc5-v2-r2`。添付図と同じNoC5 familyを調査したが、添付画像そのものとPNG/IR/runの一対一対応は特定できていない。  
+状態: **回路の意図は理解資料とCircuit IRから相当部分を説明できる。一方、対象RTLとの一致は未検証で、生成AIが理解を作図に反映した証拠は不足。**
+
+## 結論
+
+「AIは回路を理解していない」と画像だけからは断定できない。PR #15には、Circuit IR生成前に書かれた`understanding.md`があり、BW/RC/VA/SA/ST/LT、VC状態、Credit、Select/Grant、同時転送を説明している。独立回路レビューもr2のモジュール・Netを追跡し、複数シナリオを検証した。
+
+ただし、理解資料の一部は一般文献をNoC5固有の事実に使っており、設計者の選択・推定・未確認項目が混在する。実行ハーネスには独立したCircuit Understanding Gateがなく、実モデルrunはCircuit IR/understandingを読んだ後もCONCEPT段階に留まり、候補図を作れずBLOCKED。したがって、証拠が示す主な欠陥は **意味理解の有無よりも、根拠・仮定・Unknownを独立検証し、承認済み理解をView/Planへ引き渡す工程がないこと**である。
+
+添付図は実行run・commit・回路IRに結び付いていないため、どの中間工程が当該画像を生んだかは未確定。画像上の孤立配置はView/配置の問題を示すが、作図AIが理解できなかったことの証明ではない。
+
+## 監査した証拠と限界
+
+| 対象 | 確認事項 | 限界 |
+|---|---|---|
+| `specs/noc5-v2-r2.md` | 5 port、2 VC、深さ4、64-bit flit、単一flitでなくhead/body/tailを含むrouter契約、r2追加 | 仮想仕様。実設計RTLではない |
+| `examples/noc5-v2-r2/understanding.md` | IR生成前の回路説明、T1–T6 trace、source分類、Unknown/guess | 著者自身の理解記録。独立Gate通過ではない。r1記述がr2で上書きされず一部残存 |
+| `examples/noc5-v2-r2/circuit.json` | NOC5 24 instance/122 net、InputUnit 18/42、OutputUnit 5/10、VcAlloc 20/70、SwAlloc 20/70。接続と端点 | 抽象IR。実RTLとの等価性は示さない |
+| `docs/circuit-review-r2-axi-noc5.md` | 独立レビュー担当が各moduleの端点・幅と動作traceを照合。NOC-1..9等を分類 | 文書に記録された静的IRレビュー。RTL simulation/formalではない |
+| `examples/noc5-v2-r2/readback.json` | 図だけからNet ID/幅/方向を答える画像読解質問 | 回路意味・状態遷移の独立審査ではない |
+| `samples/agent-runs/noc5-v2-r2-run1`, `run2` | 実AI call、状態遷移、plan/reject、時間・回数制限のmanifest/log | どちらも最終候補なし。図の品質比較には使えない |
+| `docs/agent-core-status.md`, Issue #38 | CSC-001..009は未接続、意味理解artifact/source-map/独立review/hash gate不足 | 状況記録はPR #15のコード監査。未実装をPASSと読まない |
+| 添付PNG | ユーザーが示した現在図 | 生成commit・回路revision・SVG・実行ログ未特定。画像だけでIR照合不可 |
+
+PR #15の`understanding.md`は「r2節がr1本文より優先」と明記するが、r1記述（旧count、未配線とした端子、以前のsource状態）が先頭に残る。これは読者・後段AIに古い理解を混入させる文書品質上の問題。
+
+## 25項目チェック
+
+区分: **Spec/IR** = 仮想設計契約またはIRで確認、**Review** = 独立したIR trace、**Unknown** = 根拠不足。一般的なNoC知識は設計固有の証拠として扱わない。
+
+| # | 問い | 回答・判定 | 主な根拠 |
+|---:|---|---|---|
+| 1 | Flitは入力から出力までどこを通るか | **Spec/IR/Review:** RX valid/FF → VC decode/demux → VC FIFO → headのRC → per-VC state → VA → SA → `str` flit registerとSelect/Grant register → 5×5 crossbar → OutputUnit/TX FF → TX。Body/Tailは保持したroute/VCを再利用する契約。 | `understanding.md` §2、§2a T1/T2。independent review NOC-1..5 |
+| 2 | Virtual Channelの目的 | **Spec:** 物理port内で独立した論理buffer/state/creditを持たせ、異なるpacketが同一リンクを共有できる契約。特定trafficでのデッドロック回避保証は別途必要。 | `understanding.md` [S1,S4] + `specs/noc5-v2-r2.md`; applicability is not RTL-verified |
+| 3 | VC FIFOの位置 | **IR/Review:** 各InputUnit内にVCごとのFIFO `q0/q1`。5 input × 2 VC、4 flit × 64 bit。 | `circuit.json`, `understanding.md` IR cross-check |
+| 4 | Route Computationの入力と結果 | **Spec/IR:** head flit destinationとrouter coordinateを比較しXY順に出力portを選ぶ。RC enable/stateはInputUnitにある。 | `understanding.md` T1, `circuit-review-r2-axi-noc5.md` NOC trace |
+| 5 | Router coordinateはどこで使うか | **IR/Review:** `coord_in` → `coord` → 各InputUnitのRC比較入力。8-bit strapはこのfixtureの設計選択。方向軸の物理座標向きは未規定。 | `readback.json`、understanding §2a、circuit review |
+| 6 | VAとSAの違い | **Spec/Review:** VAはhead/packetが出力VCを確保する段階、SAは毎flitが出力crossbar/link転送機会を得る段階。両者は別々のseparable allocatorとしてIRにある。 | `specs/noc5-v2-r2.md`; `circuit-review-r2-axi-noc5.md` NOC-2, NOC-3 |
+| 7 | VAはpacket単位かflit単位か | **Spec:** packet/headに対する出力VC予約。単一flitだけの旧fixtureとは異なり、r2はhead/body/tailのstate/holdをモデル化。 | `specs/noc5-v2-r2.md`; understanding §2 |
+| 8 | SAは何を選択するか | **Spec/IR:** input-side stageが各inputからVC/requestを選び、output-side stageが各outputへの競合を調停。許可に必要なoutput VC creditも確認する。 | `understanding.md` §2 / IR cross-check; circuit review NOC-3 |
+| 9 | 同一outputへ複数要求が来た場合 | **Review:** output-side arbiterがwinnerを一つ選び、他requestはgrant/popなしで保持。RR pointer stateをIRで追跡。 | `understanding.md` T4; independent review NOC-7 |
+| 10 | 異なるoutputへ並列転送できるか | **Spec:** 別input/outputを使う最大5 transfer/cycleを許す。共通inputまたはoutput競合は同時grantできない。 | `specs/noc5-v2-r2.md`; understanding parallel section |
+| 11 | Credit管理単位 | **Spec/IR:** output portごとに2 VC分のcounter。値域0..4、3-bit相当。各VCを独立に数える。 | `understanding.md` IR cross-check `cred/cnt*`; `readback.json` |
+| 12 | Credit=0でどこが止まるか | **Spec/Review:** 該当output VCのSA許可が止まり、そのrequestのpop/TXを止める。別output/VCへは波及しない設計意図。 | `understanding.md` T3/T4、Review NOC-3 |
+| 13 | Credit Returnの経路 | **IR/Review:** InputUnitのpopに伴うcreditが`cout`から隣接routerへ戻る。受信routerでは`cin`→OutputUnit counter increment。これに対し送出側counter decrementはSA grant時。 | `understanding.md` T3、`readback.json`, Review |
+| 14 | Crossbar Select Regの入出力 | **IR/Review:** SAのoutput-select (`xsel*`)が方向別` sxr*`に登録され、次段でcrossbar `s*`へ入る。1 input選択の5-bit表示。 | `readback.json`; independent review NOC-5 |
+| 15 | Grant Regの入出力 | **IR/Review:** SA grantが`gvr*`へ登録され、OutputUnit `grant`に渡る。TX valid/credit state updateとの結合はNet traceで確認するが、実RTLのFF/enableはない。 | `readback.json`; independent review NOC-5 |
+| 16 | Select/Grant Regがなぜ必要か | **Spec/IR:** SA決定からST/TXへ進む間、flit・crossbar select・output grantを同じ転送に対応させるパイプライン境界。具体的なタイミング保証はfixture契約。 | `specs/noc5-v2-r2.md`; Review NOC-5 |
+| 17 | SA/ST境界はどこか | **Spec/IR:** `str`がflit、方向別`sxr*` select、`gvr*` grantを保持し、次cycleのST crossbarへ渡す。 | `understanding.md` T1 §2a, Review NOC-5 |
+| 18 | Flit/Selectのcycle整合はどう保証されるか | **IR/Review:** 同段のSA decisionからflit/select/grantを並行registerするモデル。独立reviewはconnectionを確認したが、RTL edge semanticsや実時間simは未確認。 | `understanding.md` T1; `specs/noc5-v2-r2.md` |
+| 19 | Head/Body/Tailで制御はどう変わるか | **Spec:** HeadでRC/VA、Body/Tailはheld contextを再利用しSA/STを通る。Tail後にoutput VC reservationをreleaseしinput VCをidleへ戻す。 | `understanding.md` §2, T2; source classification [S1] |
+| 20 | Output VC割当てはいつ解除か | **Spec/Review:** Tail flit処理後。 | `understanding.md` T2; cited router paper in §2b; IR tail/free nets |
+| 21 | Input FIFO read pointerはいつ更新か | **IR/Review:** FIFO pop信号はSA grant時だけ有効になる。内部pointerの具体的なFF更新回路・edgeはFIFO abstractionの外で**Unknown**。 | `specs/noc5-v2-r2.md`; `circuit-review-r2-axi-noc5.md` NOC-1/5 |
+| 22 | Backpressure時にどの状態を保持するか | **一部Spec:** grantなしのFIFOはpopせず、head/VC contextと要求が保持され、ST/TX launchしない。すべての物理FFのhold/enable実装は**Unknown**。 | `understanding.md` T3/T4; `specs/noc5-v2-r2.md` |
+| 23 | Deadlock回避の設計 | **Unknown:** XY routing/2VCを定義するが、traffic assumptions、routing theorem、escape VC/proofをこのfixtureは提供しない。一般論からdeadlock-freeと宣言しない。 | `understanding.md` §5 assumptions/unknowns; no RTL/formal proof |
+| 24 | 実Instanceと機能Groupの違い | **IR:** VcAlloc, SwAlloc, InputUnit, OutputUnit, crossbar/register/FIFOはfixture内の回路資源/階層instance。5方向の反復や図の機能Groupはそれらを説明するView groupingであり、論理接続の削除ではない。 | `circuit.json`, `understanding.md` IR cross-check |
+| 25 | 説明に必要な図の種類 | **監査提案:** architecture overview、InputUnit/VC state詳細、VA/SA allocation、OutputUnit/Credit、crossbar/register pipeline、credit/backpressure、operation viewを同一IRから別Viewとして作る。図数は利用目的で固定しない。 | `understanding.md` §4–5と添付の不足。提案であり確認済み仕様ではない |
+
+## ハーネス段階ごとの診断
+
+1. **回路理解資料:** 存在する。r2 understandingはIR前に書かれ、source claim・自己推論・Unknownを区別しようとしている。ただし一般文献から採った挙動、fixture固有の設計選択、RTL確認済みの事実が同じ資料内に同居する。source locatorが各instance/netへ完全に結び付いていない。
+2. **Circuit Understanding Gate:** **未完成。** PR #15 `docs/agent-core-status.md`は、`inspect()`を構造検査、Hard Gateを図の接続再構成と分類。CSC-001..009はコードから呼ばれずNOT_CHECKED。understanding/source-map/circuit-review artifact、独立circuit reviewer、approved IR hash gate、負例検査がないと記録。Issue #38はOPEN。
+3. **Agent task flow:** `read_understanding` toolは存在しrun logで呼び出されるが、agent statusにはTask state `UNDERSTAND`/`VERIFY_CIRCUIT`がなく、INGEST/MODEL/IR_CHECK/REVIEW等の固定処理とCONCEPT/PLAN側の作図ループがある。understandingを読んだ事実は独立審査・承認とは異なる。
+4. **実モデルログ:** run1は20分枠内で240秒call timeoutによりBLOCKED。run2は40分枠・mediumで7.5分後に12/12 call上限、2 planが境界ID/Group overlapでREJECTED、候補図0。ログで主に見える出力は概念/座標plan修正で、回路理解レビューを通過した記録ではない。どちらも添付PNGの生成runではない。
+5. **View/配置:** 添付図は制御・状態資源とデータパスの関係が薄く見え、Select/Grant register群も機能ごとに結び付いていない。設計説明ではそれらを各port方向のcrossbar select/grantとSA→ST境界に結び付ける。しかし添付画像とrunが同定されていないため、AI conceptが正しかったのにplan/engineで崩れたのか、plan以前に誤解があったのかは未判定。
+6. **Renderer/Overlay:** r2 understandingはcontrol netsを重要な情報としつつ「図では隠せる」としている。レビューではoperation Overlayがhidden control netsを参照できず、data pathからcredit/grantを追えない課題が報告される。非表示wireと配置・operation意味の消失を区別する契約が不足。
+7. **Quality gate:** PNG readback questionsはport/net tracingを検査するが、VC allocation/state hold/credit causalityの理解を評価しない。生成図の視認性、回路semantic correctness、動作意味は別判定にすべき。
+
+## 根本原因の評価
+
+- **回路知識がない:** 現時点では断定できない。understanding.mdは相当詳細だが自己生成物であり、審査済み理解証拠ではない。
+- **IRが不十分:** 主要資源・Net・width・階層はr2で充実し独立review済み。ただしbehavioral assumptionsと実RTLの結び付きがないため、実設計の証拠として不十分。
+- **理解結果がViewへ届かない:** 強い証拠あり。10個の方向別select/grant registerとallocator/control依存を、各port/path/SA→ST関係の中で見せるのではなく縦積み・孤立させている図があり、control netsはViewで非表示。`read_understanding`があってもplanに必須semantic constraintsを渡す/検査するGateが確認できない。
+- **配置/Rendererだけが原因:** 未確定。添付画像のrun provenanceと中間planがない。従って位置調整のみの修正を着手する根拠は不足。
+
+## 既存成果を使う改善境界
+
+- **Codex評価:** understandingの各claimを`[source/spec/RTL/model/assumption] + source locator + resource/net/state ID + confidence`へ対応付け、各Unknownを保つ。回路理解reviewは生成AIの`understanding.md`をそのまま読まず、原資料から独立回答する。
+- **Claude実装候補:** #38 CSC-001..009と既存Agent Coreを再利用。独立understanding reviewとsource map、Circuit IR hash approvalをPLAN前のGateへ接続する。新規IR群の追加やEngine書換えは、既存契約調査・小PoC・#48境界合意前に始めない。
+- **View契約:** 制御線を非表示にしても、座標/近接/機能Group/動作因果のsemantic dependencyは配置入力から残す。Select/Grant registerはcrossbar port/SA outputと対応付ける。Group表示・省略は別Viewに保持しNet/Instance IDの対応を失わない。
+- **添付画像再評価:** 次の比較前にPNG/SVG、IR、View、Layout、commit、run ID/hashを同定する。QFR-002/003/009の同一入力比較、目標案とユーザー承認を経る。
+
+## 再現・作業範囲
+
+PR #15 run commandは`docs/agent-core-status.md`記載の `node harness/cli.js agent examples/noc5-v2-r2 samples/agent-runs/noc5-v2-r2-run1 --model command --reviewer command --max 2 --max-calls 12 --time-ms 1200000`。run2も同資料と保存manifestに記録。保存されたrun1/2、understanding/readback、independent review、Circuit IRを読み合わせた。今回、新たな図生成・全テスト・RTL simulationは行っていない。run1/2はBLOCKEDであり、添付画像の再現は未確認。
+
+関連資料: PR #15 `docs/agent-core-status.md`, `docs/circuit-review-r2-axi-noc5.md`, `examples/noc5-v2-r2/understanding.md`, `readback.json`, `specs/noc5-v2-r2.md`; #38 Circuit Understanding Gate; QFR-007/008/009.
