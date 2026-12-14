@@ -9,4 +9,3 @@ These files are evidence for `docs/analysis/flowchart-root-cause.md`.
 - `C-plan-*-result.json` and `C-plan-*-diagnostic.svg`: exact rejection reasons. They are failed candidates, not diagrams.
 
 Input commit: `0f66f0763101ee199330cd49f62bf0daeebfc707`. Source `circuit.json` and generated A `circuit.json` are semantically equal after JSON parsing; their serialized-byte hashes differ because generation normalizes serialization. `plan-apply` hashes the source file bytes directly.
-
