@@ -121,3 +121,5 @@ NoC5 v2-r2 のCredit図では、問い C1 を「EastのCreditが不足すると�
 [比較図6枚と独立読解結果](analysis/representation-trial/README.md) を追加。FIFO先頭と最終ビートの関係は両方式で読めた。L2C2とNoC5では停止条件の図中表現が不足するため、既存案を制御図として採用しない。
 
 [脚注を除いたC案の再読解](analysis/representation-trial/README.md#c案の再読解) では、条件を対象の接続に添え、L2C2では外部端点を補うことで、L2C2とNoC5の対象質問を画像だけから正答できた。局所ラベルと外部端点を制御図の設計基準候補にする。
+
+[資源を一度だけ描いたD案](analysis/representation-trial/README.md#d案資源を一度ずつ表示) でも、3回路の対象質問を独立レビュアーが脚注なしで正答した。番号付き配線参照は端点方向と一意な対応を表示する場合に候補とし、全体図での優劣は未確定。

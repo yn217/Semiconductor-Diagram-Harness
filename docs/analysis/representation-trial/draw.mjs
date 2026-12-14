@@ -31,12 +31,26 @@ const cVariants = {
  ], facts: [] },
 }
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;')
-for (const [name,original] of Object.entries(drawings)) for (const mode of cVariants[name] ? ['a','b','c'] : ['a','b']) {
-  const d = mode === 'c' ? cVariants[name] : original
+for (const [name,original] of Object.entries(drawings)) for (const mode of cVariants[name] ? ['a','b','c','d'] : ['a','b','d']) {
+  const d = ['c', 'd'].includes(mode) && cVariants[name] ? cVariants[name] : original
   const label = (s,x,y,size=17) => `<text x="${x}" y="${y}" font-size="${size}">${escape(s)}</text>`
   const box = (x,y,w,h,fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="#263c52"/>`
   let body = label(d.title,30,38,24)
-  if (mode !== 'b') {
+  if (mode === 'd') {
+    const placed = [...d.groups.flatMap(([a,b]) => [a,b])]
+    for (const id of d.nodes.keys()) if (!placed.includes(id)) placed.push(id)
+    placed.forEach((node, index) => {
+      const x = 30 + (index % 2) * 445
+      const y = 62 + Math.floor(index / 2) * 133
+      body += box(x,y,410,117,'#eef3f8') + label(d.nodes[node],x+12,y+23,19)
+      let line = 0
+      d.edges.forEach(([from,to,description],edge) => {
+        if (node !== from && node !== to) return
+        const direction = node === from ? 'OUT' : 'IN'
+        body += label(direction+' '+(edge+1)+'   '+description,x+12,y+47+19*line++,14)
+      })
+    })
+  } else if (mode !== 'b') {
     // One incident row per resource, with each directed connection written in full.
     d.edges.forEach(([s,t,c],i) => {
       const y=77+i*58
@@ -59,7 +73,7 @@ for (const [name,original] of Object.entries(drawings)) for (const mode of cVari
       }
     })
   }
-  d.facts.forEach((s,i)=>{body+=label(s,30,425+i*25,16)})
+  if (mode !== 'd') d.facts.forEach((s,i)=>{body+=label(s,30,425+i*25,16)})
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="910" height="480"><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#263c52"/></marker></defs><rect width="910" height="480" fill="white"/><g font-family="Arial" fill="#152b40">${body}</g></svg>`
   const out=new URL(name+'-'+mode,import.meta.url)
   writeFileSync(new URL(out.href+'.svg'),svg)
