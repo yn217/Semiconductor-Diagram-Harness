@@ -72,3 +72,12 @@ test('ribbon: a partial net list is drawn but not declared as ifbundle (checker 
   const r2 = drawApply(XB, ribSpec({ id: 'r1', a: 'dm0', b: 'nope' }), tmp())
   assert.ok(r2.errors.some((e) => /ribbon r1: block "nope"/.test(e.msg)))
 })
+
+import { groupErrors } from '../harness/draw/index.js'
+test('errors are grouped by cause, worst first, with a level; systemic causes say so', () => {
+  const ir = JSON.parse(readFileSync(join(XB, 'circuit.json'), 'utf8')).modules[0]
+  const list = [...Array(30)].map((_, i) => ({ kind: 'pins', msg: `m0_aw_s0: non-orthogonal segment ${i},1 -> 5,${i}`, fix: 'x' })).concat([{ kind: 'blocks', msg: 'boxes overlap: dm0 and dm1', fix: 'y' }])
+  const g = groupErrors(list, { nets: ir.nets.map((n) => n.id), insts: ir.instances.map((i) => i.id) })
+  assert.equal(g.length, 2); assert.equal(g[0].count, 30); assert.equal(g[0].level, 'pins'); assert.match(g[0].systemic, /one level up/)
+  assert.equal(g[1].level, 'blocks')
+})

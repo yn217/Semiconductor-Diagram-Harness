@@ -38,6 +38,18 @@ const FIXES = [
 ]
 const classify = (msg) => { for (const [re, kind, hint] of FIXES) if (re.test(msg)) return { kind, hint }; return { kind: 'other', hint: 'see message' } }
 
+// Group errors by cause (message with ids and numbers removed), worst first, with the level to fix.
+const LEVEL = { wire: 'wire', labels: 'wire', pins: 'pins', blocks: 'blocks', coverage: 'grouping', sheetref: 'grouping', bundles: 'wire', xbus: 'wire', ids: 'ids', schema: 'ids', symbol: 'blocks' }
+export function groupErrors(list, known = {}) {
+  const ids = new Set([...(known.nets ?? []), ...(known.insts ?? [])])
+  const norm = (m) => m.replace(/[A-Za-z_][A-Za-z0-9_.]*/g, (t) => (ids.has(t) || ids.has(t.split('.')[0]) && t.includes('.') ? '<id>' : t)).replace(/\(-?[\d.]+,-?[\d.]+\)|-?\d+(\.\d+)?/g, '#').replace(/(<id>[ ,>/-]*){2,}/g, '<id>s ').replace(/\s+/g, ' ').slice(0, 110)
+  const g = new Map()
+  for (const e of list) { const k = norm(e.msg); const o = g.get(k) ?? { cause: k, count: 0, kind: e.kind, level: LEVEL[e.kind] ?? 'wire', fix: e.fix, examples: [] }; o.count++; if (o.examples.length < 2) o.examples.push(e.msg.slice(0, 140)); g.set(k, o) }
+  const out = [...g.values()].sort((a, b) => b.count - a.count)
+  for (const o of out) if (o.count >= 20 && (o.level === 'wire' || o.level === 'pins')) o.systemic = 'many identical errors: fix one level up (pins/blocks/concept), not wire by wire'
+  return out
+}
+
 function runChecker(args) {
   const r = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 120000, maxBuffer: 32 << 20 })
   const out = (r.stdout ?? '').split('\n')
@@ -123,6 +135,7 @@ export function drawApply(circuitDir, spec, outDir, opt = {}) {
   result.status = 'RENDERED'
   result.errors_total = list.length
   result.by_kind = byKind
+  result.groups = groupErrors(list, known)
   result.errors = list // full list kept in draw-result.json; the tool reply shows a compact head
   result.sheets = expanded.sheets.map((s, i) => ({ id: s.id, svg: files[i], blocks: s.blocks?.length ?? 0, wires: Object.keys(sheets[i].geom.wires).length }))
   result.summary = specSummary(spec)
