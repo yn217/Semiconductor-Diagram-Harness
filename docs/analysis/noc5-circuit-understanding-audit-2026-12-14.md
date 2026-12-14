@@ -12,6 +12,20 @@
 
 添付図は実行run・commit・回路IRに結び付いていないため、どの中間工程が当該画像を生んだかは未確定。画像上の孤立配置はView/配置の問題を示すが、作図AIが理解できなかったことの証明ではない。
 
+## 追加の画像レビュー（今回提示された5-port図）
+
+この追加レビューはユーザー添付画像だけを根拠にし、既存PR #15のr2 IR/仕様との同一性は確認できていない。PNG自体のファイルhash、生成commit、CLI run、Circuit IR、View/Layout Planは不明なので、以下は**画像から直接確認できる所見**であり、回路正誤の判定ではない。
+
+- 図は5方向のRX/TX、方向別Input/Output Unit、中央の5×5 Crossbarを主な横一列のデータ経路として表す。各Input Unitには「2 VC × 4 flits」、各Output Unitには「output VC state」と記載される。
+- VC Allocator、Switch Allocator、Router coordinateは左下の別Groupに置かれ、中央下には方向ごとのCrossbar Select RegとGrant Regが10個の矩形として縦積みされる。図面上にこれらの制御接続はなく、長い下部テキストが「Control only (wires hidden)」として関係を列挙する。
+- 各Registerのport、接続先、対応flit/cycle、SA→STの境界は図から直接追えない。したがって、列挙された接続説明を回路図自体が表現できているとは評価できない。
+- 画像下半分の大部分をRegister列と説明文が占める一方、5方向の反復資源、allocator、出力credit stateとのまとまりが視覚的に結ばれていない。64-bitラベルも方向ごとに反復される。
+- これは「AIが回路機能を理解していない」ことの証明ではない。registerとallocatorを個別資源として認識し、表示対象にした形跡はあるが、意味・制御依存・周期対応をViewへ表現した証拠が見当たらない。**理解不足、理解結果の未引継ぎ、抽象度の選択失敗は、画像だけでは切り分けられない。**
+
+この画像で確定できる表示上の問題は、重要な制御関係が線ではなく文章に退避していること、反復RegisterのGroup化/局所配置がないこと、Main datapathとcontrol viewの目的・階層が区別されていないこと。よって既存監査の結論（意味理解の失敗と断定せず、根拠付き理解の承認とViewへの引継ぎを検証する）を補強するが、以前の添付画像やPR #15成果物と同一のrunとして混同しない。
+
+この画像から作図の正確性を主張するには、画像に記載された各Unit/Reg/AllocatorのInstance IDと全Net IDをIRに照合し、隠した制御依存も含めたView mappingとcycle traceを得る必要がある。その照合入力が特定できるまでは接続・機能の正確性は**UNKNOWN**。今回、この図の再生成や配置案作成は行っていない。
+
 ## 監査した証拠と限界
 
 | 対象 | 確認事項 | 限界 |
