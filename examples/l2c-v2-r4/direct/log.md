@@ -191,3 +191,34 @@ Before: `rounds/r8-bank-before.png`, `rounds/r8-admission-before.png`. After: ba
 - Lookup is still 510 px wide for 106 px of content; the right middle of the sheet (x 1000-1320, y 340-640) is empty; bank sheet is 7.06 pt, admission 8.2 pt.
 - bank-plans.mjs keeps plans A and B2 for history; gen-bank.mjs now only supports the notation plan (B3).
 - Net semantics (interface class of each `bk_*` net in RULES) is my reading of the net names, not verified.
+
+## review-2 R2-1 (mem)
+- Situation: nothing showed what selects the Fill and Ack demux outputs or how mem_fill_rdy is formed. Action: text annotations at the demux pins (no net, no block): select = bank bits of the ID in mem_fill / mem_ack; rdy = not fqfull[k], k = bank of the ID (addressed bank only, not an AND). Source: circuit.json fdemux detail, assumptions.json line 8 (fill = {ID 8 = {bank, MSHR slot}, line 512}; ack = ID of the write = {bank, WB entry index}). Circuit-specification gap stated on the sheet: bit numbers of bank/slot inside the ID are not defined. Legend title on mem is "Legend" (option `title` in notation.mjs, other sheets unchanged). Before image: rounds/r9-mem-before-r2-1.png. Not self-approved.
+
+## review-3 R3-1 and cheap minors (all five sheets, notation.mjs shared)
+Before images: rounds/r10-{overview,front,mem,bank,admission}-before.png. Not self-approved.
+- Situation: notation classified every 1-bit companion as valid; mrqe, rspe, qe, rse are EMPTY flags (1 = nothing to send), so the mem key "e/v valid" and front "valid = NOT empty" misled the reader. Action: new role `empty` (thin DOTTED line, arrowhead 10) next to `valid` (thin solid, 1 = data present) and `back` (thin dashed); legend lines on every sheet; key on mem ("e: EMPTY, 1 = nothing to send"); bundle labels on the overview say "(empty)". On the overview an empty flag rides in the bundle line of its payload (thick solid), so there the difference is the label, not the dash (checker: such members are `carried`, role still checked).
+- Polarity of every 1-bit companion (sources: circuit.json pins and instance text, understanding.md l.33 polarity paragraph, assumptions.json):
+| net (sheet) | source pin | polarity | role drawn |
+|---|---|---|---|
+| t_qe0/1 (overview, front) | rq.empty | empty, 1 = no request | empty |
+| t_rse0/1 (overview, front) | rs.empty, feeds rsv = NOT empty | empty, 1 = no response | empty |
+| t_rspv0/1, t_reqv0/1 | rsv.y, top.req_v | valid, 1 = data | valid |
+| t_b*rse = rspe (all), bk_rspe | b.rspe = rsq.empty | empty, 1 = response Q empty | empty |
+| t_b*mre = mrqe (all), bk_rqe | b.mrqe = miss.rqe = snd.nse ("no sendable entry") | empty, 1 = nothing to send; mrd.e0..e3 are empty inputs | empty |
+| t_b*mwv = mwbv, bk_ov | wbuf.ov | valid | valid |
+| t_b*fv, t_memfillv, t_memrdv, t_memwrv, bk_fillv, bk_hv, bk_sv, bk_mv, bk_vvalid, bk_tchv, bk_cv, bk_rvld | valid strobes | valid, 1 = present | valid |
+| t_b*full, t_full, t_rsf, bk_*full (mfull wfull rsqf lqf), bk_wcf, bk_fqfull / t_b*fqf | fifo/module full | full, 1 = no space (stop) | back |
+| bk_stall, t_b*full (bank busy) | adm.stall | 1 = stop | back |
+| t_b*rsg rdg wbg, bk_wg rg, *_gnt, ms_gnt | arbiter / update grants | 1 = granted | back |
+| t_rdy0/1, t_rrdy0/1, t_memfillrdy | rdy0.y (NOT full), top.rsp_rdy, fdemux.rdy | ready, active-high, 1 = accepted | back |
+| bk_blk, bk_rcf, bk_rstv | rbcmp, rcmp, rage | 1 = refill/request blocked or stopped | back / valid as before (unchanged) |
+Not drawn on these sheets but empty polarity too: ms_rqe0, ar_lqe (lq.empty), rf_fe (fq.empty, rctl.fe). Wording of full/busy/stall/grant/rdy: legend says "full/busy/stall 1 = stop; rdy/grant 1 = go"; front reading guide "busy[k] = bank k full, 1 = no space".
+- Check (N5, scripts/check-direct-bundles.mjs checkPolarity/emptyNetIds, run inside checkSheets): a net whose source pin is empty (empty, rspe, mrqe, rqe, nse) must have role `empty`; a net drawn `empty` must come from such a pin; `empty` must be dotted (except carried), `back` must not be dotted; legend must list `empty`. Tests (tests/direct-bundles.test.js, 41 pass): positive on all three L2C2 sheets, negatives for empty-as-valid, valid-as-empty, solid empty line, missing legend entry, dotted back; the old payload-arrowhead negative now mutates data-size 10.
+- Minors: legend title "Legend" everywhere; arrowheads 10 for 1-bit roles (was 7), payload 13 (overview stubs 12) so rcnt etc. read at 1x; legend wraps an item before it leaves the frame, rows 18 px; sheet titles "Sheet N/5: ..." (1 overview, 2 front, 3 mem, 4 bank internals, 5 bank admission), "module Bank2" instead of a bare "Bank2" (not bank number 2), sheet-reference lines updated; mem key (i o v e ov g fv f in rdy d en q) and "other sheets" line listing 1, 2, 4, 5; gap text "only 5 of the 8 ID bits assigned (bank 2 + slot 3)" and for ack "4 of 8 (bank 2 + WB index 2, derived from depth 4)"; overview legend demux symbol is now the box the overview draws (option demuxBox), slim octagon elsewhere. A4 landscape 12 px text: overview 7.0, front 7.1, mem 7.0 (1330 x 922), bank 7.1, admission 9.1 pt. check-direct-bundles overview+front+mem 110/110 and bank+admission 64/64, 0 errors.
+- Open: bank "rspe"/"mrqe" terminal names carry no "(empty)" suffix (page edge); the difference there is the dotted line, the legend and the sheet note. Overview: an empty flag inside a payload bundle is not dotted (label only).
+
+## review-4 R4-1 (front), R4-2 (bank)
+- front: two text blocks, no nets. Response arbiter rule: requester = requester ID field of rsp (circuit.json reply detail "RR by requester ID"; bit numbers are NOT defined anywhere: spec gap, stated on the sheet), grant g[k] only if that Rsp FIFO is not full, loser keeps its Response Q entry. Dispatch pop rule (issue detail, understanding.md scenario 1): pop only if queue not empty and the selected bank (sel = PA[7:6]) not full, requesters compete per bank round robin, head-of-line blocking.
+- bank: bk_blk (rblk, 1 = refill blocked) is now role back (dashed) with label "1=blocked". The other thin solid nets keep style (admission shares wreq/rreq/beat and is approved, byte-identical); the bank legend line is reworded "flag: thin solid, 1 = true (valid, event or wait: see the note)" (option roleText, bank only) and the note lists valid (hv sv mv cv), event (f0 beat done fin), wait (wreq rreq), sec = secondary miss, slot/rcnt = 3-/2-bit indices. Not changed: admission sset/rcf/rstv (stop conditions drawn solid, R4-3 minor, approved sheet).
+- check N6 (checkPolarity): a net in role valid whose source pin is rblk/blk/stall/busy/hold/*full fails; negative test on bk_blk. Overview, mem, admission svg/png sha256 unchanged. lib.mjs: optional labelText on wires (additive).

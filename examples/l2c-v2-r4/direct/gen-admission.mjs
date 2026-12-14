@@ -98,9 +98,9 @@ const ny = Math.max(boxBot, sy + 60) + 34
 note(ny, 'Admission admits a request (go) only when every credit and hazard input allows it; any refusal raises stall.')
 note(ny + 18, 'stall holds Request FF and tells the requester side (full). Inputs are 1-bit flags except npend 2, infl 3, wfree 3, mfree 4.')
 note(ny + 36, 'Refill age counts cycles in which a refill waits for the array write port or the reply port; rstv = 1 stops admission.')
-title(S, 'Bank2 sheet 2/2: Admission, Refill age and the stall conditions')
+title(S, 'Sheet 5/5: bank admission (Bank2): Admission and Refill age')
 legend(S, 330, 52, 640, { roles: ['valid', 'back'], ifaces: ['rq', 'rd', 'wb', 'rsp', 'fl', 'fe'], compact: true })
-S.text(980, ny + 36 + 24, 'Sheet 2 of 2 (admission.svg). Sheet 1 (bank.svg) shows the data paths and the other ends of the nets drawn here.', { size: 12, anchor: 'end', cls: 'sheetref' })
+S.text(980, ny + 36 + 24, 'Sheet 5 of 5 (admission.svg). Sheet 4 (bank.svg) shows the data paths and the other ends of the nets drawn here.', { size: 12, anchor: 'end', cls: 'sheetref' })
 S.H = ny + 36 + 34
 markNotation(S)
 save(S, dir, 'admission')

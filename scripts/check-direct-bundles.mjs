@@ -141,6 +141,7 @@ export function checkSheets(irModule, svgs) {
     }
   })
   for (const e of checkNotation(svgs)) err(e)
+  for (const e of checkPolarity(svgs, irModule)) err(e)
   const missing = irModule.nets.filter(n => !covered.has(n.id)).map(n => n.id)
   for (const n of irModule.nets) if (covered.has(n.id)) { const lost = n.sinks.map(epKey).filter(k => !sinksDrawn[n.id]?.has(k)); if (lost.length) err(`coverage: net ${n.id} sink(s) ${lost.join(',')} drawn on none of the sheets`) }
   if (missing.length) err(`coverage: ${missing.length} IR nets drawn on none of the ${svgs.length} sheet(s): ${missing.slice(0, 12).join(' ')}${missing.length > 12 ? ' ...' : ''}`)
@@ -352,24 +353,52 @@ function checkShapes(svg, tag, err) {
 // Shared notation (direct/notation.mjs). A sheet opts in with data-notation="v1" on the root svg; other sheets are skipped (not checked).
 // Wires carry data-nrole (payload|valid|back) and data-niface; overview members carry data-nrole and take the style of their xline trunk.
 //   N1 sheets of one set agree on the style (colour, dashed or not, role) of every net drawn on more than one sheet.
-//   N2 payload is never dashed; only role "back" is dashed and every "back" net is dashed.
+//   N2 payload is never dashed; role "back" is dashed (long dashes), role "empty" is dotted (short dashes, first length <= 3), every other role is solid.
+//   N5 polarity (checkPolarity, needs the circuit): a net whose source pin says empty (1 = no data) must be drawn with role "empty", never "valid"; and no net is drawn "empty" that is not one.
 //   N3 the legend matches the drawing: each role drawn has a legend item with the same dashed state, no legend role/interface is undrawn,
 //      and the legend colour of an interface equals the colour of its nets.
 //   N4 group frames (class group-frame) have no outline stroke and no dash (they must not look like signals).
+function dotted(d) { const a = parseFloat(String(d || '').trim().split(/[\s,]+/)[0]); return a > 0 && a <= 3 }
+// N5: polarity. emptyNets = ids of the IR nets whose source pin means "1 = nothing to send"; see emptyNetIds().
+export function emptyNetIds(irModule) {
+  const EMPTY_PORT = /^(empty|rspe|mrqe|rqe|nse)$/   // source pin ids that are empty flags in this circuit set (circuit text: "nse = no sendable entry", "empty polarity: te = 1 means nothing queued")
+  return new Set(irModule.nets.filter(n => EMPTY_PORT.test(n.source.port_id)).map(n => n.id))
+}
+// N6: a net whose source pin says blocked / full / stall / busy / hold (1 = stop) must not be role "valid" (valid means 1 = data present)
+function stopPort(p) { return /^(rblk|blk|stall|busy\d?|hold|\w*full)$/.test(p) }
+export function checkPolarity(svgs, irModule) {
+  const errors = [], empty = emptyNetIds(irModule)
+  svgs.forEach((svg, si) => {
+    if (!/<svg[^>]*data-notation="v1"/.test(svg)) return
+    const tag = `sheet${si + 1}`
+    const roles = {}
+    for (const m of svg.matchAll(/<g data-net="([^"]+)"[^>]*data-nrole="(\w+)"/g)) roles[m[1]] = m[2]
+    for (const m of svg.matchAll(/data-net-id="([^"]+)"[^>]*data-nrole="(\w+)"|data-nrole="(\w+)"[^>]*data-net-id="([^"]+)"/g)) roles[m[1] || m[4]] = m[2] || m[3]
+    for (const [id, role] of Object.entries(roles)) {
+      if (empty.has(id) && role !== 'empty') errors.push(`${tag}: net ${id} comes from an empty pin (1 = no data) but is drawn as "${role}"`)
+      const net = irModule.nets.find(n => n.id === id)
+      if (net && role === 'valid' && stopPort(net.source.port_id)) errors.push(`${tag}: net ${id} comes from a stop pin (${net.source.port_id}: 1 = blocked/full/stall) but is drawn as "valid"`)
+      if (!empty.has(id) && role === 'empty' && irModule.nets.some(n => n.id === id)) errors.push(`${tag}: net ${id} is drawn as "empty" but its source pin is not an empty flag`)
+    }
+  })
+  return errors
+}
 export function checkNotation(svgs) {
   const errors = [], seen = {}
   svgs.forEach((svg, si) => {
     if (!/<svg[^>]*data-notation="v1"/.test(svg)) return
     const tag = `sheet${si + 1}`, recs = []
     const sh = parseSheet(svg)
-    for (const n of sh.nets) if (n.a['data-nrole'] && n.wires[0]) recs.push({ id: n.a['data-net'], role: n.a['data-nrole'], iface: n.a['data-niface'], col: n.wires[0].stroke, dash: !!n.wires[0].dash })
-    for (const X of parseXbus(svg)) for (const L of X.lines) for (const m of L.members) if (m['data-nrole'] && L.trunk) recs.push({ id: m['data-net-id'], role: m['data-nrole'], iface: null, col: L.trunk.stroke, dash: !!L.trunk.dash })
+    for (const n of sh.nets) if (n.a['data-nrole'] && n.wires[0]) recs.push({ id: n.a['data-net'], role: n.a['data-nrole'], iface: n.a['data-niface'], col: n.wires[0].stroke, dash: !!n.wires[0].dash, dstr: n.wires[0].dash })
+    for (const X of parseXbus(svg)) for (const L of X.lines) for (const m of L.members) if (m['data-nrole'] && L.trunk) recs.push({ id: m['data-net-id'], role: m['data-nrole'], iface: null, col: L.trunk.stroke, dash: !!L.trunk.dash, dstr: L.trunk.dash, carried: L.a['data-role'] === 'payload' && m['data-nrole'] !== 'payload' })   // carried: a flag that rides in the bundle line of its payload (overview) takes the line style; its role is still checked (N5)
     for (const r of recs) {
       if (r.role === 'payload' && r.dash) errors.push(`${tag}: net ${r.id} is payload but drawn dashed (payload is never dashed)`)
       if (r.role === 'back' && !r.dash) errors.push(`${tag}: net ${r.id} is a back handshake but not dashed`)
-      if (r.role !== 'back' && r.role !== 'payload' && r.dash) errors.push(`${tag}: net ${r.id} (${r.role}) drawn dashed; only back handshakes are dashed`)
+      if (r.role === 'empty' && !r.carried && !(r.dash && dotted(r.dstr))) errors.push(`${tag}: net ${r.id} is an empty flag but not drawn dotted`)
+      if (r.role === 'back' && r.dash && dotted(r.dstr)) errors.push(`${tag}: net ${r.id} is a back handshake but drawn dotted (dotted means empty)`)
+      if (r.role !== 'back' && r.role !== 'empty' && r.role !== 'payload' && r.dash) errors.push(`${tag}: net ${r.id} (${r.role}) drawn dashed; only back handshakes are dashed and empty flags dotted`)
       const o = seen[r.id]
-      if (o && (o.col !== r.col || o.dash !== r.dash || o.role !== r.role)) errors.push(`notation: net ${r.id} is drawn differently on ${o.tag} (${o.role}, ${o.col}, ${o.dash ? 'dashed' : 'solid'}) and ${tag} (${r.role}, ${r.col}, ${r.dash ? 'dashed' : 'solid'})`)
+      if (o && (o.col !== r.col || (o.dash !== r.dash && !o.carried && !r.carried) || o.role !== r.role)) errors.push(`notation: net ${r.id} is drawn differently on ${o.tag} (${o.role}, ${o.col}, ${o.dash ? 'dashed' : 'solid'}) and ${tag} (${r.role}, ${r.col}, ${r.dash ? 'dashed' : 'solid'})`)
       else if (!o) seen[r.id] = { ...r, tag }
     }
     // legend
@@ -380,7 +409,7 @@ export function checkNotation(svgs) {
     for (const r of recs) if (r.iface) drawnIf[r.iface] ??= r.col
     for (const role of drawnRoles) {
       if (!(role in lroles)) errors.push(`${tag}: role "${role}" is drawn but has no legend entry`)
-      else if (lroles[role] !== (role === 'back')) errors.push(`${tag}: legend shows role "${role}" ${lroles[role] ? 'dashed' : 'solid'} but the drawing uses ${role === 'back' ? 'dashed' : 'solid'}`)
+      else if (lroles[role] !== (role === 'back' || role === 'empty')) errors.push(`${tag}: legend shows role "${role}" ${lroles[role] ? 'dashed' : 'solid'} but the drawing uses ${role === 'back' || role === 'empty' ? 'dashed' : 'solid'}`)
     }
     for (const role of Object.keys(lroles)) if (role !== 'bundle' && !drawnRoles.has(role)) errors.push(`${tag}: legend lists role "${role}" which is not drawn on this sheet`)
     const drawnCols = new Set(recs.map(r => r.col))

@@ -89,7 +89,7 @@ for (const I of IFS) {
   let g = `<g class="xbus" data-xbus="${I.id}" data-end-a="b{k}" data-end-b="${I.blk}" data-index-from="0" data-index-to="3">`
   for (const [role, ms, dr] of roles) {
     const pay = role === 'payload'
-    const trSt = pay ? { sw: 6.5, as: 15, dash: '' } : lineSt(ms, role, 't_b0'), stSt = pay ? { sw: 2.4, as: 8, dash: '' } : lineSt(ms, role, 't_b0')
+    const trSt = pay ? { sw: 6.5, as: 15, dash: '' } : lineSt(ms, role, 't_b0'), stSt = pay ? { sw: 2.4, as: 12, dash: '' } : lineSt(ms, role, 't_b0')
     const bx = pay ? px : px + CB
     const dropX = k => pay ? px + PD * k : px + CD0 + CDP * k
     const cellPinX = pay ? px + CX : px + CX + CWD
@@ -117,7 +117,7 @@ for (const I of IFS) {
     // bundle labels beside the bar (in the row gap), slash mark on the bar: four dedicated nets
     const gk = pay ? 1 : 0, gy = ym(gk) + 47
     lg += `<line class="deco" x1="${bx - 5}" y1="${f(gy - 8)}" x2="${bx + 5}" y2="${f(gy - 18)}" stroke="${dk}" stroke-width="1.8"/>`
-    ms.forEach((m, i) => { const l = `${m[0]} 4 x ${wd('t_b0' + m[1])}`; lg += txt('xlabel', pay ? bx + 10 : bx - 8, gy + 14 * i - 4, l, dk, pay ? 'start' : 'end', `data-member="${m[0]}" font-weight="bold"`) })
+    ms.forEach((m, i) => { const l = `${m[0]} 4 x ${wd('t_b0' + m[1])}` + (classify('t_b0' + m[1]).role === 'empty' ? ' (empty)' : ''); lg += txt('xlabel', pay ? bx + 10 : bx - 8, gy + 14 * i - 4, l, dk, pay ? 'start' : 'end', `data-member="${m[0]}" font-weight="bold"`) })
     lg += '</g>'
     g += lg
   }
@@ -171,7 +171,7 @@ for (let r = 0; r < 2; r++) {
 }
 function qLink(r, y0, xi) {
   const yp = y0 + 26, yc = y0 + 56
-  const pay = { name: 'q' + r + 'p', A: 'rq' + r, B: 'issue', dr: 'a2b', col: FC, members: [['q', `t_q${r}`, `rq${r}.out`, `issue.in${r}`], ['qe', `t_qe${r}`, `rq${r}.empty`, `issue.e${r}`]], pinsA: [`rq${r}.out`, `rq${r}.empty`], pinsB: [`issue.in${r}`, `issue.e${r}`], ptA: [FQX + 160, yp, 'R'], ptB: [xi, yp, 'L'], labels: [['q', (FQX + 160 + xi) / 2, yp - 8, 'q 200'], ['qe', (FQX + 160 + xi) / 2, yp + 15, 'qe 1']] }
+  const pay = { name: 'q' + r + 'p', A: 'rq' + r, B: 'issue', dr: 'a2b', col: FC, members: [['q', `t_q${r}`, `rq${r}.out`, `issue.in${r}`], ['qe', `t_qe${r}`, `rq${r}.empty`, `issue.e${r}`]], pinsA: [`rq${r}.out`, `rq${r}.empty`], pinsB: [`issue.in${r}`, `issue.e${r}`], ptA: [FQX + 160, yp, 'R'], ptB: [xi, yp, 'L'], labels: [['q', (FQX + 160 + xi) / 2, yp - 8, 'q 200'], ['qe', (FQX + 160 + xi) / 2, yp + 15, 'qe 1 (empty)']] }
   out.push(...pairBus('q' + r, 'rq' + r, 'issue', [pay, { name: 'pop', A: 'rq' + r, B: 'issue', role: 'companion', dr: 'b2a', col: FC, members: [['pop', `t_pop${r}`, `issue.pop${r}`, `rq${r}.pop`]], pinsA: [`rq${r}.pop`], pinsB: [`issue.pop${r}`], ptA: [FQX + 160, yc, 'R'], ptB: [xi, yc, 'L'], labels: [['pop', (FQX + 160 + xi) / 2, yc + 16, 'pop 1']] }]))
 }
 function rLink(r, y0) {
@@ -227,10 +227,10 @@ const memPad = (id, x, w, lines) => inst(id, 'top', 'box', x, PADY, w, 62, lines
 }
 // per-label font override for pairBus text anchor: labels accept [member,x,y,text,anchor]
 // ------------------------------------------------------------------ title, parameters, legend
-title(S, 'L2C2 overview: 2 requesters, 4 identical banks, shared dispatch / response / memory blocks', 'Four dedicated nets per interface (one per bank, never time-shared): hollow bundle = 4 nets, strand [k] leaves to Bank k. Details: front.svg, mem.svg, bank.svg')
+title(S, 'Sheet 1/5: L2C2 overview: 2 requesters, 4 identical banks, shared dispatch / response / memory blocks', 'Four dedicated nets per interface (one per bank, never time-shared): hollow bundle = 4 nets, strand [k] leaves to Bank k. Details: sheet 2 front.svg, 3 mem.svg, 4 bank.svg, 5 admission.svg')
 S.text(W / 2, 70, 'Per bank: PA[7:6], 32 KiB 2-way. Dispatch and arbiters: round robin, one RR pointer each; fill/ack demuxes route by bank bits (front.svg, mem.svg). Not modelled: memory READY, errors, coherence.', { size: 12, fill: '#333' })
 S.text(W / 2, 86, 'Inside a bank (bank.svg, not wires here): hit -> response; miss -> read cmd -> memory -> fill -> response; evicted line -> write-back, memory ack returns.', { size: 12, fill: '#333' })
-legend(S, BXL(2), ym(3) + 34, 2 * P - 12, { roles: ['payload', 'valid', 'back'], ifaces: ['rq', 'rsp', 'rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['inv', 'fifo', 'arb', 'demux'], bundle: true, short: true, names: { fe: 'front end' } })
+legend(S, BXL(2), ym(3) + 34, 2 * P - 12, { roles: ['payload', 'valid', 'empty', 'back'], ifaces: ['rq', 'rsp', 'rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['inv', 'fifo', 'arb', 'demux'], bundle: true, short: true, names: { fe: 'front end' }, demuxBox: true })
 markNotation(S)
 S.wires.push(...out)
 save(S, dir, 'overview')

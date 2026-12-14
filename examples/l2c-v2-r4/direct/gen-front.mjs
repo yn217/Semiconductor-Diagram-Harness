@@ -84,17 +84,20 @@ for (const [a, b] of [['t_isn', 'rp_issue.d'], ['t_ise', 'rp_issue.en'], ['t_isp
 // ---- frames, title, legend, notes ----
 groupFrame(S, 'Admission', 108, 62, 480, 650, ['rq0', 'rq1', 'rdy0', 'rdy1', 'bs0', 'bs1', 'issue', 'rp_issue'])
 groupFrame(S, 'Response egress', RX - 20, 62, PX - 8 - RX + 20, 650, ['reply', 'rs0', 'rs1', 'rsv0', 'rsv1', 'rp_reply'], true)
-title(S, 'L2C2 sheet 1/2: requesters, dispatch, 4 banks (front side), responses', 'Memory side (read/write arbiters, fill/ack demux, per-bank memory nets): mem.svg. Bank internals: bank.svg. Overview: overview.svg.')
-const LH = legend(S, 20, 730, 628, { roles: ['payload', 'valid', 'back'], ifaces: ['rq', 'rsp', 'fe'], symbols: ['inv', 'fifo', 'rr'] })
+title(S, 'Sheet 2/5: L2C2 front side: requesters, dispatch, 4 banks, responses', 'Other sheets: 1 overview.svg, 3 mem.svg (memory side), 4 bank.svg and 5 admission.svg (bank internals).')
+const LH = legend(S, 20, 730, 628, { roles: ['payload', 'valid', 'empty', 'back'], ifaces: ['rq', 'rsp', 'fe'], symbols: ['inv', 'fifo', 'rr'] })
 const note = (y, t, b) => S.text(690, y, t, { size: 13, anchor: 'start', fill: '#333', weight: b ? 'bold' : 'normal' })
 note(746, 'Reading guide', true)
 note(768, 'Each bank is one row: dispatch req[k] / busy[k] and arbiter rsp[k], e[k], g[k]', 0)
 note(786, 'sit at the height of bank k, so every bank wire is straight. Widths in bits.', 0)
-note(808, 'busy[k] = bank k full (dashed, back to dispatch). Ready = NOT full, valid = NOT empty.', 0)
+note(808, 'busy[k] = bank k full, 1 = no space (dashed, back). empty (dotted) 1 = no data.', 0)
 note(830, 'RR pointers: nptr = next pointer, fire = grant taken, ptr = current pointer;', 0)
 note(848, 'the register loads nptr only when fire is high. A requester queue pops in order,', 0)
 note(866, 'so a busy head blocks younger requests (head-of-line, accepted).', 0)
 note(888, 'Not modelled: memory READY, errors, coherence.', 0)
+const rule = (x, y, head, lines) => { S.text(x, y, head, { size: 12, anchor: 'start', fill: '#111', weight: 'bold' }); lines.forEach((t, i) => S.text(x, y + 16 + i * 15, t, { size: 12, anchor: 'start', fill: '#333' })) }
+rule(1004, 505, 'Response arbiter rule (text, no net)', ['Requester r = requester ID field of rsp', '(bit numbers: spec gap), one of 2.', 'g[k] = 1 only if that Rsp FIFO is not', 'full (f[r] = 0); a loser keeps its entry', 'in the bank Response Q. RR among banks.'])
+rule(598, 540, 'Dispatch pop rule (text, no net)', ['pop[r] = 1 only if queue r is not empty', '(e[r] = 0) and its bank k = sel[r] is', 'not full (busy[k] = 0). Both requesters', 'compete per bank, round robin; a loser', 'stays queued (head-of-line blocking).'])
 S.H = 730 + LH + 12
 S.W = PX + 78
 markNotation(S)

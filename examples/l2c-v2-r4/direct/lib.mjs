@@ -129,7 +129,7 @@ export class Scene {
     }
     {
       const lp = o.labelAt || labelPoint(paths[0])
-      g += `<text class="wlabel" x="${lp[0]}" y="${lp[1]}" font-size="12" fill="${col}" text-anchor="${lp[2] || 'middle'}" paint-order="stroke" stroke="#fff" stroke-width="3">${width}</text>`
+      g += `<text class="wlabel" x="${lp[0]}" y="${lp[1]}" font-size="12" fill="${col}" text-anchor="${lp[2] || 'middle'}" paint-order="stroke" stroke="#fff" stroke-width="3">${o.labelText ?? width}</text>`
     }
     g += '</g>'
     this.wires.push(g)
