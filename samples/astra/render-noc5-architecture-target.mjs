@@ -1,0 +1,133 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { Resvg } from '@resvg/resvg-js'
+
+// Hand-authored architecture-view target; every displayed signal is checked
+// against the saved top-level NOC5 Circuit IR and mapped to its original Net.
+const root = process.cwd()
+const out = path.join(root, 'samples/astra/artifacts/ir-layout-candidates-20261215')
+const sourcePath = path.join(root, 'samples/astra/noc5-pr15-35fe122/circuit.json')
+const sourceBytes = fs.readFileSync(sourcePath)
+const circuit = JSON.parse(sourceBytes)
+const module = circuit.modules.find((m) => m.id === 'NOC5')
+const svgEscape = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+const directions = ['N','E','S','W','L']
+const drawnIds = directions.flatMap((p) => [`rx${p}`,`head${p}`,`out${p}`,`tx${p}`,`back${p}`,`credit${p}`]).concat('select')
+const portFor = (ep) => ep.instance_id == null
+  ? module.ports.find((p) => p.id === ep.port_id)
+  : module.instances.find((i) => i.id === ep.instance_id)?.ports.find((p) => p.id === ep.port_id)
+const netIds = new Set()
+let endpoints = 0
+for (const net of module.nets) {
+  if (netIds.has(net.id)) throw new Error(`duplicate Net ID ${net.id}`)
+  netIds.add(net.id)
+  const width = net.physical_width_bits ?? net.width_bits
+  for (const [ep, direction] of [[net.source, net.source.instance_id == null ? 'in' : 'out'], ...net.sinks.map((e) => [e, e.instance_id == null ? 'out' : 'in'])]) {
+    endpoints++
+    const port = portFor(ep)
+    if (!port) throw new Error(`${net.id}: missing endpoint ${ep.instance_id ?? '@'}.${ep.port_id}`)
+    if (port.direction !== direction || port.kind !== net.kind || port.width_bits !== width) throw new Error(`${net.id}: endpoint declaration mismatch at ${ep.instance_id ?? '@'}.${ep.port_id}`)
+  }
+}
+
+const body = []
+const t = (x, y, value, cls = 'body', anchor = 'start') => body.push(`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${svgEscape(value)}</text>`)
+const rect = (x, y, w, h, cls, rx = 10) => body.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${cls}"/>`)
+const line = (d, cls, id, lx, ly) => { body.push(`<path d="${d}" class="${cls}"/>`); t(lx, ly, id, 'net') }
+const centerY = (p) => 245 + directions.indexOf(p) * 164
+
+body.push('<rect width="1800" height="1260" fill="#fff"/>')
+t(42,47,'5-port VC mesh router · 2 virtual channels','title')
+t(42,75,'Architecture target sketch · repeated port resources flank the shared switch fabric','subtitle')
+rect(38,118,510,970,'group'); t(58,150,'INGRESS PORT UNITS','groupTitle')
+rect(565,118,670,970,'group'); t(585,150,'SHARED SWITCH FABRIC','groupTitle')
+rect(1252,118,510,970,'group'); t(1272,150,'EGRESS PORT UNITS','groupTitle')
+
+for (const p of directions) {
+  const y = centerY(p)
+  // Boundary tabs distinguish forward flit data from reverse backpressure.
+  rect(58,y-46,126,34,'boundary',6); t(121,y-24,`rx${p} · IN`,'portText','middle')
+  rect(58,y+22,126,34,'boundary',6); t(121,y+44,`back${p} · OUT`,'portText','middle')
+  rect(222,y-62,270,124,'ingress',12)
+  t(357,y-30,`${p} ingress`,'nodeTitle','middle')
+  t(357,y-7,'RX FF · VC split','nodeDetail','middle')
+  t(357,y+15,'VC0 / VC1 FIFO · 4 × 64b · XY route','nodeDetail','middle')
+  t(357,y+38,'Input RR · VC mux · credit FF','nodeDetail','middle')
+
+  rect(1280,y-62,270,124,'egress',12)
+  t(1415,y-30,`${p} egress`,'nodeTitle','middle')
+  t(1415,y-7,'Credit Cnt0 / Cnt1 · 0–4','nodeDetail','middle')
+  t(1415,y+15,'Delta / permit · TX FF','nodeDetail','middle')
+  t(1415,y+38,'VC state · grant interface','nodeDetail','middle')
+  rect(1615,y-46,126,34,'boundary',6); t(1678,y-24,`tx${p} · OUT`,'portText','middle')
+  rect(1615,y+22,126,34,'boundary',6); t(1678,y+44,`credit${p} · IN`,'portText','middle')
+
+  // Each arrow is a distinct source Net. Equal widths are identified by legend.
+  line(`M184 ${y-29} H222`,'data','rx'+p,188,y-37)
+  line(`M222 ${y+39} H184`,'control','back'+p,188,y+57)
+  line(`M492 ${y} H680`,'data','head'+p,566,y-9)
+  line(`M1100 ${y} H1280`,'data','out'+p,1150,y-9)
+  line(`M1550 ${y-29} H1615`,'data','tx'+p,1566,y-37)
+  line(`M1615 ${y+39} H1550`,'control','credit'+p,1565,y+57)
+}
+
+// Shared 5x5 switching resource, with five explicitly indexed data ports.
+rect(680,183,420,820,'crossbar',10)
+t(890,215,'5 × 5 CROSSBAR','nodeTitle','middle')
+t(890,240,'registered switch selection','nodeDetail','middle')
+for (let i=0;i<5;i++) {
+  const y= centerY(directions[i])
+  body.push(`<path d="M680 ${y} h24 M1076 ${y} h24" class="portTick"/>`)
+  t(712,y-8,`I${i}`,'portIndex')
+  t(1065,y-8,`O${i}`,'portIndex','end')
+}
+
+// The top-level Circuit IR has one Output RR and one 15-bit select Net.
+rect(765,1110,250,78,'allocator',12)
+t(890,1141,'OUTPUT RR · 5 GRANTS','nodeTitle','middle')
+t(890,1165,'shared switch allocator','nodeDetail','middle')
+line('M890 1110 V1003','select','select',908,1056)
+
+// Compact control explanation; these are separately mapped nets, not a joined bus.
+rect(1045,1110,690,78,'controlNote',10)
+t(1065,1140,'Per-port request / accept and permit / grant controls','nodeTitle')
+t(1065,1164,'20 distinct control Nets are listed in the map, omitted here to keep the data fabric legible.','nodeDetail')
+
+// Legend and disclosure.
+body.push('<path d="M48 1210 H95" class="data"/>'); t(107,1215,'Flit data 64b · solid','legend')
+body.push('<path d="M330 1210 H377" class="control"/>'); t(389,1215,'backpressure / credit 2b · dashed','legend')
+body.push('<path d="M700 1210 H747" class="select"/>'); t(759,1215,'registered select 15b · purple dashed','legend')
+t(48,1244,'The overview draws 31 of 51 Nets. The 20 request / accept / permit / grant Nets remain independent in the source map.','footnote')
+
+const style = `<style>text{font-family:Arial,sans-serif;fill:#20364e}.title{font-size:28px;font-weight:700}.subtitle{font-size:16px;fill:#52677c}.group{fill:#f8fafc;stroke:#8ea4b9;stroke-width:1.5;stroke-dasharray:7 6}.groupTitle{font-size:17px;font-weight:700;fill:#435d76}.ingress{fill:#e8f1f2;stroke:#263e56;stroke-width:2}.egress{fill:#e5eff4;stroke:#263e56;stroke-width:2}.crossbar{fill:#fff0d2;stroke:#263e56;stroke-width:2}.allocator{fill:#eee8f5;stroke:#263e56;stroke-width:2}.controlNote{fill:#f7f2fa;stroke:#8b739f;stroke-width:1.5}.boundary{fill:#deebf3;stroke:#536f89;stroke-width:1.5}.nodeTitle{font-size:17px;font-weight:700}.nodeDetail{font-size:13px;fill:#435d76}.portText{font-size:12px;font-weight:700}.portIndex{font-size:13px;font-weight:700;fill:#435d76}.net{font-size:11px;font-weight:700;fill:#344f69;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.legend{font-size:14px;fill:#435d76}.footnote{font-size:13px;fill:#52677c}.portTick{stroke:#7e94aa;stroke-width:1.4}.data{fill:none;stroke:#243c56;stroke-width:2.2;marker-end:url(#arrow)}.control{fill:none;stroke:#717e8b;stroke-width:1.8;stroke-dasharray:7 5;marker-end:url(#arrowGray)}.select{fill:none;stroke:#80629a;stroke-width:2.2;stroke-dasharray:8 5;marker-end:url(#arrowPurple)}</style>`
+const defs = `<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#243c56"/></marker><marker id="arrowGray" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#717e8b"/></marker><marker id="arrowPurple" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8 Z" fill="#80629a"/></marker></defs>`
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" role="img" aria-labelledby="title desc"><title id="title">NOC5 hand-authored architecture target</title><desc id="desc">Five repeated ingress ports feed a shared crossbar, then five egress ports. Credit, backpressure, and allocator selection are shown separately.</desc>${defs}${style}${body.join('')}</svg>`
+
+for (const id of drawnIds) {
+  if (!module.nets.some((n) => n.id === id)) throw new Error(`unknown displayed Net ${id}`)
+  if (!svg.includes(`>${id}<`)) throw new Error(`missing displayed Net label ${id}`)
+}
+const omitted = module.nets.filter((n) => !drawnIds.includes(n.id)).map((n) => n.id)
+if (drawnIds.length !== 31 || omitted.length !== 20) throw new Error('unexpected NOC5 view inventory')
+const svgPath = path.join(out,'noc5-architecture-target.svg')
+const pngPath = path.join(out,'noc5-architecture-target.png')
+fs.writeFileSync(svgPath,svg)
+const png = new Resvg(svg,{fitTo:{mode:'width',value:1800}}).render().asPng()
+fs.writeFileSync(pngPath,png)
+const netMap = {
+  module:module.id,
+  circuit_revision:circuit.revision,
+  source:path.relative(root,sourcePath).replaceAll('\\','/'),
+  source_sha256:crypto.createHash('sha256').update(sourceBytes).digest('hex'),
+  image:path.basename(pngPath),
+  image_sha256:crypto.createHash('sha256').update(png).digest('hex'),
+  review_status:'author target sketch; not independently reviewed or user-approved',
+  source_net_count:module.nets.length,
+  checked_endpoint_references:endpoints,
+  drawn_net_ids:drawnIds,
+  omitted_net_ids:omitted,
+  nets:module.nets.map((n)=>({net_id:n.id,kind:n.kind,payload_width_bits:n.payload_width_bits??null,physical_width_bits:n.physical_width_bits??n.width_bits??null,source:n.source,sinks:n.sinks})),
+}
+fs.writeFileSync(path.join(out,'noc5-architecture-target.net-map.json'),JSON.stringify(netMap,null,2)+'\n')
+console.log(JSON.stringify({image:pngPath,source_nets:netIds.size,checked_endpoints:endpoints,drawn:drawnIds.length,omitted:omitted.length},null,2))

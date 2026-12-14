@@ -13,7 +13,7 @@ Method: Graphviz WASM direct layout over the saved top-module Circuit IR, raster
 
 The generator verifies each source Net ID is unique and resolves every source/sink to its declared port, direction, kind and width before rendering. Every candidate has a `.net-map.json` containing **all** source Nets and endpoint references, plus drawn and omitted Net ID lists in `manifest.json`. Omitting a wire from an overview is a display decision; it does not remove or electrically join the source Nets.
 
-DMA2 overview images draw 22 of 27 Nets. They omit only the CSR `irq`, `k0`, `k1`, `dn0` and `dn1` wires. NoC5 overview images draw the 20 data Nets and the `select` control Net (21 of 51), retaining every request/accept, permit/grant, credit and backpressure Net in the source maps.
+The Graphviz DMA2 overview images draw 22 of 27 Nets. The hand-authored DMA2 target also draws 22, omitting only `irq`, `k0`, `k1`, `dn0` and `dn1`. The original Graphviz NoC5 overviews draw the 20 data Nets and `select` (21 of 51). The hand-authored NoC5 target additionally shows the five `back*` and five `credit*` Nets, for 31 visible Nets; all other independent request/accept/permit/grant Nets remain in its source map.
 
 These source files are synthetic fixtures. The images do not establish RTL equivalence, protocol sign-off, or full design completeness.
 
@@ -46,6 +46,14 @@ This target sketch uses a manually composed architecture view rather than the pr
 **Author visual review: reject.** The central area is congested and route labels overlap. This image was not part of the independent blind-review set.
 
 ## NoC5 candidates
+
+### `noc5-architecture-target` — port resources flanking the switch fabric
+
+![Hand-authored NoC5 architecture target](noc5-architecture-target.png)
+
+This manually composed view places the repeated Ingress and Egress modules around the shared 5×5 Crossbar, with the shared Output RR adjacent to the fabric. It summarizes verified child resources inside each module (VC0/VC1 FIFO, XY route, Input RR/VC MUX, Credit FF; Egress credit counters, update/permit logic and TX FF). The image draws each port's `rx`, `head`, `out`, `tx`, `back` and `credit` Net plus the shared `select` Net. The other 20 request/accept/permit/grant Nets are omitted visually but remain individually mapped. Run `node samples/astra/render-noc5-architecture-target.mjs` to check all 51 source Nets and 102 endpoint references, verify the 31 drawn Net labels, and regenerate the SVG/PNG/map.
+
+**Status: review candidate only.** The source checker validates Net endpoint declarations and that each displayed ID has a label; it does not prove that a hand-drawn path ends at the right port. This image has not received independent visual review or user approval. The control relationships behind the compact summary and the submodule text should be checked before using it as a reference target.
 
 ### `noc5-lr` — five aligned ingress/data/egress lanes
 
