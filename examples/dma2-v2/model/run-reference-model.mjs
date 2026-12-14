@@ -32,7 +32,7 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     rr = (grant + 1) % 2
     awQueue.push({ ...burst, accepted_cycle: cycle })
     accepted.push(grant)
-    signals.push(`aw_ch${grant}`, 'aw_master', 'aw_grant')
+    signals.push(`aw_ch${grant}`, 'aw_master', `aw_grant_ch${grant}`)
     instances.push('arbitration', 'order_queue')
     resource_states.push({ instance: 'arbitration', values: { grant: `ch${grant}` } })
   }
@@ -79,5 +79,5 @@ writeFileSync(out, JSON.stringify({
     scenario: 'two concurrent channel bursts; AW grants are queued and W follows grant order',
   },
   events,
-}, null, 2) + '\n', { flag: 'wx' })
+}, null, 2) + '\n')
 console.log(`reference model PASS: ${events.length} cycle events; AW order ${accepted.join('→')} = W order ${written.join('→')}`)

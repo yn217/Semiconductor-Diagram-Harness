@@ -1,0 +1,186 @@
+{
+  "id": "dma2-aw-w-order",
+  "timebase": "model-cycle",
+  "provenance": {
+    "kind": "reference_model",
+    "tool": "dma2-aw-w-reference-model",
+    "version": "1.0.0",
+    "scenario": "two concurrent channel bursts; AW grants are queued and W follows grant order"
+  },
+  "events": [
+    {
+      "id": "cycle_0",
+      "time": 0,
+      "kind": "aw_and_w",
+      "instances": [
+        "arbitration",
+        "order_queue"
+      ],
+      "signals": [
+        "aw_ch0",
+        "aw_master",
+        "aw_grant_ch0"
+      ],
+      "resource_states": [
+        {
+          "instance": "arbitration",
+          "values": {
+            "grant": "ch0"
+          }
+        },
+        {
+          "instance": "order_queue",
+          "values": {
+            "occupancy": 1,
+            "head_channel": 0
+          }
+        },
+        {
+          "instance": "write_mux",
+          "values": {
+            "selected_channel": "ch0"
+          }
+        }
+      ],
+      "label": "AW ch0 granted; W ch0 beat"
+    },
+    {
+      "id": "cycle_1",
+      "time": 1,
+      "kind": "aw_and_w",
+      "instances": [
+        "arbitration",
+        "order_queue",
+        "write_mux"
+      ],
+      "signals": [
+        "aw_ch1",
+        "aw_master",
+        "aw_grant_ch1",
+        "w_ch0",
+        "w_master",
+        "w_select"
+      ],
+      "resource_states": [
+        {
+          "instance": "arbitration",
+          "values": {
+            "grant": "ch1"
+          }
+        },
+        {
+          "instance": "order_queue",
+          "values": {
+            "occupancy": 2,
+            "head_channel": 0
+          }
+        },
+        {
+          "instance": "write_mux",
+          "values": {
+            "selected_channel": "ch0"
+          }
+        }
+      ],
+      "predecessors": [
+        "cycle_0"
+      ],
+      "label": "AW ch1 granted; W ch0 beat"
+    },
+    {
+      "id": "cycle_2",
+      "time": 2,
+      "kind": "w_transfer",
+      "instances": [
+        "write_mux",
+        "order_queue"
+      ],
+      "signals": [
+        "w_ch0",
+        "w_master",
+        "w_select",
+        "w_last"
+      ],
+      "resource_states": [
+        {
+          "instance": "order_queue",
+          "values": {
+            "occupancy": 1,
+            "head_channel": 1
+          }
+        },
+        {
+          "instance": "write_mux",
+          "values": {
+            "selected_channel": "ch1"
+          }
+        }
+      ],
+      "predecessors": [
+        "cycle_1"
+      ],
+      "label": "W ch0 beat"
+    },
+    {
+      "id": "cycle_3",
+      "time": 3,
+      "kind": "w_transfer",
+      "instances": [
+        "write_mux",
+        "order_queue"
+      ],
+      "signals": [
+        "w_ch1",
+        "w_master",
+        "w_select"
+      ],
+      "resource_states": [
+        {
+          "instance": "order_queue",
+          "values": {
+            "occupancy": 1,
+            "head_channel": 1
+          }
+        },
+        {
+          "instance": "write_mux",
+          "values": {
+            "selected_channel": "ch1"
+          }
+        }
+      ],
+      "predecessors": [
+        "cycle_2"
+      ],
+      "label": "W ch1 beat"
+    },
+    {
+      "id": "cycle_4",
+      "time": 4,
+      "kind": "w_transfer",
+      "instances": [
+        "write_mux",
+        "order_queue"
+      ],
+      "signals": [
+        "w_ch1",
+        "w_master",
+        "w_select",
+        "w_last"
+      ],
+      "resource_states": [
+        {
+          "instance": "order_queue",
+          "values": {
+            "occupancy": 0,
+            "head_channel": null
+          }
+        }
+      ],
+      "predecessors": [
+        "cycle_3"
+      ],
+      "label": "W ch1 beat"
+    }
+  ]
+}

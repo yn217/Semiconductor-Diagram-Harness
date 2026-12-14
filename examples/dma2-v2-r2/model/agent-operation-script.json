@@ -1,0 +1,122 @@
+[
+  {
+    "tool_calls": [
+      {
+        "name": "read_circuit",
+        "input": {
+          "module": "DMA2V2"
+        }
+      },
+      {
+        "name": "read_understanding",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "write_concept",
+        "input": {
+          "text": "Use the exact Claude v0.12 direct top SVG as the frozen base; overlay only reference-model AW/W ordering events."
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "adopt_direct_svg",
+        "input": {
+          "svg": "direct/top.svg",
+          "png": "direct/top.png",
+          "id": "dma2-v2-r2-claude-base",
+          "module": "DMA2V2"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "validate",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/aw-w-trace.json",
+          "bindings": "model/aw-w-bindings.json",
+          "id": "aw-w-order",
+          "event_id": "cycle_0"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/aw-w-trace.json",
+          "bindings": "model/aw-w-bindings.json",
+          "id": "aw-w-order",
+          "event_id": "cycle_1"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/aw-w-trace.json",
+          "bindings": "model/aw-w-bindings.json",
+          "id": "aw-w-order",
+          "event_id": "cycle_2"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/aw-w-trace.json",
+          "bindings": "model/aw-w-bindings.json",
+          "id": "aw-w-order",
+          "event_id": "cycle_3"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/aw-w-trace.json",
+          "bindings": "model/aw-w-bindings.json",
+          "id": "aw-w-order",
+          "event_id": "cycle_4"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "finish",
+        "input": {
+          "summary": "AW/W bounded reference model over frozen Claude direct SVG; independent image review pending."
+        }
+      }
+    ]
+  }
+]

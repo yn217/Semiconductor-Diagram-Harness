@@ -1,0 +1,83 @@
+import { writeFileSync } from 'node:fs'
+
+// Small executable model of the shared AW arbiter / W-order queue contract.
+// It does not model RTL timing, AXI handshakes, or the full DMA datapath.
+const out = process.argv[2]
+if (!out) throw new Error('usage: node examples/dma2-v2/model/run-reference-model.mjs TRACE.json')
+
+const bursts = [
+  { channel: 0, beats: 2 },
+  { channel: 1, beats: 2 },
+]
+const awQueue = []
+const accepted = []
+const written = []
+const events = []
+let pending = [...bursts]
+let rr = 0
+let activeBeat = 0
+let cycle = 0
+
+while ((pending.length || awQueue.length) && cycle < 32) {
+  const signals = []
+  const instances = []
+  const resource_states = []
+  let grant = null
+
+  if (pending.length) {
+    const index = pending.findIndex((b) => b.channel >= rr)
+    const selected = index < 0 ? 0 : index
+    const [burst] = pending.splice(selected, 1)
+    grant = burst.channel
+    rr = (grant + 1) % 2
+    awQueue.push({ ...burst, accepted_cycle: cycle })
+    accepted.push(grant)
+    signals.push(`aw_ch${grant}`, 'aw_master', `aw_grant_ch${grant}`)
+    instances.push('arbitration', 'order_queue')
+    resource_states.push({ instance: 'arbitration', values: { grant: `ch${grant}` } })
+  }
+
+  // W may start only from an entry accepted on an earlier cycle. This avoids
+  // modelling same-cycle empty-FIFO bypass behavior that the fixture does not specify.
+  const head = awQueue[0]
+  if (head && head.accepted_cycle < cycle) {
+    const channel = head.channel
+    const last = activeBeat === head.beats - 1
+    signals.push(`w_ch${channel}`, 'w_master', 'w_select')
+    instances.push('write_mux', 'order_queue')
+    if (last) {
+      signals.push('w_last')
+      written.push(channel)
+      awQueue.shift()
+      activeBeat = 0
+    } else activeBeat++
+  }
+
+  if (grant !== null || head) {
+    const currentHead = awQueue[0]?.channel ?? null
+    resource_states.push({ instance: 'order_queue', values: { occupancy: awQueue.length, head_channel: currentHead } })
+    if (currentHead !== null) resource_states.push({ instance: 'write_mux', values: { selected_channel: `ch${currentHead}` } })
+    const id = `cycle_${cycle}`
+    events.push({
+      id, time: cycle, kind: grant !== null && head ? 'aw_and_w' : grant !== null ? 'aw_grant' : 'w_transfer',
+      instances: [...new Set(instances)], signals: [...new Set(signals)],
+      resource_states,
+      ...(events.length ? { predecessors: [events.at(-1).id] } : {}),
+      label: grant !== null && head ? `AW ch${grant} granted; W ch${head.channel} beat` : grant !== null ? `AW ch${grant} granted` : `W ch${head.channel} beat`,
+    })
+  }
+  cycle++
+}
+
+if (pending.length || awQueue.length) throw new Error('reference model did not drain within cycle limit')
+if (accepted.join(',') !== written.join(',')) throw new Error(`W order violation: AW ${accepted} != W ${written}`)
+
+writeFileSync(out, JSON.stringify({
+  id: 'dma2-aw-w-order', timebase: 'model-cycle',
+  provenance: {
+    kind: 'reference_model', tool: 'dma2-aw-w-reference-model', version: '1.0.0',
+    scenario: 'two concurrent channel bursts; AW grants are queued and W follows grant order',
+  },
+  events,
+}, null, 2) + '\n')
+console.log(`reference model PASS: ${events.length} cycle events; AW order ${accepted.join('→')} = W order ${written.join('→')}`)
