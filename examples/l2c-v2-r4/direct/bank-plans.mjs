@@ -50,3 +50,24 @@ const A = (() => {
   }, groups: [], texts: [] }
 })()
 export const PLANS = { A }
+
+// ---- Plan B1: hit path turns down (reply and response queue in the second row), install spans below, probe is wide
+const B = (() => {
+  const b = JSON.parse(JSON.stringify(A)); b.out = 'bank-planB'
+  b.boxes.probe = ['box', 430, 230, 480, 120, ['Lookup', 'tag compare, way select', 'S2-S3'], { fill: '#eaf1fb', ty: 284 }]
+  b.boxes.reply = ['arb', 830, 410, 130, 110, ['Reply arb', 'hit first'], { ty: 460 }]
+  b.boxes.rsq = ['fifo', 1030, 410, 130, 110, ['Response Q', '8 x 144'], { ty: 460 }]
+  b.boxes.install = ['box', 215, 640, 680, 120, ['Refill', 'fill queue, replay, S4'], { fill: '#eaf1fb', ty: 700 }]
+  for (const k of ['probe.hit', 'probe.hv']) delete b.pins[k]
+  Object.assign(b.pins, at('probe', 'B', 350, { hit: 850, hv: 868 }), at('probe', 'T', 230, { fin: 440 }))
+  Object.assign(b.pins, at('reply', 'T', 410, { hit: 850, hv: 868 }), at('reply', 'R', 960, { return: 440, rvld: 458, rfull: 476 }), at('reply', 'B', 520, { refilled: 850, rreq: 868, beat: 886, rg: 904 }))
+  Object.assign(b.pins, at('rsq', 'L', 1030, { in: 440, push: 458, full: 476 }), at('rsq', 'R', 1160, { out: 440, empty: 458 }), at('rsq', 'T', 410, { pop: 1095 }))
+  Object.assign(b.pins, at('install', 'T', 640, { rsp: 850, rreq: 868, beat: 886, rg: 904 }))
+  for (const k of ['install.R']) delete b.pins[k]
+  delete b.pins['install.rsp']; delete b.pins['install.rreq']; delete b.pins['install.beat']; delete b.pins['install.rg']
+  Object.assign(b.pins, at('install', 'T', 640, { rsp: 850, rreq: 868, beat: 886, rg: 904 }))
+  b.top = { ...b.top, rsp: ['R', 1200, 440, 'rsp', false, 'out'], rspe: ['R', 1200, 458, 'rspe', true, 'out'], rsp_gnt: ['T', 1095, 380, 'rsp_gnt', true, 'in'] }
+  b.wires = { bk_read: { 'top.mrq': [[648, 490]] }, bk_rqe: { 'top.mrqe': [[630, 508]] }, bk_rdgnt: { 'miss.gnt': [[612, 620], [612, 526]] } }
+  return b
+})()
+PLANS.B = B
