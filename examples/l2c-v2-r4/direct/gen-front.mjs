@@ -95,6 +95,9 @@ note(830, 'RR pointers: nptr = next pointer, fire = grant taken, ptr = current p
 note(848, 'the register loads nptr only when fire is high. A requester queue pops in order,', 0)
 note(866, 'so a busy head blocks younger requests (head-of-line, accepted).', 0)
 note(888, 'Not modelled: memory READY, errors, coherence.', 0)
+const rule = (x, y, head, lines) => { S.text(x, y, head, { size: 12, anchor: 'start', fill: '#111', weight: 'bold' }); lines.forEach((t, i) => S.text(x, y + 16 + i * 15, t, { size: 12, anchor: 'start', fill: '#333' })) }
+rule(1004, 505, 'Response arbiter rule (text, no net)', ['Requester r = requester ID field of rsp', '(bit numbers: spec gap), one of 2.', 'g[k] = 1 only if that Rsp FIFO is not', 'full (f[r] = 0); a loser keeps its entry', 'in the bank Response Q. RR among banks.'])
+rule(598, 540, 'Dispatch pop rule (text, no net)', ['pop[r] = 1 only if queue r is not empty', '(e[r] = 0) and its bank k = sel[r] is', 'not full (busy[k] = 0). Both requesters', 'compete per bank, round robin; a loser', 'stays queued (head-of-line blocking).'])
 S.H = 730 + LH + 12
 S.W = PX + 78
 markNotation(S)

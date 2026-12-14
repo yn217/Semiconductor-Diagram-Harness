@@ -45,7 +45,7 @@ const RULES = [
   [/^bk_(miss|maddr|read)$/, 'rd', 'payload'], [/^bk_(mv|sec|wbhit|fidx|mfree)$/, 'rd', 'valid'], [/^bk_rqe$/, 'rd', 'empty'], [/^bk_(rdgnt|mfull|wcf)$/, 'rd', 'back'],
   [/^bk_(victim|wb)$/, 'wb', 'payload'], [/^bk_(vvalid|ov|wfree)$/, 'wb', 'valid'], [/^bk_(wbgnt|wfull)$/, 'wb', 'back'],
   [/^bk_ack$/, 'ak', 'payload'],
-  [/^bk_(fill|refwr|commit|pending)$/, 'fl', 'payload'], [/^bk_(fillv|cv|rfire|rbeat|wreq|rreq|blk|slot|rcnt|done|rcf|rstv)$/, 'fl', 'valid'], [/^bk_(wg|rg|fqfull)$/, 'fl', 'back'],
+  [/^bk_(fill|refwr|commit|pending)$/, 'fl', 'payload'], [/^bk_(fillv|cv|rfire|rbeat|wreq|rreq|slot|rcnt|done|rcf|rstv)$/, 'fl', 'valid'], [/^bk_(wg|rg|fqfull|blk)$/, 'fl', 'back'],
   [/^bk_ents$/, 'fe', 'payload'], [/^bk_(fin|sset|infl|go)$/, 'fe', 'valid'], [/^bk_stall$/, 'fe', 'back'],
   [/^t_(is|rp|mr|mw)[nep]$/, 'fe', 'valid'],
   [/^t_req\d$/, 'fe', 'payload'], [/^t_reqv\d$/, 'fe', 'valid'], [/^t_full\d$/, 'fe', 'back'], [/^t_rdy\d$/, 'fe', 'back'],
@@ -85,9 +85,10 @@ export function legend(S, x, y, w, o) {
   S.text(x + 12, y + 18, (o.title || 'Legend'), { size: 14, weight: 'bold', anchor: 'start', fill: '#111' })
   const sample = (px, py, st, col) => `<line x1="${px}" y1="${py}" x2="${px + 54}" y2="${py}" stroke="${col}" stroke-width="${st.sw}"${st.dash ? ` stroke-dasharray="${st.dash}"` : ''}/>`
   const arrowAt = (px, py, size, col) => `<polygon points="${px},${py} ${px - size},${py - size * 0.45} ${px - size},${py + size * 0.45}" fill="${col}"/>`
-  const txt = {
+  const txt = {   // o.roleText overrides single entries (bank sheet: the thin solid role is a flag, not only a data valid)
     payload: 'payload: thick solid line (data bus, never dashed)', valid: 'valid: thin solid line, 1 = data present (travels with its payload)', empty: 'empty: thin dotted line, 1 = NO data (travels with its payload; not a valid)', back: 'back: thin dashed (against the flow): full/busy/stall 1 = stop; rdy/grant 1 = go',
   }
+  if (o.roleText) Object.assign(txt, o.roleText)
   if (o.short) Object.assign(txt, { payload: 'payload: thick solid (data bus)', valid: 'valid: thin solid, 1 = data present', empty: 'empty: thin dotted, 1 = NO data', back: 'back: thin dashed (against the flow)' })   // narrow legends (overview)
   for (const r of roles) {
     const st = { sw: ROLE[r].sw, dash: ROLE[r].dash }, asz = ROLE[r].asz

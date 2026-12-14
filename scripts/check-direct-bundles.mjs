@@ -364,6 +364,8 @@ export function emptyNetIds(irModule) {
   const EMPTY_PORT = /^(empty|rspe|mrqe|rqe|nse)$/   // source pin ids that are empty flags in this circuit set (circuit text: "nse = no sendable entry", "empty polarity: te = 1 means nothing queued")
   return new Set(irModule.nets.filter(n => EMPTY_PORT.test(n.source.port_id)).map(n => n.id))
 }
+// N6: a net whose source pin says blocked / full / stall / busy / hold (1 = stop) must not be role "valid" (valid means 1 = data present)
+function stopPort(p) { return /^(rblk|blk|stall|busy\d?|hold|\w*full)$/.test(p) }
 export function checkPolarity(svgs, irModule) {
   const errors = [], empty = emptyNetIds(irModule)
   svgs.forEach((svg, si) => {
@@ -374,6 +376,8 @@ export function checkPolarity(svgs, irModule) {
     for (const m of svg.matchAll(/data-net-id="([^"]+)"[^>]*data-nrole="(\w+)"|data-nrole="(\w+)"[^>]*data-net-id="([^"]+)"/g)) roles[m[1] || m[4]] = m[2] || m[3]
     for (const [id, role] of Object.entries(roles)) {
       if (empty.has(id) && role !== 'empty') errors.push(`${tag}: net ${id} comes from an empty pin (1 = no data) but is drawn as "${role}"`)
+      const net = irModule.nets.find(n => n.id === id)
+      if (net && role === 'valid' && stopPort(net.source.port_id)) errors.push(`${tag}: net ${id} comes from a stop pin (${net.source.port_id}: 1 = blocked/full/stall) but is drawn as "valid"`)
       if (!empty.has(id) && role === 'empty' && irModule.nets.some(n => n.id === id)) errors.push(`${tag}: net ${id} is drawn as "empty" but its source pin is not an empty flag`)
     }
   })

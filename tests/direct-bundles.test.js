@@ -238,3 +238,17 @@ test('negative polarity: a back handshake drawn dotted is reported (dotted means
   const m = mem.replace(/(<g data-net="t_b0rdg"[^>]*><polyline class="wire"[^>]*?) stroke-dasharray="[^"]*"/, '$1 stroke-dasharray="2 3"')
   assert.notEqual(m, mem); assert.ok(nerr(front, m).some(e => /t_b0rdg is a back handshake but drawn dotted/.test(e)))
 })
+
+// ---- N6: a stop pin (blk, full, stall, busy, hold: 1 = stop) must not be drawn as "valid" ----
+import { readFileSync as rf6 } from 'node:fs'
+const bankMod = JSON.parse(rf6(D + 'circuit.json', 'utf8')).modules.find(m => m.id === 'Bank2')
+const bank = rf6(D + 'direct/bank.svg', 'utf8'), adm = rf6(D + 'direct/admission.svg', 'utf8')
+test('polarity N6: the bank/admission sheets draw no stop pin as valid', () => {
+  assert.deepEqual(checkPolarity([bank, adm], bankMod), [])
+  assert.deepEqual(checkSheets(bankMod, [bank, adm]).errors, [])
+})
+test('negative polarity N6: rblk (1 = blocked) drawn as valid is reported', () => {
+  const b = bank.replace(/(<g data-net="bk_blk"[^>]*?) data-nrole="back"/, '$1 data-nrole="valid"')
+  assert.notEqual(b, bank)
+  assert.ok(checkPolarity([b, adm], bankMod).some(e => /bk_blk comes from a stop pin.*"valid"/.test(e)))
+})

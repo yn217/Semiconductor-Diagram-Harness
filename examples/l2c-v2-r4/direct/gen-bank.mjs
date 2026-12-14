@@ -49,7 +49,7 @@ for (const n of nets) {
   if (manual) { const p0 = S.ports[nk(src)], first = sinks[0].via && sinks[0].via.length ? sinks[0].via[0] : S.ports[nk(sinks[0].to)]; const vert = first[0] === undefined ? (first.x === p0.x) : first[0] === p0.x
     const sg = (first[1] ?? first.y) >= p0.y ? 1 : -1
     const lab = w.label ?? (vert ? [p0.x + (n.payload_width_bits >= 10 && (plan.labL || []).includes(n.id.replace(/^bk_/, '')) ? -5 : 5), p0.y + sg * 16, (n.payload_width_bits >= 10 && (plan.labL || []).includes(n.id.replace(/^bk_/, ''))) ? 'end' : 'start'] : undefined)
-    S.wire(n.id, n.payload_width_bits, src, sinks.map(s => ({ to: s.to, via: s.via })), wireOpts(n.id, n.payload_width_bits, { labelAt: lab })) }
+    S.wire(n.id, n.payload_width_bits, src, sinks.map(s => ({ to: s.to, via: s.via })), wireOpts(n.id, n.payload_width_bits, { labelAt: n.id === 'bk_blk' ? [170, 784, 'start'] : lab, ...(n.id === 'bk_blk' ? { labelText: '1=blocked' } : {}) })) }
   else if (plan.router === false) throw new Error('unplanned wire ' + n.id)
   else pending.push(n)
 }
@@ -69,7 +69,7 @@ for (const [lab, x, y, w, h, mem] of plan.frames || []) groupFrame(S, lab, x, y,
 for (const [x, y, d, lab, nid, port] of plan.flags || []) offpage(S, x, y, d, lab, nid, port)
 title(S, 'Sheet 4/5: bank internals (module Bank2, one of 4 identical banks): data paths')
 const [lx, ly, lw] = plan.legendAt
-const lh = legend(S, lx, ly, lw, { roles: ['payload', 'valid', 'empty', 'back'], ifaces: ['rq', 'rsp', 'rd', 'wb', 'ak', 'fl', 'fe'], compact: true })
+const lh = legend(S, lx, ly, lw, { roleText: { valid: 'flag: thin solid, 1 = true (valid, event or wait: see the note)' }, roles: ['payload', 'valid', 'empty', 'back'], ifaces: ['rq', 'rsp', 'rd', 'wb', 'ak', 'fl', 'fe'], compact: true })
 const [nx, ny, nl] = plan.notes; nl.forEach((t, i) => S.text(nx, ny + i * 18, t, { size: 12, anchor: 'start', fill: '#333' }))
 for (const t of plan.texts || []) S.text(t[0], t[1], t[2], t[3] || {})
 markNotation(S)
