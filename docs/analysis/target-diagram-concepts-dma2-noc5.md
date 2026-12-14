@@ -137,6 +137,8 @@ flowchart TB
 
 Source: `samples/astra/noc5-pr15-35fe122/circuit.json`, `operations.json`, `operation-binding-audit.json`, and `independent-review.md`. There are five input units and five output units around a 5×5 crossbar. The input units contain per-VC buffering and VA/SA request interfaces; the shared allocators feed per-output select/grant registers; output units hold per-VC credit/output state. The registered select/grant resources are distinct state elements, not a serial pipeline from one port's register to the next.
 
+The child-module IR confirms the available detail for target-view design: each `Ingress` contains RX FF, VC demux, Input RR, VC mux, Credit FF, VC0/VC1 FIFOs, and XY comparators; each `Egress` contains TX FF, per-VC credit counters and update logic, delta/permit logic, and nonzero checks. The shared `Output RR` exposes per-port request/accept/permit/grant plus a 15-bit `select`; the Crossbar consumes that select. These are actual resources and control relationships, so a more detailed target view should place allocator and credit/ready logic beside the port/fabric they govern rather than representing them only in footer prose. The IR does not expose Crossbar internals as child instances, so a target must not invent internal muxes or arbitration cells.
+
 ### N-A — directional router core
 
 Places the central switch fabric at the center and aligns the five port groups with their physical directions. The diagram does not imply compass topology for the local port.
