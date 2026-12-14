@@ -4,6 +4,7 @@
 // pin directions, bundle/xbus member endpoints and directions.
 import { symbolSvg, symbolIssues, COLORS, FONT, esc } from './symbols.js'
 import { expandRep } from './spec.js'
+import { expandPinlists } from './ops.js'
 
 const f = (n) => Number(Number(n).toFixed(1))
 const pt = (p) => p.slice(0, 2).map(f).join(',')
@@ -78,7 +79,17 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     const at = { L: [x, y + o], R: [x + w, y + o], T: [x + o, y], B: [x + o, y + h] }[p.side]
     return at ? { x: at[0], y: at[1], side: p.side } : null
   }
-  for (const p of expandRep(sheet.pins)) {
+  const explicit = expandRep(sheet.pins), known = new Map(), reports = []
+  for (const p of explicit) { const q = pinPos(p); if (q) known.set(p.id, q) }
+  const listed = new Set(explicit.map((p) => p.id))
+  const generated = expandPinlists(expandRep(sheet.pinlists), { blocks, IR, posOf: (k) => known.get(k), issue, listed, onPin: (it) => { const q = pinPos(it); if (q) known.set(it.id, q) } })
+  const usedLists = new Set(expandRep(sheet.pinlists).flatMap((l) => l.blocks ?? [l.block]).filter(Boolean))
+  for (const b of usedLists) {
+    const inst = blocks[b]?.inst; if (!inst || !IR.insts[inst]) continue
+    const miss = IR.insts[inst].ports.map((q) => inst + '.' + q.id).filter((k) => !known.has(k) && IR.mod.nets.some((n) => [n.source, ...n.sinks].some((e) => epKey(e) === k)))
+    if (miss.length) reports.push({ kind: 'unlisted_ports', block: b, ports: miss })
+  }
+  for (const p of [...explicit, ...generated]) {
     const key = p.id
     const info = IR.port(key)
     if (!info) issue('id', [key], `pin ${key}: no such port in the circuit`, { accepted: cap(acceptedPorts(IR, key)), fix: 'pins' })
@@ -269,7 +280,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   }
   for (const o of expandRep(sheet.omitted)) body.push(`<g class="omitted" data-items="${esc((o.items ?? []).join(','))}" data-reason="${esc(o.reason ?? '')}"/>`)
 
-  return { under: under.join(''), body: body.join(''), wires: wiresSvg.join(''), markers, W, H, issues, geom: { blocks, pins, wires } }
+  return { under: under.join(''), body: body.join(''), wires: wiresSvg.join(''), markers, W, H, issues, reports, geom: { blocks, pins, wires } }
 }
 
 function acceptedPorts(IR, key) {
