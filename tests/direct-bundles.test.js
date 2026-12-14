@@ -180,3 +180,33 @@ test('negative notation: group frame with a dashed outline', () => {
   const f = front.replace('class="group-frame"', 'class="group-frame" stroke-dasharray="7 5"')
   assert.ok(nerr(f).some(e => /group frame has an outline or dash/.test(e)))
 })
+
+// ---- text collisions (checkText) ----
+import { checkText } from '../scripts/check-direct-bundles.mjs'
+const tx = (svg, s) => checkText(svg.replace('</svg>', s + '</svg>'), 't')
+test('text: current front/mem sheets have no text collisions', () => {
+  assert.deepEqual(checkText(front, 'front'), [])
+  assert.deepEqual(checkText(mem, 'mem'), [])
+})
+test('negative text: text on a box outline is reported', () => {
+  const [x, y] = /data-inst="b0" data-symbol="[a-z]+" data-bbox="([\d.]+),([\d.]+)/.exec(mem).slice(1).map(Number)
+  assert.ok(tx(mem, `<text x="${x + 20}" y="${y + 4}" font-size="12" text-anchor="start">edge</text>`).some(e => /touches the outline of box b0/.test(e)))
+})
+test('negative text: two overlapping texts are reported', () => {
+  assert.ok(tx(mem, '<text x="400" y="30" font-size="12">abcdef</text><text x="410" y="33" font-size="12">xyzxyz</text>').some(e => /overlaps text/.test(e)))
+})
+test('negative text: text straddling a panel edge is reported', () => {
+  assert.ok(tx(mem, '<text x="600" y="300" font-size="12" text-anchor="start">straddles_panel_edge</text>').some(e => /group-frame/.test(e)))
+})
+test('negative text: text over a FIFO cell glyph is reported', () => {
+  const m = /<g data-inst="[^"]+" data-symbol="fifo"[^>]*>(?:<rect[^>]*>)<rect x="([\d.]+)" y="([\d.]+)"/.exec(front)
+  assert.ok(m, 'fifo cell not found')
+  assert.ok(tx(front, `<text x="${+m[1] + 2}" y="${+m[2] + 7}" font-size="12" text-anchor="start">cc</text>`).some(e => /FIFO cell/.test(e)))
+})
+test('text: sheets without the notation marker are not checked', () => {
+  assert.deepEqual(checkText(mem.replace(' data-notation="v1"', '').replace('</svg>', '<text x="30" y="170" font-size="12">edge edge edge</text></svg>'), 'x'), [])
+})
+test('text: a text inside a box, clear of its border, is accepted', () => {
+  const [x, y] = /data-inst="b0" data-symbol="[a-z]+" data-bbox="([\d.]+),([\d.]+)/.exec(mem).slice(1).map(Number)
+  assert.ok(!tx(mem, `<text x="${x + 8}" y="${y + 16}" font-size="12" text-anchor="start">ok</text>`).some(e => /"ok"/.test(e)))
+})
