@@ -3,6 +3,53 @@ import { join } from 'node:path'
 import { check, hash, json, validate } from './model.js'
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
+const TRACE_EVIDENCE_KINDS = ['rtl_simulation', 'behavioral_model', 'reference_model', 'authored']
+const RESOURCE_STATUSES = ['stall', 'backpressure', 'credit-return', 'resumed', 'selected', 'full', 'ready']
+const TRACE_EVENT_FIELDS = new Set(['id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
+const RESOURCE_STATE_FIELDS = new Set(['instance', 'values', 'status', 'status_detail'])
+
+function validateTraceResourceState(state, label) {
+  check(state && typeof state === 'object' && !Array.isArray(state), `${label} resource state must be an object`)
+  check(Object.keys(state).every((key) => RESOURCE_STATE_FIELDS.has(key)), `${label} resource state has unsupported fields`)
+  check(typeof state.instance === 'string' && state.instance.trim(), `${label} resource state requires a non-empty instance`)
+  check(state.values && typeof state.values === 'object' && !Array.isArray(state.values), `${label} resource state requires values object`)
+  check(Object.values(state.values).every((v) => v === null || ['string', 'number', 'boolean'].includes(typeof v)), `${label} resource state values must be scalar`)
+  if (state.status !== undefined) check(RESOURCE_STATUSES.includes(state.status), `${label} resource state status is unsupported`)
+  if (state.status_detail !== undefined) check(typeof state.status_detail === 'string' && state.status_detail.trim(), `${label} resource state status_detail must be a non-empty string`)
+}
+
+function validateJsonOperationTrace(trace) {
+  check(trace && typeof trace === 'object' && !Array.isArray(trace), 'operation trace must be an object')
+  check(Object.keys(trace).every((key) => ['id', 'timebase', 'provenance', 'events'].includes(key)), 'operation trace has unsupported fields')
+  if (trace.id !== undefined) check(typeof trace.id === 'string' && trace.id.trim(), 'operation trace id must be a non-empty string')
+  if (trace.timebase !== undefined) check(typeof trace.timebase === 'string' && trace.timebase.trim(), 'operation trace timebase must be a non-empty string')
+  if (trace.provenance !== undefined) {
+    check(trace.provenance && typeof trace.provenance === 'object' && !Array.isArray(trace.provenance), 'operation trace provenance must be an object')
+    check(TRACE_EVIDENCE_KINDS.includes(trace.provenance.kind), 'operation trace provenance.kind must classify the evidence')
+  }
+  check(Array.isArray(trace.events) && trace.events.length > 0, 'operation trace events must be a non-empty array')
+  for (const [i, event] of trace.events.entries()) {
+    const label = `operation trace event ${i + 1}`
+    check(event && typeof event === 'object' && !Array.isArray(event), `${label} must be an object`)
+    check(Object.keys(event).every((key) => TRACE_EVENT_FIELDS.has(key)), `${label} has unsupported fields`)
+    check(typeof event.id === 'string' && event.id.trim(), `${label} requires a non-empty id`)
+    check(typeof event.kind === 'string' && event.kind.trim(), `${label} requires a non-empty kind`)
+    if (event.time !== undefined) check(typeof event.time === 'number' || typeof event.time === 'string', `${label} time must be a number or string`)
+    for (const key of ['instances', 'signals', 'ports', 'predecessors']) {
+      if (event[key] !== undefined) check(Array.isArray(event[key]) && event[key].every((item) => typeof item === 'string'), `${label} field ${key} must be an array of source IDs`)
+    }
+    if (event.states !== undefined) {
+      check(event.states && typeof event.states === 'object' && !Array.isArray(event.states), `${label} states must be an object`)
+      check(Object.values(event.states).every((v) => v === null || ['string', 'number', 'boolean'].includes(typeof v)), `${label} state values must be scalar`)
+    }
+    if (event.resource_states !== undefined) {
+      check(Array.isArray(event.resource_states), `${label} resource_states must be an array`)
+      event.resource_states.forEach((state) => validateTraceResourceState(state, label))
+    }
+    for (const key of ['concurrent_group', 'label']) if (event[key] !== undefined) check(typeof event[key] === 'string' && event[key].trim(), `${label} ${key} must be a non-empty string`)
+  }
+  return trace
+}
 
 // JSONL uses one explicit trace header followed by event records. The event
 // payload has the same source-ID fields as the JSON trace format; the compiler
@@ -21,7 +68,7 @@ function parseOperationTraceJsonl(text) {
   check(typeof header.id === 'string' && header.id.trim(), 'trace JSONL header requires a non-empty id')
   check(typeof header.timebase === 'string' && header.timebase.trim(), 'trace JSONL header requires a non-empty timebase')
   check(header.provenance && typeof header.provenance === 'object' && !Array.isArray(header.provenance), 'trace JSONL header requires provenance')
-  check(['rtl_simulation', 'behavioral_model', 'reference_model', 'authored'].includes(header.provenance.kind), 'trace JSONL provenance.kind must classify the evidence')
+  check(TRACE_EVIDENCE_KINDS.includes(header.provenance.kind), 'trace JSONL provenance.kind must classify the evidence')
   const events = records.slice(1).map((record) => {
     const value = parseRecord(record)
     check(value?.record === 'event', `trace JSONL line ${record.number} must be an event record`)
@@ -39,10 +86,13 @@ function parseOperationTraceJsonl(text) {
       check(Array.isArray(value.resource_states), `trace JSONL line ${record.number} field resource_states must be an array`)
       for (const state of value.resource_states) {
         check(state && typeof state === 'object' && !Array.isArray(state), `trace JSONL line ${record.number} resource state must be an object`)
-        check(typeof state.instance === 'string' && state.values && typeof state.values === 'object' && !Array.isArray(state.values), `trace JSONL line ${record.number} resource state requires instance and values`)
+        validateTraceResourceState(state, `trace JSONL line ${record.number}`)
       }
     }
-    if (value.states !== undefined) check(value.states && typeof value.states === 'object' && !Array.isArray(value.states), `trace JSONL line ${record.number} field states must be an object`)
+    if (value.states !== undefined) {
+      check(value.states && typeof value.states === 'object' && !Array.isArray(value.states), `trace JSONL line ${record.number} field states must be an object`)
+      check(Object.values(value.states).every((v) => v === null || ['string', 'number', 'boolean'].includes(typeof v)), `trace JSONL line ${record.number} state values must be scalar`)
+    }
     const { record: _record, ...event } = value
     return event
   })
@@ -71,7 +121,7 @@ export function writeOperationTraceJsonl(trace, outPath) {
 
 export function readOperationTrace(file) {
   const text = readFileSync(file, 'utf8')
-  if (!/\.(?:jsonl|ndjson)$/i.test(file)) return JSON.parse(text)
+  if (!/\.(?:jsonl|ndjson)$/i.test(file)) return validateJsonOperationTrace(JSON.parse(text))
   return parseOperationTraceJsonl(text)
 }
 

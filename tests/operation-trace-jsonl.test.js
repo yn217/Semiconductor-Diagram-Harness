@@ -48,10 +48,25 @@ test('reject empty, header-only, malformed and unsupported JSONL records', () =>
     [header + '\n' + JSON.stringify({ record: 'summary' }) + '\n', /line 2 must be an event record/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', fifo_state: 2 }) + '\n', /line 2 has unsupported event fields/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', signals: 'net0' }) + '\n', /field signals must be an array/],
+    [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: {}, extra_status: true }] }) + '\n', /resource state has unsupported fields/],
+    [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: {}, status: 'waiting' }] }) + '\n', /resource state status is unsupported/],
+    [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', states: { occupancy: [0, 1] } }) + '\n', /state values must be scalar/],
     [JSON.stringify({ record: 'trace', schema_version: '0.0' }) + '\n', /must be an operation-trace\/0.1 header/],
     [JSON.stringify({ record: 'trace', schema_version: 'operation-trace/0.1', id: 'run43', timebase: 'cycle' }) + '\n', /requires provenance/],
   ]) {
     writeFileSync(path, contents)
+    assert.throws(() => readOperationTrace(path), message)
+  }
+})
+
+test('JSON trace input rejects unsupported and silently dropped state fields', () => {
+  const path = join(dir, 'bad.json')
+  const base = { id: 'run44', provenance: { kind: 'authored' }, events: [{ id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: { occupancy: 1 } }] }] }
+  for (const [trace, message] of [
+    [{ ...base, guessed_summary: 'ignore me' }, /unsupported fields/],
+    [{ ...base, events: [{ ...base.events[0], resource_states: [{ instance: 'bank0', values: {}, invented: true }] }] }, /resource state has unsupported fields/],
+  ]) {
+    writeFileSync(path, JSON.stringify(trace))
     assert.throws(() => readOperationTrace(path), message)
   }
 })
