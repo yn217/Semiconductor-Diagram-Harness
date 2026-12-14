@@ -35,13 +35,33 @@ Image provenance: **unknown**. No generating commit, Circuit IR, View/Layout, SV
 
 The current main branch’s `examples/noc/circuit.json` is a small synthetic four-direction fixture (four ingress FIFOs, a 4×4 switch, eight data Nets). It is not the 5-port/2-VC circuit in this image and must not be reported as its validation.
 
-The existing NoC5 v2-r2 evaluation artifact is pinned at evaluation commit `3413238fc6d392be51f1464f18104ca5e14a2a8f`; its `samples/astra/noc5-v2-r2-target/source/SOURCE.json` pins the underlying synthetic fixture at source commit `f956f409599e3a92c3ce2277abfef2a6a12e9a66`. The relevant files are `samples/astra/noc5-v2-r2-target/source/spec.md` and `circuit.json`:
+The existing NoC5 v2-r2 evaluation artifact is pinned at evaluation commit `3413238fc6d392be51f1464f18104ca5e14a2a8f`; its [SOURCE.json](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/3413238fc6d392be51f1464f18104ca5e14a2a8f/samples/astra/noc5-v2-r2-target/source/SOURCE.json) pins the underlying synthetic fixture at source commit `f956f409599e3a92c3ce2277abfef2a6a12e9a66`. The source files are the [specification](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/3413238fc6d392be51f1464f18104ca5e14a2a8f/samples/astra/noc5-v2-r2-target/source/spec.md) and [Circuit IR](https://github.com/yn217/Semiconductor-Diagram-Harness/blob/3413238fc6d392be51f1464f18104ca5e14a2a8f/samples/astra/noc5-v2-r2-target/source/circuit.json):
 
 - The spec defines an **input-queued** router: two per-VC input FIFOs per input port, a separate VC allocator and switch allocator, one 5×5 crossbar, and output units with output-VC state and per-VC credit counters.
 - The source IR’s `InputUnit` includes `q0` and `q1` FIFO instances. Its `OutputUnit` contains flit decode, output VC state, credit counters, TX flit and valid registers; it does **not** contain VC0/VC1 FIFO instances.
 - The top-level fixture has 24 instances and 122 Nets. Repeated `InputUnit` and `OutputUnit` module definitions are shared by the five directional instances; this exact instance inventory is the basis for the conditional comparison above.
 - If the screenshot claims to depict that fixture, the ten output-side FIFO symbols are inconsistent with its source. Correct the image from the source or identify a distinct output-queued design and provide its specification/IR. Do not silently choose between these architectures.
 - The repository’s pinned fixture is synthetic/specification-derived, not RTL-verified. Its cycle semantics and hardware implementation remain separate from this structural comparison.
+
+### Reproduce the conditional source comparison
+
+Run from a checkout containing the pinned Git object:
+
+```powershell
+$c = git show f956f409599e3a92c3ce2277abfef2a6a12e9a66:examples/noc5-v2-r2/circuit.json | Out-String | ConvertFrom-Json
+$top = $c.modules | Where-Object id -eq 'NOC5'
+$iu = $c.modules | Where-Object id -eq 'InputUnit'
+$ou = $c.modules | Where-Object id -eq 'OutputUnit'
+[pscustomobject]@{
+  top_instances = $top.instances.Count
+  top_nets = $top.nets.Count
+  input_fifo_ids = (@($iu.instances | Where-Object type -eq 'fifo' | ForEach-Object id) -join ',')
+  output_fifo_ids = (@($ou.instances | Where-Object type -eq 'fifo' | ForEach-Object id) -join ',')
+  output_resources = (@($ou.instances | ForEach-Object { '{0}:{1}' -f $_.id,$_.type }) -join ',')
+} | Format-List
+```
+
+Observed: 24 top instances, 122 top Nets, input FIFO IDs `q0,q1`, no output FIFO IDs, and output resources `dec:compute,vst:control,cred:memory,tx:register,txv:register`. This checks the pinned IR only; it does not identify the screenshot’s source.
 
 The pinned v2-r2 audit already identifies the main generic failure: control relations and register-to-resource dependencies can be displaced into a footer/isolated control region, while the image still appears structurally complete. The current screenshot improves the visibility of control hardware but needs endpoint-level source mapping before its wiring or crossbar internals can be accepted. Related existing contracts are `CX-003`/`CX-007` in `docs/20-complex-diagram-review.md`, `FC-001`/`FC-008` in `docs/23-flow-control-benchmark-spec.md`, and the Circuit Understanding Gate in [Issue #38](https://github.com/yn217/Semiconductor-Diagram-Harness/issues/38).
 
