@@ -20,7 +20,7 @@ export const FLOW_NOTES = [
   'Block positions and sizes differ from sheet 1 (placed for these nets). Declared omissions: fork and rsplit have no control net (sheet 1 only). hor: OR of the ticket-queue full flags stops issue; wdec/awdec return grant / accepted beat.'
 ]
 export function flowSheet() {
-  const c = canvas(PW, PH); c.useIR(mod); c.stubStyle = { sheet: 1 }; c.labelGap = [5, 14]
+  const c = canvas(PW, PH); c.useIR(mod); c.arrow = [13, 6.5]; c.stubStyle = { sheet: 1 }; c.labelGap = [5, 14]
   for (const [p, l] of Object.entries(PATH)) for (const n of l.split(' ')) c.pathMap[n] = p
   const W = (id, v, l) => c.W(id, v, l)
   const BL = {}
@@ -94,8 +94,8 @@ export function flowSheet() {
   W('agd', [[[1110, y('awdec.advd')], [1110, y('wr.agn')]]])
   W('awsel', [[[1318, y('awpri.sel')], [1318, 215], [x('awmux.sel'), 215]], [[1318, y('awpri.sel')], [1318, y('awdec.sel')]]], ['awsel', 0, 0, 'end', [1311, 335], true])
   W('awvo'); W('awgnt')
-  W('wvs', [[[765, y('wmux.v1')]]], ['wvs', 0, 0, 'end', [757, 505], true])
-  W('wvd', [[[790, y('wr.wv')], [790, y('wmux.v0')]]], ['wvd', 0, 0, 'start', [798, 642], true])
+  W('wvs', [[[765, y('wmux.v1')]]], ['wvs', 0, 0, 'end', [757, 515], true])
+  W('wvd', [[[790, y('wr.wv')], [790, y('wmux.v0')]]], ['wvd', 0, 0, 'start', [797, 654], true])
   W('wbsel', [[[x('wmux.sel'), y('wmux.sel') - 63]], [[x('wmux.sel'), 450], [x('wdec.sel'), 450]]])
   W('wvo', [[[x('wdec.vo') - 22, y('wmux.vo')], [x('wdec.vo') - 22, 650], [FR, 650]], null])
   W('was', [[[x('wdec.advs'), y('ret.swadv')]]])

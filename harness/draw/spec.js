@@ -1,5 +1,5 @@
 // drawing-spec: normalisation (rep expansion) and patch semantics. No geometry is invented here.
-export const PARTS = ['groups', 'blocks', 'pins', 'wires', 'bundles', 'xbuses', 'stubs', 'labels', 'notes', 'omitted']
+export const PARTS = ['groups', 'blocks', 'pins', 'pinlists', 'wires', 'ribbons', 'bundles', 'xbuses', 'stubs', 'labels', 'notes', 'omitted']
 export const SHEET_KEYS = ['id', 'size', 'title', 'title_at', 'sheetref', 'sheetref_at', 'legend', ...PARTS]
 // Part id: blocks/groups/bundles/xbuses/labels/notes/omitted: "id"; pins: "id" (inst.port); wires: "net"; stubs: "pin".
 export const partId = (part, it) => (part === 'wires' ? it.net ?? it.id : part === 'stubs' ? it.pin ?? it.id : it.id)

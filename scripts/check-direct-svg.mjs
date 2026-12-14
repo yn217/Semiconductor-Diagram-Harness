@@ -9,6 +9,9 @@
 //   --min-pt=N   : minimum effective text size in pt on the target page (default 7). A sheet below it is an ERROR.
 //   --accept-pt=P:reason : declared exception: a sheet whose effective size is below --min-pt but at least P pt passes with a WARNING
 //                  (never silent). Below P it is an error again.
+//   --min-arrow=MM : minimum arrowhead length AND width in mm on the target page (default 2.5; thin wires included). Smaller is an ERROR.
+//   --accept-arrow=MM:reason : declared exception: arrowheads below --min-arrow but at least MM pass with a WARNING (never silent).
+//   --accept-clipped=reason : declared exception for text outside the sheet (reported as WARNING).
 //   --colour-with=a.svg,b.svg : further sheets (other modules) whose colour meaning must agree with this set (path -> colour, one to one).
 //   Legend (optional but checked when present): <g class="legend"> with <g class="legend-entry" data-kind="fill|path|dash|wide|stub" data-fill|data-stroke|data-path>.
 //     Every legend entry must be drawn on this sheet, every drawn fill / path colour / dash / wide / stub style must have an entry,
@@ -20,7 +23,7 @@
 //   <g data-net="id" data-from="inst.port" data-to="inst.port[,inst.port]" data-width="N" data-kind="data|address|control">
 //       <polyline class="wire" points="..."/>   one per sink: first point = source pin, last point = that sink pin, orthogonal
 //       <polygon class="arrow" data-tip="x,y" points="tip,b1,b2"/>   one per sink, tip = sink pin, pointing along the last segment
-//       <text class="wlabel">... N</text>        last number = width
+//       <text class="wlabel">... N</text>        last number = width (1-bit nets may end "1=meaning")
 //   </g>
 //   <g class="omitted" data-items="net,net:inst.port,inst:id" data-reason="..."/>  every IR control net / control sink / instance that is NOT drawn on any sheet must be declared here with a reason
 //   <rect class="group" x y width height/>   optional functional group frame (labels must not straddle its border)
@@ -40,7 +43,7 @@
 import { readFileSync } from 'node:fs'
 
 const args = process.argv.slice(2)
-let minLane = 14, pageW = 277, pageH = 190, minPt = 7, acceptPt = null, acceptWhy = '', colourWith = []
+let minLane = 14, pageW = 277, pageH = 190, minPt = 7, acceptPt = null, acceptWhy = '', colourWith = [], minArrow = 2.5, acceptArrow = null, acceptArrowWhy = '', acceptClipped = null
 const pos = []
 for (const a of args) {
   let m
@@ -48,6 +51,9 @@ for (const a of args) {
   else if ((m = a.match(/^--page=(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/))) { pageW = +m[1]; pageH = +m[2] }
   else if ((m = a.match(/^--min-pt=(\d+(?:\.\d+)?)$/))) minPt = +m[1]
   else if ((m = a.match(/^--accept-pt=(\d+(?:\.\d+)?)(?::(.*))?$/))) { acceptPt = +m[1]; acceptWhy = m[2] || '' }
+  else if ((m = a.match(/^--min-arrow=(\d+(?:\.\d+)?)$/))) minArrow = +m[1]
+  else if ((m = a.match(/^--accept-arrow=(\d+(?:\.\d+)?)(?::(.*))?$/))) { acceptArrow = +m[1]; acceptArrowWhy = m[2] || '' }
+  else if ((m = a.match(/^--accept-clipped=(.+)$/))) acceptClipped = m[1]
   else if ((m = a.match(/^--colour-with=(.+)$/))) colourWith = m[1].split(',').filter(Boolean)
   else pos.push(a)
 }
@@ -108,12 +114,16 @@ function parse(svg) {
 }
 
 // ---- text size estimate (conservative)
+let measureCtx = null, measureFont = ''
+try { const cv = await import('@napi-rs/canvas'); measureFont = ['Segoe UI', 'Arial', 'Liberation Sans', 'DejaVu Sans'].find(f => cv.GlobalFonts.has(f)) || ''; if (measureFont) measureCtx = cv.createCanvas(1, 1).getContext('2d') } catch { /* estimate only */ }
 const isWide = ch => /[　-鿿＀-￯]/.test(ch)
 function textBox(t) {
   const fs = +(t.a['font-size'] || 16), x = +t.a.x, y = +t.a.y
   const s = t.content.trim().length ? t.content : ''
   let w = 0; for (const ch of s) w += (isWide(ch) ? 1.0 : 0.6) * fs
-  if (+(t.a['font-weight'] || 400) >= 600) w *= 1.08
+  if (+(t.a['font-weight'] || 400) >= 600 || t.a['font-weight'] === 'bold') w *= 1.08
+  // real font metrics when available (never wider than the estimate; +8 % margin so a truly touching text still fails)
+  if (measureCtx && s && ![...s].some(isWide)) { measureCtx.font = `${(+(t.a['font-weight'] || 0) >= 600 || t.a['font-weight'] === 'bold') ? 'bold ' : ''}${fs}px "${measureFont}"`; w = Math.min(w, measureCtx.measureText(s).width * 1.08) }
   const anchor = t.a['text-anchor'] || 'start'
   const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
   return { x0, x1: x0 + w, y0: y - 0.8 * fs, y1: y + 0.25 * fs }
@@ -153,12 +163,13 @@ function checkSheet(S, name) {
     if (from !== irFrom) E(`${n.id}: wrong source ${from}, IR ${irFrom}`)
     const isCtl = r.kind === 'control'
     for (const t of to) if (!irTo.includes(t)) E(`${n.id}: sink ${t} is not an IR sink (${irTo.join(',')})`)
-    if (!isCtl) for (const t of irTo) if (!to.includes(t)) E(`${n.id}: IR sink ${t} not drawn`)
+    // a net split over sheets by sink must be declared on every part (data-partial) and the union of the sheets must cover all sinks (checked below)
+    if (!isCtl && !n.a['data-partial']) for (const t of irTo) if (!to.includes(t)) E(`${n.id}: IR sink ${t} not drawn`)
     if (isCtl && to.length < irTo.length) notes.push(`${multi ? `[${name}] ` : ''}${n.id} (control): ${to.length}/${irTo.length} sinks drawn`)
     if (+n.a['data-width'] !== r.payload_width_bits) E(`${n.id}: width ${n.a['data-width']}, IR ${r.payload_width_bits}`)
     const lab = texts.filter(t => t.net === n.id && /wlabel/.test(t.a.class || ''))
     if (!lab.length) E(`${n.id}: no width label`)
-    for (const t of lab) { const m = t.content.match(/(\d+)\s*$/); if (!m || +m[1] !== r.payload_width_bits) E(`${n.id}: width label "${t.content.trim()}" != ${r.payload_width_bits}`) }
+    for (const t of lab) { const m = t.content.match(/(\d+)(=\S.*)?\s*$/); if (!m || +m[1] !== r.payload_width_bits || (m[2] && r.payload_width_bits !== 1)) E(`${n.id}: width label "${t.content.trim()}" != ${r.payload_width_bits}`) }
     for (const p of [from, ...to]) {
       if (!ports[p]) { E(`${n.id}: pin ${p} is not drawn (no data-port circle)`); continue }
       const d = portDir(p); if (d && ports[p].dir !== d) E(`pin ${p}: drawn dir ${ports[p].dir}, IR ${d}`)
@@ -204,10 +215,15 @@ function checkSheet(S, name) {
   for (const n of nets) { if (!irNets[n.id]) continue; for (const p of [n.a['data-from'], ...(n.a['data-to'] || '').split(',')]) { const i = p.slice(0, p.indexOf('.')); if (i !== 'top' && !boxIds.has(i)) E(`${n.id}: endpoint instance ${i} has no drawn box`) } }
   for (const [id, p] of Object.entries(ports)) {
     const i = id.slice(0, id.indexOf('.')); if (i === 'top') continue
-    const b = boxes.find(x => x.id === i); if (!b) { E(`pin ${id}: no drawn box for ${i}`); continue }
-    if (p.x < b.x - 2 || p.x > b.x + b.w + 2 || p.y < b.y - 2 || p.y > b.y + b.h + 2) E(`pin ${id} lies outside its box`)
-    const onEdge = Math.min(Math.abs(p.x - b.x), Math.abs(p.x - b.x - b.w), Math.abs(p.y - b.y), Math.abs(p.y - b.y - b.h)) <= 28
-    if (!onEdge) E(`pin ${id} is not near the box edge`)
+    const bs = boxes.filter(x => x.id === i); if (!bs.length) { E(`pin ${id}: no drawn box for ${i}`); continue }
+    // one instance may be drawn by several boxes (repeated copies): the pin is tested against the box it lies in
+    const inBox = b => !(p.x < b.x - 2 || p.x > b.x + b.w + 2 || p.y < b.y - 2 || p.y > b.y + b.h + 2)
+    const b = bs.find(inBox)
+    if (!b) E(`pin ${id} lies outside its box`)
+    else {
+      const onEdge = Math.min(Math.abs(p.x - b.x), Math.abs(p.x - b.x - b.w), Math.abs(p.y - b.y), Math.abs(p.y - b.y - b.h)) <= 28
+      if (!onEdge) E(`pin ${id} is not near the box edge`)
+    }
     const irp = irInst[i] && irInst[i].ports.find(q => q.id === id.slice(i.length + 1)); if (!irp) E(`pin ${id} does not exist in the IR instance`)
   }
 
@@ -317,13 +333,17 @@ function checkSheet(S, name) {
   for (const n of nets) for (const w of n.wires) for (const [id, p] of Object.entries(ports)) if (near(w[0], [p.x, p.y]) || near(w[w.length - 1], [p.x, p.y])) wired.add(id)
   const declaredPin = new Set()
   for (const o of S.omits) for (const it of (o['data-items'] || '').split(',').map(x => x.trim())) if (it.startsWith('pin:')) declaredPin.add(it.slice(4))
-  for (const inst of S.insts) {
-    if (!['mux', 'demux'].includes(inst.a['data-symbol'])) continue
+  const muxCopies = {}
+  for (const inst of S.insts) if (['mux', 'demux'].includes(inst.a['data-symbol'])) (muxCopies[inst.id] ||= []).push(inst)
+  for (const copies of Object.values(muxCopies)) {
+    const inst = copies[0]
     const it = irInst[inst.id]
     for (const [id, p] of Object.entries(ports)) {
       if (!id.startsWith(inst.id + '.')) continue
-      if (inst.poly) {
-        const d = Math.min(...inst.poly.map((q, i) => distSeg([p.x, p.y], q, inst.poly[(i + 1) % inst.poly.length])))
+      // repeated copies of one instance: the pin must lie on the outline of one of them
+      const dOf = c => c.poly ? Math.min(...c.poly.map((q, i) => distSeg([p.x, p.y], q, c.poly[(i + 1) % c.poly.length]))) : Infinity
+      if (copies.some(c => c.poly)) {
+        const d = Math.min(...copies.map(dOf))
         if (d > 1.5) E(`pin ${id} is ${d.toFixed(1)} px off the ${inst.a['data-symbol']} outline (wire end must lie on the symbol outline)`)
       } else E(`${inst.id}: mux/demux symbol has no outline polygon`)
       if (!wired.has(id) && !stubPorts.has(id) && !declaredPin.has(id)) E(`pin ${id} of ${inst.a['data-symbol']} is neither wired nor stubbed nor declared (looks unconnected)`)
@@ -369,16 +389,23 @@ const sheetInfo = sheets.map(s => ({ ...s, ...checkSheet(s.S, s.name) }))
 // ---- page budget, legend and colour meaning (style scan of the raw SVG; generic)
 function styleScan(svg) {
   const root = (svg.match(/<svg[^>]*>/) || [''])[0], ra = attrs(root)
-  const R = { W: +ra.width, H: +ra.height, minFs: Infinity, minText: '', fills: new Set(), paths: {}, dashed: false, wide: false, stub: false, legend: null }
+  const R = { W: +ra.width, H: +ra.height, minFs: Infinity, minText: '', fills: new Set(), paths: {}, dashed: false, wide: false, stub: false, legend: null, ifaceDecl: new Set() }
   if (!(R.W > 0 && R.H > 0)) { const vb = (ra.viewBox || '').split(/[ ,]+/).map(Number); R.W = vb[2]; R.H = vb[3] }
   for (const m of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) { const a = attrs(m[1]), fs = +(a['font-size'] || 16); if (m[2].trim() && fs < R.minFs) { R.minFs = fs; R.minText = m[2].trim().slice(0, 30) } }
+  // notation legend (data-legend-role / data-legend-iface lines) also declares dashed and wide strokes
+  for (const m of svg.matchAll(/<g data-legend-(?:role|iface)="[^"]*"[^>]*><line ([^>]*)\/>/g)) { const a = attrs(m[1]); if (a['stroke-dasharray']) R.noteDash = true; if (+a['stroke-width'] >= 3) R.noteWide = true }
+  const ifaceDecl = R.ifaceDecl = new Set([...svg.matchAll(/<g data-legend-iface="([^"]+)"/g)].map(m => m[1]))
   for (const m of svg.matchAll(/<g data-net="[^"]*"([^>]*)>([\s\S]*?)<\/g>/g)) {
     const a = attrs(m[1]), pl = (m[2].match(/<polyline\b[^>]*>/) || [''])[0], pa = attrs(pl)
-    const path = a['data-path'] || 'kind-' + (a['data-kind'] || '?'), stroke = (pa.stroke || '').toLowerCase()
+    // meaning of a colour: explicit path, else the interface declared in the sheet's legend, else (undeclared) the net kind
+    const path = a['data-path'] || (a['data-niface'] && ifaceDecl.has(a['data-niface']) ? 'iface-' + a['data-niface'] : 'kind-' + (a['data-kind'] || '?')), stroke = (pa.stroke || '').toLowerCase()
     ;(R.paths[path] ||= new Set()).add(stroke)
     if (pa['stroke-dasharray']) R.dashed = true
     if (+pa['stroke-width'] >= 3) R.wide = true
   }
+  for (const m of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) { const a = attrs(m[1]); if (m[2].trim() && (+a.y > R.H + 0.5 || +a.y < 0 || +a.x > R.W)) { R.outside = `"${m[2].trim().slice(0, 40)}" at (${a.x},${a.y}) outside ${R.W}x${R.H}`; break } }
+  R.arrowMin = [Infinity, Infinity]
+  for (const m of svg.matchAll(/<polygon class="arrow"[^>]*\bpoints="([^"]+)"/g)) { const q = m[1].trim().split(/\s+/).map(p => p.split(',').map(Number)); if (q.length < 3) continue; const mid = [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2]; R.arrowMin = [Math.min(R.arrowMin[0], Math.hypot(q[0][0] - mid[0], q[0][1] - mid[1])), Math.min(R.arrowMin[1], Math.hypot(q[1][0] - q[2][0], q[1][1] - q[2][1]))] }
   if (/<g class="stub"/.test(svg)) R.stub = true
   const lgStart = svg.indexOf('<g class="legend"')
   const legendEnd = lgStart >= 0 ? svg.indexOf('<!--/legend-->', lgStart) : -1
@@ -398,9 +425,18 @@ for (const { name, R } of allStyles) {
   const sc = Math.min(pageW / R.W, pageH / R.H), pt = R.minFs * sc * 72 / 25.4
   const fill = (R.W * sc) * (R.H * sc) / (pageW * pageH)
   console.log(`  page budget ${name}: ${R.W}x${R.H} units -> ${fmt(R.W * sc)}x${fmt(R.H * sc)} mm on ${pageW}x${pageH} mm (fill ${(fill * 100).toFixed(0)}%), smallest text ${R.minFs} units "${R.minText}" = ${pt.toFixed(1)} pt`)
+  if (R.outside) { if (acceptClipped) warnings.push(`${name}: text outside the page (clipped): ${R.outside}; DECLARED EXCEPTION (--accept-clipped=${acceptClipped})`); else E(`text outside the page (clipped): ${R.outside}`) }
   if (pt < minPt - 1e-9) {
     if (acceptPt != null && pt >= acceptPt - 0.05) warnings.push(`${name}: effective text size ${pt.toFixed(1)} pt is below the minimum ${minPt} pt; DECLARED EXCEPTION (--accept-pt=${acceptPt}${acceptWhy ? ': ' + acceptWhy : ''})`)
     else E(`effective text size ${pt.toFixed(1)} pt on ${pageW}x${pageH} mm is below the minimum ${minPt} pt (smallest text "${R.minText}", ${R.minFs} units, sheet fitted at ${sc.toFixed(4)} mm/unit)`)
+  }
+  if (R.arrowMin[0] < Infinity) {
+    const aL = R.arrowMin[0] * sc, aW = R.arrowMin[1] * sc, a = Math.min(aL, aW)
+    console.log(`  arrowheads ${name}: smallest ${fmt(R.arrowMin[0])} x ${fmt(R.arrowMin[1])} units = ${aL.toFixed(2)} x ${aW.toFixed(2)} mm on the target page`)
+    if (a < minArrow - 1e-9) {
+      if (acceptArrow != null && a >= acceptArrow - 0.005) warnings.push(`${name}: arrowhead ${aL.toFixed(2)} x ${aW.toFixed(2)} mm is below the minimum ${minArrow} mm; DECLARED EXCEPTION (--accept-arrow=${acceptArrow}${acceptArrowWhy ? ': ' + acceptArrowWhy : ''})`)
+      else E(`arrowhead (length x width) ${aL.toFixed(2)} x ${aW.toFixed(2)} mm on ${pageW}x${pageH} mm is below the minimum ${minArrow} mm (smallest ${fmt(R.arrowMin[0])} x ${fmt(R.arrowMin[1])} units; thin wires need the same arrowhead size)`)
+    }
   }
   if (!R.legend) { notes.push(`${name}: no machine-readable legend (<g class="legend">); legend not checked`); continue }
   const ent = k => R.legend.filter(e => e['data-kind'] === k)
@@ -412,12 +448,12 @@ for (const { name, R } of allStyles) {
     if (!cols) E(`legend path "${e['data-path']}" has no net drawn on this sheet`)
     else if (!cols.has((e['data-stroke'] || '').toLowerCase())) E(`legend says path "${e['data-path']}" is ${e['data-stroke']} but its nets are drawn ${[...cols].join('/')}`)
   }
-  const lp = new Set(ent('path').map(e => e['data-path']))
+  const lp = new Set([...ent('path').map(e => e['data-path']), ...[...R.ifaceDecl].map(i => 'iface-' + i)]) // an interface declared in the notation legend (data-legend-iface) is a legend entry for its path
   for (const p of Object.keys(R.paths)) if (!lp.has(p)) E(`nets of path "${p}" are drawn (${[...R.paths[p]].join('/')}) but have no legend entry`)
   for (const [k, used, what] of [['dash', R.dashed, 'dashed wire'], ['wide', R.wide, 'wide (bus) wire'], ['stub', R.stub, 'stub']]) {
-    const has = ent(k).length > 0
+    const has = ent(k).length > 0, hasNote = has || (k === 'dash' && R.noteDash) || (k === 'wide' && R.noteWide)
     if (has && !used) E(`legend has an entry for ${what} but none is drawn on this sheet`)
-    if (!has && used) E(`${what} is drawn but has no legend entry`)
+    if (!hasNote && used) E(`${what} is drawn but has no legend entry`)
   }
 }
 { // colour meaning: path -> colour one to one over this set and the --colour-with sheets
@@ -444,6 +480,8 @@ const declaredU = new Set(sheets.flatMap(s => s.S.omits.flatMap(o => (o['data-it
 for (const it of mod.instances) if (['switch'].includes(it.type) && /mux|demux|split/i.test((it.label || '') + it.id)) for (const q of it.ports) {
   const id = it.id + '.' + q.id; if (!pinsU.has(id) && !declaredU.has(id) && boxesU.has(it.id)) errors.push(`mux/demux pin ${id} is not drawn on any sheet and not declared (pin:${id})`)
 }
+const partialU = new Set(sheets.flatMap(s => s.S.nets.filter(n => n.a['data-partial']).map(n => n.id)))
+for (const id of partialU) { const r = irNets[id]; if (!r || r.kind === 'control') continue; const lost = r.sinks.map(ep).filter(t => !sinksU[id].has(t)); if (lost.length) errors.push(`${id}: split over sheets (data-partial) but sink(s) ${lost.join(',')} are drawn on none of the sheets`) }
 const required = mod.nets.filter(n => n.kind !== 'control').map(n => n.id)
 for (const id of required) if (!drawnU.has(id)) errors.push(`missing net: ${id} (non-control IR net not drawn on any sheet)`)
 for (const r of mod.nets) {

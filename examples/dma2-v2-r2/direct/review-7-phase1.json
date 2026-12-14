@@ -1,0 +1,30 @@
+{"phase":1,"method":"pictures only, no zoom used; all answers read at native 1340px render","answers":{
+"chan-data":{
+"D1":{"a":"wtick: issue.wtick (bottom right pin) -> straight down x~510, into wr.wtick; 96 bits; issue->wr; does not touch ret","conf":"high","how":"traced"},
+"D2":{"a":"daw: wr.aw (orange) -> right, up at x~980 -> awmux data pin; 66 bits; wr->awmux. Passes over/under sw (pink) crossing without dot","conf":"medium","how":"traced, crossing region small"},
+"D3":{"a":"rd: starts at rsplit upper output, goes right then up at x~305 to fetch.r; 136 bits; rsplit->fetch. Passes issue.ar wire (rar) on the way","conf":"high","how":"traced"},
+"D4":{"a":"ret inputs: dmeta<-fork.meta (96); ord<-issue.ord (4); rdone<-rob.rdone (5); b<-right sheet edge (7, source off-sheet). Also wbaw/wbw are outputs","conf":"medium-high","how":"traced"},
+"D5":{"a":"aw 66 (awmux out) and w 145 (wmux out) leave; b 7 enters from the right edge","conf":"high","how":"traced"},
+"D6":{"a":"cmd: fork.cmd pin -> down, left -> issue.cmd; 128 bits; fork->issue","conf":"high","how":"traced"},
+"D7":{"a":"No. rar (horizontal at issue.ar level) crosses vertical rd at x~305 with no dot = crossing, not connected","conf":"medium-high","how":"traced; no zoom"}},
+"chan-flow":{
+"F1":{"a":"wvd: wr.wv -> wmux flag pin dw (valid of data input); 1 bit; 1 = valid (stated in legend note)","conf":"medium-high","how":"traced"},
+"F2":{"a":"ags: awdec (advs side) -> ret.sgnt, arrowhead at ret; 1 bit; grant (1 = true). Exact start pin on awdec hard to tell","conf":"medium","how":"guessed start pin"},
+"F3":{"a":"ldp: issue.pop -> junction dot -> dq.pop and ret.mv; 1 bit","conf":"high","how":"traced"},
+"F4":{"a":"wdec in: sel<-ret.wbsel (wbsel), advs<-ret.swadv?? (was line, arrow direction ambiguous), advd (output down to wr.wadv), vo<-wmux data valid junction (wvo), acc<-right edge (wacc). Outputs: advs/advd","conf":"medium","how":"partly guessed (pin directions advs/advd)"},
+"F5":{"a":"wr outputs: tfw->hor.wf, wvd->wmux dw, awvd->awpri.vd, stall(dfull)->rob.stall. wr inputs: wad (from wdec.advd), agd (from awdec.advd?)","conf":"medium","how":"traced, directions of wad/agd by arrowhead"},
+"F6":{"a":"tfw: wr.tfull -> hor.wf. tft: ret.tfull -> hor.tf. both 1 bit, 1 = ticket queue full","conf":"high","how":"traced"},
+"F7":{"a":"arsel: arpri.sel -> armux.sel and ardec.sel (two destinations, branch dots)","conf":"high","how":"traced"},
+"F8":{"a":"was (1 bit) from wdec to ret.swadv","conf":"low-medium","how":"guessed (line near wdec advs ambiguous)"},
+"F9":{"a":"rgnt: ardec.advr -> issue.gnt; 1 bit, grant","conf":"high","how":"traced"},
+"F10":{"a":"hold = hor output = any of tf (ret tft), wf (wr tfw), rf (rob tfr) is 1 (a ticket queue is full); goes to issue.hold","conf":"high","how":"traced + box text"},
+"F11":{"a":"rvr: ret.rv -> issue.rv; 1 bit; release valid","conf":"high","how":"traced"}},
+"rob":{
+"R1":{"a":"drain in: ready<-valid.ready (8), head<-order.head (16), oe<-order (dashed 1), sfull<-skid.full (1). drain outputs rslot, re, pop, done","conf":"high","how":"traced"},
+"R2":{"a":"sfull: skid.full->drain.sfull. spop: xfer.pop->skid.pop. se: skid.empty->xfer.se. all 1 bit","conf":"high","how":"traced"},
+"R3":{"a":"pop: drain.pop -> dot -> valid.clv and order.pop. rslot (3): drain.rslot -> dot -> rob.rslot and valid.clr","conf":"high","how":"traced"},
+"R4":{"a":"bv: xfer.bv -> right edge (output). stall: right edge -> xfer.dfull (input)","conf":"high","how":"traced"},
+"R5":{"a":"oe: order -> drain.oe, dashed, 1 bit; 1 = order queue empty (nothing to drain) per caption","conf":"high","how":"traced; meaning from caption"},
+"R6":{"a":"rlast: rdec.rlast -> valid.last, 1 bit","conf":"high","how":"traced"},
+"R7":{"a":"head slot's complete bit set (ready & head), order queue not empty (oe=0), skid not full (sfull=0)","conf":"medium-high","how":"box text + pins"},
+"R8":{"a":"tfull: order -> left sheet edge, 1 bit, 1 = order queue full","conf":"high","how":"traced"}}}}

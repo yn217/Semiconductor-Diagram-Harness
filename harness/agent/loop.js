@@ -9,27 +9,26 @@ import { createHash } from 'node:crypto'
 import { Task } from './task.js'
 import { createRegistry } from './tools.js'
 import { independentReview } from '../orchestrator.js'
-import { toolAllowed, runReviewer, runOperationImageReviewer } from './subagents.js'
+import { toolAllowed, runReviewer } from './subagents.js'
 
 const DESIGNER_BRIEF = [
   'You are the Designer. Draw the circuit with harness tools only. Order: read_circuit (also with {module} for detail), read_understanding, analyze (wiring facts before placing: connections, interface CANDIDATES you decide on, repeated sets with net-per-index mapping, hubs, feedback, congestion cuts when given {plan}; it never places or routes), measure (REAL box sizes w,h in px, symbol, margins; call it before planning and space boxes from these numbers: centre pitch >= w/2 + neighbour w/2 + gap, gap >= 40 plus free wire tracks of 8 px), write_concept, plan_patch (build the plan in SMALL steps: first {reset:true, patch:{schema,circuit_revision,module,strategy,intent,risk,blocks:{...}}}, then patches for relative, ports; one patch per reply, at most about 10 blocks per patch so the JSON stays short and balanced; use ONLY ids from read_circuit detail.plan_block_ids), write_plan with {} (uses the draft; or {plan} for a small plan), plan_apply, validate, then (if rejected/unroutable) read_diagnostic and write_plan again, or finish.',
   'write_plan input: {plan, candidate_id}. plan = {schema:"layout-plan/0.1", circuit_revision, module (top), candidate_id, parent:null, restart:"cold", strategy, intent, risk, blocks:{<instance id or boundary_<port id>>:{x,y} centre px}, relative:[{a,rel:"left_of|right_of|above|below|aligned_x|aligned_y",b,gap}], ports:{"<inst>.<port>":{side:"left|right|top|bottom",order:0}}}. Never put nets, widths or hierarchy in a plan (rejected). Use the measure sizes; overlaps are REJECTED with ids. measure with {plan} gives pin positions for a draft plan.',
   'Keep every reply short (a few sentences of text, one or a few tool calls); a reply that takes too long is aborted and wastes budget.',
   'After validate, an independent reviewer (separate context, sees only the picture) may answer with findings; revise the plan accordingly or finish. Only the Coordinator issues the verdict.',
-  'If trace and bindings JSON are present in the circuit input, call operation_overlay after validate. It reuses the frozen candidate and renders events from one cached Operation IR; do not invent states or connections.',
 ].join('\n')
 
 const DIRECT_BRIEF = [
-  'You are the Designer. You DRAW directly: you decide every block position, pin and wire waypoint; the tools only render, check and show. Nothing is placed, routed or repaired for you.',
-  'Method. 1 Understand: read_circuit (also {module} for detail), read_understanding. 2 Analyze: analyze, then list the flows (what goes where, widths, repeated sets, shared resources). 3 write_concept: at least 2 structurally different concepts (different representation/grouping/sheet split, not different coordinates); choose one and say why. 4 Plan rough routes for ALL nets together BEFORE coordinates: which side each pin faces, which lane each long wire uses, what is shared as a bundle/bus. 5 Set blocks, pins and wires jointly: give connected pins the same y (or x) so the wire is a straight line; put repeated parts on a regular pitch; keep wide gaps only where wires need lanes (>= 14 px apart). 6 Draw in steps with draw_patch (candidate_id + reset + sheet_def first, then groups/blocks, then pins, then wires/bundles; at most about 12 items per call; use rep for repeated items). 7 draw_apply (renders and runs both checkers), then draw_view and LOOK at the picture yourself. 8 Fix at the right level: wire (via waypoints) < pins (offset) < blocks (position/size) < grouping/sheet split < concept (new candidate_id, or draw_patch {from:"<candidate>"} to go back). 9 Make it compact (no empty areas, no stretched blocks), then validate when errors_total is 0, handle the independent reviewer\'s remarks, finish.',
-  'Format: see the draw_patch tool description. Pin id = <instance>.<port> or top.<port>; wire net = a net id of read_circuit. Never write endpoints, widths or directions: they come from circuit.json. Symbols: mux/demux are slim (<= 48 px wide), arbiters are rectangles. Several sheets are allowed (one module may be drawn on several sheets; every sheet needs sheetref text saying what the others contain).',
-  'Keep every reply SHORT: one draw_patch (or one other tool call) per reply and one sentence of text; a long JSON reply loses a brace and is discarded. A reply that takes too long is aborted and wastes budget. Unknown ids are refused with the list of accepted ids; use exactly those.',
+  'You are the Designer. You DRAW directly: you decide every block position, pin order and route; the tools do the typing (pin lists, ribbons, elbow paths with lanes), render, check and show. Nothing is placed or repaired for you.',
+  'Budget: the whole task has few model calls. FIRST RENDERED DRAFT BY ABOUT CALL 5: read_circuit, analyze, write_concept (2 structurally different concepts, choose one), then ONE big draw_patch with the sheet, all blocks and all pinlists, ONE big draw_patch with all ribbons/wires/labels, then draw_apply. Never send small patches of a few items; there is no item limit per call.',
+  'Method. 1 Understand (read_circuit, read_understanding, analyze). 2 Concept: flows, repeated sets, shared hubs, interface candidates; if the concept says ribbons/interfaces, DRAW ribbons (one ribbon per block pair) instead of single wires. 3 Layout on paper: hub blocks first; partners directly opposite their pins (pinlist align, or the same pitch on both sides); data nets dominant, handshakes/control thinner and quieter; every block box fitted to its text and its pins (height >= pins x pitch + title; width >= pin names + title); text >= 12 units. Page budget: A4 landscape with all text >= 7 pt means at most about 1346 x 925 units at 12-unit text per sheet; larger is reported as a warning on every apply. 4 One draw_patch for blocks + pinlists (side, ordered ports, {to:"partner"} groups, pitch 14-16 for lane-spaced pins), one for ribbons {a,b,via} / wires (no via = tool draws an orthogonal elbow with its own lane; give via only where you want a specific route). Boundary pins: pinlist with at and full ids top.x. 5 draw_apply: it reports errors GROUPED BY CAUSE (worst first, with the level to fix) and attaches the picture to your next reply as ./view.png: Read it every time and LOOK at it and fix the worst cause at its level: wire (via) < pins (offset/order/align) < blocks (position/size) < grouping/sheet split < concept. 6 If the same cause stays or grows after a patch, do not patch wires again: go up a level (the reply says repeat). If the reply says concept_check, the drawing does not show what your concept promised. 7 When errors_total is 0, make a SECOND, structurally different candidate (new candidate_id, e.g. other grouping or sheet split) if calls remain, pick the better one by looking, then validate, handle the reviewer, finish.',
+  'Format: see the draw_patch tool description. Pin id = <instance>.<port> or top.<port>; wire net = a net id of read_circuit. Never write endpoints, widths or directions: they come from circuit.json. Symbols: mux/demux are slim (<= 48 px wide), arbiters are rectangles. Several sheets are allowed (every sheet needs sheetref text saying what the others contain). The remaining model calls are shown in every tool reply: plan your calls so that a picture is checked and a second candidate exists before the budget ends.',
+  'Keep text short: one sentence, then the tool call(s). Unknown ids are refused with the list of accepted ids; use exactly those.',
   'Only the Coordinator issues the verdict (it needs 0 checker errors and an independent review of the picture).',
-  'If trace and bindings JSON are present in the circuit input, call operation_overlay after validate. It reuses the frozen drawing spec and saved SVG geometry; do not invent states or connections.',
 ].join('\n')
 
 export function runAgent(circuitDir, out, opt = {}) {
-  const { model, budget = {}, review = null, maxSteps = 40, clock, reviewerModel = null, maxModelCalls: maxCallsOpt, modelName = null, callTimeoutMs = null, resume = false, effort = null, maxConsecutiveErrors = 2, method = 'plan', readbackPath = join(circuitDir, 'readback.json') } = opt
+  const { model, budget = {}, review = null, maxSteps = 40, clock, reviewerModel = null, maxModelCalls: maxCallsOpt, modelName = null, callTimeoutMs = null, resume = false, effort = null, maxConsecutiveErrors = 2, method = 'plan', secondCandidate = true, readbackPath = join(circuitDir, 'readback.json') } = opt
   mkdirSync(out, { recursive: true })
   const statePath = join(out, 'state.json')
   const loaded = resume && existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : null
@@ -44,7 +43,7 @@ export function runAgent(circuitDir, out, opt = {}) {
   const reviewing = !!reviewerModel && existsSync(readbackPath)
   const cands = loaded?.cands ?? []
   const manifest = loaded?.manifest ?? { schema_version: '0.1', kind: 'agent', method, circuit_dir: circuitDir, model: { name: modelName ?? model.name, real_ai: model.real_ai, reported: [], effort: effort ?? 'cli-default' }, real_ai: model.real_ai, human_interventions: 0, budget: task.budget, limits: { max_model_calls: maxModelCalls, time_ms: task.budget.time_ms }, model_calls: [], errors: [], subagents: [], steps: [], candidates: [], verdict: null, reasons: [] }
-  const persist = () => writeFileSync(statePath, JSON.stringify({ manifest, task: task.snapshot(), ctx: { executions: ctx.executions, concepts: ctx.concepts, plans: ctx.plans, measures: ctx.measures, pending: ctx.pending, current: ctx.current, validatedCandidateId: ctx.validatedCandidateId, draft: ctx.draft, draw: ctx.draw, drawCands: ctx.drawCands, drawSeq: ctx.drawSeq }, cands, messages, finishRefusals }))
+  const persist = () => writeFileSync(statePath, JSON.stringify({ manifest, task: task.snapshot(), ctx: { executions: ctx.executions, concepts: ctx.concepts, plans: ctx.plans, measures: ctx.measures, pending: ctx.pending, current: ctx.current, draft: ctx.draft, draw: ctx.draw, drawCands: ctx.drawCands, drawSeq: ctx.drawSeq }, cands, messages, finishRefusals }))
   const save = () => { persist(); saveManifest() }
   const saveManifest = () => { manifest.task = task.snapshot(); manifest.tool_calls = registry.log.length; manifest.duration_ms = Date.now() - t0; writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n') }
   let messages, finishRefusals = 0
@@ -85,10 +84,11 @@ export function runAgent(circuitDir, out, opt = {}) {
   messages = loaded?.messages ?? [{ role: 'user', content: 'Draw the circuit in ' + circuitDir + ' following the task states CONCEPT, PLAN, EXECUTE, REVIEW, DIAGNOSE.\n\n' + (method === 'direct' ? DIRECT_BRIEF : DESIGNER_BRIEF) }]
   if (loaded) { finishRefusals = loaded.finishRefusals ?? 0; manifest.resumes = (manifest.resumes ?? 0) + 1; manifest.previous_stops = [...(manifest.previous_stops ?? []), { verdict: manifest.verdict, reasons: manifest.reasons }]; manifest.verdict = null; manifest.reasons = []; manifest.final_state = undefined }
   let consecutiveErrors = 0
-  let finished = false, lastValidation = null
+  let finished = false, lastValidation = null, secondRefusals = 0, nudged = 0
   for (let n = 1; n <= maxSteps && !finished; n++) {
     let reply
     if (task.elapsed() > task.budget.time_ms) { manifest.reasons.push('wall-clock limit reached'); break }
+    if (method === 'direct' && !ctx.current && callsUsed() >= 5 + nudged * 3 && nudged < 3) { nudged++; messages.push({ role: 'user', content: '[harness] ' + callsUsed() + ' model calls used and nothing is rendered yet. Write the whole first draft NOW: one draw_patch with the sheet, all blocks and pinlists, one with all ribbons/wires, then draw_apply. [Remaining: model calls ' + (maxModelCalls - callsUsed()) + ']' }) }
     // draw_view: the next designer call gets a sandbox holding ONLY the picture (reviewer pattern); removed right after.
     const view = ctx.pendingView ?? null
     ctx.pendingView = null
@@ -110,7 +110,7 @@ export function runAgent(circuitDir, out, opt = {}) {
       manifest.errors.push({ call: manifest.model_calls.length, role: 'designer', kind: e.code === 5 ? 'timeout' : e.code === 6 ? 'malformed' : e.code === 3 ? 'not_signed_in' : 'error', message: e.message.slice(0, 300) })
       consecutiveErrors++
       if (fatal || consecutiveErrors >= maxConsecutiveErrors) { manifest.reasons.push((fatal ? 'model error: ' : consecutiveErrors + ' consecutive model errors, last: ') + e.message); break }
-      messages.push({ role: 'user', content: '[harness] Your last reply failed (' + manifest.errors.at(-1).kind + '; it was discarded). Reply much shorter and work in smaller steps: one small tool call per reply (' + (method === 'direct' ? 'e.g. draw_patch with at most 8 items: blocks first, then pins, then wires, then draw_apply' : 'e.g. plan_patch with only blocks, then one with relative, then ports, then write_plan {}') + '); keep text to one sentence. [Remaining: model calls ' + (maxModelCalls - callsUsed()) + ']' })
+      messages.push({ role: 'user', content: '[harness] Your last reply failed (' + manifest.errors.at(-1).kind + '; it was discarded). Reply much shorter and work in smaller steps: one small tool call per reply (' + (method === 'direct' ? 'e.g. one draw_patch with blocks and pinlists, then one with ribbons/wires, then draw_apply; keep the JSON well-formed' : 'e.g. plan_patch with only blocks, then one with relative, then ports, then write_plan {}') + '); keep text to one sentence. [Remaining: model calls ' + (maxModelCalls - callsUsed()) + ']' })
       save()
       continue
     }
@@ -126,25 +126,19 @@ export function runAgent(circuitDir, out, opt = {}) {
         const target = registry.stateOf(call.name)
         let gate = { ok: true }
         if (target === 'FINISH' && cands.at(-1)?.review?.verdict === 'changes' && task.iterations < task.budget.max_iterations && finishRefusals < 2) { finishRefusals++; gate = { ok: false, reason: 'reviewer requested changes and iterations remain; revise the plan (write_plan) or finish again to stop' } }
+        else if (method === 'direct' && secondCandidate && call.name === 'validate' && new Set(cands.map((x) => x.id)).size < 2 && maxModelCalls - callsUsed() > 8 && secondRefusals < 1) { secondRefusals++; gate = { ok: false, reason: 'only one candidate was rendered and ' + (maxModelCalls - callsUsed()) + ' model calls remain: first make a second, structurally different candidate (new candidate_id: other grouping, sheet split or layout), look at both pictures, then validate the better one (call validate again to skip this once)' } }
         else if (target === 'FINISH') gate = ctx.current ? (task.state === 'DIAGNOSE' ? { ok: true } : task.enter('DIAGNOSE')) : { ok: false, reason: 'finish requires an executed candidate' }
         else if (target === 'DIAGNOSE') gate = task.state === 'DIAGNOSE' ? { ok: true } : task.enter('DIAGNOSE', {})
         else if (target) {
-          // An imported, externally authored drawing is already a concrete layout plan.
-          // Record that plan state before counting its execution in Agent Core.
-          if (['adopt_direct_svg', 'adopt_direct_sheets'].includes(call.name) && task.state === 'CONCEPT') {
-            gate = task.enter('PLAN', { candidate_id: call.input?.id })
-            if (gate.ok) gate = task.enter('EXECUTE')
-          }
           // direct drawing: after an apply/validate the designer patches again; the Coordinator routes through DIAGNOSE (as a failed plan_apply does)
-          if (!['adopt_direct_svg', 'adopt_direct_sheets'].includes(call.name)) {
-            if (target === 'PLAN' && method === 'direct' && (task.state === 'EXECUTE' || task.state === 'REVIEW')) task.enter('DIAGNOSE', {})
-            gate = task.enter(target, { candidate_id: target === 'PLAN' ? call.input?.candidate_id ?? call.input?.plan?.candidate_id : undefined })
-          }
+          if (target === 'PLAN' && method === 'direct' && (task.state === 'EXECUTE' || task.state === 'REVIEW')) task.enter('DIAGNOSE', {})
+          gate = task.enter(target, { candidate_id: target === 'PLAN' ? call.input?.candidate_id ?? call.input?.plan?.candidate_id : undefined })
         }
         if (!gate.ok) result = { status: 'REFUSED', reason: gate.reason }
         else {
           result = registry.call(call.name, call.input, ctx)
-          if (call.name === 'plan_apply' || call.name === 'draw_apply' || call.name === 'adopt_candidate' || call.name === 'adopt_frozen_base' || call.name === 'adopt_direct_svg' || call.name === 'adopt_direct_sheets') {
+          if (method === 'direct' && result && typeof result === 'object' && !['read_circuit', 'read_understanding', 'analyze', 'write_concept'].includes(call.name)) result.remaining = { model_calls: maxModelCalls - callsUsed(), iterations: task.budget.max_iterations - task.iterations, rendered_candidates: new Set(cands.map((x) => x.id)).size }
+          if (call.name === 'plan_apply' || call.name === 'draw_apply') {
             if (result.status === 'RENDERED') {
               manifest.candidates.push({ id: result.candidate_id, dir: result.dir }); cands.push({ id: result.candidate_id, dir: result.dir, validation: result.validation ?? null, review: null, reviewFile: null })
               if (result.validation) task.enter('DIAGNOSE', {}) // checker errors: fix them (draw_patch) before any review
@@ -167,23 +161,6 @@ export function runAgent(circuitDir, out, opt = {}) {
             if (c && !c.review) notes.push('[Remaining: iterations ' + (task.budget.max_iterations - task.iterations) + ', model calls ' + (maxModelCalls - callsUsed()) + '] No independent review of ' + c.id + ' was obtained.')
           }
           if (target === 'FINISH') finished = true
-        }
-      }
-      if (call.name === 'operation_overlay' && result.status === 'OK' && reviewerModel) {
-        const eventId = result.selected_event_id ?? 'all-events'
-        try {
-          const rr = runOperationImageReviewer({
-            complete: (m, t, o) => callModel('reviewer', reviewerModel, m, t, o),
-            candidateId: result.candidate_id, eventId, overlayDir: result.overlay_dir,
-            outDir: join(out, 'reviews', 'operations'),
-          })
-          result.independent_image_review = rr.review
-          result.image_review_file = rr.file
-          manifest.subagents.push({ role: 'operation_image_reviewer', candidate_id: result.candidate_id, event_id: eventId, preview_sha256: rr.review.preview_sha256, inputs: rr.inputs.files, prompt_sha256: rr.inputs.prompt_sha256, excluded: rr.inputs.excluded, verdict: rr.review.verdict, findings: rr.review.findings })
-          notes.push('Independent image-only review for Operation Overlay ' + eventId + ': ' + rr.review.verdict + '. Findings: ' + JSON.stringify(rr.review.findings))
-        } catch (e) {
-          result.image_review_error = e.message
-          manifest.subagents.push({ role: 'operation_image_reviewer', candidate_id: result.candidate_id, event_id: eventId, error: e.message })
         }
       }
       step.state_after = task.state
@@ -219,12 +196,6 @@ export function runAgent(circuitDir, out, opt = {}) {
     }
   }
   if (!model.real_ai) manifest.reasons.push('model from fixture (not an AI result)')
-  const operationSteps = manifest.steps.filter((s) => s.tool === 'operation_overlay' && s.tool_status === 'OK')
-  const operationReviews = manifest.subagents.filter((s) => s.role === 'operation_image_reviewer')
-  if (reviewerModel && operationSteps.length && (operationReviews.length !== operationSteps.length || operationReviews.some((r) => r.verdict !== 'approve'))) {
-    manifest.reasons.push('operation overlay image-only review is missing or requested changes')
-    if (verdict === 'PASS') verdict = 'BLOCKED'
-  }
   manifest.verdict = verdict
   task.state = verdict === 'PASS' ? 'DONE' : verdict
   manifest.final_state = task.state

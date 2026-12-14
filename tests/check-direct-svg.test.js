@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -212,14 +212,14 @@ const LEG = [E('path', 'data-path="read" data-stroke="#009E73"', 'read'), E('pat
 test('page budget: text below the minimum pt on the target page fails, option sets page and minimum', () => {
   const big = svg({ size: [2000, 1000] })       // 12 units -> 12 x 0.1385 mm x 2.835 = 4.7 pt on 277x190
   let r = run(big); assert.equal(r.code, 1); assert.match(r.out, /effective text size 4\.7 pt .* below the minimum 7 pt/)
-  r = run(big, ['--min-pt=4']); assert.equal(r.code, 0, r.out)
+  r = run(big, ['--min-pt=4', '--min-arrow=0']); assert.equal(r.code, 0, r.out)
   r = run(big, ['--page=600x400']); assert.equal(r.code, 0, r.out)     // a larger target page makes the same sheet legible
   r = run(svg()); assert.equal(r.code, 0, r.out); assert.match(r.out, /page budget .* pt/)
 })
 
 test('declared pt exception is a WARNING, never silent; below the declared value it fails again', () => {
   const big = svg({ size: [1500, 1000] })      // 6.3 pt
-  let r = run(big, ['--accept-pt=6.3:approved image']); assert.equal(r.code, 0, r.out); assert.match(r.out, /WARNING: .*DECLARED EXCEPTION.*approved image/)
+  let r = run(big, ['--accept-pt=6.3:approved image', '--min-arrow=0']); assert.equal(r.code, 0, r.out); assert.match(r.out, /WARNING: .*DECLARED EXCEPTION.*approved image/)
   r = run(svg({ size: [2000, 1000] }), ['--accept-pt=6.3:approved image']); assert.equal(r.code, 1); assert.match(r.out, /below the minimum 7 pt/)
 })
 
@@ -274,4 +274,85 @@ test('wire running on a group border is reported; inside the group it passes', (
   const g = x => svg2().replace('</svg>', `<rect class="group" x="${x}" y="40" width="130" height="200"/></svg>`)
   const bad = runIR2(g(230)); assert.equal(bad.code, 1); assert.match(bad.out, /n3: wire runs on the border of group/)
   const ok = runIR2(g(215)); assert.equal(ok.code, 0, ok.out)
+})
+// ---- checker conflicts resolved without weakening any check (docs/39)
+const IRX = { modules: [{ id: 'M', ports: [], instances: [
+  { id: 'A', type: 'module', label: 'A', ports: [port('o', 'out'), port('p', 'out'), port('c', 'out')] },
+  { id: 'B', type: 'module', label: 'B', ports: [port('i', 'in'), port('j', 'in'), port('q', 'in'), port('k', 'in')] }],
+  nets: [
+    { id: 'n1', kind: 'data', payload_width_bits: 8, source: { instance_id: 'A', port_id: 'o' }, sinks: [{ instance_id: 'B', port_id: 'i' }, { instance_id: 'B', port_id: 'j' }] },
+    { id: 'n2', kind: 'data', payload_width_bits: 4, source: { instance_id: 'A', port_id: 'p' }, sinks: [{ instance_id: 'B', port_id: 'q' }] },
+    { id: 'c1', kind: 'control', payload_width_bits: 1, source: { instance_id: 'A', port_id: 'c' }, sinks: [{ instance_id: 'B', port_id: 'k' }] }] }] }
+const irXPath = join(dir, 'irx.json'); writeFileSync(irXPath, JSON.stringify(IRX))
+const boxg = (id, x, y) => `<g data-inst="${id}" data-symbol="module" data-bbox="${x},${y},100,100"><rect x="${x}" y="${y}" width="100" height="100"/></g>`
+const pinc = (id, x, y, d) => `<circle class="port" data-port="${id}" data-dir="${d}" cx="${x}" cy="${y}" r="2"/>`
+const netg = (id, from, to, w, y, ex = '') => `<g data-net="${id}" data-from="${from}" data-to="${to}" data-width="${w}" data-kind="data"${ex}><polyline class="wire" points="200,${y} 400,${y}"/><polygon class="arrow" data-tip="400,${y}" points="400,${y} 389,${y - 5} 389,${y + 5}"/><text class="wlabel" x="300" y="${y - 8}" font-size="12" text-anchor="middle">${w}</text></g>`
+const runX = (svgs, args = []) => { const files = svgs.map((s) => { const p = join(dir, `t${k++}.svg`); writeFileSync(p, `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">${s}</svg>`); return p }); const r = spawnSync(process.execPath, [SCRIPT, files.join(','), irXPath, 'M', ...args], { encoding: 'utf8' }); return r.stdout + r.stderr }
+
+test('repeated instance boxes: a pin is tested against the boxg it lies in; a pin in no boxg still fails', () => {
+  const two = boxg('A', 100, 100) + boxg('B', 400, 100) + boxg('A', 100, 300) + boxg('B', 400, 300)
+  const ok = runX([two + pinc('A.p', 200, 350, 'out') + pinc('B.q', 400, 350, 'in') + netg('n2', 'A.p', 'B.q', 4, 350)])
+  assert.ok(!/outside its box|not near the boxg edge/.test(ok), ok)
+  const bad = runX([two + pinc('A.p', 200, 250, 'out') + pinc('B.q', 400, 250, 'in') + netg('n2', 'A.p', 'B.q', 4, 250)])
+  assert.match(bad, /lies outside its box/)
+})
+test('net split over sheets: accepted only when declared (data-partial) and the sheets together cover every sink', () => {
+  const sheet1 = (extra) => boxg('A', 100, 100) + boxg('B', 400, 100) + pinc('A.o', 200, 130, 'out') + pinc('B.i', 400, 130, 'in') + netg('n1', 'A.o', 'B.i', 8, 130, extra) + '<text class="sheetref" x="20" y="580" font-size="12">other sheet: n1 to B.j</text>'
+  const sheet2 = (extra) => boxg('A', 100, 100) + boxg('B', 400, 100) + pinc('A.o', 200, 130, 'out') + pinc('B.j', 400, 130, 'in') + netg('n1', 'A.o', 'B.j', 8, 130, extra) + '<text class="sheetref" x="20" y="580" font-size="12">other sheet: n1 to B.i</text>'
+  const declared = runX([sheet1(' data-partial="1"'), sheet2(' data-partial="1"')])
+  assert.ok(!/IR sink .* not drawn|split over sheets/.test(declared), declared)
+  const undeclared = runX([sheet1(''), sheet2('')])
+  assert.match(undeclared, /IR sink B\.j not drawn/)
+  const lost = runX([sheet1(' data-partial="1"'), sheet1(' data-partial="1"').replace(/n1/g, 'n1')])
+  assert.match(lost, /split over sheets \(data-partial\) but sink\(s\) B\.j are drawn on none/)
+})
+test('colour meaning follows the interface declared in the sheet legend; real contradictions still fail', () => {
+  const sh = (c1, c2, f1 = 'rq', f2 = 'rsp') => `<g data-legend-iface="${f1}" data-col="${c1}"/><g data-legend-iface="${f2}" data-col="${c2}"/>` + boxg('A', 100, 100) + boxg('B', 400, 100) + pinc('A.o', 200, 130, 'out') + pinc('B.i', 400, 130, 'in') + pinc('A.p', 200, 170, 'out') + pinc('B.q', 400, 170, 'in') +
+    netg('n1', 'A.o', 'B.i', 8, 130, ` data-niface="${f1}"`).replace('<polyline class="wire"', `<polyline stroke="${c1}" class="wire"`) + netg('n2', 'A.p', 'B.q', 4, 170, ` data-niface="${f2}"`).replace('<polyline class="wire"', `<polyline stroke="${c2}" class="wire"`)
+  assert.ok(!/colour meaning/.test(runX([sh('#1f5fa8', '#2a8a4a')])))   // two interfaces, two colours, both data nets: no longer "colour stands for several paths"
+  assert.match(runX([sh('#1f5fa8', '#1f5fa8')]), /colour meaning: colour #1f5fa8 stands for several paths/) // two interfaces share a colour
+  assert.match(runX([sh('#1f5fa8', '#2a8a4a'), sh('#c0392b', '#2a8a4a')]), /colour meaning: path "iface-rq" is drawn in several colours/) // same interface, two colours over the set
+})
+
+test('real L2C bank.svg + admission.svg (legend-declared interface colours, data-notation v1): colour meaning and legend checks pass; a real contradiction still fails', () => {
+  const D = 'examples/l2c-v2-r4/'
+  const bank = readFileSync(D + 'direct/bank.svg', 'utf8'), adm = readFileSync(D + 'direct/admission.svg', 'utf8')
+  const go = (b) => { const p = join(dir, 'bank-' + k++ + '.svg'); writeFileSync(p, b); const r = spawnSync(process.execPath, [SCRIPT, p + ',' + D + 'direct/admission.svg', D + 'circuit.json', 'Bank2', '--accept-arrow=1.8:approved L2C sheets, byte-identical'], { encoding: 'utf8' }); return r.stdout + r.stderr }
+  assert.match(go(bank), /ERRORS: 0/)
+  // one request-interface net drawn in the response colour: the interface is now drawn in two colours and two interfaces share one
+  const bad = bank.replace(/(<g data-net="bk_req"[^>]*data-niface="rq"[^>]*>\s*<polyline[^>]*stroke=")#1f5fa8/, '$1#2a8a4a')
+  assert.notEqual(bad, bank)
+  assert.match(go(bad), /colour meaning: path "iface-rq" is drawn in several colours|colour #2a8a4a stands for several paths/)
+})
+
+// ---- arrowhead size on the target page, text outside the page
+test('arrowhead below the minimum size on the target page is reported (thin wires too); declared exception is a WARNING', () => {
+  const big = svg({ size: [1340, 800] })   // 11 x 10 unit arrowheads on a 1340-wide sheet = 2.3 x 2.1 mm on 277 mm
+  const r = run(big); assert.equal(r.code, 1); assert.match(r.out, /arrowhead \(length x width\) 2\.27 x 2\.07 mm .* below the minimum 2\.5 mm/)
+  const w = run(big, ['--accept-arrow=2:frozen sheet']); assert.equal(w.code, 0, w.out); assert.match(w.out, /WARNING: .*arrowhead .* DECLARED EXCEPTION/)
+  const below = run(big, ['--accept-arrow=2.2:frozen']); assert.equal(below.code, 1)
+  assert.equal(run(svg({ size: [600, 300] })).code, 0)   // same arrowheads are large on a small sheet
+})
+test('text outside the sheet (clipped) is reported; declared exception is a WARNING', () => {
+  const s = svg({ extra: '<text x="20" y="340" font-size="12">legend entry below the page</text>' })
+  const r = run(s); assert.equal(r.code, 1); assert.match(r.out, /text outside the page \(clipped\)/)
+  assert.equal(run(s, ['--accept-clipped=frozen']).code, 0)
+})
+
+test('1-bit net label may end "1=meaning"; "2=meaning" on a 1-bit net and "1=meaning" on a wider net fail', () => {
+  const one = svg({ nets: [{ id: 'n1', y: 130, from: 'o', to: 'i', width: 8 }, { id: 'n2', y: 170, from: 'p', to: 'q', width: 4 }] })
+  assert.equal(run(one.replace('n2 · 4', 'n2 · 4')).code, 0)
+  const IR3 = { modules: [{ id: 'M3', ports: [], instances: IR.modules[0].instances, nets: [{ id: 'n1', kind: 'control', payload_width_bits: 1, source: { instance_id: 'A', port_id: 'o' }, sinks: [{ instance_id: 'B', port_id: 'i' }] }] }] }
+  const p3 = join(dir, 'ir3.json'); writeFileSync(p3, JSON.stringify(IR3))
+  const run3 = lab => { const f = join(dir, `t${k++}.svg`); writeFileSync(f, svg({ nets: [{ id: 'n1', y: 130, from: 'o', to: 'i', width: 1 }] }).replace('n1 · 1', lab).replace('data-kind="data"', 'data-kind="control"')); const r = spawnSync(process.execPath, [SCRIPT, f, p3, 'M3'], { encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr } }
+  assert.equal(run3('n1 · 1').code, 0)
+  const ok = run3('blocked · 1=blocked'); assert.equal(ok.code, 0, ok.out)
+  const bad = run3('blocked · 2=blocked'); assert.equal(bad.code, 1); assert.match(bad.out, /width label/)
+})
+test('label text box uses real font metrics: a short text next to another passes, truly overlapping texts still fail', () => {
+  const longish = '<text x="40" y="250" font-size="12">Stalls only in Admission, S0 (sheet 5). Store hit wins the array write port; hit wins the reply port.</text>'
+  const far = svg({ extra: longish + '<text x="700" y="250" font-size="14" font-weight="bold">Legend</text>', size: [900, 300] })
+  assert.equal(run(far).code, 0, run(far).out)
+  const touch = svg({ extra: longish + '<text x="300" y="250" font-size="14" font-weight="bold">Legend</text>', size: [900, 300] })
+  const r = run(touch); assert.equal(r.code, 1); assert.match(r.out, /label overlap/)
 })

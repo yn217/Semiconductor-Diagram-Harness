@@ -13,7 +13,7 @@ const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 
 const mod = ir.modules.find(m => m.id === 'Chan')
 const OUT = (process.argv.find(a => a.startsWith('--out=')) || '--out=').slice(6)
 const PW = 1340, FX = 10, FY = 10, FR = 1330
-const FBk = k => k === 'data' ? 735 : 775, PHk = k => k === 'data' ? 830 : 915   // data sheet has no empty band at the bottom (width, not height, sets the pt)
+const FBk = k => k === 'data' ? 735 : 775, PHk = k => k === 'data' ? 860 : 915   // data sheet has no empty band at the bottom (width, not height, sets the pt)
 const PATH = {
   descriptor: 'head kick rd dar dvf dgnt dv desc dfull dout dqe ldp cmd meta arsel',
   read: 'r rr rar rvf rgnt beat rdone ar arvo argnt',
@@ -24,7 +24,7 @@ const PATH = {
 }
 function sheet(kind) {
   const D = kind === 'data', F = !D
-  const FB = FBk(kind); const c = canvas(PW, PHk(kind)); c.useIR(mod); c.stubStyle = { sheet: D ? 2 : 1 }; c.labelGap = [5, 14]
+  const FB = FBk(kind); const c = canvas(PW, PHk(kind)); c.arrow = [13, 6.5]; c.useIR(mod); c.stubStyle = { sheet: D ? 2 : 1 }; c.labelGap = [5, 14]
   for (const [p, l] of Object.entries(PATH)) for (const n of l.split(' ')) c.pathMap[n] = p
   const W = (id, v, l) => c.W(id, v, l)
   const BL = {}
