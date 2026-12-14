@@ -47,6 +47,28 @@ export function systemPrompt(role, tools) {
 }
 
 export const DESIGNER_SCHEMA = { type: 'object', properties: { text: { type: 'string' }, tool_calls: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, input: { type: 'object' } }, required: ['name', 'input'] } } }, required: ['tool_calls'] }
+// Base-diagram and Operation Overlay reviewers share this transport schema;
+// their stricter, role-specific answer checks remain in subagents.js.
+export const REVIEWER_SCHEMA = {
+  type: 'object',
+  properties: {
+    verdict: { type: 'string', enum: ['approve', 'changes'] },
+    answers: { type: 'array', items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' }, answer: { type: 'string', enum: ['yes', 'no', 'unclear'] },
+        from: { type: 'string' }, to: { type: 'string' }, width: { type: ['number', 'null'] },
+      },
+      required: ['id'], additionalProperties: false,
+    } },
+    findings: { type: 'array', items: {
+      type: 'object', properties: {
+        where: { type: 'string' }, issue: { type: 'string' }, severity: { type: 'string', enum: ['MUST', 'major', 'minor'] }, request: { type: 'string' },
+      }, required: ['issue', 'severity'], additionalProperties: false,
+    } },
+  },
+  required: ['verdict', 'answers'], additionalProperties: false,
+}
 
 // Strict: one JSON object (a single ```json fence around it is tolerated).
 export function parseStrict(text, role) {
@@ -72,7 +94,8 @@ export function parseStrict(text, role) {
 function once(prompt, role, tools, sandbox, timeoutMs) {
   const args = ['-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--strict-mcp-config', '--no-chrome', '--disable-slash-commands', '--setting-sources', 'local', '--system-prompt', systemPrompt(role, tools)]
   if (EFFORT) args.push('--effort', EFFORT)
-  if (SCHEMA && role !== 'reviewer') args.push('--json-schema', JSON.stringify(DESIGNER_SCHEMA))
+  if (role === 'reviewer') args.push('--json-schema', JSON.stringify(REVIEWER_SCHEMA))
+  else if (SCHEMA) args.push('--json-schema', JSON.stringify(DESIGNER_SCHEMA))
   if (role === 'reviewer') args.push('--tools', 'Read', '--allowedTools', 'Read', '--permission-mode', 'dontAsk')
   else args.push('--tools', '')
   const t0 = Date.now()

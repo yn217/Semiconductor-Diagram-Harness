@@ -58,6 +58,9 @@ test('reviewer flags: Read only, dontAsk, cwd = sandbox; output wrapped as text'
   assert.equal(a[a.indexOf('--tools') + 1], 'Read')
   assert.equal(a[a.indexOf('--allowedTools') + 1], 'Read')
   assert.equal(a[a.indexOf('--permission-mode') + 1], 'dontAsk')
+  const schema = JSON.parse(a[a.indexOf('--json-schema') + 1])
+  assert.deepEqual(schema.required, ['verdict', 'answers'])
+  assert.deepEqual(schema.properties.verdict.enum, ['approve', 'changes'])
   assert.ok(!a.some((x) => /dangerously|bypass/i.test(x)))
   assert.equal(resolve(calls[0].cwd).toLowerCase(), resolve(sb).toLowerCase())
   assert.equal(run('reviewer', { messages: [], role: 'reviewer' }).r.status, 2) // no sandbox -> refused

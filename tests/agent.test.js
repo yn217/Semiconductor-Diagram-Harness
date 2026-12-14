@@ -93,19 +93,27 @@ test('DMA2 Agent Core reuses routed layout and typed operation evidence', () => 
     maxModelCalls: 10,
   })
   assert.equal(result.verdict, 'BLOCKED')
-  const overlayStep = result.steps.find((s) => s.tool === 'operation_overlay')
-  assert.equal(overlayStep?.tool_status, 'OK', overlayStep?.reason)
+  const overlaySteps = result.steps.filter((s) => s.tool === 'operation_overlay')
+  assert.equal(overlaySteps.length, 4)
+  assert.ok(overlaySteps.every((step) => step.tool_status === 'OK'), JSON.stringify(overlaySteps))
   const candidateDir = result.candidates.at(-1).dir
   const validation = JSON.parse(readFileSync(join(candidateDir, 'validation.json')))
   assert.equal(validation.status, 'BLOCKED')
   assert.equal(validation.summary.fail_must, 0)
   assert.equal(validation.rule_results.find((r) => r.rule_id === 'LAY-002')?.status, 'PASS')
-  const overlay = join(candidateDir, 'operation-overlays', 'dma2-write-pair-cycle_0')
-  const manifest = JSON.parse(readFileSync(join(overlay, 'manifest.json')))
-  assert.equal(manifest.provenance.kind, 'reference_model')
-  assert.equal(manifest.placement_recomputed, false)
-  assert.equal(manifest.selected_event_id, 'cycle_0')
-  assert.ok(existsSync(join(overlay, 'overlay.png')))
+  let canonicalIr
+  for (const eventId of ['cycle_0', 'cycle_1', 'cycle_2', 'cycle_3']) {
+    const overlay = join(candidateDir, 'operation-overlays', 'dma2-write-pair-' + eventId)
+    const manifest = JSON.parse(readFileSync(join(overlay, 'manifest.json')))
+    assert.equal(manifest.provenance.kind, 'reference_model')
+    assert.equal(manifest.placement_recomputed, false)
+    assert.equal(manifest.selected_event_id, eventId)
+    assert.ok(existsSync(join(overlay, 'overlay.png')))
+    const eventIr = JSON.parse(readFileSync(join(overlay, 'operation-ir.json'), 'utf8'))
+    if (canonicalIr) assert.deepEqual(eventIr, canonicalIr)
+    else canonicalIr = eventIr
+  }
+  assert.deepEqual(JSON.parse(readFileSync(join(candidateDir, 'operation-overlays/dma2-write-pair.operation-ir.json'), 'utf8')), canonicalIr)
 })
 
 test('NOC5 Agent Core adopts a generated base and emits stateful overlays without rerouting', () => {

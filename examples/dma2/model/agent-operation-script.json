@@ -316,6 +316,45 @@
   {
     "tool_calls": [
       {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/trace.json",
+          "bindings": "model/bindings.json",
+          "id": "dma2-write-pair",
+          "event_id": "cycle_1"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/trace.json",
+          "bindings": "model/bindings.json",
+          "id": "dma2-write-pair",
+          "event_id": "cycle_2"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
+        "name": "operation_overlay",
+        "input": {
+          "trace": "model/trace.json",
+          "bindings": "model/bindings.json",
+          "id": "dma2-write-pair",
+          "event_id": "cycle_3"
+        }
+      }
+    ]
+  },
+  {
+    "tool_calls": [
+      {
         "name": "finish",
         "input": {
           "summary": "Agent Core emitted a DMA2 fixed-layout Operation Overlay from evidence-backed reference-model trace."

@@ -52,10 +52,10 @@ The DMA2 fixture now exercises the standard Agent Core CLI end to end, not only 
 $root = Join-Path $env:TEMP ('dma2-agent-overlay-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root | Out-Null
 $run = Join-Path $root 'run'
-node harness/cli.js agent examples/dma2 $run --model fixture --script examples/dma2/model/agent-operation-script.json --max 3 --max-calls 10
+node harness/cli.js agent examples/dma2 $run --model fixture --script examples/dma2/model/agent-operation-script.json --max 12 --max-calls 20
 ```
 
-The fixture emits an Agent Core candidate and a `cycle_0` overlay. The overlay step is `OK` with `placement_recomputed: false`. The CLI's final verdict is `BLOCKED`: validation has zero MUST failures and `LAY-002` passes, but checks remain unimplemented and no independent review was supplied. The execution and image are preserved in `samples/dma2/operation-overlays/agent-core/`. The plan replays saved block centers and 38 port-side/order assignments; plan execution performs routing again, so it is a new candidate rather than a byte-identical frozen-base reload. A center-only replay previously produced `LAY-002` on `ack1>c1.ack` (577 px vs. 431 px Manhattan distance), showing that pin assignment must be preserved along with block centers.
+The fixture emits an Agent Core candidate and four `cycle_0`–`cycle_3` overlays from the same cached Operation IR. Every overlay step is `OK` with `placement_recomputed: false`. The CLI's final verdict is `BLOCKED`: validation has zero MUST failures and `LAY-002` passes, but checks remain unimplemented and no independent review was supplied. The execution and images are preserved in `samples/dma2/operation-overlays/agent-core/`. The plan replays saved block centers and 38 port-side/order assignments; plan execution performs routing again, so it is a new candidate rather than a byte-identical frozen-base reload. A center-only replay previously produced `LAY-002` on `ack1>c1.ack` (577 px vs. 431 px Manhattan distance), showing that pin assignment must be preserved along with block centers.
 
 The same Operation IR was applied to two different generated bases: the earlier auto layout (`cf1e...` / `e4c0...` for layout/diagram) and this Agent Core plan (`4f45...` / `2e5d...`). The Operation IR SHA-256 is identical (`05f422...`). This confirms layout-independent IR reuse across candidates; it does not establish that either base is visually accepted. An independent image-only review has not been run for this fixture.
 
