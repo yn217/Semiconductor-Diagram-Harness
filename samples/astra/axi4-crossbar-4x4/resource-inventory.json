@@ -1,0 +1,153 @@
+{
+  "fixture": "axi4x4-v1",
+  "status": "synthetic proposal; not golden",
+  "instance_count": 78,
+  "net_count": 181,
+  "top_port_count": 40,
+  "subordinate_widths_bits": [
+    128,
+    128,
+    64,
+    64
+  ],
+  "groups": [
+    {
+      "id": "manager_0",
+      "count": 11,
+      "members": [
+        "m0_awq",
+        "m0_wq",
+        "m0_arq",
+        "m0_aw_decode",
+        "m0_ar_decode",
+        "m0_aw_routeq",
+        "m0_w_router",
+        "m0_b_arb",
+        "m0_r_arb",
+        "m0_bq",
+        "m0_rq"
+      ]
+    },
+    {
+      "id": "manager_1",
+      "count": 11,
+      "members": [
+        "m1_awq",
+        "m1_wq",
+        "m1_arq",
+        "m1_aw_decode",
+        "m1_ar_decode",
+        "m1_aw_routeq",
+        "m1_w_router",
+        "m1_b_arb",
+        "m1_r_arb",
+        "m1_bq",
+        "m1_rq"
+      ]
+    },
+    {
+      "id": "manager_2",
+      "count": 11,
+      "members": [
+        "m2_awq",
+        "m2_wq",
+        "m2_arq",
+        "m2_aw_decode",
+        "m2_ar_decode",
+        "m2_aw_routeq",
+        "m2_w_router",
+        "m2_b_arb",
+        "m2_r_arb",
+        "m2_bq",
+        "m2_rq"
+      ]
+    },
+    {
+      "id": "manager_3",
+      "count": 11,
+      "members": [
+        "m3_awq",
+        "m3_wq",
+        "m3_arq",
+        "m3_aw_decode",
+        "m3_ar_decode",
+        "m3_aw_routeq",
+        "m3_w_router",
+        "m3_b_arb",
+        "m3_r_arb",
+        "m3_bq",
+        "m3_rq"
+      ]
+    },
+    {
+      "id": "subordinate_0",
+      "count": 7,
+      "members": [
+        "s0_aw_arb",
+        "s0_ar_arb",
+        "s0_w_arb",
+        "s0_w_width",
+        "s0_b_demux",
+        "s0_r_width",
+        "s0_r_demux"
+      ]
+    },
+    {
+      "id": "subordinate_1",
+      "count": 7,
+      "members": [
+        "s1_aw_arb",
+        "s1_ar_arb",
+        "s1_w_arb",
+        "s1_w_width",
+        "s1_b_demux",
+        "s1_r_width",
+        "s1_r_demux"
+      ]
+    },
+    {
+      "id": "subordinate_2",
+      "count": 7,
+      "members": [
+        "s2_aw_arb",
+        "s2_ar_arb",
+        "s2_w_arb",
+        "s2_w_width",
+        "s2_b_demux",
+        "s2_r_width",
+        "s2_r_demux"
+      ]
+    },
+    {
+      "id": "subordinate_3",
+      "count": 7,
+      "members": [
+        "s3_aw_arb",
+        "s3_ar_arb",
+        "s3_w_arb",
+        "s3_w_width",
+        "s3_b_demux",
+        "s3_r_width",
+        "s3_r_demux"
+      ]
+    },
+    {
+      "id": "decerr_path",
+      "count": 6,
+      "members": [
+        "error_aw_arb",
+        "error_ar_arb",
+        "error_w_arb",
+        "decerr_responder",
+        "error_b_demux",
+        "error_r_demux"
+      ]
+    }
+  ],
+  "operation_scenarios": [
+    "SameTargetWriteConflict",
+    "ParallelReadWidthConversion",
+    "OutOfOrderIDs",
+    "DecodeError"
+  ]
+}

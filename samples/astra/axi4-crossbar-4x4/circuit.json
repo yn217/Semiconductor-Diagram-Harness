@@ -1,0 +1,5870 @@
+{
+  "schema_version": "0.1",
+  "revision": "axi4x4-v1",
+  "source": "Synthetic AXI4 crossbar evaluation proposal; see spec.md and references.md",
+  "assumptions": [
+    "Payload topology view omits explicit VALID/READY wires; queue/arbiter details describe their handshake contracts.",
+    "Four 40-bit manager ports; upper address bits [39:32] must be zero; four windows cover [31:0].",
+    "AXI4 W has no WID; each manager AW-order route FIFO retains target until corresponding WLAST.",
+    "Two 128-bit and two 64-bit targets; target IDs are extended from 4 to 6 bits by appending manager tag.",
+    "Same-ID ordering, precise burst splitting/assembly, unaligned transfer semantics, error responder implementation and timing are unspecified.",
+    "All channels share one 1 GHz synchronous reset domain; no CDC."
+  ],
+  "top_module_id": "axi4_crossbar_4x4",
+  "modules": [
+    {
+      "id": "axi4_crossbar_4x4",
+      "name": "AXI4 Crossbar / 4 managers × 4 subordinates",
+      "instances": [
+        {
+          "id": "m0_awq",
+          "label": "M0 AW ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 52,
+              "kind": "data"
+            }
+          ],
+          "detail": "Accepted AW payload queue; handshake/capacity are abstracted in this payload topology."
+        },
+        {
+          "id": "m0_wq",
+          "label": "M0 W ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "W payload queue preserves the manager stream order."
+        },
+        {
+          "id": "m0_arq",
+          "label": "M0 AR ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 52,
+              "kind": "data"
+            }
+          ],
+          "detail": "Accepted AR payload queue; handshake/capacity are abstracted in this payload topology."
+        },
+        {
+          "id": "m0_aw_decode",
+          "label": "M0 AW address decode and ID extension",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "route_tag",
+              "direction": "out",
+              "width_bits": 11,
+              "kind": "data"
+            }
+          ],
+          "detail": "Decode the non-overlapping 1GiB target windows; extend ID with manager index; route_tag={target[2:0],LEN[7:0]} enters the same manager AW-order queue; target 4 means DECERR responder."
+        },
+        {
+          "id": "m0_ar_decode",
+          "label": "M0 AR address decode and ID extension",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Same window decode and manager ID extension for reads; unmatched addresses route to DECERR responder."
+        },
+        {
+          "id": "m0_aw_routeq",
+          "label": "M0 AW-order target/length FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 11,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 11,
+              "kind": "data"
+            }
+          ],
+          "detail": "Enqueue only on accepted AW; dequeue at WLAST. AXI4 has no WID, so this ordered token associates W data with the accepted AW stream."
+        },
+        {
+          "id": "m0_w_router",
+          "label": "M0 ordered W target router",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "w",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "route",
+              "direction": "in",
+              "width_bits": 11,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Head route token selects exactly one target for the current burst; retain target until WLAST. Target 4 drains writes to the DECERR responder. No W reordering is allowed within a manager."
+        },
+        {
+          "id": "m1_awq",
+          "label": "M1 AW ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 52,
+              "kind": "data"
+            }
+          ],
+          "detail": "Accepted AW payload queue; handshake/capacity are abstracted in this payload topology."
+        },
+        {
+          "id": "m1_wq",
+          "label": "M1 W ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "W payload queue preserves the manager stream order."
+        },
+        {
+          "id": "m1_arq",
+          "label": "M1 AR ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 52,
+              "kind": "data"
+            }
+          ],
+          "detail": "Accepted AR payload queue; handshake/capacity are abstracted in this payload topology."
+        },
+        {
+          "id": "m1_aw_decode",
+          "label": "M1 AW address decode and ID extension",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "route_tag",
+              "direction": "out",
+              "width_bits": 11,
+              "kind": "data"
+            }
+          ],
+          "detail": "Decode the non-overlapping 1GiB target windows; extend ID with manager index; route_tag={target[2:0],LEN[7:0]} enters the same manager AW-order queue; target 4 means DECERR responder."
+        },
+        {
+          "id": "m1_ar_decode",
+          "label": "M1 AR address decode and ID extension",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Same window decode and manager ID extension for reads; unmatched addresses route to DECERR responder."
+        },
+        {
+          "id": "m1_aw_routeq",
+          "label": "M1 AW-order target/length FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 11,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 11,
+              "kind": "data"
+            }
+          ],
+          "detail": "Enqueue only on accepted AW; dequeue at WLAST. AXI4 has no WID, so this ordered token associates W data with the accepted AW stream."
+        },
+        {
+          "id": "m1_w_router",
+          "label": "M1 ordered W target router",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "w",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "route",
+              "direction": "in",
+              "width_bits": 11,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Head route token selects exactly one target for the current burst; retain target until WLAST. Target 4 drains writes to the DECERR responder. No W reordering is allowed within a manager."
+        },
+        {
+          "id": "m2_awq",
+          "label": "M2 AW ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 52,
+              "kind": "data"
+            }
+          ],
+          "detail": "Accepted AW payload queue; handshake/capacity are abstracted in this payload topology."
+        },
+        {
+          "id": "m2_wq",
+          "label": "M2 W ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "W payload queue preserves the manager stream order."
+        },
+        {
+          "id": "m2_arq",
+          "label": "M2 AR ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 52,
+              "kind": "data"
+            }
+          ],
+          "detail": "Accepted AR payload queue; handshake/capacity are abstracted in this payload topology."
+        },
+        {
+          "id": "m2_aw_decode",
+          "label": "M2 AW address decode and ID extension",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "route_tag",
+              "direction": "out",
+              "width_bits": 11,
+              "kind": "data"
+            }
+          ],
+          "detail": "Decode the non-overlapping 1GiB target windows; extend ID with manager index; route_tag={target[2:0],LEN[7:0]} enters the same manager AW-order queue; target 4 means DECERR responder."
+        },
+        {
+          "id": "m2_ar_decode",
+          "label": "M2 AR address decode and ID extension",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Same window decode and manager ID extension for reads; unmatched addresses route to DECERR responder."
+        },
+        {
+          "id": "m2_aw_routeq",
+          "label": "M2 AW-order target/length FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 11,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 11,
+              "kind": "data"
+            }
+          ],
+          "detail": "Enqueue only on accepted AW; dequeue at WLAST. AXI4 has no WID, so this ordered token associates W data with the accepted AW stream."
+        },
+        {
+          "id": "m2_w_router",
+          "label": "M2 ordered W target router",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "w",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "route",
+              "direction": "in",
+              "width_bits": 11,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Head route token selects exactly one target for the current burst; retain target until WLAST. Target 4 drains writes to the DECERR responder. No W reordering is allowed within a manager."
+        },
+        {
+          "id": "m3_awq",
+          "label": "M3 AW ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 52,
+              "kind": "data"
+            }
+          ],
+          "detail": "Accepted AW payload queue; handshake/capacity are abstracted in this payload topology."
+        },
+        {
+          "id": "m3_wq",
+          "label": "M3 W ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "W payload queue preserves the manager stream order."
+        },
+        {
+          "id": "m3_arq",
+          "label": "M3 AR ingress FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 52,
+              "kind": "data"
+            }
+          ],
+          "detail": "Accepted AR payload queue; handshake/capacity are abstracted in this payload topology."
+        },
+        {
+          "id": "m3_aw_decode",
+          "label": "M3 AW address decode and ID extension",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "route_tag",
+              "direction": "out",
+              "width_bits": 11,
+              "kind": "data"
+            }
+          ],
+          "detail": "Decode the non-overlapping 1GiB target windows; extend ID with manager index; route_tag={target[2:0],LEN[7:0]} enters the same manager AW-order queue; target 4 means DECERR responder."
+        },
+        {
+          "id": "m3_ar_decode",
+          "label": "M3 AR address decode and ID extension",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "ar",
+              "direction": "in",
+              "width_bits": 52,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Same window decode and manager ID extension for reads; unmatched addresses route to DECERR responder."
+        },
+        {
+          "id": "m3_aw_routeq",
+          "label": "M3 AW-order target/length FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 11,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 11,
+              "kind": "data"
+            }
+          ],
+          "detail": "Enqueue only on accepted AW; dequeue at WLAST. AXI4 has no WID, so this ordered token associates W data with the accepted AW stream."
+        },
+        {
+          "id": "m3_w_router",
+          "label": "M3 ordered W target router",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "w",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "route",
+              "direction": "in",
+              "width_bits": 11,
+              "kind": "data"
+            },
+            {
+              "id": "s0",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s1",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s2",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "s3",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "error",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Head route token selects exactly one target for the current burst; retain target until WLAST. Target 4 drains writes to the DECERR responder. No W reordering is allowed within a manager."
+        },
+        {
+          "id": "s0_aw_arb",
+          "label": "S0 AW round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Arbitrates the four decoded manager requests for this target; one accepted address per arbitration grant."
+        },
+        {
+          "id": "s0_ar_arb",
+          "label": "S0 AR round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Independent from AW and from the other targets."
+        },
+        {
+          "id": "s0_w_arb",
+          "label": "S0 W round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Selects among manager streams whose ordered AW route token names this target; retain grant through WLAST."
+        },
+        {
+          "id": "s0_w_width",
+          "label": "S0 W width adapter",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "wide",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "narrow",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "128-bit target bypass adapter; byte strobes and WLAST pass through."
+        },
+        {
+          "id": "s0_b_demux",
+          "label": "S0 B response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 8,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Select manager from extended ID[5:4], strip manager tag, preserve original ID[3:0] and RESP."
+        },
+        {
+          "id": "s0_r_width",
+          "label": "S0 R width adapter",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "narrow",
+              "direction": "in",
+              "width_bits": 137,
+              "kind": "data"
+            },
+            {
+              "id": "wide",
+              "direction": "out",
+              "width_bits": 137,
+              "kind": "data"
+            }
+          ],
+          "detail": "128-bit target bypass adapter."
+        },
+        {
+          "id": "s0_r_demux",
+          "label": "S0 R response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "r",
+              "direction": "in",
+              "width_bits": 137,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Select manager from extended ID[5:4], strip tag, preserve original ID, RESP, data and RLAST."
+        },
+        {
+          "id": "s1_aw_arb",
+          "label": "S1 AW round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Arbitrates the four decoded manager requests for this target; one accepted address per arbitration grant."
+        },
+        {
+          "id": "s1_ar_arb",
+          "label": "S1 AR round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Independent from AW and from the other targets."
+        },
+        {
+          "id": "s1_w_arb",
+          "label": "S1 W round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Selects among manager streams whose ordered AW route token names this target; retain grant through WLAST."
+        },
+        {
+          "id": "s1_w_width",
+          "label": "S1 W width adapter",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "wide",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "narrow",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "128-bit target bypass adapter; byte strobes and WLAST pass through."
+        },
+        {
+          "id": "s1_b_demux",
+          "label": "S1 B response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 8,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Select manager from extended ID[5:4], strip manager tag, preserve original ID[3:0] and RESP."
+        },
+        {
+          "id": "s1_r_width",
+          "label": "S1 R width adapter",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "narrow",
+              "direction": "in",
+              "width_bits": 137,
+              "kind": "data"
+            },
+            {
+              "id": "wide",
+              "direction": "out",
+              "width_bits": 137,
+              "kind": "data"
+            }
+          ],
+          "detail": "128-bit target bypass adapter."
+        },
+        {
+          "id": "s1_r_demux",
+          "label": "S1 R response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "r",
+              "direction": "in",
+              "width_bits": 137,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Select manager from extended ID[5:4], strip tag, preserve original ID, RESP, data and RLAST."
+        },
+        {
+          "id": "s2_aw_arb",
+          "label": "S2 AW round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Arbitrates the four decoded manager requests for this target; one accepted address per arbitration grant."
+        },
+        {
+          "id": "s2_ar_arb",
+          "label": "S2 AR round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Independent from AW and from the other targets."
+        },
+        {
+          "id": "s2_w_arb",
+          "label": "S2 W round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Selects among manager streams whose ordered AW route token names this target; retain grant through WLAST."
+        },
+        {
+          "id": "s2_w_width",
+          "label": "S2 W width adapter",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "wide",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "narrow",
+              "direction": "out",
+              "width_bits": 73,
+              "kind": "data"
+            }
+          ],
+          "detail": "128-to-64-bit beat adapter; exact split/strobe behavior for unaligned or narrow transfers remains unspecified."
+        },
+        {
+          "id": "s2_b_demux",
+          "label": "S2 B response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 8,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Select manager from extended ID[5:4], strip manager tag, preserve original ID[3:0] and RESP."
+        },
+        {
+          "id": "s2_r_width",
+          "label": "S2 R width adapter",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "narrow",
+              "direction": "in",
+              "width_bits": 73,
+              "kind": "data"
+            },
+            {
+              "id": "wide",
+              "direction": "out",
+              "width_bits": 137,
+              "kind": "data"
+            }
+          ],
+          "detail": "64-to-128-bit read assembly adapter; exact narrow/unaligned semantics remain unspecified."
+        },
+        {
+          "id": "s2_r_demux",
+          "label": "S2 R response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "r",
+              "direction": "in",
+              "width_bits": 137,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Select manager from extended ID[5:4], strip tag, preserve original ID, RESP, data and RLAST."
+        },
+        {
+          "id": "s3_aw_arb",
+          "label": "S3 AW round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Arbitrates the four decoded manager requests for this target; one accepted address per arbitration grant."
+        },
+        {
+          "id": "s3_ar_arb",
+          "label": "S3 AR round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Independent from AW and from the other targets."
+        },
+        {
+          "id": "s3_w_arb",
+          "label": "S3 W round-robin arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Selects among manager streams whose ordered AW route token names this target; retain grant through WLAST."
+        },
+        {
+          "id": "s3_w_width",
+          "label": "S3 W width adapter",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "wide",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "narrow",
+              "direction": "out",
+              "width_bits": 73,
+              "kind": "data"
+            }
+          ],
+          "detail": "128-to-64-bit beat adapter; exact split/strobe behavior for unaligned or narrow transfers remains unspecified."
+        },
+        {
+          "id": "s3_b_demux",
+          "label": "S3 B response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 8,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Select manager from extended ID[5:4], strip manager tag, preserve original ID[3:0] and RESP."
+        },
+        {
+          "id": "s3_r_width",
+          "label": "S3 R width adapter",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "narrow",
+              "direction": "in",
+              "width_bits": 73,
+              "kind": "data"
+            },
+            {
+              "id": "wide",
+              "direction": "out",
+              "width_bits": 137,
+              "kind": "data"
+            }
+          ],
+          "detail": "64-to-128-bit read assembly adapter; exact narrow/unaligned semantics remain unspecified."
+        },
+        {
+          "id": "s3_r_demux",
+          "label": "S3 R response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "r",
+              "direction": "in",
+              "width_bits": 137,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Select manager from extended ID[5:4], strip tag, preserve original ID, RESP, data and RLAST."
+        },
+        {
+          "id": "error_aw_arb",
+          "label": "DECERR AW arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Serializes unmapped write requests and retains extended ID and LEN."
+        },
+        {
+          "id": "error_ar_arb",
+          "label": "DECERR AR arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 54,
+              "kind": "data"
+            }
+          ],
+          "detail": "Serializes unmapped read requests and retains extended ID and LEN."
+        },
+        {
+          "id": "error_w_arb",
+          "label": "DECERR W drain arbiter",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 145,
+              "kind": "data"
+            }
+          ],
+          "detail": "Drains W bursts selected by per-manager AW-order route token; errors do not backpressure indefinitely."
+        },
+        {
+          "id": "decerr_responder",
+          "label": "AXI DECERR responder",
+          "type": "control",
+          "ports": [
+            {
+              "id": "aw",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "ar",
+              "direction": "in",
+              "width_bits": 54,
+              "kind": "data"
+            },
+            {
+              "id": "w",
+              "direction": "in",
+              "width_bits": 145,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "out",
+              "width_bits": 8,
+              "kind": "data"
+            },
+            {
+              "id": "r",
+              "direction": "out",
+              "width_bits": 137,
+              "kind": "data"
+            }
+          ],
+          "detail": "One serialized error resource. Returns DECERR; consumes write data through WLAST; emits zero-data read beats for ARLEN+1 and preserves extended IDs. Exact response timing is unspecified."
+        },
+        {
+          "id": "error_b_demux",
+          "label": "DECERR B response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 8,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Route DECERR B by extended manager tag and strip tag."
+        },
+        {
+          "id": "error_r_demux",
+          "label": "DECERR R response ID demultiplexer",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "r",
+              "direction": "in",
+              "width_bits": 137,
+              "kind": "data"
+            },
+            {
+              "id": "m0",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m1",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m2",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "m3",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Route DECERR R by extended manager tag and strip tag."
+        },
+        {
+          "id": "m0_b_arb",
+          "label": "M0 B response merge",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_4",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Arbitrates independent target and DECERR response queues; same-ID order must be preserved by the concrete implementation."
+        },
+        {
+          "id": "m0_r_arb",
+          "label": "M0 R response merge",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_4",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Merges read beats from different targets and DECERR; response routing is by extended ID, with same-ID ordering preserved."
+        },
+        {
+          "id": "m0_bq",
+          "label": "M0 B response FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Elastic response staging; hold payload while manager is not ready."
+        },
+        {
+          "id": "m0_rq",
+          "label": "M0 R response FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Elastic response staging; hold data/ID/RESP/LAST while manager is not ready."
+        },
+        {
+          "id": "m1_b_arb",
+          "label": "M1 B response merge",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_4",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Arbitrates independent target and DECERR response queues; same-ID order must be preserved by the concrete implementation."
+        },
+        {
+          "id": "m1_r_arb",
+          "label": "M1 R response merge",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_4",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Merges read beats from different targets and DECERR; response routing is by extended ID, with same-ID ordering preserved."
+        },
+        {
+          "id": "m1_bq",
+          "label": "M1 B response FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Elastic response staging; hold payload while manager is not ready."
+        },
+        {
+          "id": "m1_rq",
+          "label": "M1 R response FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Elastic response staging; hold data/ID/RESP/LAST while manager is not ready."
+        },
+        {
+          "id": "m2_b_arb",
+          "label": "M2 B response merge",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_4",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Arbitrates independent target and DECERR response queues; same-ID order must be preserved by the concrete implementation."
+        },
+        {
+          "id": "m2_r_arb",
+          "label": "M2 R response merge",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_4",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Merges read beats from different targets and DECERR; response routing is by extended ID, with same-ID ordering preserved."
+        },
+        {
+          "id": "m2_bq",
+          "label": "M2 B response FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Elastic response staging; hold payload while manager is not ready."
+        },
+        {
+          "id": "m2_rq",
+          "label": "M2 R response FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Elastic response staging; hold data/ID/RESP/LAST while manager is not ready."
+        },
+        {
+          "id": "m3_b_arb",
+          "label": "M3 B response merge",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "i_4",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Arbitrates independent target and DECERR response queues; same-ID order must be preserved by the concrete implementation."
+        },
+        {
+          "id": "m3_r_arb",
+          "label": "M3 R response merge",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "i_0",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_1",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_2",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_3",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "i_4",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Merges read beats from different targets and DECERR; response routing is by extended ID, with same-ID ordering preserved."
+        },
+        {
+          "id": "m3_bq",
+          "label": "M3 B response FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 6,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 6,
+              "kind": "data"
+            }
+          ],
+          "detail": "Elastic response staging; hold payload while manager is not ready."
+        },
+        {
+          "id": "m3_rq",
+          "label": "M3 R response FIFO",
+          "type": "fifo",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 135,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 135,
+              "kind": "data"
+            }
+          ],
+          "detail": "Elastic response staging; hold data/ID/RESP/LAST while manager is not ready."
+        }
+      ],
+      "ports": [
+        {
+          "id": "m0_aw",
+          "direction": "in",
+          "width_bits": 52,
+          "kind": "data"
+        },
+        {
+          "id": "m0_w",
+          "direction": "in",
+          "width_bits": 145,
+          "kind": "data"
+        },
+        {
+          "id": "m0_b",
+          "direction": "out",
+          "width_bits": 6,
+          "kind": "data"
+        },
+        {
+          "id": "m0_ar",
+          "direction": "in",
+          "width_bits": 52,
+          "kind": "data"
+        },
+        {
+          "id": "m0_r",
+          "direction": "out",
+          "width_bits": 135,
+          "kind": "data"
+        },
+        {
+          "id": "m1_aw",
+          "direction": "in",
+          "width_bits": 52,
+          "kind": "data"
+        },
+        {
+          "id": "m1_w",
+          "direction": "in",
+          "width_bits": 145,
+          "kind": "data"
+        },
+        {
+          "id": "m1_b",
+          "direction": "out",
+          "width_bits": 6,
+          "kind": "data"
+        },
+        {
+          "id": "m1_ar",
+          "direction": "in",
+          "width_bits": 52,
+          "kind": "data"
+        },
+        {
+          "id": "m1_r",
+          "direction": "out",
+          "width_bits": 135,
+          "kind": "data"
+        },
+        {
+          "id": "m2_aw",
+          "direction": "in",
+          "width_bits": 52,
+          "kind": "data"
+        },
+        {
+          "id": "m2_w",
+          "direction": "in",
+          "width_bits": 145,
+          "kind": "data"
+        },
+        {
+          "id": "m2_b",
+          "direction": "out",
+          "width_bits": 6,
+          "kind": "data"
+        },
+        {
+          "id": "m2_ar",
+          "direction": "in",
+          "width_bits": 52,
+          "kind": "data"
+        },
+        {
+          "id": "m2_r",
+          "direction": "out",
+          "width_bits": 135,
+          "kind": "data"
+        },
+        {
+          "id": "m3_aw",
+          "direction": "in",
+          "width_bits": 52,
+          "kind": "data"
+        },
+        {
+          "id": "m3_w",
+          "direction": "in",
+          "width_bits": 145,
+          "kind": "data"
+        },
+        {
+          "id": "m3_b",
+          "direction": "out",
+          "width_bits": 6,
+          "kind": "data"
+        },
+        {
+          "id": "m3_ar",
+          "direction": "in",
+          "width_bits": 52,
+          "kind": "data"
+        },
+        {
+          "id": "m3_r",
+          "direction": "out",
+          "width_bits": 135,
+          "kind": "data"
+        },
+        {
+          "id": "s0_aw",
+          "direction": "out",
+          "width_bits": 54,
+          "kind": "data"
+        },
+        {
+          "id": "s0_w",
+          "direction": "out",
+          "width_bits": 145,
+          "kind": "data"
+        },
+        {
+          "id": "s0_b",
+          "direction": "in",
+          "width_bits": 8,
+          "kind": "data"
+        },
+        {
+          "id": "s0_ar",
+          "direction": "out",
+          "width_bits": 54,
+          "kind": "data"
+        },
+        {
+          "id": "s0_r",
+          "direction": "in",
+          "width_bits": 137,
+          "kind": "data"
+        },
+        {
+          "id": "s1_aw",
+          "direction": "out",
+          "width_bits": 54,
+          "kind": "data"
+        },
+        {
+          "id": "s1_w",
+          "direction": "out",
+          "width_bits": 145,
+          "kind": "data"
+        },
+        {
+          "id": "s1_b",
+          "direction": "in",
+          "width_bits": 8,
+          "kind": "data"
+        },
+        {
+          "id": "s1_ar",
+          "direction": "out",
+          "width_bits": 54,
+          "kind": "data"
+        },
+        {
+          "id": "s1_r",
+          "direction": "in",
+          "width_bits": 137,
+          "kind": "data"
+        },
+        {
+          "id": "s2_aw",
+          "direction": "out",
+          "width_bits": 54,
+          "kind": "data"
+        },
+        {
+          "id": "s2_w",
+          "direction": "out",
+          "width_bits": 73,
+          "kind": "data"
+        },
+        {
+          "id": "s2_b",
+          "direction": "in",
+          "width_bits": 8,
+          "kind": "data"
+        },
+        {
+          "id": "s2_ar",
+          "direction": "out",
+          "width_bits": 54,
+          "kind": "data"
+        },
+        {
+          "id": "s2_r",
+          "direction": "in",
+          "width_bits": 73,
+          "kind": "data"
+        },
+        {
+          "id": "s3_aw",
+          "direction": "out",
+          "width_bits": 54,
+          "kind": "data"
+        },
+        {
+          "id": "s3_w",
+          "direction": "out",
+          "width_bits": 73,
+          "kind": "data"
+        },
+        {
+          "id": "s3_b",
+          "direction": "in",
+          "width_bits": 8,
+          "kind": "data"
+        },
+        {
+          "id": "s3_ar",
+          "direction": "out",
+          "width_bits": 54,
+          "kind": "data"
+        },
+        {
+          "id": "s3_r",
+          "direction": "in",
+          "width_bits": 73,
+          "kind": "data"
+        }
+      ],
+      "nets": [
+        {
+          "id": "m0_aw_in",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": null,
+            "port_id": "m0_aw"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_awq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_q",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": "m0_awq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_aw_decode",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": null,
+            "port_id": "m0_w"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_wq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_q",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m0_wq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_w_router",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_in",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": null,
+            "port_id": "m0_ar"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_arq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_q",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": "m0_arq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_ar_decode",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m0_route_tag",
+          "kind": "data",
+          "physical_width_bits": 11,
+          "payload_width_bits": 11,
+          "source": {
+            "instance_id": "m0_aw_decode",
+            "port_id": "route_tag"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_aw_routeq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m0_route_head",
+          "kind": "data",
+          "physical_width_bits": 11,
+          "payload_width_bits": 11,
+          "source": {
+            "instance_id": "m0_aw_routeq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_w_router",
+              "port_id": "route"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_in",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": null,
+            "port_id": "m1_aw"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_awq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_q",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": "m1_awq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_aw_decode",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": null,
+            "port_id": "m1_w"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_wq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_q",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m1_wq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_w_router",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_in",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": null,
+            "port_id": "m1_ar"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_arq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_q",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": "m1_arq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_ar_decode",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m1_route_tag",
+          "kind": "data",
+          "physical_width_bits": 11,
+          "payload_width_bits": 11,
+          "source": {
+            "instance_id": "m1_aw_decode",
+            "port_id": "route_tag"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_aw_routeq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m1_route_head",
+          "kind": "data",
+          "physical_width_bits": 11,
+          "payload_width_bits": 11,
+          "source": {
+            "instance_id": "m1_aw_routeq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_w_router",
+              "port_id": "route"
+            }
+          ]
+        },
+        {
+          "id": "m2_aw_in",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": null,
+            "port_id": "m2_aw"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_awq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m2_aw_q",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": "m2_awq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_aw_decode",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m2_w_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": null,
+            "port_id": "m2_w"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_wq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m2_w_q",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m2_wq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_w_router",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "m2_ar_in",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": null,
+            "port_id": "m2_ar"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_arq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m2_ar_q",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": "m2_arq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_ar_decode",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m2_route_tag",
+          "kind": "data",
+          "physical_width_bits": 11,
+          "payload_width_bits": 11,
+          "source": {
+            "instance_id": "m2_aw_decode",
+            "port_id": "route_tag"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_aw_routeq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m2_route_head",
+          "kind": "data",
+          "physical_width_bits": 11,
+          "payload_width_bits": 11,
+          "source": {
+            "instance_id": "m2_aw_routeq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_w_router",
+              "port_id": "route"
+            }
+          ]
+        },
+        {
+          "id": "m3_aw_in",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": null,
+            "port_id": "m3_aw"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_awq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m3_aw_q",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": "m3_awq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_aw_decode",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "m3_w_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": null,
+            "port_id": "m3_w"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_wq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m3_w_q",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m3_wq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_w_router",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "m3_ar_in",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": null,
+            "port_id": "m3_ar"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_arq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m3_ar_q",
+          "kind": "data",
+          "physical_width_bits": 52,
+          "payload_width_bits": 52,
+          "source": {
+            "instance_id": "m3_arq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_ar_decode",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "m3_route_tag",
+          "kind": "data",
+          "physical_width_bits": 11,
+          "payload_width_bits": 11,
+          "source": {
+            "instance_id": "m3_aw_decode",
+            "port_id": "route_tag"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_aw_routeq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m3_route_head",
+          "kind": "data",
+          "physical_width_bits": 11,
+          "payload_width_bits": 11,
+          "source": {
+            "instance_id": "m3_aw_routeq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_w_router",
+              "port_id": "route"
+            }
+          ]
+        },
+        {
+          "id": "s0_aw_out",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "s0_aw_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s0_aw"
+            }
+          ]
+        },
+        {
+          "id": "s0_ar_out",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "s0_ar_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s0_ar"
+            }
+          ]
+        },
+        {
+          "id": "s0_w_adapter_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "s0_w_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_w_width",
+              "port_id": "wide"
+            }
+          ]
+        },
+        {
+          "id": "s0_w_out",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "s0_w_width",
+            "port_id": "narrow"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s0_w"
+            }
+          ]
+        },
+        {
+          "id": "s0_b_in",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": null,
+            "port_id": "s0_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_b_demux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "s0_r_in",
+          "kind": "data",
+          "physical_width_bits": 137,
+          "payload_width_bits": 137,
+          "source": {
+            "instance_id": null,
+            "port_id": "s0_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_r_width",
+              "port_id": "narrow"
+            }
+          ]
+        },
+        {
+          "id": "s0_r_adapter_out",
+          "kind": "data",
+          "physical_width_bits": 137,
+          "payload_width_bits": 137,
+          "source": {
+            "instance_id": "s0_r_width",
+            "port_id": "wide"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_r_demux",
+              "port_id": "r"
+            }
+          ]
+        },
+        {
+          "id": "s1_aw_out",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "s1_aw_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s1_aw"
+            }
+          ]
+        },
+        {
+          "id": "s1_ar_out",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "s1_ar_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s1_ar"
+            }
+          ]
+        },
+        {
+          "id": "s1_w_adapter_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "s1_w_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_w_width",
+              "port_id": "wide"
+            }
+          ]
+        },
+        {
+          "id": "s1_w_out",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "s1_w_width",
+            "port_id": "narrow"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s1_w"
+            }
+          ]
+        },
+        {
+          "id": "s1_b_in",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": null,
+            "port_id": "s1_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_b_demux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "s1_r_in",
+          "kind": "data",
+          "physical_width_bits": 137,
+          "payload_width_bits": 137,
+          "source": {
+            "instance_id": null,
+            "port_id": "s1_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_r_width",
+              "port_id": "narrow"
+            }
+          ]
+        },
+        {
+          "id": "s1_r_adapter_out",
+          "kind": "data",
+          "physical_width_bits": 137,
+          "payload_width_bits": 137,
+          "source": {
+            "instance_id": "s1_r_width",
+            "port_id": "wide"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_r_demux",
+              "port_id": "r"
+            }
+          ]
+        },
+        {
+          "id": "s2_aw_out",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "s2_aw_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s2_aw"
+            }
+          ]
+        },
+        {
+          "id": "s2_ar_out",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "s2_ar_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s2_ar"
+            }
+          ]
+        },
+        {
+          "id": "s2_w_adapter_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "s2_w_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_w_width",
+              "port_id": "wide"
+            }
+          ]
+        },
+        {
+          "id": "s2_w_out",
+          "kind": "data",
+          "physical_width_bits": 73,
+          "payload_width_bits": 73,
+          "source": {
+            "instance_id": "s2_w_width",
+            "port_id": "narrow"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s2_w"
+            }
+          ]
+        },
+        {
+          "id": "s2_b_in",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": null,
+            "port_id": "s2_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_b_demux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "s2_r_in",
+          "kind": "data",
+          "physical_width_bits": 73,
+          "payload_width_bits": 73,
+          "source": {
+            "instance_id": null,
+            "port_id": "s2_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_r_width",
+              "port_id": "narrow"
+            }
+          ]
+        },
+        {
+          "id": "s2_r_adapter_out",
+          "kind": "data",
+          "physical_width_bits": 137,
+          "payload_width_bits": 137,
+          "source": {
+            "instance_id": "s2_r_width",
+            "port_id": "wide"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_r_demux",
+              "port_id": "r"
+            }
+          ]
+        },
+        {
+          "id": "s3_aw_out",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "s3_aw_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s3_aw"
+            }
+          ]
+        },
+        {
+          "id": "s3_ar_out",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "s3_ar_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s3_ar"
+            }
+          ]
+        },
+        {
+          "id": "s3_w_adapter_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "s3_w_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_w_width",
+              "port_id": "wide"
+            }
+          ]
+        },
+        {
+          "id": "s3_w_out",
+          "kind": "data",
+          "physical_width_bits": 73,
+          "payload_width_bits": 73,
+          "source": {
+            "instance_id": "s3_w_width",
+            "port_id": "narrow"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "s3_w"
+            }
+          ]
+        },
+        {
+          "id": "s3_b_in",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": null,
+            "port_id": "s3_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_b_demux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "s3_r_in",
+          "kind": "data",
+          "physical_width_bits": 73,
+          "payload_width_bits": 73,
+          "source": {
+            "instance_id": null,
+            "port_id": "s3_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_r_width",
+              "port_id": "narrow"
+            }
+          ]
+        },
+        {
+          "id": "s3_r_adapter_out",
+          "kind": "data",
+          "physical_width_bits": 137,
+          "payload_width_bits": 137,
+          "source": {
+            "instance_id": "s3_r_width",
+            "port_id": "wide"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_r_demux",
+              "port_id": "r"
+            }
+          ]
+        },
+        {
+          "id": "error_aw_in",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "error_aw_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "decerr_responder",
+              "port_id": "aw"
+            }
+          ]
+        },
+        {
+          "id": "error_ar_in",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "error_ar_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "decerr_responder",
+              "port_id": "ar"
+            }
+          ]
+        },
+        {
+          "id": "error_w_in",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "error_w_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "decerr_responder",
+              "port_id": "w"
+            }
+          ]
+        },
+        {
+          "id": "error_b_out",
+          "kind": "data",
+          "physical_width_bits": 8,
+          "payload_width_bits": 8,
+          "source": {
+            "instance_id": "decerr_responder",
+            "port_id": "b"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_b_demux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "error_r_out",
+          "kind": "data",
+          "physical_width_bits": 137,
+          "payload_width_bits": 137,
+          "source": {
+            "instance_id": "decerr_responder",
+            "port_id": "r"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_r_demux",
+              "port_id": "r"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_to_s0",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_aw_decode",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_aw_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_to_s0",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_ar_decode",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_ar_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_to_s0",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m0_w_router",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_w_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_to_s1",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_aw_decode",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_aw_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_to_s1",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_ar_decode",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_ar_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_to_s1",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m0_w_router",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_w_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_to_s2",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_aw_decode",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_aw_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_to_s2",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_ar_decode",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_ar_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_to_s2",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m0_w_router",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_w_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_to_s3",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_aw_decode",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_aw_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_to_s3",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_ar_decode",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_ar_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_to_s3",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m0_w_router",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_w_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_to_s0",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_aw_decode",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_aw_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_to_s0",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_ar_decode",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_ar_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_to_s0",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m1_w_router",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_w_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_to_s1",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_aw_decode",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_aw_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_to_s1",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_ar_decode",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_ar_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_to_s1",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m1_w_router",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_w_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_to_s2",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_aw_decode",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_aw_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_to_s2",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_ar_decode",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_ar_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_to_s2",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m1_w_router",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_w_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_to_s3",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_aw_decode",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_aw_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_to_s3",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_ar_decode",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_ar_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_to_s3",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m1_w_router",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_w_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m2_aw_to_s0",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_aw_decode",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_aw_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_ar_to_s0",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_ar_decode",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_ar_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_w_to_s0",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m2_w_router",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_w_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_aw_to_s1",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_aw_decode",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_aw_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_ar_to_s1",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_ar_decode",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_ar_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_w_to_s1",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m2_w_router",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_w_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_aw_to_s2",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_aw_decode",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_aw_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_ar_to_s2",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_ar_decode",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_ar_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_w_to_s2",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m2_w_router",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_w_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_aw_to_s3",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_aw_decode",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_aw_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_ar_to_s3",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_ar_decode",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_ar_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_w_to_s3",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m2_w_router",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_w_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m3_aw_to_s0",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_aw_decode",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_aw_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_ar_to_s0",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_ar_decode",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_ar_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_w_to_s0",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m3_w_router",
+            "port_id": "s0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s0_w_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_aw_to_s1",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_aw_decode",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_aw_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_ar_to_s1",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_ar_decode",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_ar_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_w_to_s1",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m3_w_router",
+            "port_id": "s1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_w_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_aw_to_s2",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_aw_decode",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_aw_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_ar_to_s2",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_ar_decode",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_ar_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_w_to_s2",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m3_w_router",
+            "port_id": "s2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_w_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_aw_to_s3",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_aw_decode",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_aw_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_ar_to_s3",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_ar_decode",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_ar_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_w_to_s3",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m3_w_router",
+            "port_id": "s3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s3_w_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m0_aw_to_error",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_aw_decode",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_aw_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_ar_to_error",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m0_ar_decode",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_ar_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m0_w_to_error",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m0_w_router",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_w_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "m1_aw_to_error",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_aw_decode",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_aw_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_ar_to_error",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m1_ar_decode",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_ar_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m1_w_to_error",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m1_w_router",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_w_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "m2_aw_to_error",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_aw_decode",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_aw_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_ar_to_error",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m2_ar_decode",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_ar_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m2_w_to_error",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m2_w_router",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_w_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "m3_aw_to_error",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_aw_decode",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_aw_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_ar_to_error",
+          "kind": "data",
+          "physical_width_bits": 54,
+          "payload_width_bits": 54,
+          "source": {
+            "instance_id": "m3_ar_decode",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_ar_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m3_w_to_error",
+          "kind": "data",
+          "physical_width_bits": 145,
+          "payload_width_bits": 145,
+          "source": {
+            "instance_id": "m3_w_router",
+            "port_id": "error"
+          },
+          "sinks": [
+            {
+              "instance_id": "error_w_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "m0_b_merge",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "m0_b_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_bq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m0_b_out",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "m0_bq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m0_b"
+            }
+          ]
+        },
+        {
+          "id": "m0_r_merge",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "m0_r_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_rq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m0_r_out",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "m0_rq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m0_r"
+            }
+          ]
+        },
+        {
+          "id": "m1_b_merge",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "m1_b_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_bq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m1_b_out",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "m1_bq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m1_b"
+            }
+          ]
+        },
+        {
+          "id": "m1_r_merge",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "m1_r_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_rq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m1_r_out",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "m1_rq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m1_r"
+            }
+          ]
+        },
+        {
+          "id": "m2_b_merge",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "m2_b_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_bq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m2_b_out",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "m2_bq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m2_b"
+            }
+          ]
+        },
+        {
+          "id": "m2_r_merge",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "m2_r_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_rq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m2_r_out",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "m2_rq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m2_r"
+            }
+          ]
+        },
+        {
+          "id": "m3_b_merge",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "m3_b_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_bq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m3_b_out",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "m3_bq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m3_b"
+            }
+          ]
+        },
+        {
+          "id": "m3_r_merge",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "m3_r_arb",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_rq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "m3_r_out",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "m3_rq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "m3_r"
+            }
+          ]
+        },
+        {
+          "id": "s0_b_to_m0",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s0_b_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_b_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "s0_r_to_m0",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s0_r_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_r_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "s0_b_to_m1",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s0_b_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_b_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "s0_r_to_m1",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s0_r_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_r_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "s0_b_to_m2",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s0_b_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_b_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "s0_r_to_m2",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s0_r_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_r_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "s0_b_to_m3",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s0_b_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_b_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "s0_r_to_m3",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s0_r_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_r_arb",
+              "port_id": "i_0"
+            }
+          ]
+        },
+        {
+          "id": "s1_b_to_m0",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s1_b_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_b_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "s1_r_to_m0",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s1_r_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_r_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "s1_b_to_m1",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s1_b_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_b_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "s1_r_to_m1",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s1_r_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_r_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "s1_b_to_m2",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s1_b_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_b_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "s1_r_to_m2",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s1_r_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_r_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "s1_b_to_m3",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s1_b_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_b_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "s1_r_to_m3",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s1_r_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_r_arb",
+              "port_id": "i_1"
+            }
+          ]
+        },
+        {
+          "id": "s2_b_to_m0",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s2_b_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_b_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "s2_r_to_m0",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s2_r_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_r_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "s2_b_to_m1",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s2_b_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_b_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "s2_r_to_m1",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s2_r_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_r_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "s2_b_to_m2",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s2_b_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_b_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "s2_r_to_m2",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s2_r_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_r_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "s2_b_to_m3",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s2_b_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_b_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "s2_r_to_m3",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s2_r_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_r_arb",
+              "port_id": "i_2"
+            }
+          ]
+        },
+        {
+          "id": "s3_b_to_m0",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s3_b_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_b_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "s3_r_to_m0",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s3_r_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_r_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "s3_b_to_m1",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s3_b_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_b_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "s3_r_to_m1",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s3_r_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_r_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "s3_b_to_m2",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s3_b_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_b_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "s3_r_to_m2",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s3_r_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_r_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "s3_b_to_m3",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "s3_b_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_b_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "s3_r_to_m3",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "s3_r_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_r_arb",
+              "port_id": "i_3"
+            }
+          ]
+        },
+        {
+          "id": "error_b_to_m0",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "error_b_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_b_arb",
+              "port_id": "i_4"
+            }
+          ]
+        },
+        {
+          "id": "error_r_to_m0",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "error_r_demux",
+            "port_id": "m0"
+          },
+          "sinks": [
+            {
+              "instance_id": "m0_r_arb",
+              "port_id": "i_4"
+            }
+          ]
+        },
+        {
+          "id": "error_b_to_m1",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "error_b_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_b_arb",
+              "port_id": "i_4"
+            }
+          ]
+        },
+        {
+          "id": "error_r_to_m1",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "error_r_demux",
+            "port_id": "m1"
+          },
+          "sinks": [
+            {
+              "instance_id": "m1_r_arb",
+              "port_id": "i_4"
+            }
+          ]
+        },
+        {
+          "id": "error_b_to_m2",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "error_b_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_b_arb",
+              "port_id": "i_4"
+            }
+          ]
+        },
+        {
+          "id": "error_r_to_m2",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "error_r_demux",
+            "port_id": "m2"
+          },
+          "sinks": [
+            {
+              "instance_id": "m2_r_arb",
+              "port_id": "i_4"
+            }
+          ]
+        },
+        {
+          "id": "error_b_to_m3",
+          "kind": "data",
+          "physical_width_bits": 6,
+          "payload_width_bits": 6,
+          "source": {
+            "instance_id": "error_b_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_b_arb",
+              "port_id": "i_4"
+            }
+          ]
+        },
+        {
+          "id": "error_r_to_m3",
+          "kind": "data",
+          "physical_width_bits": 135,
+          "payload_width_bits": 135,
+          "source": {
+            "instance_id": "error_r_demux",
+            "port_id": "m3"
+          },
+          "sinks": [
+            {
+              "instance_id": "m3_r_arb",
+              "port_id": "i_4"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "manager_0",
+          "label": "Manager 0 ingress and response path",
+          "reason": "Repeated manager-side ingress queues, address decode/ID extension, AW-order W routing, and response holding.",
+          "member_ids": [
+            "m0_awq",
+            "m0_wq",
+            "m0_arq",
+            "m0_aw_decode",
+            "m0_ar_decode",
+            "m0_aw_routeq",
+            "m0_w_router",
+            "m0_b_arb",
+            "m0_r_arb",
+            "m0_bq",
+            "m0_rq"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        },
+        {
+          "id": "manager_1",
+          "label": "Manager 1 ingress and response path",
+          "reason": "Repeated manager-side ingress queues, address decode/ID extension, AW-order W routing, and response holding.",
+          "member_ids": [
+            "m1_awq",
+            "m1_wq",
+            "m1_arq",
+            "m1_aw_decode",
+            "m1_ar_decode",
+            "m1_aw_routeq",
+            "m1_w_router",
+            "m1_b_arb",
+            "m1_r_arb",
+            "m1_bq",
+            "m1_rq"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        },
+        {
+          "id": "manager_2",
+          "label": "Manager 2 ingress and response path",
+          "reason": "Repeated manager-side ingress queues, address decode/ID extension, AW-order W routing, and response holding.",
+          "member_ids": [
+            "m2_awq",
+            "m2_wq",
+            "m2_arq",
+            "m2_aw_decode",
+            "m2_ar_decode",
+            "m2_aw_routeq",
+            "m2_w_router",
+            "m2_b_arb",
+            "m2_r_arb",
+            "m2_bq",
+            "m2_rq"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        },
+        {
+          "id": "manager_3",
+          "label": "Manager 3 ingress and response path",
+          "reason": "Repeated manager-side ingress queues, address decode/ID extension, AW-order W routing, and response holding.",
+          "member_ids": [
+            "m3_awq",
+            "m3_wq",
+            "m3_arq",
+            "m3_aw_decode",
+            "m3_ar_decode",
+            "m3_aw_routeq",
+            "m3_w_router",
+            "m3_b_arb",
+            "m3_r_arb",
+            "m3_bq",
+            "m3_rq"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        },
+        {
+          "id": "subordinate_0",
+          "label": "Subordinate 0 channel path",
+          "reason": "Repeated target-side independent address/data arbitration, width conversion, and ID-based response routing.",
+          "member_ids": [
+            "s0_aw_arb",
+            "s0_ar_arb",
+            "s0_w_arb",
+            "s0_w_width",
+            "s0_b_demux",
+            "s0_r_width",
+            "s0_r_demux"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        },
+        {
+          "id": "subordinate_1",
+          "label": "Subordinate 1 channel path",
+          "reason": "Repeated target-side independent address/data arbitration, width conversion, and ID-based response routing.",
+          "member_ids": [
+            "s1_aw_arb",
+            "s1_ar_arb",
+            "s1_w_arb",
+            "s1_w_width",
+            "s1_b_demux",
+            "s1_r_width",
+            "s1_r_demux"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        },
+        {
+          "id": "subordinate_2",
+          "label": "Subordinate 2 channel path",
+          "reason": "Repeated target-side independent address/data arbitration, width conversion, and ID-based response routing.",
+          "member_ids": [
+            "s2_aw_arb",
+            "s2_ar_arb",
+            "s2_w_arb",
+            "s2_w_width",
+            "s2_b_demux",
+            "s2_r_width",
+            "s2_r_demux"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        },
+        {
+          "id": "subordinate_3",
+          "label": "Subordinate 3 channel path",
+          "reason": "Repeated target-side independent address/data arbitration, width conversion, and ID-based response routing.",
+          "member_ids": [
+            "s3_aw_arb",
+            "s3_ar_arb",
+            "s3_w_arb",
+            "s3_w_width",
+            "s3_b_demux",
+            "s3_r_width",
+            "s3_r_demux"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        },
+        {
+          "id": "decerr_path",
+          "label": "Unmapped-address error path",
+          "reason": "One shared DECERR responder with separate AW/W/AR acceptance and B/R return routing.",
+          "member_ids": [
+            "error_aw_arb",
+            "error_ar_arb",
+            "error_w_arb",
+            "decerr_responder",
+            "error_b_demux",
+            "error_r_demux"
+          ],
+          "parent_module_id": "axi4_crossbar_4x4"
+        }
+      ]
+    }
+  ]
+}
