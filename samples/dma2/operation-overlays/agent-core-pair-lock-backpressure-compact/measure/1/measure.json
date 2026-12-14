@@ -1,0 +1,2752 @@
+{
+  "schema": "measure/0.1",
+  "circuit_revision": "DMA2-1",
+  "plan": null,
+  "note": "sizes use the current engine rules (layout.boxSize); pins are those of the plan, null if not planned",
+  "modules": {
+    "DMA2": {
+      "top": true,
+      "instances": {
+        "ar": {
+          "w": 60,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 50,
+            "detail": 28
+          },
+          "text_only": {
+            "w": 60,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "issue": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 48
+            },
+            "read0": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            },
+            "read1": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "rq": {
+          "w": 73,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 55,
+            "detail": 30
+          },
+          "text_only": {
+            "w": 73,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "issue": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 48
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "r": {
+          "w": 60,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 42,
+            "detail": 37
+          },
+          "text_only": {
+            "w": 60,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "returned": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "rd": {
+          "w": 38,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 24,
+            "detail": 28
+          },
+          "text_only": {
+            "w": 38,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 2
+          },
+          "pins": {
+            "returned": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            },
+            "data0": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            },
+            "data1": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "wa": {
+          "w": 59,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 49,
+            "detail": 41
+          },
+          "text_only": {
+            "w": 59,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "send": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            },
+            "beat0": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            },
+            "beat1": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "wq": {
+          "w": 72,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 54,
+            "detail": 37
+          },
+          "text_only": {
+            "w": 72,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "send": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "b": {
+          "w": 62,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 44,
+            "detail": 24
+          },
+          "text_only": {
+            "w": 62,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "status": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "bd": {
+          "w": 38,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 24,
+            "detail": 28
+          },
+          "text_only": {
+            "w": 38,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 2
+          },
+          "pins": {
+            "status": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            },
+            "ack0": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            },
+            "ack1": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "desc0": {
+          "w": 56,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 38,
+            "detail": 37
+          },
+          "text_only": {
+            "w": 56,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "desc0": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "a0": {
+          "w": 47,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 37,
+            "detail": 32
+          },
+          "text_only": {
+            "w": 47,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 2
+          },
+          "pins": {
+            "desc": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            },
+            "read": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            },
+            "ticket": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "release": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "s0": {
+          "w": 62,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 49,
+            "detail": 52
+          },
+          "text_only": {
+            "w": 62,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "data": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            },
+            "beat": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "c0": {
+          "w": 53,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 43,
+            "detail": 39
+          },
+          "text_only": {
+            "w": 53,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "ack": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            },
+            "done": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            },
+            "release": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "done0": {
+          "w": 57,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 39,
+            "detail": 30
+          },
+          "text_only": {
+            "w": 57,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "done0": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "desc1": {
+          "w": 56,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 38,
+            "detail": 37
+          },
+          "text_only": {
+            "w": 56,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "desc1": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "a1": {
+          "w": 47,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 37,
+            "detail": 32
+          },
+          "text_only": {
+            "w": 47,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 2
+          },
+          "pins": {
+            "desc": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            },
+            "read": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            },
+            "ticket": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "release": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "s1": {
+          "w": 62,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 49,
+            "detail": 52
+          },
+          "text_only": {
+            "w": 62,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "data": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            },
+            "beat": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "c1": {
+          "w": 53,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 43,
+            "detail": 39
+          },
+          "text_only": {
+            "w": 53,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "ack": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            },
+            "done": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            },
+            "release": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "done1": {
+          "w": 57,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 39,
+            "detail": 30
+          },
+          "text_only": {
+            "w": 57,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "done1": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        }
+      }
+    },
+    "Issue": {
+      "top": false,
+      "instances": {
+        "ctx": {
+          "w": 52,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 42,
+            "detail": 39
+          },
+          "text_only": {
+            "w": 52,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 6,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "desc": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            },
+            "base": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 80
+            },
+            "count": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            },
+            "cookie": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 32
+            },
+            "next": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 80
+            },
+            "rest": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "inc": {
+          "w": 57,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 47,
+            "detail": 30
+          },
+          "text_only": {
+            "w": 57,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "base": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 80
+            },
+            "next": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 80
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "left": {
+          "w": 68,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 58,
+            "detail": 43
+          },
+          "text_only": {
+            "w": 68,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "count": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            },
+            "rest": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "free": {
+          "w": 57,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 47,
+            "detail": 24
+          },
+          "text_only": {
+            "w": 57,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "release": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            },
+            "map": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            },
+            "slot": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "pick": {
+          "w": 48,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 38,
+            "detail": 37
+          },
+          "text_only": {
+            "w": 48,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "map": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            },
+            "slot": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "join": {
+          "w": 48,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 27,
+            "detail": 38
+          },
+          "text_only": {
+            "w": 48,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 6,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "base": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 80
+            },
+            "cookie": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 32
+            },
+            "rest": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            },
+            "slot": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 3
+            },
+            "src": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            },
+            "dst": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "ar": {
+          "w": 45,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 35,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 45,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 2
+          },
+          "pins": {
+            "src": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            },
+            "read": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "meta": {
+          "w": 63,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 45,
+            "detail": 30
+          },
+          "text_only": {
+            "w": 63,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "dst": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "ticket": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_desc": {
+          "w": 64,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 26,
+            "detail": 54
+          },
+          "text_only": {
+            "w": 64,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "desc": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_read": {
+          "w": 70,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 25,
+            "detail": 60
+          },
+          "text_only": {
+            "w": 70,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "read": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_ticket": {
+          "w": 70,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 29,
+            "detail": 60
+          },
+          "text_only": {
+            "w": 70,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        }
+      }
+    },
+    "Stream": {
+      "top": false,
+      "instances": {
+        "order": {
+          "w": 62,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 44,
+            "detail": 30
+          },
+          "text_only": {
+            "w": 62,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "head": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "rob": {
+          "w": 53,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 43,
+            "detail": 37
+          },
+          "text_only": {
+            "w": 53,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "data": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            },
+            "mask": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 8
+            },
+            "index": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            },
+            "word": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "valid": {
+          "w": 67,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 57,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 67,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 4
+          },
+          "pins": {
+            "head": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "mask": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 8
+            },
+            "index": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "pair": {
+          "w": 50,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 40,
+            "detail": 39
+          },
+          "text_only": {
+            "w": 50,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 5,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "head": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "word": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            },
+            "lo": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            },
+            "hi": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            },
+            "addr": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 48
+            },
+            "enable": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 1
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "sel": {
+          "w": 62,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 52,
+            "detail": 28
+          },
+          "text_only": {
+            "w": 62,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "lo": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            },
+            "hi": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            },
+            "half": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 1
+            },
+            "payload": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "phase": {
+          "w": 63,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 53,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 63,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 0,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "pins": {
+            "half": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 1
+            },
+            "enable": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 1
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "add": {
+          "w": 57,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 47,
+            "detail": 41
+          },
+          "text_only": {
+            "w": 57,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "addr": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 48
+            },
+            "half": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 1
+            },
+            "pa": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "pack": {
+          "w": 60,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 50,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 60,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 3,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "pins": {
+            "pa": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "address",
+              "width_bits": 48
+            },
+            "payload": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 128
+            },
+            "packet": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "skid": {
+          "w": 55,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 24,
+            "detail": 37
+          },
+          "text_only": {
+            "w": 55,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "packet": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            },
+            "beat": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            },
+            "space": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 1
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "ready": {
+          "w": 63,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 53,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 63,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 0,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "pins": {
+            "space": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 1
+            },
+            "enable": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 1
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_ticket": {
+          "w": 58,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 29,
+            "detail": 48
+          },
+          "text_only": {
+            "w": 58,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_data": {
+          "w": 64,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 24,
+            "detail": 54
+          },
+          "text_only": {
+            "w": 64,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "data": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 264
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_beat": {
+          "w": 76,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 24,
+            "detail": 66
+          },
+          "text_only": {
+            "w": 76,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "beat": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 176
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        }
+      }
+    },
+    "Retire": {
+      "top": false,
+      "instances": {
+        "meta": {
+          "w": 78,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 68,
+            "detail": 30
+          },
+          "text_only": {
+            "w": 78,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "index": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            },
+            "cookie": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "decode": {
+          "w": 63,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 53,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 63,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ack": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            },
+            "update": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 5
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "seen": {
+          "w": 67,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 57,
+            "detail": 24
+          },
+          "text_only": {
+            "w": 67,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "update": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 5
+            },
+            "mask": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            },
+            "index": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "both": {
+          "w": 65,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 55,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 65,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 4
+          },
+          "pins": {
+            "mask": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            },
+            "valid": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 8
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "order": {
+          "w": 71,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 53,
+            "detail": 24
+          },
+          "text_only": {
+            "w": 71,
+            "h": 34
+          },
+          "driver": {
+            "w": "label",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            },
+            "first": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "head": {
+          "w": 76,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 66,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 76,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 4
+          },
+          "pins": {
+            "valid": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 8
+            },
+            "first": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 3
+            },
+            "index": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            },
+            "release": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": false,
+              "kind": "control",
+              "width_bits": 3
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "end": {
+          "w": 57,
+          "h": 20,
+          "symbol": "rect",
+          "text_width": {
+            "label": 47,
+            "detail": 0
+          },
+          "text_only": {
+            "w": 57,
+            "h": 20
+          },
+          "driver": {
+            "w": "label",
+            "h": "fixed 20"
+          },
+          "drawn_ports": 2,
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "pins": {
+            "cookie": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            },
+            "done": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_ticket": {
+          "w": 58,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 29,
+            "detail": 48
+          },
+          "text_only": {
+            "w": 58,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ticket": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 64
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_ack": {
+          "w": 51,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 19,
+            "detail": 41
+          },
+          "text_only": {
+            "w": 51,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "pins": {
+            "ack": {
+              "side_default": "left",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 8
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        },
+        "boundary_done": {
+          "w": 70,
+          "h": 34,
+          "symbol": "rect",
+          "text_width": {
+            "label": 27,
+            "detail": 60
+          },
+          "text_only": {
+            "w": 70,
+            "h": 34
+          },
+          "driver": {
+            "w": "detail",
+            "h": "detail line (fixed 34)"
+          },
+          "drawn_ports": 1,
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "pins": {
+            "done": {
+              "side_default": "right",
+              "side": null,
+              "offset": null,
+              "drawn": true,
+              "kind": "data",
+              "width_bits": 16
+            }
+          },
+          "min_margin": {
+            "text_pad_each_side": 5,
+            "pin_pitch": 16,
+            "group_frame_pad": 7,
+            "group_frame_top": 15,
+            "relative_default_gap": 40,
+            "pin_edge_reserve": 8,
+            "note": "edge-to-edge gap to neighbours: relative gap default 40; wires need free tracks (8 px) between boxes"
+          }
+        }
+      }
+    }
+  }
+}

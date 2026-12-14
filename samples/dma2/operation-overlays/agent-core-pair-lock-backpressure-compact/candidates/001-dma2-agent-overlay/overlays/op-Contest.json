@@ -1,0 +1,27 @@
+{
+  "schema_version": "0.1",
+  "id": "Contest",
+  "operation": "Contest",
+  "base_layout_hash": "4f458aaa468651dc412e45c073a80e0269c82fffdd2d594a3464409f9a0bda4a",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "beat0",
+        "beat1"
+      ],
+      "text": "Both request",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "send"
+      ],
+      "text": "Lock for two beats",
+      "predecessors": [
+        "s1"
+      ]
+    }
+  ]
+}

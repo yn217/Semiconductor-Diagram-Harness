@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1",
+  "id": "Drain",
+  "operation": "Drain",
+  "base_layout_hash": "f7e947753e5b454c8bf3a62472380e9adb3559de0746d8e564b0e50c0c06846e",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "head"
+      ],
+      "text": "Oldest slot",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "word"
+      ],
+      "text": "Read returned data",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "lo"
+      ],
+      "text": "Select low half",
+      "predecessors": [
+        "s2"
+      ]
+    },
+    {
+      "id": "s4",
+      "net_refs": [
+        "packet"
+      ],
+      "text": "Store beat",
+      "predecessors": [
+        "s3"
+      ]
+    }
+  ]
+}

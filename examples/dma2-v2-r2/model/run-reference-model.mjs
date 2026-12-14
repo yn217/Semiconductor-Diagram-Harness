@@ -21,6 +21,7 @@ let cycle = 0
 
 while ((pending.length || awQueue.length) && cycle < 32) {
   const signals = []
+  const ports = []
   const instances = []
   const resource_states = []
   let grant = null
@@ -34,6 +35,7 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     awQueue.push({ ...burst, accepted_cycle: cycle })
     accepted.push(grant)
     signals.push(`aw_ch${grant}`, 'aw_master', `aw_grant_ch${grant}`, 'order_queue_push', 'order_queue_channel')
+    ports.push('aw_arb_output', 'master_aw')
     instances.push('arbitration', 'order_queue')
     resource_states.push({ instance: 'arbitration', values: { grant: `ch${grant}` }, status: 'selected', status_detail: `AW ch${grant}` })
   }
@@ -48,6 +50,7 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     wChannel = channel
     const last = activeBeat === head.beats - 1
     signals.push(`w_ch${channel}`, 'w_master', 'w_select')
+    ports.push('order_queue_output', 'write_mux_output', 'master_w')
     instances.push('write_mux', 'order_queue')
     if (last) {
       signals.push('w_last')
@@ -72,7 +75,7 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     const id = `cycle_${cycle}`
     events.push({
       id, time: cycle, kind: grant !== null && wChannel !== null ? 'aw_and_w' : grant !== null ? 'aw_grant' : 'w_transfer',
-      instances: [...new Set(instances)], signals: [...new Set(signals)],
+      instances: [...new Set(instances)], signals: [...new Set(signals)], ports: [...new Set(ports)],
       resource_states,
       ...(events.length ? { predecessors: [events.at(-1).id] } : {}),
       label: grant !== null && wChannel !== null ? `AW ch${grant} granted; W ch${wChannel}${poppedChannel !== null ? ' final beat; queue popped' : ' beat'}` : grant !== null ? `AW ch${grant} granted` : `W ch${wChannel}${poppedChannel !== null ? ' final beat; queue popped' : ' beat'}`,

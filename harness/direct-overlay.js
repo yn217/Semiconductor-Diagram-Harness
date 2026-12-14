@@ -33,16 +33,21 @@ const operationStatusColor = (status) =>
   status === 'stall' || status === 'backpressure' ? '#b53b36'
     : status === 'credit-return' ? '#c17a1a' : status === 'full' ? '#6e4b94' : '#26735f'
 
-function activeNets(svg, netId, dataColor = operationRouteColor(0), isControlRef = false) {
+function activeNets(svg, netId, dataColor = operationRouteColor(0), isControlRef = false, netState = null) {
+  const stateColor = netState?.status === 'blocked' ? '#b53b36' : netState?.status === 'waiting' ? '#64748b' : netState?.status === 'held' ? '#8a5e24' : dataColor
+  const routeColor = isControlRef ? '#7046a3' : stateColor
+  const routeWidth = netState && netState.status !== 'active' ? '2.8' : isControlRef ? '2.8' : '3.6'
+  const routeDash = isControlRef || (netState && netState.status !== 'active') ? ' stroke-dasharray="7 5"' : ''
+  const stateAttr = netState ? ` data-net-state="${esc(netState.status)}"` : ''
   const safe = netId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const groups = [...svg.matchAll(new RegExp(`<g data-net="${safe}"[^>]*>([\\s\\S]*?)<\\/g>`, 'g'))]
   const rendered = groups.flatMap((m) => {
     const inner = m[1]
     const control = /data-kind="control"/.test(m[0].slice(0, m[0].indexOf('>')))
     const paths = [...inner.matchAll(/<polyline class="wire"[^>]*points="([^"]+)"[^>]*\/>/g)]
-      .map((p) => `<polyline class="op-active" data-control="${control}" data-net="${esc(netId)}" points="${p[1]}" fill="none" stroke="${control ? '#7046a3' : dataColor}" stroke-width="${control ? '2.8' : '3.6'}" stroke-linejoin="round"${control ? ' stroke-dasharray="7 5"' : ''}/>`)
+      .map((p) => `<polyline class="op-active" data-control="${control}" data-net="${esc(netId)}"${stateAttr} points="${p[1]}" fill="none" stroke="${control ? '#7046a3' : stateColor}" stroke-width="${routeWidth}" stroke-linejoin="round"${routeDash}/>`)
     const arrows = [...inner.matchAll(/<polygon class="arrow"[^>]*points="([^"]+)"[^>]*\/>/g)]
-      .map((p) => `<polygon class="op-active-arrow" data-control="${control}" data-net="${esc(netId)}" points="${p[1]}" fill="${control ? '#7046a3' : dataColor}"/>`)
+      .map((p) => `<polygon class="op-active-arrow" data-control="${control}" data-net="${esc(netId)}"${stateAttr} points="${p[1]}" fill="${control ? '#7046a3' : stateColor}"/>`)
     return [...paths, ...arrows]
   })
   const attr = (tag, key) => tag.match(new RegExp(`\\b${key}="([^"]*)"`))?.[1]
@@ -70,19 +75,19 @@ function activeNets(svg, netId, dataColor = operationRouteColor(0), isControlRef
     const trunk = [...xml.matchAll(/<polyline\b[^>]*\bclass="trunk"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)]
     const arrows = [...xml.matchAll(/<polygon\b[^>]*\bclass="arrowhead"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)]
     if (memberIndex !== undefined && memberIndex !== '-') {
-      for (const line of trunk) rendered.push(`<polyline class="op-bundle-guide" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}" points="${line[1]}" fill="none" stroke="${dataColor}" stroke-width="2.2" stroke-dasharray="5 5" stroke-linejoin="round"/>`)
+      for (const line of trunk) rendered.push(`<polyline class="op-bundle-guide" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}"${stateAttr} points="${line[1]}" fill="none" stroke="${routeColor}" stroke-width="2.2" stroke-dasharray="5 5" stroke-linejoin="round"/>`)
       const tapGroups = [...xml.matchAll(/<g\b[^>]*\bclass="tap"[^>]*>[\s\S]*?<\/g>/g)]
       for (const tap of tapGroups) {
         const tapIndex = attr(tap[0].slice(0, tap[0].indexOf('>')), 'data-index')
         if (tapIndex !== memberIndex) continue
-        for (const p of tap[0].matchAll(/<polyline\b[^>]*\bclass="stub"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)) rendered.push(`<polyline class="op-active" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}" points="${p[1]}" fill="none" stroke="${dataColor}" stroke-width="3.8" stroke-linejoin="round"${isControlRef ? ' stroke-dasharray="7 5"' : ''}/>`)
-        for (const p of tap[0].matchAll(/<polygon\b[^>]*\bclass="arrowhead"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)) rendered.push(`<polygon class="op-active-arrow" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}" points="${p[1]}" fill="${dataColor}"/>`)
+        for (const p of tap[0].matchAll(/<polyline\b[^>]*\bclass="stub"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)) rendered.push(`<polyline class="op-active" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}"${stateAttr} points="${p[1]}" fill="none" stroke="${routeColor}" stroke-width="${routeWidth}" stroke-linejoin="round"${routeDash}/>`)
+        for (const p of tap[0].matchAll(/<polygon\b[^>]*\bclass="arrowhead"[^>]*\bpoints="([^"]+)"[^>]*\/>/g)) rendered.push(`<polygon class="op-active-arrow" data-net="${esc(netId)}" data-bundle-index="${esc(memberIndex)}" data-control="${isControlRef}"${stateAttr} points="${p[1]}" fill="${routeColor}"/>`)
       }
       // Metadata makes explicit that this dashed trunk is a view-only bundle
       // guide; the individual member remains identified by its Net ID/index.
     } else {
-      for (const line of trunk) rendered.push(`<polyline class="op-active" data-net="${esc(netId)}" data-control="${isControlRef}" points="${line[1]}" fill="none" stroke="${dataColor}" stroke-width="${isControlRef ? '2.8' : '3.6'}" stroke-linejoin="round"${isControlRef ? ' stroke-dasharray="7 5"' : ''}/>`)
-      for (const arrow of arrows) rendered.push(`<polygon class="op-active-arrow" data-net="${esc(netId)}" data-control="${isControlRef}" points="${arrow[1]}" fill="${dataColor}"/>`)
+      for (const line of trunk) rendered.push(`<polyline class="op-active" data-net="${esc(netId)}" data-control="${isControlRef}"${stateAttr} points="${line[1]}" fill="none" stroke="${routeColor}" stroke-width="${routeWidth}" stroke-linejoin="round"${routeDash}/>`)
+      for (const arrow of arrows) rendered.push(`<polygon class="op-active-arrow" data-net="${esc(netId)}" data-control="${isControlRef}"${stateAttr} points="${arrow[1]}" fill="${routeColor}"/>`)
     }
   }
   return rendered
@@ -92,6 +97,20 @@ function activeInstances(svg, instanceId) {
   const safe = instanceId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return [...svg.matchAll(new RegExp(`<g data-inst="${safe}"[^>]*data-bbox="(-?[\\d.]+),(-?[\\d.]+),([\\d.]+),([\\d.]+)"`, 'g'))]
     .map((match) => match.slice(1).map(Number))
+}
+
+function activePorts(svg, portId) {
+  // Operation IR uses Circuit IR references (`@.top_port` or
+  // `instance.port`); direct drawings annotate top-level boundary ports as
+  // `top.<port>`. Resolve that presentation alias without changing the IR.
+  const drawingId = portId.startsWith('@.') ? `top.${portId.slice(2)}` : portId
+  const safe = drawingId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return [...svg.matchAll(new RegExp(`<circle\\b([^>]*\\bdata-port="${safe}"[^>]*)\\/>`, 'g'))]
+    .flatMap((match) => {
+      const x = match[1].match(/\bcx="(-?[\d.]+)"/)
+      const y = match[1].match(/\bcy="(-?[\d.]+)"/)
+      return x && y ? [[Number(x[1]), Number(y[1])]] : []
+    })
 }
 
 function directGeometry(svg, module) {
@@ -186,6 +205,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   check(eventId === null || selectedIndex >= 0, 'unknown Operation IR event ' + eventId)
   const events = eventId === null ? op.events : [op.events[selectedIndex]]
   const netIds = [...new Set(events.flatMap((e) => [...e.net_refs, ...e.control_net_refs]))]
+  const portIds = [...new Set(events.flatMap((e) => e.port_refs ?? []))]
   const missingControlIds = [...new Set(events.flatMap((e) => e.control_net_refs))].filter((id) => !result.sheets.some((saved) => activeNets(readFileSync(saved.svg, 'utf8'), id).length))
   let routedControls = []
   if (missingControlIds.length) {
@@ -209,7 +229,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   const instanceIds = [...new Set(events.flatMap((e) => [...e.instance_refs, ...(e.resource_states ?? []).map((r) => r.instance_ref)]))]
   const captionSheetId = result.sheets.find((saved) => {
     const svg = readFileSync(saved.svg, 'utf8')
-    return netIds.some((net) => activeNets(svg, net).length) || instanceIds.some((id) => activeInstances(svg, id).length)
+    return netIds.some((net) => activeNets(svg, net).length) || portIds.some((id) => activePorts(svg, id).length) || instanceIds.some((id) => activeInstances(svg, id).length)
   })?.id
     const hasIndexedBundleRef = netIds.some((net) => result.sheets.some((saved) => {
       const svg = readFileSync(saved.svg, 'utf8')
@@ -218,6 +238,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     }))
     const sheets = []
   const found = new Set()
+  const foundPorts = new Set()
   for (const [i, saved] of result.sheets.entries()) {
     const baseSvg = readFileSync(saved.svg, 'utf8')
     let routes = ''
@@ -225,7 +246,8 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     const netColors = new Map(dataNetIds.map((net, index) => [net, operationRouteColor(index)]))
     for (const net of netIds) {
       const isControl = events.some((e) => e.control_net_refs.includes(net))
-      const paths = activeNets(baseSvg, net, isControl ? '#7046a3' : netColors.get(net) ?? operationRouteColor(0), isControl)
+      const netState = [...events].reverse().flatMap((e) => e.net_states ?? []).find((state) => state.net_ref === net)
+      const paths = activeNets(baseSvg, net, isControl ? '#7046a3' : netColors.get(net) ?? operationRouteColor(0), isControl, netState)
       if (paths.length) found.add(net)
       routes += paths.join('')
     }
@@ -238,7 +260,9 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
       const [x, y, w, h] = boxes[0]
       return [`<rect class="op-instance" data-instance="${esc(id)}" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#c54b09" stroke-width="3"/>`]
     }).join('')
-    if (!routes && !activeBlocks) { sheets.push({ id: saved.id, svg: null, png: null, width: 0, height: 0 }); continue }
+    const pagePorts = portIds.flatMap((id) => activePorts(baseSvg, id).map(([x, y]) => ({ id, x, y })))
+    pagePorts.forEach((port) => foundPorts.add(port.id))
+    if (!routes && !activeBlocks && !pagePorts.length) { sheets.push({ id: saved.id, svg: null, png: null, width: 0, height: 0 }); continue }
     const specSheet = spec.sheets.find((s) => s.id === saved.id)
     const [width, baseHeight] = specSheet.size
     const captionLines = saved.id === captionSheetId
@@ -247,6 +271,8 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         const time = e.time === undefined ? '' : ` @ ${e.time}`
         const module = circuit.modules.find((m) => m.id === op.module_id)
         const state = Object.entries(e.states ?? {}).map(([k, v]) => `${k}=${v}`).join(' · ')
+        const ports = (e.port_refs ?? []).length ? `Ports: ${e.port_refs.join(', ')}` : ''
+        const signalStates = (e.net_states ?? []).map((state) => `${state.net_ref}=${state.status}${state.status_detail ? ' (' + state.status_detail + ')' : ''}`).join(' · ')
         const resources = (e.resource_states ?? []).map((r) => {
           const label = module?.instances.find((x) => x.id === r.instance_ref)?.label ?? r.instance_ref
           const values = Object.entries(r.values).map(([k, v]) => `${k}=${v}`).join(', ')
@@ -254,9 +280,11 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
           return `${label}: ${[status, values].filter(Boolean).join(' · ')}`
         })
         const lines = [`STEP ${sequence} OF ${op.events.length}  ${e.label || e.kind}${time}`]
-        if ((e.net_refs ?? []).length || (e.control_net_refs ?? []).length) lines.push('Distinct solid colors: data Nets / Purple dashed: control Nets / State marker: typed resource status')
+        if ((e.net_refs ?? []).length || (e.control_net_refs ?? []).length) lines.push('Solid color: active data / Muted dashed: waiting or held Net / Purple dashed: control / State marker: resource status')
         if (hasIndexedBundleRef) lines.push('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
-        if (state) lines.push(`Event state: ${state}`)
+        if (state) lines.push(`Event: ${state}`)
+        if (ports) lines.push(ports)
+        if (signalStates) lines.push(`Nets: ${signalStates}`)
         lines.push(...resources)
         const referencedInstances = [...new Set([...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((r) => r.instance_ref)])]
         if (referencedInstances.some((id) => activeInstances(baseSvg, id).length > 1)) lines.push('Repeated instance IDs are not attached to child boxes; their state stays in this header.')
@@ -264,6 +292,11 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
       }) : []
     const headerHeight = captionLines.length ? 20 + captionLines.length * 18 : 0
     let body = `<g id="base" opacity="0.32">${content(baseSvg)}</g><g id="operation">${activeBlocks}`
+    for (const e of events) for (const portId of e.port_refs ?? []) {
+      for (const [x, y] of activePorts(baseSvg, portId)) {
+        body += `<g class="op-port-marker" data-event="${esc(e.id)}" data-port="${esc(portId)}"><title>${esc(portId)}</title><circle cx="${x}" cy="${y}" r="7" fill="white" fill-opacity="0.8" stroke="#c54b09" stroke-width="2.8"/><circle cx="${x}" cy="${y}" r="2" fill="#c54b09"/></g>`
+      }
+    }
     body += `<g class="op-routes" opacity="0.9">${routes}</g>`
     let seq = 0
     for (const e of events) {
@@ -310,6 +343,8 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   }
   const missing = netIds.filter((n) => !found.has(n))
   check(!missing.length, 'Operation IR Net(s) are absent from the saved direct drawing: ' + missing.join(', '))
+  const missingPorts = portIds.filter((port) => !foundPorts.has(port))
+  check(!missingPorts.length, 'Operation IR Port(s) are absent from the saved direct drawing: ' + missingPorts.join(', '))
   check(sheets.some((s) => s.svg), 'no operation routes found on saved direct drawing')
   mkdirSync(join(outDir, 'sheets'), { recursive: true })
   let y = 0, inner = '', maxWidth = 0, totalHeight = 0

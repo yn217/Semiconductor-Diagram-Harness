@@ -27,7 +27,7 @@ test('compile generic trace and render over immutable saved layout', () => {
     id: 'mac-step', timebase: 'cycle', events: [
       { id: 'e1', time: 3, kind: 'transfer', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'mul', values: { fifo_level: 2, credit: 0 }, status: 'stall', status_detail: 'VC0' }], label: 'Product held' },
       { id: 'e2', time: 4, kind: 'resume', instances: ['mul'], signals: ['product'], ports: ['mulOut'], states: { stall: false }, predecessors: ['e1'], label: 'Product resumes' },
-      { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode'], states: { credit: 0 }, label: 'Credit wait' },
+      { id: 'e3', time: 5, kind: 'credit-wait', instances: ['mul'], signals: ['mode', 'product'], net_states: [{ signal: 'product', status: 'blocked', status_detail: 'credit=0' }], states: { credit: 0 }, label: 'Credit wait' },
     ], provenance: { kind: 'reference_model', tool: 'test-model', version: '1', scenario: 'fifo-state' },
   }))
   writeFileSync(bindings, JSON.stringify({
@@ -46,6 +46,7 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.equal(ir.events[0].resource_states[0].status, 'stall')
   assert.equal(ir.events[0].resource_states[0].status_detail, 'VC0')
   assert.deepEqual(ir.events[2].control_net_refs, ['mode'])
+  assert.deepEqual(ir.events[2].net_states, [{ net_ref: 'product0', status: 'blocked', status_detail: 'credit=0' }])
   assert.equal(Object.hasOwn(ir, 'base_layout_hash'), false)
   const overlayDir = join(root, 'overlay')
   const result = cli('overlay', base, overlayDir, irFile)
@@ -57,14 +58,18 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /@ 3/)
   assert.match(svg, /stall=true/)
   assert.match(svg, /backpressure=true/)
-  assert.match(svg, /(?:MUL 0|mul0): fifo_level=2/)
-  assert.match(svg, /(?:MUL 0|mul0): credit=0/)
+  assert.match(svg, /(?:MUL 0|mul0): fifo_level=2, credit=0/)
   assert.match(svg, /class="op-state" data-instance="mul0" data-steps="1,2,3"/)
+  assert.match(svg, /class="op-port-marker" data-port="mul0\.qproduct0"/)
   assert.match(svg, /class="op-resource-status" data-instance="mul0" data-status="stall" data-step="1"/)
   assert.match(svg, /Credit wait/)
   assert.match(svg, /data-net="mode"/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="product0"/)
   assert.match(svg, /class="op-arrow op-full-route" data-net="mode"[^>]*>[\s\S]*?<polyline class="op-active" data-control="1"/)
+  const blockedOverlayDir = join(root, 'blocked-overlay')
+  assert.equal(cli('overlay', base, blockedOverlayDir, irFile, '--event', 'e3').status, 0)
+  const blockedSvg = readFileSync(join(blockedOverlayDir, 'overlay.svg'), 'utf8')
+  assert.match(blockedSvg, /class="op-active" data-net="product0" data-net-state="blocked" stroke-dasharray="7 5"/)
   const stateCaption = svg.match(/<g class="op-caption" data-event="e1">([\s\S]*?)<\/g>/)?.[1]
   assert.ok((stateCaption?.match(/<text /g) ?? []).length >= 4)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)

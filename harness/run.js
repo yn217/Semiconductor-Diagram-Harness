@@ -534,6 +534,7 @@ export function generateFrozenOverlay(baseDir, outDir, operationFile, eventId = 
       sequence: eventId === null ? i + 1 : selectedEventIndex + 1,
       instance_refs: e.instance_refs,
       port_refs: e.port_refs,
+      ...(e.net_states?.length ? { net_states: e.net_states } : {}),
       control_net_refs: e.control_net_refs,
       states: e.states,
       resource_states: e.resource_states,

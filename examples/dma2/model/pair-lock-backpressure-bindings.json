@@ -1,0 +1,22 @@
+{
+  "module_id": "DMA2",
+  "instances": {
+    "write_arbiter": "wa",
+    "write_command_fifo": "wq",
+    "stream0": "s0",
+    "stream1": "s1"
+  },
+  "nets": {
+    "channel0_pair": "beat0",
+    "channel1_pair": "beat1",
+    "write_command": "send"
+  },
+  "ports": {
+    "stream0_output": "s0.beat",
+    "stream1_output": "s1.beat",
+    "arbiter_ch0_input": "wa.beat0",
+    "arbiter_ch1_input": "wa.beat1",
+    "arbiter_output": "wa.send",
+    "fifo_input": "wq.send"
+  }
+}

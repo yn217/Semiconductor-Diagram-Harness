@@ -1,0 +1,20 @@
+# DMA2 pair-lock backpressure through Agent Core
+
+This run exercises the generic trace compiler and frozen-base Operation Overlay with a two-channel DMA2 write-pair contention scenario. It emits five event images from one JSONL trace and one cached Operation IR.
+
+## Reproduce
+
+From the repository root:
+
+```powershell
+node examples/dma2/model/run-pair-lock-backpressure-model.mjs examples/dma2/model/pair-lock-backpressure-trace.jsonl
+node harness/cli.js agent examples/dma2 samples/dma2/operation-overlays/agent-core-pair-lock-backpressure-compact --model fixture --script examples/dma2/model/agent-operation-script-pair-lock-backpressure.json --max 12 --max-calls 22
+```
+
+The bounded reference scenario assumes round robin initially selects channel 0, both channels request a pair, the sink stalls for one cycle between beats, and the lock is retained until beat 2 is accepted. The trace is a reference model, not RTL simulation. The model includes arbiter grant/owner/lock, waiting channel, FIFO occupancy, stall/backpressure, per-Net held/waiting state, and explicit source Port references. The bindings map those stable IDs to DMA2 Circuit IR objects; there is no name-based guessing.
+
+## Saved result
+
+`candidates/001-dma2-agent-overlay/operation-overlays/` contains `cycle_0` through `cycle_4`, each with SVG, PNG, Operation IR, and a manifest. All five manifests use the same layout and diagram hashes; geometry modification, placement recomputation, and routing recomputation are all false.
+
+The Agent Core run verdict is `BLOCKED`: fixture output is not a live AI result and no independent image review was supplied. This is evidence that the generic pipeline executes and preserves the base, not a production-quality or RTL correctness claim. The model encodes explicit assumptions; it does not establish that the RTL implements this exact schedule.

@@ -10,6 +10,19 @@ Replayed the committed Agent Core script against the exact `harness-v0.12-view` 
 
 The overall Agent Core result is correctly **BLOCKED** because the replay used a fixture model and did not configure an in-run independent reviewer. The separate blind image reviews approve the five exact output PNGs but do not turn that run into a PASS or validate the base drawing's full quality gates.
 
+## Current Operation IR port-coordinate replay
+
+The shared Operation IR now also renders explicitly bound `instance.port` and top-level `@.port` references at their frozen drawing coordinates. The standard CLI was replayed with the AW/W trace updated to reference `aw_arb.o`, `w_ord.out`, `w_mux.o`, `@.m_aw`, and `@.m_w`. All five event images are saved under [`agent-core-cli-run-20261214-port-refs`](agent-core-cli-run-20261214-port-refs/); the cycle_1 image marks the arbiter, queue, mux, and shared AW/W endpoints while retaining the original diagram beneath the overlay.
+
+Reproduce the trace and images with:
+
+```powershell
+node examples/dma2-v2-r2/model/run-reference-model.mjs examples/dma2-v2-r2/model/aw-w-trace.jsonl
+node harness/cli.js agent examples/dma2-v2-r2 samples/dma2-v2-r2-operation-agent/agent-core-cli-run-20261214-port-refs --method direct --model fixture --script examples/dma2-v2-r2/model/agent-operation-script.json --max 2 --max-calls 20
+```
+
+The run records a stable base sheet hash `17639457cc4a257836b488ac5f46da1c98c8566fd903e37f769d240b593152dd` and Operation IR hash `a106c1a0ed36b1e6c3c868206bf3a0ce6797d1ef11c93d0224a25561eba3f430`. Each overlay reports unchanged geometry, placement, and base routing. The fixture run remains **BLOCKED** (no in-run independent review and no AI designer); the earlier blind approvals are bound to different PNG hashes and do not apply to these port-marker images.
+
 ## Historical e6 worktree import attempt (superseded)
 
 An older, unmerged worktree at `e6e00e583a7669d163561ed958c24ac6d43a5ecc` failed the later Agent Core import check because its sheet scaled its smallest text to 5.1 pt. That finding does not apply to the current integrated DMA2 direct drawing: the newer `14787dc` source imports successfully and generated the five reviewed overlays above. The old branch/checker mismatch is preserved in [`historical-e6-import.json`](historical-e6-import.json); it is archived as superseded evidence, not a current drawing defect.

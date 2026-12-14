@@ -101,6 +101,8 @@ test('Agent Core Operation Overlay consumes JSONL on the frozen DMA2 direct base
   assert.equal(manifest.placement_recomputed, false)
   assert.equal(manifest.geometry_modified, false)
   assert.equal(ir.events.length, readOperationTrace(tracePath).events.length)
+  assert.deepEqual(ir.events[0].port_refs, ['aw_arb.o', '@.m_aw'])
+  assert.match(readFileSync(join(result.overlay_dir, 'overlay.svg'), 'utf8'), /class="op-port-marker" data-event="cycle_0" data-port="@\.m_aw"/)
   assert.ok(readFileSync(join(result.overlay_dir, 'overlay.png')).length > 0)
 })
 

@@ -1,0 +1,319 @@
+[
+  {
+    "module_id": "DMA2",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 2,
+      "reduction": 0,
+      "serial_pipeline": 0,
+      "parallel": 1,
+      "shared": 2,
+      "mux_tree": 0,
+      "bank_array": 3,
+      "fifo": 8,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 3
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [
+      {
+        "net": "ticket0",
+        "sinks": [
+          "s0",
+          "c0"
+        ]
+      },
+      {
+        "net": "ticket1",
+        "sinks": [
+          "s1",
+          "c1"
+        ]
+      }
+    ],
+    "reduction": [],
+    "serial_pipelines": [],
+    "parallel": [
+      {
+        "kind": "group",
+        "signature": "switch/fifo",
+        "lanes": [
+          "reader",
+          "writer"
+        ]
+      }
+    ],
+    "shared": [
+      {
+        "id": "a0",
+        "consumers": [
+          "ar",
+          "c0",
+          "s0"
+        ]
+      },
+      {
+        "id": "a1",
+        "consumers": [
+          "ar",
+          "c1",
+          "s1"
+        ]
+      }
+    ],
+    "merge_nodes": [
+      "ar",
+      "wa",
+      "s0",
+      "c0",
+      "s1",
+      "c1"
+    ],
+    "branch_nodes": [
+      "rd",
+      "bd",
+      "a0",
+      "a1"
+    ],
+    "mux_tree": [],
+    "bank_array": [
+      {
+        "module": "Issue",
+        "instances": [
+          "a0",
+          "a1"
+        ]
+      },
+      {
+        "module": "Stream",
+        "instances": [
+          "s0",
+          "s1"
+        ]
+      },
+      {
+        "module": "Retire",
+        "instances": [
+          "c0",
+          "c1"
+        ]
+      }
+    ],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "Issue",
+    "kinds": {
+      "feedback": 2,
+      "broadcast": 1,
+      "reduction": 0,
+      "serial_pipeline": 2,
+      "parallel": 0,
+      "shared": 1,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 1,
+      "cdc": 0,
+      "many_to_many": 2,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [
+        [
+          "ctx",
+          "inc",
+          "left"
+        ],
+        [
+          "free",
+          "pick"
+        ]
+      ],
+      "nets": [
+        "next>ctx.next",
+        "rest>ctx.rest",
+        "slot>free.slot"
+      ]
+    },
+    "broadcast": [
+      {
+        "net": "base",
+        "sinks": [
+          "inc",
+          "join"
+        ]
+      }
+    ],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "ar",
+        "boundary_read"
+      ],
+      [
+        "meta",
+        "boundary_ticket"
+      ]
+    ],
+    "parallel": [],
+    "shared": [
+      {
+        "id": "ctx",
+        "consumers": [
+          "inc",
+          "join",
+          "left"
+        ]
+      }
+    ],
+    "merge_nodes": [
+      "ctx",
+      "join"
+    ],
+    "branch_nodes": [
+      "ctx",
+      "left",
+      "pick",
+      "join"
+    ],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [
+      "ctx",
+      "join"
+    ],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "Stream",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 2,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 2,
+      "cdc": 0,
+      "many_to_many": 1,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "skid",
+        "boundary_beat"
+      ],
+      [
+        "boundary_data",
+        "rob"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [
+      "pair",
+      "pack"
+    ],
+    "branch_nodes": [
+      "order",
+      "pair"
+    ],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [
+      "pair"
+    ],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  },
+  {
+    "module_id": "Retire",
+    "kinds": {
+      "feedback": 0,
+      "broadcast": 0,
+      "reduction": 0,
+      "serial_pipeline": 3,
+      "parallel": 0,
+      "shared": 0,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 1,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [],
+      "nets": []
+    },
+    "broadcast": [],
+    "reduction": [],
+    "serial_pipelines": [
+      [
+        "meta",
+        "end",
+        "boundary_done"
+      ],
+      [
+        "order",
+        "head"
+      ],
+      [
+        "boundary_ack",
+        "decode",
+        "seen",
+        "both"
+      ]
+    ],
+    "parallel": [],
+    "shared": [],
+    "merge_nodes": [],
+    "branch_nodes": [
+      "boundary_ticket"
+    ],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  }
+]

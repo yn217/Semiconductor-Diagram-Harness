@@ -1,0 +1,4087 @@
+{
+  "schema": "analysis-wiring/0.1",
+  "circuit_revision": "DMA2-1",
+  "plan": null,
+  "assumptions": [
+    "Prediction, not a routing result. Nothing here places or routes anything.",
+    "Interface candidates group nets between the same two instances only; boundary ports are separate endpoints; nets with several sink instances are listed as fanout_nets and never merged.",
+    "Repetition compares module/type, port structure and peer structure (peer module, port direction/kind/width); the index k is the declaration order of the members. Peer ports of equal structure but different function cannot be told apart.",
+    "Cuts: a vertical (horizontal) cut is a gap between box x (y) intervals that no box overlaps; a net crosses it when its endpoints lie on both sides (box centres). Free lanes = gap / 8 px track. Detours around the cut are not modelled, so a crossing count above the lane count means likely congestion, not a certain failure.",
+    "Pin capacity is that of the box at its text-only size (measure.js); a box with more pins grows, so \"overflow\" marks pin-driven boxes, not an error. Side defaults: in=left, out=right unless a plan gives sides.",
+    "Drawn nets are data/address nets (the default view draws no control nets); crossing_nets_all includes control nets for views that draw them."
+  ],
+  "modules": {
+    "DMA2": {
+      "top": true,
+      "instances": 18,
+      "nets": 20,
+      "connections": [
+        {
+          "a": "ar",
+          "b": "rq",
+          "a_to_b": {
+            "nets": [
+              "issue"
+            ],
+            "count": 1,
+            "total_bits": 48,
+            "data": {
+              "count": 1,
+              "bits": 48
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "r",
+          "b": "rd",
+          "a_to_b": {
+            "nets": [
+              "returned"
+            ],
+            "count": 1,
+            "total_bits": 264,
+            "data": {
+              "count": 1,
+              "bits": 264
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "wa",
+          "b": "wq",
+          "a_to_b": {
+            "nets": [
+              "send"
+            ],
+            "count": 1,
+            "total_bits": 176,
+            "data": {
+              "count": 1,
+              "bits": 176
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "b",
+          "b": "bd",
+          "a_to_b": {
+            "nets": [
+              "status"
+            ],
+            "count": 1,
+            "total_bits": 8,
+            "data": {
+              "count": 1,
+              "bits": 8
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "a0",
+          "b": "desc0",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "desc0"
+            ],
+            "count": 1,
+            "total_bits": 128,
+            "data": {
+              "count": 1,
+              "bits": 128
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "a0",
+          "b": "ar",
+          "a_to_b": {
+            "nets": [
+              "read0"
+            ],
+            "count": 1,
+            "total_bits": 48,
+            "data": {
+              "count": 1,
+              "bits": 48
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "rd",
+          "b": "s0",
+          "a_to_b": {
+            "nets": [
+              "data0"
+            ],
+            "count": 1,
+            "total_bits": 264,
+            "data": {
+              "count": 1,
+              "bits": 264
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "s0",
+          "b": "wa",
+          "a_to_b": {
+            "nets": [
+              "beat0"
+            ],
+            "count": 1,
+            "total_bits": 176,
+            "data": {
+              "count": 1,
+              "bits": 176
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "bd",
+          "b": "c0",
+          "a_to_b": {
+            "nets": [
+              "ack0"
+            ],
+            "count": 1,
+            "total_bits": 8,
+            "data": {
+              "count": 1,
+              "bits": 8
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "c0",
+          "b": "done0",
+          "a_to_b": {
+            "nets": [
+              "done0"
+            ],
+            "count": 1,
+            "total_bits": 16,
+            "data": {
+              "count": 1,
+              "bits": 16
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "a0",
+          "b": "c0",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "release0"
+            ],
+            "count": 1,
+            "total_bits": 3,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 1,
+              "bits": 3
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "a1",
+          "b": "desc1",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "desc1"
+            ],
+            "count": 1,
+            "total_bits": 128,
+            "data": {
+              "count": 1,
+              "bits": 128
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "a1",
+          "b": "ar",
+          "a_to_b": {
+            "nets": [
+              "read1"
+            ],
+            "count": 1,
+            "total_bits": 48,
+            "data": {
+              "count": 1,
+              "bits": 48
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "rd",
+          "b": "s1",
+          "a_to_b": {
+            "nets": [
+              "data1"
+            ],
+            "count": 1,
+            "total_bits": 264,
+            "data": {
+              "count": 1,
+              "bits": 264
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "s1",
+          "b": "wa",
+          "a_to_b": {
+            "nets": [
+              "beat1"
+            ],
+            "count": 1,
+            "total_bits": 176,
+            "data": {
+              "count": 1,
+              "bits": 176
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "bd",
+          "b": "c1",
+          "a_to_b": {
+            "nets": [
+              "ack1"
+            ],
+            "count": 1,
+            "total_bits": 8,
+            "data": {
+              "count": 1,
+              "bits": 8
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "c1",
+          "b": "done1",
+          "a_to_b": {
+            "nets": [
+              "done1"
+            ],
+            "count": 1,
+            "total_bits": 16,
+            "data": {
+              "count": 1,
+              "bits": 16
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "a1",
+          "b": "c1",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "release1"
+            ],
+            "count": 1,
+            "total_bits": 3,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 1,
+              "bits": 3
+            }
+          },
+          "count": 1
+        }
+      ],
+      "fanout_nets": [
+        {
+          "net": "ticket0",
+          "kind": "data",
+          "bits": 64,
+          "from": "a0",
+          "to": [
+            "s0",
+            "c0"
+          ],
+          "sink_pins": 2
+        },
+        {
+          "net": "ticket1",
+          "kind": "data",
+          "bits": 64,
+          "from": "a1",
+          "to": [
+            "s1",
+            "c1"
+          ],
+          "sink_pins": 2
+        }
+      ],
+      "interface_candidates": [],
+      "repetition": [
+        {
+          "id": "rep1",
+          "module": "Stream",
+          "status": "REGULAR",
+          "members": [
+            "s0",
+            "s1"
+          ],
+          "index_basis": "declaration order of the instances (k = 0..1); correspondence of nets is by identical port of the same module",
+          "ports": {
+            "ticket": {
+              "nets": [
+                "ticket0",
+                "ticket1"
+              ],
+              "peers": [
+                "a0.ticket + c0.ticket",
+                "a1.ticket + c1.ticket"
+              ]
+            },
+            "data": {
+              "nets": [
+                "data0",
+                "data1"
+              ],
+              "peers": [
+                "rd.data0",
+                "rd.data1"
+              ]
+            },
+            "beat": {
+              "nets": [
+                "beat0",
+                "beat1"
+              ],
+              "peers": [
+                "wa.beat0",
+                "wa.beat1"
+              ]
+            }
+          },
+          "nets_per_index": [
+            [
+              "ticket0",
+              "data0",
+              "beat0"
+            ],
+            [
+              "ticket1",
+              "data1",
+              "beat1"
+            ]
+          ],
+          "net_count": 6,
+          "interface_candidates_per_index": [
+            [],
+            []
+          ],
+          "ambiguity": [],
+          "linked_sets": []
+        }
+      ],
+      "repetition_irregular": [
+        {
+          "signature_of": "Issue",
+          "members": [
+            "a0",
+            "a1"
+          ],
+          "status": "IRREGULAR",
+          "partitions": [
+            [
+              "a0"
+            ],
+            [
+              "a1"
+            ]
+          ],
+          "note": "instances of the same module/type whose neighbours differ structurally (2 patterns); repetition only where a partition has 2+ members"
+        },
+        {
+          "signature_of": "Retire",
+          "members": [
+            "c0",
+            "c1"
+          ],
+          "status": "IRREGULAR",
+          "partitions": [
+            [
+              "c0"
+            ],
+            [
+              "c1"
+            ]
+          ],
+          "note": "instances of the same module/type whose neighbours differ structurally (2 patterns); repetition only where a partition has 2+ members"
+        }
+      ],
+      "hubs": [
+        {
+          "instance": "a0",
+          "fan_in_nets": 2,
+          "fan_out_nets": 2,
+          "fan_in_peers": 2,
+          "fan_out_peers": 3,
+          "drawn_nets": 3,
+          "total_nets": 4,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 2
+          },
+          "box": {
+            "w": 47,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "c0",
+          "fan_in_nets": 2,
+          "fan_out_nets": 2,
+          "fan_in_peers": 2,
+          "fan_out_peers": 2,
+          "drawn_nets": 3,
+          "total_nets": 4,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 53,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "a1",
+          "fan_in_nets": 2,
+          "fan_out_nets": 2,
+          "fan_in_peers": 2,
+          "fan_out_peers": 3,
+          "drawn_nets": 3,
+          "total_nets": 4,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 2
+          },
+          "box": {
+            "w": 47,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "c1",
+          "fan_in_nets": 2,
+          "fan_out_nets": 2,
+          "fan_in_peers": 2,
+          "fan_out_peers": 2,
+          "drawn_nets": 3,
+          "total_nets": 4,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 53,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "ar",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 3,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 60,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "rd",
+          "fan_in_nets": 1,
+          "fan_out_nets": 2,
+          "fan_in_peers": 1,
+          "fan_out_peers": 2,
+          "drawn_nets": 3,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 2
+          },
+          "box": {
+            "w": 38,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "wa",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 3,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 59,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "bd",
+          "fan_in_nets": 1,
+          "fan_out_nets": 2,
+          "fan_in_peers": 1,
+          "fan_out_peers": 2,
+          "drawn_nets": 3,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 2
+          },
+          "box": {
+            "w": 38,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "s0",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 3,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 62,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "s1",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 3,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 62,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "rq",
+          "fan_in_nets": 1,
+          "fan_out_nets": 0,
+          "fan_in_peers": 1,
+          "fan_out_peers": 0,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 73,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "r",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 60,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "wq",
+          "fan_in_nets": 1,
+          "fan_out_nets": 0,
+          "fan_in_peers": 1,
+          "fan_out_peers": 0,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 72,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "b",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 62,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "desc0",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 56,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "done0",
+          "fan_in_nets": 1,
+          "fan_out_nets": 0,
+          "fan_in_peers": 1,
+          "fan_out_peers": 0,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 57,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "desc1",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 56,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "done1",
+          "fan_in_nets": 1,
+          "fan_out_nets": 0,
+          "fan_in_peers": 1,
+          "fan_out_peers": 0,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 57,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        }
+      ],
+      "feedback": {
+        "basis": "forward = along a DFS order over data/address nets started at input ports; back edge = net whose sink precedes its source in that order. Control nets (ready, full, grant) pointing back are normal.",
+        "layers": {
+          "ar": 2,
+          "rq": 3,
+          "r": 0,
+          "rd": 1,
+          "wa": 3,
+          "wq": 4,
+          "b": 0,
+          "bd": 1,
+          "desc0": 0,
+          "a0": 1,
+          "s0": 2,
+          "c0": 2,
+          "done0": 3,
+          "desc1": 0,
+          "a1": 1,
+          "s1": 2,
+          "c1": 2,
+          "done1": 3
+        },
+        "data_back_edges": [],
+        "control_back_edges": [
+          {
+            "net": "release0",
+            "from": "c0",
+            "to": "a0",
+            "kind": "control"
+          },
+          {
+            "net": "release1",
+            "from": "c1",
+            "to": "a1",
+            "kind": "control"
+          }
+        ],
+        "cycles": [
+          {
+            "instances": [
+              "c0",
+              "a0"
+            ],
+            "size": 2
+          },
+          {
+            "instances": [
+              "c1",
+              "a1"
+            ],
+            "size": 2
+          }
+        ]
+      },
+      "demand": {
+        "individual": {
+          "nets": 20,
+          "drawn_nets": 18,
+          "total_bits": 1910,
+          "drawn_bits": 1904
+        },
+        "as_interfaces": {
+          "units": 20,
+          "drawn_units": 18,
+          "interface_candidates": 0,
+          "nets_inside_candidates": 0,
+          "unmerged_nets": 20
+        },
+        "top_hubs": [
+          {
+            "instance": "a0",
+            "drawn_nets": 3,
+            "total_nets": 4
+          },
+          {
+            "instance": "c0",
+            "drawn_nets": 3,
+            "total_nets": 4
+          },
+          {
+            "instance": "a1",
+            "drawn_nets": 3,
+            "total_nets": 4
+          },
+          {
+            "instance": "c1",
+            "drawn_nets": 3,
+            "total_nets": 4
+          },
+          {
+            "instance": "ar",
+            "drawn_nets": 3,
+            "total_nets": 3
+          }
+        ],
+        "cuts": null
+      }
+    },
+    "Issue": {
+      "top": false,
+      "instances": 8,
+      "nets": 13,
+      "connections": [
+        {
+          "a": "boundary_desc",
+          "b": "ctx",
+          "a_to_b": {
+            "nets": [
+              "desc"
+            ],
+            "count": 1,
+            "total_bits": 128,
+            "data": {
+              "count": 1,
+              "bits": 128
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "ctx",
+          "b": "left",
+          "a_to_b": {
+            "nets": [
+              "count"
+            ],
+            "count": 1,
+            "total_bits": 16,
+            "data": {
+              "count": 1,
+              "bits": 16
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "ctx",
+          "b": "join",
+          "a_to_b": {
+            "nets": [
+              "cookie"
+            ],
+            "count": 1,
+            "total_bits": 32,
+            "data": {
+              "count": 1,
+              "bits": 32
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "ctx",
+          "b": "inc",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "next"
+            ],
+            "count": 1,
+            "total_bits": 80,
+            "data": {
+              "count": 1,
+              "bits": 80
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "boundary_release",
+          "b": "free",
+          "a_to_b": {
+            "nets": [
+              "release"
+            ],
+            "count": 1,
+            "total_bits": 3,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 1,
+              "bits": 3
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "free",
+          "b": "pick",
+          "a_to_b": {
+            "nets": [
+              "map"
+            ],
+            "count": 1,
+            "total_bits": 8,
+            "data": {
+              "count": 1,
+              "bits": 8
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "ar",
+          "b": "join",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "src"
+            ],
+            "count": 1,
+            "total_bits": 48,
+            "data": {
+              "count": 1,
+              "bits": 48
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "join",
+          "b": "meta",
+          "a_to_b": {
+            "nets": [
+              "dst"
+            ],
+            "count": 1,
+            "total_bits": 64,
+            "data": {
+              "count": 1,
+              "bits": 64
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "ar",
+          "b": "boundary_read",
+          "a_to_b": {
+            "nets": [
+              "read"
+            ],
+            "count": 1,
+            "total_bits": 48,
+            "data": {
+              "count": 1,
+              "bits": 48
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "boundary_ticket",
+          "b": "meta",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "ticket"
+            ],
+            "count": 1,
+            "total_bits": 64,
+            "data": {
+              "count": 1,
+              "bits": 64
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        }
+      ],
+      "fanout_nets": [
+        {
+          "net": "base",
+          "kind": "data",
+          "bits": 80,
+          "from": "ctx",
+          "to": [
+            "inc",
+            "join"
+          ],
+          "sink_pins": 2
+        },
+        {
+          "net": "rest",
+          "kind": "data",
+          "bits": 16,
+          "from": "left",
+          "to": [
+            "ctx",
+            "join"
+          ],
+          "sink_pins": 2
+        },
+        {
+          "net": "slot",
+          "kind": "data",
+          "bits": 3,
+          "from": "pick",
+          "to": [
+            "join",
+            "free"
+          ],
+          "sink_pins": 2
+        }
+      ],
+      "interface_candidates": [],
+      "repetition": [],
+      "repetition_irregular": [],
+      "hubs": [
+        {
+          "instance": "ctx",
+          "fan_in_nets": 3,
+          "fan_out_nets": 3,
+          "fan_in_peers": 3,
+          "fan_out_peers": 3,
+          "drawn_nets": 6,
+          "total_nets": 6,
+          "pins_needed_per_side": {
+            "left": 3,
+            "right": 3,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 3,
+            "right": 3,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 52,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": true,
+            "right": true,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "join",
+          "fan_in_nets": 4,
+          "fan_out_nets": 2,
+          "fan_in_peers": 3,
+          "fan_out_peers": 2,
+          "drawn_nets": 6,
+          "total_nets": 6,
+          "pins_needed_per_side": {
+            "left": 4,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 4,
+            "right": 2,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 48,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": true,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "free",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 57,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "inc",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 57,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "left",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 2,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 68,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "pick",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 2,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 48,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "ar",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 2
+          },
+          "box": {
+            "w": 45,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "meta",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 63,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_desc",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 64,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_read",
+          "fan_in_nets": 1,
+          "fan_out_nets": 0,
+          "fan_in_peers": 1,
+          "fan_out_peers": 0,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 70,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_ticket",
+          "fan_in_nets": 1,
+          "fan_out_nets": 0,
+          "fan_in_peers": 1,
+          "fan_out_peers": 0,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 70,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        }
+      ],
+      "feedback": {
+        "basis": "forward = along a DFS order over data/address nets started at input ports; back edge = net whose sink precedes its source in that order. Control nets (ready, full, grant) pointing back are normal.",
+        "layers": {
+          "ctx": 1,
+          "inc": 2,
+          "left": 2,
+          "free": 0,
+          "pick": 1,
+          "join": 3,
+          "ar": 4,
+          "meta": 4,
+          "boundary_desc": 0,
+          "boundary_release": 0,
+          "boundary_read": 5,
+          "boundary_ticket": 5
+        },
+        "data_back_edges": [
+          {
+            "net": "next",
+            "from": "inc",
+            "to": "ctx",
+            "kind": "data"
+          },
+          {
+            "net": "rest",
+            "from": "left",
+            "to": "ctx",
+            "kind": "data"
+          },
+          {
+            "net": "slot",
+            "from": "pick",
+            "to": "free",
+            "kind": "data"
+          }
+        ],
+        "control_back_edges": [
+          {
+            "net": "release",
+            "from": "boundary_release",
+            "to": "free",
+            "kind": "control"
+          }
+        ],
+        "cycles": [
+          {
+            "instances": [
+              "ctx",
+              "inc",
+              "left"
+            ],
+            "size": 3
+          },
+          {
+            "instances": [
+              "free",
+              "pick"
+            ],
+            "size": 2
+          }
+        ]
+      },
+      "demand": {
+        "individual": {
+          "nets": 13,
+          "drawn_nets": 12,
+          "total_bits": 590,
+          "drawn_bits": 587
+        },
+        "as_interfaces": {
+          "units": 13,
+          "drawn_units": 12,
+          "interface_candidates": 0,
+          "nets_inside_candidates": 0,
+          "unmerged_nets": 13
+        },
+        "top_hubs": [
+          {
+            "instance": "ctx",
+            "drawn_nets": 6,
+            "total_nets": 6
+          },
+          {
+            "instance": "join",
+            "drawn_nets": 6,
+            "total_nets": 6
+          },
+          {
+            "instance": "free",
+            "drawn_nets": 2,
+            "total_nets": 3
+          },
+          {
+            "instance": "inc",
+            "drawn_nets": 2,
+            "total_nets": 2
+          },
+          {
+            "instance": "left",
+            "drawn_nets": 2,
+            "total_nets": 2
+          }
+        ],
+        "cuts": null
+      }
+    },
+    "Stream": {
+      "top": false,
+      "instances": 10,
+      "nets": 16,
+      "connections": [
+        {
+          "a": "boundary_ticket",
+          "b": "order",
+          "a_to_b": {
+            "nets": [
+              "ticket"
+            ],
+            "count": 1,
+            "total_bits": 64,
+            "data": {
+              "count": 1,
+              "bits": 64
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "boundary_data",
+          "b": "rob",
+          "a_to_b": {
+            "nets": [
+              "data"
+            ],
+            "count": 1,
+            "total_bits": 264,
+            "data": {
+              "count": 1,
+              "bits": 264
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "rob",
+          "b": "valid",
+          "a_to_b": {
+            "nets": [
+              "mask"
+            ],
+            "count": 1,
+            "total_bits": 8,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 1,
+              "bits": 8
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "index"
+            ],
+            "count": 1,
+            "total_bits": 3,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 1,
+              "bits": 3
+            }
+          },
+          "count": 2
+        },
+        {
+          "a": "pair",
+          "b": "rob",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "word"
+            ],
+            "count": 1,
+            "total_bits": 264,
+            "data": {
+              "count": 1,
+              "bits": 264
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "pair",
+          "b": "sel",
+          "a_to_b": {
+            "nets": [
+              "lo",
+              "hi"
+            ],
+            "count": 2,
+            "total_bits": 256,
+            "data": {
+              "count": 2,
+              "bits": 256
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 2
+        },
+        {
+          "a": "add",
+          "b": "pair",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "addr"
+            ],
+            "count": 1,
+            "total_bits": 48,
+            "data": {
+              "count": 1,
+              "bits": 48
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "add",
+          "b": "pack",
+          "a_to_b": {
+            "nets": [
+              "pa"
+            ],
+            "count": 1,
+            "total_bits": 48,
+            "data": {
+              "count": 1,
+              "bits": 48
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "pack",
+          "b": "sel",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "payload"
+            ],
+            "count": 1,
+            "total_bits": 128,
+            "data": {
+              "count": 1,
+              "bits": 128
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "pack",
+          "b": "skid",
+          "a_to_b": {
+            "nets": [
+              "packet"
+            ],
+            "count": 1,
+            "total_bits": 176,
+            "data": {
+              "count": 1,
+              "bits": 176
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "boundary_beat",
+          "b": "skid",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "beat"
+            ],
+            "count": 1,
+            "total_bits": 176,
+            "data": {
+              "count": 1,
+              "bits": 176
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "ready",
+          "b": "skid",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "space"
+            ],
+            "count": 1,
+            "total_bits": 1,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 1,
+              "bits": 1
+            }
+          },
+          "count": 1
+        }
+      ],
+      "fanout_nets": [
+        {
+          "net": "head",
+          "kind": "data",
+          "bits": 64,
+          "from": "order",
+          "to": [
+            "pair",
+            "valid"
+          ],
+          "sink_pins": 2
+        },
+        {
+          "net": "half",
+          "kind": "control",
+          "bits": 1,
+          "from": "phase",
+          "to": [
+            "sel",
+            "add"
+          ],
+          "sink_pins": 2
+        },
+        {
+          "net": "enable",
+          "kind": "control",
+          "bits": 1,
+          "from": "ready",
+          "to": [
+            "phase",
+            "pair"
+          ],
+          "sink_pins": 2
+        }
+      ],
+      "interface_candidates": [],
+      "repetition": [],
+      "repetition_irregular": [],
+      "hubs": [
+        {
+          "instance": "pair",
+          "fan_in_nets": 3,
+          "fan_out_nets": 3,
+          "fan_in_peers": 3,
+          "fan_out_peers": 2,
+          "drawn_nets": 5,
+          "total_nets": 6,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 3,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 3,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 50,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": true,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "sel",
+          "fan_in_nets": 3,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 3,
+          "total_nets": 4,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 62,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "pack",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 3,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 2,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 60,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": true,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "rob",
+          "fan_in_nets": 2,
+          "fan_out_nets": 2,
+          "fan_in_peers": 2,
+          "fan_out_peers": 2,
+          "drawn_nets": 2,
+          "total_nets": 4,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 53,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "add",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 57,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "skid",
+          "fan_in_nets": 1,
+          "fan_out_nets": 2,
+          "fan_in_peers": 1,
+          "fan_out_peers": 2,
+          "drawn_nets": 2,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 55,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "order",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 2,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 62,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "valid",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 67,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_ticket",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 58,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_data",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 64,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_beat",
+          "fan_in_nets": 1,
+          "fan_out_nets": 0,
+          "fan_in_peers": 1,
+          "fan_out_peers": 0,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 76,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "phase",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 2,
+          "drawn_nets": 0,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 63,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "ready",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 2,
+          "drawn_nets": 0,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 63,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        }
+      ],
+      "feedback": {
+        "basis": "forward = along a DFS order over data/address nets started at input ports; back edge = net whose sink precedes its source in that order. Control nets (ready, full, grant) pointing back are normal.",
+        "layers": {
+          "order": 1,
+          "rob": 1,
+          "valid": 2,
+          "pair": 2,
+          "sel": 3,
+          "phase": 1,
+          "add": 3,
+          "pack": 4,
+          "skid": 5,
+          "ready": 0,
+          "boundary_ticket": 0,
+          "boundary_data": 0,
+          "boundary_beat": 6
+        },
+        "data_back_edges": [],
+        "control_back_edges": [
+          {
+            "net": "index",
+            "from": "valid",
+            "to": "rob",
+            "kind": "control"
+          },
+          {
+            "net": "space",
+            "from": "skid",
+            "to": "ready",
+            "kind": "control"
+          }
+        ],
+        "cycles": [
+          {
+            "instances": [
+              "pair",
+              "sel",
+              "pack",
+              "skid",
+              "ready",
+              "phase",
+              "add"
+            ],
+            "size": 7
+          },
+          {
+            "instances": [
+              "valid",
+              "rob"
+            ],
+            "size": 2
+          }
+        ]
+      },
+      "demand": {
+        "individual": {
+          "nets": 16,
+          "drawn_nets": 11,
+          "total_bits": 1502,
+          "drawn_bits": 1488
+        },
+        "as_interfaces": {
+          "units": 16,
+          "drawn_units": 11,
+          "interface_candidates": 0,
+          "nets_inside_candidates": 0,
+          "unmerged_nets": 16
+        },
+        "top_hubs": [
+          {
+            "instance": "pair",
+            "drawn_nets": 5,
+            "total_nets": 6
+          },
+          {
+            "instance": "sel",
+            "drawn_nets": 3,
+            "total_nets": 4
+          },
+          {
+            "instance": "pack",
+            "drawn_nets": 3,
+            "total_nets": 3
+          },
+          {
+            "instance": "rob",
+            "drawn_nets": 2,
+            "total_nets": 4
+          },
+          {
+            "instance": "add",
+            "drawn_nets": 2,
+            "total_nets": 3
+          }
+        ],
+        "cuts": null
+      }
+    },
+    "Retire": {
+      "top": false,
+      "instances": 7,
+      "nets": 10,
+      "connections": [
+        {
+          "a": "boundary_ack",
+          "b": "decode",
+          "a_to_b": {
+            "nets": [
+              "ack"
+            ],
+            "count": 1,
+            "total_bits": 8,
+            "data": {
+              "count": 1,
+              "bits": 8
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "decode",
+          "b": "seen",
+          "a_to_b": {
+            "nets": [
+              "update"
+            ],
+            "count": 1,
+            "total_bits": 5,
+            "data": {
+              "count": 1,
+              "bits": 5
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "both",
+          "b": "seen",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "mask"
+            ],
+            "count": 1,
+            "total_bits": 16,
+            "data": {
+              "count": 1,
+              "bits": 16
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "both",
+          "b": "head",
+          "a_to_b": {
+            "nets": [
+              "valid"
+            ],
+            "count": 1,
+            "total_bits": 8,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 1,
+              "bits": 8
+            }
+          },
+          "b_to_a": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "head",
+          "b": "order",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "first"
+            ],
+            "count": 1,
+            "total_bits": 3,
+            "data": {
+              "count": 1,
+              "bits": 3
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "boundary_release",
+          "b": "head",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "release"
+            ],
+            "count": 1,
+            "total_bits": 3,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 1,
+              "bits": 3
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "end",
+          "b": "meta",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "cookie"
+            ],
+            "count": 1,
+            "total_bits": 16,
+            "data": {
+              "count": 1,
+              "bits": 16
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        },
+        {
+          "a": "boundary_done",
+          "b": "end",
+          "a_to_b": {
+            "nets": [],
+            "count": 0,
+            "total_bits": 0,
+            "data": {
+              "count": 0,
+              "bits": 0
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "b_to_a": {
+            "nets": [
+              "done"
+            ],
+            "count": 1,
+            "total_bits": 16,
+            "data": {
+              "count": 1,
+              "bits": 16
+            },
+            "control": {
+              "count": 0,
+              "bits": 0
+            }
+          },
+          "count": 1
+        }
+      ],
+      "fanout_nets": [
+        {
+          "net": "ticket",
+          "kind": "data",
+          "bits": 64,
+          "from": "boundary_ticket",
+          "to": [
+            "meta",
+            "order"
+          ],
+          "sink_pins": 2
+        },
+        {
+          "net": "index",
+          "kind": "control",
+          "bits": 3,
+          "from": "head",
+          "to": [
+            "meta",
+            "seen"
+          ],
+          "sink_pins": 2
+        }
+      ],
+      "interface_candidates": [],
+      "repetition": [],
+      "repetition_irregular": [],
+      "hubs": [
+        {
+          "instance": "meta",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 78,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "seen",
+          "fan_in_nets": 2,
+          "fan_out_nets": 1,
+          "fan_in_peers": 2,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 3,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 67,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "decode",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 63,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "order",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 71,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "end",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 1,
+          "drawn_nets": 2,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 57,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "head",
+          "fan_in_nets": 2,
+          "fan_out_nets": 2,
+          "fan_in_peers": 2,
+          "fan_out_peers": 3,
+          "drawn_nets": 1,
+          "total_nets": 4,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 76,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "both",
+          "fan_in_nets": 1,
+          "fan_out_nets": 1,
+          "fan_in_peers": 1,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 2,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 1,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 65,
+            "h": 20
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_ticket",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 2,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 58,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_ack",
+          "fan_in_nets": 0,
+          "fan_out_nets": 1,
+          "fan_in_peers": 0,
+          "fan_out_peers": 1,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 1,
+            "right": 0,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 3
+          },
+          "box": {
+            "w": 51,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        },
+        {
+          "instance": "boundary_done",
+          "fan_in_nets": 1,
+          "fan_out_nets": 0,
+          "fan_in_peers": 1,
+          "fan_out_peers": 0,
+          "drawn_nets": 1,
+          "total_nets": 1,
+          "pins_needed_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pins_if_interfaces_per_side": {
+            "left": 0,
+            "right": 1,
+            "top": 0,
+            "bottom": 0
+          },
+          "pin_capacity_per_side": {
+            "left_right": 2,
+            "top_bottom": 4
+          },
+          "box": {
+            "w": 70,
+            "h": 34
+          },
+          "pin_side_basis": "default (in=left, out=right)",
+          "overflow": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          }
+        }
+      ],
+      "feedback": {
+        "basis": "forward = along a DFS order over data/address nets started at input ports; back edge = net whose sink precedes its source in that order. Control nets (ready, full, grant) pointing back are normal.",
+        "layers": {
+          "meta": 5,
+          "decode": 1,
+          "seen": 2,
+          "both": 3,
+          "order": 1,
+          "head": 4,
+          "end": 6,
+          "boundary_ticket": 0,
+          "boundary_ack": 0,
+          "boundary_release": 0,
+          "boundary_done": 7
+        },
+        "data_back_edges": [],
+        "control_back_edges": [
+          {
+            "net": "index",
+            "from": "head",
+            "to": "seen",
+            "kind": "control"
+          },
+          {
+            "net": "release",
+            "from": "head",
+            "to": "boundary_release",
+            "kind": "control"
+          }
+        ],
+        "cycles": [
+          {
+            "instances": [
+              "seen",
+              "both",
+              "head"
+            ],
+            "size": 3
+          }
+        ]
+      },
+      "demand": {
+        "individual": {
+          "nets": 10,
+          "drawn_nets": 7,
+          "total_bits": 142,
+          "drawn_bits": 128
+        },
+        "as_interfaces": {
+          "units": 10,
+          "drawn_units": 7,
+          "interface_candidates": 0,
+          "nets_inside_candidates": 0,
+          "unmerged_nets": 10
+        },
+        "top_hubs": [
+          {
+            "instance": "meta",
+            "drawn_nets": 2,
+            "total_nets": 3
+          },
+          {
+            "instance": "seen",
+            "drawn_nets": 2,
+            "total_nets": 3
+          },
+          {
+            "instance": "decode",
+            "drawn_nets": 2,
+            "total_nets": 2
+          },
+          {
+            "instance": "order",
+            "drawn_nets": 2,
+            "total_nets": 2
+          },
+          {
+            "instance": "end",
+            "drawn_nets": 2,
+            "total_nets": 2
+          }
+        ],
+        "cuts": null
+      }
+    }
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "schema_version": "0.2",
+  "id": "dma2-write-pair-backpressure",
+  "circuit_revision": "DMA2-1",
+  "circuit_hash": "394fdb406f494544b141b6b61cc7569213799e023f36bfcfe5c5b6fe94015a9e",
+  "module_id": "DMA2",
+  "provenance": {
+    "kind": "reference_model",
+    "tool": "dma2-write-pair-backpressure-model",
+    "version": "2.0.0",
+    "tool_sha256": "72f68493046e68107f84b5fcca3c1f480e446eab7e8b48565afab0980f850128",
+    "scenario": "both channels request; round-robin starts at ch0; downstream stalls one cycle between the two beats; ch0 lock is held until beat 2 is accepted",
+    "artifact_sha256": "30a26862d06eeabefa926f4dae5ec05892638d339e328e4f337c4ae45ccab052"
+  },
+  "timebase": "reference-model-cycle",
+  "events": [
+    {
+      "id": "cycle_0",
+      "kind": "pair_start",
+      "time": 0,
+      "instance_refs": [
+        "wa",
+        "s0",
+        "s1",
+        "wq"
+      ],
+      "net_refs": [
+        "beat0",
+        "beat1",
+        "send"
+      ],
+      "port_refs": [
+        "s0.beat",
+        "wa.beat0",
+        "wa.send",
+        "wq.send",
+        "s1.beat",
+        "wa.beat1"
+      ],
+      "control_net_refs": [],
+      "net_states": [
+        {
+          "net_ref": "beat1",
+          "status": "waiting",
+          "status_detail": "ch1 pending behind selected ch0"
+        }
+      ],
+      "states": {
+        "downstream_ready": true,
+        "beat_accepted": true
+      },
+      "predecessors": [],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch0",
+            "owner": "ch0",
+            "lock": true,
+            "beat_index": 1,
+            "beats_remaining": 1,
+            "waiting": "ch1"
+          },
+          "status": "selected",
+          "status_detail": "ch0 selected; ch1 waiting"
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1,
+            "full": false
+          },
+          "status": "ready",
+          "status_detail": "beat 1 accepted"
+        }
+      ],
+      "label": "Both channels request; ch0 wins and starts a locked pair"
+    },
+    {
+      "id": "cycle_1",
+      "kind": "pair_backpressure",
+      "time": 1,
+      "instance_refs": [
+        "wa",
+        "s0",
+        "s1",
+        "wq"
+      ],
+      "net_refs": [
+        "beat0",
+        "beat1"
+      ],
+      "port_refs": [
+        "s0.beat",
+        "s1.beat",
+        "wa.beat0",
+        "wa.beat1"
+      ],
+      "control_net_refs": [],
+      "net_states": [
+        {
+          "net_ref": "beat0",
+          "status": "held",
+          "status_detail": "owner ch0; beat 2 not accepted"
+        },
+        {
+          "net_ref": "beat1",
+          "status": "waiting",
+          "status_detail": "ch1 blocked by ch0 pair lock"
+        }
+      ],
+      "states": {
+        "downstream_ready": false,
+        "beat_accepted": false,
+        "stall": true,
+        "backpressure": true
+      },
+      "predecessors": [
+        "cycle_0"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch0",
+            "owner": "ch0",
+            "lock": true,
+            "beat_index": 1,
+            "beats_remaining": 1,
+            "waiting": "ch1"
+          },
+          "status": "backpressure",
+          "status_detail": "retain ch0 owner until beat 2"
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1,
+            "full": false
+          },
+          "status": "stall",
+          "status_detail": "downstream not ready"
+        }
+      ],
+      "label": "Backpressure stalls beat 2; ch0 lock and ch1 wait persist"
+    },
+    {
+      "id": "cycle_2",
+      "kind": "pair_release",
+      "time": 2,
+      "instance_refs": [
+        "wa",
+        "s0",
+        "s1",
+        "wq"
+      ],
+      "net_refs": [
+        "beat0",
+        "beat1",
+        "send"
+      ],
+      "port_refs": [
+        "s0.beat",
+        "wa.beat0",
+        "wa.send",
+        "wq.send",
+        "s1.beat",
+        "wa.beat1"
+      ],
+      "control_net_refs": [],
+      "net_states": [
+        {
+          "net_ref": "beat1",
+          "status": "waiting",
+          "status_detail": "ch1 waits until pair transfer completes"
+        }
+      ],
+      "states": {
+        "downstream_ready": true,
+        "beat_accepted": true,
+        "stall": false,
+        "backpressure": false
+      },
+      "predecessors": [
+        "cycle_1"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch0",
+            "owner": null,
+            "lock": false,
+            "beat_index": 2,
+            "beats_remaining": 0,
+            "waiting": "ch1"
+          },
+          "status": "resumed",
+          "status_detail": "beat 2 accepted; pair lock released"
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1,
+            "full": false
+          },
+          "status": "ready",
+          "status_detail": "beat 2 accepted"
+        }
+      ],
+      "label": "ch0 beat 2 accepted; pair lock releases"
+    },
+    {
+      "id": "cycle_3",
+      "kind": "pair_start",
+      "time": 3,
+      "instance_refs": [
+        "wa",
+        "s1",
+        "wq"
+      ],
+      "net_refs": [
+        "beat1",
+        "send"
+      ],
+      "port_refs": [
+        "s1.beat",
+        "wa.beat1",
+        "wa.send",
+        "wq.send"
+      ],
+      "control_net_refs": [],
+      "states": {
+        "downstream_ready": true,
+        "beat_accepted": true
+      },
+      "predecessors": [
+        "cycle_2"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch1",
+            "owner": "ch1",
+            "lock": true,
+            "beat_index": 1,
+            "beats_remaining": 1,
+            "waiting": "none"
+          },
+          "status": "selected",
+          "status_detail": "ch1 selected after ch0 release"
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1,
+            "full": false
+          },
+          "status": "ready",
+          "status_detail": "beat 1 accepted"
+        }
+      ],
+      "label": "ch1 receives the next pair grant"
+    },
+    {
+      "id": "cycle_4",
+      "kind": "pair_release",
+      "time": 4,
+      "instance_refs": [
+        "wa",
+        "s1",
+        "wq"
+      ],
+      "net_refs": [
+        "beat1",
+        "send"
+      ],
+      "port_refs": [
+        "s1.beat",
+        "wa.beat1",
+        "wa.send",
+        "wq.send"
+      ],
+      "control_net_refs": [],
+      "states": {
+        "downstream_ready": true,
+        "beat_accepted": true
+      },
+      "predecessors": [
+        "cycle_3"
+      ],
+      "resource_states": [
+        {
+          "instance_ref": "wa",
+          "values": {
+            "grant": "ch1",
+            "owner": null,
+            "lock": false,
+            "beat_index": 2,
+            "beats_remaining": 0,
+            "waiting": "none"
+          },
+          "status": "resumed",
+          "status_detail": "pair complete; lock released"
+        },
+        {
+          "instance_ref": "wq",
+          "values": {
+            "occupancy": 1,
+            "full": false
+          },
+          "status": "ready",
+          "status_detail": "beat 2 accepted"
+        }
+      ],
+      "label": "ch1 beat 2 accepted; pair lock releases"
+    }
+  ]
+}

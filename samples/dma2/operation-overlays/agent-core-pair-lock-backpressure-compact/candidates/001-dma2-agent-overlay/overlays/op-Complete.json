@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1",
+  "id": "Complete",
+  "operation": "Complete",
+  "base_layout_hash": "4f458aaa468651dc412e45c073a80e0269c82fffdd2d594a3464409f9a0bda4a",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "status"
+      ],
+      "text": "Second response",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "ack0"
+      ],
+      "text": "Match slot",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "done0"
+      ],
+      "text": "Publish cookie",
+      "predecessors": [
+        "s2"
+      ]
+    }
+  ]
+}

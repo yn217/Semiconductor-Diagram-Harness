@@ -5,8 +5,10 @@ import { check, hash, json, validate } from './model.js'
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const TRACE_EVIDENCE_KINDS = ['rtl_simulation', 'behavioral_model', 'reference_model', 'authored']
 const RESOURCE_STATUSES = ['stall', 'backpressure', 'credit-return', 'resumed', 'selected', 'full', 'ready']
-const TRACE_EVENT_FIELDS = new Set(['id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
+const TRACE_EVENT_FIELDS = new Set(['id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'net_states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
 const RESOURCE_STATE_FIELDS = new Set(['instance', 'values', 'status', 'status_detail'])
+const TRACE_NET_STATE_FIELDS = new Set(['signal', 'status', 'status_detail'])
+const NET_STATUSES = ['active', 'waiting', 'blocked', 'held']
 
 function validateTraceResourceState(state, label) {
   check(state && typeof state === 'object' && !Array.isArray(state), `${label} resource state must be an object`)
@@ -16,6 +18,14 @@ function validateTraceResourceState(state, label) {
   check(Object.values(state.values).every((v) => v === null || ['string', 'number', 'boolean'].includes(typeof v)), `${label} resource state values must be scalar`)
   if (state.status !== undefined) check(RESOURCE_STATUSES.includes(state.status), `${label} resource state status is unsupported`)
   if (state.status_detail !== undefined) check(typeof state.status_detail === 'string' && state.status_detail.trim(), `${label} resource state status_detail must be a non-empty string`)
+}
+
+function validateTraceNetState(state, label) {
+  check(state && typeof state === 'object' && !Array.isArray(state), `${label} net state must be an object`)
+  check(Object.keys(state).every((key) => TRACE_NET_STATE_FIELDS.has(key)), `${label} net state has unsupported fields`)
+  check(typeof state.signal === 'string' && state.signal.trim(), `${label} net state requires a non-empty signal source ID`)
+  check(NET_STATUSES.includes(state.status), `${label} net state status is unsupported`)
+  if (state.status_detail !== undefined) check(typeof state.status_detail === 'string' && state.status_detail.trim(), `${label} net state status_detail must be a non-empty string`)
 }
 
 function validateJsonOperationTrace(trace) {
@@ -46,6 +56,10 @@ function validateJsonOperationTrace(trace) {
       check(Array.isArray(event.resource_states), `${label} resource_states must be an array`)
       event.resource_states.forEach((state) => validateTraceResourceState(state, label))
     }
+    if (event.net_states !== undefined) {
+      check(Array.isArray(event.net_states), `${label} net_states must be an array`)
+      event.net_states.forEach((state) => validateTraceNetState(state, label))
+    }
     for (const key of ['concurrent_group', 'label']) if (event[key] !== undefined) check(typeof event[key] === 'string' && event[key].trim(), `${label} ${key} must be a non-empty string`)
   }
   return trace
@@ -73,7 +87,7 @@ function parseOperationTraceJsonl(text) {
     const value = parseRecord(record)
     check(value?.record === 'event', `trace JSONL line ${record.number} must be an event record`)
     check(!Array.isArray(value), `trace JSONL line ${record.number} event must be an object`)
-    const allowedEvent = new Set(['record', 'id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
+    const allowedEvent = new Set(['record', 'id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'net_states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
     check(Object.keys(value).every((key) => allowedEvent.has(key)), `trace JSONL line ${record.number} has unsupported event fields`)
     check(typeof value.id === 'string' && value.id.trim(), `trace JSONL line ${record.number} requires a non-empty event id`)
     check(typeof value.kind === 'string' && value.kind.trim(), `trace JSONL line ${record.number} requires an event kind`)
@@ -88,6 +102,10 @@ function parseOperationTraceJsonl(text) {
         check(state && typeof state === 'object' && !Array.isArray(state), `trace JSONL line ${record.number} resource state must be an object`)
         validateTraceResourceState(state, `trace JSONL line ${record.number}`)
       }
+    }
+    if (value.net_states !== undefined) {
+      check(Array.isArray(value.net_states), `trace JSONL line ${record.number} field net_states must be an array`)
+      for (const state of value.net_states) validateTraceNetState(state, `trace JSONL line ${record.number}`)
     }
     if (value.states !== undefined) {
       check(value.states && typeof value.states === 'object' && !Array.isArray(value.states), `trace JSONL line ${record.number} field states must be an object`)
@@ -126,7 +144,7 @@ export function readOperationTrace(file) {
 }
 
 // Compile a tool-neutral event trace through an explicit source-ID crosswalk.
-// Trace event fields: {id,time,kind,instances,signals,ports,states,resource_states,predecessors,concurrent_group,label}.
+// Trace event fields: {id,time,kind,instances,signals,ports,states,net_states,resource_states,predecessors,concurrent_group,label}.
 // Bindings maps source IDs to Circuit IR instance/net IDs and `instance.port` refs.
 export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
   const circuit = read(join(runDir, 'circuit.json'))
@@ -153,6 +171,11 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
     const nets = mapRefs(e.signals, bindings.nets, netIds, 'net')
     const ports = mapRefs(e.ports, bindings.ports, portIds, 'port')
     const control = nets.filter((n) => module.nets.find((x) => x.id === n)?.kind === 'control')
+    const netStates = (e.net_states ?? []).map((state) => {
+      const net_ref = mapRefs([state.signal], bindings.nets, netIds, 'net state')[0]
+      check(nets.includes(net_ref), `net state ${state.signal} must also appear in event signals`)
+      return { net_ref, status: state.status, ...(state.status_detail ? { status_detail: state.status_detail } : {}) }
+    })
     const resourceStates = (e.resource_states ?? []).map((r) => ({
       instance_ref: mapRefs([r.instance], bindings.instances, instIds, 'instance')[0],
       values: r.values,
@@ -164,6 +187,7 @@ export function compileOperationIR(runDir, tracePath, bindingsPath, outPath) {
       ...(e.time !== undefined ? { time: e.time } : {}),
       instance_refs: [...new Set(instances)], net_refs: [...new Set(nets.filter((n) => !control.includes(n)))],
       port_refs: [...new Set(ports)], control_net_refs: [...new Set(control)],
+      ...(netStates.length ? { net_states: netStates } : {}),
       states: e.states ?? {}, predecessors: e.predecessors ?? [],
       resource_states: resourceStates,
       ...(e.concurrent_group ? { concurrent_group: e.concurrent_group } : {}),

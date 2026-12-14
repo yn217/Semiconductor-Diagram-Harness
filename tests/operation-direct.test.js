@@ -16,10 +16,10 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   const input = mkdtempSync(join(tmpdir(), 'direct-op-input-'))
   cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
   writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'tiny-runtime', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
-    { id: 'fifo-write', time: 7, kind: 'transfer', instances: ['queue'], signals: ['payload'], ports: ['sink'], states: { stall: false, backpressure: false }, resource_states: [{ instance: 'queue', values: { occupancy: 3, full: false }, status: 'ready', status_detail: 'write accepted' }], label: 'Write accepted' },
-    { id: 'credit-wait', time: 8, kind: 'credit-wait', instances: ['queue'], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'queue', values: { occupancy: 4, full: true, credit: 0 }, status: 'full', status_detail: 'credit=0' }], label: 'Blocked at full FIFO' },
+    { id: 'fifo-write', time: 7, kind: 'transfer', instances: ['queue'], signals: ['payload'], ports: ['sink', 'topInput'], states: { stall: false, backpressure: false }, resource_states: [{ instance: 'queue', values: { occupancy: 3, full: false }, status: 'ready', status_detail: 'write accepted' }], label: 'Write accepted' },
+    { id: 'credit-wait', time: 8, kind: 'credit-wait', instances: ['queue'], signals: ['payload'], net_states: [{ signal: 'payload', status: 'waiting', status_detail: 'credit=0' }], states: { stall: true, backpressure: true }, resource_states: [{ instance: 'queue', values: { occupancy: 4, full: true, credit: 0 }, status: 'full', status_detail: 'credit=0' }], label: 'Blocked at full FIFO' },
   ] }))
-  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q' }, ports: { sink: 'r.d' } }))
+  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q' }, ports: { sink: 'r.d', topInput: '@.din' } }))
   const spec = fixture('spec-1sheet.json')
   const patch = { candidate_id: 'tiny-direct-op', reset: true, sheet_def: { id: 'main', size: spec.sheets[0].size, title: spec.sheets[0].title }, set: {
     blocks: spec.sheets[0].blocks, pins: spec.sheets[0].pins, wires: spec.sheets[0].wires,
@@ -44,6 +44,8 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   const outputSvg = readFileSync(join(overlay, 'overlay.svg'), 'utf8')
   assert.match(outputSvg, /data-net="n_q"/)
   assert.match(outputSvg, /data-event="fifo-write"/)
+  assert.match(outputSvg, /class="op-port-marker" data-event="fifo-write" data-port="r\.d"/)
+  assert.match(outputSvg, /class="op-port-marker" data-event="fifo-write" data-port="@\.din"/)
   assert.match(outputSvg, /Input FIFO: READY write accepted · occupancy=3/)
   assert.match(outputSvg, /@ 7/)
   assert.match(outputSvg, /viewBox="0 -\d+ /)
@@ -60,6 +62,7 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   assert.match(stateSvg, /credit=0/)
   assert.match(stateSvg, /Input FIFO: FULL credit=0/)
   assert.match(stateSvg, /class="op-resource-status" data-event="credit-wait" data-instance="q" data-status="full"/)
+  assert.match(stateSvg, /class="op-active" data-control="false" data-net="n_q" data-net-state="waiting"[^>]*stroke="#64748b"[^>]*stroke-dasharray="7 5"/)
   assert.match(stateSvg, /stroke="#c54b09" stroke-width="3"/)
   assert.equal(JSON.parse(readFileSync(join(stateOverlay, 'manifest.json'), 'utf8')).geometry_modified, false)
   assert.equal(result.subagents.filter((s) => s.role === 'operation_image_reviewer').length, 2)

@@ -132,6 +132,20 @@
             },
             "minItems": 0
           },
+          "net_states": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "net_ref": { "type": "string", "minLength": 1, "pattern": "^[^\\x00-\\x1f]+$" },
+                "status": { "enum": ["active", "waiting", "blocked", "held"] },
+                "status_detail": { "type": "string", "minLength": 1, "pattern": "^[^\\x00-\\x1f]+$" }
+              },
+              "required": ["net_ref", "status"],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
           "states": {
             "type": "object",
             "additionalProperties": {
