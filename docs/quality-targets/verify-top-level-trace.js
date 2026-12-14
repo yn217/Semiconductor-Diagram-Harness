@@ -24,6 +24,34 @@ function verifyNet(map, id, source, sinks) {
   );
 }
 
+function verifyInventory(circuit, expectedStats, expectedOccurrences) {
+  const modules = new Map(circuit.modules.map(module => [module.id, module]));
+  for (const [id, instances, nets] of expectedStats) {
+    const module = modules.get(id);
+    assert(module, `missing module ${id}`);
+    assert.equal(module.instances.length, instances, `${id} definition instance count`);
+    assert.equal(module.nets.length, nets, `${id} definition Net count`);
+  }
+  let occurrences = 0;
+  function walk(moduleId) {
+    for (const instance of modules.get(moduleId).instances) {
+      occurrences++;
+      if (instance.module_ref) walk(instance.module_ref);
+    }
+  }
+  walk(circuit.top_module_id);
+  assert.equal(occurrences, expectedOccurrences, `${circuit.revision} recursive occurrence count`);
+}
+
+verifyInventory(dma, [
+  ['DMA2V2', 9, 44], ['Chan', 19, 64], ['Csr', 7, 22], ['Fetch', 8, 19],
+  ['Issue', 8, 27], ['Rob', 8, 23], ['WrGen', 6, 23], ['Retire', 9, 35],
+], 132);
+verifyInventory(noc, [
+  ['NOC5', 24, 122], ['InputUnit', 18, 42], ['OutputUnit', 5, 10],
+  ['VcAlloc', 20, 70], ['SwAlloc', 20, 70],
+], 179);
+
 const dm = netMap(dma);
 const expectedDma = new Map();
 const addDma = (id, src, ...dst) => expectedDma.set(id, [src, dst]);
@@ -96,4 +124,4 @@ for (let index = 0; index < ports.length; index++) {
 }
 verifyNet(nm, 'coord_in', endpoint(null, 'coord_in'), [endpoint('coord', 'd')]);
 verifyNet(nm, 'coord', endpoint('coord', 'q'), ports.map(port => endpoint(`iu${port}`, 'coord')));
-console.log('PASS top-level Circuit IR trace: DMA2 44/44 Nets; NoC5 122/122 Nets (including exact endpoints).');
+console.log('PASS Circuit IR trace/inventory: DMA2 44/44 top Nets, 132 recursive instance occurrences; NoC5 122/122 top Nets, 179 recursive occurrences.');

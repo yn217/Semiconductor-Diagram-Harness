@@ -38,20 +38,31 @@ These are block level layout hypotheses. A drawn arrow summarizes a subsystem re
 | B | Repeated per-port structure and visual symmetry | Crossbar connectivity can be obscured by the port columns; show port index mapping |
 | C | BW/RC → VA → SA → ST → LT and credit gating | Plane summary must retain per-port VC ownership and distinct allocator stages |
 
-### Image-only comparative review (Codex, 2026-12-15)
+### Image-only comparative review (Codex, 2026-12-15; revised)
 
 This is a qualitative review of the six rendered PNGs, separate from the source-net audit and not an independent reviewer result.
 
 | Candidate | What reads well | Visible weakness / risk | Current assessment |
 |---|---|---|---|
-| DMA2 A — mirrored channel lanes | Ch0/Ch1 hierarchy and shared AR/AW/W-ordering resources are adjacent; repeated channel structure is explicit. | The thin text is difficult to read at page scale; R/B return paths are not drawn; some multi-net fan-in is a bundle-level summary. | Best starting point if per-channel behavior and symmetry are the main goal, after showing returns and exact endpoint mapping. |
-| DMA2 B — traffic planes | Read, Write and Completion responsibilities are separated into distinct regions. | The long horizontal bands emphasize operation order over actual resource ownership; cross-plane links and channel separation are ambiguous in the image. It risks the process-flow appearance the project is trying to avoid. | Do not use as the primary architecture target without a different resource-centered redraft. |
-| DMA2 C — shared AXI center | Shared arbiters and W-order resource are visually central; channel regions flank them. | The shared fabric is dense; R/B return demuxes and per-channel consumers are summarized or absent; some paths need explicit channel labels. | Strong alternative if shared-port contention is the main purpose; less complete for per-channel datapath review. |
+| DMA2 A — mirrored channel lanes | Ch0/Ch1 and shared AR/AW/W-ordering resources are intended to be visible. | **Reject current rendering:** Channel 0 and Channel 1 group rectangles overlap. `ROB + WrGen` is drawn as one node although they are two distinct `Chan` module instances. R/B return paths are not drawn. | No longer recommended in its present form. Fix group bounds and separate all real module boundaries before reconsidering. |
+| DMA2 B — traffic planes | Read, Write and Completion responsibilities are separated into regions. | The long bands emphasize operation order over resource ownership. `Fetch + Issue`, `ROB × 2`, and `Retire × 2` are not clearly rendered as separate repeated module instances; cross-plane relations remain ambiguous. | Not acceptable as the primary target without a resource-centered redraw and explicit instance multiplicity. |
+| DMA2 C — shared AXI center | Shared arbiters and W-order resource are visually central; channel regions flank them. | The channel regions merge `Fetch + Issue` and `ROB + WrGen` into single boxes despite separate modules. R/B demultiplexers and per-channel return consumers are absent or summarized. | No longer recommended as drawn. Preserve the shared-center idea, but split actual resources and add explicit return paths. |
 | NoC5 A — compass fabric | The physical N/E/S/W/Local relationship to the central crossbar is immediately apparent; VA and SA remain separate. | Allocators and pipeline registers sit outside the compass; the dashed relationships are planning cues, not detailed control connectivity. | Best starting point for an architecture overview, with per-port VC state and exact SA/VA mappings preserved in an expanded view. |
 | NoC5 B — repeated port columns | The repeated per-port InputUnit/OutputUnit structure and symmetry are prominent. | A crossbar spanning the columns obscures the detailed per-port port-to-port mapping; it is less effective at showing the physical compass topology. | Useful as a repeated-instance comparison, but weaker as the main router topology view. |
 | NoC5 C — input/allocation/output planes | BW/RC, allocation, switch and credit/output responsibilities are grouped by stage. | The three sequential planes read like a processing flow; aggregated boxes hide the repeated input/output resource pairing. | Do not use as the primary overview; retain only as a pipeline-focused companion view if needed. |
 
-**Provisional visual recommendation:** DMA2 A is the clearest starting topology for repeated channels, while C is a useful alternative for shared-resource contention. NoC5 A best conveys physical port topology; B can supplement it for repeated-instance structure. These are review recommendations only. They are not target approval, do not authorize any harness implementation, and do not replace the missing detailed leaf-level review.
+**Corrected assessment:** no DMA2 candidate is currently suitable for selection: A has overlapping groups and A/C merge distinct resources; B and C also summarize critical return paths. NoC5 A still has the clearest visible physical topology, but none of the NoC5 candidates has been expanded enough for a final target choice. The earlier provisional recommendation for DMA2 A/C is withdrawn. No diagram approval or harness implementation is implied.
+
+### Actual hierarchy size behind the sketches
+
+Counts are from the r2 Circuit IR. Module-definition counts are per definition; total occurrence counts recursively expand repeated module instances.
+
+| Fixture | Definition-level inventory | Recursive occurrences |
+|---|---|---:|
+| DMA2 r2 | `DMA2V2` 9 instances / 44 Nets; `Chan` 19 / 64; `Csr` 7 / 22; `Fetch` 8 / 19; `Issue` 8 / 27; `Rob` 8 / 23; `WrGen` 6 / 23; `Retire` 9 / 35. | 132 instance occurrences |
+| NoC5 r2 | `NOC5` 24 instances / 122 Nets; `InputUnit` 18 / 42; `OutputUnit` 5 / 10; `VcAlloc` 20 / 70; `SwAlloc` 20 / 70. | 179 instance occurrences |
+
+This is why one architecture overview cannot be mistaken for the complete detailed design. The overview may collapse hierarchy only when the actual repeated instances remain expandable and the omitted structure is explicitly assigned to a detail view. In particular, two module instances must not be presented as one physical resource merely to make a sketch fit.
 
 ## Top-level Circuit IR trace behind the summaries
 
@@ -86,7 +97,7 @@ The control/flow relationships retained for every `P` are:
 
 `coord_in → coord.q → iuP.coord` is a shared route-computation dependency. It is not a flit-data link. Across all five ports, the rules above cover 120 port-related Nets plus `coord_in` and `coord` (122 total). The grouped diagrams intentionally omit individual control wires for legibility, but retain their resource relationships in this trace. Per-port mappings must remain distinct when a group is expanded.
 
-Run `node docs/quality-targets/verify-top-level-trace.js` to recheck the complete top-level Net inventory and endpoints in both fixtures. This source audit verifies the mapping table against the Circuit IR; it does not prove that the six SVG sketches individually render every listed Net or that either fixture matches production RTL.
+Run `node docs/quality-targets/verify-top-level-trace.js` to recheck the complete top-level Net inventory/endpoints, definition-level module counts, and recursively expanded Instance counts. This source audit verifies the inventory and mapping table against the Circuit IR; it does not prove that the six SVG sketches individually render every listed Net or that either fixture matches production RTL.
 
 ## What this comparison does and does not decide
 
