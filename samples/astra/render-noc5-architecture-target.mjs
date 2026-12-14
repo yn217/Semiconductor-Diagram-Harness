@@ -101,7 +101,7 @@ line('M890 1110 V1003','select','select',908,1056)
 // Compact control explanation; these are separately mapped nets, not a joined bus.
 rect(1045,1110,690,78,'controlNote',10)
 t(1065,1140,'Per-port request / accept and permit / grant controls','nodeTitle')
-t(1065,1164,'20 distinct control Nets are listed in the map, omitted here to keep the data fabric legible.','nodeDetail')
+t(1065,1164,'Per port: request 10b / accept 1b · permit 2b / grant 2b; 20 distinct Nets mapped.','nodeDetail')
 
 // Legend and disclosure.
 body.push('<path d="M48 1210 H95" class="data"/>'); t(107,1215,'Flit data 64b · solid','legend')
