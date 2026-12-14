@@ -1,0 +1,1 @@
+Use the exact Claude v0.12 direct top SVG as the frozen base; overlay only reference-model AW/W ordering events.

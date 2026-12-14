@@ -205,6 +205,8 @@ test('direct Operation Overlay separates concurrent data Nets from control refer
   assert.match(svg, /data-net="n_in"[^>]*points="[^"]+"[^>]*stroke="#c54b09"/)
   assert.equal((svg.match(/class="op-marker" data-event="parallel-transfer"/g) ?? []).length, 1)
   assert.match(svg, /orange outline=participating/)
+  assert.match(svg, /number=STEP index/)
+  assert.match(svg, /id="base-readable-labels" opacity="0\.78" pointer-events="none"/)
   assert.match(svg, /class="op-caption"[^>]*>amber=credit return, green=ready\/resumed\/selected<\/text><text class="op-caption"/)
   assert.match(svg, /data-control="true" data-net="c_sel"[^>]*stroke="#7046a3"[^>]*stroke-width="2\.8"[^>]*stroke-dasharray="7 5"/)
   assert.match(svg, /data-net="c_sel"[^>]*fill="#7046a3"/)

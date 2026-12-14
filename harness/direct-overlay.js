@@ -248,6 +248,8 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   const foundPorts = new Set()
   for (const [i, saved] of result.sheets.entries()) {
     const baseSvg = readFileSync(saved.svg, 'utf8')
+    const baseContent = content(baseSvg)
+    const readableBaseLabels = [...baseContent.matchAll(/<text\b[\s\S]*?<\/text>/g)].map(([text]) => text).join('')
     let routes = ''
     const netColors = new Map()
     events.forEach((event, index) => {
@@ -292,11 +294,11 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         lines.push(...resources)
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
       }) : []
-    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift(...wrapOperationText('Solid=event data path / dashed=waiting or held / purple dashed=control / orange outline=participating resource / number=event anchor / dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready/resumed/selected', Math.max(32, Math.floor((width - 64) / 8))))
+    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift(...wrapOperationText('Solid=event data path / dashed=waiting or held / purple dashed=control / orange outline=participating resource / number=STEP index / dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready/resumed/selected', Math.max(32, Math.floor((width - 64) / 8))))
     if (captionLines.length && hasIndexedBundleRef) captionLines.unshift('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
     if (captionLines.length > 8) captionLines.splice(8, captionLines.length - 8, 'Additional event details are retained in Operation IR.')
     const headerHeight = captionLines.length ? 20 + captionLines.length * 18 : 0
-    let body = `<g id="base" opacity="0.32">${content(baseSvg)}</g><g id="operation">${activeBlocks}`
+    let body = `<g id="base" opacity="0.32">${baseContent}</g><g id="base-readable-labels" opacity="0.78" pointer-events="none">${readableBaseLabels}</g><g id="operation">${activeBlocks}`
     for (const e of events) for (const portId of e.port_refs ?? []) {
       for (const [x, y] of activePorts(baseSvg, portId)) {
         body += `<g class="op-port-marker" data-event="${esc(e.id)}" data-port="${esc(portId)}"><title>${esc(portId)}</title><circle cx="${x}" cy="${y}" r="7" fill="white" fill-opacity="0.8" stroke="#c54b09" stroke-width="2.8"/><circle cx="${x}" cy="${y}" r="2" fill="#c54b09"/></g>`
