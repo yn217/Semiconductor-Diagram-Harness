@@ -63,3 +63,10 @@ is a structural visual aid, not evidence of cycle flow or fixed path pairing.
 
 The source evidence and understanding gate are recorded in
 `docs/analysis/noc5-circuit-understanding-audit-2026-12-14.md`.
+
+
+## Independent Net-map cross-check (2026-12-15)
+
+An independent structural comparison against `examples/noc5-v2-r2/circuit.json` at source commit `f956f409599e3a92c3ce2277abfef2a6a12e9a66` was run after this comparison set was published. The pinned `source/circuit.json` is structurally identical to that source fixture. For candidates A, B and C, each `*.net-map.json` contains all 122 top-level Nets with matching kind, width, source and sink endpoints; no missing, extra or mismatched Nets were found. Each display-group membership references known Net IDs with no duplicate membership. Counts agree at 248 endpoints, 20 individually mapped data Nets and 102 indexed control summaries.
+
+This verifies the candidate mapping tables against the pinned Circuit IR. It does **not** validate graphical pin geometry, semantic correctness of a grouped control summary, actual router behavior, timing, RTL equivalence, or visual approval. The existing blind review remains a legibility-only result.
