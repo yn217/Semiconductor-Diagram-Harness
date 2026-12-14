@@ -1,4 +1,5 @@
-// Direct drawing of Chan (Method B), v12 compact floorplan. Two sheets, identical block positions and sizes:
+// Direct drawing of Chan (Method B). Two sheets. v13: chan-flow is drawn by flow.mjs (own placement, sized for its own pins); the F branches below
+// are legacy and unused (kept only so chan-data, approved by image hash, stays byte-identical). v12 description of the data sheet:
 //   chan-data.svg : datapath (data and address nets); mux/demux control pins carry flag stubs (wire on sheet 2)
 //   chan-flow.svg : flow control (every control net but the declared omissions) and the control blocks; mux data pins carry flag stubs (sheet 1)
 // PAGE BUDGET: the whole sheet incl. title, notes and legend is 1345 x 925 units = 277 x 190 mm at 7.0 pt for 12-unit text.
@@ -7,6 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { canvas } from './lib.mjs'
 import { slimMux, legendUsed } from './symbols.mjs'
+import { flowSheet, FLOW_NOTES } from './flow.mjs'
 const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
 const mod = ir.modules.find(m => m.id === 'Chan')
 const OUT = (process.argv.find(a => a.startsWith('--out=')) || '--out=').slice(6)
@@ -144,13 +146,10 @@ const NOTES = {
     'Sheet 1/2 (this sheet): all 23 data and address nets. Selects and valids of the muxes are flag stubs (wires on sheet 2); on sheet 2 every mux data pin carries a flag to sheet 1. Block positions are identical on both sheets.',
     'rsplit: R beats by ID bit isDesc, descriptor beats to fetch (rd), data beats to rob (rr).   armux / awmux / wmux: descriptor or status path wins over the data path (select on sheet 2).'
   ],
-  flow: [
-    'Sheet 2/2 (this sheet): every control net except the declared omissions: tkv (ticket valid of rtick/wtick/ord), bvn (beat valid rob to wr), cidn (channel id constant), fb/rb/busy (busy to top).',
-    'Declared omissions: blocks without control nets (fork, rsplit) are on sheet 1 only.   hor: OR of the ticket-queue full flags stops issue; wdec/awdec return grant / accepted beat.'
-  ]
+  flow: FLOW_NOTES
 }
 for (const k of ['data', 'flow']) {
-  const { c } = sheet(k)
+  const c = k === 'flow' ? flowSheet() : sheet(k).c
   const ly = FBk(k) + 22
   c.sheetref(24, ly, [NOTES[k][0]]); c.text(24, ly + 16, NOTES[k][1], { size: 12 })
   legendUsed(c, 24, ly + 16 + 26, 1290)
