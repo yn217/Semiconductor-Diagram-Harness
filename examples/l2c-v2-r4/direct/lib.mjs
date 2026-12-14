@@ -61,7 +61,7 @@ export class Scene {
     // text lines: first bold
     const cx = x + w / 2, n = lines.length, lh = o.lh || 17
     const top = (o.ty ?? (y + h / 2)) - ((n - 1) * lh) / 2 + 5
-    lines.forEach((s, i) => this.text(cx, top + i * lh, s, { size: i === 0 ? (o.size || 15) : 13, weight: i === 0 ? 'bold' : 'normal', fill: i === 0 ? '#111' : '#444' }))
+    lines.forEach((s, i) => this.text(cx, top + i * lh, s, { size: i === 0 ? (o.size || 15) : (o.size2 || 13), weight: i === 0 ? 'bold' : 'normal', fill: i === 0 ? '#111' : '#444' }))
     return { id, x, y, w, h }
   }
   // port element: key "inst.port"; side L/R/T/B; dir in/out (module-level meaning); label

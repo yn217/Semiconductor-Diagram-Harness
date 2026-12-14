@@ -71,6 +71,7 @@ export function checkSheets(irModule, svgs) {
     }
     for (const I of sh.ifb) checkIf(I, sh, tag, IR, err, info)
     checkShapes(svg, tag, err)
+    for (const e of checkText(svg, tag)) err(e)
     const boxes = boxesOf(svg); for (const X of parseXbus(svg)) checkXbus(X, sh, boxes, tag, IR, err, info, covered, sinksDrawn)
     for (const B of sh.bundles) {
       const name = B.a['data-bundle'], lo = num(B.a['data-index-from']), hi = num(B.a['data-index-to'])
@@ -389,4 +390,57 @@ export function checkNotation(svgs) {
     for (const m of svg.matchAll(/<rect class="group-frame"([^>]*)>/g)) { if (/stroke-dasharray/.test(m[1]) || !/stroke="none"/.test(m[1])) errors.push(`${tag}: a group frame has an outline or dash (frames are tinted areas without outline so they cannot be read as signals)`) }
   })
   return errors
+}
+
+// ---------------------------------------------------------------------------------------------
+// Text collisions (generic). Text extents are estimated from the font size (DejaVu-like advance widths; rotated text is rotated).
+//   T1 text must not touch a box outline (instance bbox) or a panel edge (group-frame, legend-frame, row-frame): it is inside or clearly outside.
+//   T2 text must not overlap another text.
+//   T3 text must not touch a FIFO cell glyph.
+export function textWidth(s, size, bold) {
+  const NARROW = new Set("iljtfrI.,:;'|!()[]/ 1".split('')), WIDE = new Set('mwMW@'.split(''))
+  let w = 0
+  for (const ch of s) {
+    const cp = ch.codePointAt(0)
+    w += cp > 0x2e80 ? 1.0 : NARROW.has(ch) ? (ch === ' ' ? 0.32 : 0.34) : WIDE.has(ch) ? 0.9 : /[A-Z]/.test(ch) ? 0.68 : /[0-9]/.test(ch) ? 0.64 : 0.58
+  }
+  return w * size * (bold ? 1.08 : 1)
+}
+export function parseTexts(svg) {
+  const out = []
+  for (const m of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+    const a = attrs(m[1]), size = num(a['font-size'] || 12), str = m[2].replace(/&lt;/g, '<').replace(/&amp;/g, '&')
+    const x = num(a.x), y = num(a.y), anchor = a['text-anchor'] || 'start', w = textWidth(str, size, a['font-weight'] === 'bold')
+    const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
+    let pts = [[x0, y - 0.72 * size], [x0 + w, y - 0.72 * size], [x0 + w, y + 0.2 * size], [x0, y + 0.2 * size]]
+    const r = /rotate\(([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\)/.exec(a.transform || '')
+    if (r) { const t = num(r[1]) * Math.PI / 180, cx = num(r[2]), cy = num(r[3]); pts = pts.map(([px, py]) => [cx + (px - cx) * Math.cos(t) - (py - cy) * Math.sin(t), cy + (px - cx) * Math.sin(t) + (py - cy) * Math.cos(t)]) }
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1])
+    out.push({ str, size, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) })
+  }
+  return out
+}
+export function checkText(svg, tag) {
+  if (!/<svg[^>]*data-notation="v1"/.test(svg)) return []   // opt-in, like checkNotation (bank.svg / admission.svg are not on the notation yet)
+  const errs = [], T = parseTexts(svg)
+  const hit = (a, b, m = 0) => a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.y0 < b.y1 - m && a.y1 > b.y0 + m
+  const lab = t => `"${t.str}" at (${Math.round(t.x0)},${Math.round(t.y0)})`
+  const edges = [], cells = []
+  for (const m of svg.matchAll(/<g data-inst="([^"]+)" data-symbol="([^"]+)" data-bbox="([^"]+)">(.*?)<\/g>/g)) {
+    const [x, y, w, h] = m[3].split(',').map(Number)
+    edges.push({ name: 'box ' + m[1], x, y, w, h, t: 2.4 })
+    if (m[2] === 'fifo') for (const r of [...m[4].matchAll(/<rect ([^>]*)>/g)].slice(1)) { const a = attrs(r[1]); cells.push({ name: m[1], x0: num(a.x), y0: num(a.y), x1: num(a.x) + num(a.width), y1: num(a.y) + num(a.height) }) }
+  }
+  for (const m of svg.matchAll(/<rect class="(group-frame|legend-frame|row-frame)"([^>]*)>/g)) { const a = attrs(m[2]); edges.push({ name: m[1] + ' ' + Math.round(num(a.x)) + ',' + Math.round(num(a.y)), x: num(a.x), y: num(a.y), w: num(a.width), h: num(a.height), t: 1.2 }) }
+  for (const t of T) {
+    for (const e of edges) {
+      const outer = { x0: e.x - e.t, y0: e.y - e.t, x1: e.x + e.w + e.t, y1: e.y + e.h + e.t }
+      if (!hit(t, outer)) continue
+      const inside = t.x0 >= e.x + e.t && t.x1 <= e.x + e.w - e.t && t.y0 >= e.y + e.t && t.y1 <= e.y + e.h - e.t
+      if (!inside) errs.push(`${tag}: text ${lab(t)} touches the outline of ${e.name}`)
+    }
+    for (const c of cells) if (hit(t, { x0: c.x0 - 0.5, y0: c.y0 - 0.5, x1: c.x1 + 0.5, y1: c.y1 + 0.5 })) errs.push(`${tag}: text ${lab(t)} touches a FIFO cell of ${c.name}`)
+  }
+  for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) if (hit(T[i], T[j], 0.5)) errs.push(`${tag}: text ${lab(T[i])} overlaps text ${lab(T[j])}`)
+  return errs
 }

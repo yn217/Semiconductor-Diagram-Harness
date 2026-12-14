@@ -20,16 +20,16 @@ for (let j = 0; j < 4; j++) {
 S.inst('issue', 'switch', 'arb', DX, DT, DW, DB - DT, ['Dispatch', '2 to 4, RR'], { ty: 316 })
 for (const r of [0, 1]) {
   const o = r * 250, y = 132 + o
-  topPort('req' + r, 96, y, 'in', 'L'); topPort('req' + r + '_v', 96, y + 22, 'in', 'L', true); topPort('req' + r + '_rdy', 96, y + 68, 'out', 'L', true)
-  S.inst('rq' + r, 'fifo', 'fifo', 130, y - 20, 120, 70, ['Req FIFO ' + r, '4 x 200'], { ty: y - 3, cells: [38, 88, 38] })
-  S.port(`rq${r}.in`, 130, y, 'L', 'in', 'in'); S.port(`rq${r}.push`, 130, y + 22, 'L', 'in', 'push', { ctl: true })
-  S.port(`rq${r}.out`, 250, y, 'R', 'out', 'out')
-  S.port(`rq${r}.full`, 168, y + 50, 'B', 'out', 'full', { ctl: true }); S.port(`rq${r}.pop`, 206, y + 50, 'B', 'in', 'pop', { ctl: true }); S.port(`rq${r}.empty`, 240, y + 50, 'B', 'out', 'empty', { ctl: true })
-  S.inst('rdy' + r, 'compute', 'inv', 106, y + 55, 40, 26, [], { flip: true })
-  S.port(`rdy${r}.a`, 146, y + 68, 'R', 'in', false, { ctl: true }); S.port(`rdy${r}.y`, 106, y + 68, 'L', 'out', false, { ctl: true })
-  S.text(126, y + 96, 'NOT full', { size: 12, fill: '#444' })
-  S.inst('bs' + r, 'compute', 'box', 290, y + 62, 84, 40, ['Bank select', 'PA[7:6]'], { size: 13, lh: 15 })
-  S.port(`bs${r}.req`, 290, y + 82, 'L', 'in', false); S.port(`bs${r}.sel`, 374, y + 82, 'R', 'out', false, { ctl: true })
+  topPort('req' + r, 74, y, 'in', 'L'); topPort('req' + r + '_v', 74, y + 22, 'in', 'L', true); topPort('req' + r + '_rdy', 74, y + 68, 'out', 'L', true)
+  S.inst('rq' + r, 'fifo', 'fifo', 140, y - 40, 120, 90, ['Req FIFO ' + r, '4 x 200'], { ty: y - 23, lh: 16, size: 14, cells: [46, 96, 58] })
+  S.port(`rq${r}.in`, 140, y, 'L', 'in', 'in'); S.port(`rq${r}.push`, 140, y + 22, 'L', 'in', 'push', { ctl: true })
+  S.port(`rq${r}.out`, 260, y, 'R', 'out', 'out')
+  S.port(`rq${r}.full`, 164, y + 50, 'B', 'out', 'full', { ctl: true }); S.port(`rq${r}.pop`, 202, y + 50, 'B', 'in', 'pop', { ctl: true }); S.port(`rq${r}.empty`, 238, y + 50, 'B', 'out', 'empty', { ctl: true })
+  S.inst('rdy' + r, 'compute', 'inv', 112, y + 55, 40, 26, [], { flip: true })
+  S.port(`rdy${r}.a`, 152, y + 68, 'R', 'in', false, { ctl: true }); S.port(`rdy${r}.y`, 112, y + 68, 'L', 'out', false, { ctl: true })
+  S.text(138, y + 96, 'NOT full', { size: 12, fill: '#444' })
+  S.inst('bs' + r, 'compute', 'box', 304, y + 62, 84, 40, ['Bank select', 'PA[7:6]'], { size: 12, lh: 15 })
+  S.port(`bs${r}.req`, 304, y + 82, 'L', 'in', false); S.port(`bs${r}.sel`, 388, y + 82, 'R', 'out', false, { ctl: true })
   S.port(`issue.in${r}`, DX, y, 'L', 'in', 'in' + r); S.port(`issue.sel${r}`, DX, y + 82, 'L', 'in', 'sel' + r, { ctl: true })
   S.port(`issue.e${r}`, DX, y + 120, 'L', 'in', 'e' + r, { ctl: true }); S.port(`issue.pop${r}`, DX, y + 158, 'L', 'out', 'pop' + r, { ctl: true })
 }
@@ -39,9 +39,9 @@ for (let j = 0; j < 4; j++) { S.port(`reply.rsp${j}`, RX, BT(j) + 18, 'L', 'in',
 for (let r = 0; r < 2; r++) {
   const o = r * 250, y = 132 + o
   S.port(`reply.out${r}`, RX + RW, y, 'R', 'out', 'out' + r); S.port(`reply.push${r}`, RX + RW, y + 22, 'R', 'out', 'push' + r, { ctl: true }); S.port(`reply.f${r}`, RX + RW, y + 44, 'R', 'in', 'f' + r, { ctl: true })
-  S.inst('rs' + r, 'fifo', 'fifo', FX, y - 34, FW, 100, ['Rsp FIFO ' + r, '4 x 144'], { ty: y - 12, cells: [44, 94, 52] })
+  S.inst('rs' + r, 'fifo', 'fifo', FX, y - 34, FW, 100, ['Rsp FIFO ' + r, '4 x 144'], { ty: y + 3, lh: 16, size: 14, cells: [50, 100, 60] })
   S.port(`rs${r}.in`, FX, y, 'L', 'in', 'in'); S.port(`rs${r}.push`, FX, y + 22, 'L', 'in', 'push', { ctl: true }); S.port(`rs${r}.full`, FX, y + 44, 'L', 'out', 'full', { ctl: true })
-  S.port(`rs${r}.pop`, FX + FW - 8, y - 34, 'T', 'in', 'pop', { ctl: true })
+  S.port(`rs${r}.pop`, FX + FW - 26, y - 34, 'T', 'in', 'pop', { ctl: true })
   S.port(`rs${r}.out`, FX + FW, y, 'R', 'out', 'out'); S.port(`rs${r}.empty`, FX + FW, y + 44, 'R', 'out', 'empty', { ctl: true })
   S.inst('rsv' + r, 'compute', 'inv', FX + FW + 22, y + 31, 40, 26, [])
   S.port(`rsv${r}.a`, FX + FW + 22, y + 44, 'L', 'in', false, { ctl: true }); S.port(`rsv${r}.y`, FX + FW + 62, y + 44, 'R', 'out', false, { ctl: true })
@@ -57,14 +57,14 @@ const W = (id, sinks, o = {}) => { done.add(id); const n = net[id]; S.wire(id, n
 const gx1 = DX + DW + 36, gx2 = RX - 40, fx = RX + RW + 23
 for (const r of [0, 1]) {
   const o = r * 250, y = 132 + o
-  W('t_req' + r, [{ to: `rq${r}.in` }], { labelAt: [112, y - 5] })
-  W('t_reqv' + r, [{ to: `rq${r}.push` }], { labelAt: [112, y + 17] })
-  W('t_full' + r, [{ to: `rdy${r}.a`, via: [[168, y + 68]] }], { labelAt: [174, y + 64, 'start'] })
-  W('t_rdy' + r, [{ to: `TOP.req${r}_rdy` }], { labelAt: [101, y + 63, 'end'] })
-  W('t_q' + r, [{ to: `issue.in${r}` }, { to: `bs${r}.req`, via: [[270, y], [270, y + 82]] }], { labelAt: [262, y - 5] })
-  W('t_qe' + r, [{ to: `issue.e${r}`, via: [[240, y + 120]] }], { labelAt: [330, y + 115] })
-  W('t_sel' + r, [{ to: `issue.sel${r}` }], { labelAt: [394, y + 77] })
-  W('t_pop' + r, [{ to: `rq${r}.pop`, via: [[206, y + 158]] }], { labelAt: [330, y + 153] })
+  W('t_req' + r, [{ to: `rq${r}.in` }], { labelAt: [91, y - 5] })
+  W('t_reqv' + r, [{ to: `rq${r}.push` }], { labelAt: [91, y + 17] })
+  W('t_full' + r, [{ to: `rdy${r}.a`, via: [[164, y + 68]] }], { labelAt: [168, y + 64, 'start'] })
+  W('t_rdy' + r, [{ to: `TOP.req${r}_rdy` }], { labelAt: [93, y + 63, 'middle'] })
+  W('t_q' + r, [{ to: `issue.in${r}` }, { to: `bs${r}.req`, via: [[280, y], [280, y + 82]] }], { labelAt: [276, y - 5] })
+  W('t_qe' + r, [{ to: `issue.e${r}`, via: [[238, y + 120]] }], { labelAt: [330, y + 115] })
+  W('t_sel' + r, [{ to: `issue.sel${r}` }], { labelAt: [399, y + 77] })
+  W('t_pop' + r, [{ to: `rq${r}.pop`, via: [[202, y + 158]] }], { labelAt: [330, y + 153] })
   W('t_o' + r, [{ to: `rs${r}.in` }], { labelAt: [fx, y - 5] })
   W('t_push' + r, [{ to: `rs${r}.push` }], { labelAt: [fx, y + 17] })
   W('t_rsf' + r, [{ to: `reply.f${r}` }], { labelAt: [fx, y + 39] })
@@ -82,8 +82,8 @@ for (let j = 0; j < 4; j++) {
 }
 for (const [a, b] of [['t_isn', 'rp_issue.d'], ['t_ise', 'rp_issue.en'], ['t_isp', 'issue.ptr'], ['t_rpn', 'rp_reply.d'], ['t_rpe', 'rp_reply.en'], ['t_rpp', 'reply.ptr']]) W(a, [{ to: b }])
 // ---- frames, title, legend, notes ----
-groupFrame(S, 'Admission', 108, 84, 480, 628, ['rq0', 'rq1', 'rdy0', 'rdy1', 'bs0', 'bs1', 'issue', 'rp_issue'])
-groupFrame(S, 'Response egress', RX - 20, 84, PX + 66 - RX + 20, 628, ['reply', 'rs0', 'rs1', 'rsv0', 'rsv1', 'rp_reply'], true)
+groupFrame(S, 'Admission', 108, 62, 480, 650, ['rq0', 'rq1', 'rdy0', 'rdy1', 'bs0', 'bs1', 'issue', 'rp_issue'])
+groupFrame(S, 'Response egress', RX - 20, 62, PX - 8 - RX + 20, 650, ['reply', 'rs0', 'rs1', 'rsv0', 'rsv1', 'rp_reply'], true)
 title(S, 'L2C2 sheet 1/2: requesters, dispatch, 4 banks (front side), responses', 'Memory side (read/write arbiters, fill/ack demux, per-bank memory nets): mem.svg. Bank internals: bank.svg. Overview: overview.svg.')
 const LH = legend(S, 20, 730, 628, { roles: ['payload', 'valid', 'back'], ifaces: ['rq', 'rsp', 'fe'], symbols: ['inv', 'fifo', 'rr'] })
 const note = (y, t, b) => S.text(690, y, t, { size: 13, anchor: 'start', fill: '#333', weight: b ? 'bold' : 'normal' })

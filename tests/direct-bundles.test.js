@@ -123,8 +123,8 @@ test('negative overview: payload must be the dominant stroke (companion thicker;
   assert.ok(runOv(o).some(e => /rq.*payload stroke \(6.5\) must be thicker than companion stroke \(7.5\)/.test(e)))
   o = inBus('rq', p => p.replace('data-role="payload"', 'data-role="TMP"').replace('data-role="companion"', 'data-role="payload"').replace('data-role="TMP"', 'data-role="companion"'))
   assert.ok(runOv(o).some(e => /widest member \(200 bit\) is on a companion line|must be thicker/.test(e)))
-  o = inBus('rq', p => p.replace(/data-size="7"/g, 'data-size="14"'))
-  assert.ok(runOv(o).some(e => /payload arrowhead \(11\) must be larger than companion arrowhead \(14\)/.test(e)))
+  o = inBus('rq', p => p.replace(/data-size="7"/g, 'data-size="17"'))
+  assert.ok(runOv(o).some(e => /payload arrowhead \(15\) must be larger than companion arrowhead \(17\)/.test(e)))
 })
 test('negative overview: wrong width and width label', () => {
   let o = inBus('wb', p => p.replace('data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="560"', 'data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="56"'))
@@ -179,4 +179,34 @@ test('negative notation: legend lies about the payload style or lacks an interfa
 test('negative notation: group frame with a dashed outline', () => {
   const f = front.replace('class="group-frame"', 'class="group-frame" stroke-dasharray="7 5"')
   assert.ok(nerr(f).some(e => /group frame has an outline or dash/.test(e)))
+})
+
+// ---- text collisions (checkText) ----
+import { checkText } from '../scripts/check-direct-bundles.mjs'
+const tx = (svg, s) => checkText(svg.replace('</svg>', s + '</svg>'), 't')
+test('text: current front/mem sheets have no text collisions', () => {
+  assert.deepEqual(checkText(front, 'front'), [])
+  assert.deepEqual(checkText(mem, 'mem'), [])
+})
+test('negative text: text on a box outline is reported', () => {
+  const [x, y] = /data-inst="b0" data-symbol="[a-z]+" data-bbox="([\d.]+),([\d.]+)/.exec(mem).slice(1).map(Number)
+  assert.ok(tx(mem, `<text x="${x + 20}" y="${y + 4}" font-size="12" text-anchor="start">edge</text>`).some(e => /touches the outline of box b0/.test(e)))
+})
+test('negative text: two overlapping texts are reported', () => {
+  assert.ok(tx(mem, '<text x="400" y="30" font-size="12">abcdef</text><text x="410" y="33" font-size="12">xyzxyz</text>').some(e => /overlaps text/.test(e)))
+})
+test('negative text: text straddling a panel edge is reported', () => {
+  assert.ok(tx(mem, '<text x="600" y="300" font-size="12" text-anchor="start">straddles_panel_edge</text>').some(e => /group-frame/.test(e)))
+})
+test('negative text: text over a FIFO cell glyph is reported', () => {
+  const m = /<g data-inst="[^"]+" data-symbol="fifo"[^>]*>(?:<rect[^>]*>)<rect x="([\d.]+)" y="([\d.]+)"/.exec(front)
+  assert.ok(m, 'fifo cell not found')
+  assert.ok(tx(front, `<text x="${+m[1] + 2}" y="${+m[2] + 7}" font-size="12" text-anchor="start">cc</text>`).some(e => /FIFO cell/.test(e)))
+})
+test('text: sheets without the notation marker are not checked', () => {
+  assert.deepEqual(checkText(mem.replace(' data-notation="v1"', '').replace('</svg>', '<text x="30" y="170" font-size="12">edge edge edge</text></svg>'), 'x'), [])
+})
+test('text: a text inside a box, clear of its border, is accepted', () => {
+  const [x, y] = /data-inst="b0" data-symbol="[a-z]+" data-bbox="([\d.]+),([\d.]+)/.exec(mem).slice(1).map(Number)
+  assert.ok(!tx(mem, `<text x="${x + 8}" y="${y + 16}" font-size="12" text-anchor="start">ok</text>`).some(e => /"ok"/.test(e)))
 })

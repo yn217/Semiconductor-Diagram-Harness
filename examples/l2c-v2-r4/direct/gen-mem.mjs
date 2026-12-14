@@ -13,27 +13,27 @@ const net = {}; for (const n of ir.nets) net[n.id] = n
 const S = new Scene(1330, 924)
 const key = e => (e.instance_id || 'top') + '.' + e.port_id
 const COL = { rd: '#8e44ad', wb: '#c0392b', fl: '#0e8a8a', ak: '#d17b00' }
-const PITCH = 76, TABW = 110, WIRE = 150, BLKW = 126
+const PITCH = 72, TABW = 110, WIRE = 150, BLKW = 126
 // member: [bank port, net suffix, block terminal prefix, direction: 'a2b' bank->block | 'b2a' block->bank, ctl]
 const CH = [
   { id: 'rd', ox: 24, oy: 84, name: 'Read command channel', blk: 'mrd', blkTitle: ['Mem read arb', '4 to 1, RR'], sym: 'arb', m: [['mrq', 'mrq', 'i', 'a2b', false], ['mrqe', 'mre', 'e', 'a2b', true], ['rd_gnt', 'rdg', 'g', 'b2a', true]] },
-  { id: 'wb', ox: 24, oy: 504, name: 'Write-back channel', blk: 'mwr', blkTitle: ['Mem write arb', '4 to 1, RR'], sym: 'arb', m: [['mwb', 'mwb', 'i', 'a2b', false], ['mwbv', 'mwv', 'v', 'a2b', true], ['wb_gnt', 'wbg', 'g', 'b2a', true]] },
+  { id: 'wb', ox: 24, oy: 486, name: 'Write-back channel', blk: 'mwr', blkTitle: ['Mem write arb', '4 to 1, RR'], sym: 'arb', m: [['mwb', 'mwb', 'i', 'a2b', false], ['mwbv', 'mwv', 'v', 'a2b', true], ['wb_gnt', 'wbg', 'g', 'b2a', true]] },
   { id: 'fl', ox: 664, oy: 84, name: 'Fill return channel', blk: 'fdemux', blkTitle: ['Fill demux', 'by bank bits'], sym: 'demux', m: [['fill', 'fill', 'o', 'b2a', false], ['fillv', 'fv', 'fv', 'b2a', true], ['fqfull', 'fqf', 'f', 'a2b', true]] },
-  { id: 'ak', ox: 664, oy: 494, name: 'Ack channel', blk: 'akdemux', blkTitle: ['Ack demux', 'by bank bits'], sym: 'demux', m: [['ack', 'ack', 'o', 'b2a', false]] },
+  { id: 'ak', ox: 664, oy: 486, name: 'Ack channel', blk: 'akdemux', blkTitle: ['Ack demux', 'by bank bits'], sym: 'demux', m: [['ack', 'ack', 'o', 'b2a', false]] },
 ]
 const done = new Set()
 const decl = []
 const mid = (a, b) => [(a.x + b.x) / 2, 0]
 const tp = (p, x, y, dir, ctl) => { S.port('TOP.' + p, x, y, 'L', dir, false, { ctl }); S.text(x + 12, y + 4, p, { size: 13, weight: 'bold', anchor: 'start' }) }
 for (const c of CH) {
-  const col = COL[c.id], nm = c.m.length, rows = 20, hdr = c.id === 'ak' ? 50 : 76
+  const col = COL[c.id], nm = c.m.length, rows = 20, hdr = c.id === 'ak' ? 50 : 74
   const gy = k => c.oy + hdr + PITCH * k
   const tabR = c.ox + TABW, blkL = tabR + WIRE, blkR = blkL + BLKW
   const rowY = (k, i) => c.id === 'ak' ? gy(k) + 20 : gy(k) + 26 + rows * i
-  const bh = c.id === 'ak' ? 36 : 62
+  const bh = c.id === 'ak' ? 36 : 64
   const pitch = c.id === 'ak' ? PITCH / 2 : PITCH
   const GY = k => c.id === 'ak' ? c.oy + hdr + 46 * k : gy(k)
-  const RY = (k, i) => c.id === 'ak' ? GY(k) + 20 : GY(k) + 16 + rows * i
+  const RY = (k, i) => c.id === 'ak' ? GY(k) + 20 : GY(k) + 12 + rows * i
   const lastY = RY(3, nm - 1)
   S.under.push(`<g data-panel="${c.id}"><rect class="group-frame" x="${c.ox - 14}" y="${c.oy - 18}" width="620" height="${GY(3) + bh + 24 - c.oy + 18}" rx="10" fill="#eef1f6" stroke="none"/><text x="${c.ox}" y="${c.oy + 6}" font-size="16" font-weight="bold" fill="${col}" text-anchor="start">${c.name}  ${c.id}[k], k = 0..3</text></g>`)
   const attrs = `class="bundle" data-bundle="${c.id}" data-index-from="0" data-index-to="3" data-end-a="b{k}" data-end-b="${c.blk}" data-members="${c.m.map(m => m[0]).join(',')}"`
@@ -49,7 +49,7 @@ for (const c of CH) {
     S.inst(`${c.id}_tab${k}`, 'module', 'box', c.ox, GY(k), TABW, bh, [], { fill: '#eaf1fb', did: 'b' + k })
     S.text(c.ox + 8, GY(k) + bh / 2 + 5, 'Bank ' + k, { size: 15, weight: 'bold', anchor: 'start', fill: '#111' })
     d += `<rect class="band" data-index="${k}" x="${tabR}" y="${GY(k) + 6}" width="${WIRE}" height="${bh - 12}" fill="${col}" fill-opacity="0.07"/>`
-    d += `<text x="${tabR + 8}" y="${GY(k) - 3}" font-size="12" fill="${col}" text-anchor="start">${c.id}[${k}]</text><text x="${blkL - 8}" y="${GY(k) - 3}" font-size="12" fill="${col}" text-anchor="end">${c.id}[${k}]</text>`
+    d += `<text x="${tabR + WIRE / 2 + 12}" y="${RY(k, 0) - 5}" font-size="12" fill="${col}" text-anchor="middle">${c.id}[${k}]</text>`
     c.m.forEach((m, i) => {
       const [bp, suf, bt, dr, ctl] = m
       const y = RY(k, i), id = `t_b${k}${suf}`, n = net[id]
@@ -75,7 +75,7 @@ for (const c of CH) {
   else S.text(blkL + bw + 12, by0 + bh2 - (c.id === 'ak' ? 4 : 30), c.blkTitle[0], { size: 15, weight: 'bold', anchor: 'start' }), c.id === 'ak' ? 0 : S.text(blkL + bw + 12, by0 + bh2 - 12, c.blkTitle[1], { size: 12, anchor: 'start', fill: '#444' })
   const Wm = (id, from, to, y, extra = {}) => { done.add(id); const n = net[id]; S.wire(id, n.payload_width_bits, from, [{ to }], wireOpts(id, n.payload_width_bits, extra)) }
   const R_ = (p, y, dir, ctl) => { S.port(`${c.blk}.${p}`, blkL + bw, y, 'R', dir, false, { ctl }); S.text(blkL + bw + (slim ? 8 : -6), y + (slim ? -6 : 4), p, { size: 12, anchor: slim ? 'start' : 'end', fill: '#333' }) }
-  const TX = blkR + 150
+  const TX = c.id === 'fl' ? c.ox + 466 : c.id === 'ak' ? c.ox + 470 : blkR + 112
   const out = (p, y, dir, ctl, topName, id) => { R_(p, y, dir, ctl); tp(topName, TX, y, dir === 'out' ? 'out' : 'in', ctl); }
   if (c.id === 'rd' || c.id === 'wb') {
     const [o, ov, idO, idOv, tn, tnv, pre] = c.id === 'rd' ? ['o', 'ov', 't_memrd', 't_memrdv', 'mem_rd', 'mem_rd_v', 'mr'] : ['o', 'ov', 't_memwr', 't_memwrv', 'mem_wr', 'mem_wr_v', 'mw']
@@ -83,8 +83,8 @@ for (const c of CH) {
     R_(o, yo, 'out', false); R_(ov, yov, 'out', true); tp(tn, TX, yo, 'out'); tp(tnv, TX, yov, 'out', true)
     Wm(idO, `${c.blk}.${o}`, 'top.' + tn, yo, { labelAt: [(blkR + TX) / 2, yo - 5, 'middle'] }); Wm(idOv, `${c.blk}.${ov}`, 'top.' + tnv, yov, { labelAt: [(blkR + TX) / 2, yov - 5, 'middle'] })
     // RR pointer register
-    const rx = blkR + 54, ry = RY(2, 0) - 18
-    S.inst('rp_' + c.blk, 'register', 'register', rx, ry, 90, 76, ['RR pointer'], { size: 13, ty: ry + 54 })
+    const rx = blkR + 50, ry = RY(2, 0) - 18
+    S.inst('rp_' + c.blk, 'register', 'register', rx, ry, 100, 76, ['RR pointer'], { size: 13, ty: ry + 63 })
     ;[['nptr', 0, 'out', 'd', 'in', pre + 'n'], ['fire', 1, 'out', 'en', 'in', pre + 'e'], ['ptr', 2, 'in', 'q', 'out', pre + 'p']].forEach(([a, i, d1, b, d2, nid]) => {
       const y = RY(2, 0) + 16 * i - 4
       S.port(`${c.blk}.${a}`, blkR, y, 'R', d1, false, { ctl: true }); S.port(`rp_${c.blk}.${b}`, rx, y, 'L', d2, false, { ctl: true })
@@ -108,8 +108,8 @@ for (const c of CH) {
   }
 }
 title(S, 'L2C2 sheet 2/2: memory side, per channel (Bank k appears once in each channel panel)', 'Bank k faces terminal k, so each per-bank net is one straight wire. Terminals: i data, e/v valid, g grant, o data out, fv fill valid, f fill queue full. Other sheets: front.svg, bank.svg.')
-const LH = legend(S, 650, 750, 640, { roles: ['payload', 'valid', 'back'], ifaces: ['rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['rr', 'demux'], compact: true })
+const LH = legend(S, 650, 742, 640, { roles: ['payload', 'valid', 'back'], ifaces: ['rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['rr', 'demux'], compact: true })
 markNotation(S)
-S.H = 750 + LH + 10
+S.H = 742 + LH + 10
 save(S, dir, 'mem')
 console.log('drawn', done.size)
