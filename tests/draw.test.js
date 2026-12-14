@@ -163,13 +163,14 @@ test('multi-sheet module: two sheets, union coverage, one stacked preview; a mis
   assert.ok(r3.errors.some((e) => e.kind === 'coverage' && /n_out/.test(e.msg)))
 })
 
+// l2c-mem.original.svg = the drawing the spec was ported from (commit 05e1829), pinned because the live sheet keeps evolving
 test('port of the mem sheet of l2c-v2-r4: spec renders; checker errors are the original ones (coverage of other sheets aside)', () => {
   const spec = JSON.parse(readFileSync('tests/fixtures/l2c-mem.drawing.json', 'utf8'))
   const out = join(tmp(), 'cand')
   const r = drawApply('examples/l2c-v2-r4', spec, out)
   assert.equal(r.status, 'RENDERED')
   assert.equal(r.checkers.render, 0)
-  const sv = spawnSync(process.execPath, ['scripts/check-direct-svg.mjs', 'examples/l2c-v2-r4/direct/mem.svg', 'examples/l2c-v2-r4/circuit.json', 'L2C2'], { encoding: 'utf8' })
+  const sv = spawnSync(process.execPath, ['scripts/check-direct-svg.mjs', 'tests/fixtures/l2c-mem.original.svg', 'examples/l2c-v2-r4/circuit.json', 'L2C2'], { encoding: 'utf8' })
   const orig = new Set(sv.stdout.split('\n').filter((l) => /^ {2}\S/.test(l)).map((l) => l.trim()))
   const geo = (m) => !/neither drawn|missing net|coverage/.test(m)
   const mine = r.errors.filter((e) => e.src === 'check-direct-svg' && geo(e.msg)).map((e) => e.msg)
@@ -179,7 +180,7 @@ test('port of the mem sheet of l2c-v2-r4: spec renders; checker errors are the o
   assert.ok(mine.every((m) => /^pin b\d\.\w+ (lies outside its box|is not near the box edge)$/.test(m) || /ambiguous attribution/.test(m)), mine.filter((m) => !/^pin b/.test(m)).join('|'))
   assert.ok(!mine.some((m) => /outline/.test(m)), 'mux/demux outline polygon present (the original drawing lacks it)')
   assert.equal(r.errors.filter((e) => e.src === 'check-direct-bundles' && !/^coverage/.test(e.msg)).length, 0)
-  const svg = readFileSync(join(out, 'sheets/mem.svg'), 'utf8'), osvg = readFileSync('examples/l2c-v2-r4/direct/mem.svg', 'utf8')
+  const svg = readFileSync(join(out, 'sheets/mem.svg'), 'utf8'), osvg = readFileSync('tests/fixtures/l2c-mem.original.svg', 'utf8')
   const cnt = (s, re) => (s.match(re) ?? []).length
   assert.equal(cnt(svg, /<g data-net=/g), cnt(osvg, /<g data-net=/g))
   assert.equal(cnt(svg, /<g data-inst=/g), cnt(osvg, /<g data-inst=/g))
