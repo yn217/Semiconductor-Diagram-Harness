@@ -42,3 +42,14 @@ test('auto paths: no clean simple path is reported, not drawn diagonally by the 
   const r = drawApply(XB, pair([30, 120, 60, 250]), tmp()) // sink block left of the source: pins face away
   assert.ok(r.errors.some((e) => /no clean simple path/.test(e.msg)))
 })
+
+test('boundary names sit outside the line end; clipped text and the page budget are reported; labels pass the checker', () => {
+  const sp = base({ blocks: [{ id: 'dm0', rect: [200, 60, 120, 200] }], pinlists: [{ id: 'bd', side: 'L', at: [5, 100], pitch: 40, ports: ['top.m0_aw', 'top.m0_w'], align: ['dm0'] }, { id: 'dl', block: 'dm0', side: 'L', ports: ['aw', 'w'] }], wires: [{ net: 'm0_aw' }, { net: 'm0_w' }] })
+  sp.sheets[0].size = [1500, 900]
+  const out = tmp(), r = drawApply(XB, sp, out)
+  assert.ok(r.warnings.some((w) => /clipped by the sheet/.test(w.msg)))
+  assert.ok(r.warnings.some((w) => /page budget/.test(w.msg)))
+  const t = readFileSync(join(out, 'sheets', 's.svg'), 'utf8').match(/<text x="([^"]+)"[^>]*text-anchor="end"[^>]*class="plab">m0_aw/)
+  assert.ok(t && +t[1] < 5) // left of the pin at x=5, wire runs right
+  assert.ok(!r.errors.some((e) => /label|non-orthogonal/.test(e.msg)), r.errors.map((e) => e.msg).join('|'))
+})

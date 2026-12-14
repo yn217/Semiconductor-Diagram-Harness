@@ -126,6 +126,7 @@ export function drawApply(circuitDir, spec, outDir, opt = {}) {
   result.errors = list // full list kept in draw-result.json; the tool reply shows a compact head
   result.sheets = expanded.sheets.map((s, i) => ({ id: s.id, svg: files[i], blocks: s.blocks?.length ?? 0, wires: Object.keys(sheets[i].geom.wires).length }))
   result.summary = specSummary(spec)
+  result.warnings = sheets.flatMap((r, i) => (r.warnings ?? []).map((q) => ({ sheet: expanded.sheets[i].id, ...q })))
   result.reports = sheets.flatMap((r, i) => (r.reports ?? []).map((q) => ({ sheet: expanded.sheets[i].id, ...q })))
   return done()
 }

@@ -6,11 +6,19 @@ import { symbolSvg, symbolIssues, COLORS, FONT, esc } from './symbols.js'
 import { expandRep } from './spec.js'
 import { expandPinlists, makeRouter, elbow, shareTrunk, SIDE_V } from './ops.js'
 
+export const PAGE_BUDGET = [1346, 925]
 const f = (n) => Number(Number(n).toFixed(1))
 const pt = (p) => p.slice(0, 2).map(f).join(',')
 export const epKey = (e) => (e.instance_id || 'top') + '.' + e.port_id
 const dedupe = (pts) => pts.filter((p, i) => !i || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1])
 
+const isWide = (ch) => /[\u3000-\u9fff\uff00-\uffef]/.test(ch)
+export function estBox(x, y, s, fs, anchor = 'start', weight = 'normal') {
+  let w = 0; for (const ch of String(s)) w += (isWide(ch) ? 1 : 0.6) * fs
+  if (weight === 'bold') w *= 1.08
+  const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
+  return { x0, x1: x0 + w, y0: y - 0.8 * fs, y1: y + 0.25 * fs }
+}
 export function irIndex(mod) {
   const nets = Object.fromEntries(mod.nets.map((n) => [n.id, n]))
   const insts = Object.fromEntries(mod.instances.map((i) => [i.id, i]))
@@ -28,10 +36,11 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   const issue = (kind, ids, msg, extra = {}) => issues.push({ kind, ids, msg, sheet: sheet.id, ...extra })
   const [W, H] = sheet.size ?? [1600, 1000]
   const styles = spec.styles ?? {}
-  const under = [], body = [], wiresSvg = [], markers = new Set()
+  const under = [], body = [], wiresSvg = [], markers = new Set(), tboxes = [], warnings = [], blockTitles = new Set()
   const blocks = {}, pins = {}, wires = {}
   const text = (x, y, s, o = {}) => {
     const { size = 13, anchor = 'middle', weight = 'normal', fill = COLORS.text, rot = 0, cls = '' } = o
+    if (!rot) tboxes.push({ ...estBox(x, y, s, Math.max(12, size), anchor, weight), name: s, cls })
     const tr = rot ? ` transform="rotate(${rot} ${f(x)} ${f(y)})"` : ''
     return `<text x="${f(x)}" y="${f(y)}" font-size="${Math.max(12, size)}" text-anchor="${anchor}" font-weight="${weight}" fill="${fill}"${tr}${cls ? ` class="${cls}"` : ''}>${esc(s)}</text>`
   }
@@ -63,6 +72,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     const [x, y, w, h] = b.rect
     body.push(symbolSvg({ symbol, x, y, w, h, fill: b.fill ?? (symbol === 'module' ? COLORS.bank : COLORS.fill), dataInst: inst }))
     const lines = b.text ?? [], lh = 17
+    for (const l of lines) blockTitles.add(l)
     if (lines.length) {
       const at = b.text_at ?? [x + w / 2, y + h / 2, 'middle']
       const top = at[1] - ((lines.length - 1) * lh) / 2 + 5
@@ -104,7 +114,11 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     if (p.label === false) continue
     const lab = p.label ?? key.slice(key.indexOf('.') + 1), size = p.size ?? 12, inside = p.inside !== false
     if (p.label_at) { body.push(text(p.label_at[0], p.label_at[1], lab, { size, anchor: p.label_at[2] ?? 'start', fill: '#333', cls: 'plab' })); continue }
-    if (p.at) { body.push(text(pos.x + 12, pos.y + 4, lab, { size: 13, weight: 'bold', anchor: 'start', cls: 'plab' })); continue }
+    if (p.at) { // boundary name: outside the line end (opposite to where the wire lies)
+      const o = -1, nw = pos.nw, sz = p.size ?? 13
+      const tx = nw[0] ? pos.x + o * nw[0] * 8 : pos.x, ty = nw[1] ? pos.y + o * nw[1] * (nw[1] > 0 ? 8 : 14) + (nw[1] > 0 ? 0 : 0) : pos.y + 4
+      body.push(text(tx, ty, lab, { size: sz, weight: 'bold', anchor: nw[0] > 0 ? 'end' : nw[0] < 0 ? 'start' : 'middle', cls: 'plab' })); continue
+    }
     const s = pos.side
     if (s === 'L') body.push(text(pos.x + (inside ? 7 : -7), pos.y + 4, lab, { size, anchor: inside ? 'start' : 'end', fill: '#333', cls: 'plab' }))
     else if (s === 'R') body.push(text(pos.x + (inside ? -7 : 7), pos.y + 4, lab, { size, anchor: inside ? 'end' : 'start', fill: '#333', cls: 'plab' }))
@@ -123,7 +137,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   const router = makeRouter({ boxes: Object.values(blocks).map((b) => ({ id: b.id, inst: b.inst, x: b.rect[0], y: b.rect[1], w: b.rect[2], h: b.rect[3] })), pinPositions: () => Object.entries(pins).map(([k, p]) => ({ x: p.x, y: p.y, nets: pinNets[k] ?? [] })) })
   const pinNets = {}
   for (const n of IR.mod.nets) for (const e of [n.source, ...n.sinks]) (pinNets[epKey(e)] ??= []).push(n.id)
-  const autoWires = [], autoTrack = new Map(), autoStats = {}
+  const pendingLabels = [], autoWires = [], autoTrack = new Map(), autoStats = {}
   for (const [net, w] of wireSpecs) {
     const r = IR.nets[net], sp = r && pins[epKey(r.source)]
     const mis = !w.via && !w.routes && sp && (w.sinks ?? r.sinks.map(epKey)).some((k) => pins[k] && Math.abs(pins[k].x - sp.x) > 0.5 && Math.abs(pins[k].y - sp.y) > 0.5)
@@ -217,8 +231,9 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
       if (n >= 1) { const q = a[n - 1]; if (!(q[0] === s.x && q[1] === s.y)) { const key = q.join(','); if (!g.includes(`cx="${f(q[0])}" cy="${f(q[1])}"`)) g += `<circle class="junction" data-net="${esc(net)}" cx="${f(q[0])}" cy="${f(q[1])}" r="3.4" fill="${col}"/>`; void key } }
     }
     if (paths[0] && paths[0].length >= 2) {
-      const lp = w.label_at ?? labelPoint(paths[0])
-      g += `<text class="wlabel" x="${f(lp[0])}" y="${f(lp[1])}" font-size="12" fill="${col}" text-anchor="${lp[2] || 'middle'}" paint-order="stroke" stroke="#fff" stroke-width="3">${width}</text>`
+      const lp = w.label_at ?? null, ph = '@@WL' + pendingLabels.length + '@@'
+      if (!lp) pendingLabels.push({ net, ph, paths: paths.slice(), width, col, ctl, own: new Set([net]) })
+      g += lp ? `<text class="wlabel" x="${f(lp[0])}" y="${f(lp[1])}" font-size="12" fill="${col}" text-anchor="${lp[2] || 'middle'}" paint-order="stroke" stroke="#fff" stroke-width="3">${width}</text>` : ph
     }
     wiresSvg.push(g + '</g>')
   }
@@ -300,8 +315,41 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   }
   for (const o of expandRep(sheet.omitted)) body.push(`<g class="omitted" data-items="${esc((o.items ?? []).join(','))}" data-reason="${esc(o.reason ?? '')}"/>`)
 
+  // ---- width labels: sit ON their own wire (white halo), at a spot clear of every other wire, text and frame
+  const frames = Object.values(blocks).map((b) => ({ x0: b.rect[0], y0: b.rect[1], x1: b.rect[0] + b.rect[2], y1: b.rect[1] + b.rect[3] }))
+  const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
+  const shr = (b, d) => ({ x0: b.x0 + d, x1: b.x1 - d, y0: b.y0 + d, y1: b.y1 - d })
+  const segDist = (bx, sg) => { const q = { x0: Math.min(sg.a[0], sg.b[0]) - 0.5, x1: Math.max(sg.a[0], sg.b[0]) + 0.5, y0: Math.min(sg.a[1], sg.b[1]) - 0.5, y1: Math.max(sg.a[1], sg.b[1]) + 0.5 }; return Math.hypot(Math.max(q.x0 - bx.x1, 0, bx.x0 - q.x1), Math.max(q.y0 - bx.y1, 0, bx.y0 - q.y1)) }
+  let wsvg = wiresSvg.join('')
+  for (const L of pendingLabels) {
+    const cands = []
+    for (const pts of L.paths.slice(0, 1)) for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1], len = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]), h = Math.abs(a[1] - b[1]) < 0.5
+      for (const t of [0.5, 0.35, 0.65, 0.25, 0.75, 0.15, 0.85]) if (len >= 30) cands.push({ len: len * (h ? 1 : 0.5), x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, rank: t })
+    }
+    cands.sort((p, q) => q.len - p.len || Math.abs(p.rank - 0.5) - Math.abs(q.rank - 0.5))
+    let pick = null
+    for (const c of cands) {
+      const bx = estBox(c.x, c.y + 3.3, String(L.width), 12, 'middle')
+      if (frames.some((fr) => hit(bx, fr))) continue
+      if (tboxes.some((t) => hit(shr(bx, 1), shr(t, 1)))) continue
+      if (router.segs.some((sg) => sg.net !== L.net && segDist(bx, sg) < 6.5)) continue
+      pick = [c.x, c.y + 3.3]; break
+    }
+    if (!pick) { const lp = labelPoint(L.paths[0]); pick = [lp[0], lp[1]]; reports.push({ kind: 'label_unplaced', net: L.net }) }
+    const bx = estBox(pick[0], pick[1], String(L.width), 12, 'middle'); tboxes.push({ ...bx, name: String(L.width), cls: 'wlabel' })
+    wsvg = wsvg.replace(L.ph, `<text class="wlabel" x="${f(pick[0])}" y="${f(pick[1])}" font-size="12" fill="${L.col}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${L.width}</text>`)
+  }
+  // ---- page: content clipped by the sheet, text below the readable size, page budget (A4 landscape, text >= 7 pt)
+  const clipped = tboxes.filter((t) => t.x0 < 0 || t.y0 < 0 || t.x1 > W || t.y1 > H)
+  for (const t of clipped.slice(0, 6)) warnings.push({ kind: 'page', msg: `text "${String(t.name).slice(0, 24)}" is clipped by the sheet (${Math.round(t.x0)}..${Math.round(t.x1)}, ${Math.round(t.y0)}..${Math.round(t.y1)} of ${W}x${H}); move it or its pin inward`, level: 'pins' })
+  const clipSeg = router.segs.filter((sg) => [sg.a, sg.b].some((p) => p[0] < 0 || p[1] < 0 || p[0] > W || p[1] > H))
+  if (clipSeg.length) warnings.push({ kind: 'page', msg: `${clipSeg.length} wire segment(s) leave the sheet (e.g. ${clipSeg[0].net})`, level: 'wire' })
+  for (const b of Object.values(blocks)) if (b.rect[0] < 0 || b.rect[1] < 0 || b.rect[0] + b.rect[2] > W || b.rect[1] + b.rect[3] > H) warnings.push({ kind: 'page', msg: `block ${b.id} leaves the sheet`, level: 'blocks' })
+  if (W > PAGE_BUDGET[0] || H > PAGE_BUDGET[1]) warnings.push({ kind: 'page', msg: `sheet ${W}x${H} exceeds the page budget ${PAGE_BUDGET[0]}x${PAGE_BUDGET[1]} (A4 landscape, all text >= 7 pt at 12 unit text); shrink the drawing or split sheets`, level: 'blocks' })
+  for (const t of tboxes) if (t.cls === 'plab') { const ti = tboxes.find((u) => u.cls === '' && u.bold !== false && hit(shr(t, 1), shr(u, 1)) && u.name !== t.name && blockTitles.has(u.name)); if (ti) reports.push({ kind: 'title_over_pin_names', title: ti.name, pin: t.name }) }
   if (Object.keys(autoStats).length) reports.push({ kind: 'auto_paths', ...autoStats })
-  return { under: under.join(''), body: body.join(''), wires: wiresSvg.join(''), markers, W, H, issues, reports, geom: { blocks, pins, wires } }
+  return { under: under.join(''), body: body.join(''), wires: wsvg, warnings, markers, W, H, issues, reports, geom: { blocks, pins, wires } }
 }
 
 function acceptedPorts(IR, key) {
