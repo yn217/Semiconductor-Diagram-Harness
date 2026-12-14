@@ -8,7 +8,7 @@ const dir = fileURLToPath(new URL('.', import.meta.url))
 const ir = loadIR(dir + '../circuit.json', 'Bank2')
 const net = {}; for (const n of ir.nets) net[n.id] = n
 const inst = Object.fromEntries(ir.instances.map(i => [i.id, i]))
-const plan = PLANS[process.env.PLAN || 'A']
+const plan = PLANS[process.env.PLAN || 'B2']
 const S = new Scene(plan.W, plan.H)
 const key = e => (e.instance_id || 'top') + '.' + e.port_id
 const pdir = (id, p) => inst[id].ports.find(q => q.id === p).direction
