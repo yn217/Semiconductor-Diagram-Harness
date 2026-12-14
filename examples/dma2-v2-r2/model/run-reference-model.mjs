@@ -40,8 +40,10 @@ while ((pending.length || awQueue.length) && cycle < 32) {
   // W may start only from an entry accepted on an earlier cycle. This avoids
   // modelling same-cycle empty-FIFO bypass behavior that the fixture does not specify.
   const head = awQueue[0]
+  let wChannel = null
   if (head && head.accepted_cycle < cycle) {
     const channel = head.channel
+    wChannel = channel
     const last = activeBeat === head.beats - 1
     signals.push(`w_ch${channel}`, 'w_master', 'w_select')
     instances.push('write_mux', 'order_queue')
@@ -53,17 +55,17 @@ while ((pending.length || awQueue.length) && cycle < 32) {
     } else activeBeat++
   }
 
-  if (grant !== null || head) {
+  if (grant !== null || wChannel !== null) {
     const currentHead = awQueue[0]?.channel ?? null
     resource_states.push({ instance: 'order_queue', values: { occupancy: awQueue.length, head_channel: currentHead } })
-    if (currentHead !== null) resource_states.push({ instance: 'write_mux', values: { selected_channel: `ch${currentHead}` } })
+    if (wChannel !== null) resource_states.push({ instance: 'write_mux', values: { selected_channel: `ch${wChannel}` } })
     const id = `cycle_${cycle}`
     events.push({
-      id, time: cycle, kind: grant !== null && head ? 'aw_and_w' : grant !== null ? 'aw_grant' : 'w_transfer',
+      id, time: cycle, kind: grant !== null && wChannel !== null ? 'aw_and_w' : grant !== null ? 'aw_grant' : 'w_transfer',
       instances: [...new Set(instances)], signals: [...new Set(signals)],
       resource_states,
       ...(events.length ? { predecessors: [events.at(-1).id] } : {}),
-      label: grant !== null && head ? `AW ch${grant} granted; W ch${head.channel} beat` : grant !== null ? `AW ch${grant} granted` : `W ch${head.channel} beat`,
+      label: grant !== null && wChannel !== null ? `AW ch${grant} granted; W ch${wChannel} beat` : grant !== null ? `AW ch${grant} granted` : `W ch${wChannel} beat`,
     })
   }
   cycle++

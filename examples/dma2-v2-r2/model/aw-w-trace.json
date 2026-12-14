@@ -11,7 +11,7 @@
     {
       "id": "cycle_0",
       "time": 0,
-      "kind": "aw_and_w",
+      "kind": "aw_grant",
       "instances": [
         "arbitration",
         "order_queue"
@@ -34,15 +34,9 @@
             "occupancy": 1,
             "head_channel": 0
           }
-        },
-        {
-          "instance": "write_mux",
-          "values": {
-            "selected_channel": "ch0"
-          }
         }
       ],
-      "label": "AW ch0 granted; W ch0 beat"
+      "label": "AW ch0 granted"
     },
     {
       "id": "cycle_1",
@@ -112,7 +106,7 @@
         {
           "instance": "write_mux",
           "values": {
-            "selected_channel": "ch1"
+            "selected_channel": "ch0"
           }
         }
       ],
@@ -174,6 +168,12 @@
           "values": {
             "occupancy": 0,
             "head_channel": null
+          }
+        },
+        {
+          "instance": "write_mux",
+          "values": {
+            "selected_channel": "ch1"
           }
         }
       ],
