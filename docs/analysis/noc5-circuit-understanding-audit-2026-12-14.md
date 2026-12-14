@@ -106,6 +106,14 @@ PR #15の`understanding.md`は「r2節がr1本文より優先」と明記する�
 
 従って、今回の実行証拠が示すのは「上位構造の部分理解は見られるが、意味・状態・サイクル理解が独立承認され、Diagram Intent/Viewへ確実に渡った証拠はない」という点である。保存PNGの出自は特定できたが、run1/run2は候補図も画像レビューも0件であり、この図の生成に使われたAI conceptと画像との因果関係は切り分け不能。NoC5 RTLもリポジトリで見つからず、Cycleの主張は仮想仕様/reference modelの範囲を越えて認定しない。
 
+### Understanding → Concept → Plan の実行証跡
+
+PR #15 run2 の保存`state.json`では、順に`read_circuit`、`read_understanding`、`analyze`、`measure`、`write_concept`がすべて`CONCEPT`状態で実行され、その後`plan_patch`が`PLAN`へ遷移している。`harness/agent/tools.js`の`read_understanding`はMarkdownをそのまま返し、`write_concept`は自由文を`concept-N.md`へ保存するだけである。`harness/agent/task.js`の状態遷移は`CONCEPT -> PLAN`を許し、独立した`UNDERSTAND`/`VERIFY_CIRCUIT`状態、review verdict、承認済み理解hashを要求しない。これは理解資料を「読んだ」記録であって、理解の独立承認を実行時に強制した証拠ではない。
+
+一方、run2のConceptはN/E/S/W/Lの5反復行と共有`coord`/`va`/`sa`/`xbar` hubを認識し、`concept-1.md`と2つのPlanのintentはその方針を引き継いでいる。これは回路の上位構造がPlan意図へ反映された具体的証拠である。ただしNet単位の依存、Select/GrantとFlitのSA→ST時相、Credit条件をPlan制約へ対応付けた証拠はない。
+
+実行失敗は回路意味の拒否ではなく、描画前のPlan契約・幾何制約である。`cand-1`は外部portを複数の`boundary_rxvN`等に分けて指定し、`plan-result.json`で未知Instance IDとして拒否された。`cand-2`は実在する統合boundary IDへ修正したが、`g_xbar`枠と`coord`/`va`/`sa`資源および`g_alloc`枠の重複で拒否された。`harness/planapi.js`の該当検査はInstance IDの存在とGroup frame重複を検出するが、Circuit理解claimと各配置/Group判断の対応を検証しない。したがって今回の因果判定は、**部分的な構造理解とConcept→Planの自由文引継ぎは確認、意味理解の承認は未実装、Planの構造化・Executor実行は失敗**である。これは添付PNGを生んだrunの特定ではなく、保存済み別runの工程評価である。
+
 ## 根本原因の評価
 
 - **回路知識がない:** 現時点では断定できない。understanding.mdは相当詳細だが自己生成物であり、審査済み理解証拠ではない。
