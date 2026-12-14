@@ -1,12 +1,14 @@
-// Operation overlays for the direct drawing-spec renderer. This decorates the
-// saved SVG paths by Circuit IR Net ID; it never moves pins or edits the spec.
+// Operation overlays for direct drawings. This decorates saved Net paths and
+// can temporarily route selected hidden control Nets from frozen boxes/pins.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { Resvg } from '@resvg/resvg-js'
-import { check, hash, json, validate } from './model.js'
+import { check, hash, json, project, validate } from './model.js'
+import { routeControlOverlay } from './layout.js'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
+const projected = (module) => project({ ...module, groups: module.groups ?? [] })
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const png = (svg) => new Resvg(svg, { fitTo: { mode: 'zoom', value: 1 }, font: { defaultFontFamily: 'Meiryo' } }).render().asPng()
@@ -31,6 +33,65 @@ function activeInstance(svg, instanceId) {
   return match ? match.slice(1).map(Number) : null
 }
 
+function directGeometry(svg, module) {
+  const node_rects = {}, portPoints = {}
+  for (const m of svg.matchAll(/<g\b([^>]*\bdata-inst="([^"]+)"[^>]*)>/g)) {
+    const bbox = m[1].match(/\bdata-bbox="(-?[\d.]+),(-?[\d.]+),([\d.]+),([\d.]+)"/)
+    if (bbox) node_rects[m[2]] = { x: Number(bbox[1]), y: Number(bbox[2]), w: Number(bbox[3]), h: Number(bbox[4]) }
+  }
+  for (const m of svg.matchAll(/<circle\b([^>]*\bdata-port="([^"]+)"[^>]*)\/>/g)) {
+    const x = m[1].match(/\bcx="(-?[\d.]+)"/), y = m[1].match(/\bcy="(-?[\d.]+)"/)
+    if (x && y) portPoints[m[2]] = [Number(x[1]), Number(y[1])]
+  }
+  const centers = Object.fromEntries(Object.entries(node_rects).map(([id, r]) => [id, [r.x + r.w / 2, r.y + r.h / 2]]))
+  const pins = {}
+  for (const [id, [px, py]] of Object.entries(portPoints)) {
+    const dot = id.indexOf('.')
+    if (dot < 1) continue
+    const inst = id.slice(0, dot), rect = node_rects[inst]
+    if (!rect) continue
+    const dist = { left: Math.abs(px - rect.x), right: Math.abs(px - rect.x - rect.w), top: Math.abs(py - rect.y), bottom: Math.abs(py - rect.y - rect.h) }
+    const side = Object.keys(dist).sort((a, b) => dist[a] - dist[b])[0]
+    check(dist[side] <= 2, `direct overlay pin ${id} is not on its saved instance edge`)
+    const offset = side === 'left' || side === 'right' ? py - rect.y - rect.h / 2 : px - rect.x - rect.w / 2
+    pins[id] = { side, offset }
+  }
+  return { layout: { node_rects, heading_rects: {}, routes: [] }, plan: { centers, pins }, portPoints }
+}
+
+function routedControlElements(routes) {
+  const out = []
+  for (const route of routes) {
+    const points = route.points.map((p) => p.map((v) => Number(v.toFixed(1))))
+    if (points.length < 2) continue
+    const pointList = points.map((p) => p.join(',')).join(' ')
+    const [x, y] = points.at(-1), [px, py] = points.at(-2)
+    const dx = Math.sign(x - px), dy = Math.sign(y - py), size = 8, wing = 3.5
+    const b1 = [x - dx * size - dy * wing, y - dy * size + dx * wing]
+    const b2 = [x - dx * size + dy * wing, y - dy * size - dx * wing]
+    out.push(`<g data-net="${esc(route.net_id)}" data-kind="control"><polyline class="op-active" data-control="true" data-net="${esc(route.net_id)}" points="${pointList}" fill="none" stroke="#c54b09" stroke-width="2.6" stroke-dasharray="7 5" stroke-linejoin="round"/><polygon class="op-active-arrow" data-net="${esc(route.net_id)}" points="${[ [x, y], b1, b2 ].map((p) => p.join(',')).join(' ')}" fill="#c54b09"/></g>`)
+  }
+  return out
+}
+
+function routeHiddenControls(svg, circuit, moduleId, missingNetIds) {
+  if (!missingNetIds.length) return []
+  const module = circuit.modules.find((m) => m.id === moduleId)
+  check(module, 'Operation IR module missing from saved direct drawing: ' + moduleId)
+  const top = projected(module), geometry = directGeometry(svg, module)
+  const endpointPins = (net) => [net.source, ...net.sinks].filter((e) => e.instance_id && !e.instance_id.startsWith('boundary_')).map((e) => `${e.instance_id}.${e.port_id}`)
+  const requested = missingNetIds.filter((id) => {
+    const n = top.nets.find((x) => x.id === id)
+    check(n && ['control', 'clock', 'reset'].includes(n.kind), `cannot synthesize missing non-control Net ${id} from a direct SVG`)
+    return endpointPins(n).every((p) => geometry.portPoints[p])
+  })
+  const unresolved = missingNetIds.filter((id) => !requested.includes(id))
+  check(!unresolved.length, 'saved direct geometry has no coordinates for hidden control Net endpoint(s): ' + unresolved.join(', '))
+  const missingBoxes = [...new Set(requested.flatMap((id) => endpointPins(top.nets.find((n) => n.id === id)).map((p) => p.slice(0, p.indexOf('.')))).filter((id) => !geometry.layout.node_rects[id]))]
+  check(!missingBoxes.length, 'saved direct geometry has no instance boxes for hidden control endpoint(s): ' + missingBoxes.join(', '))
+  return routeControlOverlay(top, geometry.layout, geometry.plan, requested)
+}
+
 function content(svg) {
   const match = svg.match(/^<svg\b[^>]*>([\s\S]*)<\/svg>\s*$/)
   check(match, 'invalid saved direct SVG')
@@ -50,6 +111,26 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   check(eventId === null || selectedIndex >= 0, 'unknown Operation IR event ' + eventId)
   const events = eventId === null ? op.events : [op.events[selectedIndex]]
   const netIds = [...new Set(events.flatMap((e) => [...e.net_refs, ...e.control_net_refs]))]
+  const missingControlIds = [...new Set(events.flatMap((e) => e.control_net_refs))].filter((id) => !result.sheets.some((saved) => activeNets(readFileSync(saved.svg, 'utf8'), id).length))
+  let routedControls = []
+  if (missingControlIds.length) {
+    const controlModule = circuit.modules.find((m) => m.id === op.module_id)
+    check(controlModule, 'Operation IR module missing from saved direct drawing: ' + op.module_id)
+    const unresolved = new Set(missingControlIds)
+    for (const saved of result.sheets) {
+      const source = readFileSync(saved.svg, 'utf8')
+      const geometry = directGeometry(source, controlModule)
+      const routable = [...unresolved].filter((id) => {
+        const n = projected(controlModule).nets.find((x) => x.id === id)
+        return n && [n.source, ...n.sinks].filter((e) => e.instance_id && !e.instance_id.startsWith('boundary_')).every((e) => geometry.portPoints[`${e.instance_id}.${e.port_id}`])
+      })
+      if (!routable.length) continue
+      const routes = routeHiddenControls(source, circuit, op.module_id, routable)
+      routedControls.push(...routes.map((route) => ({ ...route, sheet_id: saved.id })))
+      routes.forEach((route) => unresolved.delete(route.net_id))
+    }
+    check(!unresolved.size, 'saved direct sheets have no coordinates for hidden control Net endpoint(s): ' + [...unresolved].join(', '))
+  }
   const instanceIds = [...new Set(events.flatMap((e) => [...e.instance_refs, ...(e.resource_states ?? []).map((r) => r.instance_ref)]))]
   const captionSheetId = result.sheets.find((saved) => {
     const svg = readFileSync(saved.svg, 'utf8')
@@ -65,6 +146,9 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
       if (paths.length) found.add(net)
       routes += paths.join('')
     }
+    const pageControls = routedControls.filter((route) => route.sheet_id === saved.id && netIds.includes(route.net_id))
+    routes += routedControlElements(pageControls).join('')
+    for (const route of pageControls) found.add(route.net_id)
     const activeBlocks = instanceIds.flatMap((id) => {
       const box = activeInstance(baseSvg, id)
       if (!box) return []
@@ -148,6 +232,8 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
     base_sheet_hashes: baseSheetHashes, overlay_hash: hash(overlaySvg),
     ...(eventId !== null ? { selected_event_id: eventId } : {}),
     ...(op.provenance ? { provenance: op.provenance } : {}),
+    temporary_control_routes: [...new Set(routedControls.map((route) => route.net_id))],
+    temporary_control_route_count: routedControls.length,
     geometry_modified: false, placement_recomputed: false, routing_recomputed: false,
   }), { flag: 'wx' })
   return 'PASS'

@@ -90,3 +90,43 @@ test('Agent Core adopts an externally rendered SVG and overlays Operation IR wit
   assert.match(readFileSync(join(overlayDir, 'overlay.svg'), 'utf8'), /data-net="n_q"/)
   assert.equal(JSON.parse(readFileSync(join(overlayDir, 'manifest.json'), 'utf8')).geometry_modified, false)
 })
+
+test('direct SVG Operation Overlay temporarily routes an omitted control Net from frozen ports', () => {
+  const input = mkdtempSync(join(tmpdir(), 'direct-hidden-control-'))
+  cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
+  writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'tiny-control-model', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
+    { id: 'mux-select', time: 1, kind: 'selection', instances: ['mux'], signals: ['select'], states: { selected_input: 0 } },
+  ] }))
+  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { mux: 'm' }, nets: { select: 'c_sel' }, ports: {} }))
+  const spec = fixture('spec-1sheet.json')
+  spec.candidate_id = 'tiny-hidden-control'
+  spec.sheets[0].wires = spec.sheets[0].wires.filter((wire) => wire.net !== 'c_sel')
+  spec.sheets[0].omitted = [{ id: 'base-control-hidden', items: ['c_sel', 'pin:m.sel'], reason: 'display only when selected by an Operation IR event' }]
+  const rendered = drawApply(input, spec, join(input, 'source'))
+  assert.equal(rendered.checkers['check-direct-svg'], 0, JSON.stringify(rendered.errors))
+  const turns = [
+    { tool_calls: [call('read_circuit', { module: 'T' })] },
+    { tool_calls: [call('write_concept', { text: 'Keep the control wire omitted in the base and show it only in the selected operation event.' })] },
+    { tool_calls: [call('adopt_direct_svg', { svg: 'source/sheets/main.svg', png: 'source/sheets/main.png', id: 'control-base', module: 'T' })] },
+    { tool_calls: [call('validate')] },
+    { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'control-overlay', event_id: 'mux-select' })] },
+    { tool_calls: [call('finish', { summary: 'Temporarily routed hidden control Net over frozen geometry' })] },
+  ]
+  const out = join(mkdtempSync(join(tmpdir(), 'direct-hidden-control-run-')), 'run')
+  const result = runAgent(input, out, { model: fixtureModel(turns), reviewerModel: approve, method: 'direct', maxSteps: 6 })
+  const step = result.steps.find((s) => s.tool === 'operation_overlay')
+  assert.equal(step?.tool_status, 'OK', JSON.stringify(step))
+  const candidate = result.candidates[0].dir
+  const baseSvg = readFileSync(join(candidate, 'sheets/base.svg'), 'utf8')
+  assert.doesNotMatch(baseSvg, /data-net="c_sel"/)
+  const overlayDir = join(candidate, 'operation-overlays/control-overlay-mux-select')
+  const overlaySvg = readFileSync(join(overlayDir, 'overlay.svg'), 'utf8')
+  assert.match(overlaySvg, /data-net="c_sel" data-kind="control"/)
+  assert.match(overlaySvg, /data-control="true"[^>]*points=/)
+  assert.match(overlaySvg, /stroke-dasharray="7 5"/)
+  assert.equal(readFileSync(join(candidate, 'sheets/base.svg'), 'utf8'), baseSvg)
+  const manifest = JSON.parse(readFileSync(join(overlayDir, 'manifest.json'), 'utf8'))
+  assert.deepEqual(manifest.temporary_control_routes, ['c_sel'])
+  assert.equal(manifest.temporary_control_route_count, 1)
+  assert.equal(manifest.geometry_modified, false)
+})
