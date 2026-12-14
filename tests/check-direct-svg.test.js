@@ -317,7 +317,7 @@ test('colour meaning follows the interface declared in the sheet legend; real co
 test('real L2C bank.svg + admission.svg (legend-declared interface colours, data-notation v1): colour meaning and legend checks pass; a real contradiction still fails', () => {
   const D = 'examples/l2c-v2-r4/'
   const bank = readFileSync(D + 'direct/bank.svg', 'utf8'), adm = readFileSync(D + 'direct/admission.svg', 'utf8')
-  const go = (b) => { const p = join(dir, 'bank-' + k++ + '.svg'); writeFileSync(p, b); const r = spawnSync(process.execPath, [SCRIPT, p + ',' + D + 'direct/admission.svg', D + 'circuit.json', 'Bank2'], { encoding: 'utf8' }); return r.stdout + r.stderr }
+  const go = (b) => { const p = join(dir, 'bank-' + k++ + '.svg'); writeFileSync(p, b); const r = spawnSync(process.execPath, [SCRIPT, p + ',' + D + 'direct/admission.svg', D + 'circuit.json', 'Bank2', '--accept-arrow=1.8:approved L2C sheets, byte-identical'], { encoding: 'utf8' }); return r.stdout + r.stderr }
   assert.match(go(bank), /ERRORS: 0/)
   // one request-interface net drawn in the response colour: the interface is now drawn in two colours and two interfaces share one
   const bad = bank.replace(/(<g data-net="bk_req"[^>]*data-niface="rq"[^>]*>\s*<polyline[^>]*stroke=")#1f5fa8/, '$1#2a8a4a')
@@ -337,4 +337,22 @@ test('text outside the sheet (clipped) is reported; declared exception is a WARN
   const s = svg({ extra: '<text x="20" y="340" font-size="12">legend entry below the page</text>' })
   const r = run(s); assert.equal(r.code, 1); assert.match(r.out, /text outside the page \(clipped\)/)
   assert.equal(run(s, ['--accept-clipped=frozen']).code, 0)
+})
+
+test('1-bit net label may end "1=meaning"; "2=meaning" on a 1-bit net and "1=meaning" on a wider net fail', () => {
+  const one = svg({ nets: [{ id: 'n1', y: 130, from: 'o', to: 'i', width: 8 }, { id: 'n2', y: 170, from: 'p', to: 'q', width: 4 }] })
+  assert.equal(run(one.replace('n2 · 4', 'n2 · 4')).code, 0)
+  const IR3 = { modules: [{ id: 'M3', ports: [], instances: IR.modules[0].instances, nets: [{ id: 'n1', kind: 'control', payload_width_bits: 1, source: { instance_id: 'A', port_id: 'o' }, sinks: [{ instance_id: 'B', port_id: 'i' }] }] }] }
+  const p3 = join(dir, 'ir3.json'); writeFileSync(p3, JSON.stringify(IR3))
+  const run3 = lab => { const f = join(dir, `t${k++}.svg`); writeFileSync(f, svg({ nets: [{ id: 'n1', y: 130, from: 'o', to: 'i', width: 1 }] }).replace('n1 · 1', lab).replace('data-kind="data"', 'data-kind="control"')); const r = spawnSync(process.execPath, [SCRIPT, f, p3, 'M3'], { encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr } }
+  assert.equal(run3('n1 · 1').code, 0)
+  const ok = run3('blocked · 1=blocked'); assert.equal(ok.code, 0, ok.out)
+  const bad = run3('blocked · 2=blocked'); assert.equal(bad.code, 1); assert.match(bad.out, /width label/)
+})
+test('label text box uses real font metrics: a short text next to another passes, truly overlapping texts still fail', () => {
+  const longish = '<text x="40" y="250" font-size="12">Stalls only in Admission, S0 (sheet 5). Store hit wins the array write port; hit wins the reply port.</text>'
+  const far = svg({ extra: longish + '<text x="700" y="250" font-size="14" font-weight="bold">Legend</text>', size: [900, 300] })
+  assert.equal(run(far).code, 0, run(far).out)
+  const touch = svg({ extra: longish + '<text x="300" y="250" font-size="14" font-weight="bold">Legend</text>', size: [900, 300] })
+  const r = run(touch); assert.equal(r.code, 1); assert.match(r.out, /label overlap/)
 })

@@ -23,7 +23,7 @@
 //   <g data-net="id" data-from="inst.port" data-to="inst.port[,inst.port]" data-width="N" data-kind="data|address|control">
 //       <polyline class="wire" points="..."/>   one per sink: first point = source pin, last point = that sink pin, orthogonal
 //       <polygon class="arrow" data-tip="x,y" points="tip,b1,b2"/>   one per sink, tip = sink pin, pointing along the last segment
-//       <text class="wlabel">... N</text>        last number = width
+//       <text class="wlabel">... N</text>        last number = width (1-bit nets may end "1=meaning")
 //   </g>
 //   <g class="omitted" data-items="net,net:inst.port,inst:id" data-reason="..."/>  every IR control net / control sink / instance that is NOT drawn on any sheet must be declared here with a reason
 //   <rect class="group" x y width height/>   optional functional group frame (labels must not straddle its border)
@@ -114,12 +114,16 @@ function parse(svg) {
 }
 
 // ---- text size estimate (conservative)
+let measureCtx = null, measureFont = ''
+try { const cv = await import('@napi-rs/canvas'); measureFont = ['Segoe UI', 'Arial', 'Liberation Sans', 'DejaVu Sans'].find(f => cv.GlobalFonts.has(f)) || ''; if (measureFont) measureCtx = cv.createCanvas(1, 1).getContext('2d') } catch { /* estimate only */ }
 const isWide = ch => /[　-鿿＀-￯]/.test(ch)
 function textBox(t) {
   const fs = +(t.a['font-size'] || 16), x = +t.a.x, y = +t.a.y
   const s = t.content.trim().length ? t.content : ''
   let w = 0; for (const ch of s) w += (isWide(ch) ? 1.0 : 0.6) * fs
-  if (+(t.a['font-weight'] || 400) >= 600) w *= 1.08
+  if (+(t.a['font-weight'] || 400) >= 600 || t.a['font-weight'] === 'bold') w *= 1.08
+  // real font metrics when available (never wider than the estimate; +8 % margin so a truly touching text still fails)
+  if (measureCtx && s && ![...s].some(isWide)) { measureCtx.font = `${(+(t.a['font-weight'] || 0) >= 600 || t.a['font-weight'] === 'bold') ? 'bold ' : ''}${fs}px "${measureFont}"`; w = Math.min(w, measureCtx.measureText(s).width * 1.08) }
   const anchor = t.a['text-anchor'] || 'start'
   const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
   return { x0, x1: x0 + w, y0: y - 0.8 * fs, y1: y + 0.25 * fs }
@@ -165,7 +169,7 @@ function checkSheet(S, name) {
     if (+n.a['data-width'] !== r.payload_width_bits) E(`${n.id}: width ${n.a['data-width']}, IR ${r.payload_width_bits}`)
     const lab = texts.filter(t => t.net === n.id && /wlabel/.test(t.a.class || ''))
     if (!lab.length) E(`${n.id}: no width label`)
-    for (const t of lab) { const m = t.content.match(/(\d+)\s*$/); if (!m || +m[1] !== r.payload_width_bits) E(`${n.id}: width label "${t.content.trim()}" != ${r.payload_width_bits}`) }
+    for (const t of lab) { const m = t.content.match(/(\d+)(=\S.*)?\s*$/); if (!m || +m[1] !== r.payload_width_bits || (m[2] && r.payload_width_bits !== 1)) E(`${n.id}: width label "${t.content.trim()}" != ${r.payload_width_bits}`) }
     for (const p of [from, ...to]) {
       if (!ports[p]) { E(`${n.id}: pin ${p} is not drawn (no data-port circle)`); continue }
       const d = portDir(p); if (d && ports[p].dir !== d) E(`pin ${p}: drawn dir ${ports[p].dir}, IR ${d}`)
