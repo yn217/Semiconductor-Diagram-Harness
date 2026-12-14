@@ -1,6 +1,31 @@
 {
   "revision": "noc5v2-2",
   "source": "specs/noc5-v2-r2.md r2 additions + understanding.md T1-T4, repeated for N/E/S/W/L",
+  "states": [
+    {
+      "module": "OutputUnit",
+      "resource": "cred",
+      "stores": "free slots per downstream VC",
+      "evidence": "understanding.md r2 T3",
+      "ports": [
+        [
+          "inc",
+          "in",
+          "return from neighbour"
+        ],
+        [
+          "dec",
+          "in",
+          "consume at SA grant"
+        ],
+        [
+          "ok",
+          "out",
+          "permit requests with credit"
+        ]
+      ]
+    }
+  ],
   "groups": [
     {
       "role": "SA to ST flit storage",

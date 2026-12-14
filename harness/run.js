@@ -1,3 +1,4 @@
+import { verifyLinks } from './semantic-links.js'
 import { automatic, makeView, hierarchy, markOperationNets, timing } from './hierarchy.js'
 import { viewer } from './viewer.js'
 import { expandedFiles } from './expanded.js'
@@ -88,6 +89,9 @@ function operationNets(circuit, operations) {
 export function build(dir, operationFile, placement = modeOf(dir), viewText = viewOf(dir), enginePlan = null) {
   const spec = parseView(viewText)
   const circuit = read(dir, 'circuit.json')
+  const obligations = existsSync(join(dir, 'semantic-links.json'))
+    ? read(dir, 'semantic-links.json') : undefined
+  const semantics = obligations === undefined ? undefined : verifyLinks(circuit, obligations)
   let plan = enginePlan
     ? enginePlan
     : placement !== 'auto' && existsSync(join(dir, 'placement.json'))
@@ -115,6 +119,7 @@ export function build(dir, operationFile, placement = modeOf(dir), viewText = vi
   const { l, view, attempts } = current
   const files = {
     'circuit.json': json(circuit),
+    ...(semantics ? { 'semantic-links.json': json(obligations), 'semantic-report.json': json(semantics) } : {}),
     'placement.json': json(plan),
     'layout.json': json(l),
     'assumptions.json': json(circuit.assumptions),

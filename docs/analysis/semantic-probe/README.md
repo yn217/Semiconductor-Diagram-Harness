@@ -26,3 +26,9 @@ NoC5 の ouE/cred は出力VCごとの空き数。SA許可で減算し隣接側�
 2. 保持資源とその読出先、更新元を近接候補にする。DMAではW選択と順序FIFO、NoCでは出力VC状態とCredit判定を例とする。制御線を非表示にしても依存を残す。
 3. 動作順を座標順に変換せず、階層、反復軸、共有資源、段境界ごとに配置を列挙。端子順と経路領域を同時に見積もり、混雑時は領域分割へ戻る。表示端子・方向・幅・Net集合が一致する候補間だけで比較する。
 4. 画像からAWとWの異なる所有者やCredit消費時点が判別できるかを確認する。標準図で示せない事項は未確認のまま制御図の読解へ回す。配置方式はまだ採用しない。
+
+## 標準解析への接続
+
+node harness/cli.js analyze examples/dma2-v2-r2 runs/state-dma と node harness/cli.js analyze examples/noc5-v2-r2 runs/state-noc を使用。analysis.json の semantic_links.state_dependencies は保持内容、仕様上の役割、各端子、階層を横断する実接続を含む。役割の根拠は入力の semantic-links.json に明記した。build は宣言があれば配置前に照合し、出力に宣言と semantic-report.json を保存する。宣言なしでは意味は未検査。旧版の analyze 限定という記録はこの変更以前のもの。
+
+DMA2 の58件、NoC5 の80件は選択した接続条件。前者では w_ord.out が w_mux.sel を駆動。後者では5個の cred を区別し、ouE/cred.ok から ouE/cred_ok、crokE、sa/cr1 を経て5入力へ到達する。実測時系列や内部演算の証明は含まない。node --test tests/semantic-links.test.js tests/analyze.test.js で11件成功。正常な全図生成、Direct SVG経路、全回帰は未検証。
