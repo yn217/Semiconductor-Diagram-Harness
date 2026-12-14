@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><marker id="arr-3970a6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#3970a6"/></marker><marker id="arr-248780" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#248780"/></marker><marker id="arr-7961a0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7961a0"/></marker><marker id="arr-a96d3a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a96d3a"/></marker></defs><rect width="1600" height="1000" fill="#fff"/>
+<rect x="0" y="0" width="1600" height="90" rx="0" fill="#edf3f9" stroke="none" stroke-width="0"/>
+<text x="34" y="39" text-anchor="start" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="#173450">L2 Cache Controller · 4-bank architecture view</text>
+<text x="34" y="68" text-anchor="start" font-family="Arial,sans-serif" font-size="16" font-weight="500" fill="#536e88">4 × 32 KiB · 2 requesters · 1 GHz · bus width in bits</text>
+<text x="1565" y="38" text-anchor="end" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#536e88">OVERVIEW</text>
+<text x="1565" y="66" text-anchor="end" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#536e88">Bank internals: linked detail view</text>
+<rect x="590" y="122" width="420" height="132" rx="14" fill="#f8fafc" stroke="#8ea6bd" stroke-width="2"/>
+<text x="800" y="150" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#536e88">MEMORY RETURN</text>
+<rect x="615" y="174" width="145" height="56" rx="8" fill="#e9e7f5" stroke="#173450" stroke-width="2"/>
+<text x="687" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#173450">Return Q</text>
+<text x="687" y="219" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#536e88">4 × 520</text>
+<rect x="845" y="174" width="140" height="56" rx="8" fill="#fff0d6" stroke="#173450" stroke-width="2"/>
+<text x="915" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#173450">Fill demux</text>
+<text x="915" y="219" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#536e88">1 → 4</text>
+<path d="M760,202 L845,202" fill="none" stroke="#248780" stroke-width="3" marker-end="url(#arr-248780)"/>
+<text x="802" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#248780">520</text>
+<rect x="435" y="328" width="730" height="310" rx="16" fill="#f8fbfb" stroke="#72aaa4" stroke-width="2"/>
+<text x="800" y="359" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#39746f">BANK ARRAY · repeated instances in ascending index</text>
+<rect x="465" y="412" width="150" height="150" rx="12" fill="#e0f1ee" stroke="#327b76" stroke-width="2"/>
+<text x="540" y="450" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#173450">Bank 0</text>
+<text x="540" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="500" fill="#536e88">32 KiB</text>
+<text x="540" y="510" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="500" fill="#536e88">8 MSHR</text>
+<text x="540" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#39746f">index 0</text>
+<rect x="635" y="412" width="150" height="150" rx="12" fill="#e0f1ee" stroke="#327b76" stroke-width="2"/>
+<text x="710" y="450" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#173450">Bank 1</text>
+<text x="710" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="500" fill="#536e88">32 KiB</text>
+<text x="710" y="510" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="500" fill="#536e88">8 MSHR</text>
+<text x="710" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#39746f">index 1</text>
+<rect x="805" y="412" width="150" height="150" rx="12" fill="#e0f1ee" stroke="#327b76" stroke-width="2"/>
+<text x="880" y="450" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#173450">Bank 2</text>
+<text x="880" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="500" fill="#536e88">32 KiB</text>
+<text x="880" y="510" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="500" fill="#536e88">8 MSHR</text>
+<text x="880" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#39746f">index 2</text>
+<rect x="975" y="412" width="150" height="150" rx="12" fill="#e0f1ee" stroke="#327b76" stroke-width="2"/>
+<text x="1050" y="450" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#173450">Bank 3</text>
+<text x="1050" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="500" fill="#536e88">32 KiB</text>
+<text x="1050" y="510" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="500" fill="#536e88">8 MSHR</text>
+<text x="1050" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#39746f">index 3</text>
+<rect x="45" y="377" width="330" height="228" rx="14" fill="#f8fafc" stroke="#8ea6bd" stroke-width="2"/>
+<text x="68" y="407" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#536e88">ADMISSION</text>
+<rect x="70" y="435" width="100" height="56" rx="8" fill="#e9e7f5" stroke="#173450" stroke-width="2"/>
+<text x="120" y="458" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173450">Req 0</text>
+<text x="120" y="479" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="500" fill="#536e88">4 × 200</text>
+<rect x="70" y="511" width="100" height="56" rx="8" fill="#e9e7f5" stroke="#173450" stroke-width="2"/>
+<text x="120" y="534" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173450">Req 1</text>
+<text x="120" y="555" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="500" fill="#536e88">4 × 200</text>
+<rect x="210" y="452" width="135" height="98" rx="9" fill="#fff0d6" stroke="#173450" stroke-width="2"/>
+<text x="277" y="489" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#173450">Dispatch</text>
+<text x="277" y="519" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#536e88">2 → 4 RR</text>
+<path d="M170,463 L210,478" fill="none" stroke="#173450" stroke-width="2.5" marker-end="url(#arr-173450)"/>
+<path d="M170,539 L210,524" fill="none" stroke="#173450" stroke-width="2.5" marker-end="url(#arr-173450)"/>
+<text x="210" y="588" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#3970a6">req[0..3] · 4 × 200 bit · indexed to Bank 0..3</text>
+<rect x="1225" y="377" width="330" height="228" rx="14" fill="#f8fafc" stroke="#8ea6bd" stroke-width="2"/>
+<text x="1248" y="407" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#536e88">MEMORY COMMAND</text>
+<rect x="1250" y="452" width="145" height="98" rx="9" fill="#fff0d6" stroke="#173450" stroke-width="2"/>
+<text x="1322" y="489" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#173450">Memory arb</text>
+<text x="1322" y="519" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#536e88">4 → 1</text>
+<text x="1390" y="588" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#7961a0">cmd[0..3] · 4 × 560 bit · one per Bank</text>
+<rect x="1440" y="465" width="88" height="72" rx="8" fill="#e9e7f5" stroke="#173450" stroke-width="2"/>
+<text x="1484" y="492" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173450">Mem Q</text>
+<text x="1484" y="516" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="500" fill="#536e88">4 × 560</text>
+<path d="M1395,501 L1440,501" fill="none" stroke="#7961a0" stroke-width="3" marker-end="url(#arr-7961a0)"/>
+<text x="1418" y="483" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#7961a0">560</text>
+<rect x="565" y="745" width="470" height="155" rx="14" fill="#f8fafc" stroke="#8ea6bd" stroke-width="2"/>
+<text x="800" y="775" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#536e88">COMPLETION</text>
+<rect x="610" y="805" width="170" height="70" rx="9" fill="#fff0d6" stroke="#173450" stroke-width="2"/>
+<text x="695" y="834" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#173450">Response arb</text>
+<text x="695" y="858" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#536e88">4 → 2 RR</text>
+<rect x="845" y="793" width="82" height="48" rx="7" fill="#e9e7f5" stroke="#173450" stroke-width="2"/>
+<text x="886" y="814" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Rsp 0</text>
+<text x="886" y="832" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 144</text>
+<rect x="845" y="851" width="82" height="38" rx="7" fill="#e9e7f5" stroke="#173450" stroke-width="2"/>
+<text x="886" y="869" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Rsp 1</text>
+<text x="886" y="884" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 144</text>
+<path d="M780,827 L845,817" fill="none" stroke="#173450" stroke-width="2.3" marker-end="url(#arr-173450)"/>
+<path d="M780,850 L845,868" fill="none" stroke="#173450" stroke-width="2.3" marker-end="url(#arr-173450)"/>
+<path d="M345,494 L435,494" fill="none" stroke="#3970a6" stroke-width="2.1" marker-end="url(#arr-3970a6)"/>
+<path d="M345,500 L435,500" fill="none" stroke="#3970a6" stroke-width="2.1" marker-end="url(#arr-3970a6)"/>
+<path d="M345,506 L435,506" fill="none" stroke="#3970a6" stroke-width="2.1" marker-end="url(#arr-3970a6)"/>
+<path d="M345,512 L435,512" fill="none" stroke="#3970a6" stroke-width="2.1" marker-end="url(#arr-3970a6)"/>
+<path d="M1165,494 L1250,494" fill="none" stroke="#7961a0" stroke-width="2.1" marker-end="url(#arr-7961a0)"/>
+<path d="M1165,500 L1250,500" fill="none" stroke="#7961a0" stroke-width="2.1" marker-end="url(#arr-7961a0)"/>
+<path d="M1165,506 L1250,506" fill="none" stroke="#7961a0" stroke-width="2.1" marker-end="url(#arr-7961a0)"/>
+<path d="M1165,512 L1250,512" fill="none" stroke="#7961a0" stroke-width="2.1" marker-end="url(#arr-7961a0)"/>
+<path d="M791,254 L791,328" fill="none" stroke="#248780" stroke-width="2.1" marker-end="url(#arr-248780)"/>
+<path d="M797,254 L797,328" fill="none" stroke="#248780" stroke-width="2.1" marker-end="url(#arr-248780)"/>
+<path d="M803,254 L803,328" fill="none" stroke="#248780" stroke-width="2.1" marker-end="url(#arr-248780)"/>
+<path d="M809,254 L809,328" fill="none" stroke="#248780" stroke-width="2.1" marker-end="url(#arr-248780)"/>
+<text x="878" y="291" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#248780">fill[0..3] · 4 indexed lanes · 520 bit each</text>
+<path d="M791,638 L791,745" fill="none" stroke="#a96d3a" stroke-width="2.1" marker-end="url(#arr-a96d3a)"/>
+<path d="M797,638 L797,745" fill="none" stroke="#a96d3a" stroke-width="2.1" marker-end="url(#arr-a96d3a)"/>
+<path d="M803,638 L803,745" fill="none" stroke="#a96d3a" stroke-width="2.1" marker-end="url(#arr-a96d3a)"/>
+<path d="M809,638 L809,745" fill="none" stroke="#a96d3a" stroke-width="2.1" marker-end="url(#arr-a96d3a)"/>
+<text x="878" y="691.5" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#a96d3a">rsp[0..3] · 4 indexed lanes · 144 bit each</text>
+<rect x="1085" y="745" width="470" height="155" rx="12" fill="#fffaf2" stroke="#d8b781" stroke-width="1.5"/>
+<text x="1108" y="777" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#8b6733">READING AND SCOPE</text>
+<text x="1108" y="810" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#173450">Each family is four independent Net IDs, not a joined bus.</text>
+<text x="1108" y="835" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#173450">Index i maps to Bank i; the sidecar lists exact endpoints.</text>
+<text x="1108" y="860" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#173450">Bank Array hides internal Tag/Data circuitry.</text>
+<text x="1108" y="885" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#173450">Overview only; use detail schematics for implementation.</text>
+<text x="800" y="966" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="500" fill="#536e88">Direct-authored Diagram Plan probe · synthetic L2C fixture · not RTL verified · exact Net map in companion JSON</text>
+</svg>

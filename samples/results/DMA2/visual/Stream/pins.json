@@ -1,0 +1,477 @@
+{
+  "scope": "Stream",
+  "title": "DMA   /   reorder and downsize",
+  "caption": "8 read slots     |     256 bit → two 128 bit writes     |     2-entry elastic output",
+  "W": 1240,
+  "H": 440,
+  "nodes": {
+    "@ticket": {
+      "x": 14,
+      "y": 156,
+      "w": 81,
+      "h": 40,
+      "label": "TICKET",
+      "sub": "",
+      "type": "port"
+    },
+    "@data": {
+      "x": 14,
+      "y": 258,
+      "w": 81,
+      "h": 40,
+      "label": "DATA",
+      "sub": "",
+      "type": "port"
+    },
+    "@beat": {
+      "x": 1124,
+      "y": 217,
+      "w": 91,
+      "h": 40,
+      "label": "BEAT",
+      "sub": "",
+      "type": "port"
+    },
+    "order": {
+      "x": 147,
+      "y": 150,
+      "w": 118,
+      "h": 54,
+      "label": "Order Q",
+      "sub": "8 × 64",
+      "type": "fifo"
+    },
+    "rob": {
+      "x": 147,
+      "y": 251,
+      "w": 118,
+      "h": 54,
+      "label": "R buffer",
+      "sub": "8 × 264",
+      "type": "memory"
+    },
+    "valid": {
+      "x": 275,
+      "y": 109,
+      "w": 117,
+      "h": 44,
+      "label": "Head valid",
+      "sub": "",
+      "type": "control"
+    },
+    "pair": {
+      "x": 295,
+      "y": 209,
+      "w": 105,
+      "h": 65,
+      "label": "Pair FF",
+      "sub": "328 bit",
+      "type": "register"
+    },
+    "sel": {
+      "x": 520,
+      "y": 153,
+      "w": 128,
+      "h": 50,
+      "label": "Half MUX",
+      "sub": "",
+      "type": "switch"
+    },
+    "phase": {
+      "x": 524,
+      "y": 108,
+      "w": 120,
+      "h": 40,
+      "label": "Phase FF",
+      "sub": "",
+      "type": "register"
+    },
+    "add": {
+      "x": 520,
+      "y": 280,
+      "w": 128,
+      "h": 52,
+      "label": "Write PA",
+      "sub": "+0 / +16",
+      "type": "compute"
+    },
+    "pack": {
+      "x": 681,
+      "y": 212,
+      "w": 110,
+      "h": 49,
+      "label": "Attach ID",
+      "sub": "",
+      "type": "compute"
+    },
+    "skid": {
+      "x": 872,
+      "y": 210,
+      "w": 100,
+      "h": 54,
+      "label": "Skid",
+      "sub": "2 × 176",
+      "type": "fifo"
+    },
+    "ready": {
+      "x": 872,
+      "y": 290,
+      "w": 100,
+      "h": 48,
+      "label": "Ready FF",
+      "sub": "",
+      "type": "register"
+    }
+  },
+  "routes": [
+    {
+      "k": "ticket",
+      "color": 0,
+      "pts": [
+        [
+          95,
+          176
+        ],
+        [
+          147,
+          176
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": null,
+        "port_id": "ticket"
+      },
+      "dst": {
+        "instance_id": "order",
+        "port_id": "ticket"
+      }
+    },
+    {
+      "k": "data",
+      "color": 1,
+      "pts": [
+        [
+          95,
+          278
+        ],
+        [
+          147,
+          278
+        ]
+      ],
+      "bits": 264,
+      "src": {
+        "instance_id": null,
+        "port_id": "data"
+      },
+      "dst": {
+        "instance_id": "rob",
+        "port_id": "data"
+      }
+    },
+    {
+      "k": "head",
+      "color": 0,
+      "pts": [
+        [
+          265,
+          180
+        ],
+        [
+          284,
+          180
+        ],
+        [
+          284,
+          226
+        ],
+        [
+          295,
+          226
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "order",
+        "port_id": "head"
+      },
+      "dst": {
+        "instance_id": "pair",
+        "port_id": "head"
+      }
+    },
+    {
+      "k": "head",
+      "color": 0,
+      "pts": [
+        [
+          265,
+          180
+        ],
+        [
+          284,
+          180
+        ],
+        [
+          284,
+          153
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "order",
+        "port_id": "head"
+      },
+      "dst": {
+        "instance_id": "valid",
+        "port_id": "head"
+      }
+    },
+    {
+      "k": "word",
+      "color": 1,
+      "pts": [
+        [
+          265,
+          268
+        ],
+        [
+          295,
+          268
+        ]
+      ],
+      "bits": 264,
+      "src": {
+        "instance_id": "rob",
+        "port_id": "word"
+      },
+      "dst": {
+        "instance_id": "pair",
+        "port_id": "word"
+      }
+    },
+    {
+      "k": "lo",
+      "color": 1,
+      "pts": [
+        [
+          400,
+          223
+        ],
+        [
+          460,
+          223
+        ],
+        [
+          460,
+          171
+        ],
+        [
+          520,
+          171
+        ]
+      ],
+      "bits": 128,
+      "src": {
+        "instance_id": "pair",
+        "port_id": "lo"
+      },
+      "dst": {
+        "instance_id": "sel",
+        "port_id": "lo"
+      }
+    },
+    {
+      "k": "hi",
+      "color": 1,
+      "pts": [
+        [
+          400,
+          240
+        ],
+        [
+          481,
+          240
+        ],
+        [
+          481,
+          191
+        ],
+        [
+          520,
+          191
+        ]
+      ],
+      "bits": 128,
+      "src": {
+        "instance_id": "pair",
+        "port_id": "hi"
+      },
+      "dst": {
+        "instance_id": "sel",
+        "port_id": "hi"
+      }
+    },
+    {
+      "k": "addr",
+      "color": 0,
+      "pts": [
+        [
+          400,
+          257
+        ],
+        [
+          462,
+          257
+        ],
+        [
+          462,
+          306
+        ],
+        [
+          520,
+          306
+        ]
+      ],
+      "bits": 48,
+      "src": {
+        "instance_id": "pair",
+        "port_id": "addr"
+      },
+      "dst": {
+        "instance_id": "add",
+        "port_id": "addr"
+      }
+    },
+    {
+      "k": "pa",
+      "color": 0,
+      "pts": [
+        [
+          648,
+          306
+        ],
+        [
+          727,
+          306
+        ],
+        [
+          727,
+          261
+        ]
+      ],
+      "bits": 48,
+      "src": {
+        "instance_id": "add",
+        "port_id": "pa"
+      },
+      "dst": {
+        "instance_id": "pack",
+        "port_id": "pa"
+      }
+    },
+    {
+      "k": "payload",
+      "color": 1,
+      "pts": [
+        [
+          648,
+          178
+        ],
+        [
+          727,
+          178
+        ],
+        [
+          727,
+          212
+        ]
+      ],
+      "bits": 128,
+      "src": {
+        "instance_id": "sel",
+        "port_id": "payload"
+      },
+      "dst": {
+        "instance_id": "pack",
+        "port_id": "payload"
+      }
+    },
+    {
+      "k": "packet",
+      "color": 2,
+      "pts": [
+        [
+          791,
+          236
+        ],
+        [
+          872,
+          236
+        ]
+      ],
+      "bits": 176,
+      "src": {
+        "instance_id": "pack",
+        "port_id": "packet"
+      },
+      "dst": {
+        "instance_id": "skid",
+        "port_id": "packet"
+      }
+    },
+    {
+      "k": "beat",
+      "color": 2,
+      "pts": [
+        [
+          972,
+          237
+        ],
+        [
+          1124,
+          237
+        ]
+      ],
+      "bits": 176,
+      "src": {
+        "instance_id": "skid",
+        "port_id": "beat"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "beat"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "label": "IN-ORDER DRAIN",
+      "x": 116,
+      "y": 93,
+      "w": 289,
+      "h": 269
+    },
+    {
+      "label": "WIDTH CONVERSION",
+      "x": 439,
+      "y": 93,
+      "w": 365,
+      "h": 269
+    },
+    {
+      "label": "ELASTIC OUTPUT",
+      "x": 829,
+      "y": 93,
+      "w": 264,
+      "h": 269
+    }
+  ],
+  "dots": [
+    [
+      284,
+      180
+    ]
+  ]
+}

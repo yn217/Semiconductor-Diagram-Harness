@@ -1,0 +1,77 @@
+{
+  "schema_version": "diagram-planning-experiment/0.1",
+  "id": "dma2-shared-read-write-overview",
+  "source": {
+    "path": "samples/results/DMA2/circuit.json",
+    "sha256": "394fdb406f494544b141b6b61cc7569213799e023f36bfcfe5c5b6fe94015a9e",
+    "revision": "DMA2-1",
+    "module_id": "DMA2",
+    "origin": "fixture"
+  },
+  "view": {
+    "purpose": "Show two independent DMA channels and the shared read/write port fabrics",
+    "audience": "DMA and SoC RTL reviewers",
+    "scope": "DMA2 top module; Issue, Stream, and Retire internals are child views",
+    "abstraction": "Preserve channel index and every endpoint; group repeated channel links only as visual families and keep shared fabrics explicit"
+  },
+  "resource_roles": [
+    { "instance_id": "ar", "role": "shared read-request round-robin arbitration", "basis": "IR" },
+    { "instance_id": "rq", "role": "shared read command queue", "basis": "IR" },
+    { "instance_id": "r", "role": "shared read-return beat queue", "basis": "IR" },
+    { "instance_id": "rd", "role": "read ID/data steering switch", "basis": "IR" },
+    { "instance_id": "wa", "role": "shared write-beat round-robin arbitration", "basis": "IR" },
+    { "instance_id": "wq", "role": "shared write command queue", "basis": "IR" },
+    { "instance_id": "b", "role": "shared write response queue", "basis": "IR" },
+    { "instance_id": "bd", "role": "write response ID steering switch", "basis": "IR" },
+    { "instance_id": "desc0", "role": "channel 0 descriptor queue", "basis": "IR" },
+    { "instance_id": "a0", "role": "channel 0 address generation and issue", "basis": "IR" },
+    { "instance_id": "s0", "role": "channel 0 stream datapath", "basis": "IR" },
+    { "instance_id": "c0", "role": "channel 0 completion and ticket retirement", "basis": "IR" },
+    { "instance_id": "done0", "role": "channel 0 completion endpoint", "basis": "IR" },
+    { "instance_id": "desc1", "role": "channel 1 descriptor queue", "basis": "IR" },
+    { "instance_id": "a1", "role": "channel 1 address generation and issue", "basis": "IR" },
+    { "instance_id": "s1", "role": "channel 1 stream datapath", "basis": "IR" },
+    { "instance_id": "c1", "role": "channel 1 completion and ticket retirement", "basis": "IR" },
+    { "instance_id": "done1", "role": "channel 1 completion endpoint", "basis": "IR" }
+  ],
+  "functional_groups": [
+    { "id": "channel0", "purpose": "Channel 0 descriptor, issue, stream, retirement and completion", "members": ["desc0", "a0", "s0", "c0", "done0"] },
+    { "id": "channel1", "purpose": "Channel 1 descriptor, issue, stream, retirement and completion", "members": ["desc1", "a1", "s1", "c1", "done1"] },
+    { "id": "channels", "purpose": "Both parallel DMA channels", "members": ["desc0", "a0", "s0", "c0", "done0", "desc1", "a1", "s1", "c1", "done1"] },
+    { "id": "read_fabric", "purpose": "Shared read request, command, return queue and response steering", "members": ["ar", "rq", "r", "rd"] },
+    { "id": "write_fabric", "purpose": "Shared write beat arbitration, command and response steering", "members": ["wa", "wq", "b", "bd"] }
+  ],
+  "boundary_groups": [],
+  "arrays": [
+    { "id": "descriptor_array", "members": [{ "instance_id": "desc0", "index": 0 }, { "instance_id": "desc1", "index": 1 }], "order": "ascending_index", "layout_intent": "Align repeated descriptor queues with their own channel resources" },
+    { "id": "issue_array", "members": [{ "instance_id": "a0", "index": 0 }, { "instance_id": "a1", "index": 1 }], "order": "ascending_index", "layout_intent": "Keep each address generator adjacent to its descriptor and channel datapath" },
+    { "id": "stream_array", "members": [{ "instance_id": "s0", "index": 0 }, { "instance_id": "s1", "index": 1 }], "order": "ascending_index", "layout_intent": "Keep channel datapaths parallel and index-consistent" },
+    { "id": "retire_array", "members": [{ "instance_id": "c0", "index": 0 }, { "instance_id": "c1", "index": 1 }], "order": "ascending_index", "layout_intent": "Align completion resources with their source channels" },
+    { "id": "completion_array", "members": [{ "instance_id": "done0", "index": 0 }, { "instance_id": "done1", "index": 1 }], "order": "ascending_index", "layout_intent": "Preserve visible channel index at completion endpoints" }
+  ],
+  "relations": [
+    { "kind": "parallel_to", "subject": "channel0", "object": "channel1", "reason": "The two DMA channels operate independently and share only explicit port fabrics" },
+    { "kind": "near", "subject": "read_fabric", "object": "channel0", "reason": "Read request and returned-data paths serve both channels" },
+    { "kind": "near", "subject": "read_fabric", "object": "channel1", "reason": "Read request and returned-data paths serve both channels" },
+    { "kind": "near", "subject": "write_fabric", "object": "channel0", "reason": "Write beat arbitration and response steering serve both channels" },
+    { "kind": "near", "subject": "write_fabric", "object": "channel1", "reason": "Write beat arbitration and response steering serve both channels" },
+    { "kind": "separate_corridor", "subject": "read_fabric", "object": "write_fabric", "reason": "Read and write transfer paths are separate shared interfaces" }
+  ],
+  "interfaces": [
+    { "id": "descriptor", "purpose": "Descriptor delivery to each Issue resource", "display": "individual_nets", "electrical_join": false, "members": [{ "net_id": "desc0", "index": 0 }, { "net_id": "desc1", "index": 1 }] },
+    { "id": "read_address", "purpose": "Per-channel address requests into shared read arbitration", "display": "individual_nets", "electrical_join": false, "members": [{ "net_id": "read0", "index": 0 }, { "net_id": "read1", "index": 1 }] },
+    { "id": "ticket", "purpose": "Per-channel ticket broadcast to Stream and Retire", "display": "individual_nets", "electrical_join": false, "members": [{ "net_id": "ticket0", "index": 0 }, { "net_id": "ticket1", "index": 1 }] },
+    { "id": "read_data", "purpose": "ID-steered return data to each Stream", "display": "individual_nets", "electrical_join": false, "members": [{ "net_id": "data0", "index": 0 }, { "net_id": "data1", "index": 1 }] },
+    { "id": "write_beats", "purpose": "Per-channel stream beats into shared write arbitration", "display": "individual_nets", "electrical_join": false, "members": [{ "net_id": "beat0", "index": 0 }, { "net_id": "beat1", "index": 1 }] },
+    { "id": "write_ack", "purpose": "ID-steered write acknowledgements to each Retire", "display": "individual_nets", "electrical_join": false, "members": [{ "net_id": "ack0", "index": 0 }, { "net_id": "ack1", "index": 1 }] },
+    { "id": "completion", "purpose": "Per-channel retirement completion", "display": "individual_nets", "electrical_join": false, "members": [{ "net_id": "done0", "index": 0 }, { "net_id": "done1", "index": 1 }] }
+  ],
+  "singleton_nets": ["issue", "returned", "send", "status"],
+  "hidden_semantic_nets": ["release0", "release1"],
+  "route_zones": [
+    { "interface_id": "read_address", "between": ["channels", "read_fabric"], "intent": "Keep both request lanes distinct until shared arbitration" },
+    { "interface_id": "read_data", "between": ["read_fabric", "channels"], "intent": "Preserve response ID steering and per-channel data identity" },
+    { "interface_id": "write_beats", "between": ["channels", "write_fabric"], "intent": "Reserve a separate write-beat corridor from the read path" },
+    { "interface_id": "write_ack", "between": ["write_fabric", "channels"], "intent": "Keep channel-specific acknowledgements traceable to Retire" }
+  ]
+}

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="t d">
+<title id="t">DMA2 shared AXI architecture target sketch</title>
+<desc id="d">One conceptual view of two independent DMA channels and shared AXI protocol resources. Every labeled link refers to an existing top-level Net; mappings are recorded in the adjacent source net map.</desc>
+<defs>
+  <marker id="a" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#243c56"/></marker>
+  <marker id="blue" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#326a9e"/></marker>
+  <marker id="teal" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#26817e"/></marker>
+  <marker id="violet" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#80629a"/></marker>
+  <marker id="rust" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#a16d44"/></marker>
+  <style>
+    text{font-family:Arial,sans-serif;fill:#20364e}.title{font-size:28px;font-weight:700}.subtitle{font-size:15px;fill:#50667d}.group{fill:#f7fafc;stroke:#8fa5bb;stroke-width:1.5;stroke-dasharray:7 6}.gtitle{font-size:17px;font-weight:700;fill:#435d76}.channel{fill:#e8f1f2;stroke:#263e56;stroke-width:2}.shared{fill:#fff0d2;stroke:#263e56;stroke-width:2}.queue{fill:#eee8f5;stroke:#263e56;stroke-width:2}.boundary{fill:#deebf3;stroke:#536f89;stroke-width:2}.n{font-size:18px;font-weight:700}.detail{font-size:14px;fill:#435d76}.link{fill:none;stroke-width:2.4}.label{font-size:13px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.data{stroke:#326a9e;marker-end:url(#blue)}.addr{stroke:#26817e;marker-end:url(#teal)}.ctl{stroke:#80629a;stroke-width:2;stroke-dasharray:8 6;marker-end:url(#violet)}.resp{stroke:#a16d44;marker-end:url(#rust)}
+  </style>
+</defs>
+<rect width="1600" height="1000" fill="#fff"/>
+<text x="42" y="50" class="title">DMA2 · two channels, shared AXI resources</text>
+<text x="42" y="76" class="subtitle">Architecture target sketch · top-level resources and signal families · widths in bits</text>
+<rect x="42" y="125" width="400" height="730" rx="16" class="group"/><text x="62" y="155" class="gtitle">Independent channel engines</text>
+<rect x="470" y="125" width="720" height="730" rx="16" class="group"/><text x="490" y="155" class="gtitle">Shared protocol resources</text>
+<rect x="1218" y="125" width="340" height="730" rx="16" class="group"/><text x="1238" y="155" class="gtitle">AXI master boundary</text>
+<!-- channel and CSR resources -->
+<rect x="92" y="230" width="300" height="125" rx="12" class="channel"/><text x="242" y="270" text-anchor="middle" class="n">Channel 0</text><text x="242" y="300" text-anchor="middle" class="detail">fetch · split · ROB · retire</text><text x="242" y="326" text-anchor="middle" class="detail">AR / R · AW / W · B</text>
+<rect x="92" y="625" width="300" height="125" rx="12" class="channel"/><text x="242" y="665" text-anchor="middle" class="n">Channel 1</text><text x="242" y="695" text-anchor="middle" class="detail">fetch · split · ROB · retire</text><text x="242" y="721" text-anchor="middle" class="detail">AR / R · AW / W · B</text>
+<rect x="160" y="420" width="232" height="115" rx="12" class="queue"/><text x="276" y="462" text-anchor="middle" class="n">CSR / descriptor</text><text x="276" y="490" text-anchor="middle" class="detail">doorbell · status · IRQ</text>
+<rect x="48" y="445" width="78" height="34" rx="5" class="boundary"/><text x="87" y="467" text-anchor="middle" class="detail">csr_req · 64</text>
+<rect x="48" y="492" width="78" height="34" rx="5" class="boundary"/><text x="87" y="514" text-anchor="middle" class="detail">csr_rsp · 32</text>
+<!-- shared resource symbols -->
+<rect x="560" y="225" width="130" height="90" rx="14" class="shared"/><text x="625" y="264" text-anchor="middle" class="n">AR arbiter</text><text x="625" y="288" text-anchor="middle" class="detail">round-robin</text>
+<path d="M555 385 L470 430 L555 475 Z" class="shared"/><text x="512" y="426" text-anchor="middle" class="n">R</text><text x="512" y="447" text-anchor="middle" class="detail">demux</text>
+<rect x="560" y="620" width="130" height="90" rx="14" class="shared"/><text x="625" y="659" text-anchor="middle" class="n">AW arbiter</text><text x="625" y="683" text-anchor="middle" class="detail">round-robin</text>
+<rect x="760" y="620" width="150" height="90" rx="9" class="queue"/><path d="M775 634v62M784 634v62" stroke="#80629a" stroke-width="2"/><text x="842" y="658" text-anchor="middle" class="n">W order Q</text><text x="842" y="682" text-anchor="middle" class="detail">grant order</text>
+<path d="M1005 620 L1088 665 L1005 710 Z" class="shared"/><text x="1045" y="661" text-anchor="middle" class="n">W</text><text x="1045" y="682" text-anchor="middle" class="detail">mux</text>
+<path d="M555 760 L470 805 L555 850 Z" class="shared"/><text x="512" y="801" text-anchor="middle" class="n">B</text><text x="512" y="822" text-anchor="middle" class="detail">demux</text>
+<!-- boundary ports -->
+<g><rect x="1300" y="235" width="210" height="70" rx="8" class="boundary"/><text x="1405" y="263" text-anchor="middle" class="n">AR · 66 bit</text><text x="1405" y="286" text-anchor="middle" class="detail">m_ar OUT</text>
+<rect x="1300" y="395" width="210" height="70" rx="8" class="boundary"/><text x="1405" y="423" text-anchor="middle" class="n">R · 136 bit</text><text x="1405" y="446" text-anchor="middle" class="detail">m_r IN</text>
+<rect x="1300" y="620" width="210" height="70" rx="8" class="boundary"/><text x="1405" y="648" text-anchor="middle" class="n">AW · 66 bit</text><text x="1405" y="671" text-anchor="middle" class="detail">m_aw OUT</text>
+<rect x="1300" y="725" width="210" height="70" rx="8" class="boundary"/><text x="1405" y="753" text-anchor="middle" class="n">W · 145 bit</text><text x="1405" y="776" text-anchor="middle" class="detail">m_w OUT</text>
+<rect x="1300" y="805" width="210" height="45" rx="8" class="boundary"/><text x="1405" y="834" text-anchor="middle" class="n">B · 7 bit · m_b IN</text></g>
+<!-- channel data paths -->
+<path d="M392 270 H510 V258 H560" class="link data"/><text x="455" y="250" class="label" fill="#326a9e">ar0</text>
+<path d="M392 322 H520 V650 H560" class="link data"/><text x="525" y="600" class="label" fill="#326a9e">aw0</text>
+<path d="M392 660 H500 V293 H560" class="link data"/><text x="455" y="648" class="label" fill="#326a9e">ar1</text>
+<path d="M392 710 H530 V690 H560" class="link data"/><text x="455" y="730" class="label" fill="#326a9e">aw1</text>
+<path d="M470 420 H440 V290 H392" class="link resp"/><text x="440" y="390" class="label" fill="#a16d44">r0</text>
+<path d="M470 442 H430 V680 H392" class="link resp"/><text x="432" y="585" class="label" fill="#a16d44">r1</text>
+<path d="M392 335 H930 V656 H1005" class="link data"/><text x="935" y="635" class="label" fill="#326a9e">w0</text>
+<path d="M392 728 H960 V682 H1005" class="link data"/><text x="965" y="735" class="label" fill="#326a9e">w1</text>
+<path d="M470 790 H450 V345 H392" class="link resp"/><text x="452" y="540" class="label" fill="#a16d44">b0</text>
+<path d="M470 820 H430 V730 H392" class="link resp"/><text x="433" y="810" class="label" fill="#a16d44">b1</text>
+<!-- shared protocol paths -->
+<path d="M690 270 H1300" class="link data"/><text x="1100" y="258" class="label" fill="#326a9e">m_ar</text>
+<path d="M1300 430 H555" class="link resp"/><text x="1075" y="419" class="label" fill="#a16d44">m_r</text>
+<path d="M690 665 H1300" class="link data"/><text x="1100" y="653" class="label" fill="#326a9e">m_aw</text>
+<path d="M690 682 H760" class="link ctl"/><text x="700" y="706" class="label" fill="#80629a">awgnt</text>
+<path d="M910 665 H1005" class="link ctl"/><text x="920" y="640" class="label" fill="#80629a">wsel</text>
+<path d="M1005 690 H950 V735 H910 V700" class="link ctl"/><text x="934" y="754" class="label" fill="#80629a">wlast</text>
+<path d="M1088 665 H1190 V760 H1300" class="link data"/><text x="1120" y="748" class="label" fill="#326a9e">m_w</text>
+<path d="M1300 827 H555" class="link resp"/><text x="1080" y="816" class="label" fill="#a16d44">m_b</text>
+<!-- CSR/config lanes -->
+<path d="M126 462 H160" class="link data"/>
+<path d="M160 509 H126" class="link data"/>
+<path d="M392 445 H430 V290 H392" class="link addr"/><text x="435" y="434" class="label" fill="#26817e">hd0</text>
+<path d="M392 510 H455 V690 H392" class="link addr"/><text x="460" y="615" class="label" fill="#26817e">hd1</text>
+<path d="M48 885 H96" class="link data"/><text x="108" y="890" class="detail">AR/AW request 66b · blue</text><path d="M330 885 H378" class="link resp"/><text x="390" y="890" class="detail">R return 136b · rust</text><path d="M630 885 H678" class="link data"/><text x="690" y="890" class="detail">W data 145b · blue</text><path d="M920 885 H968" class="link resp"/><text x="980" y="890" class="detail">B response 7b · rust</text>
+<path d="M48 916 H96" class="link addr"/><text x="108" y="921" class="detail">descriptor 48b · teal</text><path d="M330 916 H378" class="link ctl"/><text x="390" y="921" class="detail">AW grant / W select 1b · dashed violet</text>
+<text x="42" y="952" class="subtitle">Other control nets (kick / done / IRQ) are omitted from this overview; see the full Net map.</text>
+<text x="42" y="975" class="subtitle">Each labeled link maps to its own Circuit IR Net. This is an architecture target sketch, not a complete schematic.</text>
+</svg>

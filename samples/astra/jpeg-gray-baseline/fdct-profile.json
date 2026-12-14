@@ -1,0 +1,65 @@
+{
+  "profile_id": "FDCT-8X8-SEPARABLE-Q15-MATRIX-R1",
+  "status": "fixed-point-design-proposal-pending-independent-reference",
+  "formula": {
+    "definition": "W[k,n] = C(k) * cos(pi * (2*n + 1) * k / 16), C(0)=1/sqrt(2), C(k)=1 otherwise. The one-dimensional output is one-half of the weighted sum. The two-dimensional coefficient is the separable application on both axes.",
+    "weight_format": "signed Q15; each matrix entry is round-to-nearest, ties away from zero, of 32768 * W[k,n]",
+    "matrix_layout": "rows are output frequency k=0..7; columns are input sample n=0..7",
+    "first_pass": "T_q16[k,x] = sum_y(sample_centered[y,x] * W_q15[k,y]); this represents the one-dimensional output scaled by 2^16 without intermediate rounding.",
+    "second_pass": "F_q16[v,u] = round_away(sum_x(T_q16[v,x] * W_q15[u,x]) / 65536);",
+    "quantization": "Q[v,u] = round_away(F_q16[v,u] / (quant_step[v,u] * 65536));",
+    "negative_rounding": "For integer numerator n and positive divisor d, round_away(n/d) = sign(n) * floor((abs(n) + floor(d/2)) / d). For odd d, this is nearest integer; exact half ties away from zero."
+  },
+  "weight_matrix_q15": [
+    [23170,23170,23170,23170,23170,23170,23170,23170],
+    [32138,27246,18205,6393,-6393,-18205,-27246,-32138],
+    [30274,12540,-12540,-30274,-30274,-12540,12540,30274],
+    [27246,-6393,-32138,-18205,18205,32138,6393,-27246],
+    [23170,-23170,-23170,23170,23170,-23170,-23170,23170],
+    [18205,-32138,6393,27246,-27246,-6393,32138,-18205],
+    [12540,-30274,30274,-12540,-12540,30274,-30274,12540],
+    [6393,-18205,27246,-32138,32138,-27246,18205,-6393]
+  ],
+  "row_absolute_sums_q15": [185360,167964,171256,167964,185360,167964,171256,167964],
+  "hardware": {
+    "one_shared_1d_engine": true,
+    "parallel_products_per_vector": 64,
+    "parallel_adders_per_vector": 56,
+    "input_acceptance": "one 8-sample vector per cycle after pipeline fill",
+    "pipeline": [
+      {"stage":1,"register_banks":8,"contents":"8 outputs x 8 signed 43-bit products"},
+      {"stage":2,"register_banks":8,"contents":"4 signed 44-bit pair sums per output"},
+      {"stage":3,"register_banks":8,"contents":"2 signed 44-bit four-term sums per output"},
+      {"stage":4,"register_banks":1,"contents":"8 signed 44-bit final sums"}
+    ],
+    "coefficient_matrix": "constant coefficients are hardwired to the 64 multiplier lanes; no runtime coefficient ROM",
+    "transpose": "8 row banks x 8 values x signed 27-bit Q16, one block resident"
+  },
+  "bounds": {
+    "input_centered_range": [-128,127],
+    "max_q15_row_abs_sum": 185360,
+    "first_pass_abs_bound": 23726080,
+    "first_pass_storage": "signed 27-bit; proven bound below signed 27-bit range",
+    "second_pass_accumulator_abs_bound": 4397866188800,
+    "second_pass_accumulator": "signed 44-bit; proven bound below signed 44-bit range",
+    "final_f_q16_abs_bound": 67106112.5,
+    "final_f_q16_storage": "signed 28-bit",
+    "max_abs_ac_coefficient_bound": 946.045285,
+    "max_abs_dc_difference_bound": 2040,
+    "quantized_coefficient_storage": "signed 12-bit",
+    "baseline_huffman_category_check": "DC difference <= 2040 fits category 11; AC magnitude <= 947 fits category 10, for quantizer entries >=1."
+  },
+  "known_vector": {
+    "input": "8x8 constant 130",
+    "centered_sample": 2,
+    "expected_dc_q16_approx": 1048533,
+    "expected_dc_quantized_with_K1_q00_16": 1,
+    "expected_ac": "all zero",
+    "note": "The coefficient value follows this Q15 matrix and rounding sequence; independent software/decoder comparison is still required."
+  },
+  "limitations": [
+    "Direct matrix form uses more arithmetic than a Loeffler implementation; area, power, and timing are not optimized.",
+    "The integer-row-sum bound is conservative but must be independently checked against the matrix and arithmetic widths.",
+    "No bit-exact independent FDCT model or Part 2 accuracy comparison has yet been completed."
+  ]
+}

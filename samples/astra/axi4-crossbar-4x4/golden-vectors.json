@@ -1,0 +1,110 @@
+{
+  "status": "reference-model-only; not RTL golden",
+  "revision": "axi4x4-v1",
+  "cases": {
+    "decode": [
+      {
+        "address": "0x00000000",
+        "target": 0,
+        "error": null
+      },
+      {
+        "address": "0x3fffffff",
+        "target": 0,
+        "error": null
+      },
+      {
+        "address": "0x40000000",
+        "target": 1,
+        "error": null
+      },
+      {
+        "address": "0x7fffffff",
+        "target": 1,
+        "error": null
+      },
+      {
+        "address": "0x80000000",
+        "target": 2,
+        "error": null
+      },
+      {
+        "address": "0xbfffffff",
+        "target": 2,
+        "error": null
+      },
+      {
+        "address": "0xc0000000",
+        "target": 3,
+        "error": null
+      },
+      {
+        "address": "0xffffffff",
+        "target": 3,
+        "error": null
+      },
+      {
+        "address": "0x100000000",
+        "target": 4,
+        "error": "DECERR"
+      }
+    ],
+    "ids": [
+      {
+        "input": {
+          "manager": 0,
+          "id": 3
+        },
+        "extended": 3,
+        "returned": {
+          "manager": 0,
+          "id": 3
+        }
+      },
+      {
+        "input": {
+          "manager": 2,
+          "id": 7
+        },
+        "extended": 39,
+        "returned": {
+          "manager": 2,
+          "id": 7
+        }
+      },
+      {
+        "input": {
+          "manager": 3,
+          "id": 15
+        },
+        "extended": 63,
+        "returned": {
+          "manager": 3,
+          "id": 15
+        }
+      }
+    ],
+    "w_order": {
+      "accepted_aw": [
+        {
+          "target": 2,
+          "len": 1
+        },
+        {
+          "target": 0,
+          "len": 0
+        }
+      ],
+      "wlast": [
+        false,
+        true,
+        true
+      ],
+      "expected_targets": [
+        2,
+        2,
+        0
+      ]
+    }
+  }
+}

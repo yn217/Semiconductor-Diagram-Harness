@@ -1,0 +1,84 @@
+{
+  "scope": "Bank",
+  "groups": [
+    {
+      "id": "lookup",
+      "parent_module_id": "Bank",
+      "label": "Probe",
+      "member_ids": [
+        "launch",
+        "array",
+        "probe"
+      ],
+      "reason": "Probe"
+    },
+    {
+      "id": "memory",
+      "parent_module_id": "Bank",
+      "label": "Miss traffic",
+      "member_ids": [
+        "victim",
+        "miss",
+        "lower"
+      ],
+      "reason": "Miss traffic"
+    }
+  ],
+  "children": [
+    [
+      "array",
+      "Arrays"
+    ],
+    [
+      "probe",
+      "Lookup"
+    ],
+    [
+      "miss",
+      "Miss"
+    ],
+    [
+      "victim",
+      "Evict"
+    ],
+    [
+      "install",
+      "Install"
+    ]
+  ],
+  "hiddenControl": [
+    "dirty",
+    "release"
+  ],
+  "fixedReference": {
+    "clockMHz": 1000,
+    "baseView": "datapath"
+  },
+  "order": [
+    "launch",
+    "array",
+    "probe",
+    "reply"
+  ],
+  "feedback": [
+    "store",
+    "refill",
+    "commit"
+  ],
+  "proximity": [
+    [
+      "install",
+      "miss"
+    ],
+    [
+      "array",
+      "update"
+    ]
+  ],
+  "channels": [
+    "hit",
+    "read",
+    "writeback",
+    "refilled"
+  ]
+}

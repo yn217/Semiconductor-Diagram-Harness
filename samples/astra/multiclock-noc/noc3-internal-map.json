@@ -1,0 +1,3437 @@
+{
+  "schema_version": "proposal-0.1",
+  "status": "NOC3_STRUCTURAL_MAP_DRAFT",
+  "source_revision": "f898baba2794fb5aff498bb7ef9ce8213b02aae7",
+  "contract": "contract-v0.2.md",
+  "scope_note": "Structural draft only. Arbitration, route decode, credit-counter and crossbar components are behaviorally abstracted; protocol equivalence has not been independently reviewed.",
+  "module": {
+    "id": "NOC3",
+    "name": "3-port, 2-VC NoC router",
+    "ports": [
+      {
+        "id": "north_rx_flit",
+        "direction": "in",
+        "kind": "data",
+        "width_bits": 64
+      },
+      {
+        "id": "north_rx_valid",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "north_ingress_credit_return_by_vc",
+        "direction": "out",
+        "kind": "control",
+        "width_bits": 2
+      },
+      {
+        "id": "north_tx_flit",
+        "direction": "out",
+        "kind": "data",
+        "width_bits": 64
+      },
+      {
+        "id": "north_tx_valid",
+        "direction": "out",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "north_egress_credit_return_by_vc",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 2
+      },
+      {
+        "id": "east_rx_flit",
+        "direction": "in",
+        "kind": "data",
+        "width_bits": 64
+      },
+      {
+        "id": "east_rx_valid",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "east_ingress_credit_return_by_vc",
+        "direction": "out",
+        "kind": "control",
+        "width_bits": 2
+      },
+      {
+        "id": "east_tx_flit",
+        "direction": "out",
+        "kind": "data",
+        "width_bits": 64
+      },
+      {
+        "id": "east_tx_valid",
+        "direction": "out",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "east_egress_credit_return_by_vc",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 2
+      },
+      {
+        "id": "local_in_vc0_data",
+        "direction": "in",
+        "kind": "data",
+        "width_bits": 64
+      },
+      {
+        "id": "local_in_vc0_valid",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "local_in_vc0_ready",
+        "direction": "out",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "local_in_vc1_data",
+        "direction": "in",
+        "kind": "data",
+        "width_bits": 64
+      },
+      {
+        "id": "local_in_vc1_valid",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "local_in_vc1_ready",
+        "direction": "out",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "local_out_vc0_data",
+        "direction": "out",
+        "kind": "data",
+        "width_bits": 64
+      },
+      {
+        "id": "local_out_vc0_valid",
+        "direction": "out",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "local_out_vc0_ready",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "local_out_vc1_data",
+        "direction": "out",
+        "kind": "data",
+        "width_bits": 64
+      },
+      {
+        "id": "local_out_vc1_valid",
+        "direction": "out",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "local_out_vc1_ready",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 1
+      },
+      {
+        "id": "router_clk",
+        "direction": "in",
+        "kind": "clock",
+        "width_bits": 1
+      },
+      {
+        "id": "common_reset_n",
+        "direction": "in",
+        "kind": "reset",
+        "width_bits": 1
+      },
+      {
+        "id": "router_reset_n",
+        "direction": "in",
+        "kind": "reset",
+        "width_bits": 1
+      },
+      {
+        "id": "router_reset_busy",
+        "direction": "in",
+        "kind": "control",
+        "width_bits": 1
+      }
+    ],
+    "instances": [
+      {
+        "id": "n_vc0_fifo",
+        "type": "module",
+        "module_ref": "sync_fifo4x64",
+        "label": "n_vc0_fifo / 4 × 64",
+        "ports": [
+          {
+            "id": "w_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "w_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "w_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "r_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "r_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "r_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "n_vc1_fifo",
+        "type": "module",
+        "module_ref": "sync_fifo4x64",
+        "label": "n_vc1_fifo / 4 × 64",
+        "ports": [
+          {
+            "id": "w_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "w_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "w_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "r_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "r_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "r_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "n_ingress_vc_demux",
+        "type": "control",
+        "label": "north ingress VC decode and FIFO write qualification",
+        "ports": [
+          {
+            "id": "flit",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc0_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc1_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "n_ingress_credit_return",
+        "type": "register",
+        "label": "north per-VC one-cycle ingress credit return",
+        "ports": [
+          {
+            "id": "vc0_pop",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_pop",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "credit_by_vc",
+            "direction": "out",
+            "width_bits": 2,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "e_vc0_fifo",
+        "type": "module",
+        "module_ref": "sync_fifo4x64",
+        "label": "e_vc0_fifo / 4 × 64",
+        "ports": [
+          {
+            "id": "w_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "w_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "w_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "r_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "r_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "r_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "e_vc1_fifo",
+        "type": "module",
+        "module_ref": "sync_fifo4x64",
+        "label": "e_vc1_fifo / 4 × 64",
+        "ports": [
+          {
+            "id": "w_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "w_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "w_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "r_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "r_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "r_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "e_ingress_vc_demux",
+        "type": "control",
+        "label": "east ingress VC decode and FIFO write qualification",
+        "ports": [
+          {
+            "id": "flit",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc0_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc1_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "e_ingress_credit_return",
+        "type": "register",
+        "label": "east per-VC one-cycle ingress credit return",
+        "ports": [
+          {
+            "id": "vc0_pop",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_pop",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "credit_by_vc",
+            "direction": "out",
+            "width_bits": 2,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "north_input_vc_rr",
+        "type": "control",
+        "label": "north input two-VC round-robin selector",
+        "ports": [
+          {
+            "id": "vc0_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc0_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc1_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "selected_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_vc",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_take",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_take",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "north_route_decode",
+        "type": "control",
+        "label": "north destination route decode",
+        "ports": [
+          {
+            "id": "flit",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_north",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_east",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_local",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_out",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "east_input_vc_rr",
+        "type": "control",
+        "label": "east input two-VC round-robin selector",
+        "ports": [
+          {
+            "id": "vc0_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc0_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc1_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "selected_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_vc",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_take",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_take",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "east_route_decode",
+        "type": "control",
+        "label": "east destination route decode",
+        "ports": [
+          {
+            "id": "flit",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_north",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_east",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_local",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_out",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "local_input_vc_rr",
+        "type": "control",
+        "label": "local input two-VC round-robin selector",
+        "ports": [
+          {
+            "id": "vc0_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc0_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc1_valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_ready",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "selected_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_vc",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "local_route_decode",
+        "type": "control",
+        "label": "local destination route decode",
+        "ports": [
+          {
+            "id": "flit",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "valid",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_north",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_east",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_local",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_out",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "north_output_rr",
+        "type": "control",
+        "label": "north output round-robin arbiter",
+        "ports": [
+          {
+            "id": "req_north",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_north",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_east",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_east",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_local",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_local",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "available_by_vc",
+            "direction": "in",
+            "width_bits": 2,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "grant_by_input",
+            "direction": "out",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_vc",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "east_output_rr",
+        "type": "control",
+        "label": "east output round-robin arbiter",
+        "ports": [
+          {
+            "id": "req_north",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_north",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_east",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_east",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_local",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_local",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "available_by_vc",
+            "direction": "in",
+            "width_bits": 2,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "grant_by_input",
+            "direction": "out",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_vc",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "local_output_rr",
+        "type": "control",
+        "label": "local output round-robin arbiter",
+        "ports": [
+          {
+            "id": "req_north",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_north",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_east",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_east",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "req_local",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_local",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "available_by_vc",
+            "direction": "in",
+            "width_bits": 2,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "grant_by_input",
+            "direction": "out",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "selected_vc",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "north_output_credit_bank",
+        "type": "register",
+        "label": "North output independent VC credit counters",
+        "ports": [
+          {
+            "id": "credit_return_by_vc",
+            "direction": "in",
+            "width_bits": 2,
+            "kind": "control"
+          },
+          {
+            "id": "launch",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "launch_vc",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "available_by_vc",
+            "direction": "out",
+            "width_bits": 2,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "east_output_credit_bank",
+        "type": "register",
+        "label": "East output independent VC credit counters",
+        "ports": [
+          {
+            "id": "credit_return_by_vc",
+            "direction": "in",
+            "width_bits": 2,
+            "kind": "control"
+          },
+          {
+            "id": "launch",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "launch_vc",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "clk",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "clock"
+          },
+          {
+            "id": "reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "reset_busy",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "available_by_vc",
+            "direction": "out",
+            "width_bits": 2,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "local_ready_pack",
+        "type": "control",
+        "label": "Local output per-VC ready pack",
+        "ports": [
+          {
+            "id": "vc0_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_ready",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "ready_by_vc",
+            "direction": "out",
+            "width_bits": 2,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "grant_accept_merge",
+        "type": "control",
+        "label": "Per-input grant acceptance merge",
+        "ports": [
+          {
+            "id": "north_grants",
+            "direction": "in",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "east_grants",
+            "direction": "in",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "local_grants",
+            "direction": "in",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "north_accept",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "east_accept",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "local_accept",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "crossbar_3x3",
+        "type": "switch",
+        "label": "3 × 3 64-bit crossbar",
+        "ports": [
+          {
+            "id": "north_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "east_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "local_data",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "north_grant",
+            "direction": "in",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "east_grant",
+            "direction": "in",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "local_grant",
+            "direction": "in",
+            "width_bits": 3,
+            "kind": "control"
+          },
+          {
+            "id": "north_data_out",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "east_data_out",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "local_data_out",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          }
+        ]
+      },
+      {
+        "id": "local_output_vc_demux",
+        "type": "control",
+        "label": "Local output VC demultiplexer",
+        "ports": [
+          {
+            "id": "data_in",
+            "direction": "in",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "valid_in",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc_in",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc0_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc0_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          },
+          {
+            "id": "vc1_data",
+            "direction": "out",
+            "width_bits": 64,
+            "kind": "data"
+          },
+          {
+            "id": "vc1_valid",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "control"
+          }
+        ]
+      },
+      {
+        "id": "router_reset_qualifier",
+        "type": "control",
+        "label": "Common and router reset qualification",
+        "ports": [
+          {
+            "id": "common_reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "router_reset_n",
+            "direction": "in",
+            "width_bits": 1,
+            "kind": "reset"
+          },
+          {
+            "id": "active_reset_n",
+            "direction": "out",
+            "width_bits": 1,
+            "kind": "reset"
+          }
+        ]
+      }
+    ],
+    "nets": [
+      {
+        "id": "n_rx_flit",
+        "source": {
+          "instance_id": null,
+          "port_id": "north_rx_flit"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_vc_demux",
+            "port_id": "flit"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "n_rx_valid",
+        "source": {
+          "instance_id": null,
+          "port_id": "north_rx_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_vc_demux",
+            "port_id": "valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc0_fifo_w_data",
+        "source": {
+          "instance_id": "n_ingress_vc_demux",
+          "port_id": "vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_vc0_fifo",
+            "port_id": "w_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "n_vc0_fifo_w_valid",
+        "source": {
+          "instance_id": "n_ingress_vc_demux",
+          "port_id": "vc0_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_vc0_fifo",
+            "port_id": "w_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc0_fifo_w_ready",
+        "source": {
+          "instance_id": "n_vc0_fifo",
+          "port_id": "w_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_vc_demux",
+            "port_id": "vc0_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc0_fifo_busy",
+        "source": {
+          "instance_id": "n_vc0_fifo",
+          "port_id": "reset_busy"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_vc_demux",
+            "port_id": "vc0_busy"
+          },
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "vc0_busy"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc0_fifo_r_data",
+        "source": {
+          "instance_id": "n_vc0_fifo",
+          "port_id": "r_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "vc0_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "n_vc0_fifo_r_valid",
+        "source": {
+          "instance_id": "n_vc0_fifo",
+          "port_id": "r_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "vc0_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc0_fifo_r_ready",
+        "source": {
+          "instance_id": "north_input_vc_rr",
+          "port_id": "vc0_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_vc0_fifo",
+            "port_id": "r_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc0_fifo_accepted_pop",
+        "source": {
+          "instance_id": "north_input_vc_rr",
+          "port_id": "vc0_take"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_credit_return",
+            "port_id": "vc0_pop"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc1_fifo_w_data",
+        "source": {
+          "instance_id": "n_ingress_vc_demux",
+          "port_id": "vc1_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_vc1_fifo",
+            "port_id": "w_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "n_vc1_fifo_w_valid",
+        "source": {
+          "instance_id": "n_ingress_vc_demux",
+          "port_id": "vc1_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_vc1_fifo",
+            "port_id": "w_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc1_fifo_w_ready",
+        "source": {
+          "instance_id": "n_vc1_fifo",
+          "port_id": "w_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_vc_demux",
+            "port_id": "vc1_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc1_fifo_busy",
+        "source": {
+          "instance_id": "n_vc1_fifo",
+          "port_id": "reset_busy"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_vc_demux",
+            "port_id": "vc1_busy"
+          },
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "vc1_busy"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc1_fifo_r_data",
+        "source": {
+          "instance_id": "n_vc1_fifo",
+          "port_id": "r_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "vc1_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "n_vc1_fifo_r_valid",
+        "source": {
+          "instance_id": "n_vc1_fifo",
+          "port_id": "r_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "vc1_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc1_fifo_r_ready",
+        "source": {
+          "instance_id": "north_input_vc_rr",
+          "port_id": "vc1_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_vc1_fifo",
+            "port_id": "r_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_vc1_fifo_accepted_pop",
+        "source": {
+          "instance_id": "north_input_vc_rr",
+          "port_id": "vc1_take"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_credit_return",
+            "port_id": "vc1_pop"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_rx_flit",
+        "source": {
+          "instance_id": null,
+          "port_id": "east_rx_flit"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_ingress_vc_demux",
+            "port_id": "flit"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "e_rx_valid",
+        "source": {
+          "instance_id": null,
+          "port_id": "east_rx_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_ingress_vc_demux",
+            "port_id": "valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc0_fifo_w_data",
+        "source": {
+          "instance_id": "e_ingress_vc_demux",
+          "port_id": "vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_vc0_fifo",
+            "port_id": "w_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "e_vc0_fifo_w_valid",
+        "source": {
+          "instance_id": "e_ingress_vc_demux",
+          "port_id": "vc0_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_vc0_fifo",
+            "port_id": "w_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc0_fifo_w_ready",
+        "source": {
+          "instance_id": "e_vc0_fifo",
+          "port_id": "w_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_ingress_vc_demux",
+            "port_id": "vc0_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc0_fifo_busy",
+        "source": {
+          "instance_id": "e_vc0_fifo",
+          "port_id": "reset_busy"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_ingress_vc_demux",
+            "port_id": "vc0_busy"
+          },
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "vc0_busy"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc0_fifo_r_data",
+        "source": {
+          "instance_id": "e_vc0_fifo",
+          "port_id": "r_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "vc0_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "e_vc0_fifo_r_valid",
+        "source": {
+          "instance_id": "e_vc0_fifo",
+          "port_id": "r_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "vc0_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc0_fifo_r_ready",
+        "source": {
+          "instance_id": "east_input_vc_rr",
+          "port_id": "vc0_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_vc0_fifo",
+            "port_id": "r_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc0_fifo_accepted_pop",
+        "source": {
+          "instance_id": "east_input_vc_rr",
+          "port_id": "vc0_take"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_ingress_credit_return",
+            "port_id": "vc0_pop"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc1_fifo_w_data",
+        "source": {
+          "instance_id": "e_ingress_vc_demux",
+          "port_id": "vc1_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_vc1_fifo",
+            "port_id": "w_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "e_vc1_fifo_w_valid",
+        "source": {
+          "instance_id": "e_ingress_vc_demux",
+          "port_id": "vc1_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_vc1_fifo",
+            "port_id": "w_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc1_fifo_w_ready",
+        "source": {
+          "instance_id": "e_vc1_fifo",
+          "port_id": "w_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_ingress_vc_demux",
+            "port_id": "vc1_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc1_fifo_busy",
+        "source": {
+          "instance_id": "e_vc1_fifo",
+          "port_id": "reset_busy"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_ingress_vc_demux",
+            "port_id": "vc1_busy"
+          },
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "vc1_busy"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc1_fifo_r_data",
+        "source": {
+          "instance_id": "e_vc1_fifo",
+          "port_id": "r_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "vc1_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "e_vc1_fifo_r_valid",
+        "source": {
+          "instance_id": "e_vc1_fifo",
+          "port_id": "r_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "vc1_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc1_fifo_r_ready",
+        "source": {
+          "instance_id": "east_input_vc_rr",
+          "port_id": "vc1_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_vc1_fifo",
+            "port_id": "r_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "e_vc1_fifo_accepted_pop",
+        "source": {
+          "instance_id": "east_input_vc_rr",
+          "port_id": "vc1_take"
+        },
+        "sinks": [
+          {
+            "instance_id": "e_ingress_credit_return",
+            "port_id": "vc1_pop"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_in_vc0_data",
+        "source": {
+          "instance_id": null,
+          "port_id": "local_in_vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "vc0_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "local_in_vc0_valid",
+        "source": {
+          "instance_id": null,
+          "port_id": "local_in_vc0_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "vc0_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_in_vc0_ready",
+        "source": {
+          "instance_id": "local_input_vc_rr",
+          "port_id": "vc0_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_in_vc0_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_in_vc1_data",
+        "source": {
+          "instance_id": null,
+          "port_id": "local_in_vc1_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "vc1_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "local_in_vc1_valid",
+        "source": {
+          "instance_id": null,
+          "port_id": "local_in_vc1_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "vc1_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_in_vc1_ready",
+        "source": {
+          "instance_id": "local_input_vc_rr",
+          "port_id": "vc1_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_in_vc1_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_input_selected_data",
+        "source": {
+          "instance_id": "north_input_vc_rr",
+          "port_id": "selected_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_route_decode",
+            "port_id": "flit"
+          },
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "north_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "north_input_selected_valid",
+        "source": {
+          "instance_id": "north_input_vc_rr",
+          "port_id": "selected_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_route_decode",
+            "port_id": "valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_input_selected_vc",
+        "source": {
+          "instance_id": "north_input_vc_rr",
+          "port_id": "selected_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_route_decode",
+            "port_id": "vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_input_selected_data",
+        "source": {
+          "instance_id": "east_input_vc_rr",
+          "port_id": "selected_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_route_decode",
+            "port_id": "flit"
+          },
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "east_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "east_input_selected_valid",
+        "source": {
+          "instance_id": "east_input_vc_rr",
+          "port_id": "selected_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_route_decode",
+            "port_id": "valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_input_selected_vc",
+        "source": {
+          "instance_id": "east_input_vc_rr",
+          "port_id": "selected_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_route_decode",
+            "port_id": "vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_input_selected_data",
+        "source": {
+          "instance_id": "local_input_vc_rr",
+          "port_id": "selected_data"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_route_decode",
+            "port_id": "flit"
+          },
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "local_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "local_input_selected_valid",
+        "source": {
+          "instance_id": "local_input_vc_rr",
+          "port_id": "selected_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_route_decode",
+            "port_id": "valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_input_selected_vc",
+        "source": {
+          "instance_id": "local_input_vc_rr",
+          "port_id": "selected_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_route_decode",
+            "port_id": "vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_request_to_north",
+        "source": {
+          "instance_id": "north_route_decode",
+          "port_id": "req_north"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "req_north"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_request_to_north",
+        "source": {
+          "instance_id": "east_route_decode",
+          "port_id": "req_north"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "req_east"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_request_to_north",
+        "source": {
+          "instance_id": "local_route_decode",
+          "port_id": "req_north"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "req_local"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_request_to_east",
+        "source": {
+          "instance_id": "north_route_decode",
+          "port_id": "req_east"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "req_north"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_request_to_east",
+        "source": {
+          "instance_id": "east_route_decode",
+          "port_id": "req_east"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "req_east"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_request_to_east",
+        "source": {
+          "instance_id": "local_route_decode",
+          "port_id": "req_east"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "req_local"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_request_to_local",
+        "source": {
+          "instance_id": "north_route_decode",
+          "port_id": "req_local"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "req_north"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_request_to_local",
+        "source": {
+          "instance_id": "east_route_decode",
+          "port_id": "req_local"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "req_east"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_request_to_local",
+        "source": {
+          "instance_id": "local_route_decode",
+          "port_id": "req_local"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "req_local"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_vc_fanout",
+        "source": {
+          "instance_id": "north_route_decode",
+          "port_id": "vc_out"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "vc_north"
+          },
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "vc_north"
+          },
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "vc_north"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_vc_fanout",
+        "source": {
+          "instance_id": "east_route_decode",
+          "port_id": "vc_out"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "vc_east"
+          },
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "vc_east"
+          },
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "vc_east"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_vc_fanout",
+        "source": {
+          "instance_id": "local_route_decode",
+          "port_id": "vc_out"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "vc_local"
+          },
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "vc_local"
+          },
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "vc_local"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_grant_to_crossbar",
+        "source": {
+          "instance_id": "north_output_rr",
+          "port_id": "grant_by_input"
+        },
+        "sinks": [
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "north_grant"
+          },
+          {
+            "instance_id": "grant_accept_merge",
+            "port_id": "north_grants"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 3,
+        "physical_width_bits": 3
+      },
+      {
+        "id": "north_selected_valid",
+        "source": {
+          "instance_id": "north_output_rr",
+          "port_id": "valid"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "north_tx_valid"
+          },
+          {
+            "instance_id": "north_output_credit_bank",
+            "port_id": "launch"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_grant_to_crossbar",
+        "source": {
+          "instance_id": "east_output_rr",
+          "port_id": "grant_by_input"
+        },
+        "sinks": [
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "east_grant"
+          },
+          {
+            "instance_id": "grant_accept_merge",
+            "port_id": "east_grants"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 3,
+        "physical_width_bits": 3
+      },
+      {
+        "id": "east_selected_valid",
+        "source": {
+          "instance_id": "east_output_rr",
+          "port_id": "valid"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "east_tx_valid"
+          },
+          {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "launch"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_grant_to_crossbar",
+        "source": {
+          "instance_id": "local_output_rr",
+          "port_id": "grant_by_input"
+        },
+        "sinks": [
+          {
+            "instance_id": "crossbar_3x3",
+            "port_id": "local_grant"
+          },
+          {
+            "instance_id": "grant_accept_merge",
+            "port_id": "local_grants"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 3,
+        "physical_width_bits": 3
+      },
+      {
+        "id": "local_selected_valid",
+        "source": {
+          "instance_id": "local_output_rr",
+          "port_id": "valid"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_output_vc_demux",
+            "port_id": "valid_in"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_transmit_flit",
+        "source": {
+          "instance_id": "crossbar_3x3",
+          "port_id": "north_data_out"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "north_tx_flit"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "east_transmit_flit",
+        "source": {
+          "instance_id": "crossbar_3x3",
+          "port_id": "east_data_out"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "east_tx_flit"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "local_crossbar_data",
+        "source": {
+          "instance_id": "crossbar_3x3",
+          "port_id": "local_data_out"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_output_vc_demux",
+            "port_id": "data_in"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "north_grant_accept",
+        "source": {
+          "instance_id": "grant_accept_merge",
+          "port_id": "north_accept"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "selected_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_grant_accept",
+        "source": {
+          "instance_id": "grant_accept_merge",
+          "port_id": "east_accept"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "selected_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_grant_accept",
+        "source": {
+          "instance_id": "grant_accept_merge",
+          "port_id": "local_accept"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "selected_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "north_egress_credit_return",
+        "source": {
+          "instance_id": null,
+          "port_id": "north_egress_credit_return_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_credit_bank",
+            "port_id": "credit_return_by_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 2,
+        "physical_width_bits": 2
+      },
+      {
+        "id": "north_egress_credit_available",
+        "source": {
+          "instance_id": "north_output_credit_bank",
+          "port_id": "available_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "available_by_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 2,
+        "physical_width_bits": 2
+      },
+      {
+        "id": "north_egress_launch_vc",
+        "source": {
+          "instance_id": "north_output_rr",
+          "port_id": "selected_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "north_output_credit_bank",
+            "port_id": "launch_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "east_egress_credit_return",
+        "source": {
+          "instance_id": null,
+          "port_id": "east_egress_credit_return_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "credit_return_by_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 2,
+        "physical_width_bits": 2
+      },
+      {
+        "id": "east_egress_credit_available",
+        "source": {
+          "instance_id": "east_output_credit_bank",
+          "port_id": "available_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "available_by_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 2,
+        "physical_width_bits": 2
+      },
+      {
+        "id": "east_egress_launch_vc",
+        "source": {
+          "instance_id": "east_output_rr",
+          "port_id": "selected_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "launch_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_output_selected_vc",
+        "source": {
+          "instance_id": "local_output_rr",
+          "port_id": "selected_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_output_vc_demux",
+            "port_id": "vc_in"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_ready_by_vc",
+        "source": {
+          "instance_id": "local_ready_pack",
+          "port_id": "ready_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "available_by_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 2,
+        "physical_width_bits": 2
+      },
+      {
+        "id": "local_out_vc0_ready",
+        "source": {
+          "instance_id": null,
+          "port_id": "local_out_vc0_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_ready_pack",
+            "port_id": "vc0_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_out_vc1_ready",
+        "source": {
+          "instance_id": null,
+          "port_id": "local_out_vc1_ready"
+        },
+        "sinks": [
+          {
+            "instance_id": "local_ready_pack",
+            "port_id": "vc1_ready"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_out_vc0_data",
+        "source": {
+          "instance_id": "local_output_vc_demux",
+          "port_id": "vc0_data"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_out_vc0_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "local_out_vc0_valid",
+        "source": {
+          "instance_id": "local_output_vc_demux",
+          "port_id": "vc0_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_out_vc0_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "local_out_vc1_data",
+        "source": {
+          "instance_id": "local_output_vc_demux",
+          "port_id": "vc1_data"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_out_vc1_data"
+          }
+        ],
+        "kind": "data",
+        "payload_width_bits": 64,
+        "physical_width_bits": 64
+      },
+      {
+        "id": "local_out_vc1_valid",
+        "source": {
+          "instance_id": "local_output_vc_demux",
+          "port_id": "vc1_valid"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "local_out_vc1_valid"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "n_ingress_credit_return_by_vc",
+        "source": {
+          "instance_id": "n_ingress_credit_return",
+          "port_id": "credit_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "north_ingress_credit_return_by_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 2,
+        "physical_width_bits": 2
+      },
+      {
+        "id": "e_ingress_credit_return_by_vc",
+        "source": {
+          "instance_id": "e_ingress_credit_return",
+          "port_id": "credit_by_vc"
+        },
+        "sinks": [
+          {
+            "instance_id": null,
+            "port_id": "east_ingress_credit_return_by_vc"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 2,
+        "physical_width_bits": 2
+      },
+      {
+        "id": "router_clk_fanout",
+        "source": {
+          "instance_id": null,
+          "port_id": "router_clk"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_vc0_fifo",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "n_vc1_fifo",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "n_ingress_credit_return",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "e_vc0_fifo",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "e_vc1_fifo",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "e_ingress_credit_return",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "north_output_credit_bank",
+            "port_id": "clk"
+          },
+          {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "clk"
+          }
+        ],
+        "kind": "clock",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "common_reset_n",
+        "source": {
+          "instance_id": null,
+          "port_id": "common_reset_n"
+        },
+        "sinks": [
+          {
+            "instance_id": "router_reset_qualifier",
+            "port_id": "common_reset_n"
+          }
+        ],
+        "kind": "reset",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "router_reset_n",
+        "source": {
+          "instance_id": null,
+          "port_id": "router_reset_n"
+        },
+        "sinks": [
+          {
+            "instance_id": "router_reset_qualifier",
+            "port_id": "router_reset_n"
+          }
+        ],
+        "kind": "reset",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "active_router_reset_n",
+        "source": {
+          "instance_id": "router_reset_qualifier",
+          "port_id": "active_reset_n"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_vc0_fifo",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "n_vc1_fifo",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "n_ingress_credit_return",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "e_vc0_fifo",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "e_vc1_fifo",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "e_ingress_credit_return",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "north_output_credit_bank",
+            "port_id": "reset_n"
+          },
+          {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "reset_n"
+          }
+        ],
+        "kind": "reset",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      },
+      {
+        "id": "router_reset_busy_fanout",
+        "source": {
+          "instance_id": null,
+          "port_id": "router_reset_busy"
+        },
+        "sinks": [
+          {
+            "instance_id": "n_ingress_credit_return",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "e_ingress_credit_return",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "north_input_vc_rr",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "east_input_vc_rr",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "vc0_busy"
+          },
+          {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "vc1_busy"
+          },
+          {
+            "instance_id": "north_output_rr",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "east_output_rr",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "local_output_rr",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "north_output_credit_bank",
+            "port_id": "reset_busy"
+          },
+          {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "reset_busy"
+          }
+        ],
+        "kind": "control",
+        "payload_width_bits": 1,
+        "physical_width_bits": 1
+      }
+    ],
+    "groups": []
+  },
+  "audit": {
+    "instances": 24,
+    "nets": 96,
+    "endpoints_checked": 247,
+    "unconnected_endpoints": [],
+    "async_fifo_instances": 0,
+    "sync_fifo_instances": 4,
+    "circuit_schema": "PASS"
+  }
+}

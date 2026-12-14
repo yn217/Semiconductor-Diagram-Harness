@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1",
+  "id": "IssueOperands",
+  "operation": "IssueOperands",
+  "base_layout_hash": "e4ce54a30795b083f75bfe450cb9da5c9d55c6cf2e228eb6a6c93cb0bc94e3fb",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "act0",
+        "resid0",
+        "act1",
+        "resid1",
+        "act2",
+        "resid2",
+        "act3",
+        "resid3",
+        "act4",
+        "resid4",
+        "act5",
+        "resid5",
+        "act6",
+        "resid6",
+        "act7",
+        "resid7"
+      ],
+      "text": "Read lane-local operand stores",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "operand0",
+        "operand1",
+        "operand2",
+        "operand3",
+        "operand4",
+        "operand5",
+        "operand6",
+        "operand7"
+      ],
+      "text": "Select one source per lane",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "weight_broadcast"
+      ],
+      "text": "Broadcast shared coefficient",
+      "predecessors": [
+        "s2"
+      ]
+    }
+  ]
+}

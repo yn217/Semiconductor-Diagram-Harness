@@ -1,0 +1,83 @@
+{
+  "schema_version": "proposal-2",
+  "status": "NOT_READY_FOR_APPROVED_CIRCUIT_IR",
+  "source_baseline": "main NOC5 synthetic contract plus AFIFO smoke fixture; MCS1 evaluation worktree at f898bab",
+  "review_scope": "Internal evidence reconciliation of the synthetic MCS1 contract and reference models; not an independent protocol review, approved microarchitecture, RTL audit, or implementation signoff",
+  "findings": [
+    {
+      "id": "MCS-D01",
+      "severity": "RESOLVED_IN_PROPOSAL",
+      "finding": "The reused AFIFO fixture lacks the transaction enables and reset/clock interface needed for this subsystem.",
+      "evidence": "contract-v0.2.md defines w_valid/w_ready, r_valid/r_ready, edge acceptance and reset-busy; event-model.mjs covers logical FIFO transactions in OP01-04/07.",
+      "required": "Do not use the AFIFO fixture as a complete bridge implementation; build the selected MCS1 FIFO from the proposal and retain independent review."
+    },
+    {
+      "id": "MCS-D02",
+      "severity": "RESOLVED_IN_PROPOSAL",
+      "finding": "The previous NOC5 boundary did not specify valid qualification for composing a Local async bridge.",
+      "evidence": "MCS1 explicitly adds N/E rx_valid and defines Local per-VC ready/valid in contract-v0.2.md; OP07/08 exercise Local path cases.",
+      "required": "Independently review the new MCS1 boundary, including no-credit N/E arrival handling and VC mapping, before approval."
+    },
+    {
+      "id": "MCS-D03",
+      "severity": "RESOLVED_IN_PROPOSAL",
+      "finding": "The AFIFO smoke circuit had clock metadata but no explicit CDC reset contract.",
+      "evidence": "contract-v0.2.md specifies independent host/router clocks, common async assertion, per-domain synchronized release and busy gating; OP03/04 model selected deterministic schedules.",
+      "required": "Add stopped-clock reset-busy and integrated router-state reset cases; independently review reset semantics."
+    },
+    {
+      "id": "MCS-D04",
+      "severity": "RESOLVED_IN_PROPOSAL",
+      "finding": "A shared egress full flag cannot stand in for independent N/E per-VC output credit state.",
+      "evidence": "MCS1 separates Local ready/valid queues from four N/E output/VC credit counters; OP08/09 check selected credit isolation and conservation cases.",
+      "required": "Preserve separate per-VC state in the full Circuit IR and verify the complete integrated router."
+    },
+    {
+      "id": "MCS-D05",
+      "severity": "PARTIALLY_RESOLVED",
+      "finding": "The original proposal had no event model joining Local CDC traffic and NoC routing/credit state.",
+      "evidence": "OP01-04 cover logical CDC FIFOs; OP07/08 compose Local-origin paths; OP09 checks three-input arbitration in a separate router-cycle abstraction; OP10 checks ingress credit in another isolated abstraction.",
+      "required": "Integrate N/E ingress FIFOs, OP09 arbitration, OP10 credit, Local async FIFO state, reset and clock edges in a single end-to-end model."
+    },
+    {
+      "id": "MCS-D06",
+      "severity": "PARTIALLY_RESOLVED",
+      "finding": "The earlier ~129 resource estimate was not reconciled against an expanded subsystem.",
+      "evidence": "resource-table.json now lists planned async/sync FIFO groups, pointer/synchronizer/flag groups, arbiters, decoders, crossbar, credit and reset blocks; counts are explicitly not leaf counts.",
+      "required": "Reconcile every child instance and endpoint after the full Circuit IR exists; do not claim a leaf count or area yet."
+    },
+    {
+      "id": "MCS-D07",
+      "severity": "PARTIALLY_RESOLVED",
+      "finding": "The parent/child maps are assembled into a structurally valid hierarchical MCS1 Circuit IR, but behavioral abstractions and protocol-level equivalence remain unreviewed.",
+      "evidence": "hierarchy-boundary-map.json maps 40 parent Nets and all 86 parent instance ports. fifo-module-maps.json audits async_fifo16x64 and sync_fifo4x64 (31 internal Nets, 70 endpoints). hostbridge-internal-map.json maps four async_fifo16x64 instances, adapters and clock/reset distribution (9 instances, 56 Nets, 128 endpoints). reset-controller-map.json maps request merge and two reset-release synchronizers (2 definitions, 3 controller instances, 4 synchronizer instances, 38 endpoints). noc3-internal-map.json maps N/E per-VC FIFOs, ingress VC selection, input RR, route decode, independent output RR, crossbar, local VC path, N/E output credits and ingress credit-return pipes (24 instances, 96 Nets, 247 endpoints). build-mcs1-circuit.mjs assembles 7 definitions and 239 Nets; nested module references and all endpoints pass `inspect()`. NOC3 arbiters/decode/credit blocks and HostBridge adapters are behavioral abstractions; FIFO/HostBridge protocol review, reset behavior review, and NOC3 arbitration/credit equivalence remain open.",
+      "required": "Verify cross-module protocol behavior and resource counts, replace or expand behavioral abstractions where the design requirements need more detail, and retain separate structural, protocol, generation, and visual acceptance judgments."
+    },
+    {
+      "id": "MCS-D08",
+      "severity": "BLOCKER",
+      "finding": "The selected Local ready/valid, explicit N/E rx_valid, upstream-credit initialization, and output RR policy have not received an independent protocol review.",
+      "evidence": "assumptions.json and contract-v0.2.md mark these as proposed; no independent reviewer record exists.",
+      "required": "Keep the contract proposed and separate its model passing assertions from independent review approval."
+    },
+    {
+      "id": "MCS-D09",
+      "severity": "OPEN",
+      "finding": "The full hierarchical MCS1 Circuit IR has not produced a diagram through the standard harness; the isolated HostBridge view is incomplete and blocked.",
+      "evidence": "build-mcs1-circuit.mjs passes nested module/endpoint inspection, but full MCS1 auto generation fails with no feasible placement. An isolated HostBridge top module renders, but validation is BLOCKED with 122/186 rules NOT_CHECKED. Its 64-bit data-only PNG is visually readable by path but sparse, omits handshake/control detail and has no acceptance pass. NOC3 isolated generation also fails with no feasible placement. Exact inputs and artifacts are in generation-review-2026-12-13.md and hostbridge-visual-review-2026-12-13.md.",
+      "required": "Resolve the NOC3 internal and parent-boundary route failures, provide the required control/detail and operation views, close MUST rule coverage, and independently review the full subsystem image."
+    },
+    {
+      "id": "MCS-D10",
+      "severity": "BLOCKER",
+      "finding": "The full hierarchy and isolated NOC3 both have no feasible automatic placement; failures occur on parent-boundary paths and NOC3 internal routes.",
+      "evidence": "generation-review-2026-12-13.md records full MCS1 21-candidate distribution (15 host_rx_data, 4 local_in_vc1_data, 1 local_out_vc0_data, 1 overlap) and isolated NOC3 21-candidate distribution (15 local_input_selected_data, 3 east_input_selected_data, 1 north_input_selected_data, 1 n_vc1_fifo_w_data, 1 overlap). HostBridge isolated render is BLOCKED, not a full-sample pass.",
+      "required": "Investigate hierarchy-aware parent-boundary routing and NOC3 internal channel placement separately; rerun the exact inputs and check a second non-NoC complex circuit before claiming a generic fix."
+    }
+  ],
+  "decision": "The original AFIFO/NOC5 gaps are resolved or narrowed by a synthetic contract and scoped reference-model cases, but this does not approve that contract. The assembled hierarchical Circuit IR passes structural inspection; MCS1 remains not-ready for protocol approval or diagram acceptance because NOC3/full-system placement fails and independent protocol review is incomplete. HostBridge-only output is BLOCKED with substantial MUST checks unverified. No full diagram or quality PASS is claimed.",
+  "independent_review": {
+    "status": "NOT_PERFORMED",
+    "required": true
+  }
+}

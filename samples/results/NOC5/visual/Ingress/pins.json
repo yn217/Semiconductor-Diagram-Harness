@@ -1,0 +1,390 @@
+{
+  "scope": "Ingress",
+  "title": "Mesh router   /   ingress VC pair",
+  "caption": "2 queues × 4 flits     |     X then Y     |     Dequeue only on grant",
+  "W": 1030,
+  "H": 470,
+  "nodes": {
+    "@rx": {
+      "x": 20,
+      "y": 217,
+      "w": 70,
+      "h": 42,
+      "label": "RX",
+      "sub": "",
+      "type": "port"
+    },
+    "ff": {
+      "x": 139,
+      "y": 210,
+      "w": 102,
+      "h": 56,
+      "label": "RX FF",
+      "sub": "",
+      "type": "register"
+    },
+    "demux": {
+      "x": 285,
+      "y": 210,
+      "w": 125,
+      "h": 56,
+      "label": "VC demux",
+      "sub": "",
+      "type": "switch"
+    },
+    "q0": {
+      "x": 456,
+      "y": 120,
+      "w": 90,
+      "h": 58,
+      "label": "VC 0",
+      "sub": "4 × 64",
+      "type": "fifo"
+    },
+    "q1": {
+      "x": 456,
+      "y": 309,
+      "w": 90,
+      "h": 58,
+      "label": "VC 1",
+      "sub": "4 × 64",
+      "type": "fifo"
+    },
+    "xy0": {
+      "x": 584,
+      "y": 114,
+      "w": 56,
+      "h": 36,
+      "label": "XY 0",
+      "sub": "",
+      "type": "compute"
+    },
+    "xy1": {
+      "x": 584,
+      "y": 327,
+      "w": 56,
+      "h": 36,
+      "label": "XY 1",
+      "sub": "",
+      "type": "compute"
+    },
+    "pick": {
+      "x": 699,
+      "y": 124,
+      "w": 127,
+      "h": 46,
+      "label": "Input RR",
+      "sub": "",
+      "type": "control"
+    },
+    "ret": {
+      "x": 855,
+      "y": 124,
+      "w": 128,
+      "h": 46,
+      "label": "Credit FF",
+      "sub": "",
+      "type": "register"
+    },
+    "mux": {
+      "x": 724,
+      "y": 213,
+      "w": 110,
+      "h": 50,
+      "label": "VC MUX",
+      "sub": "",
+      "type": "switch"
+    },
+    "@head": {
+      "x": 920,
+      "y": 218,
+      "w": 86,
+      "h": 40,
+      "label": "HEAD",
+      "sub": "",
+      "type": "port"
+    }
+  },
+  "routes": [
+    {
+      "k": "rx",
+      "color": 0,
+      "pts": [
+        [
+          90,
+          238
+        ],
+        [
+          139,
+          238
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": null,
+        "port_id": "rx"
+      },
+      "dst": {
+        "instance_id": "ff",
+        "port_id": "rx"
+      }
+    },
+    {
+      "k": "flit",
+      "color": 0,
+      "pts": [
+        [
+          241,
+          238
+        ],
+        [
+          285,
+          238
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "ff",
+        "port_id": "flit"
+      },
+      "dst": {
+        "instance_id": "demux",
+        "port_id": "flit"
+      }
+    },
+    {
+      "k": "push0",
+      "color": 0,
+      "pts": [
+        [
+          387,
+          210
+        ],
+        [
+          387,
+          149
+        ],
+        [
+          456,
+          149
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "demux",
+        "port_id": "push0"
+      },
+      "dst": {
+        "instance_id": "q0",
+        "port_id": "push0"
+      }
+    },
+    {
+      "k": "push1",
+      "color": 0,
+      "pts": [
+        [
+          387,
+          266
+        ],
+        [
+          387,
+          338
+        ],
+        [
+          456,
+          338
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "demux",
+        "port_id": "push1"
+      },
+      "dst": {
+        "instance_id": "q1",
+        "port_id": "push1"
+      }
+    },
+    {
+      "k": "peek0",
+      "color": 1,
+      "pts": [
+        [
+          546,
+          160
+        ],
+        [
+          682,
+          160
+        ],
+        [
+          682,
+          225
+        ],
+        [
+          724,
+          225
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "q0",
+        "port_id": "peek0"
+      },
+      "dst": {
+        "instance_id": "mux",
+        "port_id": "peek0"
+      }
+    },
+    {
+      "k": "peek0",
+      "color": 1,
+      "pts": [
+        [
+          546,
+          160
+        ],
+        [
+          566,
+          160
+        ],
+        [
+          566,
+          132
+        ],
+        [
+          584,
+          132
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "q0",
+        "port_id": "peek0"
+      },
+      "dst": {
+        "instance_id": "xy0",
+        "port_id": "peek0"
+      }
+    },
+    {
+      "k": "peek1",
+      "color": 3,
+      "pts": [
+        [
+          546,
+          318
+        ],
+        [
+          682,
+          318
+        ],
+        [
+          682,
+          251
+        ],
+        [
+          724,
+          251
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "q1",
+        "port_id": "peek1"
+      },
+      "dst": {
+        "instance_id": "mux",
+        "port_id": "peek1"
+      }
+    },
+    {
+      "k": "peek1",
+      "color": 3,
+      "pts": [
+        [
+          546,
+          318
+        ],
+        [
+          566,
+          318
+        ],
+        [
+          566,
+          345
+        ],
+        [
+          584,
+          345
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "q1",
+        "port_id": "peek1"
+      },
+      "dst": {
+        "instance_id": "xy1",
+        "port_id": "peek1"
+      }
+    },
+    {
+      "k": "head",
+      "color": 0,
+      "pts": [
+        [
+          834,
+          238
+        ],
+        [
+          920,
+          238
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "mux",
+        "port_id": "head"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "head"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "label": "VC 0",
+      "x": 369,
+      "y": 90,
+      "w": 284,
+      "h": 110
+    },
+    {
+      "label": "VC 1",
+      "x": 369,
+      "y": 288,
+      "w": 284,
+      "h": 110
+    },
+    {
+      "label": "GRANT / CREDIT RETURN",
+      "x": 685,
+      "y": 92,
+      "w": 318,
+      "h": 101
+    }
+  ],
+  "dots": [
+    [
+      566,
+      160
+    ],
+    [
+      566,
+      318
+    ]
+  ]
+}

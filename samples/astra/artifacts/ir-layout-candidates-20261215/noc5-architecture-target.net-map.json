@@ -1,0 +1,1835 @@
+{
+  "module": "NOC5",
+  "circuit_revision": "NOC5-1",
+  "source": "samples/astra/noc5-pr15-35fe122/circuit.json",
+  "source_sha256": "898a3322859119b40fe4f1fcd48e477748a76d4febc9966845be533698453a3a",
+  "image": "noc5-architecture-target.png",
+  "image_sha256": "f771f285b274d5ccfc8376c9ff41043d140df2a20c8370f90882e6a99644b976",
+  "review_status": "author target sketch; not independently reviewed or user-approved",
+  "source_net_count": 51,
+  "checked_endpoint_references": 102,
+  "drawn_net_ids": [
+    "rxN",
+    "headN",
+    "outN",
+    "txN",
+    "backN",
+    "creditN",
+    "rxE",
+    "headE",
+    "outE",
+    "txE",
+    "backE",
+    "creditE",
+    "rxS",
+    "headS",
+    "outS",
+    "txS",
+    "backS",
+    "creditS",
+    "rxW",
+    "headW",
+    "outW",
+    "txW",
+    "backW",
+    "creditW",
+    "rxL",
+    "headL",
+    "outL",
+    "txL",
+    "backL",
+    "creditL",
+    "select",
+    "requestN",
+    "requestE",
+    "requestS",
+    "requestW",
+    "requestL",
+    "acceptN",
+    "acceptE",
+    "acceptS",
+    "acceptW",
+    "acceptL",
+    "permitN",
+    "permitE",
+    "permitS",
+    "permitW",
+    "permitL",
+    "grantN",
+    "grantE",
+    "grantS",
+    "grantW",
+    "grantL"
+  ],
+  "individually_drawn_net_ids": [
+    "rxN",
+    "headN",
+    "outN",
+    "txN",
+    "backN",
+    "creditN",
+    "rxE",
+    "headE",
+    "outE",
+    "txE",
+    "backE",
+    "creditE",
+    "rxS",
+    "headS",
+    "outS",
+    "txS",
+    "backS",
+    "creditS",
+    "rxW",
+    "headW",
+    "outW",
+    "txW",
+    "backW",
+    "creditW",
+    "rxL",
+    "headL",
+    "outL",
+    "txL",
+    "backL",
+    "creditL",
+    "select"
+  ],
+  "bundled_net_ids": [
+    "requestN",
+    "requestE",
+    "requestS",
+    "requestW",
+    "requestL",
+    "acceptN",
+    "acceptE",
+    "acceptS",
+    "acceptW",
+    "acceptL",
+    "permitN",
+    "permitE",
+    "permitS",
+    "permitW",
+    "permitL",
+    "grantN",
+    "grantE",
+    "grantS",
+    "grantW",
+    "grantL"
+  ],
+  "omitted_net_ids": [],
+  "drawn_path_bindings": [
+    {
+      "net_id": "rxN",
+      "source": {
+        "instance_id": null,
+        "port_id": "rxN"
+      },
+      "sink": {
+        "instance_id": "iN",
+        "port_id": "rx"
+      },
+      "start": {
+        "x": 184,
+        "y": 216
+      },
+      "end": {
+        "x": 222,
+        "y": 216
+      }
+    },
+    {
+      "net_id": "backN",
+      "source": {
+        "instance_id": "iN",
+        "port_id": "back"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "backN"
+      },
+      "start": {
+        "x": 222,
+        "y": 284
+      },
+      "end": {
+        "x": 184,
+        "y": 284
+      }
+    },
+    {
+      "net_id": "headN",
+      "source": {
+        "instance_id": "iN",
+        "port_id": "head"
+      },
+      "sink": {
+        "instance_id": "x",
+        "port_id": "headN"
+      },
+      "start": {
+        "x": 492,
+        "y": 245
+      },
+      "end": {
+        "x": 680,
+        "y": 245
+      }
+    },
+    {
+      "net_id": "outN",
+      "source": {
+        "instance_id": "x",
+        "port_id": "outN"
+      },
+      "sink": {
+        "instance_id": "oN",
+        "port_id": "out"
+      },
+      "start": {
+        "x": 1100,
+        "y": 245
+      },
+      "end": {
+        "x": 1280,
+        "y": 245
+      }
+    },
+    {
+      "net_id": "txN",
+      "source": {
+        "instance_id": "oN",
+        "port_id": "tx"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "txN"
+      },
+      "start": {
+        "x": 1550,
+        "y": 216
+      },
+      "end": {
+        "x": 1615,
+        "y": 216
+      }
+    },
+    {
+      "net_id": "creditN",
+      "source": {
+        "instance_id": null,
+        "port_id": "creditN"
+      },
+      "sink": {
+        "instance_id": "oN",
+        "port_id": "credit"
+      },
+      "start": {
+        "x": 1615,
+        "y": 284
+      },
+      "end": {
+        "x": 1550,
+        "y": 284
+      }
+    },
+    {
+      "net_id": "rxE",
+      "source": {
+        "instance_id": null,
+        "port_id": "rxE"
+      },
+      "sink": {
+        "instance_id": "iE",
+        "port_id": "rx"
+      },
+      "start": {
+        "x": 184,
+        "y": 380
+      },
+      "end": {
+        "x": 222,
+        "y": 380
+      }
+    },
+    {
+      "net_id": "backE",
+      "source": {
+        "instance_id": "iE",
+        "port_id": "back"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "backE"
+      },
+      "start": {
+        "x": 222,
+        "y": 448
+      },
+      "end": {
+        "x": 184,
+        "y": 448
+      }
+    },
+    {
+      "net_id": "headE",
+      "source": {
+        "instance_id": "iE",
+        "port_id": "head"
+      },
+      "sink": {
+        "instance_id": "x",
+        "port_id": "headE"
+      },
+      "start": {
+        "x": 492,
+        "y": 409
+      },
+      "end": {
+        "x": 680,
+        "y": 409
+      }
+    },
+    {
+      "net_id": "outE",
+      "source": {
+        "instance_id": "x",
+        "port_id": "outE"
+      },
+      "sink": {
+        "instance_id": "oE",
+        "port_id": "out"
+      },
+      "start": {
+        "x": 1100,
+        "y": 409
+      },
+      "end": {
+        "x": 1280,
+        "y": 409
+      }
+    },
+    {
+      "net_id": "txE",
+      "source": {
+        "instance_id": "oE",
+        "port_id": "tx"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "txE"
+      },
+      "start": {
+        "x": 1550,
+        "y": 380
+      },
+      "end": {
+        "x": 1615,
+        "y": 380
+      }
+    },
+    {
+      "net_id": "creditE",
+      "source": {
+        "instance_id": null,
+        "port_id": "creditE"
+      },
+      "sink": {
+        "instance_id": "oE",
+        "port_id": "credit"
+      },
+      "start": {
+        "x": 1615,
+        "y": 448
+      },
+      "end": {
+        "x": 1550,
+        "y": 448
+      }
+    },
+    {
+      "net_id": "rxS",
+      "source": {
+        "instance_id": null,
+        "port_id": "rxS"
+      },
+      "sink": {
+        "instance_id": "iS",
+        "port_id": "rx"
+      },
+      "start": {
+        "x": 184,
+        "y": 544
+      },
+      "end": {
+        "x": 222,
+        "y": 544
+      }
+    },
+    {
+      "net_id": "backS",
+      "source": {
+        "instance_id": "iS",
+        "port_id": "back"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "backS"
+      },
+      "start": {
+        "x": 222,
+        "y": 612
+      },
+      "end": {
+        "x": 184,
+        "y": 612
+      }
+    },
+    {
+      "net_id": "headS",
+      "source": {
+        "instance_id": "iS",
+        "port_id": "head"
+      },
+      "sink": {
+        "instance_id": "x",
+        "port_id": "headS"
+      },
+      "start": {
+        "x": 492,
+        "y": 573
+      },
+      "end": {
+        "x": 680,
+        "y": 573
+      }
+    },
+    {
+      "net_id": "outS",
+      "source": {
+        "instance_id": "x",
+        "port_id": "outS"
+      },
+      "sink": {
+        "instance_id": "oS",
+        "port_id": "out"
+      },
+      "start": {
+        "x": 1100,
+        "y": 573
+      },
+      "end": {
+        "x": 1280,
+        "y": 573
+      }
+    },
+    {
+      "net_id": "txS",
+      "source": {
+        "instance_id": "oS",
+        "port_id": "tx"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "txS"
+      },
+      "start": {
+        "x": 1550,
+        "y": 544
+      },
+      "end": {
+        "x": 1615,
+        "y": 544
+      }
+    },
+    {
+      "net_id": "creditS",
+      "source": {
+        "instance_id": null,
+        "port_id": "creditS"
+      },
+      "sink": {
+        "instance_id": "oS",
+        "port_id": "credit"
+      },
+      "start": {
+        "x": 1615,
+        "y": 612
+      },
+      "end": {
+        "x": 1550,
+        "y": 612
+      }
+    },
+    {
+      "net_id": "rxW",
+      "source": {
+        "instance_id": null,
+        "port_id": "rxW"
+      },
+      "sink": {
+        "instance_id": "iW",
+        "port_id": "rx"
+      },
+      "start": {
+        "x": 184,
+        "y": 708
+      },
+      "end": {
+        "x": 222,
+        "y": 708
+      }
+    },
+    {
+      "net_id": "backW",
+      "source": {
+        "instance_id": "iW",
+        "port_id": "back"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "backW"
+      },
+      "start": {
+        "x": 222,
+        "y": 776
+      },
+      "end": {
+        "x": 184,
+        "y": 776
+      }
+    },
+    {
+      "net_id": "headW",
+      "source": {
+        "instance_id": "iW",
+        "port_id": "head"
+      },
+      "sink": {
+        "instance_id": "x",
+        "port_id": "headW"
+      },
+      "start": {
+        "x": 492,
+        "y": 737
+      },
+      "end": {
+        "x": 680,
+        "y": 737
+      }
+    },
+    {
+      "net_id": "outW",
+      "source": {
+        "instance_id": "x",
+        "port_id": "outW"
+      },
+      "sink": {
+        "instance_id": "oW",
+        "port_id": "out"
+      },
+      "start": {
+        "x": 1100,
+        "y": 737
+      },
+      "end": {
+        "x": 1280,
+        "y": 737
+      }
+    },
+    {
+      "net_id": "txW",
+      "source": {
+        "instance_id": "oW",
+        "port_id": "tx"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "txW"
+      },
+      "start": {
+        "x": 1550,
+        "y": 708
+      },
+      "end": {
+        "x": 1615,
+        "y": 708
+      }
+    },
+    {
+      "net_id": "creditW",
+      "source": {
+        "instance_id": null,
+        "port_id": "creditW"
+      },
+      "sink": {
+        "instance_id": "oW",
+        "port_id": "credit"
+      },
+      "start": {
+        "x": 1615,
+        "y": 776
+      },
+      "end": {
+        "x": 1550,
+        "y": 776
+      }
+    },
+    {
+      "net_id": "rxL",
+      "source": {
+        "instance_id": null,
+        "port_id": "rxL"
+      },
+      "sink": {
+        "instance_id": "iL",
+        "port_id": "rx"
+      },
+      "start": {
+        "x": 184,
+        "y": 872
+      },
+      "end": {
+        "x": 222,
+        "y": 872
+      }
+    },
+    {
+      "net_id": "backL",
+      "source": {
+        "instance_id": "iL",
+        "port_id": "back"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "backL"
+      },
+      "start": {
+        "x": 222,
+        "y": 940
+      },
+      "end": {
+        "x": 184,
+        "y": 940
+      }
+    },
+    {
+      "net_id": "headL",
+      "source": {
+        "instance_id": "iL",
+        "port_id": "head"
+      },
+      "sink": {
+        "instance_id": "x",
+        "port_id": "headL"
+      },
+      "start": {
+        "x": 492,
+        "y": 901
+      },
+      "end": {
+        "x": 680,
+        "y": 901
+      }
+    },
+    {
+      "net_id": "outL",
+      "source": {
+        "instance_id": "x",
+        "port_id": "outL"
+      },
+      "sink": {
+        "instance_id": "oL",
+        "port_id": "out"
+      },
+      "start": {
+        "x": 1100,
+        "y": 901
+      },
+      "end": {
+        "x": 1280,
+        "y": 901
+      }
+    },
+    {
+      "net_id": "txL",
+      "source": {
+        "instance_id": "oL",
+        "port_id": "tx"
+      },
+      "sink": {
+        "instance_id": null,
+        "port_id": "txL"
+      },
+      "start": {
+        "x": 1550,
+        "y": 872
+      },
+      "end": {
+        "x": 1615,
+        "y": 872
+      }
+    },
+    {
+      "net_id": "creditL",
+      "source": {
+        "instance_id": null,
+        "port_id": "creditL"
+      },
+      "sink": {
+        "instance_id": "oL",
+        "port_id": "credit"
+      },
+      "start": {
+        "x": 1615,
+        "y": 940
+      },
+      "end": {
+        "x": 1550,
+        "y": 940
+      }
+    },
+    {
+      "net_id": "select",
+      "source": {
+        "instance_id": "sa",
+        "port_id": "select"
+      },
+      "sink": {
+        "instance_id": "x",
+        "port_id": "select"
+      },
+      "start": {
+        "x": 890,
+        "y": 1110
+      },
+      "end": {
+        "x": 890,
+        "y": 1003
+      }
+    }
+  ],
+  "control_bundles": [
+    {
+      "bundle_id": "request",
+      "label": "REQ [N,E,S,W,L] · 10b each",
+      "net_ids": [
+        "requestN",
+        "requestE",
+        "requestS",
+        "requestW",
+        "requestL"
+      ],
+      "endpoints": [
+        {
+          "net_id": "requestN",
+          "source": {
+            "instance_id": "iN",
+            "port_id": "request"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "requestN"
+          }
+        },
+        {
+          "net_id": "requestE",
+          "source": {
+            "instance_id": "iE",
+            "port_id": "request"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "requestE"
+          }
+        },
+        {
+          "net_id": "requestS",
+          "source": {
+            "instance_id": "iS",
+            "port_id": "request"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "requestS"
+          }
+        },
+        {
+          "net_id": "requestW",
+          "source": {
+            "instance_id": "iW",
+            "port_id": "request"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "requestW"
+          }
+        },
+        {
+          "net_id": "requestL",
+          "source": {
+            "instance_id": "iL",
+            "port_id": "request"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "requestL"
+          }
+        }
+      ],
+      "start": {
+        "x": 548,
+        "y": 1135
+      },
+      "end": {
+        "x": 765,
+        "y": 1135
+      }
+    },
+    {
+      "bundle_id": "accept",
+      "label": "ACCEPT [N,E,S,W,L] · 1b each",
+      "net_ids": [
+        "acceptN",
+        "acceptE",
+        "acceptS",
+        "acceptW",
+        "acceptL"
+      ],
+      "endpoints": [
+        {
+          "net_id": "acceptN",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "acceptN"
+          },
+          "sink": {
+            "instance_id": "iN",
+            "port_id": "accept"
+          }
+        },
+        {
+          "net_id": "acceptE",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "acceptE"
+          },
+          "sink": {
+            "instance_id": "iE",
+            "port_id": "accept"
+          }
+        },
+        {
+          "net_id": "acceptS",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "acceptS"
+          },
+          "sink": {
+            "instance_id": "iS",
+            "port_id": "accept"
+          }
+        },
+        {
+          "net_id": "acceptW",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "acceptW"
+          },
+          "sink": {
+            "instance_id": "iW",
+            "port_id": "accept"
+          }
+        },
+        {
+          "net_id": "acceptL",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "acceptL"
+          },
+          "sink": {
+            "instance_id": "iL",
+            "port_id": "accept"
+          }
+        }
+      ],
+      "start": {
+        "x": 765,
+        "y": 1170
+      },
+      "end": {
+        "x": 548,
+        "y": 1170
+      }
+    },
+    {
+      "bundle_id": "permit",
+      "label": "PERMIT [N,E,S,W,L] · 2b each",
+      "net_ids": [
+        "permitN",
+        "permitE",
+        "permitS",
+        "permitW",
+        "permitL"
+      ],
+      "endpoints": [
+        {
+          "net_id": "permitN",
+          "source": {
+            "instance_id": "oN",
+            "port_id": "permit"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "permitN"
+          }
+        },
+        {
+          "net_id": "permitE",
+          "source": {
+            "instance_id": "oE",
+            "port_id": "permit"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "permitE"
+          }
+        },
+        {
+          "net_id": "permitS",
+          "source": {
+            "instance_id": "oS",
+            "port_id": "permit"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "permitS"
+          }
+        },
+        {
+          "net_id": "permitW",
+          "source": {
+            "instance_id": "oW",
+            "port_id": "permit"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "permitW"
+          }
+        },
+        {
+          "net_id": "permitL",
+          "source": {
+            "instance_id": "oL",
+            "port_id": "permit"
+          },
+          "sink": {
+            "instance_id": "sa",
+            "port_id": "permitL"
+          }
+        }
+      ],
+      "start": {
+        "x": 1252,
+        "y": 1135
+      },
+      "end": {
+        "x": 1015,
+        "y": 1135
+      }
+    },
+    {
+      "bundle_id": "grant",
+      "label": "GRANT [N,E,S,W,L] · 2b each",
+      "net_ids": [
+        "grantN",
+        "grantE",
+        "grantS",
+        "grantW",
+        "grantL"
+      ],
+      "endpoints": [
+        {
+          "net_id": "grantN",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "grantN"
+          },
+          "sink": {
+            "instance_id": "oN",
+            "port_id": "grant"
+          }
+        },
+        {
+          "net_id": "grantE",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "grantE"
+          },
+          "sink": {
+            "instance_id": "oE",
+            "port_id": "grant"
+          }
+        },
+        {
+          "net_id": "grantS",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "grantS"
+          },
+          "sink": {
+            "instance_id": "oS",
+            "port_id": "grant"
+          }
+        },
+        {
+          "net_id": "grantW",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "grantW"
+          },
+          "sink": {
+            "instance_id": "oW",
+            "port_id": "grant"
+          }
+        },
+        {
+          "net_id": "grantL",
+          "source": {
+            "instance_id": "sa",
+            "port_id": "grantL"
+          },
+          "sink": {
+            "instance_id": "oL",
+            "port_id": "grant"
+          }
+        }
+      ],
+      "start": {
+        "x": 1015,
+        "y": 1170
+      },
+      "end": {
+        "x": 1252,
+        "y": 1170
+      }
+    }
+  ],
+  "nets": [
+    {
+      "net_id": "rxN",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxN"
+      },
+      "sinks": [
+        {
+          "instance_id": "iN",
+          "port_id": "rx"
+        }
+      ]
+    },
+    {
+      "net_id": "headN",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "iN",
+        "port_id": "head"
+      },
+      "sinks": [
+        {
+          "instance_id": "x",
+          "port_id": "headN"
+        }
+      ]
+    },
+    {
+      "net_id": "outN",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "x",
+        "port_id": "outN"
+      },
+      "sinks": [
+        {
+          "instance_id": "oN",
+          "port_id": "out"
+        }
+      ]
+    },
+    {
+      "net_id": "txN",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "oN",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txN"
+        }
+      ]
+    },
+    {
+      "net_id": "requestN",
+      "kind": "control",
+      "payload_width_bits": 10,
+      "physical_width_bits": 10,
+      "source": {
+        "instance_id": "iN",
+        "port_id": "request"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "requestN"
+        }
+      ]
+    },
+    {
+      "net_id": "acceptN",
+      "kind": "control",
+      "payload_width_bits": 1,
+      "physical_width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "acceptN"
+      },
+      "sinks": [
+        {
+          "instance_id": "iN",
+          "port_id": "accept"
+        }
+      ]
+    },
+    {
+      "net_id": "permitN",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "oN",
+        "port_id": "permit"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "permitN"
+        }
+      ]
+    },
+    {
+      "net_id": "grantN",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "grantN"
+      },
+      "sinks": [
+        {
+          "instance_id": "oN",
+          "port_id": "grant"
+        }
+      ]
+    },
+    {
+      "net_id": "backN",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "iN",
+        "port_id": "back"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "backN"
+        }
+      ]
+    },
+    {
+      "net_id": "creditN",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "creditN"
+      },
+      "sinks": [
+        {
+          "instance_id": "oN",
+          "port_id": "credit"
+        }
+      ]
+    },
+    {
+      "net_id": "rxS",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxS"
+      },
+      "sinks": [
+        {
+          "instance_id": "iS",
+          "port_id": "rx"
+        }
+      ]
+    },
+    {
+      "net_id": "headS",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "iS",
+        "port_id": "head"
+      },
+      "sinks": [
+        {
+          "instance_id": "x",
+          "port_id": "headS"
+        }
+      ]
+    },
+    {
+      "net_id": "outS",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "x",
+        "port_id": "outS"
+      },
+      "sinks": [
+        {
+          "instance_id": "oS",
+          "port_id": "out"
+        }
+      ]
+    },
+    {
+      "net_id": "txS",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "oS",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txS"
+        }
+      ]
+    },
+    {
+      "net_id": "requestS",
+      "kind": "control",
+      "payload_width_bits": 10,
+      "physical_width_bits": 10,
+      "source": {
+        "instance_id": "iS",
+        "port_id": "request"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "requestS"
+        }
+      ]
+    },
+    {
+      "net_id": "acceptS",
+      "kind": "control",
+      "payload_width_bits": 1,
+      "physical_width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "acceptS"
+      },
+      "sinks": [
+        {
+          "instance_id": "iS",
+          "port_id": "accept"
+        }
+      ]
+    },
+    {
+      "net_id": "permitS",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "oS",
+        "port_id": "permit"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "permitS"
+        }
+      ]
+    },
+    {
+      "net_id": "grantS",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "grantS"
+      },
+      "sinks": [
+        {
+          "instance_id": "oS",
+          "port_id": "grant"
+        }
+      ]
+    },
+    {
+      "net_id": "backS",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "iS",
+        "port_id": "back"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "backS"
+        }
+      ]
+    },
+    {
+      "net_id": "creditS",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "creditS"
+      },
+      "sinks": [
+        {
+          "instance_id": "oS",
+          "port_id": "credit"
+        }
+      ]
+    },
+    {
+      "net_id": "rxW",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxW"
+      },
+      "sinks": [
+        {
+          "instance_id": "iW",
+          "port_id": "rx"
+        }
+      ]
+    },
+    {
+      "net_id": "headW",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "iW",
+        "port_id": "head"
+      },
+      "sinks": [
+        {
+          "instance_id": "x",
+          "port_id": "headW"
+        }
+      ]
+    },
+    {
+      "net_id": "outW",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "x",
+        "port_id": "outW"
+      },
+      "sinks": [
+        {
+          "instance_id": "oW",
+          "port_id": "out"
+        }
+      ]
+    },
+    {
+      "net_id": "txW",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "oW",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txW"
+        }
+      ]
+    },
+    {
+      "net_id": "requestW",
+      "kind": "control",
+      "payload_width_bits": 10,
+      "physical_width_bits": 10,
+      "source": {
+        "instance_id": "iW",
+        "port_id": "request"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "requestW"
+        }
+      ]
+    },
+    {
+      "net_id": "acceptW",
+      "kind": "control",
+      "payload_width_bits": 1,
+      "physical_width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "acceptW"
+      },
+      "sinks": [
+        {
+          "instance_id": "iW",
+          "port_id": "accept"
+        }
+      ]
+    },
+    {
+      "net_id": "permitW",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "oW",
+        "port_id": "permit"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "permitW"
+        }
+      ]
+    },
+    {
+      "net_id": "grantW",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "grantW"
+      },
+      "sinks": [
+        {
+          "instance_id": "oW",
+          "port_id": "grant"
+        }
+      ]
+    },
+    {
+      "net_id": "backW",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "iW",
+        "port_id": "back"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "backW"
+        }
+      ]
+    },
+    {
+      "net_id": "creditW",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "creditW"
+      },
+      "sinks": [
+        {
+          "instance_id": "oW",
+          "port_id": "credit"
+        }
+      ]
+    },
+    {
+      "net_id": "rxE",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxE"
+      },
+      "sinks": [
+        {
+          "instance_id": "iE",
+          "port_id": "rx"
+        }
+      ]
+    },
+    {
+      "net_id": "headE",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "iE",
+        "port_id": "head"
+      },
+      "sinks": [
+        {
+          "instance_id": "x",
+          "port_id": "headE"
+        }
+      ]
+    },
+    {
+      "net_id": "outE",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "x",
+        "port_id": "outE"
+      },
+      "sinks": [
+        {
+          "instance_id": "oE",
+          "port_id": "out"
+        }
+      ]
+    },
+    {
+      "net_id": "txE",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "oE",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txE"
+        }
+      ]
+    },
+    {
+      "net_id": "requestE",
+      "kind": "control",
+      "payload_width_bits": 10,
+      "physical_width_bits": 10,
+      "source": {
+        "instance_id": "iE",
+        "port_id": "request"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "requestE"
+        }
+      ]
+    },
+    {
+      "net_id": "acceptE",
+      "kind": "control",
+      "payload_width_bits": 1,
+      "physical_width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "acceptE"
+      },
+      "sinks": [
+        {
+          "instance_id": "iE",
+          "port_id": "accept"
+        }
+      ]
+    },
+    {
+      "net_id": "permitE",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "oE",
+        "port_id": "permit"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "permitE"
+        }
+      ]
+    },
+    {
+      "net_id": "grantE",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "grantE"
+      },
+      "sinks": [
+        {
+          "instance_id": "oE",
+          "port_id": "grant"
+        }
+      ]
+    },
+    {
+      "net_id": "backE",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "iE",
+        "port_id": "back"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "backE"
+        }
+      ]
+    },
+    {
+      "net_id": "creditE",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "creditE"
+      },
+      "sinks": [
+        {
+          "instance_id": "oE",
+          "port_id": "credit"
+        }
+      ]
+    },
+    {
+      "net_id": "rxL",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": null,
+        "port_id": "rxL"
+      },
+      "sinks": [
+        {
+          "instance_id": "iL",
+          "port_id": "rx"
+        }
+      ]
+    },
+    {
+      "net_id": "headL",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "iL",
+        "port_id": "head"
+      },
+      "sinks": [
+        {
+          "instance_id": "x",
+          "port_id": "headL"
+        }
+      ]
+    },
+    {
+      "net_id": "outL",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "x",
+        "port_id": "outL"
+      },
+      "sinks": [
+        {
+          "instance_id": "oL",
+          "port_id": "out"
+        }
+      ]
+    },
+    {
+      "net_id": "txL",
+      "kind": "data",
+      "payload_width_bits": 64,
+      "physical_width_bits": 64,
+      "source": {
+        "instance_id": "oL",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txL"
+        }
+      ]
+    },
+    {
+      "net_id": "requestL",
+      "kind": "control",
+      "payload_width_bits": 10,
+      "physical_width_bits": 10,
+      "source": {
+        "instance_id": "iL",
+        "port_id": "request"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "requestL"
+        }
+      ]
+    },
+    {
+      "net_id": "acceptL",
+      "kind": "control",
+      "payload_width_bits": 1,
+      "physical_width_bits": 1,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "acceptL"
+      },
+      "sinks": [
+        {
+          "instance_id": "iL",
+          "port_id": "accept"
+        }
+      ]
+    },
+    {
+      "net_id": "permitL",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "oL",
+        "port_id": "permit"
+      },
+      "sinks": [
+        {
+          "instance_id": "sa",
+          "port_id": "permitL"
+        }
+      ]
+    },
+    {
+      "net_id": "grantL",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "grantL"
+      },
+      "sinks": [
+        {
+          "instance_id": "oL",
+          "port_id": "grant"
+        }
+      ]
+    },
+    {
+      "net_id": "backL",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": "iL",
+        "port_id": "back"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "backL"
+        }
+      ]
+    },
+    {
+      "net_id": "creditL",
+      "kind": "control",
+      "payload_width_bits": 2,
+      "physical_width_bits": 2,
+      "source": {
+        "instance_id": null,
+        "port_id": "creditL"
+      },
+      "sinks": [
+        {
+          "instance_id": "oL",
+          "port_id": "credit"
+        }
+      ]
+    },
+    {
+      "net_id": "select",
+      "kind": "control",
+      "payload_width_bits": 15,
+      "physical_width_bits": 15,
+      "source": {
+        "instance_id": "sa",
+        "port_id": "select"
+      },
+      "sinks": [
+        {
+          "instance_id": "x",
+          "port_id": "select"
+        }
+      ]
+    }
+  ]
+}

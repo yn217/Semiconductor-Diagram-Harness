@@ -1,0 +1,9 @@
+[
+  "8 signed 16-bit lanes; common core clock; one shared weight register broadcasts to all lanes.",
+  "Each lane selects one of two local 16-bit operand SRAM outputs.",
+  "Each lane has a 2-stage pipelined signed multiplier, product register, and 40-bit feedback accumulator.",
+  "The reduction tree consumes the 8 accumulator values and produces a 43-bit sum.",
+  "Scale/round/saturate is represented as one abstract compute resource; result FIFO is 16 x 16.",
+  "Control nets are retained in Circuit IR but hidden in the standard datapath view.",
+  "No cycle-accurate valid/ready protocol is claimed; scheduler controls are structural stress inputs only."
+]

@@ -1,0 +1,100 @@
+{
+  "before": {
+    "legal": false,
+    "counts": {
+      "HG-002": 2,
+      "HG-005": 1
+    },
+    "violations": [
+      {
+        "rule": "HG-002",
+        "id": "command",
+        "message": "斜め配線 (670,87.5)-(682,88)"
+      },
+      {
+        "rule": "HG-002",
+        "id": "pending",
+        "message": "斜め配線 (550,158.5)-(682,158)"
+      },
+      {
+        "rule": "HG-005",
+        "id": "query/commit",
+        "message": "矢印が別 Net の配線に接触"
+      }
+    ]
+  },
+  "portsOnly": {
+    "legal": false,
+    "counts": {
+      "HG-002": 1,
+      "HG-005": 1
+    },
+    "violations": [
+      {
+        "rule": "HG-002",
+        "id": "pending",
+        "message": "斜め配線 (550,158.5)-(682,158)"
+      },
+      {
+        "rule": "HG-005",
+        "id": "query/commit",
+        "message": "矢印が別 Net の配線に接触"
+      }
+    ]
+  },
+  "after": {
+    "legal": false,
+    "counts": {
+      "HG-005": 1
+    },
+    "violations": [
+      {
+        "rule": "HG-005",
+        "id": "query/commit",
+        "message": "矢印が別 Net の配線に接触"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "net": "command",
+      "port": "lower.command",
+      "from": [
+        670,
+        87.5
+      ],
+      "to": [
+        670,
+        88
+      ]
+    }
+  ],
+  "bends": [
+    {
+      "net": "pending",
+      "from": [
+        550,
+        158.5
+      ],
+      "to": [
+        550,
+        158
+      ]
+    }
+  ],
+  "laneTrials": [
+    {
+      "retreat": 4,
+      "gate": {
+        "legal": true,
+        "counts": {},
+        "violations": []
+      }
+    }
+  ],
+  "selectedGate": {
+    "legal": true,
+    "counts": {},
+    "violations": []
+  }
+}

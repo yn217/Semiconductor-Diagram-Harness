@@ -1,0 +1,1080 @@
+{
+  "schema": "synthetic-operation-event-to-circuit-crosswalk/0.1",
+  "status": "AUDITED_CANDIDATE_BINDING; NOT_PRODUCTION_OPERATION_IR",
+  "provenance": {
+    "circuit_revision": "mcs1-hierarchical-proposal-0.1",
+    "circuit_sha256": "49f6e354aa6c2da24ec9bd01ea94526eea23aa9d103f548327c7376f1f9e3515",
+    "model_log_sha256": "82e9b4d024ccc21d4898d45cec91ce5edadcd3afdcbe489eb1670c4aed0627f4",
+    "model": "hand-authored synthetic MCS-OP08 reference model; not RTL or simulator execution",
+    "operation_ir_status": "production candidate operations.json remains empty"
+  },
+  "events": [
+    {
+      "id": "op08-credit-hold",
+      "event": {
+        "timePs": 30000,
+        "event": "no_credit_hold",
+        "fifo": "h2r_vc1",
+        "vc": 1,
+        "route": "E",
+        "headId": "RT-4-vc1"
+      },
+      "instance_refs": [
+        {
+          "module_id": "HostBridge",
+          "instance_id": "h2r_vc1",
+          "port_ids": [
+            "r_data",
+            "r_valid",
+            "r_ready"
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "instance_id": "east_output_credit_bank",
+          "port_ids": [
+            "available_by_vc"
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "instance_id": "east_output_rr",
+          "port_ids": [
+            "available_by_vc",
+            "grant_by_input"
+          ]
+        }
+      ],
+      "net_refs": [
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "h2r_vc1",
+            "port_id": "r_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_ingress_vc_rr",
+              "port_id": "vc1_data"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "h2r_vc1",
+            "port_id": "r_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_ingress_vc_rr",
+              "port_id": "vc1_valid"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_ready",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_ingress_vc_rr",
+            "port_id": "vc1_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "h2r_vc1",
+              "port_id": "r_ready"
+            }
+          ]
+        },
+        {
+          "module_id": "MCS1",
+          "net_id": "local_in_vc1_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "HostBridge",
+            "port_id": "local_in_vc1_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "NOC3",
+              "port_id": "local_in_vc1_data"
+            }
+          ]
+        },
+        {
+          "module_id": "MCS1",
+          "net_id": "local_in_vc1_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "HostBridge",
+            "port_id": "local_in_vc1_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "NOC3",
+              "port_id": "local_in_vc1_valid"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "local_input_selected_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "selected_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "flit"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "local_data"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "local_request_to_east",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_route_decode",
+            "port_id": "req_east"
+          },
+          "sinks": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "req_local"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "east_egress_credit_available",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "available_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ]
+        }
+      ],
+      "binding_limit": "The model event names the held FIFO/head/route/VC. The cross-module resources and Nets are a candidate architectural path; the event model itself emits no Circuit IR IDs."
+    },
+    {
+      "id": "op08-credit-return",
+      "event": {
+        "timePs": 30000,
+        "event": "downstream_credit_return",
+        "port": "E",
+        "vc": 1,
+        "flitId": "RT-0-vc1",
+        "creditFf": 1
+      },
+      "instance_refs": [
+        {
+          "module_id": "NOC3",
+          "instance_id": "east_output_credit_bank",
+          "port_ids": [
+            "credit_return_by_vc",
+            "available_by_vc"
+          ]
+        }
+      ],
+      "net_refs": [
+        {
+          "module_id": "MCS1",
+          "net_id": "east_egress_credit_return_by_vc",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": "east_if",
+            "port_id": "tx_credit_return_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "NOC3",
+              "port_id": "east_egress_credit_return_by_vc"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "east_egress_credit_return",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "east_egress_credit_return_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "east_output_credit_bank",
+              "port_id": "credit_return_by_vc"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "east_egress_credit_available",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "available_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ]
+        }
+      ],
+      "binding_limit": "The return port/VC/flit are explicit in the synthetic log; exact RTL sampling latency is not established."
+    },
+    {
+      "id": "op08-credit-count-update",
+      "event": {
+        "timePs": 31000,
+        "event": "credit_count_update",
+        "port": "E",
+        "vc": 1,
+        "returned": 1,
+        "available": 1
+      },
+      "instance_refs": [
+        {
+          "module_id": "NOC3",
+          "instance_id": "east_output_credit_bank",
+          "port_ids": [
+            "available_by_vc"
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "instance_id": "east_output_rr",
+          "port_ids": [
+            "available_by_vc"
+          ]
+        }
+      ],
+      "net_refs": [
+        {
+          "module_id": "NOC3",
+          "net_id": "east_egress_credit_available",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": "east_output_credit_bank",
+            "port_id": "available_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ]
+        }
+      ],
+      "state_refs": [
+        {
+          "module_id": "NOC3",
+          "instance_id": "east_output_credit_bank",
+          "state_id": "available_by_vc[1]",
+          "value": 1,
+          "value_source": "synthetic-model event; not RTL state capture"
+        }
+      ],
+      "binding_limit": "The Circuit IR exposes a vector interface, not a declared per-VC state register ID. The array subscript is a semantic interpretation of the model field and requires an explicit state-point schema before production binding."
+    },
+    {
+      "id": "op08-same-head-resumes",
+      "event": {
+        "timePs": 31000,
+        "event": "read_take",
+        "fifo": "h2r_vc1",
+        "value": {
+          "id": "RT-4-vc1",
+          "vc": 1,
+          "raw": "0x8812000000000004"
+        },
+        "vc": 1,
+        "route": "E",
+        "grant": "NOC3.Local input / E output / VC1",
+        "credit": {
+          "port": "E",
+          "vc": 1,
+          "available": 0
+        },
+        "rbin": 5,
+        "rgray": 7
+      },
+      "instance_refs": [
+        {
+          "module_id": "HostBridge",
+          "instance_id": "h2r_vc1",
+          "port_ids": [
+            "r_data",
+            "r_valid",
+            "r_ready"
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "instance_id": "east_output_rr",
+          "port_ids": [
+            "grant_by_input"
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "instance_id": "crossbar_3x3",
+          "port_ids": [
+            "local_data",
+            "east_grant",
+            "east_data_out"
+          ]
+        }
+      ],
+      "net_refs": [
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "h2r_vc1",
+            "port_id": "r_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_ingress_vc_rr",
+              "port_id": "vc1_data"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "h2r_vc1",
+            "port_id": "r_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_ingress_vc_rr",
+              "port_id": "vc1_valid"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_ready",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_ingress_vc_rr",
+            "port_id": "vc1_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "h2r_vc1",
+              "port_id": "r_ready"
+            }
+          ]
+        },
+        {
+          "module_id": "MCS1",
+          "net_id": "local_in_vc1_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "HostBridge",
+            "port_id": "local_in_vc1_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "NOC3",
+              "port_id": "local_in_vc1_data"
+            }
+          ]
+        },
+        {
+          "module_id": "MCS1",
+          "net_id": "local_in_vc1_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "HostBridge",
+            "port_id": "local_in_vc1_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "NOC3",
+              "port_id": "local_in_vc1_valid"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "local_input_selected_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "selected_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "flit"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "local_data"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "local_request_to_east",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_route_decode",
+            "port_id": "req_east"
+          },
+          "sinks": [
+            {
+              "instance_id": "east_output_rr",
+              "port_id": "req_local"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "east_grant_to_crossbar",
+          "kind": "control",
+          "width_bits": 3,
+          "source": {
+            "instance_id": "east_output_rr",
+            "port_id": "grant_by_input"
+          },
+          "sinks": [
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "east_grant"
+            },
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "east_grants"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "east_transmit_flit",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "crossbar_3x3",
+            "port_id": "east_data_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "east_tx_flit"
+            }
+          ]
+        }
+      ],
+      "binding_limit": "The event identifies FIFO dequeue of the same head and a textual grant label. The associated route is cross-checked against the Circuit IR path candidate, not a simulator-emitted Net reference."
+    },
+    {
+      "id": "op08-local-vc0-egress-full",
+      "event": {
+        "timePs": 72000,
+        "event": "fifo_state",
+        "fifo": "r2h_vc0",
+        "occupancy": 16,
+        "wbin": 16,
+        "rbin": 0,
+        "wgray": 24,
+        "rgray": 0,
+        "wsync": [
+          0,
+          0
+        ],
+        "rsync": [
+          8,
+          8
+        ],
+        "full": true,
+        "empty": false,
+        "headId": "RT-0-vc0",
+        "writeBusy": false,
+        "readBusy": false
+      },
+      "instance_refs": [
+        {
+          "module_id": "HostBridge",
+          "instance_id": "r2h_vc0",
+          "port_ids": [
+            "w_data",
+            "w_valid",
+            "w_ready",
+            "r_data",
+            "r_valid",
+            "r_ready"
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "instance_id": "host_rx_vc_rr",
+          "port_ids": [
+            "vc0_data",
+            "vc0_valid",
+            "vc0_ready",
+            "host_ready_by_vc"
+          ]
+        }
+      ],
+      "net_refs": [
+        {
+          "module_id": "MCS1",
+          "net_id": "local_out_vc0_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "NOC3",
+            "port_id": "local_out_vc0_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "HostBridge",
+              "port_id": "local_out_vc0_data"
+            }
+          ]
+        },
+        {
+          "module_id": "MCS1",
+          "net_id": "local_out_vc0_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "NOC3",
+            "port_id": "local_out_vc0_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "HostBridge",
+              "port_id": "local_out_vc0_valid"
+            }
+          ]
+        },
+        {
+          "module_id": "MCS1",
+          "net_id": "local_out_vc0_ready",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "HostBridge",
+            "port_id": "local_out_vc0_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "NOC3",
+              "port_id": "local_out_vc0_ready"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "local_out_vc0_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "local_out_vc0_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "r2h_vc0",
+              "port_id": "w_data"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "local_out_vc0_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "local_out_vc0_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "r2h_vc0",
+              "port_id": "w_valid"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "local_out_vc0_ready",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_egress_ready_gate",
+            "port_id": "vc0_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "local_out_vc0_ready"
+            }
+          ]
+        },
+        {
+          "module_id": "MCS1",
+          "net_id": "host_rx_ready_by_vc",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": "host_if",
+            "port_id": "rx_ready_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "HostBridge",
+              "port_id": "host_rx_ready_by_vc"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "host_rx_ready_by_vc",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "host_rx_ready_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "host_rx_vc_rr",
+              "port_id": "host_ready_by_vc"
+            }
+          ]
+        }
+      ],
+      "state_refs": [
+        {
+          "module_id": "HostBridge",
+          "instance_id": "r2h_vc0",
+          "state_id": "fifo.full",
+          "value": true,
+          "value_source": "synthetic-model fifo_state event"
+        }
+      ],
+      "binding_limit": "The full flag is an event-model sample on this FIFO. The log has no explicit host-ready-change event proving the cause or exact release time."
+    },
+    {
+      "id": "op08-vc1-progress-while-local-full",
+      "event": {
+        "timePs": 74000,
+        "event": "read_take",
+        "fifo": "h2r_vc1",
+        "value": {
+          "id": "RT-15-vc1",
+          "vc": 1,
+          "raw": "0x809200000000000f"
+        },
+        "vc": 1,
+        "route": "N",
+        "grant": "NOC3.Local input / N output / VC1",
+        "credit": {
+          "port": "N",
+          "vc": 1,
+          "available": 0
+        },
+        "rbin": 16,
+        "rgray": 24
+      },
+      "instance_refs": [
+        {
+          "module_id": "HostBridge",
+          "instance_id": "h2r_vc1",
+          "port_ids": [
+            "r_data",
+            "r_valid",
+            "r_ready"
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "instance_id": "local_input_vc_rr",
+          "port_ids": [
+            "vc1_data",
+            "vc1_valid",
+            "vc1_ready",
+            "selected_data"
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "instance_id": "north_output_rr",
+          "port_ids": [
+            "grant_by_input"
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "instance_id": "crossbar_3x3",
+          "port_ids": [
+            "local_data",
+            "north_grant",
+            "north_data_out"
+          ]
+        }
+      ],
+      "net_refs": [
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "h2r_vc1",
+            "port_id": "r_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_ingress_vc_rr",
+              "port_id": "vc1_data"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "h2r_vc1",
+            "port_id": "r_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_ingress_vc_rr",
+              "port_id": "vc1_valid"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "h2r_vc1_r_ready",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_ingress_vc_rr",
+            "port_id": "vc1_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "h2r_vc1",
+              "port_id": "r_ready"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "local_input_selected_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "selected_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "flit"
+            },
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "local_data"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "local_input_selected_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "selected_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "valid"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "local_input_selected_vc",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_input_vc_rr",
+            "port_id": "selected_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_route_decode",
+              "port_id": "vc"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "local_request_to_north",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "local_route_decode",
+            "port_id": "req_north"
+          },
+          "sinks": [
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "req_local"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "north_egress_credit_available",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": "north_output_credit_bank",
+            "port_id": "available_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "north_output_rr",
+              "port_id": "available_by_vc"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "north_grant_to_crossbar",
+          "kind": "control",
+          "width_bits": 3,
+          "source": {
+            "instance_id": "north_output_rr",
+            "port_id": "grant_by_input"
+          },
+          "sinks": [
+            {
+              "instance_id": "crossbar_3x3",
+              "port_id": "north_grant"
+            },
+            {
+              "instance_id": "grant_accept_merge",
+              "port_id": "north_grants"
+            }
+          ]
+        },
+        {
+          "module_id": "NOC3",
+          "net_id": "north_transmit_flit",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "crossbar_3x3",
+            "port_id": "north_data_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "north_tx_flit"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "r2h_vc0_w_ready",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "r2h_vc0",
+            "port_id": "w_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "local_egress_ready_gate",
+              "port_id": "vc0_fifo_ready"
+            }
+          ]
+        }
+      ],
+      "binding_limit": "This event shows HostBridge VC1 FIFO dequeue while r2h_vc0 is full in the model. The N/E route resources and wires are a candidate path crosswalk; the log contains no IR identifiers or separate output arbitration trace event."
+    },
+    {
+      "id": "op08-local-vc0-dequeue-after-85ns",
+      "event": {
+        "timePs": 86000,
+        "event": "read_take",
+        "fifo": "r2h_vc0",
+        "value": {
+          "id": "RT-0-vc0",
+          "vc": 0,
+          "raw": "0x0012000000000000"
+        },
+        "vc": 0,
+        "route": "Local",
+        "grant": "HostBridge host output / VC0",
+        "credit": null,
+        "rbin": 1,
+        "rgray": 1
+      },
+      "instance_refs": [
+        {
+          "module_id": "HostBridge",
+          "instance_id": "r2h_vc0",
+          "port_ids": [
+            "r_data",
+            "r_valid",
+            "r_ready"
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "instance_id": "host_rx_vc_rr",
+          "port_ids": [
+            "vc0_data",
+            "vc0_valid",
+            "vc0_ready"
+          ]
+        }
+      ],
+      "net_refs": [
+        {
+          "module_id": "HostBridge",
+          "net_id": "r2h_vc0_r_data",
+          "kind": "data",
+          "width_bits": 64,
+          "source": {
+            "instance_id": "r2h_vc0",
+            "port_id": "r_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "host_rx_vc_rr",
+              "port_id": "vc0_data"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "r2h_vc0_r_valid",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "r2h_vc0",
+            "port_id": "r_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "host_rx_vc_rr",
+              "port_id": "vc0_valid"
+            }
+          ]
+        },
+        {
+          "module_id": "HostBridge",
+          "net_id": "r2h_vc0_r_ready",
+          "kind": "control",
+          "width_bits": 1,
+          "source": {
+            "instance_id": "host_rx_vc_rr",
+            "port_id": "vc0_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "r2h_vc0",
+              "port_id": "r_ready"
+            }
+          ]
+        },
+        {
+          "module_id": "MCS1",
+          "net_id": "host_rx_ready_by_vc",
+          "kind": "control",
+          "width_bits": 2,
+          "source": {
+            "instance_id": "host_if",
+            "port_id": "rx_ready_by_vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "HostBridge",
+              "port_id": "host_rx_ready_by_vc"
+            }
+          ]
+        }
+      ],
+      "binding_limit": "The log establishes a dequeue at 86 ns. It has no explicit host-ready-return event, so readiness restoration is not claimed."
+    }
+  ],
+  "coverage": {
+    "expected_event_kinds_found": [
+      "no_credit_hold",
+      "downstream_credit_return",
+      "credit_count_update",
+      "read_take",
+      "fifo_state"
+    ],
+    "unobserved_event_contracts": [
+      "host_ready_change",
+      "arbiter_grant_state",
+      "output_valid_ready_handshake"
+    ],
+    "unsupported_claim": "Do not label the post-85 ns dequeue as host-ready restoration; the log has no ready-change event."
+  },
+  "disposition": {
+    "trace_facts": "timestamps, FIFO occupancy/full/head, credit return/update and dequeue IDs are exact synthetic-model records",
+    "IR_bindings": "instance/port/net identifiers and widths are verified to exist in Circuit IR; cross-scope causal mapping remains proposed, not simulator-emitted provenance",
+    "rendering": "No overlay rendered: production renderer rejects hidden control relations and the current base diagram has not passed visual acceptance"
+  }
+}

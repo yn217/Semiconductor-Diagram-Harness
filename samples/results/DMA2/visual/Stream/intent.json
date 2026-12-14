@@ -1,0 +1,64 @@
+{
+  "scope": "Stream",
+  "groups": [
+    {
+      "id": "sort",
+      "parent_module_id": "Stream",
+      "label": "In-order drain",
+      "member_ids": [
+        "order",
+        "rob",
+        "valid"
+      ],
+      "reason": "In-order drain"
+    },
+    {
+      "id": "elastic",
+      "parent_module_id": "Stream",
+      "label": "Elastic output",
+      "member_ids": [
+        "skid",
+        "ready"
+      ],
+      "reason": "Elastic output"
+    }
+  ],
+  "children": [],
+  "hiddenControl": [
+    "mask",
+    "index",
+    "half",
+    "space",
+    "enable"
+  ],
+  "fixedReference": {
+    "clockMHz": 1000,
+    "baseView": "datapath"
+  },
+  "order": [
+    "rob",
+    "pair",
+    "sel",
+    "pack",
+    "skid"
+  ],
+  "proximity": [
+    [
+      "phase",
+      "sel"
+    ],
+    [
+      "skid",
+      "ready"
+    ]
+  ],
+  "channels": [
+    "lo",
+    "hi",
+    "addr"
+  ],
+  "elastics": [
+    "skid",
+    "ready"
+  ]
+}

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1160" viewBox="0 0 1680 1160"><defs><marker id="a-173450" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#173450"/></marker><marker id="a-3971a6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#3971a6"/></marker><marker id="a-7a6595" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#7a6595"/></marker></defs><rect width="1680" height="1160" fill="#fff"/>
+<rect x="0" y="0" width="1680" height="90" rx="0" fill="#edf3f9" stroke="none" stroke-width="0" />
+<text x="34" y="39" text-anchor="start" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#173450">Dual-channel scatter/gather DMA · shared read/write fabrics</text>
+<text x="34" y="69" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#536e88">DMA2 top overview · synthetic fixture · 2 independent channels</text>
+<text x="1648" y="37" text-anchor="end" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#536e88">ARCHITECTURE OVERVIEW</text>
+<text x="1648" y="63" text-anchor="end" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#536e88">18 instances · 20 Nets (18 data, 2 control)</text>
+<rect x="36" y="284" width="1600" height="218" rx="12" fill="#e8f1fa" stroke="#8da8c4" stroke-width="1.7" stroke-dasharray="8 5"/>
+<text x="54" y="310" text-anchor="start" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#536e88">CHANNEL 0 · INDEX 0</text>
+<text x="800" y="310" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#7a6595">ticket0: AGU 0 → Stream 0 + Retire 0 · 64 bit fanout</text>
+<rect x="66" y="345" width="145" height="72" rx="7" fill="#e7eef8" stroke="#173450" stroke-width="1.8" />
+<text x="138.5" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Desc 0</text>
+<text x="138.5" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 128 bit</text>
+<line x1="74" y1="349" x2="74" y2="413" stroke="#173450" stroke-width="1.3"/><line x1="79" y1="349" x2="79" y2="413" stroke="#173450" stroke-width="1.3"/>
+<rect x="275" y="345" width="165" height="72" rx="7" fill="#fff1d9" stroke="#173450" stroke-width="1.8" />
+<text x="357.5" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">AGU 0</text>
+<text x="357.5" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">8 slots · Issue</text>
+<rect x="500" y="345" width="180" height="72" rx="7" fill="#e7f2ef" stroke="#173450" stroke-width="1.8" />
+<text x="590" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Stream 0</text>
+<text x="590" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">256 → 128 · Stream</text>
+<rect x="1010" y="345" width="170" height="72" rx="7" fill="#fff1d9" stroke="#173450" stroke-width="1.8" />
+<text x="1095" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Retire 0</text>
+<text x="1095" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">ticket + write ack</text>
+<rect x="1234" y="345" width="145" height="72" rx="7" fill="#e7eef8" stroke="#173450" stroke-width="1.8" />
+<text x="1306.5" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Done 0</text>
+<text x="1306.5" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 16 bit</text>
+<line x1="1242" y1="349" x2="1242" y2="413" stroke="#173450" stroke-width="1.3"/><line x1="1247" y1="349" x2="1247" y2="413" stroke="#173450" stroke-width="1.3"/>
+<polyline points="211,381 275,381" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<polyline points="440,381 500,381" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<polyline points="1180,381 1234,381" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<text x="244" y="368" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">128</text>
+<text x="470" y="368" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#3971a6">ticket: 64</text>
+<text x="1207" y="368" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#3971a6">done: 16</text>
+<rect x="36" y="544" width="1600" height="218" rx="12" fill="#eff5ed" stroke="#93aa8b" stroke-width="1.7" stroke-dasharray="8 5"/>
+<text x="54" y="570" text-anchor="start" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#536e88">CHANNEL 1 · INDEX 1</text>
+<text x="800" y="570" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#7a6595">ticket1: AGU 1 → Stream 1 + Retire 1 · 64 bit fanout</text>
+<rect x="66" y="605" width="145" height="72" rx="7" fill="#e7eef8" stroke="#173450" stroke-width="1.8" />
+<text x="138.5" y="630" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Desc 1</text>
+<text x="138.5" y="650" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 128 bit</text>
+<line x1="74" y1="609" x2="74" y2="673" stroke="#173450" stroke-width="1.3"/><line x1="79" y1="609" x2="79" y2="673" stroke="#173450" stroke-width="1.3"/>
+<rect x="275" y="605" width="165" height="72" rx="7" fill="#fff1d9" stroke="#173450" stroke-width="1.8" />
+<text x="357.5" y="630" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">AGU 1</text>
+<text x="357.5" y="650" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">8 slots · Issue</text>
+<rect x="500" y="605" width="180" height="72" rx="7" fill="#e7f2ef" stroke="#173450" stroke-width="1.8" />
+<text x="590" y="630" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Stream 1</text>
+<text x="590" y="650" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">256 → 128 · Stream</text>
+<rect x="1010" y="605" width="170" height="72" rx="7" fill="#fff1d9" stroke="#173450" stroke-width="1.8" />
+<text x="1095" y="630" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Retire 1</text>
+<text x="1095" y="650" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">ticket + write ack</text>
+<rect x="1234" y="605" width="145" height="72" rx="7" fill="#e7eef8" stroke="#173450" stroke-width="1.8" />
+<text x="1306.5" y="630" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Done 1</text>
+<text x="1306.5" y="650" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 16 bit</text>
+<line x1="1242" y1="609" x2="1242" y2="673" stroke="#173450" stroke-width="1.3"/><line x1="1247" y1="609" x2="1247" y2="673" stroke="#173450" stroke-width="1.3"/>
+<polyline points="211,641 275,641" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<polyline points="440,641 500,641" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<polyline points="1180,641 1234,641" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<text x="244" y="628" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">128</text>
+<text x="470" y="628" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#3971a6">ticket: 64</text>
+<text x="1207" y="628" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#3971a6">done: 16</text>
+<rect x="240" y="112" width="1190" height="145" rx="10" fill="#e8eff8" stroke="#839bb5" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="260" y="137" text-anchor="start" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#536e88">SHARED READ FABRIC</text>
+<rect x="315" y="157" width="195" height="64" rx="7" fill="#e9e4f2" stroke="#173450" stroke-width="1.8" />
+<text x="412.5" y="182" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Read RR</text>
+<text x="412.5" y="202" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">2 requesters · arbitration</text>
+<rect x="590" y="157" width="160" height="64" rx="7" fill="#e7eef8" stroke="#173450" stroke-width="1.8" />
+<text x="670" y="182" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Read cmd Q</text>
+<text x="670" y="202" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 48 bit</text>
+<line x1="598" y1="161" x2="598" y2="217" stroke="#173450" stroke-width="1.3"/><line x1="603" y1="161" x2="603" y2="217" stroke="#173450" stroke-width="1.3"/>
+<rect x="835" y="157" width="160" height="64" rx="7" fill="#e7eef8" stroke="#173450" stroke-width="1.8" />
+<text x="915" y="182" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">R beat Q</text>
+<text x="915" y="202" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 264 bit</text>
+<line x1="843" y1="161" x2="843" y2="217" stroke="#173450" stroke-width="1.3"/><line x1="848" y1="161" x2="848" y2="217" stroke="#173450" stroke-width="1.3"/>
+<rect x="1080" y="157" width="205" height="64" rx="7" fill="#e9e4f2" stroke="#173450" stroke-width="1.8" />
+<text x="1182.5" y="182" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">R ID steering</text>
+<text x="1182.5" y="202" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">1 → 2 · ID-directed</text>
+<polyline points="510,189 590,189" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<text x="550" y="177" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">48</text>
+<polyline points="995,189 1080,189" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<text x="1038" y="147" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#3971a6">264</text>
+<polyline points="440,381 470,381 470,232 380,232 380,221" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<polyline points="440,641 490,641 490,240 455,240 455,221" fill="none" stroke="#3971a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<text x="270" y="248" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#3971a6">read0 / read1 · 48 bit</text>
+<polyline points="1180,221 1180,470 590,470 590,417" fill="none" stroke="#248780" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-248780)"/>
+<polyline points="1215,221 1215,485 640,485 640,677" fill="none" stroke="#248780" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-248780)"/>
+<text x="825" y="464" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#248780">data0 / data1 · 264 bit · ID-steered</text>
+<rect x="240" y="828" width="1190" height="145" rx="10" fill="#f4ecdf" stroke="#b29d7f" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="260" y="853" text-anchor="start" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#536e88">SHARED WRITE FABRIC</text>
+<rect x="315" y="873" width="195" height="64" rx="7" fill="#ece5f8" stroke="#173450" stroke-width="1.8" />
+<text x="412.5" y="898" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Write RR</text>
+<text x="412.5" y="918" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">beat arbitration · lock pair</text>
+<rect x="590" y="873" width="160" height="64" rx="7" fill="#e7eef8" stroke="#173450" stroke-width="1.8" />
+<text x="670" y="898" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">Write cmd Q</text>
+<text x="670" y="918" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 176 bit</text>
+<line x1="598" y1="877" x2="598" y2="933" stroke="#173450" stroke-width="1.3"/><line x1="603" y1="877" x2="603" y2="933" stroke="#173450" stroke-width="1.3"/>
+<rect x="835" y="873" width="160" height="64" rx="7" fill="#e7eef8" stroke="#173450" stroke-width="1.8" />
+<text x="915" y="898" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">B status Q</text>
+<text x="915" y="918" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">4 × 8 bit</text>
+<line x1="843" y1="877" x2="843" y2="933" stroke="#173450" stroke-width="1.3"/><line x1="848" y1="877" x2="848" y2="933" stroke="#173450" stroke-width="1.3"/>
+<rect x="1080" y="873" width="205" height="64" rx="7" fill="#ece5f8" stroke="#173450" stroke-width="1.8" />
+<text x="1182.5" y="898" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">B ID steering</text>
+<text x="1182.5" y="918" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">1 → 2 · ID-directed</text>
+<polyline points="510,905 590,905" fill="none" stroke="#c07a2c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-c07a2c)"/>
+<text x="550" y="893" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#c07a2c">176</text>
+<polyline points="995,905 1080,905" fill="none" stroke="#3971a6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-3971a6)"/>
+<text x="1038" y="893" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#3971a6">8</text>
+<polyline points="590,417 590,748 411,748 411,873" fill="none" stroke="#c07a2c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-c07a2c)"/>
+<polyline points="640,677 640,765 455,765 455,873" fill="none" stroke="#c07a2c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-c07a2c)"/>
+<text x="520" y="760" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#c07a2c">beat0 / beat1 · 176 bit</text>
+<polyline points="1180,937 1180,1008 960,1008 960,417 1010,417" fill="none" stroke="#80639b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-80639b)"/>
+<polyline points="1215,937 1215,1025 985,1025 985,677 1010,677" fill="none" stroke="#80639b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#a-80639b)"/>
+<text x="1335" y="1008" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#80639b">ack0 / ack1 · 8 bit</text>
+<rect x="36" y="1040" width="1600" height="82" rx="10" fill="#faf8fc" stroke="#9c8caf" stroke-width="1.3" stroke-dasharray="7 4"/>
+<text x="56" y="1064" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#536e88">CONTROL RELATION</text>
+<text x="56" y="1090" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#7a6595">release0/1: Retire i → AGU i (3 bit). Ticket fanout is a labeled indexed relation in each channel row; all endpoints are retained in the sidecar.</text>
+<text x="56" y="1142" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="600" fill="#3971a6">Read request · 48 bit</text>
+<text x="340" y="1142" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="600" fill="#248780">Read data · 264 bit</text>
+<text x="625" y="1142" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="600" fill="#c07a2c">Write beat · 176 bit</text>
+<text x="910" y="1142" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="600" fill="#80639b">Write ack · 8 bit</text>
+<text x="1615" y="1142" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#536e88">Widths in bits · dashed borders group channels</text>
+</svg>

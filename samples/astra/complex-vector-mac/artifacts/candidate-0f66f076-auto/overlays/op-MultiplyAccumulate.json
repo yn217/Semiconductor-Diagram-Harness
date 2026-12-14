@@ -1,0 +1,57 @@
+{
+  "schema_version": "0.1",
+  "id": "MultiplyAccumulate",
+  "operation": "MultiplyAccumulate",
+  "base_layout_hash": "e4ce54a30795b083f75bfe450cb9da5c9d55c6cf2e228eb6a6c93cb0bc94e3fb",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "product0",
+        "product1",
+        "product2",
+        "product3",
+        "product4",
+        "product5",
+        "product6",
+        "product7"
+      ],
+      "text": "Pipeline signed products",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "acc_feedback0",
+        "acc_feedback1",
+        "acc_feedback2",
+        "acc_feedback3",
+        "acc_feedback4",
+        "acc_feedback5",
+        "acc_feedback6",
+        "acc_feedback7"
+      ],
+      "text": "Return prior accumulator state",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "acc_next0",
+        "acc_next1",
+        "acc_next2",
+        "acc_next3",
+        "acc_next4",
+        "acc_next5",
+        "acc_next6",
+        "acc_next7"
+      ],
+      "text": "Write lane accumulators",
+      "predecessors": [
+        "s2"
+      ]
+    }
+  ]
+}

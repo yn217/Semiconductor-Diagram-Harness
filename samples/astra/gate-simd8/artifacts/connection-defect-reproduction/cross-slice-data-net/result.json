@@ -1,0 +1,17 @@
+{
+  "case_id": "cross-slice-data-net",
+  "source_revision": "gate-simd8-v1",
+  "source_sha256": "de8737f2ffebdbc60f472d3222db770c8859b5030f99e2fd94b4026b701e4a25",
+  "mutated_ir_sha256": "d2d854f749cec06c1c7d6b76eb0f4c1ffd746a46f66efdbc1f512cf873b6d0f1",
+  "expected_diagnostic": "cross-slice edge a_q0: and1",
+  "exit_status": 1,
+  "caught": true,
+  "diagnostic": [
+    "node:internal/modules/run_main:107\r",
+    "    triggerUncaughtException(\r",
+    "    ^\r",
+    "\r",
+    "AssertionError [ERR_ASSERTION]: cross-slice edge a_q0: and1\r",
+    "    at file:///C:/Users/yuuna/.codex/worktrees/astra-eval/Semiconductor-Diagram-Harness/samples/astra/gate-simd8/artifacts/connection-defect-reproduction/cross-slice-data-net/check.mjs:53:151\r"
+  ]
+}

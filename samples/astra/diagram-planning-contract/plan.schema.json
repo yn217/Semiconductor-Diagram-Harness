@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.invalid/diagram-planning-experiment-0.1.schema.json",
+  "title": "Diagram Planning experiment contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "source", "view", "resource_roles", "functional_groups", "boundary_groups", "arrays", "relations", "interfaces", "singleton_nets", "hidden_semantic_nets", "route_zones"],
+  "properties": {
+    "schema_version": { "const": "diagram-planning-experiment/0.1" },
+    "id": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "revision", "module_id", "origin"],
+      "properties": {
+        "path": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "revision": { "type": "string" },
+        "module_id": { "type": "string" },
+        "origin": { "enum": ["fixture", "ai-authored", "rtl-verified", "spec-derived"] }
+      }
+    },
+    "view": {
+      "type": "object", "additionalProperties": false,
+      "required": ["purpose", "audience", "scope", "abstraction"],
+      "properties": {
+        "purpose": { "type": "string" }, "audience": { "type": "string" },
+        "scope": { "type": "string" }, "abstraction": { "type": "string" }
+      }
+    },
+    "resource_roles": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["instance_id", "role", "basis"],
+        "properties": { "instance_id": { "type": "string" }, "role": { "type": "string" }, "basis": { "enum": ["IR", "spec", "assumption"] } }
+      }, "minItems": 1
+    },
+    "functional_groups": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "purpose", "members"],
+        "properties": { "id": { "type": "string" }, "purpose": { "type": "string" }, "members": { "type": "array", "items": { "type": "string" }, "minItems": 2 } }
+      }
+    },
+    "boundary_groups": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "purpose", "port_ids"],
+        "properties": { "id": { "type": "string" }, "purpose": { "type": "string" }, "port_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 } }
+      }
+    },
+    "arrays": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "members", "order", "layout_intent"],
+        "properties": {
+          "id": { "type": "string" },
+          "members": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["instance_id", "index"], "properties": { "instance_id": { "type": "string" }, "index": { "type": "integer", "minimum": 0 } } }, "minItems": 2 },
+          "order": { "enum": ["ascending_index", "explicit_member_order"] },
+          "layout_intent": { "type": "string" }
+        }
+      }
+    },
+    "relations": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind", "subject", "object", "reason"],
+        "properties": {
+          "kind": { "enum": ["anchor", "near", "left_of", "right_of", "above", "below", "align_with", "parallel_to", "inside", "separate_corridor"] },
+          "subject": { "type": "string" }, "object": { "type": "string" }, "reason": { "type": "string" }
+        }
+      }
+    },
+    "interfaces": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "purpose", "display", "electrical_join", "members"],
+        "properties": {
+          "id": { "type": "string" }, "purpose": { "type": "string" },
+          "display": { "enum": ["indexed_bundle", "individual_nets"] },
+          "electrical_join": { "const": false },
+          "members": { "type": "array", "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["net_id", "index"],
+            "properties": {
+              "net_id": { "type": "string" },
+              "index": { "type": "integer", "minimum": 0 },
+              "member_index_endpoint": { "type": "string", "minLength": 1 },
+              "endpoint_array_index_map": {
+                "type": "array", "minItems": 2,
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["endpoint", "array_id", "array_index", "mapping_note"],
+                  "properties": {
+                    "endpoint": { "type": "string", "minLength": 3 },
+                    "array_id": { "type": "string", "minLength": 1 },
+                    "array_index": { "type": "integer", "minimum": 0 },
+                    "mapping_note": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            }
+          }, "minItems": 2 }
+        }
+      }
+    },
+    "singleton_nets": { "type": "array", "items": { "type": "string" } },
+    "hidden_semantic_nets": { "type": "array", "items": { "type": "string" } },
+    "hidden_semantic_kinds": { "type": "array", "items": { "enum": ["data", "address", "control", "clock", "reset"] } },
+    "route_zones": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["interface_id", "between", "intent"],
+        "properties": {
+          "interface_id": { "type": "string" }, "between": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }, "intent": { "type": "string" }
+        }
+      }
+    }
+  }
+}

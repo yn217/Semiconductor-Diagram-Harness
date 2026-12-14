@@ -1,0 +1,23 @@
+{
+  "status": "PASS_FOR_JG_T01_JG_T08_AND_INJECTED_JG_T02_REFERENCE_VECTORS_ONLY",
+  "generator": "generate-JG-vectors.mjs reading marker-profile.json and fdct-profile.json; not hardware/harness output",
+  "decoder": {"name":"Pillow","version":"10.4.0","jpeg_codec":"8.0"},
+  "observed_vectors": [
+    {"id":"JG-T01","format":"JPEG","mode":"L","dimensions":[8,8],"pixels":64,"unique_pixel_values":[128],"jpeg_bytes":309,"entropy_bytes_hex":"2B"},
+    {"id":"JG-T08","format":"JPEG","mode":"L","dimensions":[8,8],"pixels":64,"unique_pixel_values":[130],"jpeg_bytes":309,"entropy_bytes_hex":"5A"},
+    {"id":"JG-T02","format":"JPEG","mode":"L","dimensions":[8,8],"pixels":64,"unique_pixel_values":[126,127,128,129,130],"row_pattern_repeats":8,"jpeg_bytes":310,"entropy_bytes_hex":"0D7F","note":"one +1 AC coefficient injected after quantization; not FDCT output"}
+  ],
+  "profile_checks": {
+    "quant_entries":64,
+    "zigzag_values_match_natural_table":true,
+    "dc_symbol_count":12,
+    "ac_symbol_count":162,
+    "ac_code_count_sum":162,
+    "dc_category_1_code":"010",
+    "eob_code":"1010",
+    "zrl_code":"11111111001",
+    "run0_size1_code":"00",
+    "segment_lengths":{"DQT":67,"SOF0":11,"DHT_both":210,"SOS":8}
+  },
+  "limitations":["Does not validate the FDCT datapath over general inputs, byte stuffing, output stalls, final byte enables, edge padding, throughput, or hardware conformance."]
+}

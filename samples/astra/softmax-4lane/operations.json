@@ -1,0 +1,50 @@
+{
+  "CaptureMaximum": [
+    [
+      "score_in0 score_in1 score_in2 score_in3",
+      "Accept four signed scores and write the selected row bank"
+    ],
+    [
+      "max_partial_0 max_partial_1 max_chunk_q rowmax_next",
+      "Reduce beat maximum and update banked row maximum"
+    ]
+  ],
+  "ExponentiateAccumulate": [
+    [
+      "selected_score0 selected_score1 selected_score2 selected_score3 selected_max",
+      "Read one score bank and subtract its row maximum"
+    ],
+    [
+      "score_difference0 score_difference1 score_difference2 score_difference3 exp_value0 exp_value1 exp_value2 exp_value3",
+      "Approximate exponentials and retain row values"
+    ],
+    [
+      "sum_pair_0 sum_pair_1 sum_chunk_q sum_acc_next sum_completed",
+      "Reduce each beat and accumulate the row denominator"
+    ]
+  ],
+  "NormalizeRetire": [
+    [
+      "selected_exp0 selected_exp1 selected_exp2 selected_exp3 selected_sum_total",
+      "Read the matching exponent row and denominator"
+    ],
+    [
+      "probability0 probability1 probability2 probability3 prob_output0 prob_output1 prob_output2 prob_output3",
+      "Divide in four lanes and hold outputs under backpressure"
+    ]
+  ],
+  "ConcurrentRows": [
+    [
+      "score_in0 score_in1 score_in2 score_in3 max_chunk_q rowmax_next",
+      "Capture and find the next row maximum"
+    ],
+    [
+      "selected_score0 selected_score1 selected_score2 selected_score3 exp_value0 exp_value1 exp_value2 exp_value3 sum_acc_next",
+      "Exponentiate and sum a different row"
+    ],
+    [
+      "selected_exp0 selected_exp1 selected_exp2 selected_exp3 probability0 probability1 probability2 probability3",
+      "Normalize and retire an older row"
+    ]
+  ]
+}

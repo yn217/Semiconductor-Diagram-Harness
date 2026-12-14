@@ -1,0 +1,38 @@
+{
+  "SameTargetWriteConflict": [
+    [
+      "m0_aw_in m0_aw_q m0_aw_to_s1 m2_aw_in m2_aw_q m2_aw_to_s1 s1_aw_out",
+      "M0 and M2 contend for S1; per-target AW arbitration serializes address acceptance."
+    ],
+    [
+      "m0_route_tag m0_route_head m0_w_to_s1 s1_w_adapter_in s1_w_out",
+      "M0 W beats follow its accepted AW order and target route token."
+    ]
+  ],
+  "ParallelReadWidthConversion": [
+    [
+      "m0_ar_in m0_ar_q m0_ar_to_s0 s0_ar_out s0_r_in s0_r_adapter_out s0_r_to_m0 m0_r_merge m0_r_out",
+      "A 128-bit read to S0 proceeds independently of M2 traffic to a 64-bit target."
+    ],
+    [
+      "m2_ar_in m2_ar_q m2_ar_to_s3 s3_ar_out s3_r_in s3_r_adapter_out s3_r_to_m2 m2_r_merge m2_r_out",
+      "S3 response is assembled to the internal 128-bit path and routed by extended ID."
+    ]
+  ],
+  "OutOfOrderIDs": [
+    [
+      "m0_aw_to_s0 m0_aw_to_s2 s0_b_in s0_b_to_m0 s2_b_in s2_b_to_m0 m0_b_merge m0_b_out",
+      "Distinct extended IDs may return from different targets out of order; same-ID order is an implementation constraint."
+    ]
+  ],
+  "DecodeError": [
+    [
+      "m3_aw_q m3_aw_to_error m3_route_tag m3_w_to_error error_aw_in error_w_in error_b_out error_b_to_m3",
+      "An unmapped write reaches the serialized DECERR responder, drains its W burst, and returns B to the owning manager."
+    ],
+    [
+      "m3_ar_q m3_ar_to_error error_ar_in error_r_out error_r_to_m3",
+      "An unmapped read returns zero-data DECERR beats to the owning manager."
+    ]
+  ]
+}

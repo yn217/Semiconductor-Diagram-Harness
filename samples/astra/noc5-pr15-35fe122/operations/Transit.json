@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1",
+  "id": "Transit",
+  "operation": "Transit",
+  "base_layout_hash": "18aa2eb79a4feb8ad03fce5e12ce41fd03abe9ca76c378d42ce3777648f149bc",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "rxW"
+      ],
+      "text": "Receive VC0",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "headW"
+      ],
+      "text": "Win east",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "outE"
+      ],
+      "text": "Cross W to E",
+      "predecessors": [
+        "s2"
+      ]
+    },
+    {
+      "id": "s4",
+      "net_refs": [
+        "txE"
+      ],
+      "text": "Launch",
+      "predecessors": [
+        "s3"
+      ]
+    }
+  ]
+}

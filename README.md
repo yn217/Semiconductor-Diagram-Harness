@@ -120,3 +120,16 @@ node --test tests/*.test.js
 
 ## Astra開発・評価Goal
 - [複雑回路の評価・仕様改善・独立レビュー](docs/astra-goal-complex-diagrams.md) — Claudeの実装と分担し、評価サンプル、期待値、画像レビュー、修正要求を担当する。
+
+## Astra複雑回路評価の途中成果
+- [MCS1 multichannel subsystem proposal](samples/astra/multiclock-noc/README.md) — 階層・帯域・CDC・フロー制御を含む評価用設計契約。承認済み仕様や生成図ではない。
+- [MCS1 階層Circuit IR](samples/astra/multiclock-noc/circuit.json) — 7階層モジュール、239本のNetを構造検査済み。現状は自動配置・配線が失敗するため、生成図や視覚品質PASSはない。
+- [MCS1 CLI生成レビュー](samples/astra/multiclock-noc/generation-review-2026-12-13.md) — 21候補の失敗、再現コマンド、対象IR hash、未検査規則を記録。
+- [HostBridge単体図の視覚レビュー](samples/astra/multiclock-noc/hostbridge-visual-review-2026-12-13.md) — 生成PNG/SVG、検査状態、余白と制御経路表示の限界を記録。
+- [親境界マップ](samples/astra/multiclock-noc/hierarchy-boundary-map.json) — 親Circuitの境界Netと全インスタンスポートの機械監査。
+- [FIFOモジュール内部マップ](samples/astra/multiclock-noc/fifo-module-maps.json) — 非同期/同期FIFO再利用定義の端子・Net対応監査。HostBridge子マップ内で4個を結合済みだが、MCS1全体には未elaborate。
+- [HostBridge内部マップ](samples/astra/multiclock-noc/hostbridge-internal-map.json) — 4個の非同期FIFOとVC選択・Local入出力アダプタを56本のNetで接続。NOC3内部と完全なMCS1 Circuit IRは未完成。
+- [ResetController内部マップ](samples/astra/multiclock-noc/reset-controller-map.json) — 共通リセット要求とhost/router別リリース同期の階層を監査。NOC3内部と完全なMCS1 Circuit IRは未完成。
+- [NOC3内部マップ](samples/astra/multiclock-noc/noc3-internal-map.json) — N/E入力、Local経路、VC別FIFO、仲裁、route decode、3×3クロスバー、creditを接続した構造草案。プロトコル同値性と完全なMCS1 Circuit IRは未確認。
+
+- [L2C v2 r4 accept済み入力・作図構想・Plan検証・A/C実行probe](samples/astra/l2c-v2-r4/README.md) — 24 resource/110 Net top view、A auto route failとC detail-driven geometry rejectを区別。A/B/Cは未完了。

@@ -1,0 +1,468 @@
+{
+  "schema_version": "0.1",
+  "id": "l2_r4_c1_view_adapter_probe",
+  "auto": true,
+  "circuit_revision": "l2cv2-r4",
+  "centers": {
+    "boundary_req0": [
+      0,
+      420
+    ],
+    "boundary_req1": [
+      0,
+      680
+    ],
+    "boundary_rsp0": [
+      2300,
+      1310
+    ],
+    "boundary_rsp1": [
+      2300,
+      1530
+    ],
+    "boundary_mem_rd": [
+      2300,
+      310
+    ],
+    "boundary_mem_wr": [
+      2300,
+      1010
+    ],
+    "boundary_mem_fill": [
+      900,
+      40
+    ],
+    "boundary_mem_ack": [
+      900,
+      1320
+    ],
+    "rq0": [
+      100,
+      420
+    ],
+    "rdy0": [
+      280,
+      420
+    ],
+    "bs0": [
+      450,
+      420
+    ],
+    "rq1": [
+      100,
+      680
+    ],
+    "rdy1": [
+      280,
+      680
+    ],
+    "bs1": [
+      450,
+      680
+    ],
+    "issue": [
+      680,
+      550
+    ],
+    "rp_issue": [
+      680,
+      800
+    ],
+    "fdemux": [
+      700,
+      100
+    ],
+    "b0": [
+      1120,
+      310
+    ],
+    "b1": [
+      1120,
+      540
+    ],
+    "b2": [
+      1120,
+      770
+    ],
+    "b3": [
+      1120,
+      1000
+    ],
+    "akdemux": [
+      1120,
+      1240
+    ],
+    "mrd": [
+      1600,
+      310
+    ],
+    "rp_mrd": [
+      1600,
+      470
+    ],
+    "reply": [
+      1600,
+      1380
+    ],
+    "rp_reply": [
+      1600,
+      1540
+    ],
+    "mwr": [
+      1600,
+      1010
+    ],
+    "rp_mwr": [
+      1600,
+      1170
+    ],
+    "rs0": [
+      1970,
+      1310
+    ],
+    "rsv0": [
+      2130,
+      1310
+    ],
+    "rs1": [
+      1970,
+      1530
+    ],
+    "rsv1": [
+      2130,
+      1530
+    ]
+  },
+  "pins": {
+    "rq0.in": {
+      "side": "left",
+      "offset": 0
+    },
+    "rq0.out": {
+      "side": "right",
+      "offset": 0
+    },
+    "rq1.in": {
+      "side": "left",
+      "offset": 0
+    },
+    "rq1.out": {
+      "side": "right",
+      "offset": 0
+    },
+    "bs0.req": {
+      "side": "left",
+      "offset": 0
+    },
+    "bs1.req": {
+      "side": "left",
+      "offset": 0
+    },
+    "issue.in0": {
+      "side": "left",
+      "offset": -12
+    },
+    "issue.in1": {
+      "side": "left",
+      "offset": 12
+    },
+    "issue.req0": {
+      "side": "right",
+      "offset": -36
+    },
+    "issue.req1": {
+      "side": "right",
+      "offset": -12
+    },
+    "issue.req2": {
+      "side": "right",
+      "offset": 12
+    },
+    "issue.req3": {
+      "side": "right",
+      "offset": 36
+    },
+    "issue.ptr": {
+      "side": "bottom",
+      "offset": 0
+    },
+    "issue.nptr": {
+      "side": "top",
+      "offset": 0
+    },
+    "b0.req": {
+      "side": "left",
+      "offset": 0
+    },
+    "b0.fill": {
+      "side": "top",
+      "offset": 0
+    },
+    "b0.ack": {
+      "side": "bottom",
+      "offset": 0
+    },
+    "b0.mrq": {
+      "side": "right",
+      "offset": -24
+    },
+    "b0.mwb": {
+      "side": "right",
+      "offset": 0
+    },
+    "b0.rsp": {
+      "side": "right",
+      "offset": 24
+    },
+    "b1.req": {
+      "side": "left",
+      "offset": 0
+    },
+    "b1.fill": {
+      "side": "top",
+      "offset": 0
+    },
+    "b1.ack": {
+      "side": "bottom",
+      "offset": 0
+    },
+    "b1.mrq": {
+      "side": "right",
+      "offset": -24
+    },
+    "b1.mwb": {
+      "side": "right",
+      "offset": 0
+    },
+    "b1.rsp": {
+      "side": "right",
+      "offset": 24
+    },
+    "b2.req": {
+      "side": "left",
+      "offset": 0
+    },
+    "b2.fill": {
+      "side": "top",
+      "offset": 0
+    },
+    "b2.ack": {
+      "side": "bottom",
+      "offset": 0
+    },
+    "b2.mrq": {
+      "side": "right",
+      "offset": -24
+    },
+    "b2.mwb": {
+      "side": "right",
+      "offset": 0
+    },
+    "b2.rsp": {
+      "side": "right",
+      "offset": 24
+    },
+    "b3.req": {
+      "side": "left",
+      "offset": 0
+    },
+    "b3.fill": {
+      "side": "top",
+      "offset": 0
+    },
+    "b3.ack": {
+      "side": "bottom",
+      "offset": 0
+    },
+    "b3.mrq": {
+      "side": "right",
+      "offset": -24
+    },
+    "b3.mwb": {
+      "side": "right",
+      "offset": 0
+    },
+    "b3.rsp": {
+      "side": "right",
+      "offset": 24
+    },
+    "fdemux.in": {
+      "side": "left",
+      "offset": 0
+    },
+    "fdemux.o0": {
+      "side": "bottom",
+      "offset": -36
+    },
+    "fdemux.o1": {
+      "side": "bottom",
+      "offset": -12
+    },
+    "fdemux.o2": {
+      "side": "bottom",
+      "offset": 12
+    },
+    "fdemux.o3": {
+      "side": "bottom",
+      "offset": 36
+    },
+    "akdemux.in": {
+      "side": "left",
+      "offset": 0
+    },
+    "akdemux.o0": {
+      "side": "top",
+      "offset": -36
+    },
+    "akdemux.o1": {
+      "side": "top",
+      "offset": -12
+    },
+    "akdemux.o2": {
+      "side": "top",
+      "offset": 12
+    },
+    "akdemux.o3": {
+      "side": "top",
+      "offset": 36
+    },
+    "mrd.i0": {
+      "side": "left",
+      "offset": -36
+    },
+    "mrd.i1": {
+      "side": "left",
+      "offset": -12
+    },
+    "mrd.i2": {
+      "side": "left",
+      "offset": 12
+    },
+    "mrd.i3": {
+      "side": "left",
+      "offset": 36
+    },
+    "mrd.o": {
+      "side": "right",
+      "offset": 0
+    },
+    "mrd.ptr": {
+      "side": "bottom",
+      "offset": 0
+    },
+    "mrd.nptr": {
+      "side": "top",
+      "offset": 0
+    },
+    "mwr.i0": {
+      "side": "left",
+      "offset": -36
+    },
+    "mwr.i1": {
+      "side": "left",
+      "offset": -12
+    },
+    "mwr.i2": {
+      "side": "left",
+      "offset": 12
+    },
+    "mwr.i3": {
+      "side": "left",
+      "offset": 36
+    },
+    "mwr.o": {
+      "side": "right",
+      "offset": 0
+    },
+    "mwr.ptr": {
+      "side": "bottom",
+      "offset": 0
+    },
+    "mwr.nptr": {
+      "side": "top",
+      "offset": 0
+    },
+    "reply.rsp0": {
+      "side": "left",
+      "offset": -36
+    },
+    "reply.rsp1": {
+      "side": "left",
+      "offset": -12
+    },
+    "reply.rsp2": {
+      "side": "left",
+      "offset": 12
+    },
+    "reply.rsp3": {
+      "side": "left",
+      "offset": 36
+    },
+    "reply.out0": {
+      "side": "right",
+      "offset": -12
+    },
+    "reply.out1": {
+      "side": "right",
+      "offset": 12
+    },
+    "reply.ptr": {
+      "side": "bottom",
+      "offset": 0
+    },
+    "reply.nptr": {
+      "side": "top",
+      "offset": 0
+    },
+    "rs0.in": {
+      "side": "left",
+      "offset": 0
+    },
+    "rs0.out": {
+      "side": "right",
+      "offset": 0
+    },
+    "rs1.in": {
+      "side": "left",
+      "offset": 0
+    },
+    "rs1.out": {
+      "side": "right",
+      "offset": 0
+    },
+    "rp_issue.d": {
+      "side": "left",
+      "offset": 0
+    },
+    "rp_issue.q": {
+      "side": "right",
+      "offset": 0
+    },
+    "rp_reply.d": {
+      "side": "left",
+      "offset": 0
+    },
+    "rp_reply.q": {
+      "side": "right",
+      "offset": 0
+    },
+    "rp_mrd.d": {
+      "side": "left",
+      "offset": 0
+    },
+    "rp_mrd.q": {
+      "side": "right",
+      "offset": 0
+    },
+    "rp_mwr.d": {
+      "side": "left",
+      "offset": 0
+    },
+    "rp_mwr.q": {
+      "side": "right",
+      "offset": 0
+    }
+  },
+  "via": {},
+  "bend_reasons": {}
+}

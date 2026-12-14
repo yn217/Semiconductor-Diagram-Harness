@@ -1,0 +1,223 @@
+{
+  "status": "CYCLE_STEPPED_ANALYTICAL_RESOURCE_MODEL",
+  "assumptions": {
+    "input_target_rate_pixels_per_cycle": 0.497664,
+    "stripe_gather_cycles_per_block": 64,
+    "transform_and_quantize_cycles_per_block": 32,
+    "entropy_compute_cycles_per_block": 70,
+    "conservative_scan_bytes_per_block": 418,
+    "output_fifo_words": 512,
+    "fifo_word_bytes": 4,
+    "stripe_pixels_per_bank": 15360,
+    "stripe_block_count": 240,
+    "full_frame_stripe_count": 135,
+    "notes": [
+      "One block payload is modeled at the conservative 418-byte envelope, not from legal Huffman output.",
+      "The entropy compute stage and byte serialization overlap; the serializer emits at most one 32-bit word per cycle.",
+      "The 70-cycle compute budget and all buffer capacities are proposals from the resource and throughput tables.",
+      "Markers, exact SRAM ports, partial-word lane order, FDCT pipeline drain, and exact handshakes are not modeled."
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario": "target-input/output-always-ready",
+      "status": "FRAME_DRAINED",
+      "cycles": 4188120,
+      "target_frame_cycle_budget": 4166666.667,
+      "cycles_over_target_budget": 21453.333,
+      "modeled_frame_rate_fps": 59.6927,
+      "meets_60fps_frame_completion": false,
+      "accepted_pixels": 2073600,
+      "expected_pixels": 2073600,
+      "completed_blocks": 32400,
+      "expected_blocks": 32400,
+      "scan_bytes_drained": 13543200,
+      "expected_scan_bytes": 13543200,
+      "input_stall_cycles": 0,
+      "output_not_ready_cycles": 0,
+      "full_fifo_backpressure_cycles": 0,
+      "accepted_pixels_per_cycle": 0.495115,
+      "average_input_cycles_per_block": 129.263,
+      "max_tile_slots_used": 2,
+      "max_coefficient_slots_used": 2,
+      "max_output_fifo_words": 1,
+      "output_fifo_capacity_words": 512,
+      "max_occupied_stripe_banks": 2,
+      "ending_ownership_state": {
+        "tile_slots_used": 0,
+        "tile_ready_queue": 0,
+        "transform_remaining": null,
+        "coefficient_slots_used": 0,
+        "coefficient_ready_queue": 0,
+        "entropy_active": false,
+        "active_stripe_read_bank": null,
+        "stripe_banks": [
+          {
+            "state": "free",
+            "fill": 0,
+            "stripeNo": -1,
+            "blocksRead": 0
+          },
+          {
+            "state": "free",
+            "fill": 0,
+            "stripeNo": -1,
+            "blocksRead": 0
+          }
+        ]
+      },
+      "stripe_bank_count": 2,
+      "model_scope": "cycle-stepped service/ownership abstraction; not RTL, formal proof, or JPEG entropy simulation"
+    },
+    {
+      "scenario": "target-input/output-85-percent-ready",
+      "status": "FRAME_DRAINED",
+      "cycles": 4192566,
+      "target_frame_cycle_budget": 4166666.667,
+      "cycles_over_target_budget": 25899.333,
+      "modeled_frame_rate_fps": 59.6294,
+      "meets_60fps_frame_completion": false,
+      "accepted_pixels": 2073600,
+      "expected_pixels": 2073600,
+      "completed_blocks": 32400,
+      "expected_blocks": 32400,
+      "scan_bytes_drained": 13543200,
+      "expected_scan_bytes": 13543200,
+      "input_stall_cycles": 0,
+      "output_not_ready_cycles": 628884,
+      "full_fifo_backpressure_cycles": 519178,
+      "accepted_pixels_per_cycle": 0.49459,
+      "average_input_cycles_per_block": 129.4,
+      "max_tile_slots_used": 2,
+      "max_coefficient_slots_used": 2,
+      "max_output_fifo_words": 512,
+      "output_fifo_capacity_words": 512,
+      "max_occupied_stripe_banks": 2,
+      "ending_ownership_state": {
+        "tile_slots_used": 0,
+        "tile_ready_queue": 0,
+        "transform_remaining": null,
+        "coefficient_slots_used": 0,
+        "coefficient_ready_queue": 0,
+        "entropy_active": false,
+        "active_stripe_read_bank": null,
+        "stripe_banks": [
+          {
+            "state": "free",
+            "fill": 0,
+            "stripeNo": -1,
+            "blocksRead": 0
+          },
+          {
+            "state": "free",
+            "fill": 0,
+            "stripeNo": -1,
+            "blocksRead": 0
+          }
+        ]
+      },
+      "stripe_bank_count": 2,
+      "model_scope": "cycle-stepped service/ownership abstraction; not RTL, formal proof, or JPEG entropy simulation"
+    },
+    {
+      "scenario": "target-input/output-75-percent-ready",
+      "status": "FRAME_DRAINED",
+      "cycles": 4563115,
+      "target_frame_cycle_budget": 4166666.667,
+      "cycles_over_target_budget": 396448.333,
+      "modeled_frame_rate_fps": 54.7871,
+      "meets_60fps_frame_completion": false,
+      "accepted_pixels": 2073600,
+      "expected_pixels": 2073600,
+      "completed_blocks": 32400,
+      "expected_blocks": 32400,
+      "scan_bytes_drained": 13543200,
+      "expected_scan_bytes": 13543200,
+      "input_stall_cycles": 358933,
+      "output_not_ready_cycles": 1140775,
+      "full_fifo_backpressure_cycles": 1133316,
+      "accepted_pixels_per_cycle": 0.454426,
+      "average_input_cycles_per_block": 140.837,
+      "max_tile_slots_used": 2,
+      "max_coefficient_slots_used": 2,
+      "max_output_fifo_words": 512,
+      "output_fifo_capacity_words": 512,
+      "max_occupied_stripe_banks": 2,
+      "ending_ownership_state": {
+        "tile_slots_used": 0,
+        "tile_ready_queue": 0,
+        "transform_remaining": null,
+        "coefficient_slots_used": 0,
+        "coefficient_ready_queue": 0,
+        "entropy_active": false,
+        "active_stripe_read_bank": null,
+        "stripe_banks": [
+          {
+            "state": "free",
+            "fill": 0,
+            "stripeNo": -1,
+            "blocksRead": 0
+          },
+          {
+            "state": "free",
+            "fill": 0,
+            "stripeNo": -1,
+            "blocksRead": 0
+          }
+        ]
+      },
+      "stripe_bank_count": 2,
+      "model_scope": "cycle-stepped service/ownership abstraction; not RTL, formal proof, or JPEG entropy simulation"
+    },
+    {
+      "scenario": "peak-input/output-always-ready",
+      "status": "FRAME_DRAINED",
+      "cycles": 3415543,
+      "target_frame_cycle_budget": 4166666.667,
+      "cycles_over_target_budget": -751123.667,
+      "modeled_frame_rate_fps": 73.1948,
+      "meets_60fps_frame_completion": true,
+      "accepted_pixels": 2073600,
+      "expected_pixels": 2073600,
+      "completed_blocks": 32400,
+      "expected_blocks": 32400,
+      "scan_bytes_drained": 13543200,
+      "expected_scan_bytes": 13543200,
+      "input_stall_cycles": 1306546,
+      "output_not_ready_cycles": 0,
+      "full_fifo_backpressure_cycles": 0,
+      "accepted_pixels_per_cycle": 0.607107,
+      "average_input_cycles_per_block": 105.418,
+      "max_tile_slots_used": 2,
+      "max_coefficient_slots_used": 2,
+      "max_output_fifo_words": 1,
+      "output_fifo_capacity_words": 512,
+      "max_occupied_stripe_banks": 2,
+      "ending_ownership_state": {
+        "tile_slots_used": 0,
+        "tile_ready_queue": 0,
+        "transform_remaining": null,
+        "coefficient_slots_used": 0,
+        "coefficient_ready_queue": 0,
+        "entropy_active": false,
+        "active_stripe_read_bank": null,
+        "stripe_banks": [
+          {
+            "state": "free",
+            "fill": 0,
+            "stripeNo": -1,
+            "blocksRead": 0
+          },
+          {
+            "state": "free",
+            "fill": 0,
+            "stripeNo": -1,
+            "blocksRead": 0
+          }
+        ]
+      },
+      "stripe_bank_count": 2,
+      "model_scope": "cycle-stepped service/ownership abstraction; not RTL, formal proof, or JPEG entropy simulation"
+    }
+  ]
+}

@@ -1,0 +1,721 @@
+{
+  "scope": "DMA2-hybrid",
+  "title": "Scatter / gather DMA   /   libavoid",
+  "caption": "narrow-8  ·  geometry check passed",
+  "W": 1210,
+  "H": 612,
+  "nodes": {
+    "rq": {
+      "x": 124.75,
+      "y": 322,
+      "w": 89.25,
+      "h": 60,
+      "label": "Read Q",
+      "sub": "4 × 48",
+      "type": "fifo"
+    },
+    "ar": {
+      "x": 252.25,
+      "y": 322,
+      "w": 89.25,
+      "h": 60,
+      "label": "Read RR",
+      "sub": "2 : 1",
+      "type": "switch"
+    },
+    "r": {
+      "x": 379.75,
+      "y": 322,
+      "w": 89.25,
+      "h": 60,
+      "label": "R beats",
+      "sub": "4 × 264",
+      "type": "fifo"
+    },
+    "rd": {
+      "x": 510.65,
+      "y": 322,
+      "w": 89.25,
+      "h": 60,
+      "label": "R ID",
+      "sub": "1 : 2",
+      "type": "switch"
+    },
+    "wa": {
+      "x": 643.25,
+      "y": 322,
+      "w": 89.25,
+      "h": 60,
+      "label": "Write RR",
+      "sub": "lock pair",
+      "type": "switch"
+    },
+    "wq": {
+      "x": 781.8,
+      "y": 322,
+      "w": 89.25,
+      "h": 60,
+      "label": "Write Q",
+      "sub": "4 × 176",
+      "type": "fifo"
+    },
+    "bd": {
+      "x": 897.4,
+      "y": 322,
+      "w": 89.25,
+      "h": 60,
+      "label": "B ID",
+      "sub": "1 : 2",
+      "type": "switch"
+    },
+    "b": {
+      "x": 1017.25,
+      "y": 322,
+      "w": 89.25,
+      "h": 60,
+      "label": "B status",
+      "sub": "4 × 8",
+      "type": "fifo"
+    },
+    "desc0": {
+      "x": 124.75,
+      "y": 139,
+      "w": 89.25,
+      "h": 60,
+      "label": "Desc 0",
+      "sub": "4 × 128",
+      "type": "fifo"
+    },
+    "a0": {
+      "x": 248,
+      "y": 139,
+      "w": 102,
+      "h": 60,
+      "label": "AGU 0",
+      "sub": "8 slots",
+      "type": "module"
+    },
+    "s0": {
+      "x": 490.25,
+      "y": 139,
+      "w": 130.04999999999998,
+      "h": 60,
+      "label": "Stream 0",
+      "sub": "256 → 128",
+      "type": "module"
+    },
+    "c0": {
+      "x": 888.9,
+      "y": 139,
+      "w": 106.25,
+      "h": 60,
+      "label": "Retire 0",
+      "sub": "join pair",
+      "type": "module"
+    },
+    "done0": {
+      "x": 1034.25,
+      "y": 139,
+      "w": 68,
+      "h": 60,
+      "label": "Done 0",
+      "sub": "4 × 16",
+      "type": "fifo"
+    },
+    "desc1": {
+      "x": 124.75,
+      "y": 479,
+      "w": 89.25,
+      "h": 60,
+      "label": "Desc 1",
+      "sub": "4 × 128",
+      "type": "fifo"
+    },
+    "a1": {
+      "x": 248,
+      "y": 479,
+      "w": 102,
+      "h": 60,
+      "label": "AGU 1",
+      "sub": "8 slots",
+      "type": "module"
+    },
+    "s1": {
+      "x": 490.25,
+      "y": 479,
+      "w": 130.04999999999998,
+      "h": 60,
+      "label": "Stream 1",
+      "sub": "256 → 128",
+      "type": "module"
+    },
+    "c1": {
+      "x": 888.9,
+      "y": 479,
+      "w": 106.25,
+      "h": 60,
+      "label": "Retire 1",
+      "sub": "join pair",
+      "type": "module"
+    },
+    "done1": {
+      "x": 1034.25,
+      "y": 479,
+      "w": 68,
+      "h": 60,
+      "label": "Done 1",
+      "sub": "4 × 16",
+      "type": "fifo"
+    }
+  },
+  "routes": [
+    {
+      "k": "issue",
+      "color": 0,
+      "pts": [
+        [
+          252.25,
+          352
+        ],
+        [
+          214,
+          352
+        ]
+      ],
+      "bits": 48,
+      "src": {
+        "instance_id": "ar",
+        "port_id": "issue"
+      },
+      "dst": {
+        "instance_id": "rq",
+        "port_id": "issue"
+      }
+    },
+    {
+      "k": "returned",
+      "color": 1,
+      "pts": [
+        [
+          469,
+          352
+        ],
+        [
+          510.65,
+          352
+        ]
+      ],
+      "bits": 264,
+      "src": {
+        "instance_id": "r",
+        "port_id": "returned"
+      },
+      "dst": {
+        "instance_id": "rd",
+        "port_id": "returned"
+      }
+    },
+    {
+      "k": "send",
+      "color": 2,
+      "pts": [
+        [
+          732.5,
+          352
+        ],
+        [
+          781.8,
+          352
+        ]
+      ],
+      "bits": 176,
+      "src": {
+        "instance_id": "wa",
+        "port_id": "send"
+      },
+      "dst": {
+        "instance_id": "wq",
+        "port_id": "send"
+      }
+    },
+    {
+      "k": "status",
+      "color": 3,
+      "pts": [
+        [
+          1017.25,
+          352
+        ],
+        [
+          986.65,
+          352
+        ]
+      ],
+      "bits": 8,
+      "src": {
+        "instance_id": "b",
+        "port_id": "status"
+      },
+      "dst": {
+        "instance_id": "bd",
+        "port_id": "status"
+      }
+    },
+    {
+      "k": "desc0",
+      "color": 0,
+      "pts": [
+        [
+          214,
+          169
+        ],
+        [
+          248,
+          169
+        ]
+      ],
+      "bits": 128,
+      "src": {
+        "instance_id": "desc0",
+        "port_id": "desc0"
+      },
+      "dst": {
+        "instance_id": "a0",
+        "port_id": "desc"
+      }
+    },
+    {
+      "k": "read0",
+      "color": 0,
+      "pts": [
+        [
+          296.45,
+          199
+        ],
+        [
+          296.45,
+          322
+        ]
+      ],
+      "bits": 48,
+      "src": {
+        "instance_id": "a0",
+        "port_id": "read"
+      },
+      "dst": {
+        "instance_id": "ar",
+        "port_id": "read0"
+      }
+    },
+    {
+      "k": "data0",
+      "color": 1,
+      "pts": [
+        [
+          554.85,
+          322
+        ],
+        [
+          554.85,
+          199
+        ]
+      ],
+      "bits": 264,
+      "src": {
+        "instance_id": "rd",
+        "port_id": "data0"
+      },
+      "dst": {
+        "instance_id": "s0",
+        "port_id": "data"
+      }
+    },
+    {
+      "k": "ack0",
+      "color": 3,
+      "pts": [
+        [
+          942.45,
+          322
+        ],
+        [
+          942.45,
+          199
+        ]
+      ],
+      "bits": 8,
+      "src": {
+        "instance_id": "bd",
+        "port_id": "ack0"
+      },
+      "dst": {
+        "instance_id": "c0",
+        "port_id": "ack"
+      }
+    },
+    {
+      "k": "ticket0",
+      "color": 4,
+      "pts": [
+        [
+          350,
+          169
+        ],
+        [
+          420.55,
+          169
+        ],
+        [
+          490.25,
+          169
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "a0",
+        "port_id": "ticket"
+      },
+      "dst": {
+        "instance_id": "s0",
+        "port_id": "ticket"
+      }
+    },
+    {
+      "k": "ticket0",
+      "color": 4,
+      "pts": [
+        [
+          350,
+          169
+        ],
+        [
+          420.55,
+          169
+        ],
+        [
+          420.55,
+          131
+        ],
+        [
+          940.75,
+          131
+        ],
+        [
+          940.75,
+          139
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "a0",
+        "port_id": "ticket"
+      },
+      "dst": {
+        "instance_id": "c0",
+        "port_id": "ticket"
+      }
+    },
+    {
+      "k": "beat0",
+      "color": 2,
+      "pts": [
+        [
+          620.3,
+          169
+        ],
+        [
+          689.15,
+          169
+        ],
+        [
+          689.15,
+          322
+        ]
+      ],
+      "bits": 176,
+      "src": {
+        "instance_id": "s0",
+        "port_id": "beat"
+      },
+      "dst": {
+        "instance_id": "wa",
+        "port_id": "beat0"
+      }
+    },
+    {
+      "k": "done0",
+      "color": 3,
+      "pts": [
+        [
+          995.15,
+          169
+        ],
+        [
+          1034.25,
+          169
+        ]
+      ],
+      "bits": 16,
+      "src": {
+        "instance_id": "c0",
+        "port_id": "done"
+      },
+      "dst": {
+        "instance_id": "done0",
+        "port_id": "done0"
+      }
+    },
+    {
+      "k": "desc1",
+      "color": 0,
+      "pts": [
+        [
+          214,
+          509
+        ],
+        [
+          248,
+          509
+        ]
+      ],
+      "bits": 128,
+      "src": {
+        "instance_id": "desc1",
+        "port_id": "desc1"
+      },
+      "dst": {
+        "instance_id": "a1",
+        "port_id": "desc"
+      }
+    },
+    {
+      "k": "read1",
+      "color": 0,
+      "pts": [
+        [
+          296.45,
+          479
+        ],
+        [
+          296.45,
+          382
+        ]
+      ],
+      "bits": 48,
+      "src": {
+        "instance_id": "a1",
+        "port_id": "read"
+      },
+      "dst": {
+        "instance_id": "ar",
+        "port_id": "read1"
+      }
+    },
+    {
+      "k": "data1",
+      "color": 1,
+      "pts": [
+        [
+          554.85,
+          382
+        ],
+        [
+          554.85,
+          479
+        ]
+      ],
+      "bits": 264,
+      "src": {
+        "instance_id": "rd",
+        "port_id": "data1"
+      },
+      "dst": {
+        "instance_id": "s1",
+        "port_id": "data"
+      }
+    },
+    {
+      "k": "ack1",
+      "color": 3,
+      "pts": [
+        [
+          942.45,
+          382
+        ],
+        [
+          942.45,
+          479
+        ]
+      ],
+      "bits": 8,
+      "src": {
+        "instance_id": "bd",
+        "port_id": "ack1"
+      },
+      "dst": {
+        "instance_id": "c1",
+        "port_id": "ack"
+      }
+    },
+    {
+      "k": "ticket1",
+      "color": 4,
+      "pts": [
+        [
+          350,
+          509
+        ],
+        [
+          420.55,
+          509
+        ],
+        [
+          490.25,
+          509
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "a1",
+        "port_id": "ticket"
+      },
+      "dst": {
+        "instance_id": "s1",
+        "port_id": "ticket"
+      }
+    },
+    {
+      "k": "ticket1",
+      "color": 4,
+      "pts": [
+        [
+          350,
+          509
+        ],
+        [
+          420.55,
+          509
+        ],
+        [
+          420.55,
+          547
+        ],
+        [
+          754.6,
+          547
+        ],
+        [
+          754.6,
+          471
+        ],
+        [
+          940.75,
+          471
+        ],
+        [
+          940.75,
+          479
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "a1",
+        "port_id": "ticket"
+      },
+      "dst": {
+        "instance_id": "c1",
+        "port_id": "ticket"
+      }
+    },
+    {
+      "k": "beat1",
+      "color": 2,
+      "pts": [
+        [
+          620.3,
+          509
+        ],
+        [
+          689.15,
+          509
+        ],
+        [
+          689.15,
+          382
+        ]
+      ],
+      "bits": 176,
+      "src": {
+        "instance_id": "s1",
+        "port_id": "beat"
+      },
+      "dst": {
+        "instance_id": "wa",
+        "port_id": "beat1"
+      }
+    },
+    {
+      "k": "done1",
+      "color": 3,
+      "pts": [
+        [
+          995.15,
+          509
+        ],
+        [
+          1034.25,
+          509
+        ]
+      ],
+      "bits": 16,
+      "src": {
+        "instance_id": "c1",
+        "port_id": "done"
+      },
+      "dst": {
+        "instance_id": "done1",
+        "port_id": "done1"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "label": "READ REQUEST",
+      "x": 111.15000000000003,
+      "y": 286,
+      "w": 255,
+      "h": 114
+    },
+    {
+      "label": "WRITE DATA",
+      "x": 633.05,
+      "y": 286,
+      "w": 253.29999999999998,
+      "h": 114
+    },
+    {
+      "label": "CHANNEL 0",
+      "x": 111.15000000000003,
+      "y": 77,
+      "w": 997.9,
+      "h": 142
+    },
+    {
+      "label": "CHANNEL 1",
+      "x": 111.15000000000003,
+      "y": 417,
+      "w": 997.9,
+      "h": 142
+    }
+  ],
+  "dots": [
+    [
+      420.55,
+      169
+    ],
+    [
+      420.55,
+      509
+    ]
+  ]
+}

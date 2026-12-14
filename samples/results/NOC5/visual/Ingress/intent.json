@@ -1,0 +1,65 @@
+{
+  "scope": "Ingress",
+  "groups": [
+    {
+      "id": "lane0",
+      "parent_module_id": "Ingress",
+      "label": "Queue 0",
+      "member_ids": [
+        "q0",
+        "xy0"
+      ],
+      "reason": "Queue 0"
+    },
+    {
+      "id": "lane1",
+      "parent_module_id": "Ingress",
+      "label": "Queue 1",
+      "member_ids": [
+        "q1",
+        "xy1"
+      ],
+      "reason": "Queue 1"
+    }
+  ],
+  "children": [],
+  "hiddenControl": [
+    "target0",
+    "pop0",
+    "target1",
+    "pop1",
+    "sel",
+    "accept",
+    "request",
+    "back"
+  ],
+  "fixedReference": {
+    "clockMHz": 1000,
+    "baseView": "datapath"
+  },
+  "array": {
+    "members": [
+      [
+        "q0",
+        "xy0"
+      ],
+      [
+        "q1",
+        "xy1"
+      ]
+    ],
+    "axis": "y",
+    "uniform": true
+  },
+  "symmetry": "two VC lanes",
+  "proximity": [
+    [
+      "pick",
+      "mux"
+    ],
+    [
+      "pick",
+      "ret"
+    ]
+  ]
+}

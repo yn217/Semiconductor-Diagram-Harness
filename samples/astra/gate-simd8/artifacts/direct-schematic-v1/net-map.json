@@ -1,0 +1,3977 @@
+{
+  "fixture_revision": "gate-simd8-v1",
+  "source_sha256": "de8737f2ffebdbc60f472d3222db770c8859b5030f99e2fd94b4026b701e4a25",
+  "top_module": "alu8",
+  "instance_count": 114,
+  "net_count": 130,
+  "instances": [
+    "a_ff0",
+    "b_ff0",
+    "and0",
+    "or0",
+    "xor0",
+    "not0",
+    "and_ff0",
+    "or_ff0",
+    "xor_ff0",
+    "not_ff0",
+    "muxlo0",
+    "muxhi0",
+    "muxfinal0",
+    "y_ff0",
+    "a_ff1",
+    "b_ff1",
+    "and1",
+    "or1",
+    "xor1",
+    "not1",
+    "and_ff1",
+    "or_ff1",
+    "xor_ff1",
+    "not_ff1",
+    "muxlo1",
+    "muxhi1",
+    "muxfinal1",
+    "y_ff1",
+    "a_ff2",
+    "b_ff2",
+    "and2",
+    "or2",
+    "xor2",
+    "not2",
+    "and_ff2",
+    "or_ff2",
+    "xor_ff2",
+    "not_ff2",
+    "muxlo2",
+    "muxhi2",
+    "muxfinal2",
+    "y_ff2",
+    "a_ff3",
+    "b_ff3",
+    "and3",
+    "or3",
+    "xor3",
+    "not3",
+    "and_ff3",
+    "or_ff3",
+    "xor_ff3",
+    "not_ff3",
+    "muxlo3",
+    "muxhi3",
+    "muxfinal3",
+    "y_ff3",
+    "a_ff4",
+    "b_ff4",
+    "and4",
+    "or4",
+    "xor4",
+    "not4",
+    "and_ff4",
+    "or_ff4",
+    "xor_ff4",
+    "not_ff4",
+    "muxlo4",
+    "muxhi4",
+    "muxfinal4",
+    "y_ff4",
+    "a_ff5",
+    "b_ff5",
+    "and5",
+    "or5",
+    "xor5",
+    "not5",
+    "and_ff5",
+    "or_ff5",
+    "xor_ff5",
+    "not_ff5",
+    "muxlo5",
+    "muxhi5",
+    "muxfinal5",
+    "y_ff5",
+    "a_ff6",
+    "b_ff6",
+    "and6",
+    "or6",
+    "xor6",
+    "not6",
+    "and_ff6",
+    "or_ff6",
+    "xor_ff6",
+    "not_ff6",
+    "muxlo6",
+    "muxhi6",
+    "muxfinal6",
+    "y_ff6",
+    "a_ff7",
+    "b_ff7",
+    "and7",
+    "or7",
+    "xor7",
+    "not7",
+    "and_ff7",
+    "or_ff7",
+    "xor_ff7",
+    "not_ff7",
+    "muxlo7",
+    "muxhi7",
+    "muxfinal7",
+    "y_ff7",
+    "Launch",
+    "Sink"
+  ],
+  "net_routes": {
+    "a_in0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "a_in0",
+      "width_bits": 1,
+      "source": "Launch.a0",
+      "sinks": [
+        "a_ff0.d"
+      ],
+      "points": [
+        [
+          148,
+          245
+        ],
+        [
+          190,
+          245
+        ]
+      ]
+    },
+    "b_in0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "b_in0",
+      "width_bits": 1,
+      "source": "Launch.b0",
+      "sinks": [
+        "b_ff0.d"
+      ],
+      "points": [
+        [
+          148,
+          317
+        ],
+        [
+          190,
+          317
+        ]
+      ]
+    },
+    "a_q0": {
+      "rendering": "fanout_trunk",
+      "net_id": "a_q0",
+      "width_bits": 1,
+      "source": "a_ff0.q",
+      "sinks": [
+        "and0.a",
+        "or0.a",
+        "xor0.a",
+        "not0.d"
+      ],
+      "trunk_x": 292,
+      "branch_y": [
+        233,
+        259,
+        285,
+        315
+      ],
+      "points": [
+        [
+          254,
+          245
+        ],
+        [
+          292,
+          245
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            245
+          ],
+          [
+            292,
+            245
+          ]
+        ],
+        [
+          [
+            292,
+            233
+          ],
+          [
+            292,
+            315
+          ]
+        ],
+        [
+          [
+            292,
+            233
+          ],
+          [
+            420,
+            233
+          ]
+        ],
+        [
+          [
+            292,
+            259
+          ],
+          [
+            420,
+            259
+          ]
+        ],
+        [
+          [
+            292,
+            285
+          ],
+          [
+            420,
+            285
+          ]
+        ],
+        [
+          [
+            292,
+            315
+          ],
+          [
+            420,
+            315
+          ]
+        ]
+      ]
+    },
+    "b_q0": {
+      "rendering": "fanout_trunk",
+      "net_id": "b_q0",
+      "width_bits": 1,
+      "source": "b_ff0.q",
+      "sinks": [
+        "and0.b",
+        "or0.b",
+        "xor0.b"
+      ],
+      "trunk_x": 338,
+      "branch_y": [
+        241,
+        267,
+        293
+      ],
+      "points": [
+        [
+          254,
+          317
+        ],
+        [
+          338,
+          317
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            317
+          ],
+          [
+            338,
+            317
+          ]
+        ],
+        [
+          [
+            338,
+            241
+          ],
+          [
+            338,
+            317
+          ]
+        ],
+        [
+          [
+            338,
+            241
+          ],
+          [
+            420,
+            241
+          ]
+        ],
+        [
+          [
+            338,
+            267
+          ],
+          [
+            420,
+            267
+          ]
+        ],
+        [
+          [
+            338,
+            293
+          ],
+          [
+            420,
+            293
+          ]
+        ]
+      ]
+    },
+    "and_d0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_d0",
+      "width_bits": 1,
+      "source": "and0.q",
+      "sinks": [
+        "and_ff0.d"
+      ],
+      "points": [
+        [
+          498,
+          237
+        ],
+        [
+          540,
+          237
+        ]
+      ]
+    },
+    "or_d0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_d0",
+      "width_bits": 1,
+      "source": "or0.q",
+      "sinks": [
+        "or_ff0.d"
+      ],
+      "points": [
+        [
+          498,
+          263
+        ],
+        [
+          540,
+          263
+        ]
+      ]
+    },
+    "xor_d0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_d0",
+      "width_bits": 1,
+      "source": "xor0.q",
+      "sinks": [
+        "xor_ff0.d"
+      ],
+      "points": [
+        [
+          498,
+          289
+        ],
+        [
+          540,
+          289
+        ]
+      ]
+    },
+    "not_d0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_d0",
+      "width_bits": 1,
+      "source": "not0.q",
+      "sinks": [
+        "not_ff0.d"
+      ],
+      "points": [
+        [
+          498,
+          315
+        ],
+        [
+          540,
+          315
+        ]
+      ]
+    },
+    "and_q0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_q0",
+      "width_bits": 1,
+      "source": "and_ff0.q",
+      "sinks": [
+        "muxlo0.zero"
+      ],
+      "points": [
+        [
+          602,
+          237
+        ],
+        [
+          645,
+          237
+        ],
+        [
+          645,
+          241
+        ],
+        [
+          688,
+          241
+        ]
+      ]
+    },
+    "or_q0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_q0",
+      "width_bits": 1,
+      "source": "or_ff0.q",
+      "sinks": [
+        "muxlo0.one"
+      ],
+      "points": [
+        [
+          602,
+          263
+        ],
+        [
+          645,
+          263
+        ],
+        [
+          645,
+          261
+        ],
+        [
+          688,
+          261
+        ]
+      ]
+    },
+    "xor_q0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_q0",
+      "width_bits": 1,
+      "source": "xor_ff0.q",
+      "sinks": [
+        "muxhi0.zero"
+      ],
+      "points": [
+        [
+          602,
+          289
+        ],
+        [
+          645,
+          289
+        ],
+        [
+          645,
+          295
+        ],
+        [
+          688,
+          295
+        ]
+      ]
+    },
+    "not_q0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_q0",
+      "width_bits": 1,
+      "source": "not_ff0.q",
+      "sinks": [
+        "muxhi0.one"
+      ],
+      "points": [
+        [
+          602,
+          315
+        ],
+        [
+          688,
+          315
+        ]
+      ]
+    },
+    "lo_q0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "lo_q0",
+      "width_bits": 1,
+      "source": "muxlo0.q",
+      "sinks": [
+        "muxfinal0.zero"
+      ],
+      "points": [
+        [
+          770,
+          248
+        ],
+        [
+          790,
+          248
+        ],
+        [
+          790,
+          275
+        ],
+        [
+          862,
+          275
+        ]
+      ]
+    },
+    "hi_q0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "hi_q0",
+      "width_bits": 1,
+      "source": "muxhi0.q",
+      "sinks": [
+        "muxfinal0.one"
+      ],
+      "points": [
+        [
+          770,
+          302
+        ],
+        [
+          810,
+          302
+        ],
+        [
+          810,
+          295
+        ],
+        [
+          862,
+          295
+        ]
+      ]
+    },
+    "y_d0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_d0",
+      "width_bits": 1,
+      "source": "muxfinal0.q",
+      "sinks": [
+        "y_ff0.d"
+      ],
+      "points": [
+        [
+          944,
+          285
+        ],
+        [
+          1020,
+          285
+        ]
+      ]
+    },
+    "y_out0": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_out0",
+      "width_bits": 1,
+      "source": "y_ff0.q",
+      "sinks": [
+        "Sink.y0"
+      ],
+      "points": [
+        [
+          1084,
+          285
+        ],
+        [
+          1190,
+          285
+        ]
+      ]
+    },
+    "a_in1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "a_in1",
+      "width_bits": 1,
+      "source": "Launch.a1",
+      "sinks": [
+        "a_ff1.d"
+      ],
+      "points": [
+        [
+          148,
+          425
+        ],
+        [
+          190,
+          425
+        ]
+      ]
+    },
+    "b_in1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "b_in1",
+      "width_bits": 1,
+      "source": "Launch.b1",
+      "sinks": [
+        "b_ff1.d"
+      ],
+      "points": [
+        [
+          148,
+          497
+        ],
+        [
+          190,
+          497
+        ]
+      ]
+    },
+    "a_q1": {
+      "rendering": "fanout_trunk",
+      "net_id": "a_q1",
+      "width_bits": 1,
+      "source": "a_ff1.q",
+      "sinks": [
+        "and1.a",
+        "or1.a",
+        "xor1.a",
+        "not1.d"
+      ],
+      "trunk_x": 292,
+      "branch_y": [
+        413,
+        439,
+        465,
+        495
+      ],
+      "points": [
+        [
+          254,
+          425
+        ],
+        [
+          292,
+          425
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            425
+          ],
+          [
+            292,
+            425
+          ]
+        ],
+        [
+          [
+            292,
+            413
+          ],
+          [
+            292,
+            495
+          ]
+        ],
+        [
+          [
+            292,
+            413
+          ],
+          [
+            420,
+            413
+          ]
+        ],
+        [
+          [
+            292,
+            439
+          ],
+          [
+            420,
+            439
+          ]
+        ],
+        [
+          [
+            292,
+            465
+          ],
+          [
+            420,
+            465
+          ]
+        ],
+        [
+          [
+            292,
+            495
+          ],
+          [
+            420,
+            495
+          ]
+        ]
+      ]
+    },
+    "b_q1": {
+      "rendering": "fanout_trunk",
+      "net_id": "b_q1",
+      "width_bits": 1,
+      "source": "b_ff1.q",
+      "sinks": [
+        "and1.b",
+        "or1.b",
+        "xor1.b"
+      ],
+      "trunk_x": 338,
+      "branch_y": [
+        421,
+        447,
+        473
+      ],
+      "points": [
+        [
+          254,
+          497
+        ],
+        [
+          338,
+          497
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            497
+          ],
+          [
+            338,
+            497
+          ]
+        ],
+        [
+          [
+            338,
+            421
+          ],
+          [
+            338,
+            497
+          ]
+        ],
+        [
+          [
+            338,
+            421
+          ],
+          [
+            420,
+            421
+          ]
+        ],
+        [
+          [
+            338,
+            447
+          ],
+          [
+            420,
+            447
+          ]
+        ],
+        [
+          [
+            338,
+            473
+          ],
+          [
+            420,
+            473
+          ]
+        ]
+      ]
+    },
+    "and_d1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_d1",
+      "width_bits": 1,
+      "source": "and1.q",
+      "sinks": [
+        "and_ff1.d"
+      ],
+      "points": [
+        [
+          498,
+          417
+        ],
+        [
+          540,
+          417
+        ]
+      ]
+    },
+    "or_d1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_d1",
+      "width_bits": 1,
+      "source": "or1.q",
+      "sinks": [
+        "or_ff1.d"
+      ],
+      "points": [
+        [
+          498,
+          443
+        ],
+        [
+          540,
+          443
+        ]
+      ]
+    },
+    "xor_d1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_d1",
+      "width_bits": 1,
+      "source": "xor1.q",
+      "sinks": [
+        "xor_ff1.d"
+      ],
+      "points": [
+        [
+          498,
+          469
+        ],
+        [
+          540,
+          469
+        ]
+      ]
+    },
+    "not_d1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_d1",
+      "width_bits": 1,
+      "source": "not1.q",
+      "sinks": [
+        "not_ff1.d"
+      ],
+      "points": [
+        [
+          498,
+          495
+        ],
+        [
+          540,
+          495
+        ]
+      ]
+    },
+    "and_q1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_q1",
+      "width_bits": 1,
+      "source": "and_ff1.q",
+      "sinks": [
+        "muxlo1.zero"
+      ],
+      "points": [
+        [
+          602,
+          417
+        ],
+        [
+          645,
+          417
+        ],
+        [
+          645,
+          421
+        ],
+        [
+          688,
+          421
+        ]
+      ]
+    },
+    "or_q1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_q1",
+      "width_bits": 1,
+      "source": "or_ff1.q",
+      "sinks": [
+        "muxlo1.one"
+      ],
+      "points": [
+        [
+          602,
+          443
+        ],
+        [
+          645,
+          443
+        ],
+        [
+          645,
+          441
+        ],
+        [
+          688,
+          441
+        ]
+      ]
+    },
+    "xor_q1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_q1",
+      "width_bits": 1,
+      "source": "xor_ff1.q",
+      "sinks": [
+        "muxhi1.zero"
+      ],
+      "points": [
+        [
+          602,
+          469
+        ],
+        [
+          645,
+          469
+        ],
+        [
+          645,
+          475
+        ],
+        [
+          688,
+          475
+        ]
+      ]
+    },
+    "not_q1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_q1",
+      "width_bits": 1,
+      "source": "not_ff1.q",
+      "sinks": [
+        "muxhi1.one"
+      ],
+      "points": [
+        [
+          602,
+          495
+        ],
+        [
+          688,
+          495
+        ]
+      ]
+    },
+    "lo_q1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "lo_q1",
+      "width_bits": 1,
+      "source": "muxlo1.q",
+      "sinks": [
+        "muxfinal1.zero"
+      ],
+      "points": [
+        [
+          770,
+          428
+        ],
+        [
+          790,
+          428
+        ],
+        [
+          790,
+          455
+        ],
+        [
+          862,
+          455
+        ]
+      ]
+    },
+    "hi_q1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "hi_q1",
+      "width_bits": 1,
+      "source": "muxhi1.q",
+      "sinks": [
+        "muxfinal1.one"
+      ],
+      "points": [
+        [
+          770,
+          482
+        ],
+        [
+          810,
+          482
+        ],
+        [
+          810,
+          475
+        ],
+        [
+          862,
+          475
+        ]
+      ]
+    },
+    "y_d1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_d1",
+      "width_bits": 1,
+      "source": "muxfinal1.q",
+      "sinks": [
+        "y_ff1.d"
+      ],
+      "points": [
+        [
+          944,
+          465
+        ],
+        [
+          1020,
+          465
+        ]
+      ]
+    },
+    "y_out1": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_out1",
+      "width_bits": 1,
+      "source": "y_ff1.q",
+      "sinks": [
+        "Sink.y1"
+      ],
+      "points": [
+        [
+          1084,
+          465
+        ],
+        [
+          1190,
+          465
+        ]
+      ]
+    },
+    "a_in2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "a_in2",
+      "width_bits": 1,
+      "source": "Launch.a2",
+      "sinks": [
+        "a_ff2.d"
+      ],
+      "points": [
+        [
+          148,
+          605
+        ],
+        [
+          190,
+          605
+        ]
+      ]
+    },
+    "b_in2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "b_in2",
+      "width_bits": 1,
+      "source": "Launch.b2",
+      "sinks": [
+        "b_ff2.d"
+      ],
+      "points": [
+        [
+          148,
+          677
+        ],
+        [
+          190,
+          677
+        ]
+      ]
+    },
+    "a_q2": {
+      "rendering": "fanout_trunk",
+      "net_id": "a_q2",
+      "width_bits": 1,
+      "source": "a_ff2.q",
+      "sinks": [
+        "and2.a",
+        "or2.a",
+        "xor2.a",
+        "not2.d"
+      ],
+      "trunk_x": 292,
+      "branch_y": [
+        593,
+        619,
+        645,
+        675
+      ],
+      "points": [
+        [
+          254,
+          605
+        ],
+        [
+          292,
+          605
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            605
+          ],
+          [
+            292,
+            605
+          ]
+        ],
+        [
+          [
+            292,
+            593
+          ],
+          [
+            292,
+            675
+          ]
+        ],
+        [
+          [
+            292,
+            593
+          ],
+          [
+            420,
+            593
+          ]
+        ],
+        [
+          [
+            292,
+            619
+          ],
+          [
+            420,
+            619
+          ]
+        ],
+        [
+          [
+            292,
+            645
+          ],
+          [
+            420,
+            645
+          ]
+        ],
+        [
+          [
+            292,
+            675
+          ],
+          [
+            420,
+            675
+          ]
+        ]
+      ]
+    },
+    "b_q2": {
+      "rendering": "fanout_trunk",
+      "net_id": "b_q2",
+      "width_bits": 1,
+      "source": "b_ff2.q",
+      "sinks": [
+        "and2.b",
+        "or2.b",
+        "xor2.b"
+      ],
+      "trunk_x": 338,
+      "branch_y": [
+        601,
+        627,
+        653
+      ],
+      "points": [
+        [
+          254,
+          677
+        ],
+        [
+          338,
+          677
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            677
+          ],
+          [
+            338,
+            677
+          ]
+        ],
+        [
+          [
+            338,
+            601
+          ],
+          [
+            338,
+            677
+          ]
+        ],
+        [
+          [
+            338,
+            601
+          ],
+          [
+            420,
+            601
+          ]
+        ],
+        [
+          [
+            338,
+            627
+          ],
+          [
+            420,
+            627
+          ]
+        ],
+        [
+          [
+            338,
+            653
+          ],
+          [
+            420,
+            653
+          ]
+        ]
+      ]
+    },
+    "and_d2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_d2",
+      "width_bits": 1,
+      "source": "and2.q",
+      "sinks": [
+        "and_ff2.d"
+      ],
+      "points": [
+        [
+          498,
+          597
+        ],
+        [
+          540,
+          597
+        ]
+      ]
+    },
+    "or_d2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_d2",
+      "width_bits": 1,
+      "source": "or2.q",
+      "sinks": [
+        "or_ff2.d"
+      ],
+      "points": [
+        [
+          498,
+          623
+        ],
+        [
+          540,
+          623
+        ]
+      ]
+    },
+    "xor_d2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_d2",
+      "width_bits": 1,
+      "source": "xor2.q",
+      "sinks": [
+        "xor_ff2.d"
+      ],
+      "points": [
+        [
+          498,
+          649
+        ],
+        [
+          540,
+          649
+        ]
+      ]
+    },
+    "not_d2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_d2",
+      "width_bits": 1,
+      "source": "not2.q",
+      "sinks": [
+        "not_ff2.d"
+      ],
+      "points": [
+        [
+          498,
+          675
+        ],
+        [
+          540,
+          675
+        ]
+      ]
+    },
+    "and_q2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_q2",
+      "width_bits": 1,
+      "source": "and_ff2.q",
+      "sinks": [
+        "muxlo2.zero"
+      ],
+      "points": [
+        [
+          602,
+          597
+        ],
+        [
+          645,
+          597
+        ],
+        [
+          645,
+          601
+        ],
+        [
+          688,
+          601
+        ]
+      ]
+    },
+    "or_q2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_q2",
+      "width_bits": 1,
+      "source": "or_ff2.q",
+      "sinks": [
+        "muxlo2.one"
+      ],
+      "points": [
+        [
+          602,
+          623
+        ],
+        [
+          645,
+          623
+        ],
+        [
+          645,
+          621
+        ],
+        [
+          688,
+          621
+        ]
+      ]
+    },
+    "xor_q2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_q2",
+      "width_bits": 1,
+      "source": "xor_ff2.q",
+      "sinks": [
+        "muxhi2.zero"
+      ],
+      "points": [
+        [
+          602,
+          649
+        ],
+        [
+          645,
+          649
+        ],
+        [
+          645,
+          655
+        ],
+        [
+          688,
+          655
+        ]
+      ]
+    },
+    "not_q2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_q2",
+      "width_bits": 1,
+      "source": "not_ff2.q",
+      "sinks": [
+        "muxhi2.one"
+      ],
+      "points": [
+        [
+          602,
+          675
+        ],
+        [
+          688,
+          675
+        ]
+      ]
+    },
+    "lo_q2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "lo_q2",
+      "width_bits": 1,
+      "source": "muxlo2.q",
+      "sinks": [
+        "muxfinal2.zero"
+      ],
+      "points": [
+        [
+          770,
+          608
+        ],
+        [
+          790,
+          608
+        ],
+        [
+          790,
+          635
+        ],
+        [
+          862,
+          635
+        ]
+      ]
+    },
+    "hi_q2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "hi_q2",
+      "width_bits": 1,
+      "source": "muxhi2.q",
+      "sinks": [
+        "muxfinal2.one"
+      ],
+      "points": [
+        [
+          770,
+          662
+        ],
+        [
+          810,
+          662
+        ],
+        [
+          810,
+          655
+        ],
+        [
+          862,
+          655
+        ]
+      ]
+    },
+    "y_d2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_d2",
+      "width_bits": 1,
+      "source": "muxfinal2.q",
+      "sinks": [
+        "y_ff2.d"
+      ],
+      "points": [
+        [
+          944,
+          645
+        ],
+        [
+          1020,
+          645
+        ]
+      ]
+    },
+    "y_out2": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_out2",
+      "width_bits": 1,
+      "source": "y_ff2.q",
+      "sinks": [
+        "Sink.y2"
+      ],
+      "points": [
+        [
+          1084,
+          645
+        ],
+        [
+          1190,
+          645
+        ]
+      ]
+    },
+    "a_in3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "a_in3",
+      "width_bits": 1,
+      "source": "Launch.a3",
+      "sinks": [
+        "a_ff3.d"
+      ],
+      "points": [
+        [
+          148,
+          785
+        ],
+        [
+          190,
+          785
+        ]
+      ]
+    },
+    "b_in3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "b_in3",
+      "width_bits": 1,
+      "source": "Launch.b3",
+      "sinks": [
+        "b_ff3.d"
+      ],
+      "points": [
+        [
+          148,
+          857
+        ],
+        [
+          190,
+          857
+        ]
+      ]
+    },
+    "a_q3": {
+      "rendering": "fanout_trunk",
+      "net_id": "a_q3",
+      "width_bits": 1,
+      "source": "a_ff3.q",
+      "sinks": [
+        "and3.a",
+        "or3.a",
+        "xor3.a",
+        "not3.d"
+      ],
+      "trunk_x": 292,
+      "branch_y": [
+        773,
+        799,
+        825,
+        855
+      ],
+      "points": [
+        [
+          254,
+          785
+        ],
+        [
+          292,
+          785
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            785
+          ],
+          [
+            292,
+            785
+          ]
+        ],
+        [
+          [
+            292,
+            773
+          ],
+          [
+            292,
+            855
+          ]
+        ],
+        [
+          [
+            292,
+            773
+          ],
+          [
+            420,
+            773
+          ]
+        ],
+        [
+          [
+            292,
+            799
+          ],
+          [
+            420,
+            799
+          ]
+        ],
+        [
+          [
+            292,
+            825
+          ],
+          [
+            420,
+            825
+          ]
+        ],
+        [
+          [
+            292,
+            855
+          ],
+          [
+            420,
+            855
+          ]
+        ]
+      ]
+    },
+    "b_q3": {
+      "rendering": "fanout_trunk",
+      "net_id": "b_q3",
+      "width_bits": 1,
+      "source": "b_ff3.q",
+      "sinks": [
+        "and3.b",
+        "or3.b",
+        "xor3.b"
+      ],
+      "trunk_x": 338,
+      "branch_y": [
+        781,
+        807,
+        833
+      ],
+      "points": [
+        [
+          254,
+          857
+        ],
+        [
+          338,
+          857
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            857
+          ],
+          [
+            338,
+            857
+          ]
+        ],
+        [
+          [
+            338,
+            781
+          ],
+          [
+            338,
+            857
+          ]
+        ],
+        [
+          [
+            338,
+            781
+          ],
+          [
+            420,
+            781
+          ]
+        ],
+        [
+          [
+            338,
+            807
+          ],
+          [
+            420,
+            807
+          ]
+        ],
+        [
+          [
+            338,
+            833
+          ],
+          [
+            420,
+            833
+          ]
+        ]
+      ]
+    },
+    "and_d3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_d3",
+      "width_bits": 1,
+      "source": "and3.q",
+      "sinks": [
+        "and_ff3.d"
+      ],
+      "points": [
+        [
+          498,
+          777
+        ],
+        [
+          540,
+          777
+        ]
+      ]
+    },
+    "or_d3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_d3",
+      "width_bits": 1,
+      "source": "or3.q",
+      "sinks": [
+        "or_ff3.d"
+      ],
+      "points": [
+        [
+          498,
+          803
+        ],
+        [
+          540,
+          803
+        ]
+      ]
+    },
+    "xor_d3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_d3",
+      "width_bits": 1,
+      "source": "xor3.q",
+      "sinks": [
+        "xor_ff3.d"
+      ],
+      "points": [
+        [
+          498,
+          829
+        ],
+        [
+          540,
+          829
+        ]
+      ]
+    },
+    "not_d3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_d3",
+      "width_bits": 1,
+      "source": "not3.q",
+      "sinks": [
+        "not_ff3.d"
+      ],
+      "points": [
+        [
+          498,
+          855
+        ],
+        [
+          540,
+          855
+        ]
+      ]
+    },
+    "and_q3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_q3",
+      "width_bits": 1,
+      "source": "and_ff3.q",
+      "sinks": [
+        "muxlo3.zero"
+      ],
+      "points": [
+        [
+          602,
+          777
+        ],
+        [
+          645,
+          777
+        ],
+        [
+          645,
+          781
+        ],
+        [
+          688,
+          781
+        ]
+      ]
+    },
+    "or_q3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_q3",
+      "width_bits": 1,
+      "source": "or_ff3.q",
+      "sinks": [
+        "muxlo3.one"
+      ],
+      "points": [
+        [
+          602,
+          803
+        ],
+        [
+          645,
+          803
+        ],
+        [
+          645,
+          801
+        ],
+        [
+          688,
+          801
+        ]
+      ]
+    },
+    "xor_q3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_q3",
+      "width_bits": 1,
+      "source": "xor_ff3.q",
+      "sinks": [
+        "muxhi3.zero"
+      ],
+      "points": [
+        [
+          602,
+          829
+        ],
+        [
+          645,
+          829
+        ],
+        [
+          645,
+          835
+        ],
+        [
+          688,
+          835
+        ]
+      ]
+    },
+    "not_q3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_q3",
+      "width_bits": 1,
+      "source": "not_ff3.q",
+      "sinks": [
+        "muxhi3.one"
+      ],
+      "points": [
+        [
+          602,
+          855
+        ],
+        [
+          688,
+          855
+        ]
+      ]
+    },
+    "lo_q3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "lo_q3",
+      "width_bits": 1,
+      "source": "muxlo3.q",
+      "sinks": [
+        "muxfinal3.zero"
+      ],
+      "points": [
+        [
+          770,
+          788
+        ],
+        [
+          790,
+          788
+        ],
+        [
+          790,
+          815
+        ],
+        [
+          862,
+          815
+        ]
+      ]
+    },
+    "hi_q3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "hi_q3",
+      "width_bits": 1,
+      "source": "muxhi3.q",
+      "sinks": [
+        "muxfinal3.one"
+      ],
+      "points": [
+        [
+          770,
+          842
+        ],
+        [
+          810,
+          842
+        ],
+        [
+          810,
+          835
+        ],
+        [
+          862,
+          835
+        ]
+      ]
+    },
+    "y_d3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_d3",
+      "width_bits": 1,
+      "source": "muxfinal3.q",
+      "sinks": [
+        "y_ff3.d"
+      ],
+      "points": [
+        [
+          944,
+          825
+        ],
+        [
+          1020,
+          825
+        ]
+      ]
+    },
+    "y_out3": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_out3",
+      "width_bits": 1,
+      "source": "y_ff3.q",
+      "sinks": [
+        "Sink.y3"
+      ],
+      "points": [
+        [
+          1084,
+          825
+        ],
+        [
+          1190,
+          825
+        ]
+      ]
+    },
+    "a_in4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "a_in4",
+      "width_bits": 1,
+      "source": "Launch.a4",
+      "sinks": [
+        "a_ff4.d"
+      ],
+      "points": [
+        [
+          148,
+          965
+        ],
+        [
+          190,
+          965
+        ]
+      ]
+    },
+    "b_in4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "b_in4",
+      "width_bits": 1,
+      "source": "Launch.b4",
+      "sinks": [
+        "b_ff4.d"
+      ],
+      "points": [
+        [
+          148,
+          1037
+        ],
+        [
+          190,
+          1037
+        ]
+      ]
+    },
+    "a_q4": {
+      "rendering": "fanout_trunk",
+      "net_id": "a_q4",
+      "width_bits": 1,
+      "source": "a_ff4.q",
+      "sinks": [
+        "and4.a",
+        "or4.a",
+        "xor4.a",
+        "not4.d"
+      ],
+      "trunk_x": 292,
+      "branch_y": [
+        953,
+        979,
+        1005,
+        1035
+      ],
+      "points": [
+        [
+          254,
+          965
+        ],
+        [
+          292,
+          965
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            965
+          ],
+          [
+            292,
+            965
+          ]
+        ],
+        [
+          [
+            292,
+            953
+          ],
+          [
+            292,
+            1035
+          ]
+        ],
+        [
+          [
+            292,
+            953
+          ],
+          [
+            420,
+            953
+          ]
+        ],
+        [
+          [
+            292,
+            979
+          ],
+          [
+            420,
+            979
+          ]
+        ],
+        [
+          [
+            292,
+            1005
+          ],
+          [
+            420,
+            1005
+          ]
+        ],
+        [
+          [
+            292,
+            1035
+          ],
+          [
+            420,
+            1035
+          ]
+        ]
+      ]
+    },
+    "b_q4": {
+      "rendering": "fanout_trunk",
+      "net_id": "b_q4",
+      "width_bits": 1,
+      "source": "b_ff4.q",
+      "sinks": [
+        "and4.b",
+        "or4.b",
+        "xor4.b"
+      ],
+      "trunk_x": 338,
+      "branch_y": [
+        961,
+        987,
+        1013
+      ],
+      "points": [
+        [
+          254,
+          1037
+        ],
+        [
+          338,
+          1037
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            1037
+          ],
+          [
+            338,
+            1037
+          ]
+        ],
+        [
+          [
+            338,
+            961
+          ],
+          [
+            338,
+            1037
+          ]
+        ],
+        [
+          [
+            338,
+            961
+          ],
+          [
+            420,
+            961
+          ]
+        ],
+        [
+          [
+            338,
+            987
+          ],
+          [
+            420,
+            987
+          ]
+        ],
+        [
+          [
+            338,
+            1013
+          ],
+          [
+            420,
+            1013
+          ]
+        ]
+      ]
+    },
+    "and_d4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_d4",
+      "width_bits": 1,
+      "source": "and4.q",
+      "sinks": [
+        "and_ff4.d"
+      ],
+      "points": [
+        [
+          498,
+          957
+        ],
+        [
+          540,
+          957
+        ]
+      ]
+    },
+    "or_d4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_d4",
+      "width_bits": 1,
+      "source": "or4.q",
+      "sinks": [
+        "or_ff4.d"
+      ],
+      "points": [
+        [
+          498,
+          983
+        ],
+        [
+          540,
+          983
+        ]
+      ]
+    },
+    "xor_d4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_d4",
+      "width_bits": 1,
+      "source": "xor4.q",
+      "sinks": [
+        "xor_ff4.d"
+      ],
+      "points": [
+        [
+          498,
+          1009
+        ],
+        [
+          540,
+          1009
+        ]
+      ]
+    },
+    "not_d4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_d4",
+      "width_bits": 1,
+      "source": "not4.q",
+      "sinks": [
+        "not_ff4.d"
+      ],
+      "points": [
+        [
+          498,
+          1035
+        ],
+        [
+          540,
+          1035
+        ]
+      ]
+    },
+    "and_q4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_q4",
+      "width_bits": 1,
+      "source": "and_ff4.q",
+      "sinks": [
+        "muxlo4.zero"
+      ],
+      "points": [
+        [
+          602,
+          957
+        ],
+        [
+          645,
+          957
+        ],
+        [
+          645,
+          961
+        ],
+        [
+          688,
+          961
+        ]
+      ]
+    },
+    "or_q4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_q4",
+      "width_bits": 1,
+      "source": "or_ff4.q",
+      "sinks": [
+        "muxlo4.one"
+      ],
+      "points": [
+        [
+          602,
+          983
+        ],
+        [
+          645,
+          983
+        ],
+        [
+          645,
+          981
+        ],
+        [
+          688,
+          981
+        ]
+      ]
+    },
+    "xor_q4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_q4",
+      "width_bits": 1,
+      "source": "xor_ff4.q",
+      "sinks": [
+        "muxhi4.zero"
+      ],
+      "points": [
+        [
+          602,
+          1009
+        ],
+        [
+          645,
+          1009
+        ],
+        [
+          645,
+          1015
+        ],
+        [
+          688,
+          1015
+        ]
+      ]
+    },
+    "not_q4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_q4",
+      "width_bits": 1,
+      "source": "not_ff4.q",
+      "sinks": [
+        "muxhi4.one"
+      ],
+      "points": [
+        [
+          602,
+          1035
+        ],
+        [
+          688,
+          1035
+        ]
+      ]
+    },
+    "lo_q4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "lo_q4",
+      "width_bits": 1,
+      "source": "muxlo4.q",
+      "sinks": [
+        "muxfinal4.zero"
+      ],
+      "points": [
+        [
+          770,
+          968
+        ],
+        [
+          790,
+          968
+        ],
+        [
+          790,
+          995
+        ],
+        [
+          862,
+          995
+        ]
+      ]
+    },
+    "hi_q4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "hi_q4",
+      "width_bits": 1,
+      "source": "muxhi4.q",
+      "sinks": [
+        "muxfinal4.one"
+      ],
+      "points": [
+        [
+          770,
+          1022
+        ],
+        [
+          810,
+          1022
+        ],
+        [
+          810,
+          1015
+        ],
+        [
+          862,
+          1015
+        ]
+      ]
+    },
+    "y_d4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_d4",
+      "width_bits": 1,
+      "source": "muxfinal4.q",
+      "sinks": [
+        "y_ff4.d"
+      ],
+      "points": [
+        [
+          944,
+          1005
+        ],
+        [
+          1020,
+          1005
+        ]
+      ]
+    },
+    "y_out4": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_out4",
+      "width_bits": 1,
+      "source": "y_ff4.q",
+      "sinks": [
+        "Sink.y4"
+      ],
+      "points": [
+        [
+          1084,
+          1005
+        ],
+        [
+          1190,
+          1005
+        ]
+      ]
+    },
+    "a_in5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "a_in5",
+      "width_bits": 1,
+      "source": "Launch.a5",
+      "sinks": [
+        "a_ff5.d"
+      ],
+      "points": [
+        [
+          148,
+          1145
+        ],
+        [
+          190,
+          1145
+        ]
+      ]
+    },
+    "b_in5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "b_in5",
+      "width_bits": 1,
+      "source": "Launch.b5",
+      "sinks": [
+        "b_ff5.d"
+      ],
+      "points": [
+        [
+          148,
+          1217
+        ],
+        [
+          190,
+          1217
+        ]
+      ]
+    },
+    "a_q5": {
+      "rendering": "fanout_trunk",
+      "net_id": "a_q5",
+      "width_bits": 1,
+      "source": "a_ff5.q",
+      "sinks": [
+        "and5.a",
+        "or5.a",
+        "xor5.a",
+        "not5.d"
+      ],
+      "trunk_x": 292,
+      "branch_y": [
+        1133,
+        1159,
+        1185,
+        1215
+      ],
+      "points": [
+        [
+          254,
+          1145
+        ],
+        [
+          292,
+          1145
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            1145
+          ],
+          [
+            292,
+            1145
+          ]
+        ],
+        [
+          [
+            292,
+            1133
+          ],
+          [
+            292,
+            1215
+          ]
+        ],
+        [
+          [
+            292,
+            1133
+          ],
+          [
+            420,
+            1133
+          ]
+        ],
+        [
+          [
+            292,
+            1159
+          ],
+          [
+            420,
+            1159
+          ]
+        ],
+        [
+          [
+            292,
+            1185
+          ],
+          [
+            420,
+            1185
+          ]
+        ],
+        [
+          [
+            292,
+            1215
+          ],
+          [
+            420,
+            1215
+          ]
+        ]
+      ]
+    },
+    "b_q5": {
+      "rendering": "fanout_trunk",
+      "net_id": "b_q5",
+      "width_bits": 1,
+      "source": "b_ff5.q",
+      "sinks": [
+        "and5.b",
+        "or5.b",
+        "xor5.b"
+      ],
+      "trunk_x": 338,
+      "branch_y": [
+        1141,
+        1167,
+        1193
+      ],
+      "points": [
+        [
+          254,
+          1217
+        ],
+        [
+          338,
+          1217
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            1217
+          ],
+          [
+            338,
+            1217
+          ]
+        ],
+        [
+          [
+            338,
+            1141
+          ],
+          [
+            338,
+            1217
+          ]
+        ],
+        [
+          [
+            338,
+            1141
+          ],
+          [
+            420,
+            1141
+          ]
+        ],
+        [
+          [
+            338,
+            1167
+          ],
+          [
+            420,
+            1167
+          ]
+        ],
+        [
+          [
+            338,
+            1193
+          ],
+          [
+            420,
+            1193
+          ]
+        ]
+      ]
+    },
+    "and_d5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_d5",
+      "width_bits": 1,
+      "source": "and5.q",
+      "sinks": [
+        "and_ff5.d"
+      ],
+      "points": [
+        [
+          498,
+          1137
+        ],
+        [
+          540,
+          1137
+        ]
+      ]
+    },
+    "or_d5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_d5",
+      "width_bits": 1,
+      "source": "or5.q",
+      "sinks": [
+        "or_ff5.d"
+      ],
+      "points": [
+        [
+          498,
+          1163
+        ],
+        [
+          540,
+          1163
+        ]
+      ]
+    },
+    "xor_d5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_d5",
+      "width_bits": 1,
+      "source": "xor5.q",
+      "sinks": [
+        "xor_ff5.d"
+      ],
+      "points": [
+        [
+          498,
+          1189
+        ],
+        [
+          540,
+          1189
+        ]
+      ]
+    },
+    "not_d5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_d5",
+      "width_bits": 1,
+      "source": "not5.q",
+      "sinks": [
+        "not_ff5.d"
+      ],
+      "points": [
+        [
+          498,
+          1215
+        ],
+        [
+          540,
+          1215
+        ]
+      ]
+    },
+    "and_q5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_q5",
+      "width_bits": 1,
+      "source": "and_ff5.q",
+      "sinks": [
+        "muxlo5.zero"
+      ],
+      "points": [
+        [
+          602,
+          1137
+        ],
+        [
+          645,
+          1137
+        ],
+        [
+          645,
+          1141
+        ],
+        [
+          688,
+          1141
+        ]
+      ]
+    },
+    "or_q5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_q5",
+      "width_bits": 1,
+      "source": "or_ff5.q",
+      "sinks": [
+        "muxlo5.one"
+      ],
+      "points": [
+        [
+          602,
+          1163
+        ],
+        [
+          645,
+          1163
+        ],
+        [
+          645,
+          1161
+        ],
+        [
+          688,
+          1161
+        ]
+      ]
+    },
+    "xor_q5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_q5",
+      "width_bits": 1,
+      "source": "xor_ff5.q",
+      "sinks": [
+        "muxhi5.zero"
+      ],
+      "points": [
+        [
+          602,
+          1189
+        ],
+        [
+          645,
+          1189
+        ],
+        [
+          645,
+          1195
+        ],
+        [
+          688,
+          1195
+        ]
+      ]
+    },
+    "not_q5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_q5",
+      "width_bits": 1,
+      "source": "not_ff5.q",
+      "sinks": [
+        "muxhi5.one"
+      ],
+      "points": [
+        [
+          602,
+          1215
+        ],
+        [
+          688,
+          1215
+        ]
+      ]
+    },
+    "lo_q5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "lo_q5",
+      "width_bits": 1,
+      "source": "muxlo5.q",
+      "sinks": [
+        "muxfinal5.zero"
+      ],
+      "points": [
+        [
+          770,
+          1148
+        ],
+        [
+          790,
+          1148
+        ],
+        [
+          790,
+          1175
+        ],
+        [
+          862,
+          1175
+        ]
+      ]
+    },
+    "hi_q5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "hi_q5",
+      "width_bits": 1,
+      "source": "muxhi5.q",
+      "sinks": [
+        "muxfinal5.one"
+      ],
+      "points": [
+        [
+          770,
+          1202
+        ],
+        [
+          810,
+          1202
+        ],
+        [
+          810,
+          1195
+        ],
+        [
+          862,
+          1195
+        ]
+      ]
+    },
+    "y_d5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_d5",
+      "width_bits": 1,
+      "source": "muxfinal5.q",
+      "sinks": [
+        "y_ff5.d"
+      ],
+      "points": [
+        [
+          944,
+          1185
+        ],
+        [
+          1020,
+          1185
+        ]
+      ]
+    },
+    "y_out5": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_out5",
+      "width_bits": 1,
+      "source": "y_ff5.q",
+      "sinks": [
+        "Sink.y5"
+      ],
+      "points": [
+        [
+          1084,
+          1185
+        ],
+        [
+          1190,
+          1185
+        ]
+      ]
+    },
+    "a_in6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "a_in6",
+      "width_bits": 1,
+      "source": "Launch.a6",
+      "sinks": [
+        "a_ff6.d"
+      ],
+      "points": [
+        [
+          148,
+          1325
+        ],
+        [
+          190,
+          1325
+        ]
+      ]
+    },
+    "b_in6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "b_in6",
+      "width_bits": 1,
+      "source": "Launch.b6",
+      "sinks": [
+        "b_ff6.d"
+      ],
+      "points": [
+        [
+          148,
+          1397
+        ],
+        [
+          190,
+          1397
+        ]
+      ]
+    },
+    "a_q6": {
+      "rendering": "fanout_trunk",
+      "net_id": "a_q6",
+      "width_bits": 1,
+      "source": "a_ff6.q",
+      "sinks": [
+        "and6.a",
+        "or6.a",
+        "xor6.a",
+        "not6.d"
+      ],
+      "trunk_x": 292,
+      "branch_y": [
+        1313,
+        1339,
+        1365,
+        1395
+      ],
+      "points": [
+        [
+          254,
+          1325
+        ],
+        [
+          292,
+          1325
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            1325
+          ],
+          [
+            292,
+            1325
+          ]
+        ],
+        [
+          [
+            292,
+            1313
+          ],
+          [
+            292,
+            1395
+          ]
+        ],
+        [
+          [
+            292,
+            1313
+          ],
+          [
+            420,
+            1313
+          ]
+        ],
+        [
+          [
+            292,
+            1339
+          ],
+          [
+            420,
+            1339
+          ]
+        ],
+        [
+          [
+            292,
+            1365
+          ],
+          [
+            420,
+            1365
+          ]
+        ],
+        [
+          [
+            292,
+            1395
+          ],
+          [
+            420,
+            1395
+          ]
+        ]
+      ]
+    },
+    "b_q6": {
+      "rendering": "fanout_trunk",
+      "net_id": "b_q6",
+      "width_bits": 1,
+      "source": "b_ff6.q",
+      "sinks": [
+        "and6.b",
+        "or6.b",
+        "xor6.b"
+      ],
+      "trunk_x": 338,
+      "branch_y": [
+        1321,
+        1347,
+        1373
+      ],
+      "points": [
+        [
+          254,
+          1397
+        ],
+        [
+          338,
+          1397
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            1397
+          ],
+          [
+            338,
+            1397
+          ]
+        ],
+        [
+          [
+            338,
+            1321
+          ],
+          [
+            338,
+            1397
+          ]
+        ],
+        [
+          [
+            338,
+            1321
+          ],
+          [
+            420,
+            1321
+          ]
+        ],
+        [
+          [
+            338,
+            1347
+          ],
+          [
+            420,
+            1347
+          ]
+        ],
+        [
+          [
+            338,
+            1373
+          ],
+          [
+            420,
+            1373
+          ]
+        ]
+      ]
+    },
+    "and_d6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_d6",
+      "width_bits": 1,
+      "source": "and6.q",
+      "sinks": [
+        "and_ff6.d"
+      ],
+      "points": [
+        [
+          498,
+          1317
+        ],
+        [
+          540,
+          1317
+        ]
+      ]
+    },
+    "or_d6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_d6",
+      "width_bits": 1,
+      "source": "or6.q",
+      "sinks": [
+        "or_ff6.d"
+      ],
+      "points": [
+        [
+          498,
+          1343
+        ],
+        [
+          540,
+          1343
+        ]
+      ]
+    },
+    "xor_d6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_d6",
+      "width_bits": 1,
+      "source": "xor6.q",
+      "sinks": [
+        "xor_ff6.d"
+      ],
+      "points": [
+        [
+          498,
+          1369
+        ],
+        [
+          540,
+          1369
+        ]
+      ]
+    },
+    "not_d6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_d6",
+      "width_bits": 1,
+      "source": "not6.q",
+      "sinks": [
+        "not_ff6.d"
+      ],
+      "points": [
+        [
+          498,
+          1395
+        ],
+        [
+          540,
+          1395
+        ]
+      ]
+    },
+    "and_q6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_q6",
+      "width_bits": 1,
+      "source": "and_ff6.q",
+      "sinks": [
+        "muxlo6.zero"
+      ],
+      "points": [
+        [
+          602,
+          1317
+        ],
+        [
+          645,
+          1317
+        ],
+        [
+          645,
+          1321
+        ],
+        [
+          688,
+          1321
+        ]
+      ]
+    },
+    "or_q6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_q6",
+      "width_bits": 1,
+      "source": "or_ff6.q",
+      "sinks": [
+        "muxlo6.one"
+      ],
+      "points": [
+        [
+          602,
+          1343
+        ],
+        [
+          645,
+          1343
+        ],
+        [
+          645,
+          1341
+        ],
+        [
+          688,
+          1341
+        ]
+      ]
+    },
+    "xor_q6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_q6",
+      "width_bits": 1,
+      "source": "xor_ff6.q",
+      "sinks": [
+        "muxhi6.zero"
+      ],
+      "points": [
+        [
+          602,
+          1369
+        ],
+        [
+          645,
+          1369
+        ],
+        [
+          645,
+          1375
+        ],
+        [
+          688,
+          1375
+        ]
+      ]
+    },
+    "not_q6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_q6",
+      "width_bits": 1,
+      "source": "not_ff6.q",
+      "sinks": [
+        "muxhi6.one"
+      ],
+      "points": [
+        [
+          602,
+          1395
+        ],
+        [
+          688,
+          1395
+        ]
+      ]
+    },
+    "lo_q6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "lo_q6",
+      "width_bits": 1,
+      "source": "muxlo6.q",
+      "sinks": [
+        "muxfinal6.zero"
+      ],
+      "points": [
+        [
+          770,
+          1328
+        ],
+        [
+          790,
+          1328
+        ],
+        [
+          790,
+          1355
+        ],
+        [
+          862,
+          1355
+        ]
+      ]
+    },
+    "hi_q6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "hi_q6",
+      "width_bits": 1,
+      "source": "muxhi6.q",
+      "sinks": [
+        "muxfinal6.one"
+      ],
+      "points": [
+        [
+          770,
+          1382
+        ],
+        [
+          810,
+          1382
+        ],
+        [
+          810,
+          1375
+        ],
+        [
+          862,
+          1375
+        ]
+      ]
+    },
+    "y_d6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_d6",
+      "width_bits": 1,
+      "source": "muxfinal6.q",
+      "sinks": [
+        "y_ff6.d"
+      ],
+      "points": [
+        [
+          944,
+          1365
+        ],
+        [
+          1020,
+          1365
+        ]
+      ]
+    },
+    "y_out6": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_out6",
+      "width_bits": 1,
+      "source": "y_ff6.q",
+      "sinks": [
+        "Sink.y6"
+      ],
+      "points": [
+        [
+          1084,
+          1365
+        ],
+        [
+          1190,
+          1365
+        ]
+      ]
+    },
+    "a_in7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "a_in7",
+      "width_bits": 1,
+      "source": "Launch.a7",
+      "sinks": [
+        "a_ff7.d"
+      ],
+      "points": [
+        [
+          148,
+          1505
+        ],
+        [
+          190,
+          1505
+        ]
+      ]
+    },
+    "b_in7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "b_in7",
+      "width_bits": 1,
+      "source": "Launch.b7",
+      "sinks": [
+        "b_ff7.d"
+      ],
+      "points": [
+        [
+          148,
+          1577
+        ],
+        [
+          190,
+          1577
+        ]
+      ]
+    },
+    "a_q7": {
+      "rendering": "fanout_trunk",
+      "net_id": "a_q7",
+      "width_bits": 1,
+      "source": "a_ff7.q",
+      "sinks": [
+        "and7.a",
+        "or7.a",
+        "xor7.a",
+        "not7.d"
+      ],
+      "trunk_x": 292,
+      "branch_y": [
+        1493,
+        1519,
+        1545,
+        1575
+      ],
+      "points": [
+        [
+          254,
+          1505
+        ],
+        [
+          292,
+          1505
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            1505
+          ],
+          [
+            292,
+            1505
+          ]
+        ],
+        [
+          [
+            292,
+            1493
+          ],
+          [
+            292,
+            1575
+          ]
+        ],
+        [
+          [
+            292,
+            1493
+          ],
+          [
+            420,
+            1493
+          ]
+        ],
+        [
+          [
+            292,
+            1519
+          ],
+          [
+            420,
+            1519
+          ]
+        ],
+        [
+          [
+            292,
+            1545
+          ],
+          [
+            420,
+            1545
+          ]
+        ],
+        [
+          [
+            292,
+            1575
+          ],
+          [
+            420,
+            1575
+          ]
+        ]
+      ]
+    },
+    "b_q7": {
+      "rendering": "fanout_trunk",
+      "net_id": "b_q7",
+      "width_bits": 1,
+      "source": "b_ff7.q",
+      "sinks": [
+        "and7.b",
+        "or7.b",
+        "xor7.b"
+      ],
+      "trunk_x": 338,
+      "branch_y": [
+        1501,
+        1527,
+        1553
+      ],
+      "points": [
+        [
+          254,
+          1577
+        ],
+        [
+          338,
+          1577
+        ]
+      ],
+      "segments": [
+        [
+          [
+            254,
+            1577
+          ],
+          [
+            338,
+            1577
+          ]
+        ],
+        [
+          [
+            338,
+            1501
+          ],
+          [
+            338,
+            1577
+          ]
+        ],
+        [
+          [
+            338,
+            1501
+          ],
+          [
+            420,
+            1501
+          ]
+        ],
+        [
+          [
+            338,
+            1527
+          ],
+          [
+            420,
+            1527
+          ]
+        ],
+        [
+          [
+            338,
+            1553
+          ],
+          [
+            420,
+            1553
+          ]
+        ]
+      ]
+    },
+    "and_d7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_d7",
+      "width_bits": 1,
+      "source": "and7.q",
+      "sinks": [
+        "and_ff7.d"
+      ],
+      "points": [
+        [
+          498,
+          1497
+        ],
+        [
+          540,
+          1497
+        ]
+      ]
+    },
+    "or_d7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_d7",
+      "width_bits": 1,
+      "source": "or7.q",
+      "sinks": [
+        "or_ff7.d"
+      ],
+      "points": [
+        [
+          498,
+          1523
+        ],
+        [
+          540,
+          1523
+        ]
+      ]
+    },
+    "xor_d7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_d7",
+      "width_bits": 1,
+      "source": "xor7.q",
+      "sinks": [
+        "xor_ff7.d"
+      ],
+      "points": [
+        [
+          498,
+          1549
+        ],
+        [
+          540,
+          1549
+        ]
+      ]
+    },
+    "not_d7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_d7",
+      "width_bits": 1,
+      "source": "not7.q",
+      "sinks": [
+        "not_ff7.d"
+      ],
+      "points": [
+        [
+          498,
+          1575
+        ],
+        [
+          540,
+          1575
+        ]
+      ]
+    },
+    "and_q7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "and_q7",
+      "width_bits": 1,
+      "source": "and_ff7.q",
+      "sinks": [
+        "muxlo7.zero"
+      ],
+      "points": [
+        [
+          602,
+          1497
+        ],
+        [
+          645,
+          1497
+        ],
+        [
+          645,
+          1501
+        ],
+        [
+          688,
+          1501
+        ]
+      ]
+    },
+    "or_q7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "or_q7",
+      "width_bits": 1,
+      "source": "or_ff7.q",
+      "sinks": [
+        "muxlo7.one"
+      ],
+      "points": [
+        [
+          602,
+          1523
+        ],
+        [
+          645,
+          1523
+        ],
+        [
+          645,
+          1521
+        ],
+        [
+          688,
+          1521
+        ]
+      ]
+    },
+    "xor_q7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "xor_q7",
+      "width_bits": 1,
+      "source": "xor_ff7.q",
+      "sinks": [
+        "muxhi7.zero"
+      ],
+      "points": [
+        [
+          602,
+          1549
+        ],
+        [
+          645,
+          1549
+        ],
+        [
+          645,
+          1555
+        ],
+        [
+          688,
+          1555
+        ]
+      ]
+    },
+    "not_q7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "not_q7",
+      "width_bits": 1,
+      "source": "not_ff7.q",
+      "sinks": [
+        "muxhi7.one"
+      ],
+      "points": [
+        [
+          602,
+          1575
+        ],
+        [
+          688,
+          1575
+        ]
+      ]
+    },
+    "lo_q7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "lo_q7",
+      "width_bits": 1,
+      "source": "muxlo7.q",
+      "sinks": [
+        "muxfinal7.zero"
+      ],
+      "points": [
+        [
+          770,
+          1508
+        ],
+        [
+          790,
+          1508
+        ],
+        [
+          790,
+          1535
+        ],
+        [
+          862,
+          1535
+        ]
+      ]
+    },
+    "hi_q7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "hi_q7",
+      "width_bits": 1,
+      "source": "muxhi7.q",
+      "sinks": [
+        "muxfinal7.one"
+      ],
+      "points": [
+        [
+          770,
+          1562
+        ],
+        [
+          810,
+          1562
+        ],
+        [
+          810,
+          1555
+        ],
+        [
+          862,
+          1555
+        ]
+      ]
+    },
+    "y_d7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_d7",
+      "width_bits": 1,
+      "source": "muxfinal7.q",
+      "sinks": [
+        "y_ff7.d"
+      ],
+      "points": [
+        [
+          944,
+          1545
+        ],
+        [
+          1020,
+          1545
+        ]
+      ]
+    },
+    "y_out7": {
+      "rendering": "orthogonal_wire",
+      "net_id": "y_out7",
+      "width_bits": 1,
+      "source": "y_ff7.q",
+      "sinks": [
+        "Sink.y7"
+      ],
+      "points": [
+        [
+          1084,
+          1545
+        ],
+        [
+          1190,
+          1545
+        ]
+      ]
+    },
+    "op0_control": {
+      "rendering": "shared_named_net_aliases",
+      "net_id": "op0_control",
+      "width_bits": 1,
+      "source": "Launch.op0",
+      "sinks": [
+        "muxlo0.sel",
+        "muxlo1.sel",
+        "muxlo2.sel",
+        "muxlo3.sel",
+        "muxlo4.sel",
+        "muxlo5.sel",
+        "muxlo6.sel",
+        "muxlo7.sel",
+        "muxhi0.sel",
+        "muxhi1.sel",
+        "muxhi2.sel",
+        "muxhi3.sel",
+        "muxhi4.sel",
+        "muxhi5.sel",
+        "muxhi6.sel",
+        "muxhi7.sel"
+      ],
+      "note": "All op0 labels in selector symbols refer to this one source Net."
+    },
+    "op1_control": {
+      "rendering": "shared_named_net_aliases",
+      "net_id": "op1_control",
+      "width_bits": 1,
+      "source": "Launch.op1",
+      "sinks": [
+        "muxfinal0.sel",
+        "muxfinal1.sel",
+        "muxfinal2.sel",
+        "muxfinal3.sel",
+        "muxfinal4.sel",
+        "muxfinal5.sel",
+        "muxfinal6.sel",
+        "muxfinal7.sel"
+      ],
+      "note": "All op1 labels in selector symbols refer to this one source Net."
+    }
+  },
+  "control_rendering": "Named net aliases at each SEL pin; op0_control is one source Net to 16 MUX SEL pins, op1_control is one source Net to 8 MUX SEL pins.",
+  "view_scope": "Expanded gate-level datapath with all per-bit resources; interface pins grouped by bit; no operation overlay."
+}

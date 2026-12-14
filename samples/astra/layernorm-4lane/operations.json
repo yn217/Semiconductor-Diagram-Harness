@@ -1,0 +1,46 @@
+{
+  "CaptureMean": [
+    [
+      "x0_fanout x1_fanout x2_fanout x3_fanout mean_pair0_q mean_pair1_q mean_tree_q mean_acc_next",
+      "Accept four activations, write the row SRAM, and accumulate the signed row sum"
+    ],
+    [
+      "row_addr_q x_mem_we mean_acc_clear mean_ff_en",
+      "Index the 32-beat row and retain the completed mean"
+    ]
+  ],
+  "CenteredVariance": [
+    [
+      "xbuf0_read xbuf1_read xbuf2_read xbuf3_read mean_q vcenter0_q vcenter1_q vcenter2_q vcenter3_q",
+      "Reread the row and subtract the completed mean in four lanes"
+    ],
+    [
+      "vsquare0_q vsquare1_q vsquare2_q vsquare3_q var_pair0_q var_pair1_q var_tree_q var_acc_next",
+      "Square centered values, reduce each beat, and accumulate the row variance"
+    ],
+    [
+      "variance_q variance_eps invsqrt_q invstd_q",
+      "Divide by 128, add epsilon, compute the shared inverse standard deviation, and retain it"
+    ]
+  ],
+  "NormalizeAffine": [
+    [
+      "xbuf0_read xbuf1_read xbuf2_read xbuf3_read mean_q ncenter0_q ncenter1_q ncenter2_q ncenter3_q",
+      "Reread the row and center all four lanes"
+    ],
+    [
+      "invstd_q scale_mul0_q scale_mul1_q scale_mul2_q scale_mul3_q scale_round0_q scale_round1_q scale_round2_q scale_round3_q",
+      "Scale by the shared inverse standard deviation and requantize to Q5.10"
+    ],
+    [
+      "gamma0_in gamma1_in gamma2_in gamma3_in beta0_in beta1_in beta2_in beta3_in affine_mac0_q affine_mac1_q affine_mac2_q affine_mac3_q out_ff0_q out_ff1_q out_ff2_q out_ff3_q",
+      "Apply per-element gamma/beta and hold the four outputs under backpressure"
+    ]
+  ],
+  "OutputStall": [
+    [
+      "norm_valid_q coef_valid_in coef_ready_out affine_fire out_valid_q y_ready_in out_valid_d",
+      "Hold coefficients and normalized lanes until the affine/output handshake can advance"
+    ]
+  ]
+}

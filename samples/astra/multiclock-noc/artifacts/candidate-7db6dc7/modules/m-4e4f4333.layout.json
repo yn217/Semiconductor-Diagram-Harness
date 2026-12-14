@@ -1,0 +1,939 @@
+{
+  "schema_version": "0.1",
+  "id": "automatic",
+  "circuit_revision": "mcs1-hierarchical-proposal-0.1",
+  "units": "px",
+  "view_kind": "datapath",
+  "node_rects": {
+    "n_vc0_fifo": {
+      "x": 579.5,
+      "y": -299,
+      "w": 109,
+      "h": 20
+    },
+    "n_vc1_fifo": {
+      "x": 579.5,
+      "y": -267,
+      "w": 109,
+      "h": 20
+    },
+    "n_ingress_vc_demux": {
+      "x": 197,
+      "y": -297,
+      "w": 292,
+      "h": 48
+    },
+    "n_ingress_credit_return": {
+      "x": 0.5,
+      "y": -363,
+      "w": 243,
+      "h": 20
+    },
+    "e_vc0_fifo": {
+      "x": 579.5,
+      "y": -219,
+      "w": 109,
+      "h": 20
+    },
+    "e_vc1_fifo": {
+      "x": 579.5,
+      "y": -187,
+      "w": 109,
+      "h": 20
+    },
+    "e_ingress_vc_demux": {
+      "x": 199.5,
+      "y": -217,
+      "w": 287,
+      "h": 48
+    },
+    "e_ingress_credit_return": {
+      "x": 267.5,
+      "y": -363,
+      "w": 239,
+      "h": 20
+    },
+    "north_input_vc_rr": {
+      "x": 809,
+      "y": -297,
+      "w": 220,
+      "h": 48
+    },
+    "north_route_decode": {
+      "x": 1119.5,
+      "y": -283,
+      "w": 173,
+      "h": 20
+    },
+    "east_input_vc_rr": {
+      "x": 811.5,
+      "y": -217,
+      "w": 215,
+      "h": 48
+    },
+    "east_route_decode": {
+      "x": 1122,
+      "y": -219,
+      "w": 168,
+      "h": 20
+    },
+    "local_input_vc_rr": {
+      "x": 234.5,
+      "y": -86,
+      "w": 217,
+      "h": 48
+    },
+    "local_route_decode": {
+      "x": 549,
+      "y": -72,
+      "w": 170,
+      "h": 20
+    },
+    "north_output_rr": {
+      "x": 530.5,
+      "y": -363,
+      "w": 177,
+      "h": 20
+    },
+    "east_output_rr": {
+      "x": 731,
+      "y": -363,
+      "w": 172,
+      "h": 20
+    },
+    "local_output_rr": {
+      "x": 927,
+      "y": -363,
+      "w": 174,
+      "h": 20
+    },
+    "north_output_credit_bank": {
+      "x": 1125,
+      "y": -363,
+      "w": 248,
+      "h": 20
+    },
+    "east_output_credit_bank": {
+      "x": 1397.5,
+      "y": -363,
+      "w": 243,
+      "h": 20
+    },
+    "local_ready_pack": {
+      "x": 1664.5,
+      "y": -363,
+      "w": 179,
+      "h": 20
+    },
+    "grant_accept_merge": {
+      "x": 1867,
+      "y": -363,
+      "w": 192,
+      "h": 20
+    },
+    "crossbar_3x3": {
+      "x": 1146,
+      "y": -179,
+      "w": 120,
+      "h": 138
+    },
+    "local_output_vc_demux": {
+      "x": 1352.5,
+      "y": -195,
+      "w": 171,
+      "h": 48
+    },
+    "router_reset_qualifier": {
+      "x": 2083,
+      "y": -363,
+      "w": 214,
+      "h": 20
+    },
+    "boundary_north_rx_flit": {
+      "x": 17.5,
+      "y": -290,
+      "w": 73,
+      "h": 34
+    },
+    "boundary_north_tx_flit": {
+      "x": 1401.5,
+      "y": -127,
+      "w": 73,
+      "h": 34
+    },
+    "boundary_east_rx_flit": {
+      "x": 19.5,
+      "y": -210,
+      "w": 69,
+      "h": 34
+    },
+    "boundary_east_tx_flit": {
+      "x": 1403,
+      "y": -73,
+      "w": 70,
+      "h": 34
+    },
+    "boundary_local_in_vc0_data": {
+      "x": 0.5,
+      "y": -95,
+      "w": 107,
+      "h": 34
+    },
+    "boundary_local_in_vc1_data": {
+      "x": 0.5,
+      "y": -41,
+      "w": 107,
+      "h": 34
+    },
+    "boundary_local_out_vc0_data": {
+      "x": 1583,
+      "y": -204,
+      "w": 114,
+      "h": 34
+    },
+    "boundary_local_out_vc1_data": {
+      "x": 1583,
+      "y": -150,
+      "w": 114,
+      "h": 34
+    }
+  },
+  "group_rects": {},
+  "heading_rects": {},
+  "port_positions": {
+    "boundary_north_rx_flit.north_rx_flit": [
+      90.5,
+      -273
+    ],
+    "n_ingress_vc_demux.flit": [
+      197,
+      -273
+    ],
+    "n_ingress_vc_demux.vc0_data": [
+      489,
+      -289
+    ],
+    "n_vc0_fifo.w_data": [
+      579.5,
+      -289
+    ],
+    "n_vc0_fifo.r_data": [
+      688.5,
+      -289
+    ],
+    "north_input_vc_rr.vc0_data": [
+      809,
+      -289
+    ],
+    "n_ingress_vc_demux.vc1_data": [
+      489,
+      -257
+    ],
+    "n_vc1_fifo.w_data": [
+      579.5,
+      -257
+    ],
+    "n_vc1_fifo.r_data": [
+      688.5,
+      -257
+    ],
+    "north_input_vc_rr.vc1_data": [
+      809,
+      -257
+    ],
+    "boundary_east_rx_flit.east_rx_flit": [
+      88.5,
+      -193
+    ],
+    "e_ingress_vc_demux.flit": [
+      199.5,
+      -193
+    ],
+    "e_ingress_vc_demux.vc0_data": [
+      486.5,
+      -209
+    ],
+    "e_vc0_fifo.w_data": [
+      579.5,
+      -209
+    ],
+    "e_vc0_fifo.r_data": [
+      688.5,
+      -209
+    ],
+    "east_input_vc_rr.vc0_data": [
+      811.5,
+      -209
+    ],
+    "e_ingress_vc_demux.vc1_data": [
+      486.5,
+      -177
+    ],
+    "e_vc1_fifo.w_data": [
+      579.5,
+      -177
+    ],
+    "e_vc1_fifo.r_data": [
+      688.5,
+      -177
+    ],
+    "east_input_vc_rr.vc1_data": [
+      811.5,
+      -177
+    ],
+    "boundary_local_in_vc0_data.local_in_vc0_data": [
+      107.5,
+      -78
+    ],
+    "local_input_vc_rr.vc0_data": [
+      234.5,
+      -78
+    ],
+    "boundary_local_in_vc1_data.local_in_vc1_data": [
+      107.5,
+      -24
+    ],
+    "local_input_vc_rr.vc1_data": [
+      234.5,
+      -46
+    ],
+    "north_input_vc_rr.selected_data": [
+      1029,
+      -273
+    ],
+    "crossbar_3x3.north_data": [
+      1146,
+      -158
+    ],
+    "north_route_decode.flit": [
+      1119.5,
+      -273
+    ],
+    "east_input_vc_rr.selected_data": [
+      1026.5,
+      -193
+    ],
+    "crossbar_3x3.east_data": [
+      1146,
+      -110
+    ],
+    "east_route_decode.flit": [
+      1122,
+      -209
+    ],
+    "local_input_vc_rr.selected_data": [
+      451.5,
+      -62
+    ],
+    "crossbar_3x3.local_data": [
+      1146,
+      -62
+    ],
+    "local_route_decode.flit": [
+      549,
+      -62
+    ],
+    "crossbar_3x3.north_data_out": [
+      1266,
+      -110
+    ],
+    "boundary_north_tx_flit.north_tx_flit": [
+      1401.5,
+      -110
+    ],
+    "crossbar_3x3.east_data_out": [
+      1266,
+      -56
+    ],
+    "boundary_east_tx_flit.east_tx_flit": [
+      1403,
+      -56
+    ],
+    "crossbar_3x3.local_data_out": [
+      1266,
+      -171
+    ],
+    "local_output_vc_demux.data_in": [
+      1352.5,
+      -171
+    ],
+    "local_output_vc_demux.vc0_data": [
+      1523.5,
+      -187
+    ],
+    "boundary_local_out_vc0_data.local_out_vc0_data": [
+      1583,
+      -187
+    ],
+    "local_output_vc_demux.vc1_data": [
+      1523.5,
+      -155
+    ],
+    "boundary_local_out_vc1_data.local_out_vc1_data": [
+      1583,
+      -133
+    ]
+  },
+  "routes": [
+    {
+      "net_id": "n_rx_flit",
+      "points": [
+        [
+          90.5,
+          -273
+        ],
+        [
+          197,
+          -273
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 136.25,
+        "y": -292,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "n_vc0_fifo_w_data",
+      "points": [
+        [
+          489,
+          -289
+        ],
+        [
+          579.5,
+          -289
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 526.75,
+        "y": -308,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "n_vc0_fifo_r_data",
+      "points": [
+        [
+          688.5,
+          -289
+        ],
+        [
+          809,
+          -289
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 741.25,
+        "y": -308,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "n_vc1_fifo_w_data",
+      "points": [
+        [
+          489,
+          -257
+        ],
+        [
+          579.5,
+          -257
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 526.75,
+        "y": -252,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "n_vc1_fifo_r_data",
+      "points": [
+        [
+          688.5,
+          -257
+        ],
+        [
+          809,
+          -257
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 741.25,
+        "y": -252,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "e_rx_flit",
+      "points": [
+        [
+          88.5,
+          -193
+        ],
+        [
+          199.5,
+          -193
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 136.5,
+        "y": -212,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "e_vc0_fifo_w_data",
+      "points": [
+        [
+          486.5,
+          -209
+        ],
+        [
+          579.5,
+          -209
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 525.5,
+        "y": -228,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "e_vc0_fifo_r_data",
+      "points": [
+        [
+          688.5,
+          -209
+        ],
+        [
+          811.5,
+          -209
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 742.5,
+        "y": -228,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "e_vc1_fifo_w_data",
+      "points": [
+        [
+          486.5,
+          -177
+        ],
+        [
+          579.5,
+          -177
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 525.5,
+        "y": -172,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "e_vc1_fifo_r_data",
+      "points": [
+        [
+          688.5,
+          -177
+        ],
+        [
+          811.5,
+          -177
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 742.5,
+        "y": -172,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_in_vc0_data",
+      "points": [
+        [
+          107.5,
+          -78
+        ],
+        [
+          234.5,
+          -78
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 163.5,
+        "y": -97,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_in_vc1_data",
+      "points": [
+        [
+          107.5,
+          -24
+        ],
+        [
+          171,
+          -24
+        ],
+        [
+          171,
+          -46
+        ],
+        [
+          234.5,
+          -46
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 131.75,
+        "y": -19,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "north_input_selected_data",
+      "points": [
+        [
+          1029,
+          -273
+        ],
+        [
+          1087.5,
+          -273
+        ],
+        [
+          1087.5,
+          -158
+        ],
+        [
+          1146,
+          -158
+        ]
+      ],
+      "stroke": 1.8,
+      "sink": {
+        "instance_id": "crossbar_3x3",
+        "port_id": "north_data"
+      },
+      "label": {
+        "x": 1109.25,
+        "y": -177,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "north_input_selected_data",
+      "points": [
+        [
+          1087.5,
+          -249
+        ],
+        [
+          1103.5,
+          -249
+        ],
+        [
+          1103.5,
+          -273
+        ],
+        [
+          1119.5,
+          -273
+        ]
+      ],
+      "stroke": 1.8,
+      "sink": {
+        "instance_id": "north_route_decode",
+        "port_id": "flit"
+      },
+      "junction": [
+        1087.5,
+        -249
+      ],
+      "label": {
+        "x": 1090.4,
+        "y": -244,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "east_input_selected_data",
+      "points": [
+        [
+          1026.5,
+          -193
+        ],
+        [
+          1076.25,
+          -193
+        ],
+        [
+          1076.25,
+          -110
+        ],
+        [
+          1146,
+          -110
+        ]
+      ],
+      "stroke": 1.8,
+      "sink": {
+        "instance_id": "crossbar_3x3",
+        "port_id": "east_data"
+      },
+      "label": {
+        "x": 1103.625,
+        "y": -105,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "east_input_selected_data",
+      "points": [
+        [
+          1052.25,
+          -193
+        ],
+        [
+          1052.25,
+          -209
+        ],
+        [
+          1122,
+          -209
+        ]
+      ],
+      "stroke": 1.8,
+      "sink": {
+        "instance_id": "east_route_decode",
+        "port_id": "flit"
+      },
+      "junction": [
+        1052.25,
+        -193
+      ],
+      "label": {
+        "x": 1031.25,
+        "y": -210.4,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_input_selected_data",
+      "points": [
+        [
+          451.5,
+          -62
+        ],
+        [
+          467.5,
+          -62
+        ],
+        [
+          467.5,
+          -46
+        ],
+        [
+          1130,
+          -46
+        ],
+        [
+          1130,
+          -62
+        ],
+        [
+          1146,
+          -62
+        ]
+      ],
+      "stroke": 1.8,
+      "sink": {
+        "instance_id": "crossbar_3x3",
+        "port_id": "local_data"
+      },
+      "label": {
+        "x": 791.25,
+        "y": -65,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_input_selected_data",
+      "points": [
+        [
+          519,
+          -46
+        ],
+        [
+          519,
+          -62
+        ],
+        [
+          549,
+          -62
+        ]
+      ],
+      "stroke": 1.8,
+      "sink": {
+        "instance_id": "local_route_decode",
+        "port_id": "flit"
+      },
+      "junction": [
+        519,
+        -46
+      ],
+      "label": {
+        "x": 526.5,
+        "y": -81,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "north_transmit_flit",
+      "points": [
+        [
+          1266,
+          -110
+        ],
+        [
+          1401.5,
+          -110
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 1326.25,
+        "y": -129,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "east_transmit_flit",
+      "points": [
+        [
+          1266,
+          -56
+        ],
+        [
+          1403,
+          -56
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 1327,
+        "y": -51,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_crossbar_data",
+      "points": [
+        [
+          1266,
+          -171
+        ],
+        [
+          1352.5,
+          -171
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 1301.75,
+        "y": -190,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_out_vc0_data",
+      "points": [
+        [
+          1523.5,
+          -187
+        ],
+        [
+          1583,
+          -187
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 1545.75,
+        "y": -206,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "local_out_vc1_data",
+      "points": [
+        [
+          1523.5,
+          -155
+        ],
+        [
+          1553.25,
+          -155
+        ],
+        [
+          1553.25,
+          -133
+        ],
+        [
+          1583,
+          -133
+        ]
+      ],
+      "stroke": 1.8,
+      "label": {
+        "x": 1530.875,
+        "y": -150,
+        "w": 15,
+        "h": 14
+      }
+    }
+  ]
+}

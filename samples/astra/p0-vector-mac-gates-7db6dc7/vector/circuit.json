@@ -1,0 +1,682 @@
+{
+  "schema_version": "0.1",
+  "revision": "demo1",
+  "source": "Synthetic example / vector",
+  "assumptions": [
+    "Illustrative widths and depths. Timing, control details and physical dimensions unspecified."
+  ],
+  "top_module_id": "vector",
+  "modules": [
+    {
+      "id": "vector",
+      "name": "Vector tile   /   Four independent MAC lanes",
+      "instances": [
+        {
+          "id": "src0",
+          "type": "memory",
+          "label": "Operand RAM",
+          "detail": "256 x 32   1R",
+          "ports": [
+            {
+              "id": "out_read0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "stage0",
+          "type": "register",
+          "label": "Input FF",
+          "detail": "2 x 16 bit",
+          "ports": [
+            {
+              "id": "in_read0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_pair0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "mac0",
+          "type": "compute",
+          "label": "MAC 0",
+          "detail": "16 x 16 + acc32",
+          "ports": [
+            {
+              "id": "in_pair0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_sum0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "clip0",
+          "type": "compute",
+          "label": "Saturate",
+          "detail": "32 to 8 bit",
+          "ports": [
+            {
+              "id": "in_sum0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_store0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "dst0",
+          "type": "fifo",
+          "label": "Result FIFO",
+          "detail": "8 x 16",
+          "ports": [
+            {
+              "id": "in_store0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "src1",
+          "type": "memory",
+          "label": "Operand RAM",
+          "detail": "256 x 32   1R",
+          "ports": [
+            {
+              "id": "out_read1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "stage1",
+          "type": "register",
+          "label": "Input FF",
+          "detail": "2 x 16 bit",
+          "ports": [
+            {
+              "id": "in_read1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_pair1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "mac1",
+          "type": "compute",
+          "label": "MAC 1",
+          "detail": "16 x 16 + acc32",
+          "ports": [
+            {
+              "id": "in_pair1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_sum1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "clip1",
+          "type": "compute",
+          "label": "Saturate",
+          "detail": "32 to 8 bit",
+          "ports": [
+            {
+              "id": "in_sum1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_store1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "dst1",
+          "type": "fifo",
+          "label": "Result FIFO",
+          "detail": "8 x 16",
+          "ports": [
+            {
+              "id": "in_store1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "src2",
+          "type": "memory",
+          "label": "Operand RAM",
+          "detail": "256 x 32   1R",
+          "ports": [
+            {
+              "id": "out_read2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "stage2",
+          "type": "register",
+          "label": "Input FF",
+          "detail": "2 x 16 bit",
+          "ports": [
+            {
+              "id": "in_read2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_pair2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "mac2",
+          "type": "compute",
+          "label": "MAC 2",
+          "detail": "16 x 16 + acc32",
+          "ports": [
+            {
+              "id": "in_pair2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_sum2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "clip2",
+          "type": "compute",
+          "label": "Saturate",
+          "detail": "32 to 8 bit",
+          "ports": [
+            {
+              "id": "in_sum2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_store2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "dst2",
+          "type": "fifo",
+          "label": "Result FIFO",
+          "detail": "8 x 16",
+          "ports": [
+            {
+              "id": "in_store2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "src3",
+          "type": "memory",
+          "label": "Operand RAM",
+          "detail": "256 x 32   1R",
+          "ports": [
+            {
+              "id": "out_read3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "stage3",
+          "type": "register",
+          "label": "Input FF",
+          "detail": "2 x 16 bit",
+          "ports": [
+            {
+              "id": "in_read3",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_pair3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "mac3",
+          "type": "compute",
+          "label": "MAC 3",
+          "detail": "16 x 16 + acc32",
+          "ports": [
+            {
+              "id": "in_pair3",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_sum3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 32
+            }
+          ]
+        },
+        {
+          "id": "clip3",
+          "type": "compute",
+          "label": "Saturate",
+          "detail": "32 to 8 bit",
+          "ports": [
+            {
+              "id": "in_sum3",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 32
+            },
+            {
+              "id": "out_store3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "dst3",
+          "type": "fifo",
+          "label": "Result FIFO",
+          "detail": "8 x 16",
+          "ports": [
+            {
+              "id": "in_store3",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 8
+            }
+          ]
+        }
+      ],
+      "ports": [],
+      "nets": [
+        {
+          "id": "read0",
+          "source": {
+            "instance_id": "src0",
+            "port_id": "out_read0"
+          },
+          "sinks": [
+            {
+              "instance_id": "stage0",
+              "port_id": "in_read0"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "pair0",
+          "source": {
+            "instance_id": "stage0",
+            "port_id": "out_pair0"
+          },
+          "sinks": [
+            {
+              "instance_id": "mac0",
+              "port_id": "in_pair0"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "sum0",
+          "source": {
+            "instance_id": "mac0",
+            "port_id": "out_sum0"
+          },
+          "sinks": [
+            {
+              "instance_id": "clip0",
+              "port_id": "in_sum0"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "store0",
+          "source": {
+            "instance_id": "clip0",
+            "port_id": "out_store0"
+          },
+          "sinks": [
+            {
+              "instance_id": "dst0",
+              "port_id": "in_store0"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8
+        },
+        {
+          "id": "read1",
+          "source": {
+            "instance_id": "src1",
+            "port_id": "out_read1"
+          },
+          "sinks": [
+            {
+              "instance_id": "stage1",
+              "port_id": "in_read1"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "pair1",
+          "source": {
+            "instance_id": "stage1",
+            "port_id": "out_pair1"
+          },
+          "sinks": [
+            {
+              "instance_id": "mac1",
+              "port_id": "in_pair1"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "sum1",
+          "source": {
+            "instance_id": "mac1",
+            "port_id": "out_sum1"
+          },
+          "sinks": [
+            {
+              "instance_id": "clip1",
+              "port_id": "in_sum1"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "store1",
+          "source": {
+            "instance_id": "clip1",
+            "port_id": "out_store1"
+          },
+          "sinks": [
+            {
+              "instance_id": "dst1",
+              "port_id": "in_store1"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8
+        },
+        {
+          "id": "read2",
+          "source": {
+            "instance_id": "src2",
+            "port_id": "out_read2"
+          },
+          "sinks": [
+            {
+              "instance_id": "stage2",
+              "port_id": "in_read2"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "pair2",
+          "source": {
+            "instance_id": "stage2",
+            "port_id": "out_pair2"
+          },
+          "sinks": [
+            {
+              "instance_id": "mac2",
+              "port_id": "in_pair2"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "sum2",
+          "source": {
+            "instance_id": "mac2",
+            "port_id": "out_sum2"
+          },
+          "sinks": [
+            {
+              "instance_id": "clip2",
+              "port_id": "in_sum2"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "store2",
+          "source": {
+            "instance_id": "clip2",
+            "port_id": "out_store2"
+          },
+          "sinks": [
+            {
+              "instance_id": "dst2",
+              "port_id": "in_store2"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8
+        },
+        {
+          "id": "read3",
+          "source": {
+            "instance_id": "src3",
+            "port_id": "out_read3"
+          },
+          "sinks": [
+            {
+              "instance_id": "stage3",
+              "port_id": "in_read3"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "pair3",
+          "source": {
+            "instance_id": "stage3",
+            "port_id": "out_pair3"
+          },
+          "sinks": [
+            {
+              "instance_id": "mac3",
+              "port_id": "in_pair3"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "sum3",
+          "source": {
+            "instance_id": "mac3",
+            "port_id": "out_sum3"
+          },
+          "sinks": [
+            {
+              "instance_id": "clip3",
+              "port_id": "in_sum3"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 32,
+          "physical_width_bits": 32
+        },
+        {
+          "id": "store3",
+          "source": {
+            "instance_id": "clip3",
+            "port_id": "out_store3"
+          },
+          "sinks": [
+            {
+              "instance_id": "dst3",
+              "port_id": "in_store3"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8
+        }
+      ],
+      "groups": [
+        {
+          "id": "lane0",
+          "label": "Lane 0",
+          "reason": "Private storage and arithmetic",
+          "member_ids": [
+            "src0",
+            "stage0",
+            "mac0",
+            "clip0",
+            "dst0"
+          ],
+          "parent_module_id": "vector"
+        },
+        {
+          "id": "lane1",
+          "label": "Lane 1",
+          "reason": "Private storage and arithmetic",
+          "member_ids": [
+            "src1",
+            "stage1",
+            "mac1",
+            "clip1",
+            "dst1"
+          ],
+          "parent_module_id": "vector"
+        },
+        {
+          "id": "lane2",
+          "label": "Lane 2",
+          "reason": "Private storage and arithmetic",
+          "member_ids": [
+            "src2",
+            "stage2",
+            "mac2",
+            "clip2",
+            "dst2"
+          ],
+          "parent_module_id": "vector"
+        },
+        {
+          "id": "lane3",
+          "label": "Lane 3",
+          "reason": "Private storage and arithmetic",
+          "member_ids": [
+            "src3",
+            "stage3",
+            "mac3",
+            "clip3",
+            "dst3"
+          ],
+          "parent_module_id": "vector"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4535 @@
+{
+  "schema_version": "0.1",
+  "revision": "smx4x64-v1",
+  "source": "Synthetic evaluation proposal; architecture references and assumptions are documented in spec.md",
+  "assumptions": [
+    "Four signed Q4.11 scores are accepted per beat; a 64-value row takes 16 accepted beats.",
+    "Two score-row banks and two exponent-row banks each hold 16 beats x four 16-bit lanes; A/B row ownership is tracked independently by three stage controllers.",
+    "Each accepted score beat is stored and reduced by a four-input signed maximum tree; per-bank row maximum is initialized to minimum signed score.",
+    "Each exponential lane is a 256-segment piecewise-linear natural-exp approximation on [-8,0], clamped to zero below -8; table values/error bound are TBD.",
+    "Four unsigned Q0.16 exponent values are reduced each beat; 16 chunk sums form an unsigned 22-bit row denominator.",
+    "Each normalization lane computes round((exp_q16 << 15) / sum_q16) as unsigned Q1.15; divider latency and exact rounding circuit are unspecified.",
+    "Capture, exponent/sum and normalize/retire may overlap only for distinct owned row banks; no occupied bank or stalled result is overwritten.",
+    "All control nets are retained structurally; this fixture does not claim a complete RTL handshake implementation or cycle proof."
+  ],
+  "top_module_id": "softmax64",
+  "modules": [
+    {
+      "id": "softmax64",
+      "name": "Softmax Core / 64 values, 4 lanes",
+      "instances": [
+        {
+          "id": "score_a0",
+          "label": "Score SRAM A lane 0",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-score row"
+        },
+        {
+          "id": "score_a1",
+          "label": "Score SRAM A lane 1",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-score row"
+        },
+        {
+          "id": "score_a2",
+          "label": "Score SRAM A lane 2",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-score row"
+        },
+        {
+          "id": "score_a3",
+          "label": "Score SRAM A lane 3",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-score row"
+        },
+        {
+          "id": "score_b0",
+          "label": "Score SRAM B lane 0",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-score row"
+        },
+        {
+          "id": "score_b1",
+          "label": "Score SRAM B lane 1",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-score row"
+        },
+        {
+          "id": "score_b2",
+          "label": "Score SRAM B lane 2",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-score row"
+        },
+        {
+          "id": "score_b3",
+          "label": "Score SRAM B lane 3",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-score row"
+        },
+        {
+          "id": "max_cmp0",
+          "label": "Signed max compare 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "select larger signed score"
+        },
+        {
+          "id": "max_cmp1",
+          "label": "Signed max compare 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "select larger signed score"
+        },
+        {
+          "id": "max_cmp2",
+          "label": "Signed max compare 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "select larger signed score"
+        },
+        {
+          "id": "chunk_max_ff",
+          "label": "Chunk maximum FF",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "one accepted four-score beat"
+        },
+        {
+          "id": "rowmax_bank_mux",
+          "label": "Row maximum bank select",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select previous maximum for active score bank"
+        },
+        {
+          "id": "rowmax_read_mux",
+          "label": "Row maximum read select",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select completed row maximum for exponent pass"
+        },
+        {
+          "id": "rowmax_update",
+          "label": "Row maximum update",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "candidate",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "previous",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "max(candidate, previous)"
+        },
+        {
+          "id": "rowmax_a",
+          "label": "Row maximum A FF",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "init",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "retained while the matching row occupies score bank"
+        },
+        {
+          "id": "rowmax_b",
+          "label": "Row maximum B FF",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "init",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "retained while the matching row occupies score bank"
+        },
+        {
+          "id": "score_mux0",
+          "label": "Score bank MUX 0",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select the score row bank being exponentiated"
+        },
+        {
+          "id": "subtract0",
+          "label": "Score minus max 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "score",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "max",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "signed Q5.11 difference"
+        },
+        {
+          "id": "exp_pwl0",
+          "label": "Exp PWL lane 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "clamp at -8; 256-segment natural-exp LUT plus interpolation; coefficients TBD"
+        },
+        {
+          "id": "exp_ff0",
+          "label": "Exponent result FF 0",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "unsigned Q0.16"
+        },
+        {
+          "id": "score_mux1",
+          "label": "Score bank MUX 1",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select the score row bank being exponentiated"
+        },
+        {
+          "id": "subtract1",
+          "label": "Score minus max 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "score",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "max",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "signed Q5.11 difference"
+        },
+        {
+          "id": "exp_pwl1",
+          "label": "Exp PWL lane 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "clamp at -8; 256-segment natural-exp LUT plus interpolation; coefficients TBD"
+        },
+        {
+          "id": "exp_ff1",
+          "label": "Exponent result FF 1",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "unsigned Q0.16"
+        },
+        {
+          "id": "score_mux2",
+          "label": "Score bank MUX 2",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select the score row bank being exponentiated"
+        },
+        {
+          "id": "subtract2",
+          "label": "Score minus max 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "score",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "max",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "signed Q5.11 difference"
+        },
+        {
+          "id": "exp_pwl2",
+          "label": "Exp PWL lane 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "clamp at -8; 256-segment natural-exp LUT plus interpolation; coefficients TBD"
+        },
+        {
+          "id": "exp_ff2",
+          "label": "Exponent result FF 2",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "unsigned Q0.16"
+        },
+        {
+          "id": "score_mux3",
+          "label": "Score bank MUX 3",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select the score row bank being exponentiated"
+        },
+        {
+          "id": "subtract3",
+          "label": "Score minus max 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "score",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "max",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "signed Q5.11 difference"
+        },
+        {
+          "id": "exp_pwl3",
+          "label": "Exp PWL lane 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "clamp at -8; 256-segment natural-exp LUT plus interpolation; coefficients TBD"
+        },
+        {
+          "id": "exp_ff3",
+          "label": "Exponent result FF 3",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "unsigned Q0.16"
+        },
+        {
+          "id": "exp_a0",
+          "label": "Exp SRAM A lane 0",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-exponent row"
+        },
+        {
+          "id": "exp_a1",
+          "label": "Exp SRAM A lane 1",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-exponent row"
+        },
+        {
+          "id": "exp_a2",
+          "label": "Exp SRAM A lane 2",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-exponent row"
+        },
+        {
+          "id": "exp_a3",
+          "label": "Exp SRAM A lane 3",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-exponent row"
+        },
+        {
+          "id": "exp_b0",
+          "label": "Exp SRAM B lane 0",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-exponent row"
+        },
+        {
+          "id": "exp_b1",
+          "label": "Exp SRAM B lane 1",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-exponent row"
+        },
+        {
+          "id": "exp_b2",
+          "label": "Exp SRAM B lane 2",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-exponent row"
+        },
+        {
+          "id": "exp_b3",
+          "label": "Exp SRAM B lane 3",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 entries x 16 bit; one striped lane of a 64-exponent row"
+        },
+        {
+          "id": "sum_l0_0",
+          "label": "Exp sum pair 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "unsigned pair sum"
+        },
+        {
+          "id": "sum_l0_1",
+          "label": "Exp sum pair 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "unsigned pair sum"
+        },
+        {
+          "id": "sum_l1",
+          "label": "Exp sum chunk",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 18,
+              "kind": "data"
+            }
+          ],
+          "detail": "four exponents -> 18-bit chunk sum"
+        },
+        {
+          "id": "sum_pipe_ff",
+          "label": "Chunk sum FF",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 18,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 18,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "align reduction result with row accumulator"
+        },
+        {
+          "id": "sum_update",
+          "label": "Row sum accumulator update",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "chunk",
+              "direction": "in",
+              "width_bits": 18,
+              "kind": "data"
+            },
+            {
+              "id": "previous",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 22,
+              "kind": "data"
+            }
+          ],
+          "detail": "unsigned 22-bit add"
+        },
+        {
+          "id": "sum_acc",
+          "label": "Row sum accumulator FF",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "accumulates 16 chunk sums"
+        },
+        {
+          "id": "sum_total_a",
+          "label": "Completed row sum A FF",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "holds denominator until normalization releases the matching row"
+        },
+        {
+          "id": "sum_total_b",
+          "label": "Completed row sum B FF",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "holds denominator until normalization releases the matching row"
+        },
+        {
+          "id": "exp_mux0",
+          "label": "Exp bank MUX 0",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select the exponent row being normalized"
+        },
+        {
+          "id": "divide0",
+          "label": "Normalize divide 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "numerator",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "denominator",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "round((exp_q16 << 15) / row_sum_q16) -> unsigned Q1.15"
+        },
+        {
+          "id": "prob_ff0",
+          "label": "Probability output FF 0",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "holds lane value while output is stalled"
+        },
+        {
+          "id": "exp_mux1",
+          "label": "Exp bank MUX 1",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select the exponent row being normalized"
+        },
+        {
+          "id": "divide1",
+          "label": "Normalize divide 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "numerator",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "denominator",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "round((exp_q16 << 15) / row_sum_q16) -> unsigned Q1.15"
+        },
+        {
+          "id": "prob_ff1",
+          "label": "Probability output FF 1",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "holds lane value while output is stalled"
+        },
+        {
+          "id": "exp_mux2",
+          "label": "Exp bank MUX 2",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select the exponent row being normalized"
+        },
+        {
+          "id": "divide2",
+          "label": "Normalize divide 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "numerator",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "denominator",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "round((exp_q16 << 15) / row_sum_q16) -> unsigned Q1.15"
+        },
+        {
+          "id": "prob_ff2",
+          "label": "Probability output FF 2",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "holds lane value while output is stalled"
+        },
+        {
+          "id": "exp_mux3",
+          "label": "Exp bank MUX 3",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select the exponent row being normalized"
+        },
+        {
+          "id": "divide3",
+          "label": "Normalize divide 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "numerator",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "denominator",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "round((exp_q16 << 15) / row_sum_q16) -> unsigned Q1.15"
+        },
+        {
+          "id": "prob_ff3",
+          "label": "Probability output FF 3",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "holds lane value while output is stalled"
+        },
+        {
+          "id": "sum_total_mux",
+          "label": "Denominator bank MUX",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 22,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "select denominator for matching exponent row"
+        },
+        {
+          "id": "capture_ctrl",
+          "label": "Capture / max controller",
+          "type": "control",
+          "ports": [
+            {
+              "id": "score_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_ready",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_addr_w",
+              "direction": "out",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "score_we_a",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_we_b",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rowmax_bank",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rowmax_en_a",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rowmax_en_b",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rowmax_init_a",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "rowmax_init_b",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "chunk_max_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_row_valid",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_slot_free",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "16 beats per row; preserves row ID and score-bank ownership"
+        },
+        {
+          "id": "exp_ctrl",
+          "label": "Exponent / sum controller",
+          "type": "control",
+          "ports": [
+            {
+              "id": "score_row_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_slot_free",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_addr_r",
+              "direction": "out",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "score_re_a",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_re_b",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "score_bank_sel",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_addr_w",
+              "direction": "out",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "exp_we_a",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_we_b",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_pipe_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "sum_pipe_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "sum_acc_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "sum_acc_clear",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "sum_total_en_a",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "sum_total_en_b",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_row_valid",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_slot_free",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "one 64-score row per allocation; tracks the selected row and exponent bank"
+        },
+        {
+          "id": "norm_ctrl",
+          "label": "Normalize / retire controller",
+          "type": "control",
+          "ports": [
+            {
+              "id": "exp_row_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_slot_free",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_addr_r",
+              "direction": "out",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "exp_re_a",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_re_b",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "exp_bank_sel",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "divide_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "prob_reg_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "prob_ready",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "prob_valid",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "locks the row bank and holds output lane registers under backpressure"
+        }
+      ],
+      "ports": [
+        {
+          "id": "score0",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "prob0",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data"
+        },
+        {
+          "id": "score1",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "prob1",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data"
+        },
+        {
+          "id": "score2",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "prob2",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data"
+        },
+        {
+          "id": "score3",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "prob3",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data"
+        },
+        {
+          "id": "score_valid",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "score_ready",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "prob_valid",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "prob_ready",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        }
+      ],
+      "nets": [
+        {
+          "id": "score_in0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "score0"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_a0",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "score_b0",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "max_cmp0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "score_in1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "score1"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_a1",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "score_b1",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "max_cmp0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "score_in2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "score2"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_a2",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "score_b2",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "max_cmp1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "score_in3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "score3"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_a3",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "score_b3",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "max_cmp1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "max_partial_0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "max_cmp0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "max_cmp2",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "max_partial_1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "max_cmp1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "max_cmp2",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "max_chunk",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "max_cmp2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "chunk_max_ff",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "max_chunk_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "chunk_max_ff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_update",
+              "port_id": "candidate"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_a_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "rowmax_a",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_bank_mux",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "rowmax_read_mux",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_b_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "rowmax_b",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_bank_mux",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "rowmax_read_mux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_previous",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "rowmax_bank_mux",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_update",
+              "port_id": "previous"
+            }
+          ]
+        },
+        {
+          "id": "selected_max",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "rowmax_read_mux",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "subtract0",
+              "port_id": "max"
+            },
+            {
+              "instance_id": "subtract1",
+              "port_id": "max"
+            },
+            {
+              "instance_id": "subtract2",
+              "port_id": "max"
+            },
+            {
+              "instance_id": "subtract3",
+              "port_id": "max"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_next",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "rowmax_update",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_a",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "rowmax_b",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "score_addr_write",
+          "kind": "address",
+          "physical_width_bits": 4,
+          "payload_width_bits": 4,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "score_addr_w"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_a0",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "score_a1",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "score_a2",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "score_a3",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "score_b0",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "score_b1",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "score_b2",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "score_b3",
+              "port_id": "addr_w"
+            }
+          ]
+        },
+        {
+          "id": "score_addr_read",
+          "kind": "address",
+          "physical_width_bits": 4,
+          "payload_width_bits": 4,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "score_addr_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_a0",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "score_a1",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "score_a2",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "score_a3",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "score_b0",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "score_b1",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "score_b2",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "score_b3",
+              "port_id": "addr_r"
+            }
+          ]
+        },
+        {
+          "id": "exp_addr_write",
+          "kind": "address",
+          "physical_width_bits": 4,
+          "payload_width_bits": 4,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "exp_addr_w"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_a0",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "exp_a1",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "exp_a2",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "exp_a3",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "exp_b0",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "exp_b1",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "exp_b2",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "exp_b3",
+              "port_id": "addr_w"
+            }
+          ]
+        },
+        {
+          "id": "exp_addr_read",
+          "kind": "address",
+          "physical_width_bits": 4,
+          "payload_width_bits": 4,
+          "source": {
+            "instance_id": "norm_ctrl",
+            "port_id": "exp_addr_r"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_a0",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "exp_a1",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "exp_a2",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "exp_a3",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "exp_b0",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "exp_b1",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "exp_b2",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "exp_b3",
+              "port_id": "addr_r"
+            }
+          ]
+        },
+        {
+          "id": "score_write_a",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "score_we_a"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_a0",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "score_a1",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "score_a2",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "score_a3",
+              "port_id": "we"
+            }
+          ]
+        },
+        {
+          "id": "score_write_b",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "score_we_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_b0",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "score_b1",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "score_b2",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "score_b3",
+              "port_id": "we"
+            }
+          ]
+        },
+        {
+          "id": "score_read_a",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "score_re_a"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_a0",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "score_a1",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "score_a2",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "score_a3",
+              "port_id": "re"
+            }
+          ]
+        },
+        {
+          "id": "score_read_b",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "score_re_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_b0",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "score_b1",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "score_b2",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "score_b3",
+              "port_id": "re"
+            }
+          ]
+        },
+        {
+          "id": "exp_write_a",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "exp_we_a"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_a0",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "exp_a1",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "exp_a2",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "exp_a3",
+              "port_id": "we"
+            }
+          ]
+        },
+        {
+          "id": "exp_write_b",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "exp_we_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_b0",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "exp_b1",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "exp_b2",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "exp_b3",
+              "port_id": "we"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_a",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "norm_ctrl",
+            "port_id": "exp_re_a"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_a0",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "exp_a1",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "exp_a2",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "exp_a3",
+              "port_id": "re"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_b",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "norm_ctrl",
+            "port_id": "exp_re_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_b0",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "exp_b1",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "exp_b2",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "exp_b3",
+              "port_id": "re"
+            }
+          ]
+        },
+        {
+          "id": "score_valid_in",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "score_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "capture_ctrl",
+              "port_id": "score_valid"
+            }
+          ]
+        },
+        {
+          "id": "score_ready_out",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "score_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "score_ready"
+            }
+          ]
+        },
+        {
+          "id": "prob_ready_in",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "prob_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_ctrl",
+              "port_id": "prob_ready"
+            }
+          ]
+        },
+        {
+          "id": "prob_valid_out",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "norm_ctrl",
+            "port_id": "prob_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "prob_valid"
+            }
+          ]
+        },
+        {
+          "id": "score_row_token",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "score_row_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_ctrl",
+              "port_id": "score_row_valid"
+            }
+          ]
+        },
+        {
+          "id": "score_bank_release",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "score_slot_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "capture_ctrl",
+              "port_id": "score_slot_free"
+            }
+          ]
+        },
+        {
+          "id": "exp_row_token",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "exp_row_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_ctrl",
+              "port_id": "exp_row_valid"
+            }
+          ]
+        },
+        {
+          "id": "exp_bank_release",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "norm_ctrl",
+            "port_id": "exp_slot_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_ctrl",
+              "port_id": "exp_slot_free"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_write_bank_select",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "rowmax_bank"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_bank_mux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "score_bank_select",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "score_bank_sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux0",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "score_mux1",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "score_mux2",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "score_mux3",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "rowmax_read_mux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "exp_bank_select",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "norm_ctrl",
+            "port_id": "exp_bank_sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux0",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "exp_mux1",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "exp_mux2",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "exp_mux3",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "sum_total_mux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_enable_a",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "rowmax_en_a"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_a",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_enable_b",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "rowmax_en_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_b",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "chunk_max_enable",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "chunk_max_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "chunk_max_ff",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_init_a",
+          "kind": "reset",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "rowmax_init_a"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_a",
+              "port_id": "init"
+            }
+          ]
+        },
+        {
+          "id": "rowmax_init_b",
+          "kind": "reset",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "capture_ctrl",
+            "port_id": "rowmax_init_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "rowmax_b",
+              "port_id": "init"
+            }
+          ]
+        },
+        {
+          "id": "exp_pipeline_enable",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "exp_pipe_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_ff0",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "exp_ff1",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "exp_ff2",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "exp_ff3",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "sum_pipeline_enable",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "sum_pipe_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_pipe_ff",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "sum_acc_enable",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "sum_acc_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_acc",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "sum_acc_clear",
+          "kind": "reset",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "sum_acc_clear"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_acc",
+              "port_id": "clear"
+            }
+          ]
+        },
+        {
+          "id": "sum_total_write_a",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "sum_total_en_a"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_total_a",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "sum_total_write_b",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "exp_ctrl",
+            "port_id": "sum_total_en_b"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_total_b",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "divider_enable",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "norm_ctrl",
+            "port_id": "divide_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "divide0",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "divide1",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "divide2",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "divide3",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "prob_output_enable",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "norm_ctrl",
+            "port_id": "prob_reg_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "prob_ff0",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "prob_ff1",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "prob_ff2",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "prob_ff3",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "score_from_a0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_a0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "score_from_b0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_b0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_score0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_mux0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "subtract0",
+              "port_id": "score"
+            }
+          ]
+        },
+        {
+          "id": "score_difference0",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "subtract0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_pwl0",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "exp_approx0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_pwl0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "exp_value0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_a0",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "exp_b0",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "sum_l0_0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_a0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_a0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_b0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_b0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_exp0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_mux0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "divide0",
+              "port_id": "numerator"
+            }
+          ]
+        },
+        {
+          "id": "probability0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "divide0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prob_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "prob_output0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "prob_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "prob0"
+            }
+          ]
+        },
+        {
+          "id": "score_from_a1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_a1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "score_from_b1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_b1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_score1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_mux1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "subtract1",
+              "port_id": "score"
+            }
+          ]
+        },
+        {
+          "id": "score_difference1",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "subtract1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_pwl1",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "exp_approx1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_pwl1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "exp_value1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_a1",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "exp_b1",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "sum_l0_0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_a1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_a1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_b1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_b1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_exp1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_mux1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "divide1",
+              "port_id": "numerator"
+            }
+          ]
+        },
+        {
+          "id": "probability1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "divide1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prob_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "prob_output1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "prob_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "prob1"
+            }
+          ]
+        },
+        {
+          "id": "score_from_a2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_a2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux2",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "score_from_b2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_b2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux2",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_score2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_mux2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "subtract2",
+              "port_id": "score"
+            }
+          ]
+        },
+        {
+          "id": "score_difference2",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "subtract2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_pwl2",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "exp_approx2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_pwl2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "exp_value2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_a2",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "exp_b2",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "sum_l0_1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_a2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_a2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux2",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_b2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_b2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux2",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_exp2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_mux2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "divide2",
+              "port_id": "numerator"
+            }
+          ]
+        },
+        {
+          "id": "probability2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "divide2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prob_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "prob_output2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "prob_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "prob2"
+            }
+          ]
+        },
+        {
+          "id": "score_from_a3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_a3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux3",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "score_from_b3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_b3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "score_mux3",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_score3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "score_mux3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "subtract3",
+              "port_id": "score"
+            }
+          ]
+        },
+        {
+          "id": "score_difference3",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "subtract3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_pwl3",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "exp_approx3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_pwl3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "exp_value3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_a3",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "exp_b3",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "sum_l0_1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_a3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_a3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux3",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "exp_read_b3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_b3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "exp_mux3",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_exp3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "exp_mux3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "divide3",
+              "port_id": "numerator"
+            }
+          ]
+        },
+        {
+          "id": "probability3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "divide3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prob_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "prob_output3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "prob_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "prob3"
+            }
+          ]
+        },
+        {
+          "id": "sum_pair_0",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "sum_l0_0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_l1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "sum_pair_1",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "sum_l0_1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_l1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "sum_chunk",
+          "kind": "data",
+          "physical_width_bits": 18,
+          "payload_width_bits": 18,
+          "source": {
+            "instance_id": "sum_l1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_pipe_ff",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "sum_chunk_q",
+          "kind": "data",
+          "physical_width_bits": 18,
+          "payload_width_bits": 18,
+          "source": {
+            "instance_id": "sum_pipe_ff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_update",
+              "port_id": "chunk"
+            }
+          ]
+        },
+        {
+          "id": "sum_acc_next",
+          "kind": "data",
+          "physical_width_bits": 22,
+          "payload_width_bits": 22,
+          "source": {
+            "instance_id": "sum_update",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_acc",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "sum_completed",
+          "kind": "data",
+          "physical_width_bits": 22,
+          "payload_width_bits": 22,
+          "source": {
+            "instance_id": "sum_acc",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_update",
+              "port_id": "previous"
+            },
+            {
+              "instance_id": "sum_total_a",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "sum_total_b",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "sum_total_a_q",
+          "kind": "data",
+          "physical_width_bits": 22,
+          "payload_width_bits": 22,
+          "source": {
+            "instance_id": "sum_total_a",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_total_mux",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "sum_total_b_q",
+          "kind": "data",
+          "physical_width_bits": 22,
+          "payload_width_bits": 22,
+          "source": {
+            "instance_id": "sum_total_b",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "sum_total_mux",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "selected_sum_total",
+          "kind": "data",
+          "physical_width_bits": 22,
+          "payload_width_bits": 22,
+          "source": {
+            "instance_id": "sum_total_mux",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "divide0",
+              "port_id": "denominator"
+            },
+            {
+              "instance_id": "divide1",
+              "port_id": "denominator"
+            },
+            {
+              "instance_id": "divide2",
+              "port_id": "denominator"
+            },
+            {
+              "instance_id": "divide3",
+              "port_id": "denominator"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "capture_max",
+          "label": "Capture and row maximum",
+          "reason": "Input score storage, chunk maximum reduction, and banked row-maximum update state.",
+          "member_ids": [
+            "score_a0",
+            "score_a1",
+            "score_a2",
+            "score_a3",
+            "score_b0",
+            "score_b1",
+            "score_b2",
+            "score_b3",
+            "max_cmp0",
+            "max_cmp1",
+            "max_cmp2",
+            "chunk_max_ff",
+            "rowmax_bank_mux",
+            "rowmax_update",
+            "rowmax_a",
+            "rowmax_b"
+          ],
+          "parent_module_id": "softmax64"
+        },
+        {
+          "id": "exp_sum",
+          "label": "Exponent and row sum",
+          "reason": "Selected score lanes, row-maximum read, exponent approximation, ping-pong exponent SRAM, and row reduction/accumulation.",
+          "member_ids": [
+            "rowmax_read_mux",
+            "score_mux0",
+            "subtract0",
+            "exp_pwl0",
+            "exp_ff0",
+            "score_mux1",
+            "subtract1",
+            "exp_pwl1",
+            "exp_ff1",
+            "score_mux2",
+            "subtract2",
+            "exp_pwl2",
+            "exp_ff2",
+            "score_mux3",
+            "subtract3",
+            "exp_pwl3",
+            "exp_ff3",
+            "exp_a0",
+            "exp_a1",
+            "exp_a2",
+            "exp_a3",
+            "exp_b0",
+            "exp_b1",
+            "exp_b2",
+            "exp_b3",
+            "sum_l0_0",
+            "sum_l0_1",
+            "sum_l1",
+            "sum_pipe_ff",
+            "sum_update",
+            "sum_acc",
+            "sum_total_a",
+            "sum_total_b"
+          ],
+          "parent_module_id": "softmax64"
+        },
+        {
+          "id": "normalize",
+          "label": "Normalize and retire",
+          "reason": "Selected exponent lanes, selected row denominator, parallel division, and held probability outputs.",
+          "member_ids": [
+            "exp_mux0",
+            "divide0",
+            "prob_ff0",
+            "exp_mux1",
+            "divide1",
+            "prob_ff1",
+            "exp_mux2",
+            "divide2",
+            "prob_ff2",
+            "exp_mux3",
+            "divide3",
+            "prob_ff3",
+            "sum_total_mux"
+          ],
+          "parent_module_id": "softmax64"
+        },
+        {
+          "id": "stage_control",
+          "label": "Stage control",
+          "reason": "Independent capture/max, exponent/sum, and normalize/retire row ownership and handshakes.",
+          "member_ids": [
+            "capture_ctrl",
+            "exp_ctrl",
+            "norm_ctrl"
+          ],
+          "parent_module_id": "softmax64"
+        }
+      ]
+    }
+  ]
+}

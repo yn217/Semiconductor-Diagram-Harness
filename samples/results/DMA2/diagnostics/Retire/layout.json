@@ -1,0 +1,315 @@
+{
+  "schema_version": "0.1",
+  "id": "automatic",
+  "circuit_revision": "DMA2-1",
+  "units": "px",
+  "view_kind": "datapath",
+  "node_rects": {
+    "meta": {
+      "x": 109,
+      "y": -17,
+      "w": 78,
+      "h": 34
+    },
+    "decode": {
+      "x": -31.5,
+      "y": 120,
+      "w": 63,
+      "h": 20
+    },
+    "seen": {
+      "x": -33.5,
+      "y": 243,
+      "w": 67,
+      "h": 34
+    },
+    "both": {
+      "x": 115.5,
+      "y": 250,
+      "w": 65,
+      "h": 20
+    },
+    "order": {
+      "x": 408.5,
+      "y": 113,
+      "w": 71,
+      "h": 34
+    },
+    "head": {
+      "x": 258,
+      "y": 120,
+      "w": 76,
+      "h": 20
+    },
+    "end": {
+      "x": 267.5,
+      "y": -10,
+      "w": 57,
+      "h": 20
+    },
+    "boundary_ticket": {
+      "x": -29,
+      "y": -17,
+      "w": 58,
+      "h": 34
+    },
+    "boundary_ack": {
+      "x": 122.5,
+      "y": 113,
+      "w": 51,
+      "h": 34
+    },
+    "boundary_done": {
+      "x": 409,
+      "y": -17,
+      "w": 70,
+      "h": 34
+    }
+  },
+  "group_rects": {},
+  "heading_rects": {},
+  "port_positions": {
+    "boundary_ticket.ticket": [
+      0,
+      17
+    ],
+    "order.ticket": [
+      444,
+      113
+    ],
+    "meta.ticket": [
+      148,
+      17
+    ],
+    "seen.mask": [
+      33.5,
+      260
+    ],
+    "both.mask": [
+      115.5,
+      260
+    ],
+    "meta.cookie": [
+      187,
+      0
+    ],
+    "end.cookie": [
+      267.5,
+      0
+    ],
+    "end.done": [
+      324.5,
+      0
+    ],
+    "boundary_done.done": [
+      409,
+      0
+    ],
+    "boundary_ack.ack": [
+      122.5,
+      130
+    ],
+    "decode.ack": [
+      31.5,
+      130
+    ],
+    "decode.update": [
+      0,
+      140
+    ],
+    "seen.update": [
+      0,
+      243
+    ],
+    "order.first": [
+      408.5,
+      130
+    ],
+    "head.first": [
+      334,
+      130
+    ]
+  },
+  "routes": [
+    {
+      "net_id": "ticket",
+      "points": [
+        [
+          0,
+          17
+        ],
+        [
+          0,
+          65
+        ],
+        [
+          444,
+          65
+        ],
+        [
+          444,
+          113
+        ]
+      ],
+      "stroke": 3.5,
+      "sink": {
+        "instance_id": "order",
+        "port_id": "ticket"
+      },
+      "label": {
+        "x": 214.5,
+        "y": 70,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "ticket",
+      "points": [
+        [
+          148,
+          65
+        ],
+        [
+          148,
+          17
+        ]
+      ],
+      "stroke": 3.5,
+      "sink": {
+        "instance_id": "meta",
+        "port_id": "ticket"
+      },
+      "junction": [
+        148,
+        65
+      ],
+      "label": {
+        "x": 127,
+        "y": 34,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "mask",
+      "points": [
+        [
+          33.5,
+          260
+        ],
+        [
+          115.5,
+          260
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 67,
+        "y": 241,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "cookie",
+      "points": [
+        [
+          187,
+          0
+        ],
+        [
+          267.5,
+          0
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 219.75,
+        "y": -19,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "done",
+      "points": [
+        [
+          324.5,
+          0
+        ],
+        [
+          409,
+          0
+        ]
+      ],
+      "stroke": 2.5,
+      "label": {
+        "x": 359.25,
+        "y": -19,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "ack",
+      "points": [
+        [
+          122.5,
+          130
+        ],
+        [
+          31.5,
+          130
+        ]
+      ],
+      "stroke": 1.7,
+      "label": {
+        "x": 72.5,
+        "y": 135,
+        "w": 9,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "update",
+      "points": [
+        [
+          0,
+          140
+        ],
+        [
+          0,
+          243
+        ]
+      ],
+      "stroke": 1.7,
+      "label": {
+        "x": -15,
+        "y": 184.5,
+        "w": 9,
+        "h": 14
+      }
+    },
+    {
+      "net_id": "first",
+      "points": [
+        [
+          408.5,
+          130
+        ],
+        [
+          334,
+          130
+        ]
+      ],
+      "stroke": 1.7,
+      "label": {
+        "x": 366.75,
+        "y": 135,
+        "w": 9,
+        "h": 14
+      }
+    }
+  ]
+}

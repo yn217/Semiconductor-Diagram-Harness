@@ -1,0 +1,352 @@
+{
+  "scope": "Egress",
+  "title": "Mesh router   /   egress credits",
+  "caption": "4 slots per downstream VC     |     + return − grant     |     Return at empty enables the next cycle",
+  "W": 955,
+  "H": 455,
+  "nodes": {
+    "split": {
+      "x": 22,
+      "y": 219,
+      "w": 124,
+      "h": 48,
+      "label": "Delta",
+      "sub": "return − grant",
+      "type": "control"
+    },
+    "ready": {
+      "x": 784,
+      "y": 219,
+      "w": 151,
+      "h": 48,
+      "label": "Pack permit",
+      "sub": "",
+      "type": "control"
+    },
+    "pipe": {
+      "x": 423,
+      "y": 379,
+      "w": 104,
+      "h": 45,
+      "label": "TX FF",
+      "sub": "",
+      "type": "register"
+    },
+    "@out": {
+      "x": 257,
+      "y": 380,
+      "w": 86,
+      "h": 42,
+      "label": "OUT",
+      "sub": "",
+      "type": "port"
+    },
+    "@tx": {
+      "x": 613,
+      "y": 380,
+      "w": 86,
+      "h": 42,
+      "label": "TX",
+      "sub": "",
+      "type": "port"
+    },
+    "add0": {
+      "x": 192,
+      "y": 166,
+      "w": 134,
+      "h": 53,
+      "label": "Update 0",
+      "sub": "+ / − 1",
+      "type": "compute"
+    },
+    "cnt0": {
+      "x": 410,
+      "y": 166,
+      "w": 130,
+      "h": 53,
+      "label": "Credit 0",
+      "sub": "0 to 4",
+      "type": "register"
+    },
+    "nz0": {
+      "x": 617,
+      "y": 166,
+      "w": 124,
+      "h": 53,
+      "label": "Nonzero 0",
+      "sub": "> 0",
+      "type": "compute"
+    },
+    "add1": {
+      "x": 192,
+      "y": 283,
+      "w": 134,
+      "h": 53,
+      "label": "Update 1",
+      "sub": "+ / − 1",
+      "type": "compute"
+    },
+    "cnt1": {
+      "x": 410,
+      "y": 283,
+      "w": 130,
+      "h": 53,
+      "label": "Credit 1",
+      "sub": "0 to 4",
+      "type": "register"
+    },
+    "nz1": {
+      "x": 617,
+      "y": 283,
+      "w": 124,
+      "h": 53,
+      "label": "Nonzero 1",
+      "sub": "> 0",
+      "type": "compute"
+    }
+  },
+  "routes": [
+    {
+      "k": "out",
+      "color": 0,
+      "pts": [
+        [
+          343,
+          401
+        ],
+        [
+          423,
+          401
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": null,
+        "port_id": "out"
+      },
+      "dst": {
+        "instance_id": "pipe",
+        "port_id": "out"
+      }
+    },
+    {
+      "k": "tx",
+      "color": 0,
+      "pts": [
+        [
+          527,
+          401
+        ],
+        [
+          613,
+          401
+        ]
+      ],
+      "bits": 64,
+      "src": {
+        "instance_id": "pipe",
+        "port_id": "tx"
+      },
+      "dst": {
+        "instance_id": null,
+        "port_id": "tx"
+      }
+    },
+    {
+      "k": "next0",
+      "color": 0,
+      "pts": [
+        [
+          326,
+          180
+        ],
+        [
+          410,
+          180
+        ]
+      ],
+      "bits": 3,
+      "src": {
+        "instance_id": "add0",
+        "port_id": "next0"
+      },
+      "dst": {
+        "instance_id": "cnt0",
+        "port_id": "next0"
+      }
+    },
+    {
+      "k": "count0",
+      "color": 1,
+      "pts": [
+        [
+          540,
+          193
+        ],
+        [
+          567,
+          193
+        ],
+        [
+          567,
+          231
+        ],
+        [
+          372,
+          231
+        ],
+        [
+          372,
+          204
+        ],
+        [
+          326,
+          204
+        ]
+      ],
+      "bits": 3,
+      "src": {
+        "instance_id": "cnt0",
+        "port_id": "count0"
+      },
+      "dst": {
+        "instance_id": "add0",
+        "port_id": "count0"
+      }
+    },
+    {
+      "k": "count0",
+      "color": 1,
+      "pts": [
+        [
+          540,
+          193
+        ],
+        [
+          617,
+          193
+        ]
+      ],
+      "bits": 3,
+      "src": {
+        "instance_id": "cnt0",
+        "port_id": "count0"
+      },
+      "dst": {
+        "instance_id": "nz0",
+        "port_id": "count0"
+      }
+    },
+    {
+      "k": "next1",
+      "color": 0,
+      "pts": [
+        [
+          326,
+          297
+        ],
+        [
+          410,
+          297
+        ]
+      ],
+      "bits": 3,
+      "src": {
+        "instance_id": "add1",
+        "port_id": "next1"
+      },
+      "dst": {
+        "instance_id": "cnt1",
+        "port_id": "next1"
+      }
+    },
+    {
+      "k": "count1",
+      "color": 1,
+      "pts": [
+        [
+          540,
+          310
+        ],
+        [
+          567,
+          310
+        ],
+        [
+          567,
+          348
+        ],
+        [
+          372,
+          348
+        ],
+        [
+          372,
+          321
+        ],
+        [
+          326,
+          321
+        ]
+      ],
+      "bits": 3,
+      "src": {
+        "instance_id": "cnt1",
+        "port_id": "count1"
+      },
+      "dst": {
+        "instance_id": "add1",
+        "port_id": "count1"
+      }
+    },
+    {
+      "k": "count1",
+      "color": 1,
+      "pts": [
+        [
+          540,
+          310
+        ],
+        [
+          617,
+          310
+        ]
+      ],
+      "bits": 3,
+      "src": {
+        "instance_id": "cnt1",
+        "port_id": "count1"
+      },
+      "dst": {
+        "instance_id": "nz1",
+        "port_id": "count1"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "label": "VC 0",
+      "x": 162,
+      "y": 136,
+      "w": 600,
+      "h": 102
+    },
+    {
+      "label": "VC 1",
+      "x": 162,
+      "y": 253,
+      "w": 600,
+      "h": 102
+    }
+  ],
+  "dots": [
+    [
+      567,
+      193
+    ],
+    [
+      567,
+      310
+    ]
+  ]
+}

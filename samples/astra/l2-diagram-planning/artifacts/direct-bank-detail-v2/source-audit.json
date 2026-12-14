@@ -1,0 +1,478 @@
+{
+  "status": "PASS_ENDPOINT_ID_COVERAGE_ONLY",
+  "source_revision": "L2C-1",
+  "source_sha256": "74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3",
+  "module": "Bank",
+  "visible_instances": 9,
+  "source_nets": 19,
+  "rendered_net_ids": [
+    "allocate",
+    "command",
+    "commit",
+    "dirty",
+    "evict",
+    "hit",
+    "input",
+    "line",
+    "pending",
+    "query",
+    "read",
+    "refill",
+    "refilled",
+    "release",
+    "return",
+    "slot",
+    "store",
+    "ways",
+    "writeback"
+  ],
+  "coverage_bijective": true,
+  "net_map": [
+    {
+      "net_id": "input",
+      "kind": "data",
+      "width_bits": 200,
+      "source": "@.req",
+      "sinks": [
+        "launch.input"
+      ],
+      "path_points": [
+        [
+          20,
+          476
+        ],
+        [
+          45,
+          476
+        ]
+      ]
+    },
+    {
+      "net_id": "query",
+      "kind": "data",
+      "width_bits": 200,
+      "source": "launch.query",
+      "sinks": [
+        "array.query"
+      ],
+      "path_points": [
+        [
+          225,
+          476
+        ],
+        [
+          260,
+          476
+        ],
+        [
+          260,
+          420
+        ],
+        [
+          300,
+          420
+        ]
+      ]
+    },
+    {
+      "net_id": "ways",
+      "kind": "data",
+      "width_bits": 1276,
+      "source": "array.ways",
+      "sinks": [
+        "probe.record"
+      ],
+      "path_points": [
+        [
+          570,
+          420
+        ],
+        [
+          640,
+          420
+        ]
+      ]
+    },
+    {
+      "net_id": "hit",
+      "kind": "data",
+      "width_bits": 144,
+      "source": "probe.hit",
+      "sinks": [
+        "reply.hit"
+      ],
+      "path_points": [
+        [
+          870,
+          405
+        ],
+        [
+          910,
+          405
+        ],
+        [
+          910,
+          205
+        ],
+        [
+          960,
+          205
+        ]
+      ]
+    },
+    {
+      "net_id": "allocate",
+      "kind": "data",
+      "width_bits": 208,
+      "source": "probe.miss",
+      "sinks": [
+        "miss.alloc"
+      ],
+      "path_points": [
+        [
+          870,
+          440
+        ],
+        [
+          960,
+          440
+        ]
+      ]
+    },
+    {
+      "net_id": "evict",
+      "kind": "data",
+      "width_bits": 560,
+      "source": "probe.victim",
+      "sinks": [
+        "victim.take"
+      ],
+      "path_points": [
+        [
+          870,
+          510
+        ],
+        [
+          1280,
+          510
+        ]
+      ]
+    },
+    {
+      "net_id": "dirty",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "probe.dirty",
+      "sinks": [
+        "victim.dirty"
+      ],
+      "path_points": [
+        [
+          870,
+          540
+        ],
+        [
+          1280,
+          540
+        ]
+      ]
+    },
+    {
+      "net_id": "writeback",
+      "kind": "data",
+      "width_bits": 560,
+      "source": "victim.wb",
+      "sinks": [
+        "lower.writeback"
+      ],
+      "path_points": [
+        [
+          1490,
+          520
+        ],
+        [
+          1530,
+          520
+        ],
+        [
+          1530,
+          700
+        ],
+        [
+          1420,
+          700
+        ],
+        [
+          1420,
+          760
+        ]
+      ]
+    },
+    {
+      "net_id": "read",
+      "kind": "data",
+      "width_bits": 560,
+      "source": "miss.read",
+      "sinks": [
+        "lower.read"
+      ],
+      "path_points": [
+        [
+          1170,
+          480
+        ],
+        [
+          1180,
+          480
+        ],
+        [
+          1180,
+          880
+        ],
+        [
+          1390,
+          880
+        ],
+        [
+          1390,
+          860
+        ]
+      ]
+    },
+    {
+      "net_id": "command",
+      "kind": "data",
+      "width_bits": 560,
+      "source": "lower.command",
+      "sinks": [
+        "@.cmd"
+      ],
+      "path_points": [
+        [
+          1490,
+          810
+        ],
+        [
+          1740,
+          810
+        ]
+      ]
+    },
+    {
+      "net_id": "line",
+      "kind": "data",
+      "width_bits": 520,
+      "source": "@.fill",
+      "sinks": [
+        "install.line"
+      ],
+      "path_points": [
+        [
+          1240,
+          145
+        ],
+        [
+          1240,
+          840
+        ],
+        [
+          1160,
+          840
+        ]
+      ]
+    },
+    {
+      "net_id": "slot",
+      "kind": "address",
+      "width_bits": 3,
+      "source": "install.slot",
+      "sinks": [
+        "miss.slot"
+      ],
+      "path_points": [
+        [
+          1040,
+          720
+        ],
+        [
+          1040,
+          510
+        ]
+      ]
+    },
+    {
+      "net_id": "pending",
+      "kind": "data",
+      "width_bits": 416,
+      "source": "miss.pending",
+      "sinks": [
+        "install.pending"
+      ],
+      "path_points": [
+        [
+          1000,
+          510
+        ],
+        [
+          1000,
+          720
+        ]
+      ]
+    },
+    {
+      "net_id": "release",
+      "kind": "control",
+      "width_bits": 1,
+      "source": "install.done",
+      "sinks": [
+        "miss.done"
+      ],
+      "path_points": [
+        [
+          1080,
+          720
+        ],
+        [
+          1080,
+          510
+        ]
+      ]
+    },
+    {
+      "net_id": "refilled",
+      "kind": "data",
+      "width_bits": 144,
+      "source": "install.rsp",
+      "sinks": [
+        "reply.refilled"
+      ],
+      "path_points": [
+        [
+          1160,
+          790
+        ],
+        [
+          1200,
+          790
+        ],
+        [
+          1200,
+          275
+        ],
+        [
+          1170,
+          275
+        ]
+      ]
+    },
+    {
+      "net_id": "return",
+      "kind": "data",
+      "width_bits": 144,
+      "source": "reply.return",
+      "sinks": [
+        "@.rsp"
+      ],
+      "path_points": [
+        [
+          1170,
+          205
+        ],
+        [
+          1210,
+          205
+        ]
+      ]
+    },
+    {
+      "net_id": "store",
+      "kind": "data",
+      "width_bits": 560,
+      "source": "probe.store",
+      "sinks": [
+        "update.store"
+      ],
+      "path_points": [
+        [
+          750,
+          550
+        ],
+        [
+          750,
+          660
+        ],
+        [
+          520,
+          660
+        ],
+        [
+          520,
+          720
+        ]
+      ]
+    },
+    {
+      "net_id": "refill",
+      "kind": "data",
+      "width_bits": 560,
+      "source": "install.write",
+      "sinks": [
+        "update.refill"
+      ],
+      "path_points": [
+        [
+          960,
+          820
+        ],
+        [
+          550,
+          820
+        ]
+      ]
+    },
+    {
+      "net_id": "commit",
+      "kind": "data",
+      "width_bits": 560,
+      "source": "update.commit",
+      "sinks": [
+        "array.write"
+      ],
+      "path_points": [
+        [
+          360,
+          720
+        ],
+        [
+          360,
+          680
+        ],
+        [
+          280,
+          680
+        ],
+        [
+          280,
+          560
+        ],
+        [
+          520,
+          560
+        ],
+        [
+          520,
+          550
+        ]
+      ]
+    }
+  ],
+  "orthogonal_paths": true,
+  "endpoint_ids_match_ir": true,
+  "endpoints_on_instance_boundaries": true,
+  "limitations": [
+    "port order on block edges is not derived from a production pin-assignment engine",
+    "route crossings and label collisions are not automatically rejected by this artifact",
+    "no RTL or protocol proof",
+    "not production Engine output"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "proposal-1",
+  "status": "BLOCKED_PENDING_INDEPENDENT_REVIEW",
+  "scope": "Architecture proposal only; no Circuit IR or generated diagram exists.",
+  "requirements_traceability": {
+    "JG-R01": "FrameIngress capture, pixel_data, pixel_valid, pixel_ready",
+    "JG-R02": "StripePingPong, stripe_ownership and stall_feedback; buffer transitions still need cycle modeling",
+    "JG-R03": "ContainerAndOutput marker_sequencer and marker_byte",
+    "JG-R04": "FrameIngress edge_replicator and JG-T06",
+    "JG-R05": "Transform level shift and fdct-profile.json; independent numeric accuracy review is a blocker",
+    "JG-R06": "QuantizeAndScan quantizer; tie rule and accuracy remain blockers",
+    "JG-R07": "Zig-zag scanner and Entropy DC predictor",
+    "JG-R08": "Entropy RLE control, Huffman tables, JG-T02",
+    "JG-R09": "ContainerAndOutput byte_stuffer and separate marker path, JG-T04",
+    "JG-R10": "Output FIFO and stall feedback, JG-T05; RTL stability assertions are still required",
+    "JG-R11": "Marker/frame sequencing; active-frame configuration policy remains unresolved",
+    "JG-R12": "Evaluation counters are listed in resource-table.json"
+  },
+  "findings": [
+    {"severity":"BLOCKER","id":"JG-D01","finding":"fdct-profile.json now fixes a Q15 matrix, Q16 pass scaling, rounding, and conservative widths. The analytic bounds have not been independently recomputed or compared against a reference FDCT accuracy model.","required_evidence":"Independent implementation of the formula, exhaustive/bounded input comparison, signed-width proof, and T.81 Part 2 accuracy assessment."},
+    {"severity":"BLOCKER","id":"JG-D02","finding":"Neutral and constant-nonzero-DC streams, one entropy-injected +1 AC vector, a 16-zero ZRL-boundary vector, and a baseline-legal injected-coefficient JPEG containing eleven FF00 scan pairs decode in Pillow. The T.04 coefficient block is a deterministic entropy-input injection, not demonstrated reachable from the proposed FDCT/quantizer or hardware. Low-lane-first partial-word byte-enable probe passes locally, but lane order has no frozen interface contract.","required_evidence":"Preserve the T.04 stuffed-stream vector; verify stuffing and marker bypass at the implemented hardware boundary; define output byte-enable lane order and confirm partial-word behavior; validate coefficient reachability separately if requiring an FDCT-generated end-to-end vector."},
+    {"severity":"BLOCKER","id":"JG-D03","finding":"The first analytical 1080p60 budget omitted output service. A targeted cycle-stepped proposal model now includes incremental stripe readiness, tile/coefficient ownership, 70-cycle entropy compute, 418-byte/block output, a 512-word output FIFO, and three output-ready patterns. Under target input with output always ready, it completes in 4,188,120 cycles (59.6927 fps), 21,453 cycles beyond the 4,166,667-cycle budget. At 85% output readiness the FIFO reaches full for 519,178 cycles and the modeled frame remains below 60 fps, although input is not backpressured. At 75% readiness the FIFO fills, input stalls for 358,933 cycles, and modeled rate falls to 54.7871 fps. These results are conditional on proposed reader timing and a conservative, potentially unattainable byte bound; same-bank SRAM conflicts, markers, exact handshakes and RTL are not modeled.","required_evidence":"Independently validate the stripe schedule against exact SRAM ports and block timing; model legal entropy outputs, markers and interface handshakes; demonstrate a sustained 60 fps contract including frame drain (or revise frame-overlap policy and verify at least two consecutive frames)."},
+    {"severity":"MAJOR","id":"JG-D04","finding":"Annex K tables are typical examples, not defaults; the selected K.1/K.3/K.5 vectors are captured in marker-profile.json and must be checked byte-for-byte in DQT/DHT output.","required_evidence":"Machine-checked marker-profile counts/codes and entropy vectors checked with an independent decoder."},
+    {"severity":"MAJOR","id":"JG-D05","finding":"The proposal is not yet an endpoint-complete resource inventory or Circuit IR; transpose and quant-table replica ports require expansion.","required_evidence":"Reviewed resource/port inventory and hierarchy-to-net cross-check."}
+  ],
+  "independent_review":{"status":"NOT_PERFORMED","required":true},
+  "decision":"Continue detailed design before Circuit IR generation. Do not call this design-approved or golden. Preserve the complete data path and hierarchy; do not replace stages with summary boxes."
+}
+

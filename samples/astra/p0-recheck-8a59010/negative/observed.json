@@ -1,0 +1,142 @@
+[
+  {
+    "tag": "detail",
+    "args": [
+      "scripts/hardgate-check.js",
+      "detail",
+      "runs\\p0-recheck\\detail\\layout.json",
+      "runs\\p0-recheck\\detail\\diagram.svg",
+      "12"
+    ],
+    "exit": 0,
+    "layout_sha256": "18bf947bbfa8f5c984350b4feb1010dd9af076adee618324be7668e07bd8ec5d",
+    "svg_sha256": "c3bf28e3a294f6cbdd8014655fc94a50a5fb31e9a304d36d5800fe4a495c8f11",
+    "stdout": "detail runs\\p0-recheck\\detail\\layout.json LEGAL {}"
+  },
+  {
+    "tag": "hidden",
+    "args": [
+      "scripts/hardgate-check.js",
+      "detail",
+      "runs\\p0-recheck\\detail\\layout.json",
+      "runs\\p0-recheck-negative\\hidden.svg",
+      "12"
+    ],
+    "exit": 0,
+    "layout_sha256": "18bf947bbfa8f5c984350b4feb1010dd9af076adee618324be7668e07bd8ec5d",
+    "svg_sha256": "5333967e90b60e57d59db5131baa061b0b42a8ef30238f4422dfbd4f717271f7",
+    "stdout": "detail runs\\p0-recheck\\detail\\layout.json LEGAL {}"
+  },
+  {
+    "tag": "shift",
+    "args": [
+      "scripts/hardgate-check.js",
+      "detail",
+      "runs\\p0-recheck\\detail\\layout.json",
+      "runs\\p0-recheck-negative\\shift.svg",
+      "12"
+    ],
+    "exit": 1,
+    "layout_sha256": "18bf947bbfa8f5c984350b4feb1010dd9af076adee618324be7668e07bd8ec5d",
+    "svg_sha256": "ad979a9f38d0de34709e17510c4487b73354a3d9550fcf39234505ce079476d1",
+    "stdout": "detail runs\\p0-recheck\\detail\\layout.json ILLEGAL {\"HG-007\":2}\n   HG-007 net:sum SVG の配線経路が Layout と異なる\n   HG-007 net:sum SVG の矢印が Layout の終点にない"
+  },
+  {
+    "tag": "gates",
+    "args": [
+      "scripts/hardgate-check.js",
+      "gates",
+      "runs\\p0-recheck\\gates\\layout.json",
+      "runs\\p0-recheck\\gates\\diagram.svg",
+      "12"
+    ],
+    "exit": 0,
+    "layout_sha256": "e8f3b38eb5e5daf75221481fd8f811ba48dafac27e4efb2afdc44d312fa9ca48",
+    "svg_sha256": "847006c78ae8ce99e202ecdd6293960f5a0360eac6e4f8221fde2255a6bce592",
+    "stdout": "gates runs\\p0-recheck\\gates\\layout.json LEGAL {}"
+  },
+  {
+    "tag": "select",
+    "args": [
+      "scripts/hardgate-check.js",
+      "gates",
+      "runs\\p0-recheck\\gates\\layout.json",
+      "runs\\p0-recheck-negative\\select.svg",
+      "12"
+    ],
+    "exit": 0,
+    "layout_sha256": "e8f3b38eb5e5daf75221481fd8f811ba48dafac27e4efb2afdc44d312fa9ca48",
+    "svg_sha256": "8bae607e347ca7a21aa0d84fb01dce0da2b9d872b1e9ee92b3a77d06ac01969c",
+    "stdout": "gates runs\\p0-recheck\\gates\\layout.json LEGAL {}"
+  },
+  {
+    "tag": "h1",
+    "args": [
+      "scripts/hardgate-check.js",
+      "h1",
+      "runs\\p0-recheck\\h1\\layout.json",
+      "runs\\p0-recheck\\h1\\diagram.svg",
+      "12"
+    ],
+    "exit": 0,
+    "layout_sha256": "bf35610c1310151f8b30e3595d743c6892c871c12e2576703351ff51da37b070",
+    "svg_sha256": "ba94dfaa2246b3c12564f2ef5ff4520c7068085db09fb5bc8828a737896aff4c",
+    "stdout": "h1 runs\\p0-recheck\\h1\\layout.json LEGAL {}"
+  },
+  {
+    "tag": "width",
+    "args": [
+      "scripts/hardgate-check.js",
+      "h1",
+      "runs\\p0-recheck\\h1\\layout.json",
+      "runs\\p0-recheck-negative\\width.svg",
+      "12"
+    ],
+    "exit": 0,
+    "layout_sha256": "bf35610c1310151f8b30e3595d743c6892c871c12e2576703351ff51da37b070",
+    "svg_sha256": "4e0508de9067f57f7f4bd34b53f2197fc384e324585841978217806af2f9c28b",
+    "stdout": "h1 runs\\p0-recheck\\h1\\layout.json LEGAL {}"
+  },
+  {
+    "tag": "libavoid",
+    "args": [
+      "scripts/hardgate-check.js",
+      "detail",
+      "samples/poc/detail/detail-libavoid.layout.json",
+      "samples/poc/detail/detail-libavoid.svg",
+      "12"
+    ],
+    "exit": 1,
+    "layout_sha256": "49754997314dfe7175456389982f4d353007e020c9c3d103976db6e0248e5070",
+    "svg_sha256": "91adc28bee593781819e5685bb1b8755babd3318c1d450e0bfa5707f3f70e2c6",
+    "stdout": "detail detail-libavoid.layout.json ILLEGAL {\"HG-003\":3,\"HG-005\":6,\"HG-006\":1,\"HG-008\":5}\n   HG-003 total2>pair1.a 矢印の終点が Sink Port にない (738.5,-482)\n   HG-003 total3>pair1.b 矢印の終点が Sink Port にない (738.5,-482)\n   HG-003 total2/total3 1 つの入力点に複数の Net 738.5,-482\n   HG-005 total2/total3 異なる Net の線分重複 (623.5,-471)\n   HG-005 total2/total3 別 Net 上の接続点 (623.5,-471)\n   HG-006 total2+total3 描画上 2 本の Net が 1 つに接続されて見える（短絡）\n   HG-005 total2/total3 矢印が別 Net の配線に接触\n   HG-005 total3/total2 矢印が別 Net の配線に接触\n   HG-005 total2/total3 異なる Net の矢印同士が接触\n   HG-005 total2/total3 接続ドットが別 Net の配線に接触\n   HG-008 net:operand0 バス幅ラベル「16」と配線の衝突 weight.mul0.w\n   HG-008 net:operand1 バス幅ラベル「16」と配線の衝突 weight.mul1.w"
+  },
+  {
+    "tag": "libavoid-pins",
+    "args": [
+      "scripts/hardgate-check.js",
+      "detail",
+      "samples/poc/detail/detail-libavoid-pins.layout.json",
+      "samples/poc/detail/detail-libavoid-pins.svg",
+      "12"
+    ],
+    "exit": 1,
+    "layout_sha256": "b5991e7ae4bd6244ee4455997d1714b35a8ed3fec9739b58f81860bbd04f152d",
+    "svg_sha256": "fab364da805ad5daf511652faf56cac883edc755f27758046b0b10cc25fdccd9",
+    "stdout": "detail detail-libavoid-pins.layout.json ILLEGAL {\"HG-002\":22,\"HG-003\":42,\"HG-004\":61,\"HG-005\":86,\"HG-006\":5,\"HG-008\":161}\n   HG-002 a0 斜め配線 (35,-707)-(165,-699)\n   HG-002 b0 斜め配線 (35,-667)-(165,-699)\n   HG-002 operand0 斜め配線 (165,-699)-(336,-707)\n   HG-002 a1 斜め配線 (35,-589)-(165,-581)\n   HG-002 b1 斜め配線 (35,-549)-(165,-581)\n   HG-002 operand1 斜め配線 (165,-581)-(336,-589)\n   HG-002 a2 斜め配線 (35,-471)-(165,-463)\n   HG-002 b2 斜め配線 (35,-431)-(165,-463)\n   HG-002 operand2 斜め配線 (165,-463)-(336,-471)\n   HG-002 a3 斜め配線 (35,-353)-(165,-345)\n   HG-002 b3 斜め配線 (35,-313)-(165,-345)\n   HG-002 operand3 斜め配線 (165,-345)-(336,-353)"
+  },
+  {
+    "tag": "graphviz",
+    "args": [
+      "scripts/hardgate-check.js",
+      "detail",
+      "samples/poc/detail/detail-graphviz.layout.json",
+      "samples/poc/detail/detail-graphviz.svg",
+      "12"
+    ],
+    "exit": 1,
+    "layout_sha256": "5532eb106ae7834c416c42d2f236ea1365d8810888fc2787d69ef6216de4ba41",
+    "svg_sha256": "5b55eacf024d3008a2a45fed2c95495d66490d2e7a3c2b51ba86b7b6032d7b18",
+    "stdout": "detail detail-graphviz.layout.json ILLEGAL {\"HG-003\":157,\"HG-008\":33}\n   HG-003 a0.qa0 Port が記号の外周上にない (71.5,97.5)\n   HG-003 sel0.a Port が記号の外周上にない (135,97.5)\n   HG-003 b0.qb0 Port が記号の外周上にない (71.5,54)\n   HG-003 sel0.b Port が記号の外周上にない (142,74.5)\n   HG-003 sel0.qoperand0 Port が記号の外周上にない (150,85.5)\n   HG-003 mul0.operand Port が記号の外周上にない (213.5,85.5)\n   HG-003 mul0.qproduct0 Port が記号の外周上にない (261,91)\n   HG-003 prod0.d Port が記号の外周上にない (303.5,91)\n   HG-003 prod0.qextended0 Port が記号の外周上にない (341.5,91)\n   HG-003 sum0.product Port が記号の外周上にない (383.5,91)\n   HG-003 sum0.qnext0 Port が記号の外周上にない (421,85.5)\n   HG-003 acc0.d Port が記号の外周上にない (463.5,85.5)"
+  }
+]

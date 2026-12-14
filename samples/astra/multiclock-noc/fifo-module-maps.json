@@ -1,0 +1,1061 @@
+{
+  "schema_version": "proposal-0.1",
+  "status": "FIFO_MODULE_AND_HOSTBRIDGE_BINDINGS_AUDITED_SUBSYSTEM_IR_PENDING",
+  "source_revision": "f898baba2794fb5aff498bb7ef9ce8213b02aae7",
+  "contract": "contract-v0.2.md",
+  "scope_note": "Reusable FIFO module definitions are separately audited and instantiated four times in the audited HostBridge child map. Neither artifact is yet elaborated into a complete MCS1 Circuit IR; NOC3 and ResetController child internals remain undefined.",
+  "modules": [
+    {
+      "id": "async_fifo16x64",
+      "name": "Dual-clock FIFO / depth 16 × 64",
+      "ports": [
+        {
+          "id": "w_data",
+          "direction": "in",
+          "width_bits": 64,
+          "kind": "data"
+        },
+        {
+          "id": "w_valid",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "w_ready",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "w_clk",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "clock"
+        },
+        {
+          "id": "w_reset_n",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "reset"
+        },
+        {
+          "id": "w_reset_busy",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "r_data",
+          "direction": "out",
+          "width_bits": 64,
+          "kind": "data"
+        },
+        {
+          "id": "r_valid",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "r_ready",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "r_clk",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "clock"
+        },
+        {
+          "id": "r_reset_n",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "reset"
+        },
+        {
+          "id": "r_reset_busy",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        }
+      ],
+      "instances": [
+        {
+          "id": "write_side",
+          "type": "control",
+          "label": "Write pointer / full / accepted write",
+          "detail": "5-bit binary and registered Gray pointers; w_take = w_valid && w_ready; full compare against synchronized read pointer",
+          "ports": [
+            {
+              "id": "data",
+              "direction": "in",
+              "width_bits": 64,
+              "kind": "data"
+            },
+            {
+              "id": "valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "remote_rgray",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "control"
+            },
+            {
+              "id": "ready",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "busy",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "addr",
+              "direction": "out",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "take",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "wgray",
+              "direction": "out",
+              "width_bits": 5,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "read_side",
+          "type": "control",
+          "label": "Read pointer / empty / accepted read",
+          "detail": "5-bit binary and registered Gray pointers; r_take = r_valid && r_ready; fall-through head remains stable while blocked",
+          "ports": [
+            {
+              "id": "ready",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "remote_wgray",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "control"
+            },
+            {
+              "id": "valid",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "busy",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "addr",
+              "direction": "out",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "rgray",
+              "direction": "out",
+              "width_bits": 5,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "data_store",
+          "type": "memory",
+          "label": "Dual-clock data storage",
+          "detail": "Logical 16 × 64 dual-port storage; physical SRAM implementation unspecified",
+          "ports": [
+            {
+              "id": "w_data",
+              "direction": "in",
+              "width_bits": 64,
+              "kind": "data"
+            },
+            {
+              "id": "w_addr",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "w_en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "w_clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "r_addr",
+              "direction": "in",
+              "width_bits": 4,
+              "kind": "address"
+            },
+            {
+              "id": "r_data",
+              "direction": "out",
+              "width_bits": 64,
+              "kind": "data"
+            },
+            {
+              "id": "r_clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            }
+          ]
+        },
+        {
+          "id": "wgray_to_rsync",
+          "type": "register",
+          "label": "Write Gray → read domain",
+          "detail": "Two destination-clock stages; 5 bits",
+          "clock_domain": "router",
+          "ports": [
+            {
+              "id": "gray",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "control"
+            },
+            {
+              "id": "dst_clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "dst_reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "synced_gray",
+              "direction": "out",
+              "width_bits": 5,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "rgray_to_wsync",
+          "type": "register",
+          "label": "Read Gray → write domain",
+          "detail": "Two destination-clock stages; 5 bits",
+          "clock_domain": "host",
+          "ports": [
+            {
+              "id": "gray",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "control"
+            },
+            {
+              "id": "dst_clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "dst_reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "synced_gray",
+              "direction": "out",
+              "width_bits": 5,
+              "kind": "control"
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "w_data_fanout",
+          "source": {
+            "instance_id": null,
+            "port_id": "w_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "write_side",
+              "port_id": "data"
+            },
+            {
+              "instance_id": "data_store",
+              "port_id": "w_data"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64
+        },
+        {
+          "id": "w_valid",
+          "source": {
+            "instance_id": null,
+            "port_id": "w_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "write_side",
+              "port_id": "valid"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "w_ready",
+          "source": {
+            "instance_id": "write_side",
+            "port_id": "ready"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "w_ready"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "w_clk_fanout",
+          "source": {
+            "instance_id": null,
+            "port_id": "w_clk"
+          },
+          "sinks": [
+            {
+              "instance_id": "write_side",
+              "port_id": "clk"
+            },
+            {
+              "instance_id": "data_store",
+              "port_id": "w_clk"
+            },
+            {
+              "instance_id": "rgray_to_wsync",
+              "port_id": "dst_clk"
+            }
+          ],
+          "kind": "clock",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "w_reset_fanout",
+          "source": {
+            "instance_id": null,
+            "port_id": "w_reset_n"
+          },
+          "sinks": [
+            {
+              "instance_id": "write_side",
+              "port_id": "reset_n"
+            },
+            {
+              "instance_id": "rgray_to_wsync",
+              "port_id": "dst_reset_n"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "w_reset_busy",
+          "source": {
+            "instance_id": "write_side",
+            "port_id": "busy"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "w_reset_busy"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_data",
+          "source": {
+            "instance_id": "data_store",
+            "port_id": "r_data"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "r_data"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64
+        },
+        {
+          "id": "r_valid",
+          "source": {
+            "instance_id": "read_side",
+            "port_id": "valid"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "r_valid"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_ready",
+          "source": {
+            "instance_id": null,
+            "port_id": "r_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "read_side",
+              "port_id": "ready"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_clk_fanout",
+          "source": {
+            "instance_id": null,
+            "port_id": "r_clk"
+          },
+          "sinks": [
+            {
+              "instance_id": "read_side",
+              "port_id": "clk"
+            },
+            {
+              "instance_id": "data_store",
+              "port_id": "r_clk"
+            },
+            {
+              "instance_id": "wgray_to_rsync",
+              "port_id": "dst_clk"
+            }
+          ],
+          "kind": "clock",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_reset_fanout",
+          "source": {
+            "instance_id": null,
+            "port_id": "r_reset_n"
+          },
+          "sinks": [
+            {
+              "instance_id": "read_side",
+              "port_id": "reset_n"
+            },
+            {
+              "instance_id": "wgray_to_rsync",
+              "port_id": "dst_reset_n"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_reset_busy",
+          "source": {
+            "instance_id": "read_side",
+            "port_id": "busy"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "r_reset_busy"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "w_addr",
+          "source": {
+            "instance_id": "write_side",
+            "port_id": "addr"
+          },
+          "sinks": [
+            {
+              "instance_id": "data_store",
+              "port_id": "w_addr"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 4,
+          "physical_width_bits": 4
+        },
+        {
+          "id": "w_take",
+          "source": {
+            "instance_id": "write_side",
+            "port_id": "take"
+          },
+          "sinks": [
+            {
+              "instance_id": "data_store",
+              "port_id": "w_en"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_addr",
+          "source": {
+            "instance_id": "read_side",
+            "port_id": "addr"
+          },
+          "sinks": [
+            {
+              "instance_id": "data_store",
+              "port_id": "r_addr"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 4,
+          "physical_width_bits": 4
+        },
+        {
+          "id": "wgray_crossing",
+          "source": {
+            "instance_id": "write_side",
+            "port_id": "wgray"
+          },
+          "sinks": [
+            {
+              "instance_id": "wgray_to_rsync",
+              "port_id": "gray"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5
+        },
+        {
+          "id": "wgray_synced",
+          "source": {
+            "instance_id": "wgray_to_rsync",
+            "port_id": "synced_gray"
+          },
+          "sinks": [
+            {
+              "instance_id": "read_side",
+              "port_id": "remote_wgray"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5
+        },
+        {
+          "id": "rgray_crossing",
+          "source": {
+            "instance_id": "read_side",
+            "port_id": "rgray"
+          },
+          "sinks": [
+            {
+              "instance_id": "rgray_to_wsync",
+              "port_id": "gray"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5
+        },
+        {
+          "id": "rgray_synced",
+          "source": {
+            "instance_id": "rgray_to_wsync",
+            "port_id": "synced_gray"
+          },
+          "sinks": [
+            {
+              "instance_id": "write_side",
+              "port_id": "remote_rgray"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5
+        }
+      ],
+      "groups": [],
+      "audit": {
+        "ports": 12,
+        "instances": 5,
+        "nets": 19,
+        "endpoints": 45,
+        "unconnected": []
+      }
+    },
+    {
+      "id": "sync_fifo4x64",
+      "name": "Router ingress FIFO / depth 4 × 64",
+      "ports": [
+        {
+          "id": "w_data",
+          "direction": "in",
+          "width_bits": 64,
+          "kind": "data"
+        },
+        {
+          "id": "w_valid",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "w_ready",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "r_data",
+          "direction": "out",
+          "width_bits": 64,
+          "kind": "data"
+        },
+        {
+          "id": "r_valid",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "r_ready",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "clk",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "clock"
+        },
+        {
+          "id": "reset_n",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "reset"
+        },
+        {
+          "id": "reset_busy",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        }
+      ],
+      "instances": [
+        {
+          "id": "queue_control",
+          "type": "control",
+          "label": "Write/read pointers and full/empty",
+          "detail": "4-entry synchronous FIFO; accepted operations update pointers only on valid/ready",
+          "clock_domain": "router",
+          "ports": [
+            {
+              "id": "w_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "r_ready",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "reset_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "w_ready",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "r_valid",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "w_addr",
+              "direction": "out",
+              "width_bits": 2,
+              "kind": "address"
+            },
+            {
+              "id": "w_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "r_addr",
+              "direction": "out",
+              "width_bits": 2,
+              "kind": "address"
+            },
+            {
+              "id": "busy",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "data_store",
+          "type": "memory",
+          "label": "Ingress storage",
+          "detail": "4 × 64 synchronous queue storage",
+          "ports": [
+            {
+              "id": "w_data",
+              "direction": "in",
+              "width_bits": 64,
+              "kind": "data"
+            },
+            {
+              "id": "w_addr",
+              "direction": "in",
+              "width_bits": 2,
+              "kind": "address"
+            },
+            {
+              "id": "w_en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clk",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "clock"
+            },
+            {
+              "id": "r_addr",
+              "direction": "in",
+              "width_bits": 2,
+              "kind": "address"
+            },
+            {
+              "id": "r_data",
+              "direction": "out",
+              "width_bits": 64,
+              "kind": "data"
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "w_data",
+          "source": {
+            "instance_id": null,
+            "port_id": "w_data"
+          },
+          "sinks": [
+            {
+              "instance_id": "data_store",
+              "port_id": "w_data"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64
+        },
+        {
+          "id": "w_valid",
+          "source": {
+            "instance_id": null,
+            "port_id": "w_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "queue_control",
+              "port_id": "w_valid"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "w_ready",
+          "source": {
+            "instance_id": "queue_control",
+            "port_id": "w_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "w_ready"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_data",
+          "source": {
+            "instance_id": "data_store",
+            "port_id": "r_data"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "r_data"
+            }
+          ],
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64
+        },
+        {
+          "id": "r_valid",
+          "source": {
+            "instance_id": "queue_control",
+            "port_id": "r_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "r_valid"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_ready",
+          "source": {
+            "instance_id": null,
+            "port_id": "r_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "queue_control",
+              "port_id": "r_ready"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "clk_fanout",
+          "source": {
+            "instance_id": null,
+            "port_id": "clk"
+          },
+          "sinks": [
+            {
+              "instance_id": "queue_control",
+              "port_id": "clk"
+            },
+            {
+              "instance_id": "data_store",
+              "port_id": "clk"
+            }
+          ],
+          "kind": "clock",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "reset_fanout",
+          "source": {
+            "instance_id": null,
+            "port_id": "reset_n"
+          },
+          "sinks": [
+            {
+              "instance_id": "queue_control",
+              "port_id": "reset_n"
+            }
+          ],
+          "kind": "reset",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "reset_busy",
+          "source": {
+            "instance_id": "queue_control",
+            "port_id": "busy"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "reset_busy"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "w_addr",
+          "source": {
+            "instance_id": "queue_control",
+            "port_id": "w_addr"
+          },
+          "sinks": [
+            {
+              "instance_id": "data_store",
+              "port_id": "w_addr"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2
+        },
+        {
+          "id": "w_en",
+          "source": {
+            "instance_id": "queue_control",
+            "port_id": "w_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "data_store",
+              "port_id": "w_en"
+            }
+          ],
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1
+        },
+        {
+          "id": "r_addr",
+          "source": {
+            "instance_id": "queue_control",
+            "port_id": "r_addr"
+          },
+          "sinks": [
+            {
+              "instance_id": "data_store",
+              "port_id": "r_addr"
+            }
+          ],
+          "kind": "address",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2
+        }
+      ],
+      "groups": [],
+      "audit": {
+        "ports": 9,
+        "instances": 2,
+        "nets": 12,
+        "endpoints": 25,
+        "unconnected": []
+      }
+    }
+  ],
+  "audit": {
+    "fifo_module_definitions": 2,
+    "total_boundary_ports": 21,
+    "total_instances": 7,
+    "total_internal_nets": 31,
+    "endpoints_checked": 70,
+    "unconnected_endpoints": [],
+    "circuit_schema": "PASS"
+  }
+}

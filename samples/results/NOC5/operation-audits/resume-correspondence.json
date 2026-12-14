@@ -1,0 +1,82 @@
+{
+  "audit": "NOC5 Resume operation-to-IR/layout correspondence",
+  "status": "STRUCTURAL_EVIDENCE_CAPTURED",
+  "engine_commit": "8a59010",
+  "circuit_sha256": "1b169cbefb7bb8107f6a7fa7c2d09ed5170dba6b5747e93985521f9b6afc05d6",
+  "operations_sha256": "dc00cb683a0c6749b897547b79b924581dee2c98c8aa9b78f13601d753465320",
+  "layout_sha256": "a9dd118b2edcc918d8b63da317c5d532acbbd8a9cea7c660883ecfd2559a0c0c",
+  "rendered_operation": "Resume",
+  "resume_operation_refs": [
+    {
+      "net_id": "headL",
+      "label": "Held until credit returns",
+      "kind": "data",
+      "route_present": true,
+      "source": {
+        "instance_id": "iL",
+        "port_id": "head"
+      },
+      "sinks": [
+        {
+          "instance_id": "x",
+          "port_id": "headL"
+        }
+      ]
+    },
+    {
+      "net_id": "outE",
+      "label": "Grant local",
+      "kind": "data",
+      "route_present": true,
+      "source": {
+        "instance_id": "x",
+        "port_id": "outE"
+      },
+      "sinks": [
+        {
+          "instance_id": "oE",
+          "port_id": "out"
+        }
+      ]
+    },
+    {
+      "net_id": "txE",
+      "label": "Consume returned credit",
+      "kind": "data",
+      "route_present": true,
+      "source": {
+        "instance_id": "oE",
+        "port_id": "tx"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "txE"
+        }
+      ]
+    }
+  ],
+  "creditE": {
+    "kind": "control",
+    "source": {
+      "instance_id": null,
+      "port_id": "creditE"
+    },
+    "sinks": [
+      {
+        "instance_id": "oE",
+        "port_id": "credit"
+      }
+    ],
+    "operation_ref_present": false,
+    "route_present": false
+  },
+  "facts": {
+    "resume_step_1_highlights_local_head_data": true,
+    "resume_step_2_highlights_east_crossbar_to_egress_data": true,
+    "resume_step_3_highlights_egress_to_external_tx_data": true,
+    "credit_return_control_net_is_not_highlighted_or_routed": true,
+    "all_resume_refs_resolve_to_rendered_data_nets": true
+  },
+  "interpretation": "The image associates the prose step “Consume returned credit” with txE, a data net, while the top-level creditE control net is absent from the operation refs and base route set. This establishes a missing control-state/route binding, not incorrect RTL behavior. The scenario is an expected-behavior vector, not a simulation trace."
+}

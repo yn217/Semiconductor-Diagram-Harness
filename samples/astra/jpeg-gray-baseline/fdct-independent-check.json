@@ -1,0 +1,140 @@
+{
+  "profile_id": "FDCT-8X8-SEPARABLE-Q15-MATRIX-R1",
+  "method": "independent direct cosine-matrix double reference vs declared two-pass integer Q15/Q16 pipeline",
+  "corpus": {
+    "uniform_blocks": 256,
+    "single_pixel_impulse_blocks": 16384,
+    "seeded_random_blocks": 2048,
+    "total_blocks": 18688,
+    "total_coefficients": 1196032
+  },
+  "matrix": {
+    "max_abs_coefficient_delta_from_recomputed_q15": 0,
+    "coefficient_differences": [],
+    "row_abs_sums_q15": [
+      185360,
+      167964,
+      171256,
+      167964,
+      185360,
+      167964,
+      171256,
+      167964
+    ],
+    "declared_row_abs_sums_match": true
+  },
+  "bounds": {
+    "first_pass_abs_bound": 23726080,
+    "first_pass_27bit_fits": true,
+    "second_pass_accumulator_abs_bound": 4397866188800,
+    "second_pass_accumulator_44bit_fits": true,
+    "rounded_second_pass_q16_abs_bound": 67106113,
+    "second_pass_q16_28bit_fits": true
+  },
+  "comparison": {
+    "max_abs_unquantized_error": 0.04197692871082381,
+    "max_error_case": {
+      "label": "uniform-0",
+      "v": 0,
+      "u": 0,
+      "fixedQ16": -67106113,
+      "exact": -1023.9999999999999
+    },
+    "quantized_coefficient_mismatches_vs_exact_math": 140,
+    "mismatches_on_exact_half_step": 135,
+    "maximum_exact_distance_to_half_step_among_mismatches": 0.00016925015360946816,
+    "mismatch_examples": [
+      {
+        "label": "uniform-127",
+        "v": 0,
+        "u": 0,
+        "step": 16,
+        "fixedQ16": -524267,
+        "exactCoefficient": -7.999999999999999,
+        "fixedQuant": 0,
+        "exactQuant": -1,
+        "exactDistanceToHalfStep": 5.551115123125783e-17
+      },
+      {
+        "label": "uniform-129",
+        "v": 0,
+        "u": 0,
+        "step": 16,
+        "fixedQ16": 524267,
+        "exactCoefficient": 7.999999999999999,
+        "fixedQuant": 0,
+        "exactQuant": 1,
+        "exactDistanceToHalfStep": 5.551115123125783e-17
+      },
+      {
+        "label": "impulse-0-32",
+        "v": 0,
+        "u": 4,
+        "step": 24,
+        "fixedQ16": -786400,
+        "exactCoefficient": -12,
+        "fixedQuant": 0,
+        "exactQuant": -1,
+        "exactDistanceToHalfStep": 0
+      },
+      {
+        "label": "impulse-0-56",
+        "v": 4,
+        "u": 0,
+        "step": 18,
+        "fixedQ16": -589800,
+        "exactCoefficient": -9,
+        "fixedQuant": 0,
+        "exactQuant": -1,
+        "exactDistanceToHalfStep": 0
+      },
+      {
+        "label": "impulse-0-200",
+        "v": 4,
+        "u": 0,
+        "step": 18,
+        "fixedQ16": 589800,
+        "exactCoefficient": 9,
+        "fixedQuant": 0,
+        "exactQuant": 1,
+        "exactDistanceToHalfStep": 0
+      },
+      {
+        "label": "impulse-0-224",
+        "v": 0,
+        "u": 4,
+        "step": 24,
+        "fixedQ16": 786400,
+        "exactCoefficient": 12,
+        "fixedQuant": 0,
+        "exactQuant": 1,
+        "exactDistanceToHalfStep": 0
+      },
+      {
+        "label": "impulse-1-32",
+        "v": 0,
+        "u": 4,
+        "step": 24,
+        "fixedQ16": 786400,
+        "exactCoefficient": 11.999999999999998,
+        "fixedQuant": 0,
+        "exactQuant": 1,
+        "exactDistanceToHalfStep": 5.551115123125783e-17
+      },
+      {
+        "label": "impulse-1-56",
+        "v": 4,
+        "u": 0,
+        "step": 18,
+        "fixedQ16": -589800,
+        "exactCoefficient": -9,
+        "fixedQuant": 0,
+        "exactQuant": -1,
+        "exactDistanceToHalfStep": 0
+      }
+    ],
+    "max_abs_observed_fixed_q16": 67106113,
+    "max_abs_observed_quantized_coefficient": 64
+  },
+  "interpretation": "Finite deterministic evidence only; this is not exhaustive over all 256^64 blocks, not an ISO conformance result, and does not prove the claimed all-input coefficient/category bounds."
+}

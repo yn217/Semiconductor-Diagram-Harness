@@ -1,0 +1,44 @@
+{
+  "members": 56,
+  "ports": 112,
+  "operations": [
+    "Read",
+    "Refill"
+  ],
+  "baseline": {
+    "legal": true,
+    "violations": []
+  },
+  "negative": {
+    "port": {
+      "legal": true,
+      "violations": []
+    },
+    "net": {
+      "legal": true,
+      "violations": []
+    },
+    "width": {
+      "legal": false,
+      "violations": [
+        {
+          "rule": "IFB-003",
+          "id": "ifb_issue_bank0",
+          "message": "Member issue_bank0_tag の幅の記録が IR と一致しない"
+        }
+      ]
+    },
+    "direction": {
+      "legal": false,
+      "violations": [
+        {
+          "rule": "IFB-004",
+          "id": "ifb_issue_bank0",
+          "message": "Member issue_bank0_tag の方向の記録が IR と一致しない"
+        }
+      ]
+    }
+  },
+  "label7": [],
+  "label6": []
+}

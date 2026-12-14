@@ -1,0 +1,140 @@
+{
+  "commit": "30ff8f5",
+  "engine": "main",
+  "sha256": "74724a16c1785e3597b7def7df98aefe8af0b1c1507d1ba9fe2e256ca87867c3",
+  "leaves": 150,
+  "depth": 3,
+  "definitions": {
+    "L2C": {
+      "error": "no feasible placement [{\"variant\":\"center\",\"error\":\"no automatic route cmd3\"},{\"variant\":\"right\",\"error\":\"no automatic route cmd3\"},{\"variant\":\"fold\",\"error\":\"no automati",
+      "elk": {
+        "hard_gate": false,
+        "issues": {
+          "HG-002": 8
+        },
+        "operations": {
+          "ReadHit": "no overlay clearance req0",
+          "ReadMiss": "no overlay clearance in1",
+          "Refill": "rendered",
+          "Writeback": "rendered",
+          "Eviction": "rendered",
+          "Conflict": "no overlay clearance in1"
+        }
+      }
+    },
+    "Bank": {
+      "error": "no feasible placement [{\"variant\":\"center\",\"error\":\"no automatic route allocate\"},{\"variant\":\"right\",\"error\":\"no automatic route allocate\"},{\"variant\":\"fold\",\"error\":\"no ",
+      "elk": {
+        "hard_gate": false,
+        "issues": {
+          "HG-002": 2,
+          "HG-005": 1
+        },
+        "operations": {
+          "ReadHit": "no overlay clearance query",
+          "ReadMiss": "no overlay clearance query",
+          "Eviction": "rendered",
+          "Writeback": "no overlay clearance command",
+          "Refill": "no overlay clearance refill",
+          "Store": "rendered"
+        }
+      }
+    },
+    "Arrays": {
+      "error": "no feasible placement [{\"variant\":\"center\",\"error\":\"no automatic route tagWrite1\"},{\"variant\":\"right\",\"error\":\"no automatic route aligned\"},{\"variant\":\"fold\",\"error\":\"no ",
+      "elk": {
+        "hard_gate": false,
+        "issues": {
+          "HG-002": 8
+        },
+        "operations": {
+          "Lookup": "no overlay clearance aligned",
+          "WriteWay0": "rendered"
+        }
+      }
+    },
+    "Lookup": {
+      "metrics": {
+        "length": 2282.375,
+        "crossings": 3,
+        "bends": 14,
+        "area": 272314,
+        "aspect": 2.0217983651226157,
+        "aspectPenalty": 0.33242383868032715,
+        "missingArrows": 3,
+        "closeGroups": 0,
+        "fill": 0.18,
+        "subtotal": 22.48,
+        "maximum": 35,
+        "cost": 4965.4545232132505
+      },
+      "hard_gate": true,
+      "issues": {},
+      "operations": {}
+    },
+    "Miss": {
+      "metrics": {
+        "length": 1293.75,
+        "crossings": 2,
+        "bends": 10,
+        "area": 160597.5,
+        "aspect": 1.9771929824561403,
+        "aspectPenalty": 0.3101145967786974,
+        "missingArrows": 3,
+        "closeGroups": 0,
+        "fill": 0.13,
+        "subtotal": 20.37,
+        "maximum": 35,
+        "cost": 3565.5076386989554
+      },
+      "hard_gate": true,
+      "issues": {},
+      "operations": {
+        "NewMiss": "no overlay clearance input",
+        "Replay": "no overlay clearance slot"
+      }
+    },
+    "Evict": {
+      "metrics": {
+        "length": 153,
+        "crossings": 0,
+        "bends": 0,
+        "area": 15192,
+        "aspect": 11.722222222222221,
+        "aspectPenalty": 2.089922819147419,
+        "missingArrows": 0,
+        "closeGroups": 0,
+        "fill": 0.6,
+        "subtotal": 30.85,
+        "maximum": 35,
+        "cost": 485.2481134197867
+      },
+      "hard_gate": true,
+      "issues": {},
+      "operations": {
+        "Dirty": "rendered"
+      }
+    },
+    "Install": {
+      "metrics": {
+        "length": 2675,
+        "crossings": 1,
+        "bends": 8,
+        "area": 183260,
+        "aspect": 12.941176470588236,
+        "aspectPenalty": 2.1888506458636625,
+        "missingArrows": 1,
+        "closeGroups": 0,
+        "fill": 0.14,
+        "subtotal": 18.61,
+        "maximum": 35,
+        "cost": 4137.973840426144
+      },
+      "hard_gate": true,
+      "issues": {},
+      "operations": {
+        "Fill": "no overlay clearance update"
+      }
+    }
+  }
+}

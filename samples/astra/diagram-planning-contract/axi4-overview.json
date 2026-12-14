@@ -1,0 +1,3065 @@
+{
+  "schema_version": "diagram-planning-experiment/0.1",
+  "id": "axi4-4x4-manager-target-fabric-overview",
+  "source": {
+    "path": "samples/astra/axi4-crossbar-4x4/circuit.json",
+    "sha256": "741661acfe086ba0dee9cb371b4d15a3ac982ad9fad655cf471ca310c95ead3d",
+    "revision": "axi4x4-v1",
+    "module_id": "axi4_crossbar_4x4",
+    "origin": "spec-derived"
+  },
+  "view": {
+    "purpose": "Distinguish five independent AXI4 channel fabrics across four managers and four targets while showing repeated endpoint-side resources and the separate DECERR path.",
+    "audience": "AXI/interconnect architects and RTL reviewers",
+    "scope": "Top-level 4×4 proposal; 78 internal resources collapse into manager/target array roles for this overview; operation and channel-detail views remain separate.",
+    "abstraction": "Represent AW/AR/W as four indexed manager-origin row families and B/R as four indexed target-origin column families. Preserve all 80 manager-target channel Nets, widths, both endpoint-array indexes, and every remaining Net ID in the contract; visual matrix cells are path candidates, not electrical joins or proof of a central physical crossbar."
+  },
+  "resource_roles": [
+    {
+      "instance_id": "m0_awq",
+      "role": "M0 AW ingress FIFO — Accepted AW payload queue; handshake/capacity are abstracted in this payload topology.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_wq",
+      "role": "M0 W ingress FIFO — W payload queue preserves the manager stream order.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_arq",
+      "role": "M0 AR ingress FIFO — Accepted AR payload queue; handshake/capacity are abstracted in this payload topology.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_aw_decode",
+      "role": "M0 AW address decode and ID extension — Decode the non-overlapping 1GiB target windows; extend ID with manager index; route_tag={target[2:0],LEN[7:0]} enters the same manager AW-order queue; target 4 means DECERR responder.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_ar_decode",
+      "role": "M0 AR address decode and ID extension — Same window decode and manager ID extension for reads; unmatched addresses route to DECERR responder.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_aw_routeq",
+      "role": "M0 AW-order target/length FIFO — Enqueue only on accepted AW; dequeue at WLAST. AXI4 has no WID, so this ordered token associates W data with the accepted AW stream.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_w_router",
+      "role": "M0 ordered W target router — Head route token selects exactly one target for the current burst; retain target until WLAST. Target 4 drains writes to the DECERR responder. No W reordering is allowed within a manager.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_awq",
+      "role": "M1 AW ingress FIFO — Accepted AW payload queue; handshake/capacity are abstracted in this payload topology.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_wq",
+      "role": "M1 W ingress FIFO — W payload queue preserves the manager stream order.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_arq",
+      "role": "M1 AR ingress FIFO — Accepted AR payload queue; handshake/capacity are abstracted in this payload topology.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_aw_decode",
+      "role": "M1 AW address decode and ID extension — Decode the non-overlapping 1GiB target windows; extend ID with manager index; route_tag={target[2:0],LEN[7:0]} enters the same manager AW-order queue; target 4 means DECERR responder.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_ar_decode",
+      "role": "M1 AR address decode and ID extension — Same window decode and manager ID extension for reads; unmatched addresses route to DECERR responder.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_aw_routeq",
+      "role": "M1 AW-order target/length FIFO — Enqueue only on accepted AW; dequeue at WLAST. AXI4 has no WID, so this ordered token associates W data with the accepted AW stream.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_w_router",
+      "role": "M1 ordered W target router — Head route token selects exactly one target for the current burst; retain target until WLAST. Target 4 drains writes to the DECERR responder. No W reordering is allowed within a manager.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_awq",
+      "role": "M2 AW ingress FIFO — Accepted AW payload queue; handshake/capacity are abstracted in this payload topology.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_wq",
+      "role": "M2 W ingress FIFO — W payload queue preserves the manager stream order.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_arq",
+      "role": "M2 AR ingress FIFO — Accepted AR payload queue; handshake/capacity are abstracted in this payload topology.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_aw_decode",
+      "role": "M2 AW address decode and ID extension — Decode the non-overlapping 1GiB target windows; extend ID with manager index; route_tag={target[2:0],LEN[7:0]} enters the same manager AW-order queue; target 4 means DECERR responder.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_ar_decode",
+      "role": "M2 AR address decode and ID extension — Same window decode and manager ID extension for reads; unmatched addresses route to DECERR responder.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_aw_routeq",
+      "role": "M2 AW-order target/length FIFO — Enqueue only on accepted AW; dequeue at WLAST. AXI4 has no WID, so this ordered token associates W data with the accepted AW stream.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_w_router",
+      "role": "M2 ordered W target router — Head route token selects exactly one target for the current burst; retain target until WLAST. Target 4 drains writes to the DECERR responder. No W reordering is allowed within a manager.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_awq",
+      "role": "M3 AW ingress FIFO — Accepted AW payload queue; handshake/capacity are abstracted in this payload topology.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_wq",
+      "role": "M3 W ingress FIFO — W payload queue preserves the manager stream order.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_arq",
+      "role": "M3 AR ingress FIFO — Accepted AR payload queue; handshake/capacity are abstracted in this payload topology.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_aw_decode",
+      "role": "M3 AW address decode and ID extension — Decode the non-overlapping 1GiB target windows; extend ID with manager index; route_tag={target[2:0],LEN[7:0]} enters the same manager AW-order queue; target 4 means DECERR responder.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_ar_decode",
+      "role": "M3 AR address decode and ID extension — Same window decode and manager ID extension for reads; unmatched addresses route to DECERR responder.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_aw_routeq",
+      "role": "M3 AW-order target/length FIFO — Enqueue only on accepted AW; dequeue at WLAST. AXI4 has no WID, so this ordered token associates W data with the accepted AW stream.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_w_router",
+      "role": "M3 ordered W target router — Head route token selects exactly one target for the current burst; retain target until WLAST. Target 4 drains writes to the DECERR responder. No W reordering is allowed within a manager.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s0_aw_arb",
+      "role": "S0 AW round-robin arbiter — Arbitrates the four decoded manager requests for this target; one accepted address per arbitration grant.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s0_ar_arb",
+      "role": "S0 AR round-robin arbiter — Independent from AW and from the other targets.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s0_w_arb",
+      "role": "S0 W round-robin arbiter — Selects among manager streams whose ordered AW route token names this target; retain grant through WLAST.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s0_w_width",
+      "role": "S0 W width adapter — 128-bit target bypass adapter; byte strobes and WLAST pass through.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s0_b_demux",
+      "role": "S0 B response ID demultiplexer — Select manager from extended ID[5:4], strip manager tag, preserve original ID[3:0] and RESP.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s0_r_width",
+      "role": "S0 R width adapter — 128-bit target bypass adapter.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s0_r_demux",
+      "role": "S0 R response ID demultiplexer — Select manager from extended ID[5:4], strip tag, preserve original ID, RESP, data and RLAST.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s1_aw_arb",
+      "role": "S1 AW round-robin arbiter — Arbitrates the four decoded manager requests for this target; one accepted address per arbitration grant.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s1_ar_arb",
+      "role": "S1 AR round-robin arbiter — Independent from AW and from the other targets.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s1_w_arb",
+      "role": "S1 W round-robin arbiter — Selects among manager streams whose ordered AW route token names this target; retain grant through WLAST.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s1_w_width",
+      "role": "S1 W width adapter — 128-bit target bypass adapter; byte strobes and WLAST pass through.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s1_b_demux",
+      "role": "S1 B response ID demultiplexer — Select manager from extended ID[5:4], strip manager tag, preserve original ID[3:0] and RESP.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s1_r_width",
+      "role": "S1 R width adapter — 128-bit target bypass adapter.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s1_r_demux",
+      "role": "S1 R response ID demultiplexer — Select manager from extended ID[5:4], strip tag, preserve original ID, RESP, data and RLAST.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s2_aw_arb",
+      "role": "S2 AW round-robin arbiter — Arbitrates the four decoded manager requests for this target; one accepted address per arbitration grant.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s2_ar_arb",
+      "role": "S2 AR round-robin arbiter — Independent from AW and from the other targets.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s2_w_arb",
+      "role": "S2 W round-robin arbiter — Selects among manager streams whose ordered AW route token names this target; retain grant through WLAST.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s2_w_width",
+      "role": "S2 W width adapter — 128-to-64-bit beat adapter; exact split/strobe behavior for unaligned or narrow transfers remains unspecified.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s2_b_demux",
+      "role": "S2 B response ID demultiplexer — Select manager from extended ID[5:4], strip manager tag, preserve original ID[3:0] and RESP.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s2_r_width",
+      "role": "S2 R width adapter — 64-to-128-bit read assembly adapter; exact narrow/unaligned semantics remain unspecified.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s2_r_demux",
+      "role": "S2 R response ID demultiplexer — Select manager from extended ID[5:4], strip tag, preserve original ID, RESP, data and RLAST.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s3_aw_arb",
+      "role": "S3 AW round-robin arbiter — Arbitrates the four decoded manager requests for this target; one accepted address per arbitration grant.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s3_ar_arb",
+      "role": "S3 AR round-robin arbiter — Independent from AW and from the other targets.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s3_w_arb",
+      "role": "S3 W round-robin arbiter — Selects among manager streams whose ordered AW route token names this target; retain grant through WLAST.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s3_w_width",
+      "role": "S3 W width adapter — 128-to-64-bit beat adapter; exact split/strobe behavior for unaligned or narrow transfers remains unspecified.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s3_b_demux",
+      "role": "S3 B response ID demultiplexer — Select manager from extended ID[5:4], strip manager tag, preserve original ID[3:0] and RESP.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s3_r_width",
+      "role": "S3 R width adapter — 64-to-128-bit read assembly adapter; exact narrow/unaligned semantics remain unspecified.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "s3_r_demux",
+      "role": "S3 R response ID demultiplexer — Select manager from extended ID[5:4], strip tag, preserve original ID, RESP, data and RLAST.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "error_aw_arb",
+      "role": "DECERR AW arbiter — Serializes unmapped write requests and retains extended ID and LEN.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "error_ar_arb",
+      "role": "DECERR AR arbiter — Serializes unmapped read requests and retains extended ID and LEN.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "error_w_arb",
+      "role": "DECERR W drain arbiter — Drains W bursts selected by per-manager AW-order route token; errors do not backpressure indefinitely.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "decerr_responder",
+      "role": "AXI DECERR responder — One serialized error resource. Returns DECERR; consumes write data through WLAST; emits zero-data read beats for ARLEN+1 and preserves extended IDs. Exact response timing is unspecified.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "error_b_demux",
+      "role": "DECERR B response ID demultiplexer — Route DECERR B by extended manager tag and strip tag.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "error_r_demux",
+      "role": "DECERR R response ID demultiplexer — Route DECERR R by extended manager tag and strip tag.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_b_arb",
+      "role": "M0 B response merge — Arbitrates independent target and DECERR response queues; same-ID order must be preserved by the concrete implementation.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_r_arb",
+      "role": "M0 R response merge — Merges read beats from different targets and DECERR; response routing is by extended ID, with same-ID ordering preserved.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_bq",
+      "role": "M0 B response FIFO — Elastic response staging; hold payload while manager is not ready.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m0_rq",
+      "role": "M0 R response FIFO — Elastic response staging; hold data/ID/RESP/LAST while manager is not ready.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_b_arb",
+      "role": "M1 B response merge — Arbitrates independent target and DECERR response queues; same-ID order must be preserved by the concrete implementation.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_r_arb",
+      "role": "M1 R response merge — Merges read beats from different targets and DECERR; response routing is by extended ID, with same-ID ordering preserved.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_bq",
+      "role": "M1 B response FIFO — Elastic response staging; hold payload while manager is not ready.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m1_rq",
+      "role": "M1 R response FIFO — Elastic response staging; hold data/ID/RESP/LAST while manager is not ready.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_b_arb",
+      "role": "M2 B response merge — Arbitrates independent target and DECERR response queues; same-ID order must be preserved by the concrete implementation.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_r_arb",
+      "role": "M2 R response merge — Merges read beats from different targets and DECERR; response routing is by extended ID, with same-ID ordering preserved.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_bq",
+      "role": "M2 B response FIFO — Elastic response staging; hold payload while manager is not ready.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m2_rq",
+      "role": "M2 R response FIFO — Elastic response staging; hold data/ID/RESP/LAST while manager is not ready.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_b_arb",
+      "role": "M3 B response merge — Arbitrates independent target and DECERR response queues; same-ID order must be preserved by the concrete implementation.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_r_arb",
+      "role": "M3 R response merge — Merges read beats from different targets and DECERR; response routing is by extended ID, with same-ID ordering preserved.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_bq",
+      "role": "M3 B response FIFO — Elastic response staging; hold payload while manager is not ready.",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "m3_rq",
+      "role": "M3 R response FIFO — Elastic response staging; hold data/ID/RESP/LAST while manager is not ready.",
+      "basis": "IR"
+    }
+  ],
+  "functional_groups": [
+    {
+      "id": "manager_0",
+      "purpose": "Manager 0 ingress and response path",
+      "members": [
+        "m0_awq",
+        "m0_wq",
+        "m0_arq",
+        "m0_aw_decode",
+        "m0_ar_decode",
+        "m0_aw_routeq",
+        "m0_w_router",
+        "m0_b_arb",
+        "m0_r_arb",
+        "m0_bq",
+        "m0_rq"
+      ]
+    },
+    {
+      "id": "manager_1",
+      "purpose": "Manager 1 ingress and response path",
+      "members": [
+        "m1_awq",
+        "m1_wq",
+        "m1_arq",
+        "m1_aw_decode",
+        "m1_ar_decode",
+        "m1_aw_routeq",
+        "m1_w_router",
+        "m1_b_arb",
+        "m1_r_arb",
+        "m1_bq",
+        "m1_rq"
+      ]
+    },
+    {
+      "id": "manager_2",
+      "purpose": "Manager 2 ingress and response path",
+      "members": [
+        "m2_awq",
+        "m2_wq",
+        "m2_arq",
+        "m2_aw_decode",
+        "m2_ar_decode",
+        "m2_aw_routeq",
+        "m2_w_router",
+        "m2_b_arb",
+        "m2_r_arb",
+        "m2_bq",
+        "m2_rq"
+      ]
+    },
+    {
+      "id": "manager_3",
+      "purpose": "Manager 3 ingress and response path",
+      "members": [
+        "m3_awq",
+        "m3_wq",
+        "m3_arq",
+        "m3_aw_decode",
+        "m3_ar_decode",
+        "m3_aw_routeq",
+        "m3_w_router",
+        "m3_b_arb",
+        "m3_r_arb",
+        "m3_bq",
+        "m3_rq"
+      ]
+    },
+    {
+      "id": "subordinate_0",
+      "purpose": "Subordinate 0 channel path",
+      "members": [
+        "s0_aw_arb",
+        "s0_ar_arb",
+        "s0_w_arb",
+        "s0_w_width",
+        "s0_b_demux",
+        "s0_r_width",
+        "s0_r_demux"
+      ]
+    },
+    {
+      "id": "subordinate_1",
+      "purpose": "Subordinate 1 channel path",
+      "members": [
+        "s1_aw_arb",
+        "s1_ar_arb",
+        "s1_w_arb",
+        "s1_w_width",
+        "s1_b_demux",
+        "s1_r_width",
+        "s1_r_demux"
+      ]
+    },
+    {
+      "id": "subordinate_2",
+      "purpose": "Subordinate 2 channel path",
+      "members": [
+        "s2_aw_arb",
+        "s2_ar_arb",
+        "s2_w_arb",
+        "s2_w_width",
+        "s2_b_demux",
+        "s2_r_width",
+        "s2_r_demux"
+      ]
+    },
+    {
+      "id": "subordinate_3",
+      "purpose": "Subordinate 3 channel path",
+      "members": [
+        "s3_aw_arb",
+        "s3_ar_arb",
+        "s3_w_arb",
+        "s3_w_width",
+        "s3_b_demux",
+        "s3_r_width",
+        "s3_r_demux"
+      ]
+    },
+    {
+      "id": "decerr_path",
+      "purpose": "Unmapped-address error path",
+      "members": [
+        "error_aw_arb",
+        "error_ar_arb",
+        "error_w_arb",
+        "decerr_responder",
+        "error_b_demux",
+        "error_r_demux"
+      ]
+    }
+  ],
+  "boundary_groups": [
+    {
+      "id": "manager_aw",
+      "purpose": "Manager AW boundary",
+      "port_ids": [
+        "m0_aw",
+        "m1_aw",
+        "m2_aw",
+        "m3_aw"
+      ]
+    },
+    {
+      "id": "subordinate_aw",
+      "purpose": "Subordinate AW boundary",
+      "port_ids": [
+        "s0_aw",
+        "s1_aw",
+        "s2_aw",
+        "s3_aw"
+      ]
+    },
+    {
+      "id": "manager_w",
+      "purpose": "Manager W boundary",
+      "port_ids": [
+        "m0_w",
+        "m1_w",
+        "m2_w",
+        "m3_w"
+      ]
+    },
+    {
+      "id": "subordinate_w",
+      "purpose": "Subordinate W boundary",
+      "port_ids": [
+        "s0_w",
+        "s1_w",
+        "s2_w",
+        "s3_w"
+      ]
+    },
+    {
+      "id": "manager_ar",
+      "purpose": "Manager AR boundary",
+      "port_ids": [
+        "m0_ar",
+        "m1_ar",
+        "m2_ar",
+        "m3_ar"
+      ]
+    },
+    {
+      "id": "subordinate_ar",
+      "purpose": "Subordinate AR boundary",
+      "port_ids": [
+        "s0_ar",
+        "s1_ar",
+        "s2_ar",
+        "s3_ar"
+      ]
+    },
+    {
+      "id": "manager_b",
+      "purpose": "Manager B boundary",
+      "port_ids": [
+        "m0_b",
+        "m1_b",
+        "m2_b",
+        "m3_b"
+      ]
+    },
+    {
+      "id": "subordinate_b",
+      "purpose": "Subordinate B boundary",
+      "port_ids": [
+        "s0_b",
+        "s1_b",
+        "s2_b",
+        "s3_b"
+      ]
+    },
+    {
+      "id": "manager_r",
+      "purpose": "Manager R boundary",
+      "port_ids": [
+        "m0_r",
+        "m1_r",
+        "m2_r",
+        "m3_r"
+      ]
+    },
+    {
+      "id": "subordinate_r",
+      "purpose": "Subordinate R boundary",
+      "port_ids": [
+        "s0_r",
+        "s1_r",
+        "s2_r",
+        "s3_r"
+      ]
+    }
+  ],
+  "arrays": [
+    {
+      "id": "manager_aw_queue",
+      "members": [
+        {
+          "instance_id": "m0_awq",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_awq",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_awq",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_awq",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep each manager AW ingress queue adjacent to its decoder."
+    },
+    {
+      "id": "manager_w_queue",
+      "members": [
+        {
+          "instance_id": "m0_wq",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_wq",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_wq",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_wq",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Preserve manager W stream identity and order."
+    },
+    {
+      "id": "manager_ar_queue",
+      "members": [
+        {
+          "instance_id": "m0_arq",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_arq",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_arq",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_arq",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep each manager AR ingress queue adjacent to its decoder."
+    },
+    {
+      "id": "manager_aw_decode",
+      "members": [
+        {
+          "instance_id": "m0_aw_decode",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_aw_decode",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_aw_decode",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_aw_decode",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Align manager AW decode and ID extension resources."
+    },
+    {
+      "id": "manager_ar_decode",
+      "members": [
+        {
+          "instance_id": "m0_ar_decode",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_ar_decode",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_ar_decode",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_ar_decode",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Align manager AR decode and ID extension resources."
+    },
+    {
+      "id": "manager_aw_route_queue",
+      "members": [
+        {
+          "instance_id": "m0_aw_routeq",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_aw_routeq",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_aw_routeq",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_aw_routeq",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep AW-order target/length tokens with each manager W router."
+    },
+    {
+      "id": "manager_w_router",
+      "members": [
+        {
+          "instance_id": "m0_w_router",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_w_router",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_w_router",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_w_router",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep each manager ordered W route index-consistent."
+    },
+    {
+      "id": "manager_b_merge",
+      "members": [
+        {
+          "instance_id": "m0_b_arb",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_b_arb",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_b_arb",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_b_arb",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Align per-manager B response merge resources."
+    },
+    {
+      "id": "manager_r_merge",
+      "members": [
+        {
+          "instance_id": "m0_r_arb",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_r_arb",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_r_arb",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_r_arb",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Align per-manager R response merge resources."
+    },
+    {
+      "id": "manager_b_response_queue",
+      "members": [
+        {
+          "instance_id": "m0_bq",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_bq",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_bq",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_bq",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep B response holding queues at the manager boundary."
+    },
+    {
+      "id": "manager_r_response_queue",
+      "members": [
+        {
+          "instance_id": "m0_rq",
+          "index": 0
+        },
+        {
+          "instance_id": "m1_rq",
+          "index": 1
+        },
+        {
+          "instance_id": "m2_rq",
+          "index": 2
+        },
+        {
+          "instance_id": "m3_rq",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep R response holding queues at the manager boundary."
+    },
+    {
+      "id": "subordinate_aw_arb",
+      "members": [
+        {
+          "instance_id": "s0_aw_arb",
+          "index": 0
+        },
+        {
+          "instance_id": "s1_aw_arb",
+          "index": 1
+        },
+        {
+          "instance_id": "s2_aw_arb",
+          "index": 2
+        },
+        {
+          "instance_id": "s3_aw_arb",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Per-target AW arbitration; allow independent targets to progress in parallel."
+    },
+    {
+      "id": "subordinate_ar_arb",
+      "members": [
+        {
+          "instance_id": "s0_ar_arb",
+          "index": 0
+        },
+        {
+          "instance_id": "s1_ar_arb",
+          "index": 1
+        },
+        {
+          "instance_id": "s2_ar_arb",
+          "index": 2
+        },
+        {
+          "instance_id": "s3_ar_arb",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep AR arbitration independent per target and from AW arbitration."
+    },
+    {
+      "id": "subordinate_w_arb",
+      "members": [
+        {
+          "instance_id": "s0_w_arb",
+          "index": 0
+        },
+        {
+          "instance_id": "s1_w_arb",
+          "index": 1
+        },
+        {
+          "instance_id": "s2_w_arb",
+          "index": 2
+        },
+        {
+          "instance_id": "s3_w_arb",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Select W streams using the per-manager AW-order route token."
+    },
+    {
+      "id": "subordinate_w_width",
+      "members": [
+        {
+          "instance_id": "s0_w_width",
+          "index": 0
+        },
+        {
+          "instance_id": "s1_w_width",
+          "index": 1
+        },
+        {
+          "instance_id": "s2_w_width",
+          "index": 2
+        },
+        {
+          "instance_id": "s3_w_width",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Place width conversion at the target boundary; preserve 128/64-bit distinction."
+    },
+    {
+      "id": "subordinate_b_demux",
+      "members": [
+        {
+          "instance_id": "s0_b_demux",
+          "index": 0
+        },
+        {
+          "instance_id": "s1_b_demux",
+          "index": 1
+        },
+        {
+          "instance_id": "s2_b_demux",
+          "index": 2
+        },
+        {
+          "instance_id": "s3_b_demux",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Route B responses by extended manager ID."
+    },
+    {
+      "id": "subordinate_r_width",
+      "members": [
+        {
+          "instance_id": "s0_r_width",
+          "index": 0
+        },
+        {
+          "instance_id": "s1_r_width",
+          "index": 1
+        },
+        {
+          "instance_id": "s2_r_width",
+          "index": 2
+        },
+        {
+          "instance_id": "s3_r_width",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Place read assembly/conversion at the target boundary."
+    },
+    {
+      "id": "subordinate_r_demux",
+      "members": [
+        {
+          "instance_id": "s0_r_demux",
+          "index": 0
+        },
+        {
+          "instance_id": "s1_r_demux",
+          "index": 1
+        },
+        {
+          "instance_id": "s2_r_demux",
+          "index": 2
+        },
+        {
+          "instance_id": "s3_r_demux",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Route R responses by extended manager ID."
+    }
+  ],
+  "relations": [
+    {
+      "kind": "parallel_to",
+      "subject": "manager_0",
+      "object": "manager_1",
+      "reason": "Manager-side paths are repeated and independently indexed."
+    },
+    {
+      "kind": "parallel_to",
+      "subject": "manager_1",
+      "object": "manager_2",
+      "reason": "Manager-side paths are repeated and independently indexed."
+    },
+    {
+      "kind": "parallel_to",
+      "subject": "manager_2",
+      "object": "manager_3",
+      "reason": "Manager-side paths are repeated and independently indexed."
+    },
+    {
+      "kind": "parallel_to",
+      "subject": "subordinate_0",
+      "object": "subordinate_1",
+      "reason": "Target-side resources are repeated; independent targets may progress in parallel."
+    },
+    {
+      "kind": "parallel_to",
+      "subject": "subordinate_1",
+      "object": "subordinate_2",
+      "reason": "Target-side resources are repeated; independent targets may progress in parallel."
+    },
+    {
+      "kind": "parallel_to",
+      "subject": "subordinate_2",
+      "object": "subordinate_3",
+      "reason": "Target-side resources are repeated; independent targets may progress in parallel."
+    },
+    {
+      "kind": "separate_corridor",
+      "subject": "manager_aw_decode",
+      "object": "manager_ar_decode",
+      "reason": "AXI4 AW and AR are independent address channels."
+    },
+    {
+      "kind": "separate_corridor",
+      "subject": "manager_w_router",
+      "object": "subordinate_aw_arb",
+      "reason": "W data routing is distinct from AW arbitration; accepted AW-order token controls the W route."
+    },
+    {
+      "kind": "near",
+      "subject": "decerr_path",
+      "object": "manager_0",
+      "reason": "Unmapped request and response paths connect all manager rows to one DECERR responder."
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "aw_m0_targets",
+      "purpose": "Manager 0 decoded AW candidates to all target AW arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m0_aw_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_aw_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_aw_decode.s0",
+              "array_id": "manager_aw_decode",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s0_aw_arb.i_0",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_aw_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_aw_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_aw_decode.s1",
+              "array_id": "manager_aw_decode",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s1_aw_arb.i_0",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_aw_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_aw_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_aw_decode.s2",
+              "array_id": "manager_aw_decode",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s2_aw_arb.i_0",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_aw_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_aw_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_aw_decode.s3",
+              "array_id": "manager_aw_decode",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s3_aw_arb.i_0",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aw_m1_targets",
+      "purpose": "Manager 1 decoded AW candidates to all target AW arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m1_aw_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_aw_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_aw_decode.s0",
+              "array_id": "manager_aw_decode",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s0_aw_arb.i_1",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_aw_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_aw_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_aw_decode.s1",
+              "array_id": "manager_aw_decode",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s1_aw_arb.i_1",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_aw_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_aw_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_aw_decode.s2",
+              "array_id": "manager_aw_decode",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s2_aw_arb.i_1",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_aw_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_aw_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_aw_decode.s3",
+              "array_id": "manager_aw_decode",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s3_aw_arb.i_1",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aw_m2_targets",
+      "purpose": "Manager 2 decoded AW candidates to all target AW arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m2_aw_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_aw_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_aw_decode.s0",
+              "array_id": "manager_aw_decode",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s0_aw_arb.i_2",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_aw_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_aw_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_aw_decode.s1",
+              "array_id": "manager_aw_decode",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s1_aw_arb.i_2",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_aw_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_aw_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_aw_decode.s2",
+              "array_id": "manager_aw_decode",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s2_aw_arb.i_2",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_aw_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_aw_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_aw_decode.s3",
+              "array_id": "manager_aw_decode",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s3_aw_arb.i_2",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aw_m3_targets",
+      "purpose": "Manager 3 decoded AW candidates to all target AW arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m3_aw_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_aw_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_aw_decode.s0",
+              "array_id": "manager_aw_decode",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s0_aw_arb.i_3",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_aw_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_aw_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_aw_decode.s1",
+              "array_id": "manager_aw_decode",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s1_aw_arb.i_3",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_aw_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_aw_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_aw_decode.s2",
+              "array_id": "manager_aw_decode",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s2_aw_arb.i_3",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_aw_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_aw_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_aw_decode.s3",
+              "array_id": "manager_aw_decode",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s3_aw_arb.i_3",
+              "array_id": "subordinate_aw_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar_m0_targets",
+      "purpose": "Manager 0 decoded AR candidates to all target AR arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m0_ar_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_ar_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_ar_decode.s0",
+              "array_id": "manager_ar_decode",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s0_ar_arb.i_0",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_ar_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_ar_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_ar_decode.s1",
+              "array_id": "manager_ar_decode",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s1_ar_arb.i_0",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_ar_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_ar_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_ar_decode.s2",
+              "array_id": "manager_ar_decode",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s2_ar_arb.i_0",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_ar_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_ar_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_ar_decode.s3",
+              "array_id": "manager_ar_decode",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s3_ar_arb.i_0",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar_m1_targets",
+      "purpose": "Manager 1 decoded AR candidates to all target AR arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m1_ar_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_ar_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_ar_decode.s0",
+              "array_id": "manager_ar_decode",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s0_ar_arb.i_1",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_ar_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_ar_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_ar_decode.s1",
+              "array_id": "manager_ar_decode",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s1_ar_arb.i_1",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_ar_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_ar_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_ar_decode.s2",
+              "array_id": "manager_ar_decode",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s2_ar_arb.i_1",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_ar_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_ar_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_ar_decode.s3",
+              "array_id": "manager_ar_decode",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s3_ar_arb.i_1",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar_m2_targets",
+      "purpose": "Manager 2 decoded AR candidates to all target AR arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m2_ar_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_ar_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_ar_decode.s0",
+              "array_id": "manager_ar_decode",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s0_ar_arb.i_2",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_ar_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_ar_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_ar_decode.s1",
+              "array_id": "manager_ar_decode",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s1_ar_arb.i_2",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_ar_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_ar_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_ar_decode.s2",
+              "array_id": "manager_ar_decode",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s2_ar_arb.i_2",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_ar_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_ar_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_ar_decode.s3",
+              "array_id": "manager_ar_decode",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s3_ar_arb.i_2",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar_m3_targets",
+      "purpose": "Manager 3 decoded AR candidates to all target AR arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m3_ar_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_ar_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_ar_decode.s0",
+              "array_id": "manager_ar_decode",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s0_ar_arb.i_3",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_ar_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_ar_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_ar_decode.s1",
+              "array_id": "manager_ar_decode",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s1_ar_arb.i_3",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_ar_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_ar_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_ar_decode.s2",
+              "array_id": "manager_ar_decode",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s2_ar_arb.i_3",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_ar_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_ar_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_ar_decode.s3",
+              "array_id": "manager_ar_decode",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s3_ar_arb.i_3",
+              "array_id": "subordinate_ar_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_m0_targets",
+      "purpose": "Manager 0 ordered W stream candidates to all target W arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m0_w_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_w_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_w_router.s0",
+              "array_id": "manager_w_router",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s0_w_arb.i_0",
+              "array_id": "subordinate_w_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_w_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_w_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_w_router.s1",
+              "array_id": "manager_w_router",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s1_w_arb.i_0",
+              "array_id": "subordinate_w_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_w_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_w_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_w_router.s2",
+              "array_id": "manager_w_router",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s2_w_arb.i_0",
+              "array_id": "subordinate_w_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m0_w_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_w_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m0_w_router.s3",
+              "array_id": "manager_w_router",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "s3_w_arb.i_0",
+              "array_id": "subordinate_w_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_m1_targets",
+      "purpose": "Manager 1 ordered W stream candidates to all target W arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m1_w_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_w_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_w_router.s0",
+              "array_id": "manager_w_router",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s0_w_arb.i_1",
+              "array_id": "subordinate_w_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_w_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_w_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_w_router.s1",
+              "array_id": "manager_w_router",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s1_w_arb.i_1",
+              "array_id": "subordinate_w_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_w_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_w_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_w_router.s2",
+              "array_id": "manager_w_router",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s2_w_arb.i_1",
+              "array_id": "subordinate_w_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m1_w_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_w_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m1_w_router.s3",
+              "array_id": "manager_w_router",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "s3_w_arb.i_1",
+              "array_id": "subordinate_w_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_m2_targets",
+      "purpose": "Manager 2 ordered W stream candidates to all target W arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m2_w_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_w_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_w_router.s0",
+              "array_id": "manager_w_router",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s0_w_arb.i_2",
+              "array_id": "subordinate_w_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_w_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_w_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_w_router.s1",
+              "array_id": "manager_w_router",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s1_w_arb.i_2",
+              "array_id": "subordinate_w_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_w_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_w_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_w_router.s2",
+              "array_id": "manager_w_router",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s2_w_arb.i_2",
+              "array_id": "subordinate_w_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m2_w_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_w_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m2_w_router.s3",
+              "array_id": "manager_w_router",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "s3_w_arb.i_2",
+              "array_id": "subordinate_w_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_m3_targets",
+      "purpose": "Manager 3 ordered W stream candidates to all target W arbiters",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "m3_w_to_s0",
+          "index": 0,
+          "member_index_endpoint": "s0_w_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_w_router.s0",
+              "array_id": "manager_w_router",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s0_w_arb.i_3",
+              "array_id": "subordinate_w_arb",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_w_to_s1",
+          "index": 1,
+          "member_index_endpoint": "s1_w_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_w_router.s1",
+              "array_id": "manager_w_router",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s1_w_arb.i_3",
+              "array_id": "subordinate_w_arb",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_w_to_s2",
+          "index": 2,
+          "member_index_endpoint": "s2_w_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_w_router.s2",
+              "array_id": "manager_w_router",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s2_w_arb.i_3",
+              "array_id": "subordinate_w_arb",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "m3_w_to_s3",
+          "index": 3,
+          "member_index_endpoint": "s3_w_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "m3_w_router.s3",
+              "array_id": "manager_w_router",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "s3_w_arb.i_3",
+              "array_id": "subordinate_w_arb",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b_s0_managers",
+      "purpose": "Target 0 B response ID routes to manager response merges",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "s0_b_to_m0",
+          "index": 0,
+          "member_index_endpoint": "m0_b_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s0_b_demux.m0",
+              "array_id": "subordinate_b_demux",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "m0_b_arb.i_0",
+              "array_id": "manager_b_merge",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "s0_b_to_m1",
+          "index": 1,
+          "member_index_endpoint": "m1_b_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s0_b_demux.m1",
+              "array_id": "subordinate_b_demux",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "m1_b_arb.i_0",
+              "array_id": "manager_b_merge",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "s0_b_to_m2",
+          "index": 2,
+          "member_index_endpoint": "m2_b_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s0_b_demux.m2",
+              "array_id": "subordinate_b_demux",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "m2_b_arb.i_0",
+              "array_id": "manager_b_merge",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "s0_b_to_m3",
+          "index": 3,
+          "member_index_endpoint": "m3_b_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s0_b_demux.m3",
+              "array_id": "subordinate_b_demux",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "m3_b_arb.i_0",
+              "array_id": "manager_b_merge",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b_s1_managers",
+      "purpose": "Target 1 B response ID routes to manager response merges",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "s1_b_to_m0",
+          "index": 0,
+          "member_index_endpoint": "m0_b_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s1_b_demux.m0",
+              "array_id": "subordinate_b_demux",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "m0_b_arb.i_1",
+              "array_id": "manager_b_merge",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "s1_b_to_m1",
+          "index": 1,
+          "member_index_endpoint": "m1_b_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s1_b_demux.m1",
+              "array_id": "subordinate_b_demux",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "m1_b_arb.i_1",
+              "array_id": "manager_b_merge",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "s1_b_to_m2",
+          "index": 2,
+          "member_index_endpoint": "m2_b_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s1_b_demux.m2",
+              "array_id": "subordinate_b_demux",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "m2_b_arb.i_1",
+              "array_id": "manager_b_merge",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "s1_b_to_m3",
+          "index": 3,
+          "member_index_endpoint": "m3_b_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s1_b_demux.m3",
+              "array_id": "subordinate_b_demux",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "m3_b_arb.i_1",
+              "array_id": "manager_b_merge",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b_s2_managers",
+      "purpose": "Target 2 B response ID routes to manager response merges",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "s2_b_to_m0",
+          "index": 0,
+          "member_index_endpoint": "m0_b_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s2_b_demux.m0",
+              "array_id": "subordinate_b_demux",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "m0_b_arb.i_2",
+              "array_id": "manager_b_merge",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "s2_b_to_m1",
+          "index": 1,
+          "member_index_endpoint": "m1_b_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s2_b_demux.m1",
+              "array_id": "subordinate_b_demux",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "m1_b_arb.i_2",
+              "array_id": "manager_b_merge",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "s2_b_to_m2",
+          "index": 2,
+          "member_index_endpoint": "m2_b_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s2_b_demux.m2",
+              "array_id": "subordinate_b_demux",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "m2_b_arb.i_2",
+              "array_id": "manager_b_merge",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "s2_b_to_m3",
+          "index": 3,
+          "member_index_endpoint": "m3_b_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s2_b_demux.m3",
+              "array_id": "subordinate_b_demux",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "m3_b_arb.i_2",
+              "array_id": "manager_b_merge",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b_s3_managers",
+      "purpose": "Target 3 B response ID routes to manager response merges",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "s3_b_to_m0",
+          "index": 0,
+          "member_index_endpoint": "m0_b_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s3_b_demux.m0",
+              "array_id": "subordinate_b_demux",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "m0_b_arb.i_3",
+              "array_id": "manager_b_merge",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "s3_b_to_m1",
+          "index": 1,
+          "member_index_endpoint": "m1_b_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s3_b_demux.m1",
+              "array_id": "subordinate_b_demux",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "m1_b_arb.i_3",
+              "array_id": "manager_b_merge",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "s3_b_to_m2",
+          "index": 2,
+          "member_index_endpoint": "m2_b_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s3_b_demux.m2",
+              "array_id": "subordinate_b_demux",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "m2_b_arb.i_3",
+              "array_id": "manager_b_merge",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "s3_b_to_m3",
+          "index": 3,
+          "member_index_endpoint": "m3_b_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s3_b_demux.m3",
+              "array_id": "subordinate_b_demux",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "m3_b_arb.i_3",
+              "array_id": "manager_b_merge",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r_s0_managers",
+      "purpose": "Target 0 R response ID routes to manager response merges",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "s0_r_to_m0",
+          "index": 0,
+          "member_index_endpoint": "m0_r_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s0_r_demux.m0",
+              "array_id": "subordinate_r_demux",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "m0_r_arb.i_0",
+              "array_id": "manager_r_merge",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "s0_r_to_m1",
+          "index": 1,
+          "member_index_endpoint": "m1_r_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s0_r_demux.m1",
+              "array_id": "subordinate_r_demux",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "m1_r_arb.i_0",
+              "array_id": "manager_r_merge",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "s0_r_to_m2",
+          "index": 2,
+          "member_index_endpoint": "m2_r_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s0_r_demux.m2",
+              "array_id": "subordinate_r_demux",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "m2_r_arb.i_0",
+              "array_id": "manager_r_merge",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "s0_r_to_m3",
+          "index": 3,
+          "member_index_endpoint": "m3_r_arb.i_0",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s0_r_demux.m3",
+              "array_id": "subordinate_r_demux",
+              "array_index": 0,
+              "mapping_note": "Source-side array index 0."
+            },
+            {
+              "endpoint": "m3_r_arb.i_0",
+              "array_id": "manager_r_merge",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r_s1_managers",
+      "purpose": "Target 1 R response ID routes to manager response merges",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "s1_r_to_m0",
+          "index": 0,
+          "member_index_endpoint": "m0_r_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s1_r_demux.m0",
+              "array_id": "subordinate_r_demux",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "m0_r_arb.i_1",
+              "array_id": "manager_r_merge",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "s1_r_to_m1",
+          "index": 1,
+          "member_index_endpoint": "m1_r_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s1_r_demux.m1",
+              "array_id": "subordinate_r_demux",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "m1_r_arb.i_1",
+              "array_id": "manager_r_merge",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "s1_r_to_m2",
+          "index": 2,
+          "member_index_endpoint": "m2_r_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s1_r_demux.m2",
+              "array_id": "subordinate_r_demux",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "m2_r_arb.i_1",
+              "array_id": "manager_r_merge",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "s1_r_to_m3",
+          "index": 3,
+          "member_index_endpoint": "m3_r_arb.i_1",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s1_r_demux.m3",
+              "array_id": "subordinate_r_demux",
+              "array_index": 1,
+              "mapping_note": "Source-side array index 1."
+            },
+            {
+              "endpoint": "m3_r_arb.i_1",
+              "array_id": "manager_r_merge",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r_s2_managers",
+      "purpose": "Target 2 R response ID routes to manager response merges",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "s2_r_to_m0",
+          "index": 0,
+          "member_index_endpoint": "m0_r_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s2_r_demux.m0",
+              "array_id": "subordinate_r_demux",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "m0_r_arb.i_2",
+              "array_id": "manager_r_merge",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "s2_r_to_m1",
+          "index": 1,
+          "member_index_endpoint": "m1_r_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s2_r_demux.m1",
+              "array_id": "subordinate_r_demux",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "m1_r_arb.i_2",
+              "array_id": "manager_r_merge",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "s2_r_to_m2",
+          "index": 2,
+          "member_index_endpoint": "m2_r_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s2_r_demux.m2",
+              "array_id": "subordinate_r_demux",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "m2_r_arb.i_2",
+              "array_id": "manager_r_merge",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "s2_r_to_m3",
+          "index": 3,
+          "member_index_endpoint": "m3_r_arb.i_2",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s2_r_demux.m3",
+              "array_id": "subordinate_r_demux",
+              "array_index": 2,
+              "mapping_note": "Source-side array index 2."
+            },
+            {
+              "endpoint": "m3_r_arb.i_2",
+              "array_id": "manager_r_merge",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r_s3_managers",
+      "purpose": "Target 3 R response ID routes to manager response merges",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "s3_r_to_m0",
+          "index": 0,
+          "member_index_endpoint": "m0_r_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s3_r_demux.m0",
+              "array_id": "subordinate_r_demux",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "m0_r_arb.i_3",
+              "array_id": "manager_r_merge",
+              "array_index": 0,
+              "mapping_note": "Sink-side array index 0."
+            }
+          ]
+        },
+        {
+          "net_id": "s3_r_to_m1",
+          "index": 1,
+          "member_index_endpoint": "m1_r_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s3_r_demux.m1",
+              "array_id": "subordinate_r_demux",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "m1_r_arb.i_3",
+              "array_id": "manager_r_merge",
+              "array_index": 1,
+              "mapping_note": "Sink-side array index 1."
+            }
+          ]
+        },
+        {
+          "net_id": "s3_r_to_m2",
+          "index": 2,
+          "member_index_endpoint": "m2_r_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s3_r_demux.m2",
+              "array_id": "subordinate_r_demux",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "m2_r_arb.i_3",
+              "array_id": "manager_r_merge",
+              "array_index": 2,
+              "mapping_note": "Sink-side array index 2."
+            }
+          ]
+        },
+        {
+          "net_id": "s3_r_to_m3",
+          "index": 3,
+          "member_index_endpoint": "m3_r_arb.i_3",
+          "endpoint_array_index_map": [
+            {
+              "endpoint": "s3_r_demux.m3",
+              "array_id": "subordinate_r_demux",
+              "array_index": 3,
+              "mapping_note": "Source-side array index 3."
+            },
+            {
+              "endpoint": "m3_r_arb.i_3",
+              "array_id": "manager_r_merge",
+              "array_index": 3,
+              "mapping_note": "Sink-side array index 3."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "singleton_nets": [
+    "m0_aw_in",
+    "m0_aw_q",
+    "m0_w_in",
+    "m0_w_q",
+    "m0_ar_in",
+    "m0_ar_q",
+    "m0_route_tag",
+    "m0_route_head",
+    "m1_aw_in",
+    "m1_aw_q",
+    "m1_w_in",
+    "m1_w_q",
+    "m1_ar_in",
+    "m1_ar_q",
+    "m1_route_tag",
+    "m1_route_head",
+    "m2_aw_in",
+    "m2_aw_q",
+    "m2_w_in",
+    "m2_w_q",
+    "m2_ar_in",
+    "m2_ar_q",
+    "m2_route_tag",
+    "m2_route_head",
+    "m3_aw_in",
+    "m3_aw_q",
+    "m3_w_in",
+    "m3_w_q",
+    "m3_ar_in",
+    "m3_ar_q",
+    "m3_route_tag",
+    "m3_route_head",
+    "s0_aw_out",
+    "s0_ar_out",
+    "s0_w_adapter_in",
+    "s0_w_out",
+    "s0_b_in",
+    "s0_r_in",
+    "s0_r_adapter_out",
+    "s1_aw_out",
+    "s1_ar_out",
+    "s1_w_adapter_in",
+    "s1_w_out",
+    "s1_b_in",
+    "s1_r_in",
+    "s1_r_adapter_out",
+    "s2_aw_out",
+    "s2_ar_out",
+    "s2_w_adapter_in",
+    "s2_w_out",
+    "s2_b_in",
+    "s2_r_in",
+    "s2_r_adapter_out",
+    "s3_aw_out",
+    "s3_ar_out",
+    "s3_w_adapter_in",
+    "s3_w_out",
+    "s3_b_in",
+    "s3_r_in",
+    "s3_r_adapter_out",
+    "error_aw_in",
+    "error_ar_in",
+    "error_w_in",
+    "error_b_out",
+    "error_r_out",
+    "m0_aw_to_error",
+    "m0_ar_to_error",
+    "m0_w_to_error",
+    "m1_aw_to_error",
+    "m1_ar_to_error",
+    "m1_w_to_error",
+    "m2_aw_to_error",
+    "m2_ar_to_error",
+    "m2_w_to_error",
+    "m3_aw_to_error",
+    "m3_ar_to_error",
+    "m3_w_to_error",
+    "m0_b_merge",
+    "m0_b_out",
+    "m0_r_merge",
+    "m0_r_out",
+    "m1_b_merge",
+    "m1_b_out",
+    "m1_r_merge",
+    "m1_r_out",
+    "m2_b_merge",
+    "m2_b_out",
+    "m2_r_merge",
+    "m2_r_out",
+    "m3_b_merge",
+    "m3_b_out",
+    "m3_r_merge",
+    "m3_r_out",
+    "error_b_to_m0",
+    "error_r_to_m0",
+    "error_b_to_m1",
+    "error_r_to_m1",
+    "error_b_to_m2",
+    "error_r_to_m2",
+    "error_b_to_m3",
+    "error_r_to_m3"
+  ],
+  "hidden_semantic_nets": [],
+  "route_zones": [
+    {
+      "interface_id": "aw_m0_targets",
+      "between": [
+        "manager_aw_decode",
+        "subordinate_aw_arb"
+      ],
+      "intent": "Manager 0 decoded AW candidates to all target AW arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "aw_m1_targets",
+      "between": [
+        "manager_aw_decode",
+        "subordinate_aw_arb"
+      ],
+      "intent": "Manager 1 decoded AW candidates to all target AW arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "aw_m2_targets",
+      "between": [
+        "manager_aw_decode",
+        "subordinate_aw_arb"
+      ],
+      "intent": "Manager 2 decoded AW candidates to all target AW arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "aw_m3_targets",
+      "between": [
+        "manager_aw_decode",
+        "subordinate_aw_arb"
+      ],
+      "intent": "Manager 3 decoded AW candidates to all target AW arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "ar_m0_targets",
+      "between": [
+        "manager_ar_decode",
+        "subordinate_ar_arb"
+      ],
+      "intent": "Manager 0 decoded AR candidates to all target AR arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "ar_m1_targets",
+      "between": [
+        "manager_ar_decode",
+        "subordinate_ar_arb"
+      ],
+      "intent": "Manager 1 decoded AR candidates to all target AR arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "ar_m2_targets",
+      "between": [
+        "manager_ar_decode",
+        "subordinate_ar_arb"
+      ],
+      "intent": "Manager 2 decoded AR candidates to all target AR arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "ar_m3_targets",
+      "between": [
+        "manager_ar_decode",
+        "subordinate_ar_arb"
+      ],
+      "intent": "Manager 3 decoded AR candidates to all target AR arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "w_m0_targets",
+      "between": [
+        "manager_w_router",
+        "subordinate_w_arb"
+      ],
+      "intent": "Manager 0 ordered W stream candidates to all target W arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "w_m1_targets",
+      "between": [
+        "manager_w_router",
+        "subordinate_w_arb"
+      ],
+      "intent": "Manager 1 ordered W stream candidates to all target W arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "w_m2_targets",
+      "between": [
+        "manager_w_router",
+        "subordinate_w_arb"
+      ],
+      "intent": "Manager 2 ordered W stream candidates to all target W arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "w_m3_targets",
+      "between": [
+        "manager_w_router",
+        "subordinate_w_arb"
+      ],
+      "intent": "Manager 3 ordered W stream candidates to all target W arbiters; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "b_s0_managers",
+      "between": [
+        "subordinate_b_demux",
+        "manager_b_merge"
+      ],
+      "intent": "Target 0 B response ID routes to manager response merges; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "b_s1_managers",
+      "between": [
+        "subordinate_b_demux",
+        "manager_b_merge"
+      ],
+      "intent": "Target 1 B response ID routes to manager response merges; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "b_s2_managers",
+      "between": [
+        "subordinate_b_demux",
+        "manager_b_merge"
+      ],
+      "intent": "Target 2 B response ID routes to manager response merges; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "b_s3_managers",
+      "between": [
+        "subordinate_b_demux",
+        "manager_b_merge"
+      ],
+      "intent": "Target 3 B response ID routes to manager response merges; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "r_s0_managers",
+      "between": [
+        "subordinate_r_demux",
+        "manager_r_merge"
+      ],
+      "intent": "Target 0 R response ID routes to manager response merges; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "r_s1_managers",
+      "between": [
+        "subordinate_r_demux",
+        "manager_r_merge"
+      ],
+      "intent": "Target 1 R response ID routes to manager response merges; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "r_s2_managers",
+      "between": [
+        "subordinate_r_demux",
+        "manager_r_merge"
+      ],
+      "intent": "Target 2 R response ID routes to manager response merges; keep channel identity, width, and both endpoint-array indexes distinct."
+    },
+    {
+      "interface_id": "r_s3_managers",
+      "between": [
+        "subordinate_r_demux",
+        "manager_r_merge"
+      ],
+      "intent": "Target 3 R response ID routes to manager response merges; keep channel identity, width, and both endpoint-array indexes distinct."
+    }
+  ]
+}

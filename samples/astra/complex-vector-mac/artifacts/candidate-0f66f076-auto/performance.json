@@ -1,0 +1,1383 @@
+{
+  "schema_version": "0.1",
+  "circuit_hash": "a4443b2bd7cf829560026d65842ccd1eeb5774fffdf005723c3e4d2d939b236e",
+  "source": "Synthetic evaluation fixture; assumptions and non-golden status in spec.md",
+  "assumptions": [
+    "8 signed 16-bit lanes; common core clock; one shared weight register broadcasts to all lanes.",
+    "Each lane selects one of two local 16-bit operand SRAM outputs.",
+    "Each lane has a 2-stage pipelined signed multiplier, product register, and 40-bit feedback accumulator.",
+    "The reduction tree consumes the 8 accumulator values and produces a 43-bit sum.",
+    "Scale/round/saturate is represented as one abstract compute resource; result FIFO is 16 x 16.",
+    "Control nets are retained in Circuit IR but hidden in the standard datapath view.",
+    "No cycle-accurate valid/ready protocol is claimed; scheduler controls are structural stress inputs only."
+  ],
+  "modules": [
+    {
+      "id": "vmac8",
+      "nets": [
+        {
+          "id": "act0",
+          "source": "act0.q",
+          "sinks": [
+            "opmux0.a"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "resid0",
+          "source": "resid0.q",
+          "sinks": [
+            "opmux0.b"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "operand0",
+          "source": "opmux0.q",
+          "sinks": [
+            "mul0.operand"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product0",
+          "source": "mul0.q",
+          "sinks": [
+            "prod0.d"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product_q0",
+          "source": "prod0.q",
+          "sinks": [
+            "accadd0.product"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_next0",
+          "source": "accadd0.q",
+          "sinks": [
+            "acc0.d"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_feedback0",
+          "source": "acc0.q",
+          "sinks": [
+            "accadd0.feedback",
+            "reduce_l0_0.a"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "act1",
+          "source": "act1.q",
+          "sinks": [
+            "opmux1.a"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "resid1",
+          "source": "resid1.q",
+          "sinks": [
+            "opmux1.b"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "operand1",
+          "source": "opmux1.q",
+          "sinks": [
+            "mul1.operand"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product1",
+          "source": "mul1.q",
+          "sinks": [
+            "prod1.d"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product_q1",
+          "source": "prod1.q",
+          "sinks": [
+            "accadd1.product"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_next1",
+          "source": "accadd1.q",
+          "sinks": [
+            "acc1.d"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_feedback1",
+          "source": "acc1.q",
+          "sinks": [
+            "accadd1.feedback",
+            "reduce_l0_0.b"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "act2",
+          "source": "act2.q",
+          "sinks": [
+            "opmux2.a"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "resid2",
+          "source": "resid2.q",
+          "sinks": [
+            "opmux2.b"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "operand2",
+          "source": "opmux2.q",
+          "sinks": [
+            "mul2.operand"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product2",
+          "source": "mul2.q",
+          "sinks": [
+            "prod2.d"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product_q2",
+          "source": "prod2.q",
+          "sinks": [
+            "accadd2.product"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_next2",
+          "source": "accadd2.q",
+          "sinks": [
+            "acc2.d"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_feedback2",
+          "source": "acc2.q",
+          "sinks": [
+            "accadd2.feedback",
+            "reduce_l0_1.a"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "act3",
+          "source": "act3.q",
+          "sinks": [
+            "opmux3.a"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "resid3",
+          "source": "resid3.q",
+          "sinks": [
+            "opmux3.b"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "operand3",
+          "source": "opmux3.q",
+          "sinks": [
+            "mul3.operand"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product3",
+          "source": "mul3.q",
+          "sinks": [
+            "prod3.d"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product_q3",
+          "source": "prod3.q",
+          "sinks": [
+            "accadd3.product"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_next3",
+          "source": "accadd3.q",
+          "sinks": [
+            "acc3.d"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_feedback3",
+          "source": "acc3.q",
+          "sinks": [
+            "accadd3.feedback",
+            "reduce_l0_1.b"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "act4",
+          "source": "act4.q",
+          "sinks": [
+            "opmux4.a"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "resid4",
+          "source": "resid4.q",
+          "sinks": [
+            "opmux4.b"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "operand4",
+          "source": "opmux4.q",
+          "sinks": [
+            "mul4.operand"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product4",
+          "source": "mul4.q",
+          "sinks": [
+            "prod4.d"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product_q4",
+          "source": "prod4.q",
+          "sinks": [
+            "accadd4.product"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_next4",
+          "source": "accadd4.q",
+          "sinks": [
+            "acc4.d"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_feedback4",
+          "source": "acc4.q",
+          "sinks": [
+            "accadd4.feedback",
+            "reduce_l0_2.a"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "act5",
+          "source": "act5.q",
+          "sinks": [
+            "opmux5.a"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "resid5",
+          "source": "resid5.q",
+          "sinks": [
+            "opmux5.b"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "operand5",
+          "source": "opmux5.q",
+          "sinks": [
+            "mul5.operand"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product5",
+          "source": "mul5.q",
+          "sinks": [
+            "prod5.d"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product_q5",
+          "source": "prod5.q",
+          "sinks": [
+            "accadd5.product"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_next5",
+          "source": "accadd5.q",
+          "sinks": [
+            "acc5.d"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_feedback5",
+          "source": "acc5.q",
+          "sinks": [
+            "accadd5.feedback",
+            "reduce_l0_2.b"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "act6",
+          "source": "act6.q",
+          "sinks": [
+            "opmux6.a"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "resid6",
+          "source": "resid6.q",
+          "sinks": [
+            "opmux6.b"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "operand6",
+          "source": "opmux6.q",
+          "sinks": [
+            "mul6.operand"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product6",
+          "source": "mul6.q",
+          "sinks": [
+            "prod6.d"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product_q6",
+          "source": "prod6.q",
+          "sinks": [
+            "accadd6.product"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_next6",
+          "source": "accadd6.q",
+          "sinks": [
+            "acc6.d"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_feedback6",
+          "source": "acc6.q",
+          "sinks": [
+            "accadd6.feedback",
+            "reduce_l0_3.a"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "act7",
+          "source": "act7.q",
+          "sinks": [
+            "opmux7.a"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "resid7",
+          "source": "resid7.q",
+          "sinks": [
+            "opmux7.b"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "operand7",
+          "source": "opmux7.q",
+          "sinks": [
+            "mul7.operand"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product7",
+          "source": "mul7.q",
+          "sinks": [
+            "prod7.d"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "product_q7",
+          "source": "prod7.q",
+          "sinks": [
+            "accadd7.product"
+          ],
+          "payload_bits": 32,
+          "physical_bits": 32,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_next7",
+          "source": "accadd7.q",
+          "sinks": [
+            "acc7.d"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "acc_feedback7",
+          "source": "acc7.q",
+          "sinks": [
+            "accadd7.feedback",
+            "reduce_l0_3.b"
+          ],
+          "payload_bits": 40,
+          "physical_bits": 40,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "weight_broadcast",
+          "source": "coeff.q",
+          "sinks": [
+            "mul0.weight",
+            "mul1.weight",
+            "mul2.weight",
+            "mul3.weight",
+            "mul4.weight",
+            "mul5.weight",
+            "mul6.weight",
+            "mul7.weight"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "partial_l0_0",
+          "source": "reduce_l0_0.q",
+          "sinks": [
+            "reduce_l1_0.a"
+          ],
+          "payload_bits": 41,
+          "physical_bits": 41,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "partial_l0_1",
+          "source": "reduce_l0_1.q",
+          "sinks": [
+            "reduce_l1_0.b"
+          ],
+          "payload_bits": 41,
+          "physical_bits": 41,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "partial_l0_2",
+          "source": "reduce_l0_2.q",
+          "sinks": [
+            "reduce_l1_1.a"
+          ],
+          "payload_bits": 41,
+          "physical_bits": 41,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "partial_l0_3",
+          "source": "reduce_l0_3.q",
+          "sinks": [
+            "reduce_l1_1.b"
+          ],
+          "payload_bits": 41,
+          "physical_bits": 41,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "partial_l1_0",
+          "source": "reduce_l1_0.q",
+          "sinks": [
+            "reduce_l2.a"
+          ],
+          "payload_bits": 42,
+          "physical_bits": 42,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "partial_l1_1",
+          "source": "reduce_l1_1.q",
+          "sinks": [
+            "reduce_l2.b"
+          ],
+          "payload_bits": 42,
+          "physical_bits": 42,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "weight_input",
+          "source": "@.weight_in",
+          "sinks": [
+            "coeff.d"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "reduced_sum",
+          "source": "reduce_l2.q",
+          "sinks": [
+            "quant.x"
+          ],
+          "payload_bits": 43,
+          "physical_bits": 43,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "quantized",
+          "source": "quant.q",
+          "sinks": [
+            "outq.d"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        },
+        {
+          "id": "result_output",
+          "source": "outq.q",
+          "sinks": [
+            "@.result_out"
+          ],
+          "payload_bits": 16,
+          "physical_bits": 16,
+          "frequency_mhz": null,
+          "transfers_per_cycle": null,
+          "parallel_channels": null,
+          "efficiency": null,
+          "peak_GBps": null,
+          "effective_GBps": null,
+          "latency_cycles": null,
+          "shortage": null,
+          "required_GBps": null,
+          "margin_GBps": null,
+          "latency_ns": null
+        }
+      ]
+    }
+  ],
+  "merges": [],
+  "round_trips": [],
+  "physical": null,
+  "warnings": [],
+  "logical_hashes": {
+    "vmac8": "83c9908978de00fd1686f1e269ae4d9019de6f853d7157fb3959bd79113d6167"
+  }
+}

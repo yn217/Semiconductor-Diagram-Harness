@@ -1,0 +1,115 @@
+{
+  "scope": "NOC5",
+  "groups": [
+    {
+      "id": "fabric",
+      "parent_module_id": "NOC5",
+      "label": "Switch fabric",
+      "member_ids": [
+        "x",
+        "sa"
+      ],
+      "reason": "Switch fabric"
+    }
+  ],
+  "children": [
+    [
+      "iN",
+      "Ingress"
+    ],
+    [
+      "oN",
+      "Egress"
+    ],
+    [
+      "iS",
+      "Ingress"
+    ],
+    [
+      "oS",
+      "Egress"
+    ],
+    [
+      "iW",
+      "Ingress"
+    ],
+    [
+      "oW",
+      "Egress"
+    ],
+    [
+      "iE",
+      "Ingress"
+    ],
+    [
+      "oE",
+      "Egress"
+    ],
+    [
+      "iL",
+      "Ingress"
+    ],
+    [
+      "oL",
+      "Egress"
+    ]
+  ],
+  "hiddenControl": [
+    "requestN",
+    "acceptN",
+    "permitN",
+    "grantN",
+    "backN",
+    "creditN",
+    "requestS",
+    "acceptS",
+    "permitS",
+    "grantS",
+    "backS",
+    "creditS",
+    "requestW",
+    "acceptW",
+    "permitW",
+    "grantW",
+    "backW",
+    "creditW",
+    "requestE",
+    "acceptE",
+    "permitE",
+    "grantE",
+    "backE",
+    "creditE",
+    "requestL",
+    "acceptL",
+    "permitL",
+    "grantL",
+    "backL",
+    "creditL",
+    "select"
+  ],
+  "fixedReference": {
+    "clockMHz": 1000,
+    "baseView": "datapath"
+  },
+  "directions": {
+    "N": "north",
+    "S": "south",
+    "W": "west",
+    "E": "east",
+    "L": "core side"
+  },
+  "proximity": [
+    "x",
+    "sa"
+  ],
+  "channels": [
+    "rx",
+    "tx"
+  ],
+  "states": [
+    "transfer",
+    "hold",
+    "backpressure",
+    "inactive"
+  ]
+}

@@ -1,0 +1,7806 @@
+{
+  "schema_version": "0.1",
+  "revision": "noc5v2-1",
+  "source": "Research-based Claude fixture; see examples/noc5-v2/understanding.md (Dally/Towles-style VC router, Peh-Dally speculative router model, Garnet/gem5 doc)",
+  "assumptions": [
+    "5 ports N/E/S/W/L, 2 VCs per port, 4-flit buffer per VC, 64-bit flits with header fields: type (2 b), VC (1 b), destination x,y (assumed 4 b each).",
+    "Deterministic XY routing; router coordinate arrives on port coord_in as an 8-bit strap (x,y). No lookahead routing.",
+    "Input-first separable VC allocator and switch allocator, non-speculative. Pipeline BW/RC, VA, SA, ST, LT (stage tags are in instance detail and groups); VA is head-flit only, SA per flit.",
+    "Credit flow control: one credit (2 b, one-hot VC) per flit leaving an input buffer; output unit counters start at 4 per VC.",
+    "Packet-level VC hold: VC state keeps output port and output VC until the tail flit leaves; VA stage 2 offers only free output VCs.",
+    "Control nets (requests, grants, selects, credits, state) exist with widths and are hidden in drawings. Clock and reset are omitted. Output VC is stamped into the flit VC field at the input unit.",
+    "Not shown: speculative switch allocation, bypass, injection/ejection logic beyond the local port, SA lock to keep the crossbar for a whole packet (SA is per-flit)."
+  ],
+  "top_module_id": "NOC5",
+  "modules": [
+    {
+      "id": "NOC5",
+      "name": "5-port VC mesh router (2 VCs, credit flow control)",
+      "ports": [
+        {
+          "id": "coord_in",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 8
+        },
+        {
+          "id": "rxN",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txN",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "cinN",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "coutN",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rxE",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txE",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "cinE",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "coutE",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rxS",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txS",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "cinS",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "coutS",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rxW",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txW",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "cinW",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "coutW",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rxL",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "txL",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "cinL",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "coutL",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "instances": [
+        {
+          "id": "coord",
+          "type": "register",
+          "label": "Router coordinate",
+          "detail": "static (x,y) strap from config; feeds every RC unit",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 8
+            }
+          ]
+        },
+        {
+          "id": "va",
+          "type": "module",
+          "label": "VC allocator",
+          "detail": "[VA] separable input-first; allocates an output VC per packet (head flit)",
+          "ports": [
+            {
+              "id": "rq0_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq0_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt0_0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt0_1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "free0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "rq1_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq1_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt1_0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt1_1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "free1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "rq2_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq2_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt2_0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt2_1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "free2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc2",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "rq3_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq3_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt3_0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt3_1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "free3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc3",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "rq4_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq4_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt4_0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt4_1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "free4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc4",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ],
+          "module_ref": "VcAlloc"
+        },
+        {
+          "id": "sa",
+          "type": "module",
+          "label": "Switch allocator",
+          "detail": "[SA] separable input-first; per-flit grants, needs credit",
+          "ports": [
+            {
+              "id": "rq0_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq0_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gv0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "rq1_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq1_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gv1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "rq2_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq2_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt2",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel2",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gv2",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "rq3_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq3_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt3",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel3",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gv3",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "rq4_0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq4_1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt4",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel4",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gv4",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ],
+          "module_ref": "SwAlloc"
+        },
+        {
+          "id": "xbar",
+          "type": "switch",
+          "label": "Crossbar 5x5",
+          "detail": "[ST] 5 inputs x 5 outputs, one input per port; select from SA",
+          "ports": [
+            {
+              "id": "in0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "in1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "in2",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "in3",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "in4",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "s0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "s1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "s2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "s3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "s4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "out0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "out1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "out2",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "out3",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "out4",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        },
+        {
+          "id": "iuN",
+          "type": "module",
+          "label": "N input unit",
+          "detail": "2 VC x 4 flits; stages BW, RC (VA/SA requests)",
+          "ports": [
+            {
+              "id": "rx",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "coord",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "va_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_gnt0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "va_gnt1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "sa_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_gnt",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xin",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "credit_out",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ],
+          "module_ref": "InputUnit"
+        },
+        {
+          "id": "ouN",
+          "type": "module",
+          "label": "N output unit",
+          "detail": "output VC state, credit counters, LT register",
+          "ports": [
+            {
+              "id": "flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "grant",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "credit_in",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "vc_free",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cred_ok",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "tx",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ],
+          "module_ref": "OutputUnit"
+        },
+        {
+          "id": "iuE",
+          "type": "module",
+          "label": "E input unit",
+          "detail": "2 VC x 4 flits; stages BW, RC (VA/SA requests)",
+          "ports": [
+            {
+              "id": "rx",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "coord",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "va_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_gnt0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "va_gnt1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "sa_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_gnt",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xin",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "credit_out",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ],
+          "module_ref": "InputUnit"
+        },
+        {
+          "id": "ouE",
+          "type": "module",
+          "label": "E output unit",
+          "detail": "output VC state, credit counters, LT register",
+          "ports": [
+            {
+              "id": "flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "grant",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "credit_in",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "vc_free",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cred_ok",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "tx",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ],
+          "module_ref": "OutputUnit"
+        },
+        {
+          "id": "iuS",
+          "type": "module",
+          "label": "S input unit",
+          "detail": "2 VC x 4 flits; stages BW, RC (VA/SA requests)",
+          "ports": [
+            {
+              "id": "rx",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "coord",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "va_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_gnt0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "va_gnt1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "sa_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_gnt",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xin",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "credit_out",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ],
+          "module_ref": "InputUnit"
+        },
+        {
+          "id": "ouS",
+          "type": "module",
+          "label": "S output unit",
+          "detail": "output VC state, credit counters, LT register",
+          "ports": [
+            {
+              "id": "flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "grant",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "credit_in",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "vc_free",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cred_ok",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "tx",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ],
+          "module_ref": "OutputUnit"
+        },
+        {
+          "id": "iuW",
+          "type": "module",
+          "label": "W input unit",
+          "detail": "2 VC x 4 flits; stages BW, RC (VA/SA requests)",
+          "ports": [
+            {
+              "id": "rx",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "coord",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "va_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_gnt0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "va_gnt1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "sa_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_gnt",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xin",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "credit_out",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ],
+          "module_ref": "InputUnit"
+        },
+        {
+          "id": "ouW",
+          "type": "module",
+          "label": "W output unit",
+          "detail": "output VC state, credit counters, LT register",
+          "ports": [
+            {
+              "id": "flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "grant",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "credit_in",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "vc_free",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cred_ok",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "tx",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ],
+          "module_ref": "OutputUnit"
+        },
+        {
+          "id": "iuL",
+          "type": "module",
+          "label": "L input unit",
+          "detail": "2 VC x 4 flits; stages BW, RC (VA/SA requests)",
+          "ports": [
+            {
+              "id": "rx",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "coord",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "va_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_gnt0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "va_gnt1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "sa_req0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_req1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "sa_gnt",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xin",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "credit_out",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ],
+          "module_ref": "InputUnit"
+        },
+        {
+          "id": "ouL",
+          "type": "module",
+          "label": "L output unit",
+          "detail": "output VC state, credit counters, LT register",
+          "ports": [
+            {
+              "id": "flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "grant",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "credit_in",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "alloc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "vc_free",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cred_ok",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "tx",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ],
+          "module_ref": "OutputUnit"
+        }
+      ],
+      "nets": [
+        {
+          "id": "coord_in",
+          "kind": "control",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": null,
+            "port_id": "coord_in"
+          },
+          "sinks": [
+            {
+              "instance_id": "coord",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "coord",
+          "kind": "control",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": "coord",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "iuE",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "iuS",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "iuW",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "iuL",
+              "port_id": "coord"
+            }
+          ]
+        },
+        {
+          "id": "rxN",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "rxN"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "id": "txN",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "ouN",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txN"
+            }
+          ]
+        },
+        {
+          "id": "cinN",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cinN"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "id": "coutN",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutN"
+            }
+          ]
+        },
+        {
+          "id": "vareqN_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq0_0"
+            }
+          ]
+        },
+        {
+          "id": "vareqN_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq0_1"
+            }
+          ]
+        },
+        {
+          "id": "vagntN_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt0_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "id": "vagntN_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt0_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "id": "sareqN_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq0_0"
+            }
+          ]
+        },
+        {
+          "id": "sareqN_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq0_1"
+            }
+          ]
+        },
+        {
+          "id": "vfreeN",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouN",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free0"
+            }
+          ]
+        },
+        {
+          "id": "vallocN",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "id": "crokN",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouN",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr0"
+            }
+          ]
+        },
+        {
+          "id": "sagntN",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuN",
+              "port_id": "sa_gnt"
+            }
+          ]
+        },
+        {
+          "id": "xselN",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel0"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s0"
+            }
+          ]
+        },
+        {
+          "id": "gvN",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "grant"
+            }
+          ]
+        },
+        {
+          "id": "xinN",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "iuN",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in0"
+            }
+          ]
+        },
+        {
+          "id": "xoN",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouN",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "id": "rxE",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "rxE"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "id": "txE",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "ouE",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txE"
+            }
+          ]
+        },
+        {
+          "id": "cinE",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cinE"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "id": "coutE",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutE"
+            }
+          ]
+        },
+        {
+          "id": "vareqE_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq1_0"
+            }
+          ]
+        },
+        {
+          "id": "vareqE_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq1_1"
+            }
+          ]
+        },
+        {
+          "id": "vagntE_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt1_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "id": "vagntE_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt1_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "id": "sareqE_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq1_0"
+            }
+          ]
+        },
+        {
+          "id": "sareqE_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq1_1"
+            }
+          ]
+        },
+        {
+          "id": "vfreeE",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouE",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free1"
+            }
+          ]
+        },
+        {
+          "id": "vallocE",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "id": "crokE",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouE",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr1"
+            }
+          ]
+        },
+        {
+          "id": "sagntE",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuE",
+              "port_id": "sa_gnt"
+            }
+          ]
+        },
+        {
+          "id": "xselE",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel1"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s1"
+            }
+          ]
+        },
+        {
+          "id": "gvE",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "grant"
+            }
+          ]
+        },
+        {
+          "id": "xinE",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "iuE",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in1"
+            }
+          ]
+        },
+        {
+          "id": "xoE",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouE",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "id": "rxS",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "rxS"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "id": "txS",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "ouS",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txS"
+            }
+          ]
+        },
+        {
+          "id": "cinS",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cinS"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "id": "coutS",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutS"
+            }
+          ]
+        },
+        {
+          "id": "vareqS_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq2_0"
+            }
+          ]
+        },
+        {
+          "id": "vareqS_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq2_1"
+            }
+          ]
+        },
+        {
+          "id": "vagntS_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt2_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "id": "vagntS_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt2_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "id": "sareqS_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq2_0"
+            }
+          ]
+        },
+        {
+          "id": "sareqS_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq2_1"
+            }
+          ]
+        },
+        {
+          "id": "vfreeS",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouS",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free2"
+            }
+          ]
+        },
+        {
+          "id": "vallocS",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc2"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "id": "crokS",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouS",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr2"
+            }
+          ]
+        },
+        {
+          "id": "sagntS",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt2"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuS",
+              "port_id": "sa_gnt"
+            }
+          ]
+        },
+        {
+          "id": "xselS",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel2"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s2"
+            }
+          ]
+        },
+        {
+          "id": "gvS",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv2"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "grant"
+            }
+          ]
+        },
+        {
+          "id": "xinS",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "iuS",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in2"
+            }
+          ]
+        },
+        {
+          "id": "xoS",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out2"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouS",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "id": "rxW",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "rxW"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "id": "txW",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "ouW",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txW"
+            }
+          ]
+        },
+        {
+          "id": "cinW",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cinW"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "id": "coutW",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutW"
+            }
+          ]
+        },
+        {
+          "id": "vareqW_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq3_0"
+            }
+          ]
+        },
+        {
+          "id": "vareqW_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq3_1"
+            }
+          ]
+        },
+        {
+          "id": "vagntW_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt3_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "id": "vagntW_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt3_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "id": "sareqW_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq3_0"
+            }
+          ]
+        },
+        {
+          "id": "sareqW_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq3_1"
+            }
+          ]
+        },
+        {
+          "id": "vfreeW",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouW",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free3"
+            }
+          ]
+        },
+        {
+          "id": "vallocW",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc3"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "id": "crokW",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouW",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr3"
+            }
+          ]
+        },
+        {
+          "id": "sagntW",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt3"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuW",
+              "port_id": "sa_gnt"
+            }
+          ]
+        },
+        {
+          "id": "xselW",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel3"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s3"
+            }
+          ]
+        },
+        {
+          "id": "gvW",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv3"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "grant"
+            }
+          ]
+        },
+        {
+          "id": "xinW",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "iuW",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in3"
+            }
+          ]
+        },
+        {
+          "id": "xoW",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out3"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouW",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "id": "rxL",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "rxL"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "id": "txL",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "ouL",
+            "port_id": "tx"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "txL"
+            }
+          ]
+        },
+        {
+          "id": "cinL",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cinL"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "credit_in"
+            }
+          ]
+        },
+        {
+          "id": "coutL",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "credit_out"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coutL"
+            }
+          ]
+        },
+        {
+          "id": "vareqL_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "va_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq4_0"
+            }
+          ]
+        },
+        {
+          "id": "vareqL_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "va_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "rq4_1"
+            }
+          ]
+        },
+        {
+          "id": "vagntL_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt4_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "va_gnt0"
+            }
+          ]
+        },
+        {
+          "id": "vagntL_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "gnt4_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "va_gnt1"
+            }
+          ]
+        },
+        {
+          "id": "sareqL_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "sa_req0"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq4_0"
+            }
+          ]
+        },
+        {
+          "id": "sareqL_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "sa_req1"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "rq4_1"
+            }
+          ]
+        },
+        {
+          "id": "vfreeL",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouL",
+            "port_id": "vc_free"
+          },
+          "sinks": [
+            {
+              "instance_id": "va",
+              "port_id": "free4"
+            }
+          ]
+        },
+        {
+          "id": "vallocL",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "va",
+            "port_id": "alloc4"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "id": "crokL",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ouL",
+            "port_id": "cred_ok"
+          },
+          "sinks": [
+            {
+              "instance_id": "sa",
+              "port_id": "cr4"
+            }
+          ]
+        },
+        {
+          "id": "sagntL",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gnt4"
+          },
+          "sinks": [
+            {
+              "instance_id": "iuL",
+              "port_id": "sa_gnt"
+            }
+          ]
+        },
+        {
+          "id": "xselL",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "xsel4"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "s4"
+            }
+          ]
+        },
+        {
+          "id": "gvL",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "sa",
+            "port_id": "gv4"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "grant"
+            }
+          ]
+        },
+        {
+          "id": "xinL",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "iuL",
+            "port_id": "xin"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbar",
+              "port_id": "in4"
+            }
+          ]
+        },
+        {
+          "id": "xoL",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "xbar",
+            "port_id": "out4"
+          },
+          "sinks": [
+            {
+              "instance_id": "ouL",
+              "port_id": "flit"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "g_in",
+          "label": "Input units (stages BW, RC)",
+          "reason": "Per-port input buffers, VC state and route computation",
+          "member_ids": [
+            "iuN",
+            "iuE",
+            "iuS",
+            "iuW",
+            "iuL"
+          ],
+          "parent_module_id": "NOC5"
+        },
+        {
+          "id": "g_alloc",
+          "label": "Allocators (stages VA, SA)",
+          "reason": "VC allocator and switch allocator, each separable",
+          "member_ids": [
+            "va",
+            "sa",
+            "coord"
+          ],
+          "parent_module_id": "NOC5"
+        },
+        {
+          "id": "g_out",
+          "label": "Output units (stage LT, credits)",
+          "reason": "Per-port output VC state and credit counters",
+          "member_ids": [
+            "ouN",
+            "ouE",
+            "ouS",
+            "ouW",
+            "ouL"
+          ],
+          "parent_module_id": "NOC5"
+        },
+        {
+          "id": "g_xbar",
+          "label": "Crossbar (stage ST)",
+          "reason": "Switch traversal",
+          "member_ids": [
+            "xbar"
+          ],
+          "parent_module_id": "NOC5"
+        }
+      ]
+    },
+    {
+      "id": "InputUnit",
+      "name": "Input unit (per input port, 2 VCs)",
+      "ports": [
+        {
+          "id": "rx",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "coord",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 8
+        },
+        {
+          "id": "va_req0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "va_req1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "va_gnt0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "va_gnt1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "sa_req0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "sa_req1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "sa_gnt",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "xin",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "credit_out",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "instances": [
+        {
+          "id": "ff",
+          "type": "register",
+          "label": "RX flit reg",
+          "detail": "[BW] buffer write stage register",
+          "ports": [
+            {
+              "id": "rx",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "flit",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        },
+        {
+          "id": "dec",
+          "type": "compute",
+          "label": "VC field decode",
+          "detail": "[BW] reads VC id from flit header",
+          "ports": [
+            {
+              "id": "flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "vc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "demux",
+          "type": "switch",
+          "label": "VC demux",
+          "detail": "[BW] write flit into the buffer of its VC",
+          "ports": [
+            {
+              "id": "flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "push0",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "push1",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        },
+        {
+          "id": "pop",
+          "type": "compute",
+          "label": "Grant decode + credit return",
+          "detail": "[SA] pop winner VC buffer; send one credit upstream per flit leaving",
+          "ports": [
+            {
+              "id": "g",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "pop0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "pop1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "credit",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "xmux",
+          "type": "switch",
+          "label": "VC mux (2:1)",
+          "detail": "[SA/ST] winner VC flit to the single crossbar input",
+          "ports": [
+            {
+              "id": "h0",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "h1",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        },
+        {
+          "id": "stamp",
+          "type": "compute",
+          "label": "Stamp output VC",
+          "detail": "[ST] rewrite VC field with the allocated downstream VC",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "ovc0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "ovc1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "o",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        },
+        {
+          "id": "q0",
+          "type": "fifo",
+          "label": "VC0 buffer",
+          "detail": "[BW] 4 flits x 64 b",
+          "ports": [
+            {
+              "id": "push",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "pop",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "head",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        },
+        {
+          "id": "ft0",
+          "type": "compute",
+          "label": "VC0 flit type",
+          "detail": "[RC] decode head/body/tail/head-tail of buffer head",
+          "ports": [
+            {
+              "id": "h",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "t",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "rc0",
+          "type": "compute",
+          "label": "VC0 XY route",
+          "detail": "[RC] compare dest (x,y) with router (x,y): X first, then Y, else local",
+          "ports": [
+            {
+              "id": "h",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "coord",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "port",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "st0",
+          "type": "control",
+          "label": "VC0 state",
+          "detail": "[RC/VA/SA] idle > routing > wait-VC > active; holds out port + out VC from head to tail",
+          "ports": [
+            {
+              "id": "ft",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "rc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_gnt",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "pop",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "va_req",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "sa_req",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "ovc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "q1",
+          "type": "fifo",
+          "label": "VC1 buffer",
+          "detail": "[BW] 4 flits x 64 b",
+          "ports": [
+            {
+              "id": "push",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "pop",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "head",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        },
+        {
+          "id": "ft1",
+          "type": "compute",
+          "label": "VC1 flit type",
+          "detail": "[RC] decode head/body/tail/head-tail of buffer head",
+          "ports": [
+            {
+              "id": "h",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "t",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "rc1",
+          "type": "compute",
+          "label": "VC1 XY route",
+          "detail": "[RC] compare dest (x,y) with router (x,y): X first, then Y, else local",
+          "ports": [
+            {
+              "id": "h",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "coord",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 8
+            },
+            {
+              "id": "port",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "st1",
+          "type": "control",
+          "label": "VC1 state",
+          "detail": "[RC/VA/SA] idle > routing > wait-VC > active; holds out port + out VC from head to tail",
+          "ports": [
+            {
+              "id": "ft",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "rc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "va_gnt",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "pop",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "va_req",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "sa_req",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "ovc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "rx",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "rx"
+          },
+          "sinks": [
+            {
+              "instance_id": "ff",
+              "port_id": "rx"
+            }
+          ]
+        },
+        {
+          "id": "flit",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "ff",
+            "port_id": "flit"
+          },
+          "sinks": [
+            {
+              "instance_id": "dec",
+              "port_id": "flit"
+            },
+            {
+              "instance_id": "demux",
+              "port_id": "flit"
+            }
+          ]
+        },
+        {
+          "id": "vcsel",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "dec",
+            "port_id": "vc"
+          },
+          "sinks": [
+            {
+              "instance_id": "demux",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "coord",
+          "kind": "control",
+          "payload_width_bits": 8,
+          "physical_width_bits": 8,
+          "source": {
+            "instance_id": null,
+            "port_id": "coord"
+          },
+          "sinks": [
+            {
+              "instance_id": "rc0",
+              "port_id": "coord"
+            },
+            {
+              "instance_id": "rc1",
+              "port_id": "coord"
+            }
+          ]
+        },
+        {
+          "id": "sa_gnt",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "sa_gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "pop",
+              "port_id": "g"
+            },
+            {
+              "instance_id": "xmux",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "stamp",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "xm",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "xmux",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": "stamp",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "xin",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "stamp",
+            "port_id": "o"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "xin"
+            }
+          ]
+        },
+        {
+          "id": "credit",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "pop",
+            "port_id": "credit"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "credit_out"
+            }
+          ]
+        },
+        {
+          "id": "push0",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "demux",
+            "port_id": "push0"
+          },
+          "sinks": [
+            {
+              "instance_id": "q0",
+              "port_id": "push"
+            }
+          ]
+        },
+        {
+          "id": "h0",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "q0",
+            "port_id": "head"
+          },
+          "sinks": [
+            {
+              "instance_id": "ft0",
+              "port_id": "h"
+            },
+            {
+              "instance_id": "rc0",
+              "port_id": "h"
+            },
+            {
+              "instance_id": "xmux",
+              "port_id": "h0"
+            }
+          ]
+        },
+        {
+          "id": "ftype0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ft0",
+            "port_id": "t"
+          },
+          "sinks": [
+            {
+              "instance_id": "st0",
+              "port_id": "ft"
+            }
+          ]
+        },
+        {
+          "id": "rcp0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "rc0",
+            "port_id": "port"
+          },
+          "sinks": [
+            {
+              "instance_id": "st0",
+              "port_id": "rc"
+            }
+          ]
+        },
+        {
+          "id": "pop0",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "pop",
+            "port_id": "pop0"
+          },
+          "sinks": [
+            {
+              "instance_id": "q0",
+              "port_id": "pop"
+            },
+            {
+              "instance_id": "st0",
+              "port_id": "pop"
+            }
+          ]
+        },
+        {
+          "id": "ovc0",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "st0",
+            "port_id": "ovc"
+          },
+          "sinks": [
+            {
+              "instance_id": "stamp",
+              "port_id": "ovc0"
+            }
+          ]
+        },
+        {
+          "id": "va_req0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "st0",
+            "port_id": "va_req"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "va_req0"
+            }
+          ]
+        },
+        {
+          "id": "va_gnt0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "va_gnt0"
+          },
+          "sinks": [
+            {
+              "instance_id": "st0",
+              "port_id": "va_gnt"
+            }
+          ]
+        },
+        {
+          "id": "sa_req0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "st0",
+            "port_id": "sa_req"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "sa_req0"
+            }
+          ]
+        },
+        {
+          "id": "push1",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "demux",
+            "port_id": "push1"
+          },
+          "sinks": [
+            {
+              "instance_id": "q1",
+              "port_id": "push"
+            }
+          ]
+        },
+        {
+          "id": "h1",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "q1",
+            "port_id": "head"
+          },
+          "sinks": [
+            {
+              "instance_id": "ft1",
+              "port_id": "h"
+            },
+            {
+              "instance_id": "rc1",
+              "port_id": "h"
+            },
+            {
+              "instance_id": "xmux",
+              "port_id": "h1"
+            }
+          ]
+        },
+        {
+          "id": "ftype1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ft1",
+            "port_id": "t"
+          },
+          "sinks": [
+            {
+              "instance_id": "st1",
+              "port_id": "ft"
+            }
+          ]
+        },
+        {
+          "id": "rcp1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "rc1",
+            "port_id": "port"
+          },
+          "sinks": [
+            {
+              "instance_id": "st1",
+              "port_id": "rc"
+            }
+          ]
+        },
+        {
+          "id": "pop1",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "pop",
+            "port_id": "pop1"
+          },
+          "sinks": [
+            {
+              "instance_id": "q1",
+              "port_id": "pop"
+            },
+            {
+              "instance_id": "st1",
+              "port_id": "pop"
+            }
+          ]
+        },
+        {
+          "id": "ovc1",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "st1",
+            "port_id": "ovc"
+          },
+          "sinks": [
+            {
+              "instance_id": "stamp",
+              "port_id": "ovc1"
+            }
+          ]
+        },
+        {
+          "id": "va_req1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "st1",
+            "port_id": "va_req"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "va_req1"
+            }
+          ]
+        },
+        {
+          "id": "va_gnt1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "va_gnt1"
+          },
+          "sinks": [
+            {
+              "instance_id": "st1",
+              "port_id": "va_gnt"
+            }
+          ]
+        },
+        {
+          "id": "sa_req1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": "st1",
+            "port_id": "sa_req"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "sa_req1"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "g_bw",
+          "label": "Stage BW: buffer write",
+          "reason": "RX register, VC decode, demux and per-VC buffers",
+          "member_ids": [
+            "ff",
+            "dec",
+            "demux",
+            "q0",
+            "q1"
+          ],
+          "parent_module_id": "InputUnit"
+        },
+        {
+          "id": "g_rc",
+          "label": "Stage RC: route computation (head flits)",
+          "reason": "Flit type decode and XY route per VC",
+          "member_ids": [
+            "ft0",
+            "rc0",
+            "ft1",
+            "rc1"
+          ],
+          "parent_module_id": "InputUnit"
+        },
+        {
+          "id": "g_vcs",
+          "label": "Per-VC state",
+          "reason": "Packet-level VC state machines holding route and output VC from head to tail",
+          "member_ids": [
+            "st0",
+            "st1"
+          ],
+          "parent_module_id": "InputUnit"
+        },
+        {
+          "id": "g_sa",
+          "label": "Stage SA/ST: grant side",
+          "reason": "Pop, credit return, VC mux, output-VC stamp",
+          "member_ids": [
+            "pop",
+            "xmux",
+            "stamp"
+          ],
+          "parent_module_id": "InputUnit"
+        }
+      ]
+    },
+    {
+      "id": "OutputUnit",
+      "name": "Output unit (per output port)",
+      "ports": [
+        {
+          "id": "flit",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "grant",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "credit_in",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "alloc",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "vc_free",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "cred_ok",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "tx",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        }
+      ],
+      "instances": [
+        {
+          "id": "dec",
+          "type": "compute",
+          "label": "Flit decode",
+          "detail": "[ST] VC and head/tail of the flit leaving; valid only with SA grant",
+          "ports": [
+            {
+              "id": "flit",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "grant",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 1
+            },
+            {
+              "id": "sent",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "tail",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "vst",
+          "type": "control",
+          "label": "Output VC state",
+          "detail": "[VA] free/busy per downstream VC; set by VA, cleared when the tail flit leaves",
+          "ports": [
+            {
+              "id": "alloc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "tail",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "free",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "cred",
+          "type": "memory",
+          "label": "Credit counters",
+          "detail": "[SA] free-slot count per downstream VC (init 4); -1 on send, +1 on credit",
+          "ports": [
+            {
+              "id": "dec",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "inc",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "ok",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "tx",
+          "type": "register",
+          "label": "TX flit reg",
+          "detail": "[LT] link traversal register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "kind": "data",
+              "width_bits": 64
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "kind": "data",
+              "width_bits": 64
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "flit",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": null,
+            "port_id": "flit"
+          },
+          "sinks": [
+            {
+              "instance_id": "dec",
+              "port_id": "flit"
+            },
+            {
+              "instance_id": "tx",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "grant",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "grant"
+          },
+          "sinks": [
+            {
+              "instance_id": "dec",
+              "port_id": "grant"
+            }
+          ]
+        },
+        {
+          "id": "credit_in",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "credit_in"
+          },
+          "sinks": [
+            {
+              "instance_id": "cred",
+              "port_id": "inc"
+            }
+          ]
+        },
+        {
+          "id": "alloc",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "alloc"
+          },
+          "sinks": [
+            {
+              "instance_id": "vst",
+              "port_id": "alloc"
+            }
+          ]
+        },
+        {
+          "id": "sent",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "dec",
+            "port_id": "sent"
+          },
+          "sinks": [
+            {
+              "instance_id": "cred",
+              "port_id": "dec"
+            }
+          ]
+        },
+        {
+          "id": "tail",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "dec",
+            "port_id": "tail"
+          },
+          "sinks": [
+            {
+              "instance_id": "vst",
+              "port_id": "tail"
+            }
+          ]
+        },
+        {
+          "id": "vc_free",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "vst",
+            "port_id": "free"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "vc_free"
+            }
+          ]
+        },
+        {
+          "id": "cred_ok",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "cred",
+            "port_id": "ok"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "cred_ok"
+            }
+          ]
+        },
+        {
+          "id": "tx",
+          "kind": "data",
+          "payload_width_bits": 64,
+          "physical_width_bits": 64,
+          "source": {
+            "instance_id": "tx",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "tx"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "g_ou",
+          "label": "Output VC bookkeeping",
+          "reason": "Output-VC state and credit counters",
+          "member_ids": [
+            "vst",
+            "cred",
+            "dec"
+          ],
+          "parent_module_id": "OutputUnit"
+        }
+      ]
+    },
+    {
+      "id": "VcAlloc",
+      "name": "VC allocator (separable, input-first)",
+      "ports": [
+        {
+          "id": "rq0_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "rq0_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gnt0_0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt0_1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "free0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "alloc0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rq1_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "rq1_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gnt1_0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt1_1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "free1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "alloc1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rq2_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "rq2_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gnt2_0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt2_1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "free2",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "alloc2",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rq3_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "rq3_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gnt3_0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt3_1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "free3",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "alloc3",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "rq4_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "rq4_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gnt4_0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt4_1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "free4",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "alloc4",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        }
+      ],
+      "instances": [
+        {
+          "id": "s1_0",
+          "type": "control",
+          "label": "Stage 1 input N",
+          "detail": "[VA] input-first: one arbiter per input VC picks a free VC on its requested output port",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "f0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "cand",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s2_0",
+          "type": "control",
+          "label": "Stage 2 output N",
+          "detail": "[VA] output-side arbiter per output VC (10:1 over input VCs); busy VCs are not offered",
+          "ports": [
+            {
+              "id": "c0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "alloc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s1_1",
+          "type": "control",
+          "label": "Stage 1 input E",
+          "detail": "[VA] input-first: one arbiter per input VC picks a free VC on its requested output port",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "f0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "cand",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s2_1",
+          "type": "control",
+          "label": "Stage 2 output E",
+          "detail": "[VA] output-side arbiter per output VC (10:1 over input VCs); busy VCs are not offered",
+          "ports": [
+            {
+              "id": "c0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "alloc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s1_2",
+          "type": "control",
+          "label": "Stage 1 input S",
+          "detail": "[VA] input-first: one arbiter per input VC picks a free VC on its requested output port",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "f0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "cand",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s2_2",
+          "type": "control",
+          "label": "Stage 2 output S",
+          "detail": "[VA] output-side arbiter per output VC (10:1 over input VCs); busy VCs are not offered",
+          "ports": [
+            {
+              "id": "c0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "alloc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s1_3",
+          "type": "control",
+          "label": "Stage 1 input W",
+          "detail": "[VA] input-first: one arbiter per input VC picks a free VC on its requested output port",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "f0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "cand",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s2_3",
+          "type": "control",
+          "label": "Stage 2 output W",
+          "detail": "[VA] output-side arbiter per output VC (10:1 over input VCs); busy VCs are not offered",
+          "ports": [
+            {
+              "id": "c0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "alloc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s1_4",
+          "type": "control",
+          "label": "Stage 1 input L",
+          "detail": "[VA] input-first: one arbiter per input VC picks a free VC on its requested output port",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "f0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "f4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "cand",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt0",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "gnt1",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        },
+        {
+          "id": "s2_4",
+          "type": "control",
+          "label": "Stage 2 output L",
+          "detail": "[VA] output-side arbiter per output VC (10:1 over input VCs); busy VCs are not offered",
+          "ports": [
+            {
+              "id": "c0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "c4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 10
+            },
+            {
+              "id": "alloc",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "rq0_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq0_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq0_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq0_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "gnt0_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_0",
+            "port_id": "gnt0"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt0_0"
+            }
+          ]
+        },
+        {
+          "id": "gnt0_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_0",
+            "port_id": "gnt1"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt0_1"
+            }
+          ]
+        },
+        {
+          "id": "free0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "free0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "f0"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "f0"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "f0"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "f0"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "f0"
+            }
+          ]
+        },
+        {
+          "id": "cand0",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s1_0",
+            "port_id": "cand"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_0",
+              "port_id": "c0"
+            },
+            {
+              "instance_id": "s2_1",
+              "port_id": "c0"
+            },
+            {
+              "instance_id": "s2_2",
+              "port_id": "c0"
+            },
+            {
+              "instance_id": "s2_3",
+              "port_id": "c0"
+            },
+            {
+              "instance_id": "s2_4",
+              "port_id": "c0"
+            }
+          ]
+        },
+        {
+          "id": "win0",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s2_0",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "g0"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "g0"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "g0"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "g0"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "g0"
+            }
+          ]
+        },
+        {
+          "id": "alloc0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s2_0",
+            "port_id": "alloc"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "alloc0"
+            }
+          ]
+        },
+        {
+          "id": "rq1_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq1_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_1",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq1_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq1_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_1",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "gnt1_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_1",
+            "port_id": "gnt0"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt1_0"
+            }
+          ]
+        },
+        {
+          "id": "gnt1_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_1",
+            "port_id": "gnt1"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt1_1"
+            }
+          ]
+        },
+        {
+          "id": "free1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "free1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "f1"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "f1"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "f1"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "f1"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "f1"
+            }
+          ]
+        },
+        {
+          "id": "cand1",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s1_1",
+            "port_id": "cand"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_0",
+              "port_id": "c1"
+            },
+            {
+              "instance_id": "s2_1",
+              "port_id": "c1"
+            },
+            {
+              "instance_id": "s2_2",
+              "port_id": "c1"
+            },
+            {
+              "instance_id": "s2_3",
+              "port_id": "c1"
+            },
+            {
+              "instance_id": "s2_4",
+              "port_id": "c1"
+            }
+          ]
+        },
+        {
+          "id": "win1",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s2_1",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "g1"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "g1"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "g1"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "g1"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "g1"
+            }
+          ]
+        },
+        {
+          "id": "alloc1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s2_1",
+            "port_id": "alloc"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "alloc1"
+            }
+          ]
+        },
+        {
+          "id": "rq2_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq2_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_2",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq2_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq2_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_2",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "gnt2_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_2",
+            "port_id": "gnt0"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt2_0"
+            }
+          ]
+        },
+        {
+          "id": "gnt2_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_2",
+            "port_id": "gnt1"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt2_1"
+            }
+          ]
+        },
+        {
+          "id": "free2",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "free2"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "f2"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "f2"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "f2"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "f2"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "f2"
+            }
+          ]
+        },
+        {
+          "id": "cand2",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s1_2",
+            "port_id": "cand"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_0",
+              "port_id": "c2"
+            },
+            {
+              "instance_id": "s2_1",
+              "port_id": "c2"
+            },
+            {
+              "instance_id": "s2_2",
+              "port_id": "c2"
+            },
+            {
+              "instance_id": "s2_3",
+              "port_id": "c2"
+            },
+            {
+              "instance_id": "s2_4",
+              "port_id": "c2"
+            }
+          ]
+        },
+        {
+          "id": "win2",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s2_2",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "g2"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "g2"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "g2"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "g2"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "g2"
+            }
+          ]
+        },
+        {
+          "id": "alloc2",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s2_2",
+            "port_id": "alloc"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "alloc2"
+            }
+          ]
+        },
+        {
+          "id": "rq3_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq3_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_3",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq3_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq3_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_3",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "gnt3_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_3",
+            "port_id": "gnt0"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt3_0"
+            }
+          ]
+        },
+        {
+          "id": "gnt3_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_3",
+            "port_id": "gnt1"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt3_1"
+            }
+          ]
+        },
+        {
+          "id": "free3",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "free3"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "f3"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "f3"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "f3"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "f3"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "f3"
+            }
+          ]
+        },
+        {
+          "id": "cand3",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s1_3",
+            "port_id": "cand"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_0",
+              "port_id": "c3"
+            },
+            {
+              "instance_id": "s2_1",
+              "port_id": "c3"
+            },
+            {
+              "instance_id": "s2_2",
+              "port_id": "c3"
+            },
+            {
+              "instance_id": "s2_3",
+              "port_id": "c3"
+            },
+            {
+              "instance_id": "s2_4",
+              "port_id": "c3"
+            }
+          ]
+        },
+        {
+          "id": "win3",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s2_3",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "g3"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "g3"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "g3"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "g3"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "g3"
+            }
+          ]
+        },
+        {
+          "id": "alloc3",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s2_3",
+            "port_id": "alloc"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "alloc3"
+            }
+          ]
+        },
+        {
+          "id": "rq4_0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq4_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_4",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq4_1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq4_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_4",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "gnt4_0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_4",
+            "port_id": "gnt0"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt4_0"
+            }
+          ]
+        },
+        {
+          "id": "gnt4_1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s1_4",
+            "port_id": "gnt1"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt4_1"
+            }
+          ]
+        },
+        {
+          "id": "free4",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "free4"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "f4"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "f4"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "f4"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "f4"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "f4"
+            }
+          ]
+        },
+        {
+          "id": "cand4",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s1_4",
+            "port_id": "cand"
+          },
+          "sinks": [
+            {
+              "instance_id": "s2_0",
+              "port_id": "c4"
+            },
+            {
+              "instance_id": "s2_1",
+              "port_id": "c4"
+            },
+            {
+              "instance_id": "s2_2",
+              "port_id": "c4"
+            },
+            {
+              "instance_id": "s2_3",
+              "port_id": "c4"
+            },
+            {
+              "instance_id": "s2_4",
+              "port_id": "c4"
+            }
+          ]
+        },
+        {
+          "id": "win4",
+          "kind": "control",
+          "payload_width_bits": 10,
+          "physical_width_bits": 10,
+          "source": {
+            "instance_id": "s2_4",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "s1_0",
+              "port_id": "g4"
+            },
+            {
+              "instance_id": "s1_1",
+              "port_id": "g4"
+            },
+            {
+              "instance_id": "s1_2",
+              "port_id": "g4"
+            },
+            {
+              "instance_id": "s1_3",
+              "port_id": "g4"
+            },
+            {
+              "instance_id": "s1_4",
+              "port_id": "g4"
+            }
+          ]
+        },
+        {
+          "id": "alloc4",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "s2_4",
+            "port_id": "alloc"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "alloc4"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "g_va1",
+          "label": "VA stage 1: per input VC",
+          "reason": "Input-side arbiters",
+          "member_ids": [
+            "s1_0",
+            "s1_1",
+            "s1_2",
+            "s1_3",
+            "s1_4"
+          ],
+          "parent_module_id": "VcAlloc"
+        },
+        {
+          "id": "g_va2",
+          "label": "VA stage 2: per output VC",
+          "reason": "Output-side arbiters",
+          "member_ids": [
+            "s2_0",
+            "s2_1",
+            "s2_2",
+            "s2_3",
+            "s2_4"
+          ],
+          "parent_module_id": "VcAlloc"
+        }
+      ]
+    },
+    {
+      "id": "SwAlloc",
+      "name": "Switch allocator (separable, input-first)",
+      "ports": [
+        {
+          "id": "rq0_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "rq0_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "cr0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "xsel0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gv0",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "rq1_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "rq1_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "cr1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "xsel1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gv1",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "rq2_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "rq2_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "cr2",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt2",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "xsel2",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gv2",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "rq3_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "rq3_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "cr3",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt3",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "xsel3",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gv3",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "rq4_0",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "rq4_1",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 7
+        },
+        {
+          "id": "cr4",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "gnt4",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 2
+        },
+        {
+          "id": "xsel4",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 5
+        },
+        {
+          "id": "gv4",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "instances": [
+        {
+          "id": "ia0",
+          "type": "control",
+          "label": "Input arbiter N",
+          "detail": "[SA] stage 1: v:1 arbiter picks one VC that is active and has a credit",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "oreq",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "oa0",
+          "type": "control",
+          "label": "Output arbiter N",
+          "detail": "[SA] stage 2: 5:1 round-robin arbiter over input ports for this output",
+          "ports": [
+            {
+              "id": "r0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "any",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "ia1",
+          "type": "control",
+          "label": "Input arbiter E",
+          "detail": "[SA] stage 1: v:1 arbiter picks one VC that is active and has a credit",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "oreq",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "oa1",
+          "type": "control",
+          "label": "Output arbiter E",
+          "detail": "[SA] stage 2: 5:1 round-robin arbiter over input ports for this output",
+          "ports": [
+            {
+              "id": "r0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "any",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "ia2",
+          "type": "control",
+          "label": "Input arbiter S",
+          "detail": "[SA] stage 1: v:1 arbiter picks one VC that is active and has a credit",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "oreq",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "oa2",
+          "type": "control",
+          "label": "Output arbiter S",
+          "detail": "[SA] stage 2: 5:1 round-robin arbiter over input ports for this output",
+          "ports": [
+            {
+              "id": "r0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "any",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "ia3",
+          "type": "control",
+          "label": "Input arbiter W",
+          "detail": "[SA] stage 1: v:1 arbiter picks one VC that is active and has a credit",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "oreq",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "oa3",
+          "type": "control",
+          "label": "Output arbiter W",
+          "detail": "[SA] stage 2: 5:1 round-robin arbiter over input ports for this output",
+          "ports": [
+            {
+              "id": "r0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "any",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        },
+        {
+          "id": "ia4",
+          "type": "control",
+          "label": "Input arbiter L",
+          "detail": "[SA] stage 1: v:1 arbiter picks one VC that is active and has a credit",
+          "ports": [
+            {
+              "id": "rq0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "rq1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 7
+            },
+            {
+              "id": "cr0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "cr4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "g0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "g4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "oreq",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 2
+            },
+            {
+              "id": "xsel",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            }
+          ]
+        },
+        {
+          "id": "oa4",
+          "type": "control",
+          "label": "Output arbiter L",
+          "detail": "[SA] stage 2: 5:1 round-robin arbiter over input ports for this output",
+          "ports": [
+            {
+              "id": "r0",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r1",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r2",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r3",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "r4",
+              "direction": "in",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "gnt",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 5
+            },
+            {
+              "id": "any",
+              "direction": "out",
+              "kind": "control",
+              "width_bits": 1
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "rq0_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq0_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq0_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq0_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "cr0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cr0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "cr0"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "cr0"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "cr0"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "cr0"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "cr0"
+            }
+          ]
+        },
+        {
+          "id": "oreq0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia0",
+            "port_id": "oreq"
+          },
+          "sinks": [
+            {
+              "instance_id": "oa0",
+              "port_id": "r0"
+            },
+            {
+              "instance_id": "oa1",
+              "port_id": "r0"
+            },
+            {
+              "instance_id": "oa2",
+              "port_id": "r0"
+            },
+            {
+              "instance_id": "oa3",
+              "port_id": "r0"
+            },
+            {
+              "instance_id": "oa4",
+              "port_id": "r0"
+            }
+          ]
+        },
+        {
+          "id": "ogn0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "oa0",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "g0"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "g0"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "g0"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "g0"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "g0"
+            }
+          ]
+        },
+        {
+          "id": "gnt0",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ia0",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt0"
+            }
+          ]
+        },
+        {
+          "id": "xsel0",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia0",
+            "port_id": "xsel"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "xsel0"
+            }
+          ]
+        },
+        {
+          "id": "gv0",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "oa0",
+            "port_id": "any"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gv0"
+            }
+          ]
+        },
+        {
+          "id": "rq1_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq1_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia1",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq1_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq1_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia1",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "cr1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cr1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "cr1"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "cr1"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "cr1"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "cr1"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "cr1"
+            }
+          ]
+        },
+        {
+          "id": "oreq1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia1",
+            "port_id": "oreq"
+          },
+          "sinks": [
+            {
+              "instance_id": "oa0",
+              "port_id": "r1"
+            },
+            {
+              "instance_id": "oa1",
+              "port_id": "r1"
+            },
+            {
+              "instance_id": "oa2",
+              "port_id": "r1"
+            },
+            {
+              "instance_id": "oa3",
+              "port_id": "r1"
+            },
+            {
+              "instance_id": "oa4",
+              "port_id": "r1"
+            }
+          ]
+        },
+        {
+          "id": "ogn1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "oa1",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "g1"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "g1"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "g1"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "g1"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "g1"
+            }
+          ]
+        },
+        {
+          "id": "gnt1",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ia1",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt1"
+            }
+          ]
+        },
+        {
+          "id": "xsel1",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia1",
+            "port_id": "xsel"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "xsel1"
+            }
+          ]
+        },
+        {
+          "id": "gv1",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "oa1",
+            "port_id": "any"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gv1"
+            }
+          ]
+        },
+        {
+          "id": "rq2_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq2_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia2",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq2_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq2_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia2",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "cr2",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cr2"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "cr2"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "cr2"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "cr2"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "cr2"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "cr2"
+            }
+          ]
+        },
+        {
+          "id": "oreq2",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia2",
+            "port_id": "oreq"
+          },
+          "sinks": [
+            {
+              "instance_id": "oa0",
+              "port_id": "r2"
+            },
+            {
+              "instance_id": "oa1",
+              "port_id": "r2"
+            },
+            {
+              "instance_id": "oa2",
+              "port_id": "r2"
+            },
+            {
+              "instance_id": "oa3",
+              "port_id": "r2"
+            },
+            {
+              "instance_id": "oa4",
+              "port_id": "r2"
+            }
+          ]
+        },
+        {
+          "id": "ogn2",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "oa2",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "g2"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "g2"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "g2"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "g2"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "g2"
+            }
+          ]
+        },
+        {
+          "id": "gnt2",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ia2",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt2"
+            }
+          ]
+        },
+        {
+          "id": "xsel2",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia2",
+            "port_id": "xsel"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "xsel2"
+            }
+          ]
+        },
+        {
+          "id": "gv2",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "oa2",
+            "port_id": "any"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gv2"
+            }
+          ]
+        },
+        {
+          "id": "rq3_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq3_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia3",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq3_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq3_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia3",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "cr3",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cr3"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "cr3"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "cr3"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "cr3"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "cr3"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "cr3"
+            }
+          ]
+        },
+        {
+          "id": "oreq3",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia3",
+            "port_id": "oreq"
+          },
+          "sinks": [
+            {
+              "instance_id": "oa0",
+              "port_id": "r3"
+            },
+            {
+              "instance_id": "oa1",
+              "port_id": "r3"
+            },
+            {
+              "instance_id": "oa2",
+              "port_id": "r3"
+            },
+            {
+              "instance_id": "oa3",
+              "port_id": "r3"
+            },
+            {
+              "instance_id": "oa4",
+              "port_id": "r3"
+            }
+          ]
+        },
+        {
+          "id": "ogn3",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "oa3",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "g3"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "g3"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "g3"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "g3"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "g3"
+            }
+          ]
+        },
+        {
+          "id": "gnt3",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ia3",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt3"
+            }
+          ]
+        },
+        {
+          "id": "xsel3",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia3",
+            "port_id": "xsel"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "xsel3"
+            }
+          ]
+        },
+        {
+          "id": "gv3",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "oa3",
+            "port_id": "any"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gv3"
+            }
+          ]
+        },
+        {
+          "id": "rq4_0",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq4_0"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia4",
+              "port_id": "rq0"
+            }
+          ]
+        },
+        {
+          "id": "rq4_1",
+          "kind": "control",
+          "payload_width_bits": 7,
+          "physical_width_bits": 7,
+          "source": {
+            "instance_id": null,
+            "port_id": "rq4_1"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia4",
+              "port_id": "rq1"
+            }
+          ]
+        },
+        {
+          "id": "cr4",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": null,
+            "port_id": "cr4"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "cr4"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "cr4"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "cr4"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "cr4"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "cr4"
+            }
+          ]
+        },
+        {
+          "id": "oreq4",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia4",
+            "port_id": "oreq"
+          },
+          "sinks": [
+            {
+              "instance_id": "oa0",
+              "port_id": "r4"
+            },
+            {
+              "instance_id": "oa1",
+              "port_id": "r4"
+            },
+            {
+              "instance_id": "oa2",
+              "port_id": "r4"
+            },
+            {
+              "instance_id": "oa3",
+              "port_id": "r4"
+            },
+            {
+              "instance_id": "oa4",
+              "port_id": "r4"
+            }
+          ]
+        },
+        {
+          "id": "ogn4",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "oa4",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": "ia0",
+              "port_id": "g4"
+            },
+            {
+              "instance_id": "ia1",
+              "port_id": "g4"
+            },
+            {
+              "instance_id": "ia2",
+              "port_id": "g4"
+            },
+            {
+              "instance_id": "ia3",
+              "port_id": "g4"
+            },
+            {
+              "instance_id": "ia4",
+              "port_id": "g4"
+            }
+          ]
+        },
+        {
+          "id": "gnt4",
+          "kind": "control",
+          "payload_width_bits": 2,
+          "physical_width_bits": 2,
+          "source": {
+            "instance_id": "ia4",
+            "port_id": "gnt"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gnt4"
+            }
+          ]
+        },
+        {
+          "id": "xsel4",
+          "kind": "control",
+          "payload_width_bits": 5,
+          "physical_width_bits": 5,
+          "source": {
+            "instance_id": "ia4",
+            "port_id": "xsel"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "xsel4"
+            }
+          ]
+        },
+        {
+          "id": "gv4",
+          "kind": "control",
+          "payload_width_bits": 1,
+          "physical_width_bits": 1,
+          "source": {
+            "instance_id": "oa4",
+            "port_id": "any"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "gv4"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "g_sa1",
+          "label": "SA stage 1: per input port",
+          "reason": "Input-side VC arbiters",
+          "member_ids": [
+            "ia0",
+            "ia1",
+            "ia2",
+            "ia3",
+            "ia4"
+          ],
+          "parent_module_id": "SwAlloc"
+        },
+        {
+          "id": "g_sa2",
+          "label": "SA stage 2: per output port",
+          "reason": "Output-side port arbiters",
+          "member_ids": [
+            "oa0",
+            "oa1",
+            "oa2",
+            "oa3",
+            "oa4"
+          ],
+          "parent_module_id": "SwAlloc"
+        }
+      ]
+    }
+  ]
+}

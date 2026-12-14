@@ -1,0 +1,1398 @@
+{
+  "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
+  "cases": [
+    {
+      "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
+      "plan_id": "vmac8-lane-array-reduction-overview",
+      "plan_sha256": "86a665207f93ae081aee88803eef2a929fdd942964872236f441ee4098c89f5a",
+      "source_path": "samples/astra/complex-vector-mac/circuit.json",
+      "source_sha256": "a4443b2bd7cf829560026d65842ccd1eeb5774fffdf005723c3e4d2d939b236e",
+      "module": "vmac8",
+      "source_instances": 67,
+      "source_nets": 70,
+      "resource_roles_resolved": 67,
+      "functional_groups": 12,
+      "boundary_groups": [],
+      "repeated_arrays": [
+        {
+          "id": "activation_array",
+          "members": [
+            [
+              "act0",
+              0
+            ],
+            [
+              "act1",
+              1
+            ],
+            [
+              "act2",
+              2
+            ],
+            [
+              "act3",
+              3
+            ],
+            [
+              "act4",
+              4
+            ],
+            [
+              "act5",
+              5
+            ],
+            [
+              "act6",
+              6
+            ],
+            [
+              "act7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "residual_array",
+          "members": [
+            [
+              "resid0",
+              0
+            ],
+            [
+              "resid1",
+              1
+            ],
+            [
+              "resid2",
+              2
+            ],
+            [
+              "resid3",
+              3
+            ],
+            [
+              "resid4",
+              4
+            ],
+            [
+              "resid5",
+              5
+            ],
+            [
+              "resid6",
+              6
+            ],
+            [
+              "resid7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "operand_mux_array",
+          "members": [
+            [
+              "opmux0",
+              0
+            ],
+            [
+              "opmux1",
+              1
+            ],
+            [
+              "opmux2",
+              2
+            ],
+            [
+              "opmux3",
+              3
+            ],
+            [
+              "opmux4",
+              4
+            ],
+            [
+              "opmux5",
+              5
+            ],
+            [
+              "opmux6",
+              6
+            ],
+            [
+              "opmux7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "multiplier_array",
+          "members": [
+            [
+              "mul0",
+              0
+            ],
+            [
+              "mul1",
+              1
+            ],
+            [
+              "mul2",
+              2
+            ],
+            [
+              "mul3",
+              3
+            ],
+            [
+              "mul4",
+              4
+            ],
+            [
+              "mul5",
+              5
+            ],
+            [
+              "mul6",
+              6
+            ],
+            [
+              "mul7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "product_register_array",
+          "members": [
+            [
+              "prod0",
+              0
+            ],
+            [
+              "prod1",
+              1
+            ],
+            [
+              "prod2",
+              2
+            ],
+            [
+              "prod3",
+              3
+            ],
+            [
+              "prod4",
+              4
+            ],
+            [
+              "prod5",
+              5
+            ],
+            [
+              "prod6",
+              6
+            ],
+            [
+              "prod7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "accumulator_adder_array",
+          "members": [
+            [
+              "accadd0",
+              0
+            ],
+            [
+              "accadd1",
+              1
+            ],
+            [
+              "accadd2",
+              2
+            ],
+            [
+              "accadd3",
+              3
+            ],
+            [
+              "accadd4",
+              4
+            ],
+            [
+              "accadd5",
+              5
+            ],
+            [
+              "accadd6",
+              6
+            ],
+            [
+              "accadd7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "accumulator_register_array",
+          "members": [
+            [
+              "acc0",
+              0
+            ],
+            [
+              "acc1",
+              1
+            ],
+            [
+              "acc2",
+              2
+            ],
+            [
+              "acc3",
+              3
+            ],
+            [
+              "acc4",
+              4
+            ],
+            [
+              "acc5",
+              5
+            ],
+            [
+              "acc6",
+              6
+            ],
+            [
+              "acc7",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "reduction_pair_array",
+          "members": [
+            [
+              "reduce_l0_0",
+              0
+            ],
+            [
+              "reduce_l0_1",
+              1
+            ],
+            [
+              "reduce_l0_2",
+              2
+            ],
+            [
+              "reduce_l0_3",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "reduction_group_array",
+          "members": [
+            [
+              "reduce_l1_0",
+              0
+            ],
+            [
+              "reduce_l1_1",
+              1
+            ]
+          ]
+        }
+      ],
+      "interface_families": [
+        {
+          "id": "activation_reads",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "act0",
+              "index": 0,
+              "width_bits": 16,
+              "source": "act0.q",
+              "sinks": [
+                "opmux0.a"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "act1",
+              "index": 1,
+              "width_bits": 16,
+              "source": "act1.q",
+              "sinks": [
+                "opmux1.a"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "act2",
+              "index": 2,
+              "width_bits": 16,
+              "source": "act2.q",
+              "sinks": [
+                "opmux2.a"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "act3",
+              "index": 3,
+              "width_bits": 16,
+              "source": "act3.q",
+              "sinks": [
+                "opmux3.a"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "act4",
+              "index": 4,
+              "width_bits": 16,
+              "source": "act4.q",
+              "sinks": [
+                "opmux4.a"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "act5",
+              "index": 5,
+              "width_bits": 16,
+              "source": "act5.q",
+              "sinks": [
+                "opmux5.a"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "act6",
+              "index": 6,
+              "width_bits": 16,
+              "source": "act6.q",
+              "sinks": [
+                "opmux6.a"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "act7",
+              "index": 7,
+              "width_bits": 16,
+              "source": "act7.q",
+              "sinks": [
+                "opmux7.a"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "residual_reads",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "resid0",
+              "index": 0,
+              "width_bits": 16,
+              "source": "resid0.q",
+              "sinks": [
+                "opmux0.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "resid1",
+              "index": 1,
+              "width_bits": 16,
+              "source": "resid1.q",
+              "sinks": [
+                "opmux1.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "resid2",
+              "index": 2,
+              "width_bits": 16,
+              "source": "resid2.q",
+              "sinks": [
+                "opmux2.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "resid3",
+              "index": 3,
+              "width_bits": 16,
+              "source": "resid3.q",
+              "sinks": [
+                "opmux3.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "resid4",
+              "index": 4,
+              "width_bits": 16,
+              "source": "resid4.q",
+              "sinks": [
+                "opmux4.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "resid5",
+              "index": 5,
+              "width_bits": 16,
+              "source": "resid5.q",
+              "sinks": [
+                "opmux5.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "resid6",
+              "index": 6,
+              "width_bits": 16,
+              "source": "resid6.q",
+              "sinks": [
+                "opmux6.b"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "resid7",
+              "index": 7,
+              "width_bits": 16,
+              "source": "resid7.q",
+              "sinks": [
+                "opmux7.b"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "selected_operands",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "operand0",
+              "index": 0,
+              "width_bits": 16,
+              "source": "opmux0.q",
+              "sinks": [
+                "mul0.operand"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "operand1",
+              "index": 1,
+              "width_bits": 16,
+              "source": "opmux1.q",
+              "sinks": [
+                "mul1.operand"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "operand2",
+              "index": 2,
+              "width_bits": 16,
+              "source": "opmux2.q",
+              "sinks": [
+                "mul2.operand"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "operand3",
+              "index": 3,
+              "width_bits": 16,
+              "source": "opmux3.q",
+              "sinks": [
+                "mul3.operand"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "operand4",
+              "index": 4,
+              "width_bits": 16,
+              "source": "opmux4.q",
+              "sinks": [
+                "mul4.operand"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "operand5",
+              "index": 5,
+              "width_bits": 16,
+              "source": "opmux5.q",
+              "sinks": [
+                "mul5.operand"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "operand6",
+              "index": 6,
+              "width_bits": 16,
+              "source": "opmux6.q",
+              "sinks": [
+                "mul6.operand"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "operand7",
+              "index": 7,
+              "width_bits": 16,
+              "source": "opmux7.q",
+              "sinks": [
+                "mul7.operand"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "lane_products",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "product0",
+              "index": 0,
+              "width_bits": 32,
+              "source": "mul0.q",
+              "sinks": [
+                "prod0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product1",
+              "index": 1,
+              "width_bits": 32,
+              "source": "mul1.q",
+              "sinks": [
+                "prod1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product2",
+              "index": 2,
+              "width_bits": 32,
+              "source": "mul2.q",
+              "sinks": [
+                "prod2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product3",
+              "index": 3,
+              "width_bits": 32,
+              "source": "mul3.q",
+              "sinks": [
+                "prod3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product4",
+              "index": 4,
+              "width_bits": 32,
+              "source": "mul4.q",
+              "sinks": [
+                "prod4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product5",
+              "index": 5,
+              "width_bits": 32,
+              "source": "mul5.q",
+              "sinks": [
+                "prod5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product6",
+              "index": 6,
+              "width_bits": 32,
+              "source": "mul6.q",
+              "sinks": [
+                "prod6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product7",
+              "index": 7,
+              "width_bits": 32,
+              "source": "mul7.q",
+              "sinks": [
+                "prod7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "product_pipeline",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "product_q0",
+              "index": 0,
+              "width_bits": 32,
+              "source": "prod0.q",
+              "sinks": [
+                "accadd0.product"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product_q1",
+              "index": 1,
+              "width_bits": 32,
+              "source": "prod1.q",
+              "sinks": [
+                "accadd1.product"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product_q2",
+              "index": 2,
+              "width_bits": 32,
+              "source": "prod2.q",
+              "sinks": [
+                "accadd2.product"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product_q3",
+              "index": 3,
+              "width_bits": 32,
+              "source": "prod3.q",
+              "sinks": [
+                "accadd3.product"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product_q4",
+              "index": 4,
+              "width_bits": 32,
+              "source": "prod4.q",
+              "sinks": [
+                "accadd4.product"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product_q5",
+              "index": 5,
+              "width_bits": 32,
+              "source": "prod5.q",
+              "sinks": [
+                "accadd5.product"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product_q6",
+              "index": 6,
+              "width_bits": 32,
+              "source": "prod6.q",
+              "sinks": [
+                "accadd6.product"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "product_q7",
+              "index": 7,
+              "width_bits": 32,
+              "source": "prod7.q",
+              "sinks": [
+                "accadd7.product"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "accumulator_updates",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "acc_next0",
+              "index": 0,
+              "width_bits": 40,
+              "source": "accadd0.q",
+              "sinks": [
+                "acc0.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "acc_next1",
+              "index": 1,
+              "width_bits": 40,
+              "source": "accadd1.q",
+              "sinks": [
+                "acc1.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "acc_next2",
+              "index": 2,
+              "width_bits": 40,
+              "source": "accadd2.q",
+              "sinks": [
+                "acc2.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "acc_next3",
+              "index": 3,
+              "width_bits": 40,
+              "source": "accadd3.q",
+              "sinks": [
+                "acc3.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "acc_next4",
+              "index": 4,
+              "width_bits": 40,
+              "source": "accadd4.q",
+              "sinks": [
+                "acc4.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "acc_next5",
+              "index": 5,
+              "width_bits": 40,
+              "source": "accadd5.q",
+              "sinks": [
+                "acc5.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "acc_next6",
+              "index": 6,
+              "width_bits": 40,
+              "source": "accadd6.q",
+              "sinks": [
+                "acc6.d"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "acc_next7",
+              "index": 7,
+              "width_bits": 40,
+              "source": "accadd7.q",
+              "sinks": [
+                "acc7.d"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "accumulator_feedback",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "acc_feedback0",
+              "index": 0,
+              "width_bits": 40,
+              "source": "acc0.q",
+              "sinks": [
+                "accadd0.feedback",
+                "reduce_l0_0.a"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc0.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 0,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd0.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 0,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_0.a",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 0,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc0.q"
+            },
+            {
+              "net_id": "acc_feedback1",
+              "index": 1,
+              "width_bits": 40,
+              "source": "acc1.q",
+              "sinks": [
+                "accadd1.feedback",
+                "reduce_l0_0.b"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc1.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 1,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd1.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 1,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_0.b",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 0,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc1.q"
+            },
+            {
+              "net_id": "acc_feedback2",
+              "index": 2,
+              "width_bits": 40,
+              "source": "acc2.q",
+              "sinks": [
+                "accadd2.feedback",
+                "reduce_l0_1.a"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc2.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 2,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd2.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 2,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_1.a",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 1,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc2.q"
+            },
+            {
+              "net_id": "acc_feedback3",
+              "index": 3,
+              "width_bits": 40,
+              "source": "acc3.q",
+              "sinks": [
+                "accadd3.feedback",
+                "reduce_l0_1.b"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc3.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 3,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd3.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 3,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_1.b",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 1,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc3.q"
+            },
+            {
+              "net_id": "acc_feedback4",
+              "index": 4,
+              "width_bits": 40,
+              "source": "acc4.q",
+              "sinks": [
+                "accadd4.feedback",
+                "reduce_l0_2.a"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc4.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 4,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd4.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 4,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_2.a",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 2,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc4.q"
+            },
+            {
+              "net_id": "acc_feedback5",
+              "index": 5,
+              "width_bits": 40,
+              "source": "acc5.q",
+              "sinks": [
+                "accadd5.feedback",
+                "reduce_l0_2.b"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc5.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 5,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd5.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 5,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_2.b",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 2,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc5.q"
+            },
+            {
+              "net_id": "acc_feedback6",
+              "index": 6,
+              "width_bits": 40,
+              "source": "acc6.q",
+              "sinks": [
+                "accadd6.feedback",
+                "reduce_l0_3.a"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc6.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 6,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd6.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 6,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_3.a",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 3,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc6.q"
+            },
+            {
+              "net_id": "acc_feedback7",
+              "index": 7,
+              "width_bits": 40,
+              "source": "acc7.q",
+              "sinks": [
+                "accadd7.feedback",
+                "reduce_l0_3.b"
+              ],
+              "boundary_ports": [],
+              "endpoint_array_index_map": [
+                {
+                  "endpoint": "acc7.q",
+                  "array_id": "accumulator_register_array",
+                  "array_index": 7,
+                  "mapping_note": "Feedback member index equals the accumulator lane index."
+                },
+                {
+                  "endpoint": "accadd7.feedback",
+                  "array_id": "accumulator_adder_array",
+                  "array_index": 7,
+                  "mapping_note": "Local adder feedback uses the same lane index."
+                },
+                {
+                  "endpoint": "reduce_l0_3.b",
+                  "array_id": "reduction_pair_array",
+                  "array_index": 3,
+                  "mapping_note": "Pair index is floor(lane index / 2); even lanes use a, odd lanes use b."
+                }
+              ],
+              "member_index_endpoint": "acc7.q"
+            }
+          ]
+        }
+      ],
+      "singleton_or_hidden_nets": [
+        {
+          "class": "singleton",
+          "net_id": "weight_broadcast",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "coeff.q",
+          "sinks": [
+            "mul0.weight",
+            "mul1.weight",
+            "mul2.weight",
+            "mul3.weight",
+            "mul4.weight",
+            "mul5.weight",
+            "mul6.weight",
+            "mul7.weight"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "partial_l0_0",
+          "kind": "data",
+          "width_bits": 41,
+          "source": "reduce_l0_0.q",
+          "sinks": [
+            "reduce_l1_0.a"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "partial_l0_1",
+          "kind": "data",
+          "width_bits": 41,
+          "source": "reduce_l0_1.q",
+          "sinks": [
+            "reduce_l1_0.b"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "partial_l0_2",
+          "kind": "data",
+          "width_bits": 41,
+          "source": "reduce_l0_2.q",
+          "sinks": [
+            "reduce_l1_1.a"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "partial_l0_3",
+          "kind": "data",
+          "width_bits": 41,
+          "source": "reduce_l0_3.q",
+          "sinks": [
+            "reduce_l1_1.b"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "partial_l1_0",
+          "kind": "data",
+          "width_bits": 42,
+          "source": "reduce_l1_0.q",
+          "sinks": [
+            "reduce_l2.a"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "partial_l1_1",
+          "kind": "data",
+          "width_bits": 42,
+          "source": "reduce_l1_1.q",
+          "sinks": [
+            "reduce_l2.b"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "weight_input",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "@.weight_in",
+          "sinks": [
+            "coeff.d"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "reduced_sum",
+          "kind": "data",
+          "width_bits": 43,
+          "source": "reduce_l2.q",
+          "sinks": [
+            "quant.x"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "quantized",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "quant.q",
+          "sinks": [
+            "outq.d"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "result_output",
+          "kind": "data",
+          "width_bits": 16,
+          "source": "outq.q",
+          "sinks": [
+            "@.result_out"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "lane_enable",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "scheduler.lane_enable",
+          "sinks": [
+            "mul0.enable",
+            "mul1.enable",
+            "mul2.enable",
+            "mul3.enable",
+            "mul4.enable",
+            "mul5.enable",
+            "mul6.enable",
+            "mul7.enable"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "bank_select",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "scheduler.bank_sel",
+          "sinks": [
+            "opmux0.sel",
+            "opmux1.sel",
+            "opmux2.sel",
+            "opmux3.sel",
+            "opmux4.sel",
+            "opmux5.sel",
+            "opmux6.sel",
+            "opmux7.sel"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "acc_clear",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "scheduler.acc_clear",
+          "sinks": [
+            "acc0.clear",
+            "acc1.clear",
+            "acc2.clear",
+            "acc3.clear",
+            "acc4.clear",
+            "acc5.clear",
+            "acc6.clear",
+            "acc7.clear"
+          ]
+        }
+      ],
+      "relative_relations": [
+        {
+          "kind": "align_with",
+          "subject": "activation_array",
+          "object": "operand_mux_array",
+          "reason": "Activation data feeds the same-index MUX input."
+        },
+        {
+          "kind": "align_with",
+          "subject": "residual_array",
+          "object": "operand_mux_array",
+          "reason": "Residual data feeds the same-index MUX input."
+        },
+        {
+          "kind": "align_with",
+          "subject": "operand_mux_array",
+          "object": "multiplier_array",
+          "reason": "Each selected operand remains local to its same-index multiplier."
+        },
+        {
+          "kind": "align_with",
+          "subject": "multiplier_array",
+          "object": "product_register_array",
+          "reason": "Keep the two-stage multiplier output close to its lane register."
+        },
+        {
+          "kind": "align_with",
+          "subject": "accumulator_adder_array",
+          "object": "accumulator_register_array",
+          "reason": "Short local Q-to-feedback and adder-to-D connections."
+        },
+        {
+          "kind": "near",
+          "subject": "coeff",
+          "object": "multiplier_array",
+          "reason": "One coefficient register drives all eight multiplier weight ports."
+        },
+        {
+          "kind": "near",
+          "subject": "scheduler",
+          "object": "lane_array",
+          "reason": "Shared control fanout must remain represented for placement although hidden in the datapath view."
+        },
+        {
+          "kind": "below",
+          "subject": "reduction_pair_array",
+          "object": "lane_array",
+          "reason": "Pair sums consume the matching adjacent accumulator registers."
+        },
+        {
+          "kind": "below",
+          "subject": "reduction_group_array",
+          "object": "reduction_pair_array",
+          "reason": "Preserve the balanced tree’s 4-to-2 grouping."
+        },
+        {
+          "kind": "below",
+          "subject": "retire",
+          "object": "reduction",
+          "reason": "Quantization and result buffering follow the final reduction."
+        }
+      ],
+      "route_zones": [
+        {
+          "interface_id": "activation_reads",
+          "between": [
+            "activation_array",
+            "operand_mux_array"
+          ],
+          "intent": "Reserve eight same-index short input paths, separate from residual SRAM outputs."
+        },
+        {
+          "interface_id": "residual_reads",
+          "between": [
+            "residual_array",
+            "operand_mux_array"
+          ],
+          "intent": "Keep the second operand source distinct until each local MUX."
+        },
+        {
+          "interface_id": "selected_operands",
+          "between": [
+            "operand_mux_array",
+            "multiplier_array"
+          ],
+          "intent": "Preserve lane-local selected data paths."
+        },
+        {
+          "interface_id": "lane_products",
+          "between": [
+            "multiplier_array",
+            "product_register_array"
+          ],
+          "intent": "Keep the pipelined product path local to each lane."
+        },
+        {
+          "interface_id": "product_pipeline",
+          "between": [
+            "product_register_array",
+            "accumulator_adder_array"
+          ],
+          "intent": "Preserve per-lane product-to-accumulator relation."
+        },
+        {
+          "interface_id": "accumulator_updates",
+          "between": [
+            "accumulator_adder_array",
+            "accumulator_register_array"
+          ],
+          "intent": "Keep accumulator state update paths local."
+        },
+        {
+          "interface_id": "accumulator_feedback",
+          "between": [
+            "accumulator_register_array",
+            "reduction"
+          ],
+          "intent": "Map each local feedback branch and adjacent-pair reduction sink independently; do not electrically join the indexed members."
+        }
+      ],
+      "absolute_coordinates": "none",
+      "rendering": "NOT_RUN: production CLI has no Diagram Plan input contract; this experiment validates declarative relative intent only",
+      "limitations": [
+        "does not prove the proposed relations are optimal",
+        "does not generate placement, pins, or routes",
+        "does not prove circuit protocol correctness or visual readability",
+        "resource roles are plan claims with stated evidence basis, not independent RTL verification"
+      ]
+    }
+  ]
+}

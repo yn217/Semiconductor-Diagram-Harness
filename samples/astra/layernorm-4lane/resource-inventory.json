@@ -1,0 +1,125 @@
+{
+  "fixture": "ln4x128-v1",
+  "status": "synthetic proposal; not golden",
+  "instance_count": 59,
+  "net_count": 99,
+  "net_kinds": {
+    "control": 30,
+    "reset": 1,
+    "address": 2,
+    "data": 66
+  },
+  "groups": [
+    {
+      "id": "activation_storage",
+      "label": "Activation storage and addressing",
+      "resource_count": 6,
+      "members": [
+        "xbuf0",
+        "xbuf1",
+        "xbuf2",
+        "xbuf3",
+        "row_addr_inc",
+        "row_addr_ff"
+      ]
+    },
+    {
+      "id": "mean_statistics",
+      "label": "Mean reduction and state",
+      "resource_count": 8,
+      "members": [
+        "mean_pair0",
+        "mean_pair1",
+        "mean_tree",
+        "mean_pipe",
+        "mean_acc_add",
+        "mean_acc",
+        "mean_shift",
+        "mean_ff"
+      ]
+    },
+    {
+      "id": "centered_variance",
+      "label": "Centered variance and inverse standard deviation",
+      "resource_count": 18,
+      "members": [
+        "vcenter0",
+        "vsquare0",
+        "vcenter1",
+        "vsquare1",
+        "vcenter2",
+        "vsquare2",
+        "vcenter3",
+        "vsquare3",
+        "var_pair0",
+        "var_pair1",
+        "var_tree",
+        "var_pipe",
+        "var_acc_add",
+        "var_acc",
+        "var_shift",
+        "epsilon_add",
+        "invsqrt",
+        "invstd_ff"
+      ]
+    },
+    {
+      "id": "normalize_affine",
+      "label": "Four-lane normalize and affine output",
+      "resource_count": 26,
+      "members": [
+        "ncenter0",
+        "scale_mul0",
+        "scale_round0",
+        "norm_ff0",
+        "affine_mac0",
+        "out_ff0",
+        "ncenter1",
+        "scale_mul1",
+        "scale_round1",
+        "norm_ff1",
+        "affine_mac1",
+        "out_ff1",
+        "ncenter2",
+        "scale_mul2",
+        "scale_round2",
+        "norm_ff2",
+        "affine_mac2",
+        "out_ff2",
+        "ncenter3",
+        "scale_mul3",
+        "scale_round3",
+        "norm_ff3",
+        "affine_mac3",
+        "out_ff3",
+        "norm_valid_ff",
+        "out_valid_ff"
+      ]
+    },
+    {
+      "id": "sequencer",
+      "label": "Pass sequencer",
+      "resource_count": 1,
+      "members": [
+        "phase_ctrl"
+      ]
+    }
+  ],
+  "expected": {
+    "row_elements": 128,
+    "lanes": 4,
+    "beats_per_pass": 32,
+    "activation_sram_lanes": 4,
+    "mean_pair_adders": 2,
+    "variance_center_square_lanes": 4,
+    "inverse_sqrt_units": 1,
+    "normalize_lanes": 4,
+    "affine_mac_lanes": 4,
+    "operation_scenarios": [
+      "CaptureMean",
+      "CenteredVariance",
+      "NormalizeAffine",
+      "OutputStall"
+    ]
+  }
+}

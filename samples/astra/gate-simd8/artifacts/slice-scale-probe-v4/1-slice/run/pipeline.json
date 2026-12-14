@@ -1,0 +1,159 @@
+{
+  "revision": "gate-simd8-probe-1",
+  "results": [
+    {
+      "id": "latency_bit0",
+      "start": "Launch",
+      "end": "muxfinal0",
+      "clock_domain": "core",
+      "condition": "Synchronous reset inactive; operation controls sampled with data",
+      "transaction": "Bit slice 0 candidate paths to final operation select",
+      "expected": 2,
+      "module_id": "alu8",
+      "status": "MATCH",
+      "spread": 0,
+      "paths": [
+        {
+          "port": "one",
+          "nets": [
+            "a_in0",
+            "a_q0",
+            "not_d0",
+            "not_q0",
+            "hi_q0"
+          ],
+          "ff": [
+            "a_ff0",
+            "not_ff0"
+          ],
+          "stages": 2,
+          "expected": 2,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "one",
+          "nets": [
+            "b_in0",
+            "b_q0",
+            "xor_d0",
+            "xor_q0",
+            "hi_q0"
+          ],
+          "ff": [
+            "b_ff0",
+            "xor_ff0"
+          ],
+          "stages": 2,
+          "expected": 2,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "one",
+          "nets": [
+            "a_in0",
+            "a_q0",
+            "xor_d0",
+            "xor_q0",
+            "hi_q0"
+          ],
+          "ff": [
+            "a_ff0",
+            "xor_ff0"
+          ],
+          "stages": 2,
+          "expected": 2,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "zero",
+          "nets": [
+            "b_in0",
+            "b_q0",
+            "or_d0",
+            "or_q0",
+            "lo_q0"
+          ],
+          "ff": [
+            "b_ff0",
+            "or_ff0"
+          ],
+          "stages": 2,
+          "expected": 2,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "zero",
+          "nets": [
+            "a_in0",
+            "a_q0",
+            "or_d0",
+            "or_q0",
+            "lo_q0"
+          ],
+          "ff": [
+            "a_ff0",
+            "or_ff0"
+          ],
+          "stages": 2,
+          "expected": 2,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "zero",
+          "nets": [
+            "b_in0",
+            "b_q0",
+            "and_d0",
+            "and_q0",
+            "lo_q0"
+          ],
+          "ff": [
+            "b_ff0",
+            "and_ff0"
+          ],
+          "stages": 2,
+          "expected": 2,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "zero",
+          "nets": [
+            "a_in0",
+            "a_q0",
+            "and_d0",
+            "and_q0",
+            "lo_q0"
+          ],
+          "ff": [
+            "a_ff0",
+            "and_ff0"
+          ],
+          "stages": 2,
+          "expected": 2,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        }
+      ]
+    }
+  ]
+}

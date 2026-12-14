@@ -1,0 +1,4186 @@
+{
+  "schema_version": "0.1",
+  "revision": "ln4x128-v1",
+  "source": "Synthetic LayerNorm accelerator proposal; references and assumptions are in spec.md and references.md",
+  "assumptions": [
+    "One 128-element signed Q5.10 row is processed as four lanes for 32 beats per pass.",
+    "The activation SRAM is reused sequentially for capture, centered variance, and affine normalization; v1 does not overlap rows.",
+    "Mean and variance are each computed from all 128 values; centered variance uses a second memory pass.",
+    "Epsilon is fixed at 2^-10 in Q10.20; inverse-square-root hardware approximation and error bound are TBD.",
+    "Gamma and beta are supplied by a synchronized external coefficient stream during affine retirement.",
+    "Each output lane is signed Q5.10 and saturates after affine scaling and bias; the reference rounding is round-to-nearest-even.",
+    "The phase controller is an abstract FSM contract, not verified RTL; reset is synchronous active-low and cancels any active row.",
+    "The shared inverse-square-root unit has unspecified internal implementation and latency."
+  ],
+  "top_module_id": "layernorm128",
+  "modules": [
+    {
+      "id": "layernorm128",
+      "name": "LayerNorm Engine / 128 values, 4 lanes",
+      "instances": [
+        {
+          "id": "xbuf0",
+          "label": "Activation SRAM lane 0",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "32 entries x 16 bit; synchronous read; shared by mean, centered-variance, and affine passes"
+        },
+        {
+          "id": "xbuf1",
+          "label": "Activation SRAM lane 1",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "32 entries x 16 bit; synchronous read; shared by mean, centered-variance, and affine passes"
+        },
+        {
+          "id": "xbuf2",
+          "label": "Activation SRAM lane 2",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "32 entries x 16 bit; synchronous read; shared by mean, centered-variance, and affine passes"
+        },
+        {
+          "id": "xbuf3",
+          "label": "Activation SRAM lane 3",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "addr_w",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "addr_r",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "we",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "re",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "32 entries x 16 bit; synchronous read; shared by mean, centered-variance, and affine passes"
+        },
+        {
+          "id": "mean_pair0",
+          "label": "Mean pair adder 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed Q5.10 pair sum"
+        },
+        {
+          "id": "mean_pair1",
+          "label": "Mean pair adder 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed Q5.10 pair sum"
+        },
+        {
+          "id": "mean_tree",
+          "label": "Mean beat sum",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 18,
+              "kind": "data"
+            }
+          ],
+          "detail": "four signed lane values per accepted beat"
+        },
+        {
+          "id": "mean_pipe",
+          "label": "Mean chunk register",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 18,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 18,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "align beat sum with accumulator feedback"
+        },
+        {
+          "id": "mean_acc_add",
+          "label": "Mean accumulator adder",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 18,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 23,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 23,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed accumulation over 128 values"
+        },
+        {
+          "id": "mean_acc",
+          "label": "Mean accumulator register",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 23,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 23,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "cleared at row start; retains the completed sum"
+        },
+        {
+          "id": "mean_shift",
+          "label": "Mean divide by 128",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "sum",
+              "direction": "in",
+              "width_bits": 23,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "arithmetic shift with round-to-nearest-even; signed Q5.10"
+        },
+        {
+          "id": "mean_ff",
+          "label": "Mean register",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "held for both centered passes"
+        },
+        {
+          "id": "vcenter0",
+          "label": "Variance center 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "x - mean; signed Q6.10"
+        },
+        {
+          "id": "vsquare0",
+          "label": "Centered square 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 34,
+              "kind": "data"
+            }
+          ],
+          "detail": "full-width centered-value square; unsigned Q12.20"
+        },
+        {
+          "id": "vcenter1",
+          "label": "Variance center 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "x - mean; signed Q6.10"
+        },
+        {
+          "id": "vsquare1",
+          "label": "Centered square 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 34,
+              "kind": "data"
+            }
+          ],
+          "detail": "full-width centered-value square; unsigned Q12.20"
+        },
+        {
+          "id": "vcenter2",
+          "label": "Variance center 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "x - mean; signed Q6.10"
+        },
+        {
+          "id": "vsquare2",
+          "label": "Centered square 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 34,
+              "kind": "data"
+            }
+          ],
+          "detail": "full-width centered-value square; unsigned Q12.20"
+        },
+        {
+          "id": "vcenter3",
+          "label": "Variance center 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "x - mean; signed Q6.10"
+        },
+        {
+          "id": "vsquare3",
+          "label": "Centered square 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 34,
+              "kind": "data"
+            }
+          ],
+          "detail": "full-width centered-value square; unsigned Q12.20"
+        },
+        {
+          "id": "var_pair0",
+          "label": "Variance pair sum 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 34,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 34,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 35,
+              "kind": "data"
+            }
+          ],
+          "detail": "sum two nonnegative centered squares"
+        },
+        {
+          "id": "var_pair1",
+          "label": "Variance pair sum 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 34,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 34,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 35,
+              "kind": "data"
+            }
+          ],
+          "detail": "sum two nonnegative centered squares"
+        },
+        {
+          "id": "var_tree",
+          "label": "Variance beat sum",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 35,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 35,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 36,
+              "kind": "data"
+            }
+          ],
+          "detail": "reduce four lane squares"
+        },
+        {
+          "id": "var_pipe",
+          "label": "Variance chunk register",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 36,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 36,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "align beat square sum with row accumulator"
+        },
+        {
+          "id": "var_acc_add",
+          "label": "Variance accumulator adder",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 36,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 41,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 41,
+              "kind": "data"
+            }
+          ],
+          "detail": "unsigned accumulation over 128 centered values"
+        },
+        {
+          "id": "var_acc",
+          "label": "Variance accumulator register",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 41,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 41,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "cleared at variance-pass start"
+        },
+        {
+          "id": "var_shift",
+          "label": "Variance divide by 128",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "sum",
+              "direction": "in",
+              "width_bits": 41,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "round-to-nearest-even; unsigned Q12.20"
+        },
+        {
+          "id": "epsilon_add",
+          "label": "Add epsilon",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "variance",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "add fixed epsilon 2^-10 in Q10.20"
+        },
+        {
+          "id": "invsqrt",
+          "label": "Shared inverse-square-root unit",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "start",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "done",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "proposed Q6.10 result; approximation, latency, and error bound TBD"
+        },
+        {
+          "id": "invstd_ff",
+          "label": "Inverse standard deviation register",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "broadcast to four normalization lanes"
+        },
+        {
+          "id": "ncenter0",
+          "label": "Normalize center 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "reread activation minus completed mean"
+        },
+        {
+          "id": "scale_mul0",
+          "label": "Inverse-standard-deviation multiply 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "invstd",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 34,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "Q6.10 centered value x Q6.10 inverse standard deviation -> Q12.20"
+        },
+        {
+          "id": "scale_round0",
+          "label": "Scale requantize 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 34,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "round-even to signed Q5.10"
+        },
+        {
+          "id": "norm_ff0",
+          "label": "Normalized value hold 0",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "holds lane while coefficients/output are stalled"
+        },
+        {
+          "id": "affine_mac0",
+          "label": "Gamma multiply plus beta 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "norm",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "gamma",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "beta",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "sat16(round_even(norm_raw * gamma_raw / 2^10) + beta_raw), Q5.10"
+        },
+        {
+          "id": "out_ff0",
+          "label": "Output hold 0",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "ready/valid output; data must remain stable while stalled"
+        },
+        {
+          "id": "ncenter1",
+          "label": "Normalize center 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "reread activation minus completed mean"
+        },
+        {
+          "id": "scale_mul1",
+          "label": "Inverse-standard-deviation multiply 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "invstd",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 34,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "Q6.10 centered value x Q6.10 inverse standard deviation -> Q12.20"
+        },
+        {
+          "id": "scale_round1",
+          "label": "Scale requantize 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 34,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "round-even to signed Q5.10"
+        },
+        {
+          "id": "norm_ff1",
+          "label": "Normalized value hold 1",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "holds lane while coefficients/output are stalled"
+        },
+        {
+          "id": "affine_mac1",
+          "label": "Gamma multiply plus beta 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "norm",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "gamma",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "beta",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "sat16(round_even(norm_raw * gamma_raw / 2^10) + beta_raw), Q5.10"
+        },
+        {
+          "id": "out_ff1",
+          "label": "Output hold 1",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "ready/valid output; data must remain stable while stalled"
+        },
+        {
+          "id": "ncenter2",
+          "label": "Normalize center 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "reread activation minus completed mean"
+        },
+        {
+          "id": "scale_mul2",
+          "label": "Inverse-standard-deviation multiply 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "invstd",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 34,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "Q6.10 centered value x Q6.10 inverse standard deviation -> Q12.20"
+        },
+        {
+          "id": "scale_round2",
+          "label": "Scale requantize 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 34,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "round-even to signed Q5.10"
+        },
+        {
+          "id": "norm_ff2",
+          "label": "Normalized value hold 2",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "holds lane while coefficients/output are stalled"
+        },
+        {
+          "id": "affine_mac2",
+          "label": "Gamma multiply plus beta 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "norm",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "gamma",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "beta",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "sat16(round_even(norm_raw * gamma_raw / 2^10) + beta_raw), Q5.10"
+        },
+        {
+          "id": "out_ff2",
+          "label": "Output hold 2",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "ready/valid output; data must remain stable while stalled"
+        },
+        {
+          "id": "ncenter3",
+          "label": "Normalize center 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 17,
+              "kind": "data"
+            }
+          ],
+          "detail": "reread activation minus completed mean"
+        },
+        {
+          "id": "scale_mul3",
+          "label": "Inverse-standard-deviation multiply 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 17,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "invstd",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 34,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "Q6.10 centered value x Q6.10 inverse standard deviation -> Q12.20"
+        },
+        {
+          "id": "scale_round3",
+          "label": "Scale requantize 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 34,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "round-even to signed Q5.10"
+        },
+        {
+          "id": "norm_ff3",
+          "label": "Normalized value hold 3",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "holds lane while coefficients/output are stalled"
+        },
+        {
+          "id": "affine_mac3",
+          "label": "Gamma multiply plus beta 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "norm",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "gamma",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "beta",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data",
+              "signed": true
+            }
+          ],
+          "detail": "sat16(round_even(norm_raw * gamma_raw / 2^10) + beta_raw), Q5.10"
+        },
+        {
+          "id": "out_ff3",
+          "label": "Output hold 3",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "ready/valid output; data must remain stable while stalled"
+        },
+        {
+          "id": "norm_valid_ff",
+          "label": "Normalized beat valid",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "holds until coefficient beat is accepted"
+        },
+        {
+          "id": "out_valid_ff",
+          "label": "Output beat valid",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "holds until y_valid/y_ready handshake"
+        },
+        {
+          "id": "row_addr_inc",
+          "label": "Row address increment",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 5,
+              "kind": "address"
+            }
+          ],
+          "detail": "five-bit counter wraps after 32 four-lane beats"
+        },
+        {
+          "id": "row_addr_ff",
+          "label": "Shared row address",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "en",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            }
+          ],
+          "detail": "reused across all four lane SRAMs and each pass"
+        },
+        {
+          "id": "phase_ctrl",
+          "label": "Three-pass row sequencer",
+          "type": "control",
+          "ports": [
+            {
+              "id": "start",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "rst_n",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "reset"
+            },
+            {
+              "id": "x_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "x_ready",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "coef_valid",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "coef_ready",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "y_ready",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "done",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "row_addr",
+              "direction": "in",
+              "width_bits": 5,
+              "kind": "address"
+            },
+            {
+              "id": "row_addr_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "row_addr_clear",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "pipeline_clear",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "x_we",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "x_re",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "mean_pipe_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "mean_acc_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "mean_acc_clear",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "mean_ff_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "var_pipe_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "var_acc_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "var_acc_clear",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "invsqrt_start",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "invsqrt_done",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "invstd_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "norm_ff_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "norm_valid_d",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "norm_valid_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "norm_valid_q",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "affine_fire",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "out_valid_d",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "out_valid_en",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "out_valid_q",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ],
+          "detail": "serializes capture/mean, centered variance, inverse square root, and affine retirement; enforces row ownership and ready/valid holds"
+        }
+      ],
+      "ports": [
+        {
+          "id": "x0",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "gamma0",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "beta0",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "y0",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "x1",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "gamma1",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "beta1",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "y1",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "x2",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "gamma2",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "beta2",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "y2",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "x3",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "gamma3",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "beta3",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "y3",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data",
+          "signed": true
+        },
+        {
+          "id": "start",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "rst_n",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "reset"
+        },
+        {
+          "id": "x_valid",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "x_ready",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "coef_valid",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "coef_ready",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "y_valid",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "y_ready",
+          "direction": "in",
+          "width_bits": 1,
+          "kind": "control"
+        },
+        {
+          "id": "done",
+          "direction": "out",
+          "width_bits": 1,
+          "kind": "control"
+        }
+      ],
+      "nets": [
+        {
+          "id": "start_in",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "start"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "start"
+            }
+          ]
+        },
+        {
+          "id": "reset_n",
+          "kind": "reset",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "rst_n"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "mean_pipe",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "mean_acc",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "mean_ff",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "var_pipe",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "var_acc",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "invstd_ff",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "norm_ff0",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "out_ff0",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "norm_ff1",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "out_ff1",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "norm_ff2",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "out_ff2",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "norm_ff3",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "out_ff3",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "norm_valid_ff",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "out_valid_ff",
+              "port_id": "rst_n"
+            },
+            {
+              "instance_id": "row_addr_ff",
+              "port_id": "rst_n"
+            }
+          ]
+        },
+        {
+          "id": "x_valid_in",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "x_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "x_valid"
+            }
+          ]
+        },
+        {
+          "id": "x_ready_out",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "x_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "x_ready"
+            }
+          ]
+        },
+        {
+          "id": "coef_valid_in",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "coef_valid"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "coef_valid"
+            }
+          ]
+        },
+        {
+          "id": "coef_ready_out",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "coef_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "coef_ready"
+            }
+          ]
+        },
+        {
+          "id": "y_ready_in",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": null,
+            "port_id": "y_ready"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "y_ready"
+            }
+          ]
+        },
+        {
+          "id": "done_out",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "done"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "done"
+            }
+          ]
+        },
+        {
+          "id": "invsqrt_done",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "invsqrt",
+            "port_id": "done"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "invsqrt_done"
+            }
+          ]
+        },
+        {
+          "id": "row_addr_q",
+          "kind": "address",
+          "physical_width_bits": 5,
+          "payload_width_bits": 5,
+          "source": {
+            "instance_id": "row_addr_ff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "row_addr_inc",
+              "port_id": "x"
+            },
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "row_addr"
+            },
+            {
+              "instance_id": "xbuf0",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "xbuf0",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "xbuf1",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "xbuf1",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "xbuf2",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "xbuf2",
+              "port_id": "addr_r"
+            },
+            {
+              "instance_id": "xbuf3",
+              "port_id": "addr_w"
+            },
+            {
+              "instance_id": "xbuf3",
+              "port_id": "addr_r"
+            }
+          ]
+        },
+        {
+          "id": "row_addr_d",
+          "kind": "address",
+          "physical_width_bits": 5,
+          "payload_width_bits": 5,
+          "source": {
+            "instance_id": "row_addr_inc",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "row_addr_ff",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "row_addr_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "row_addr_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "row_addr_ff",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "row_addr_clear",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "row_addr_clear"
+          },
+          "sinks": [
+            {
+              "instance_id": "row_addr_ff",
+              "port_id": "clear"
+            }
+          ]
+        },
+        {
+          "id": "pipeline_clear",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "pipeline_clear"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_pipe",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "mean_ff",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "var_pipe",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "invstd_ff",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "norm_ff0",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "out_ff0",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "norm_ff1",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "out_ff1",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "norm_ff2",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "out_ff2",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "norm_ff3",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "out_ff3",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "norm_valid_ff",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "out_valid_ff",
+              "port_id": "clear"
+            }
+          ]
+        },
+        {
+          "id": "x0_fanout",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "x0"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbuf0",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "mean_pair0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "x1_fanout",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "x1"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbuf1",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "mean_pair0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "x2_fanout",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "x2"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbuf2",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "mean_pair1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "x3_fanout",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "x3"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbuf3",
+              "port_id": "d"
+            },
+            {
+              "instance_id": "mean_pair1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "mean_pair0_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "mean_pair0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_tree",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "mean_pair1_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "mean_pair1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_tree",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "mean_tree_q",
+          "kind": "data",
+          "physical_width_bits": 18,
+          "payload_width_bits": 18,
+          "source": {
+            "instance_id": "mean_tree",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_pipe",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "mean_pipe_q",
+          "kind": "data",
+          "physical_width_bits": 18,
+          "payload_width_bits": 18,
+          "source": {
+            "instance_id": "mean_pipe",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_acc_add",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "mean_acc_q",
+          "kind": "data",
+          "physical_width_bits": 23,
+          "payload_width_bits": 23,
+          "source": {
+            "instance_id": "mean_acc",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_acc_add",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "mean_shift",
+              "port_id": "sum"
+            }
+          ]
+        },
+        {
+          "id": "mean_acc_next",
+          "kind": "data",
+          "physical_width_bits": 23,
+          "payload_width_bits": 23,
+          "source": {
+            "instance_id": "mean_acc_add",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_acc",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "mean_shift_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "mean_shift",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_ff",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "mean_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "mean_ff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vcenter0",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "ncenter0",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "vcenter1",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "ncenter1",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "vcenter2",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "ncenter2",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "vcenter3",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "ncenter3",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "xbuf0_read",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "xbuf0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vcenter0",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "ncenter0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "xbuf1_read",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "xbuf1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vcenter1",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "ncenter1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "xbuf2_read",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "xbuf2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vcenter2",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "ncenter2",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "xbuf3_read",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "xbuf3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vcenter3",
+              "port_id": "a"
+            },
+            {
+              "instance_id": "ncenter3",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "vcenter0_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "vcenter0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vsquare0",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "vsquare0_q",
+          "kind": "data",
+          "physical_width_bits": 34,
+          "payload_width_bits": 34,
+          "source": {
+            "instance_id": "vsquare0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_pair0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "ncenter0_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "ncenter0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_mul0",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "scale_mul0_q",
+          "kind": "data",
+          "physical_width_bits": 34,
+          "payload_width_bits": 34,
+          "source": {
+            "instance_id": "scale_mul0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_round0",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "scale_round0_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "scale_round0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "norm_ff0_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "norm_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac0",
+              "port_id": "norm"
+            }
+          ]
+        },
+        {
+          "id": "affine_mac0_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "affine_mac0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "out_ff0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "out_ff0_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "out_ff0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "y0"
+            }
+          ]
+        },
+        {
+          "id": "gamma0_in",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "gamma0"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac0",
+              "port_id": "gamma"
+            }
+          ]
+        },
+        {
+          "id": "beta0_in",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "beta0"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac0",
+              "port_id": "beta"
+            }
+          ]
+        },
+        {
+          "id": "vcenter1_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "vcenter1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vsquare1",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "vsquare1_q",
+          "kind": "data",
+          "physical_width_bits": 34,
+          "payload_width_bits": 34,
+          "source": {
+            "instance_id": "vsquare1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_pair0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "ncenter1_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "ncenter1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_mul1",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "scale_mul1_q",
+          "kind": "data",
+          "physical_width_bits": 34,
+          "payload_width_bits": 34,
+          "source": {
+            "instance_id": "scale_mul1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_round1",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "scale_round1_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "scale_round1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "norm_ff1_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "norm_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac1",
+              "port_id": "norm"
+            }
+          ]
+        },
+        {
+          "id": "affine_mac1_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "affine_mac1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "out_ff1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "out_ff1_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "out_ff1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "y1"
+            }
+          ]
+        },
+        {
+          "id": "gamma1_in",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "gamma1"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac1",
+              "port_id": "gamma"
+            }
+          ]
+        },
+        {
+          "id": "beta1_in",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "beta1"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac1",
+              "port_id": "beta"
+            }
+          ]
+        },
+        {
+          "id": "vcenter2_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "vcenter2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vsquare2",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "vsquare2_q",
+          "kind": "data",
+          "physical_width_bits": 34,
+          "payload_width_bits": 34,
+          "source": {
+            "instance_id": "vsquare2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_pair1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "ncenter2_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "ncenter2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_mul2",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "scale_mul2_q",
+          "kind": "data",
+          "physical_width_bits": 34,
+          "payload_width_bits": 34,
+          "source": {
+            "instance_id": "scale_mul2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_round2",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "scale_round2_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "scale_round2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "norm_ff2_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "norm_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac2",
+              "port_id": "norm"
+            }
+          ]
+        },
+        {
+          "id": "affine_mac2_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "affine_mac2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "out_ff2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "out_ff2_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "out_ff2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "y2"
+            }
+          ]
+        },
+        {
+          "id": "gamma2_in",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "gamma2"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac2",
+              "port_id": "gamma"
+            }
+          ]
+        },
+        {
+          "id": "beta2_in",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "beta2"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac2",
+              "port_id": "beta"
+            }
+          ]
+        },
+        {
+          "id": "vcenter3_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "vcenter3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "vsquare3",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "vsquare3_q",
+          "kind": "data",
+          "physical_width_bits": 34,
+          "payload_width_bits": 34,
+          "source": {
+            "instance_id": "vsquare3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_pair1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "ncenter3_q",
+          "kind": "data",
+          "physical_width_bits": 17,
+          "payload_width_bits": 17,
+          "source": {
+            "instance_id": "ncenter3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_mul3",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "scale_mul3_q",
+          "kind": "data",
+          "physical_width_bits": 34,
+          "payload_width_bits": 34,
+          "source": {
+            "instance_id": "scale_mul3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_round3",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "scale_round3_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "scale_round3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "norm_ff3_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "norm_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac3",
+              "port_id": "norm"
+            }
+          ]
+        },
+        {
+          "id": "affine_mac3_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "affine_mac3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "out_ff3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "out_ff3_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "out_ff3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "y3"
+            }
+          ]
+        },
+        {
+          "id": "gamma3_in",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "gamma3"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac3",
+              "port_id": "gamma"
+            }
+          ]
+        },
+        {
+          "id": "beta3_in",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "beta3"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac3",
+              "port_id": "beta"
+            }
+          ]
+        },
+        {
+          "id": "var_pair0_q",
+          "kind": "data",
+          "physical_width_bits": 35,
+          "payload_width_bits": 35,
+          "source": {
+            "instance_id": "var_pair0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_tree",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "var_pair1_q",
+          "kind": "data",
+          "physical_width_bits": 35,
+          "payload_width_bits": 35,
+          "source": {
+            "instance_id": "var_pair1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_tree",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "var_tree_q",
+          "kind": "data",
+          "physical_width_bits": 36,
+          "payload_width_bits": 36,
+          "source": {
+            "instance_id": "var_tree",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_pipe",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "var_pipe_q",
+          "kind": "data",
+          "physical_width_bits": 36,
+          "payload_width_bits": 36,
+          "source": {
+            "instance_id": "var_pipe",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_acc_add",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "var_acc_q",
+          "kind": "data",
+          "physical_width_bits": 41,
+          "payload_width_bits": 41,
+          "source": {
+            "instance_id": "var_acc",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_acc_add",
+              "port_id": "b"
+            },
+            {
+              "instance_id": "var_shift",
+              "port_id": "sum"
+            }
+          ]
+        },
+        {
+          "id": "var_acc_next",
+          "kind": "data",
+          "physical_width_bits": 41,
+          "payload_width_bits": 41,
+          "source": {
+            "instance_id": "var_acc_add",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_acc",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "variance_q",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "var_shift",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "epsilon_add",
+              "port_id": "variance"
+            }
+          ]
+        },
+        {
+          "id": "variance_eps",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "epsilon_add",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "invsqrt",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "invsqrt_start",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "invsqrt_start"
+          },
+          "sinks": [
+            {
+              "instance_id": "invsqrt",
+              "port_id": "start"
+            }
+          ]
+        },
+        {
+          "id": "invsqrt_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "invsqrt",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "invstd_ff",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "invstd_q",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "invstd_ff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "scale_mul0",
+              "port_id": "invstd"
+            },
+            {
+              "instance_id": "scale_mul1",
+              "port_id": "invstd"
+            },
+            {
+              "instance_id": "scale_mul2",
+              "port_id": "invstd"
+            },
+            {
+              "instance_id": "scale_mul3",
+              "port_id": "invstd"
+            }
+          ]
+        },
+        {
+          "id": "x_mem_we",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "x_we"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbuf0",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "xbuf1",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "xbuf2",
+              "port_id": "we"
+            },
+            {
+              "instance_id": "xbuf3",
+              "port_id": "we"
+            }
+          ]
+        },
+        {
+          "id": "x_mem_re",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "x_re"
+          },
+          "sinks": [
+            {
+              "instance_id": "xbuf0",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "xbuf1",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "xbuf2",
+              "port_id": "re"
+            },
+            {
+              "instance_id": "xbuf3",
+              "port_id": "re"
+            }
+          ]
+        },
+        {
+          "id": "mean_pipe_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "mean_pipe_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_pipe",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "mean_acc_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "mean_acc_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_acc",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "mean_acc_clear",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "mean_acc_clear"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_acc",
+              "port_id": "clear"
+            }
+          ]
+        },
+        {
+          "id": "mean_ff_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "mean_ff_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "mean_ff",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "var_pipe_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "var_pipe_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_pipe",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "var_acc_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "var_acc_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_acc",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "var_acc_clear",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "var_acc_clear"
+          },
+          "sinks": [
+            {
+              "instance_id": "var_acc",
+              "port_id": "clear"
+            }
+          ]
+        },
+        {
+          "id": "invstd_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "invstd_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "invstd_ff",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "norm_ff_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "norm_ff_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_ff0",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "norm_ff1",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "norm_ff2",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "norm_ff3",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "affine_fire",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "affine_fire"
+          },
+          "sinks": [
+            {
+              "instance_id": "affine_mac0",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "out_ff0",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "affine_mac1",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "out_ff1",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "affine_mac2",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "out_ff2",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "affine_mac3",
+              "port_id": "en"
+            },
+            {
+              "instance_id": "out_ff3",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "norm_valid_d",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "norm_valid_d"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_valid_ff",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "norm_valid_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "norm_valid_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "norm_valid_ff",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "out_valid_d",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "out_valid_d"
+          },
+          "sinks": [
+            {
+              "instance_id": "out_valid_ff",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "out_valid_en",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "phase_ctrl",
+            "port_id": "out_valid_en"
+          },
+          "sinks": [
+            {
+              "instance_id": "out_valid_ff",
+              "port_id": "en"
+            }
+          ]
+        },
+        {
+          "id": "norm_valid_q",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "norm_valid_ff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "norm_valid_q"
+            }
+          ]
+        },
+        {
+          "id": "out_valid_q",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "out_valid_ff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "phase_ctrl",
+              "port_id": "out_valid_q"
+            },
+            {
+              "instance_id": null,
+              "port_id": "y_valid"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "activation_storage",
+          "label": "Activation storage and addressing",
+          "reason": "One stored 128-value row, striped across four lanes and reread in later passes.",
+          "member_ids": [
+            "xbuf0",
+            "xbuf1",
+            "xbuf2",
+            "xbuf3",
+            "row_addr_inc",
+            "row_addr_ff"
+          ],
+          "parent_module_id": "layernorm128"
+        },
+        {
+          "id": "mean_statistics",
+          "label": "Mean reduction and state",
+          "reason": "Balanced four-lane reduction, chunk staging, and row accumulation.",
+          "member_ids": [
+            "mean_pair0",
+            "mean_pair1",
+            "mean_tree",
+            "mean_pipe",
+            "mean_acc_add",
+            "mean_acc",
+            "mean_shift",
+            "mean_ff"
+          ],
+          "parent_module_id": "layernorm128"
+        },
+        {
+          "id": "centered_variance",
+          "label": "Centered variance and inverse standard deviation",
+          "reason": "Four subtract/square lanes, reduction, row accumulation, epsilon, and one shared inverse-square-root resource.",
+          "member_ids": [
+            "vcenter0",
+            "vsquare0",
+            "vcenter1",
+            "vsquare1",
+            "vcenter2",
+            "vsquare2",
+            "vcenter3",
+            "vsquare3",
+            "var_pair0",
+            "var_pair1",
+            "var_tree",
+            "var_pipe",
+            "var_acc_add",
+            "var_acc",
+            "var_shift",
+            "epsilon_add",
+            "invsqrt",
+            "invstd_ff"
+          ],
+          "parent_module_id": "layernorm128"
+        },
+        {
+          "id": "normalize_affine",
+          "label": "Four-lane normalize and affine output",
+          "reason": "Four parallel centered/scaled lanes, held normalized values, coefficient MACs, and ready/valid output state.",
+          "member_ids": [
+            "ncenter0",
+            "scale_mul0",
+            "scale_round0",
+            "norm_ff0",
+            "affine_mac0",
+            "out_ff0",
+            "ncenter1",
+            "scale_mul1",
+            "scale_round1",
+            "norm_ff1",
+            "affine_mac1",
+            "out_ff1",
+            "ncenter2",
+            "scale_mul2",
+            "scale_round2",
+            "norm_ff2",
+            "affine_mac2",
+            "out_ff2",
+            "ncenter3",
+            "scale_mul3",
+            "scale_round3",
+            "norm_ff3",
+            "affine_mac3",
+            "out_ff3",
+            "norm_valid_ff",
+            "out_valid_ff"
+          ],
+          "parent_module_id": "layernorm128"
+        },
+        {
+          "id": "sequencer",
+          "label": "Pass sequencer",
+          "reason": "Coordinates three row passes, shared SRAM ownership, inverse-square-root completion, and stream handshakes.",
+          "member_ids": [
+            "phase_ctrl"
+          ],
+          "parent_module_id": "layernorm128"
+        }
+      ]
+    }
+  ]
+}

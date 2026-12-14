@@ -1,0 +1,65 @@
+{
+  "status": "PRODUCTION_RENDERER_SNAPSHOT_REPLAY; NOT STANDARD_CLI; BASE_CANDIDATE_REJECTED",
+  "harness_commit": "89249a7d7d342c70453ae0c34386df1392f94d13",
+  "base_candidate_validation": "FAIL",
+  "source_hashes": {
+    "circuit": "49f6e354aa6c2da24ec9bd01ea94526eea23aa9d103f548327c7376f1f9e3515",
+    "saved_layout": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03",
+    "saved_svg": "f5a77929845f069407049685463c6c5cc82c0068de19ef8da8fc255231dbe9bc",
+    "native_operations": "1ead30a690b802a69966105c50bb83545f4cd7174d5e3ab703ca95cc59ea4b70",
+    "operation_ir": "764b1f07fd58e6fa8b6f4eb062a1fc8ab1c70be600285e7318d58c4f81c7cab2"
+  },
+  "renderer_base_reproduced_byte_exactly": false,
+  "renderer_snapshot_difference": {
+    "current_viewBox": "-23.5 -421 2344.5 466",
+    "saved_viewBox": "-23.5 -421 2344.5 598",
+    "saved_svg_bytes": 26200,
+    "current_svg_bytes": 19113,
+    "note": "Saved SVG reserves 132 additional vertical units for a control-only footer and was produced by a different renderer revision. The overlay base uses current renderer output from the saved layout JSON; it is not the historical candidate SVG byte-for-byte."
+  },
+  "geometry_identity": [
+    {
+      "id": "OP08_31ns_E_VC1_resume",
+      "base_markup_sha256": "62c1432aedc047206f121e207f8d72d04712cc7f23560cf3a6d0b09e4a7b709e",
+      "base_layout_hash": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03"
+    },
+    {
+      "id": "OP08_74ns_VC1_during_Local_VC0_full",
+      "base_markup_sha256": "62c1432aedc047206f121e207f8d72d04712cc7f23560cf3a6d0b09e4a7b709e",
+      "base_layout_hash": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03"
+    }
+  ],
+  "states": [
+    {
+      "id": "OP08_31ns_E_VC1_resume",
+      "svg": "OP08_31ns_E_VC1_resume.svg",
+      "event_state": "credit_update_and_resume_31ns",
+      "saved_geometry": "same view.base object; no placement or coordinate mutation",
+      "base_layout_hash": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03",
+      "base_markup_sha256": "62c1432aedc047206f121e207f8d72d04712cc7f23560cf3a6d0b09e4a7b709e",
+      "highlighted_nets": [
+        "local_input_selected_data@crossbar_3x3.local_data",
+        "east_transmit_flit"
+      ]
+    },
+    {
+      "id": "OP08_74ns_VC1_during_Local_VC0_full",
+      "svg": "OP08_74ns_VC1_during_Local_VC0_full.svg",
+      "event_state": "local_vc0_full_north_vc1_forward_72_74ns",
+      "saved_geometry": "same view.base object; no placement or coordinate mutation",
+      "base_layout_hash": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03",
+      "base_markup_sha256": "62c1432aedc047206f121e207f8d72d04712cc7f23560cf3a6d0b09e4a7b709e",
+      "highlighted_nets": [
+        "local_input_selected_data@crossbar_3x3.local_data",
+        "north_transmit_flit"
+      ]
+    }
+  ],
+  "limitations": [
+    "The base candidate validation is FAIL; these are not accepted design drawings.",
+    "The saved base manifest does not record the original harness commit.",
+    "Credit-wait/control-only state cannot be rendered by the current overlay schema.",
+    "Trace-to-Circuit-IR links are analyst-proposed, not emitted by the synthetic event model.",
+    "This replay uses exported production rendering/overlay functions against a saved module layout. It does not show that the standard CLI overlay command can reuse the saved run without rerunning placement."
+  ]
+}

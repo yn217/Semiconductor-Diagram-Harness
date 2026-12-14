@@ -1,0 +1,300 @@
+[
+  {
+    "module_id": "vmac8",
+    "kinds": {
+      "feedback": 8,
+      "broadcast": 9,
+      "reduction": 1,
+      "serial_pipeline": 1,
+      "parallel": 1,
+      "shared": 9,
+      "mux_tree": 0,
+      "bank_array": 0,
+      "fifo": 0,
+      "cdc": 0,
+      "many_to_many": 0,
+      "hierarchy": 0
+    },
+    "feedback": {
+      "sccs": [
+        [
+          "acc0",
+          "accadd0"
+        ],
+        [
+          "acc1",
+          "accadd1"
+        ],
+        [
+          "acc2",
+          "accadd2"
+        ],
+        [
+          "acc3",
+          "accadd3"
+        ],
+        [
+          "acc4",
+          "accadd4"
+        ],
+        [
+          "acc5",
+          "accadd5"
+        ],
+        [
+          "acc6",
+          "accadd6"
+        ],
+        [
+          "acc7",
+          "accadd7"
+        ]
+      ],
+      "nets": [
+        "acc_feedback0>accadd0.feedback",
+        "acc_feedback1>accadd1.feedback",
+        "acc_feedback2>accadd2.feedback",
+        "acc_feedback3>accadd3.feedback",
+        "acc_feedback4>accadd4.feedback",
+        "acc_feedback5>accadd5.feedback",
+        "acc_feedback6>accadd6.feedback",
+        "acc_feedback7>accadd7.feedback"
+      ]
+    },
+    "broadcast": [
+      {
+        "net": "acc_feedback0",
+        "sinks": [
+          "accadd0",
+          "reduce_l0_0"
+        ]
+      },
+      {
+        "net": "acc_feedback1",
+        "sinks": [
+          "accadd1",
+          "reduce_l0_0"
+        ]
+      },
+      {
+        "net": "acc_feedback2",
+        "sinks": [
+          "accadd2",
+          "reduce_l0_1"
+        ]
+      },
+      {
+        "net": "acc_feedback3",
+        "sinks": [
+          "accadd3",
+          "reduce_l0_1"
+        ]
+      },
+      {
+        "net": "acc_feedback4",
+        "sinks": [
+          "accadd4",
+          "reduce_l0_2"
+        ]
+      },
+      {
+        "net": "acc_feedback5",
+        "sinks": [
+          "accadd5",
+          "reduce_l0_2"
+        ]
+      },
+      {
+        "net": "acc_feedback6",
+        "sinks": [
+          "accadd6",
+          "reduce_l0_3"
+        ]
+      },
+      {
+        "net": "acc_feedback7",
+        "sinks": [
+          "accadd7",
+          "reduce_l0_3"
+        ]
+      },
+      {
+        "net": "weight_broadcast",
+        "sinks": [
+          "mul0",
+          "mul1",
+          "mul2",
+          "mul3",
+          "mul4",
+          "mul5",
+          "mul6",
+          "mul7"
+        ]
+      }
+    ],
+    "reduction": [
+      {
+        "root": "reduce_l2",
+        "nodes": [
+          "reduce_l0_0",
+          "reduce_l0_1",
+          "reduce_l0_2",
+          "reduce_l0_3",
+          "reduce_l1_0",
+          "reduce_l1_1",
+          "reduce_l2"
+        ],
+        "leaves": 4
+      }
+    ],
+    "serial_pipelines": [
+      [
+        "quant",
+        "outq",
+        "boundary_result_out"
+      ]
+    ],
+    "parallel": [
+      {
+        "kind": "group",
+        "signature": "memory/memory/switch/compute/register/compute/register",
+        "lanes": [
+          "lane0",
+          "lane1",
+          "lane2",
+          "lane3",
+          "lane4",
+          "lane5",
+          "lane6",
+          "lane7"
+        ]
+      }
+    ],
+    "shared": [
+      {
+        "id": "coeff",
+        "consumers": [
+          "mul0",
+          "mul1",
+          "mul2",
+          "mul3",
+          "mul4",
+          "mul5",
+          "mul6",
+          "mul7"
+        ]
+      },
+      {
+        "id": "acc0",
+        "consumers": [
+          "accadd0",
+          "reduce_l0_0"
+        ]
+      },
+      {
+        "id": "acc1",
+        "consumers": [
+          "accadd1",
+          "reduce_l0_0"
+        ]
+      },
+      {
+        "id": "acc2",
+        "consumers": [
+          "accadd2",
+          "reduce_l0_1"
+        ]
+      },
+      {
+        "id": "acc3",
+        "consumers": [
+          "accadd3",
+          "reduce_l0_1"
+        ]
+      },
+      {
+        "id": "acc4",
+        "consumers": [
+          "accadd4",
+          "reduce_l0_2"
+        ]
+      },
+      {
+        "id": "acc5",
+        "consumers": [
+          "accadd5",
+          "reduce_l0_2"
+        ]
+      },
+      {
+        "id": "acc6",
+        "consumers": [
+          "accadd6",
+          "reduce_l0_3"
+        ]
+      },
+      {
+        "id": "acc7",
+        "consumers": [
+          "accadd7",
+          "reduce_l0_3"
+        ]
+      }
+    ],
+    "merge_nodes": [
+      "opmux0",
+      "mul0",
+      "accadd0",
+      "opmux1",
+      "mul1",
+      "accadd1",
+      "opmux2",
+      "mul2",
+      "accadd2",
+      "opmux3",
+      "mul3",
+      "accadd3",
+      "opmux4",
+      "mul4",
+      "accadd4",
+      "opmux5",
+      "mul5",
+      "accadd5",
+      "opmux6",
+      "mul6",
+      "accadd6",
+      "opmux7",
+      "mul7",
+      "accadd7",
+      "reduce_l0_0",
+      "reduce_l0_1",
+      "reduce_l0_2",
+      "reduce_l0_3",
+      "reduce_l1_0",
+      "reduce_l1_1",
+      "reduce_l2"
+    ],
+    "branch_nodes": [
+      "coeff",
+      "acc0",
+      "acc1",
+      "acc2",
+      "acc3",
+      "acc4",
+      "acc5",
+      "acc6",
+      "acc7"
+    ],
+    "mux_tree": [],
+    "bank_array": [],
+    "cdc_nets": [],
+    "many_to_many": [],
+    "unrecognized": [
+      "credit_return",
+      "backpressure",
+      "systolic_array",
+      "butterfly",
+      "arbiter_role"
+    ]
+  }
+]

@@ -1,0 +1,169 @@
+{
+  "status": "BLOCKED_FOR_FAITHFUL_OPERATION_OVERLAY",
+  "fixture": {
+    "revision": "noc5v2-1",
+    "top_module_id": "NOC5",
+    "source": "Research-based Claude fixture; see examples/noc5-v2/understanding.md (Dally/Towles-style VC router, Peh-Dally speculative router model, Garnet/gem5 doc)"
+  },
+  "hashes": {
+    "circuit_sha256": "cd9678652e8e1cab4a0a776da37aabb57f76ee87c38eb022f8ec0f54572dc921",
+    "operations_sha256": "4dc4ae44212b75eeaa8fc25d779aaf42d7b1221a8f9778ec10f312a82990e4b3"
+  },
+  "topology_checks": [
+    {
+      "id": "cinE",
+      "expected": [
+        "@.cinE",
+        "ouE.credit_in"
+      ],
+      "observed": [
+        "@.cinE",
+        "ouE.credit_in"
+      ],
+      "pass": true
+    },
+    {
+      "id": "crokE",
+      "expected": [
+        "ouE.cred_ok",
+        "sa.cr1"
+      ],
+      "observed": [
+        "ouE.cred_ok",
+        "sa.cr1"
+      ],
+      "pass": true
+    },
+    {
+      "id": "sareqW_0",
+      "expected": [
+        "iuW.sa_req0",
+        "sa.rq3_0"
+      ],
+      "observed": [
+        "iuW.sa_req0",
+        "sa.rq3_0"
+      ],
+      "pass": true
+    },
+    {
+      "id": "sareqW_1",
+      "expected": [
+        "iuW.sa_req1",
+        "sa.rq3_1"
+      ],
+      "observed": [
+        "iuW.sa_req1",
+        "sa.rq3_1"
+      ],
+      "pass": true
+    },
+    {
+      "id": "sagntW",
+      "expected": [
+        "sa.gnt3",
+        "iuW.sa_gnt"
+      ],
+      "observed": [
+        "sa.gnt3",
+        "iuW.sa_gnt"
+      ],
+      "pass": true
+    },
+    {
+      "id": "xselE",
+      "expected": [
+        "sa.xsel1",
+        "xbar.s1"
+      ],
+      "observed": [
+        "sa.xsel1",
+        "xbar.s1"
+      ],
+      "pass": true
+    },
+    {
+      "id": "gvE",
+      "expected": [
+        "sa.gv1",
+        "ouE.grant"
+      ],
+      "observed": [
+        "sa.gv1",
+        "ouE.grant"
+      ],
+      "pass": true
+    },
+    {
+      "id": "xinW",
+      "expected": [
+        "iuW.xin",
+        "xbar.in3"
+      ],
+      "observed": [
+        "iuW.xin",
+        "xbar.in3"
+      ],
+      "pass": true
+    },
+    {
+      "id": "xoE",
+      "expected": [
+        "xbar.out1",
+        "ouE.flit"
+      ],
+      "observed": [
+        "xbar.out1",
+        "ouE.flit"
+      ],
+      "pass": true
+    },
+    {
+      "id": "txE",
+      "expected": [
+        "ouE.tx",
+        "@.txE"
+      ],
+      "observed": [
+        "ouE.tx",
+        "@.txE"
+      ],
+      "pass": true
+    }
+  ],
+  "assumptions": [
+    "Input-first separable VC allocator and switch allocator, non-speculative. Pipeline BW/RC, VA, SA, ST, LT (stage tags are in instance detail and groups); VA is head-flit only, SA per flit.",
+    "Credit flow control: one credit (2 b, one-hot VC) per flit leaving an input buffer; output unit counters start at 4 per VC.",
+    "Packet-level VC hold: VC state keeps output port and output VC until the tail flit leaves; VA stage 2 offers only free output VCs.",
+    "Control nets (requests, grants, selects, credits, state) exist with widths and are hidden in drawings. Clock and reset are omitted. Output VC is stamped into the flit VC field at the input unit."
+  ],
+  "operations": [
+    {
+      "id": "HeadFlitWtoE",
+      "unique_net_ids": [],
+      "credit_control_net_ids": []
+    },
+    {
+      "id": "ParallelNtoSWtoE",
+      "unique_net_ids": [],
+      "credit_control_net_ids": []
+    },
+    {
+      "id": "ContendNWforE",
+      "unique_net_ids": [],
+      "credit_control_net_ids": []
+    }
+  ],
+  "missing_state_model_artifacts": [
+    "credit_state.json",
+    "protocol_trace.json",
+    "cycle_model.json"
+  ],
+  "conclusion": "The fixture contains enough endpoint relations to draw a non-electrical semantic summary, but the existing operation records have no control Net references or cycle/state trace. They do not establish a specific zero-credit hold, returning-credit event, or resumed transmission. Do not render a temporal operation overlay from these artifacts as if verified.",
+  "next_input_requirements": [
+    "Define a concrete input VC and output port, request/route decision, and initial per-VC downstream credit count.",
+    "Define the credit-return event and corresponding exact Net IDs, with the no-credit and credit-available states.",
+    "Trace the arbitration grant, crossbar selection, OutputUnit grant, and output data path for the same winning input.",
+    "Validate the relation against the source module connectivity and a protocol/cycle model before rendering an operation overlay."
+  ]
+}

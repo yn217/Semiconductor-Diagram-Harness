@@ -1,0 +1,645 @@
+{
+  "schema_version": "l2c-control-topology/1",
+  "source": {
+    "path": "samples/astra/l2c-v2-r4/circuit.json",
+    "revision": "l2cv2-r4",
+    "sha256": "851fb76bc62ca87e485888ff67c3c8222b8df1bd928403b991883b361944a28a",
+    "module_id": "L2C2"
+  },
+  "summary": {
+    "source_control_net_count": 66,
+    "mapped_once_count": 66,
+    "groups": {
+      "requester_queue_and_response_flow": 22,
+      "bank_admission_and_service": 36,
+      "round_robin_state_enable": 4,
+      "memory_interface_flow_control": 4
+    },
+    "visual_routes_authored": false
+  },
+  "groups": [
+    {
+      "id": "requester_queue_and_response_flow",
+      "purpose": "Requester request FIFO push/full/ready/empty, bank-select and pop feedback; response FIFO push/full/empty/valid and requester pop.",
+      "members": [
+        {
+          "net_id": "t_reqv0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_reqv",
+          "width_bits": 1,
+          "source": "@.req0_v",
+          "sink": "rq0.push"
+        },
+        {
+          "net_id": "t_full0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_full",
+          "width_bits": 1,
+          "source": "rq0.full",
+          "sink": "rdy0.a"
+        },
+        {
+          "net_id": "t_rdy0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_rdy",
+          "width_bits": 1,
+          "source": "rdy0.y",
+          "sink": "@.req0_rdy"
+        },
+        {
+          "net_id": "t_qe0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_qe",
+          "width_bits": 1,
+          "source": "rq0.empty",
+          "sink": "issue.e0"
+        },
+        {
+          "net_id": "t_sel0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_sel",
+          "width_bits": 2,
+          "source": "bs0.sel",
+          "sink": "issue.sel0"
+        },
+        {
+          "net_id": "t_pop0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_pop",
+          "width_bits": 1,
+          "source": "issue.pop0",
+          "sink": "rq0.pop"
+        },
+        {
+          "net_id": "t_push0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_push",
+          "width_bits": 1,
+          "source": "reply.push0",
+          "sink": "rs0.push"
+        },
+        {
+          "net_id": "t_rsf0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_rsf",
+          "width_bits": 1,
+          "source": "rs0.full",
+          "sink": "reply.f0"
+        },
+        {
+          "net_id": "t_rse0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_rse",
+          "width_bits": 1,
+          "source": "rs0.empty",
+          "sink": "rsv0.a"
+        },
+        {
+          "net_id": "t_rspv0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_rspv",
+          "width_bits": 1,
+          "source": "rsv0.y",
+          "sink": "@.rsp0_v"
+        },
+        {
+          "net_id": "t_rrdy0",
+          "group": "requester_queue_and_response_flow",
+          "index": 0,
+          "role": "t_rrdy",
+          "width_bits": 1,
+          "source": "@.rsp0_rdy",
+          "sink": "rs0.pop"
+        },
+        {
+          "net_id": "t_reqv1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_reqv",
+          "width_bits": 1,
+          "source": "@.req1_v",
+          "sink": "rq1.push"
+        },
+        {
+          "net_id": "t_full1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_full",
+          "width_bits": 1,
+          "source": "rq1.full",
+          "sink": "rdy1.a"
+        },
+        {
+          "net_id": "t_rdy1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_rdy",
+          "width_bits": 1,
+          "source": "rdy1.y",
+          "sink": "@.req1_rdy"
+        },
+        {
+          "net_id": "t_qe1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_qe",
+          "width_bits": 1,
+          "source": "rq1.empty",
+          "sink": "issue.e1"
+        },
+        {
+          "net_id": "t_sel1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_sel",
+          "width_bits": 2,
+          "source": "bs1.sel",
+          "sink": "issue.sel1"
+        },
+        {
+          "net_id": "t_pop1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_pop",
+          "width_bits": 1,
+          "source": "issue.pop1",
+          "sink": "rq1.pop"
+        },
+        {
+          "net_id": "t_push1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_push",
+          "width_bits": 1,
+          "source": "reply.push1",
+          "sink": "rs1.push"
+        },
+        {
+          "net_id": "t_rsf1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_rsf",
+          "width_bits": 1,
+          "source": "rs1.full",
+          "sink": "reply.f1"
+        },
+        {
+          "net_id": "t_rse1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_rse",
+          "width_bits": 1,
+          "source": "rs1.empty",
+          "sink": "rsv1.a"
+        },
+        {
+          "net_id": "t_rspv1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_rspv",
+          "width_bits": 1,
+          "source": "rsv1.y",
+          "sink": "@.rsp1_v"
+        },
+        {
+          "net_id": "t_rrdy1",
+          "group": "requester_queue_and_response_flow",
+          "index": 1,
+          "role": "t_rrdy",
+          "width_bits": 1,
+          "source": "@.rsp1_rdy",
+          "sink": "rs1.pop"
+        }
+      ]
+    },
+    {
+      "id": "bank_admission_and_service",
+      "purpose": "Per-bank full/admission, response eligibility/grant, memory-read eligibility/grant, writeback valid/grant and fill queue valid/full handshake.",
+      "members": [
+        {
+          "net_id": "t_b0full",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "full",
+          "width_bits": 1,
+          "source": "b0.full",
+          "sink": "issue.busy0"
+        },
+        {
+          "net_id": "t_b0rse",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "rse",
+          "width_bits": 1,
+          "source": "b0.rspe",
+          "sink": "reply.e0"
+        },
+        {
+          "net_id": "t_b0rsg",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "rsg",
+          "width_bits": 1,
+          "source": "reply.g0",
+          "sink": "b0.rsp_gnt"
+        },
+        {
+          "net_id": "t_b0mre",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "mre",
+          "width_bits": 1,
+          "source": "b0.mrqe",
+          "sink": "mrd.e0"
+        },
+        {
+          "net_id": "t_b0rdg",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "rdg",
+          "width_bits": 1,
+          "source": "mrd.g0",
+          "sink": "b0.rd_gnt"
+        },
+        {
+          "net_id": "t_b0mwv",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "mwv",
+          "width_bits": 1,
+          "source": "b0.mwbv",
+          "sink": "mwr.v0"
+        },
+        {
+          "net_id": "t_b0wbg",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "wbg",
+          "width_bits": 1,
+          "source": "mwr.g0",
+          "sink": "b0.wb_gnt"
+        },
+        {
+          "net_id": "t_b0fv",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "fv",
+          "width_bits": 1,
+          "source": "fdemux.fv0",
+          "sink": "b0.fillv"
+        },
+        {
+          "net_id": "t_b0fqf",
+          "group": "bank_admission_and_service",
+          "index": 0,
+          "role": "fqf",
+          "width_bits": 1,
+          "source": "b0.fqfull",
+          "sink": "fdemux.f0"
+        },
+        {
+          "net_id": "t_b1full",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "full",
+          "width_bits": 1,
+          "source": "b1.full",
+          "sink": "issue.busy1"
+        },
+        {
+          "net_id": "t_b1rse",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "rse",
+          "width_bits": 1,
+          "source": "b1.rspe",
+          "sink": "reply.e1"
+        },
+        {
+          "net_id": "t_b1rsg",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "rsg",
+          "width_bits": 1,
+          "source": "reply.g1",
+          "sink": "b1.rsp_gnt"
+        },
+        {
+          "net_id": "t_b1mre",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "mre",
+          "width_bits": 1,
+          "source": "b1.mrqe",
+          "sink": "mrd.e1"
+        },
+        {
+          "net_id": "t_b1rdg",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "rdg",
+          "width_bits": 1,
+          "source": "mrd.g1",
+          "sink": "b1.rd_gnt"
+        },
+        {
+          "net_id": "t_b1mwv",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "mwv",
+          "width_bits": 1,
+          "source": "b1.mwbv",
+          "sink": "mwr.v1"
+        },
+        {
+          "net_id": "t_b1wbg",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "wbg",
+          "width_bits": 1,
+          "source": "mwr.g1",
+          "sink": "b1.wb_gnt"
+        },
+        {
+          "net_id": "t_b1fv",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "fv",
+          "width_bits": 1,
+          "source": "fdemux.fv1",
+          "sink": "b1.fillv"
+        },
+        {
+          "net_id": "t_b1fqf",
+          "group": "bank_admission_and_service",
+          "index": 1,
+          "role": "fqf",
+          "width_bits": 1,
+          "source": "b1.fqfull",
+          "sink": "fdemux.f1"
+        },
+        {
+          "net_id": "t_b2full",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "full",
+          "width_bits": 1,
+          "source": "b2.full",
+          "sink": "issue.busy2"
+        },
+        {
+          "net_id": "t_b2rse",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "rse",
+          "width_bits": 1,
+          "source": "b2.rspe",
+          "sink": "reply.e2"
+        },
+        {
+          "net_id": "t_b2rsg",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "rsg",
+          "width_bits": 1,
+          "source": "reply.g2",
+          "sink": "b2.rsp_gnt"
+        },
+        {
+          "net_id": "t_b2mre",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "mre",
+          "width_bits": 1,
+          "source": "b2.mrqe",
+          "sink": "mrd.e2"
+        },
+        {
+          "net_id": "t_b2rdg",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "rdg",
+          "width_bits": 1,
+          "source": "mrd.g2",
+          "sink": "b2.rd_gnt"
+        },
+        {
+          "net_id": "t_b2mwv",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "mwv",
+          "width_bits": 1,
+          "source": "b2.mwbv",
+          "sink": "mwr.v2"
+        },
+        {
+          "net_id": "t_b2wbg",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "wbg",
+          "width_bits": 1,
+          "source": "mwr.g2",
+          "sink": "b2.wb_gnt"
+        },
+        {
+          "net_id": "t_b2fv",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "fv",
+          "width_bits": 1,
+          "source": "fdemux.fv2",
+          "sink": "b2.fillv"
+        },
+        {
+          "net_id": "t_b2fqf",
+          "group": "bank_admission_and_service",
+          "index": 2,
+          "role": "fqf",
+          "width_bits": 1,
+          "source": "b2.fqfull",
+          "sink": "fdemux.f2"
+        },
+        {
+          "net_id": "t_b3full",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "full",
+          "width_bits": 1,
+          "source": "b3.full",
+          "sink": "issue.busy3"
+        },
+        {
+          "net_id": "t_b3rse",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "rse",
+          "width_bits": 1,
+          "source": "b3.rspe",
+          "sink": "reply.e3"
+        },
+        {
+          "net_id": "t_b3rsg",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "rsg",
+          "width_bits": 1,
+          "source": "reply.g3",
+          "sink": "b3.rsp_gnt"
+        },
+        {
+          "net_id": "t_b3mre",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "mre",
+          "width_bits": 1,
+          "source": "b3.mrqe",
+          "sink": "mrd.e3"
+        },
+        {
+          "net_id": "t_b3rdg",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "rdg",
+          "width_bits": 1,
+          "source": "mrd.g3",
+          "sink": "b3.rd_gnt"
+        },
+        {
+          "net_id": "t_b3mwv",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "mwv",
+          "width_bits": 1,
+          "source": "b3.mwbv",
+          "sink": "mwr.v3"
+        },
+        {
+          "net_id": "t_b3wbg",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "wbg",
+          "width_bits": 1,
+          "source": "mwr.g3",
+          "sink": "b3.wb_gnt"
+        },
+        {
+          "net_id": "t_b3fv",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "fv",
+          "width_bits": 1,
+          "source": "fdemux.fv3",
+          "sink": "b3.fillv"
+        },
+        {
+          "net_id": "t_b3fqf",
+          "group": "bank_admission_and_service",
+          "index": 3,
+          "role": "fqf",
+          "width_bits": 1,
+          "source": "b3.fqfull",
+          "sink": "fdemux.f3"
+        }
+      ]
+    },
+    {
+      "id": "round_robin_state_enable",
+      "purpose": "State updates only on the corresponding successful arbitration fire event.",
+      "members": [
+        {
+          "net_id": "t_ise",
+          "group": "round_robin_state_enable",
+          "index": null,
+          "role": "dispatch_pointer_enable",
+          "width_bits": 1,
+          "source": "issue.fire",
+          "sink": "rp_issue.en"
+        },
+        {
+          "net_id": "t_rpe",
+          "group": "round_robin_state_enable",
+          "index": null,
+          "role": "response_pointer_enable",
+          "width_bits": 1,
+          "source": "reply.fire",
+          "sink": "rp_reply.en"
+        },
+        {
+          "net_id": "t_mre",
+          "group": "round_robin_state_enable",
+          "index": null,
+          "role": "memory_read_pointer_enable",
+          "width_bits": 1,
+          "source": "mrd.fire",
+          "sink": "rp_mrd.en"
+        },
+        {
+          "net_id": "t_mwe",
+          "group": "round_robin_state_enable",
+          "index": null,
+          "role": "memory_write_pointer_enable",
+          "width_bits": 1,
+          "source": "mwr.fire",
+          "sink": "rp_mwr.en"
+        }
+      ]
+    },
+    {
+      "id": "memory_interface_flow_control",
+      "purpose": "External read/write valid and fill valid/ready handshake.",
+      "members": [
+        {
+          "net_id": "t_memrdv",
+          "group": "memory_interface_flow_control",
+          "index": null,
+          "role": "memrdv",
+          "width_bits": 1,
+          "source": "mrd.ov",
+          "sink": "@.mem_rd_v"
+        },
+        {
+          "net_id": "t_memwrv",
+          "group": "memory_interface_flow_control",
+          "index": null,
+          "role": "memwrv",
+          "width_bits": 1,
+          "source": "mwr.ov",
+          "sink": "@.mem_wr_v"
+        },
+        {
+          "net_id": "t_memfillv",
+          "group": "memory_interface_flow_control",
+          "index": null,
+          "role": "memfillv",
+          "width_bits": 1,
+          "source": "@.mem_fill_v",
+          "sink": "fdemux.v"
+        },
+        {
+          "net_id": "t_memfillrdy",
+          "group": "memory_interface_flow_control",
+          "index": null,
+          "role": "memfillrdy",
+          "width_bits": 1,
+          "source": "fdemux.rdy",
+          "sink": "@.mem_fill_rdy"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "This is a source-topology classification and endpoint/port contract check, not a visual diagram or behavioral simulation.",
+    "Index grouping records matching source endpoints; it does not imply that independent Nets are electrically joined.",
+    "Control relations omitted from the six data-detail sheets remain hidden there; this manifest does not claim the overview is readable."
+  ]
+}

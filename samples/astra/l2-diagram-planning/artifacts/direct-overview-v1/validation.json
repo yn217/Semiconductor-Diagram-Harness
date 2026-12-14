@@ -1,0 +1,37 @@
+{
+  "status": "PASS_TOPOLOGY_ONLY",
+  "mapped_net_count": 22,
+  "source_net_count": 22,
+  "families": [
+    {
+      "id": "request",
+      "member_count": 4
+    },
+    {
+      "id": "refill",
+      "member_count": 4
+    },
+    {
+      "id": "memory_command",
+      "member_count": 4
+    },
+    {
+      "id": "response",
+      "member_count": 4
+    }
+  ],
+  "singletons": [
+    "response",
+    "memory",
+    "in0",
+    "in1",
+    "out0",
+    "out1"
+  ],
+  "limitations": [
+    "Architecture overview only; Bank internal logic is not expanded.",
+    "Bundle edges are visual grouping and are not electrical joins.",
+    "The top-level Circuit IR does not describe the internal selector/arbitration implementation of Memory arbiter.",
+    "No timing, protocol or RTL-equivalence proof is claimed."
+  ]
+}

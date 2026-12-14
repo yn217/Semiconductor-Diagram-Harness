@@ -1,0 +1,110 @@
+{
+  "schema_version": "0.1",
+  "root": "afifo",
+  "definitions": [
+    {
+      "id": "afifo",
+      "name": "Async FIFO   /   16 x 64, Gray pointers",
+      "black_box": false,
+      "ports": [
+        {
+          "id": "wdata",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "rdata",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 64
+        },
+        {
+          "id": "empty",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "full",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "children": [],
+      "hidden_groups": [],
+      "svg": "diagram.svg",
+      "layout": "layout.json",
+      "preview": "preview.png",
+      "frame": {
+        "x": -53.5,
+        "y": -65,
+        "w": 1096.5,
+        "h": 580
+      },
+      "resources": [
+        "wptr",
+        "winc",
+        "wgray",
+        "wgff",
+        "ram",
+        "rs1",
+        "rs2",
+        "empty",
+        "rptr",
+        "rinc",
+        "rgray",
+        "rgff",
+        "ws1",
+        "ws2",
+        "full"
+      ],
+      "visible_nets": [
+        "wdata",
+        "rdata",
+        "wbin",
+        "wnext",
+        "wgr",
+        "wg",
+        "wsa",
+        "wsync",
+        "rbin",
+        "rnext",
+        "rgr",
+        "rg",
+        "rsa",
+        "rsync",
+        "waddr",
+        "raddr"
+      ],
+      "hidden_nets": [
+        "empty",
+        "full"
+      ],
+      "boundaries": [
+        {
+          "port_id": "wdata",
+          "net": "wdata",
+          "node": "boundary_wdata"
+        },
+        {
+          "port_id": "rdata",
+          "net": "rdata",
+          "node": "boundary_rdata"
+        },
+        {
+          "port_id": "empty",
+          "net": "empty",
+          "node": null
+        },
+        {
+          "port_id": "full",
+          "net": "full",
+          "node": null
+        }
+      ]
+    }
+  ],
+  "unused": []
+}

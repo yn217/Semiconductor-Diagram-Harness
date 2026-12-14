@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1",
+  "id": "Resume",
+  "operation": "Resume",
+  "base_layout_hash": "0a3862e682f4b10ec4f7b584766b3dd639f4630acd7b390e4e6a1b61e66a9cfe",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "data1"
+      ],
+      "text": "Transfer to f1",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "data2"
+      ],
+      "text": "Transfer to f2",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "data3"
+      ],
+      "text": "Transfer to f3",
+      "predecessors": [
+        "s2"
+      ]
+    },
+    {
+      "id": "s4",
+      "net_refs": [
+        "data4"
+      ],
+      "text": "Transfer to rx",
+      "predecessors": [
+        "s3"
+      ]
+    }
+  ]
+}

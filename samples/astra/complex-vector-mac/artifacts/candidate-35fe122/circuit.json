@@ -1,0 +1,3004 @@
+{
+  "schema_version": "0.1",
+  "revision": "vmac8-v1",
+  "source": "Synthetic evaluation fixture; assumptions and non-golden status in spec.md",
+  "assumptions": [
+    "8 signed 16-bit lanes; common core clock; one shared weight register broadcasts to all lanes.",
+    "Each lane selects one of two local 16-bit operand SRAM outputs.",
+    "Each lane has a 2-stage pipelined signed multiplier, product register, and 40-bit feedback accumulator.",
+    "The reduction tree consumes the 8 accumulator values and produces a 43-bit sum.",
+    "Scale/round/saturate is represented as one abstract compute resource; result FIFO is 16 x 16.",
+    "Control nets are retained in Circuit IR but hidden in the standard datapath view.",
+    "No cycle-accurate valid/ready protocol is claimed; scheduler controls are structural stress inputs only."
+  ],
+  "top_module_id": "vmac8",
+  "modules": [
+    {
+      "id": "vmac8",
+      "name": "8-lane Vector MAC Array",
+      "instances": [
+        {
+          "id": "coeff",
+          "label": "Weight register",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "scheduler",
+          "label": "Lane / accumulator control",
+          "type": "register",
+          "ports": [
+            {
+              "id": "lane_enable",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "acc_clear",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "bank_sel",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "act0",
+          "label": "Activation SRAM 0",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "resid0",
+          "label": "Residual SRAM 0",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "opmux0",
+          "label": "Operand MUX 0",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "mul0",
+          "label": "Signed MUL 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "operand",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "weight",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 x 16 -> 32, 2-stage pipeline"
+        },
+        {
+          "id": "prod0",
+          "label": "Product FF 0",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "accadd0",
+          "label": "Accumulator ADD 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "product",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "feedback",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed extend + accumulate"
+        },
+        {
+          "id": "acc0",
+          "label": "Accumulator FF 0",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "act1",
+          "label": "Activation SRAM 1",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "resid1",
+          "label": "Residual SRAM 1",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "opmux1",
+          "label": "Operand MUX 1",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "mul1",
+          "label": "Signed MUL 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "operand",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "weight",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 x 16 -> 32, 2-stage pipeline"
+        },
+        {
+          "id": "prod1",
+          "label": "Product FF 1",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "accadd1",
+          "label": "Accumulator ADD 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "product",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "feedback",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed extend + accumulate"
+        },
+        {
+          "id": "acc1",
+          "label": "Accumulator FF 1",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "act2",
+          "label": "Activation SRAM 2",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "resid2",
+          "label": "Residual SRAM 2",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "opmux2",
+          "label": "Operand MUX 2",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "mul2",
+          "label": "Signed MUL 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "operand",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "weight",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 x 16 -> 32, 2-stage pipeline"
+        },
+        {
+          "id": "prod2",
+          "label": "Product FF 2",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "accadd2",
+          "label": "Accumulator ADD 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "product",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "feedback",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed extend + accumulate"
+        },
+        {
+          "id": "acc2",
+          "label": "Accumulator FF 2",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "act3",
+          "label": "Activation SRAM 3",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "resid3",
+          "label": "Residual SRAM 3",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "opmux3",
+          "label": "Operand MUX 3",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "mul3",
+          "label": "Signed MUL 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "operand",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "weight",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 x 16 -> 32, 2-stage pipeline"
+        },
+        {
+          "id": "prod3",
+          "label": "Product FF 3",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "accadd3",
+          "label": "Accumulator ADD 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "product",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "feedback",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed extend + accumulate"
+        },
+        {
+          "id": "acc3",
+          "label": "Accumulator FF 3",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "act4",
+          "label": "Activation SRAM 4",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "resid4",
+          "label": "Residual SRAM 4",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "opmux4",
+          "label": "Operand MUX 4",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "mul4",
+          "label": "Signed MUL 4",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "operand",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "weight",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 x 16 -> 32, 2-stage pipeline"
+        },
+        {
+          "id": "prod4",
+          "label": "Product FF 4",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "accadd4",
+          "label": "Accumulator ADD 4",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "product",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "feedback",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed extend + accumulate"
+        },
+        {
+          "id": "acc4",
+          "label": "Accumulator FF 4",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "act5",
+          "label": "Activation SRAM 5",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "resid5",
+          "label": "Residual SRAM 5",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "opmux5",
+          "label": "Operand MUX 5",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "mul5",
+          "label": "Signed MUL 5",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "operand",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "weight",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 x 16 -> 32, 2-stage pipeline"
+        },
+        {
+          "id": "prod5",
+          "label": "Product FF 5",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "accadd5",
+          "label": "Accumulator ADD 5",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "product",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "feedback",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed extend + accumulate"
+        },
+        {
+          "id": "acc5",
+          "label": "Accumulator FF 5",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "act6",
+          "label": "Activation SRAM 6",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "resid6",
+          "label": "Residual SRAM 6",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "opmux6",
+          "label": "Operand MUX 6",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "mul6",
+          "label": "Signed MUL 6",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "operand",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "weight",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 x 16 -> 32, 2-stage pipeline"
+        },
+        {
+          "id": "prod6",
+          "label": "Product FF 6",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "accadd6",
+          "label": "Accumulator ADD 6",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "product",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "feedback",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed extend + accumulate"
+        },
+        {
+          "id": "acc6",
+          "label": "Accumulator FF 6",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "act7",
+          "label": "Activation SRAM 7",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "resid7",
+          "label": "Residual SRAM 7",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "local operand store"
+        },
+        {
+          "id": "opmux7",
+          "label": "Operand MUX 7",
+          "type": "switch",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "mul7",
+          "label": "Signed MUL 7",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "operand",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "weight",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "enable",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 x 16 -> 32, 2-stage pipeline"
+        },
+        {
+          "id": "prod7",
+          "label": "Product FF 7",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        },
+        {
+          "id": "accadd7",
+          "label": "Accumulator ADD 7",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "product",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "feedback",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            }
+          ],
+          "detail": "signed extend + accumulate"
+        },
+        {
+          "id": "acc7",
+          "label": "Accumulator FF 7",
+          "type": "register",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "clear",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "reduce_l0_0",
+          "label": "Pair sum 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 41,
+              "kind": "data"
+            }
+          ],
+          "detail": "40+40 -> 41"
+        },
+        {
+          "id": "reduce_l0_1",
+          "label": "Pair sum 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 41,
+              "kind": "data"
+            }
+          ],
+          "detail": "40+40 -> 41"
+        },
+        {
+          "id": "reduce_l0_2",
+          "label": "Pair sum 2",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 41,
+              "kind": "data"
+            }
+          ],
+          "detail": "40+40 -> 41"
+        },
+        {
+          "id": "reduce_l0_3",
+          "label": "Pair sum 3",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 40,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 41,
+              "kind": "data"
+            }
+          ],
+          "detail": "40+40 -> 41"
+        },
+        {
+          "id": "reduce_l1_0",
+          "label": "Group sum 0",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 41,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 41,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 42,
+              "kind": "data"
+            }
+          ],
+          "detail": "41+41 -> 42"
+        },
+        {
+          "id": "reduce_l1_1",
+          "label": "Group sum 1",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 41,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 41,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 42,
+              "kind": "data"
+            }
+          ],
+          "detail": "41+41 -> 42"
+        },
+        {
+          "id": "reduce_l2",
+          "label": "Final sum",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 42,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 42,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 43,
+              "kind": "data"
+            }
+          ],
+          "detail": "42+42 -> 43"
+        },
+        {
+          "id": "quant",
+          "label": "Scale / saturate",
+          "type": "compute",
+          "ports": [
+            {
+              "id": "x",
+              "direction": "in",
+              "width_bits": 43,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "round, shift, signed saturation"
+        },
+        {
+          "id": "outq",
+          "label": "Result FIFO",
+          "type": "memory",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 16,
+              "kind": "data"
+            },
+            {
+              "id": "q",
+              "direction": "out",
+              "width_bits": 16,
+              "kind": "data"
+            }
+          ],
+          "detail": "16 entries x 16 bit"
+        }
+      ],
+      "ports": [
+        {
+          "id": "weight_in",
+          "direction": "in",
+          "width_bits": 16,
+          "kind": "data"
+        },
+        {
+          "id": "result_out",
+          "direction": "out",
+          "width_bits": 16,
+          "kind": "data"
+        }
+      ],
+      "nets": [
+        {
+          "id": "act0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "act0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "resid0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "resid0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "operand0",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "opmux0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul0",
+              "port_id": "operand"
+            }
+          ]
+        },
+        {
+          "id": "product0",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "mul0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prod0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "product_q0",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "prod0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd0",
+              "port_id": "product"
+            }
+          ]
+        },
+        {
+          "id": "acc_next0",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "accadd0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc0",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "acc_feedback0",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "acc0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd0",
+              "port_id": "feedback"
+            },
+            {
+              "instance_id": "reduce_l0_0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "act1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "act1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "resid1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "resid1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "operand1",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "opmux1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul1",
+              "port_id": "operand"
+            }
+          ]
+        },
+        {
+          "id": "product1",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "mul1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prod1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "product_q1",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "prod1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd1",
+              "port_id": "product"
+            }
+          ]
+        },
+        {
+          "id": "acc_next1",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "accadd1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc1",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "acc_feedback1",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "acc1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd1",
+              "port_id": "feedback"
+            },
+            {
+              "instance_id": "reduce_l0_0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "act2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "act2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux2",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "resid2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "resid2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux2",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "operand2",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "opmux2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul2",
+              "port_id": "operand"
+            }
+          ]
+        },
+        {
+          "id": "product2",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "mul2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prod2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "product_q2",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "prod2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd2",
+              "port_id": "product"
+            }
+          ]
+        },
+        {
+          "id": "acc_next2",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "accadd2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc2",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "acc_feedback2",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "acc2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd2",
+              "port_id": "feedback"
+            },
+            {
+              "instance_id": "reduce_l0_1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "act3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "act3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux3",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "resid3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "resid3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux3",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "operand3",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "opmux3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul3",
+              "port_id": "operand"
+            }
+          ]
+        },
+        {
+          "id": "product3",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "mul3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prod3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "product_q3",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "prod3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd3",
+              "port_id": "product"
+            }
+          ]
+        },
+        {
+          "id": "acc_next3",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "accadd3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc3",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "acc_feedback3",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "acc3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd3",
+              "port_id": "feedback"
+            },
+            {
+              "instance_id": "reduce_l0_1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "act4",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "act4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux4",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "resid4",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "resid4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux4",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "operand4",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "opmux4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul4",
+              "port_id": "operand"
+            }
+          ]
+        },
+        {
+          "id": "product4",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "mul4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prod4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "product_q4",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "prod4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd4",
+              "port_id": "product"
+            }
+          ]
+        },
+        {
+          "id": "acc_next4",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "accadd4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc4",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "acc_feedback4",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "acc4",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd4",
+              "port_id": "feedback"
+            },
+            {
+              "instance_id": "reduce_l0_2",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "act5",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "act5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux5",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "resid5",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "resid5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux5",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "operand5",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "opmux5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul5",
+              "port_id": "operand"
+            }
+          ]
+        },
+        {
+          "id": "product5",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "mul5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prod5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "product_q5",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "prod5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd5",
+              "port_id": "product"
+            }
+          ]
+        },
+        {
+          "id": "acc_next5",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "accadd5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc5",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "acc_feedback5",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "acc5",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd5",
+              "port_id": "feedback"
+            },
+            {
+              "instance_id": "reduce_l0_2",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "act6",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "act6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux6",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "resid6",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "resid6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux6",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "operand6",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "opmux6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul6",
+              "port_id": "operand"
+            }
+          ]
+        },
+        {
+          "id": "product6",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "mul6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prod6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "product_q6",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "prod6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd6",
+              "port_id": "product"
+            }
+          ]
+        },
+        {
+          "id": "acc_next6",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "accadd6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc6",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "acc_feedback6",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "acc6",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd6",
+              "port_id": "feedback"
+            },
+            {
+              "instance_id": "reduce_l0_3",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "act7",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "act7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux7",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "resid7",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "resid7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux7",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "operand7",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "opmux7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul7",
+              "port_id": "operand"
+            }
+          ]
+        },
+        {
+          "id": "product7",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "mul7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "prod7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "product_q7",
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32,
+          "source": {
+            "instance_id": "prod7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd7",
+              "port_id": "product"
+            }
+          ]
+        },
+        {
+          "id": "acc_next7",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "accadd7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc7",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "acc_feedback7",
+          "kind": "data",
+          "physical_width_bits": 40,
+          "payload_width_bits": 40,
+          "source": {
+            "instance_id": "acc7",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "accadd7",
+              "port_id": "feedback"
+            },
+            {
+              "instance_id": "reduce_l0_3",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "weight_broadcast",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "coeff",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul0",
+              "port_id": "weight"
+            },
+            {
+              "instance_id": "mul1",
+              "port_id": "weight"
+            },
+            {
+              "instance_id": "mul2",
+              "port_id": "weight"
+            },
+            {
+              "instance_id": "mul3",
+              "port_id": "weight"
+            },
+            {
+              "instance_id": "mul4",
+              "port_id": "weight"
+            },
+            {
+              "instance_id": "mul5",
+              "port_id": "weight"
+            },
+            {
+              "instance_id": "mul6",
+              "port_id": "weight"
+            },
+            {
+              "instance_id": "mul7",
+              "port_id": "weight"
+            }
+          ]
+        },
+        {
+          "id": "lane_enable",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "scheduler",
+            "port_id": "lane_enable"
+          },
+          "sinks": [
+            {
+              "instance_id": "mul0",
+              "port_id": "enable"
+            },
+            {
+              "instance_id": "mul1",
+              "port_id": "enable"
+            },
+            {
+              "instance_id": "mul2",
+              "port_id": "enable"
+            },
+            {
+              "instance_id": "mul3",
+              "port_id": "enable"
+            },
+            {
+              "instance_id": "mul4",
+              "port_id": "enable"
+            },
+            {
+              "instance_id": "mul5",
+              "port_id": "enable"
+            },
+            {
+              "instance_id": "mul6",
+              "port_id": "enable"
+            },
+            {
+              "instance_id": "mul7",
+              "port_id": "enable"
+            }
+          ]
+        },
+        {
+          "id": "bank_select",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "scheduler",
+            "port_id": "bank_sel"
+          },
+          "sinks": [
+            {
+              "instance_id": "opmux0",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "opmux1",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "opmux2",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "opmux3",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "opmux4",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "opmux5",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "opmux6",
+              "port_id": "sel"
+            },
+            {
+              "instance_id": "opmux7",
+              "port_id": "sel"
+            }
+          ]
+        },
+        {
+          "id": "acc_clear",
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1,
+          "source": {
+            "instance_id": "scheduler",
+            "port_id": "acc_clear"
+          },
+          "sinks": [
+            {
+              "instance_id": "acc0",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "acc1",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "acc2",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "acc3",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "acc4",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "acc5",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "acc6",
+              "port_id": "clear"
+            },
+            {
+              "instance_id": "acc7",
+              "port_id": "clear"
+            }
+          ]
+        },
+        {
+          "id": "partial_l0_0",
+          "kind": "data",
+          "physical_width_bits": 41,
+          "payload_width_bits": 41,
+          "source": {
+            "instance_id": "reduce_l0_0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "reduce_l1_0",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "partial_l0_1",
+          "kind": "data",
+          "physical_width_bits": 41,
+          "payload_width_bits": 41,
+          "source": {
+            "instance_id": "reduce_l0_1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "reduce_l1_0",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "partial_l0_2",
+          "kind": "data",
+          "physical_width_bits": 41,
+          "payload_width_bits": 41,
+          "source": {
+            "instance_id": "reduce_l0_2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "reduce_l1_1",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "partial_l0_3",
+          "kind": "data",
+          "physical_width_bits": 41,
+          "payload_width_bits": 41,
+          "source": {
+            "instance_id": "reduce_l0_3",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "reduce_l1_1",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "partial_l1_0",
+          "kind": "data",
+          "physical_width_bits": 42,
+          "payload_width_bits": 42,
+          "source": {
+            "instance_id": "reduce_l1_0",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "reduce_l2",
+              "port_id": "a"
+            }
+          ]
+        },
+        {
+          "id": "partial_l1_1",
+          "kind": "data",
+          "physical_width_bits": 42,
+          "payload_width_bits": 42,
+          "source": {
+            "instance_id": "reduce_l1_1",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "reduce_l2",
+              "port_id": "b"
+            }
+          ]
+        },
+        {
+          "id": "weight_input",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": null,
+            "port_id": "weight_in"
+          },
+          "sinks": [
+            {
+              "instance_id": "coeff",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "reduced_sum",
+          "kind": "data",
+          "physical_width_bits": 43,
+          "payload_width_bits": 43,
+          "source": {
+            "instance_id": "reduce_l2",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "quant",
+              "port_id": "x"
+            }
+          ]
+        },
+        {
+          "id": "quantized",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "quant",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": "outq",
+              "port_id": "d"
+            }
+          ]
+        },
+        {
+          "id": "result_output",
+          "kind": "data",
+          "physical_width_bits": 16,
+          "payload_width_bits": 16,
+          "source": {
+            "instance_id": "outq",
+            "port_id": "q"
+          },
+          "sinks": [
+            {
+              "instance_id": null,
+              "port_id": "result_out"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "lane0",
+          "label": "MAC lane 0",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "act0",
+            "resid0",
+            "opmux0",
+            "mul0",
+            "prod0",
+            "accadd0",
+            "acc0"
+          ],
+          "reason": "Replicated operand, multiply, and local accumulator resources"
+        },
+        {
+          "id": "lane1",
+          "label": "MAC lane 1",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "act1",
+            "resid1",
+            "opmux1",
+            "mul1",
+            "prod1",
+            "accadd1",
+            "acc1"
+          ],
+          "reason": "Replicated operand, multiply, and local accumulator resources"
+        },
+        {
+          "id": "lane2",
+          "label": "MAC lane 2",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "act2",
+            "resid2",
+            "opmux2",
+            "mul2",
+            "prod2",
+            "accadd2",
+            "acc2"
+          ],
+          "reason": "Replicated operand, multiply, and local accumulator resources"
+        },
+        {
+          "id": "lane3",
+          "label": "MAC lane 3",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "act3",
+            "resid3",
+            "opmux3",
+            "mul3",
+            "prod3",
+            "accadd3",
+            "acc3"
+          ],
+          "reason": "Replicated operand, multiply, and local accumulator resources"
+        },
+        {
+          "id": "lane4",
+          "label": "MAC lane 4",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "act4",
+            "resid4",
+            "opmux4",
+            "mul4",
+            "prod4",
+            "accadd4",
+            "acc4"
+          ],
+          "reason": "Replicated operand, multiply, and local accumulator resources"
+        },
+        {
+          "id": "lane5",
+          "label": "MAC lane 5",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "act5",
+            "resid5",
+            "opmux5",
+            "mul5",
+            "prod5",
+            "accadd5",
+            "acc5"
+          ],
+          "reason": "Replicated operand, multiply, and local accumulator resources"
+        },
+        {
+          "id": "lane6",
+          "label": "MAC lane 6",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "act6",
+            "resid6",
+            "opmux6",
+            "mul6",
+            "prod6",
+            "accadd6",
+            "acc6"
+          ],
+          "reason": "Replicated operand, multiply, and local accumulator resources"
+        },
+        {
+          "id": "lane7",
+          "label": "MAC lane 7",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "act7",
+            "resid7",
+            "opmux7",
+            "mul7",
+            "prod7",
+            "accadd7",
+            "acc7"
+          ],
+          "reason": "Replicated operand, multiply, and local accumulator resources"
+        },
+        {
+          "id": "reduction",
+          "label": "Balanced reduction tree",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "reduce_l0_0",
+            "reduce_l0_1",
+            "reduce_l0_2",
+            "reduce_l0_3",
+            "reduce_l1_0",
+            "reduce_l1_1",
+            "reduce_l2"
+          ],
+          "reason": "Shared pairwise reduction resources"
+        },
+        {
+          "id": "retire",
+          "label": "Scale and result queue",
+          "parent_module_id": "vmac8",
+          "member_ids": [
+            "quant",
+            "outq"
+          ],
+          "reason": "Shared output formatting and buffering"
+        }
+      ]
+    }
+  ]
+}

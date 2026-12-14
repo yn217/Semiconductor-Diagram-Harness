@@ -1,0 +1,1104 @@
+{
+  "modules": [
+    {
+      "path": "L2C",
+      "parent": null,
+      "depth": 0,
+      "definition": "L2C",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [],
+      "count": 150
+    },
+    {
+      "path": "L2C/b0",
+      "parent": "L2C",
+      "depth": 1,
+      "definition": "Bank",
+      "generate_index": 0,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "req",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 200
+        },
+        {
+          "id": "cmd",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "fill",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 520
+        },
+        {
+          "id": "rsp",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        }
+      ],
+      "count": 35
+    },
+    {
+      "path": "L2C/b0/array",
+      "parent": "L2C/b0",
+      "depth": 2,
+      "definition": "Arrays",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "query",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 200
+        },
+        {
+          "id": "write",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "ways",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 1276
+        }
+      ],
+      "count": 8
+    },
+    {
+      "path": "L2C/b0/probe",
+      "parent": "L2C/b0",
+      "depth": 2,
+      "definition": "Lookup",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "record",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 1276
+        },
+        {
+          "id": "dirty",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "hit",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        },
+        {
+          "id": "store",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "victim",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "miss",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 208
+        }
+      ],
+      "count": 10
+    },
+    {
+      "path": "L2C/b0/miss",
+      "parent": "L2C/b0",
+      "depth": 2,
+      "definition": "Miss",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "alloc",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 208
+        },
+        {
+          "id": "slot",
+          "direction": "in",
+          "kind": "address",
+          "width_bits": 3
+        },
+        {
+          "id": "done",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "pending",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 416
+        },
+        {
+          "id": "read",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        }
+      ],
+      "count": 5
+    },
+    {
+      "path": "L2C/b0/victim",
+      "parent": "L2C/b0",
+      "depth": 2,
+      "definition": "Evict",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "take",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "dirty",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "wb",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        }
+      ],
+      "count": 2
+    },
+    {
+      "path": "L2C/b0/install",
+      "parent": "L2C/b0",
+      "depth": 2,
+      "definition": "Install",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "line",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 520
+        },
+        {
+          "id": "slot",
+          "direction": "out",
+          "kind": "address",
+          "width_bits": 3
+        },
+        {
+          "id": "pending",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 416
+        },
+        {
+          "id": "write",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "rsp",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        },
+        {
+          "id": "done",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "count": 6
+    },
+    {
+      "path": "L2C/b1",
+      "parent": "L2C",
+      "depth": 1,
+      "definition": "Bank",
+      "generate_index": 1,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "req",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 200
+        },
+        {
+          "id": "cmd",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "fill",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 520
+        },
+        {
+          "id": "rsp",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        }
+      ],
+      "count": 35
+    },
+    {
+      "path": "L2C/b1/array",
+      "parent": "L2C/b1",
+      "depth": 2,
+      "definition": "Arrays",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "query",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 200
+        },
+        {
+          "id": "write",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "ways",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 1276
+        }
+      ],
+      "count": 8
+    },
+    {
+      "path": "L2C/b1/probe",
+      "parent": "L2C/b1",
+      "depth": 2,
+      "definition": "Lookup",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "record",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 1276
+        },
+        {
+          "id": "dirty",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "hit",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        },
+        {
+          "id": "store",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "victim",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "miss",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 208
+        }
+      ],
+      "count": 10
+    },
+    {
+      "path": "L2C/b1/miss",
+      "parent": "L2C/b1",
+      "depth": 2,
+      "definition": "Miss",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "alloc",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 208
+        },
+        {
+          "id": "slot",
+          "direction": "in",
+          "kind": "address",
+          "width_bits": 3
+        },
+        {
+          "id": "done",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "pending",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 416
+        },
+        {
+          "id": "read",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        }
+      ],
+      "count": 5
+    },
+    {
+      "path": "L2C/b1/victim",
+      "parent": "L2C/b1",
+      "depth": 2,
+      "definition": "Evict",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "take",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "dirty",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "wb",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        }
+      ],
+      "count": 2
+    },
+    {
+      "path": "L2C/b1/install",
+      "parent": "L2C/b1",
+      "depth": 2,
+      "definition": "Install",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "line",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 520
+        },
+        {
+          "id": "slot",
+          "direction": "out",
+          "kind": "address",
+          "width_bits": 3
+        },
+        {
+          "id": "pending",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 416
+        },
+        {
+          "id": "write",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "rsp",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        },
+        {
+          "id": "done",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "count": 6
+    },
+    {
+      "path": "L2C/b2",
+      "parent": "L2C",
+      "depth": 1,
+      "definition": "Bank",
+      "generate_index": 2,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "req",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 200
+        },
+        {
+          "id": "cmd",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "fill",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 520
+        },
+        {
+          "id": "rsp",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        }
+      ],
+      "count": 35
+    },
+    {
+      "path": "L2C/b2/array",
+      "parent": "L2C/b2",
+      "depth": 2,
+      "definition": "Arrays",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "query",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 200
+        },
+        {
+          "id": "write",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "ways",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 1276
+        }
+      ],
+      "count": 8
+    },
+    {
+      "path": "L2C/b2/probe",
+      "parent": "L2C/b2",
+      "depth": 2,
+      "definition": "Lookup",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "record",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 1276
+        },
+        {
+          "id": "dirty",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "hit",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        },
+        {
+          "id": "store",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "victim",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "miss",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 208
+        }
+      ],
+      "count": 10
+    },
+    {
+      "path": "L2C/b2/miss",
+      "parent": "L2C/b2",
+      "depth": 2,
+      "definition": "Miss",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "alloc",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 208
+        },
+        {
+          "id": "slot",
+          "direction": "in",
+          "kind": "address",
+          "width_bits": 3
+        },
+        {
+          "id": "done",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "pending",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 416
+        },
+        {
+          "id": "read",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        }
+      ],
+      "count": 5
+    },
+    {
+      "path": "L2C/b2/victim",
+      "parent": "L2C/b2",
+      "depth": 2,
+      "definition": "Evict",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "take",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "dirty",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "wb",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        }
+      ],
+      "count": 2
+    },
+    {
+      "path": "L2C/b2/install",
+      "parent": "L2C/b2",
+      "depth": 2,
+      "definition": "Install",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "line",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 520
+        },
+        {
+          "id": "slot",
+          "direction": "out",
+          "kind": "address",
+          "width_bits": 3
+        },
+        {
+          "id": "pending",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 416
+        },
+        {
+          "id": "write",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "rsp",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        },
+        {
+          "id": "done",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "count": 6
+    },
+    {
+      "path": "L2C/b3",
+      "parent": "L2C",
+      "depth": 1,
+      "definition": "Bank",
+      "generate_index": 3,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "req",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 200
+        },
+        {
+          "id": "cmd",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "fill",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 520
+        },
+        {
+          "id": "rsp",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        }
+      ],
+      "count": 35
+    },
+    {
+      "path": "L2C/b3/array",
+      "parent": "L2C/b3",
+      "depth": 2,
+      "definition": "Arrays",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "query",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 200
+        },
+        {
+          "id": "write",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "ways",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 1276
+        }
+      ],
+      "count": 8
+    },
+    {
+      "path": "L2C/b3/probe",
+      "parent": "L2C/b3",
+      "depth": 2,
+      "definition": "Lookup",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "record",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 1276
+        },
+        {
+          "id": "dirty",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "hit",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        },
+        {
+          "id": "store",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "victim",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "miss",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 208
+        }
+      ],
+      "count": 10
+    },
+    {
+      "path": "L2C/b3/miss",
+      "parent": "L2C/b3",
+      "depth": 2,
+      "definition": "Miss",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "alloc",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 208
+        },
+        {
+          "id": "slot",
+          "direction": "in",
+          "kind": "address",
+          "width_bits": 3
+        },
+        {
+          "id": "done",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "pending",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 416
+        },
+        {
+          "id": "read",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        }
+      ],
+      "count": 5
+    },
+    {
+      "path": "L2C/b3/victim",
+      "parent": "L2C/b3",
+      "depth": 2,
+      "definition": "Evict",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "take",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "dirty",
+          "direction": "in",
+          "kind": "control",
+          "width_bits": 1
+        },
+        {
+          "id": "wb",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        }
+      ],
+      "count": 2
+    },
+    {
+      "path": "L2C/b3/install",
+      "parent": "L2C/b3",
+      "depth": 2,
+      "definition": "Install",
+      "generate_index": null,
+      "parameters": {},
+      "black_box": false,
+      "ports": [
+        {
+          "id": "line",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 520
+        },
+        {
+          "id": "slot",
+          "direction": "out",
+          "kind": "address",
+          "width_bits": 3
+        },
+        {
+          "id": "pending",
+          "direction": "in",
+          "kind": "data",
+          "width_bits": 416
+        },
+        {
+          "id": "write",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 560
+        },
+        {
+          "id": "rsp",
+          "direction": "out",
+          "kind": "data",
+          "width_bits": 144
+        },
+        {
+          "id": "done",
+          "direction": "out",
+          "kind": "control",
+          "width_bits": 1
+        }
+      ],
+      "count": 6
+    }
+  ],
+  "leaves": [
+    "L2C/issue",
+    "L2C/reply",
+    "L2C/mem",
+    "L2C/fill",
+    "L2C/cmd",
+    "L2C/ret",
+    "L2C/req0",
+    "L2C/out0",
+    "L2C/req1",
+    "L2C/out1",
+    "L2C/b0/launch",
+    "L2C/b0/array/split",
+    "L2C/b0/array/steer",
+    "L2C/b0/array/delay",
+    "L2C/b0/array/join",
+    "L2C/b0/array/tag0",
+    "L2C/b0/array/data0",
+    "L2C/b0/array/tag1",
+    "L2C/b0/array/data1",
+    "L2C/b0/probe/unpack",
+    "L2C/b0/probe/cmp0",
+    "L2C/b0/probe/cmp1",
+    "L2C/b0/probe/choose",
+    "L2C/b0/probe/select",
+    "L2C/b0/probe/word",
+    "L2C/b0/probe/merge",
+    "L2C/b0/probe/addr",
+    "L2C/b0/probe/retry",
+    "L2C/b0/probe/result",
+    "L2C/b0/miss/match",
+    "L2C/b0/miss/reserve",
+    "L2C/b0/miss/table",
+    "L2C/b0/miss/packet",
+    "L2C/b0/miss/queue",
+    "L2C/b0/victim/hold",
+    "L2C/b0/victim/fifo",
+    "L2C/b0/install/buffer",
+    "L2C/b0/install/split",
+    "L2C/b0/install/merge",
+    "L2C/b0/install/replay",
+    "L2C/b0/install/word",
+    "L2C/b0/install/reply",
+    "L2C/b0/update",
+    "L2C/b0/reply",
+    "L2C/b0/lower",
+    "L2C/b1/launch",
+    "L2C/b1/array/split",
+    "L2C/b1/array/steer",
+    "L2C/b1/array/delay",
+    "L2C/b1/array/join",
+    "L2C/b1/array/tag0",
+    "L2C/b1/array/data0",
+    "L2C/b1/array/tag1",
+    "L2C/b1/array/data1",
+    "L2C/b1/probe/unpack",
+    "L2C/b1/probe/cmp0",
+    "L2C/b1/probe/cmp1",
+    "L2C/b1/probe/choose",
+    "L2C/b1/probe/select",
+    "L2C/b1/probe/word",
+    "L2C/b1/probe/merge",
+    "L2C/b1/probe/addr",
+    "L2C/b1/probe/retry",
+    "L2C/b1/probe/result",
+    "L2C/b1/miss/match",
+    "L2C/b1/miss/reserve",
+    "L2C/b1/miss/table",
+    "L2C/b1/miss/packet",
+    "L2C/b1/miss/queue",
+    "L2C/b1/victim/hold",
+    "L2C/b1/victim/fifo",
+    "L2C/b1/install/buffer",
+    "L2C/b1/install/split",
+    "L2C/b1/install/merge",
+    "L2C/b1/install/replay",
+    "L2C/b1/install/word",
+    "L2C/b1/install/reply",
+    "L2C/b1/update",
+    "L2C/b1/reply",
+    "L2C/b1/lower",
+    "L2C/b2/launch",
+    "L2C/b2/array/split",
+    "L2C/b2/array/steer",
+    "L2C/b2/array/delay",
+    "L2C/b2/array/join",
+    "L2C/b2/array/tag0",
+    "L2C/b2/array/data0",
+    "L2C/b2/array/tag1",
+    "L2C/b2/array/data1",
+    "L2C/b2/probe/unpack",
+    "L2C/b2/probe/cmp0",
+    "L2C/b2/probe/cmp1",
+    "L2C/b2/probe/choose",
+    "L2C/b2/probe/select",
+    "L2C/b2/probe/word",
+    "L2C/b2/probe/merge",
+    "L2C/b2/probe/addr",
+    "L2C/b2/probe/retry",
+    "L2C/b2/probe/result",
+    "L2C/b2/miss/match",
+    "L2C/b2/miss/reserve",
+    "L2C/b2/miss/table",
+    "L2C/b2/miss/packet",
+    "L2C/b2/miss/queue",
+    "L2C/b2/victim/hold",
+    "L2C/b2/victim/fifo",
+    "L2C/b2/install/buffer",
+    "L2C/b2/install/split",
+    "L2C/b2/install/merge",
+    "L2C/b2/install/replay",
+    "L2C/b2/install/word",
+    "L2C/b2/install/reply",
+    "L2C/b2/update",
+    "L2C/b2/reply",
+    "L2C/b2/lower",
+    "L2C/b3/launch",
+    "L2C/b3/array/split",
+    "L2C/b3/array/steer",
+    "L2C/b3/array/delay",
+    "L2C/b3/array/join",
+    "L2C/b3/array/tag0",
+    "L2C/b3/array/data0",
+    "L2C/b3/array/tag1",
+    "L2C/b3/array/data1",
+    "L2C/b3/probe/unpack",
+    "L2C/b3/probe/cmp0",
+    "L2C/b3/probe/cmp1",
+    "L2C/b3/probe/choose",
+    "L2C/b3/probe/select",
+    "L2C/b3/probe/word",
+    "L2C/b3/probe/merge",
+    "L2C/b3/probe/addr",
+    "L2C/b3/probe/retry",
+    "L2C/b3/probe/result",
+    "L2C/b3/miss/match",
+    "L2C/b3/miss/reserve",
+    "L2C/b3/miss/table",
+    "L2C/b3/miss/packet",
+    "L2C/b3/miss/queue",
+    "L2C/b3/victim/hold",
+    "L2C/b3/victim/fifo",
+    "L2C/b3/install/buffer",
+    "L2C/b3/install/split",
+    "L2C/b3/install/merge",
+    "L2C/b3/install/replay",
+    "L2C/b3/install/word",
+    "L2C/b3/install/reply",
+    "L2C/b3/update",
+    "L2C/b3/reply",
+    "L2C/b3/lower"
+  ],
+  "max_depth": 3
+}

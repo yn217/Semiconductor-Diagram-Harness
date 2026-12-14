@@ -1,0 +1,68 @@
+{
+  "schema_version": "0.1",
+  "id": "ReduceRetire",
+  "operation": "ReduceRetire",
+  "base_layout_hash": "e4ce54a30795b083f75bfe450cb9da5c9d55c6cf2e228eb6a6c93cb0bc94e3fb",
+  "steps": [
+    {
+      "id": "s1",
+      "net_refs": [
+        "acc_feedback0",
+        "acc_feedback1",
+        "acc_feedback2",
+        "acc_feedback3",
+        "acc_feedback4",
+        "acc_feedback5",
+        "acc_feedback6",
+        "acc_feedback7"
+      ],
+      "text": "Current accumulator values feed the reduction leaves",
+      "predecessors": []
+    },
+    {
+      "id": "s2",
+      "net_refs": [
+        "partial_l0_0",
+        "partial_l0_1",
+        "partial_l0_2",
+        "partial_l0_3"
+      ],
+      "text": "Combine adjacent lane pairs",
+      "predecessors": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "net_refs": [
+        "partial_l1_0",
+        "partial_l1_1"
+      ],
+      "text": "Combine pair groups",
+      "predecessors": [
+        "s2"
+      ]
+    },
+    {
+      "id": "s4",
+      "net_refs": [
+        "reduced_sum",
+        "quantized"
+      ],
+      "text": "Scale, saturate, enqueue result",
+      "predecessors": [
+        "s3"
+      ]
+    },
+    {
+      "id": "s5",
+      "net_refs": [
+        "result_output"
+      ],
+      "text": "Dequeued result to external result_out",
+      "predecessors": [
+        "s4"
+      ]
+    }
+  ]
+}

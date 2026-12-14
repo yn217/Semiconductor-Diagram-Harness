@@ -1,0 +1,33 @@
+{
+  "status": "PASS_SYNTHETIC_CONTRACT_VECTORS_ONLY",
+  "fixture_revision": "hbm4pc-eval-v2",
+  "assumptions": {
+    "pseudoChannels": 4,
+    "banksPerPc": 16,
+    "reqDepth": 8,
+    "writeDepth": 8,
+    "outstandingPerClient": 16
+  },
+  "vectors": [
+    "row-hit read uses existing row without close/open sequence",
+    "row-conflict write explicitly orders close, activate, write",
+    "two PCs in one pair contend for one CAC grant while another pair proceeds",
+    "tagged read response returns to the requester and tag that issued it",
+    "out-of-order tagged responses retire only the matching client tag on delivery",
+    "duplicate outstanding tag is rejected",
+    "reserved opcode is rejected",
+    "misaligned line address is rejected",
+    "write line with another tag is rejected",
+    "write command without its client write line is rejected",
+    "full per-PC request queue backpressures instead of accepting",
+    "refresh-due PC is held while eligible peer can receive the pair grant",
+    "partial line mask and nonzero reserved field are rejected"
+  ],
+  "count": 13,
+  "limitations": [
+    "Reference model only; not RTL, JEDEC timing verification, or vendor-controller behavior.",
+    "Command sequencing is symbolic; all cycle timings, turnarounds, refresh interval and bank timing values are unspecified.",
+    "Pair arbitration and independent-pair concurrency are contract-level scheduling examples, not throughput proof.",
+    "No image or Operation Overlay is accepted by this model result."
+  ]
+}

@@ -1,0 +1,1385 @@
+{
+  "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
+  "cases": [
+    {
+      "status": "PASS_PLAN_SCHEMA_AND_SOURCE_MAPPING_ONLY",
+      "plan_id": "l2c-v2-r4-architecture-overview",
+      "plan_sha256": "6817da6532fbd88800b050928716f94859a6782901f1b30745f43554732919c3",
+      "source_path": "samples/astra/l2c-v2-r4/circuit.json",
+      "source_sha256": "851fb76bc62ca87e485888ff67c3c8222b8df1bd928403b991883b361944a28a",
+      "module": "L2C2",
+      "source_instances": 24,
+      "source_nets": 110,
+      "resource_roles_resolved": 24,
+      "functional_groups": 3,
+      "boundary_groups": [],
+      "repeated_arrays": [
+        {
+          "id": "request_fifo_array",
+          "members": [
+            [
+              "rq0",
+              0
+            ],
+            [
+              "rq1",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "response_fifo_array",
+          "members": [
+            [
+              "rs0",
+              0
+            ],
+            [
+              "rs1",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "bank_array",
+          "members": [
+            [
+              "b0",
+              0
+            ],
+            [
+              "b1",
+              1
+            ],
+            [
+              "b2",
+              2
+            ],
+            [
+              "b3",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "bank_select_array",
+          "members": [
+            [
+              "bs0",
+              0
+            ],
+            [
+              "bs1",
+              1
+            ]
+          ]
+        }
+      ],
+      "interface_families": [
+        {
+          "id": "request_ingress",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_req0",
+              "index": 0,
+              "width_bits": 200,
+              "source": "@.req0",
+              "sinks": [
+                "rq0.in"
+              ],
+              "boundary_ports": [
+                "req0"
+              ]
+            },
+            {
+              "net_id": "t_req1",
+              "index": 1,
+              "width_bits": 200,
+              "source": "@.req1",
+              "sinks": [
+                "rq1.in"
+              ],
+              "boundary_ports": [
+                "req1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "request_heads",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_q0",
+              "index": 0,
+              "width_bits": 200,
+              "source": "rq0.out",
+              "sinks": [
+                "issue.in0",
+                "bs0.req"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_q1",
+              "index": 1,
+              "width_bits": 200,
+              "source": "rq1.out",
+              "sinks": [
+                "issue.in1",
+                "bs1.req"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "bank_requests",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_b0req",
+              "index": 0,
+              "width_bits": 200,
+              "source": "issue.req0",
+              "sinks": [
+                "b0.req"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b1req",
+              "index": 1,
+              "width_bits": 200,
+              "source": "issue.req1",
+              "sinks": [
+                "b1.req"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b2req",
+              "index": 2,
+              "width_bits": 200,
+              "source": "issue.req2",
+              "sinks": [
+                "b2.req"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b3req",
+              "index": 3,
+              "width_bits": 200,
+              "source": "issue.req3",
+              "sinks": [
+                "b3.req"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "bank_responses",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_b0rsp",
+              "index": 0,
+              "width_bits": 144,
+              "source": "b0.rsp",
+              "sinks": [
+                "reply.rsp0"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b1rsp",
+              "index": 1,
+              "width_bits": 144,
+              "source": "b1.rsp",
+              "sinks": [
+                "reply.rsp1"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b2rsp",
+              "index": 2,
+              "width_bits": 144,
+              "source": "b2.rsp",
+              "sinks": [
+                "reply.rsp2"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b3rsp",
+              "index": 3,
+              "width_bits": 144,
+              "source": "b3.rsp",
+              "sinks": [
+                "reply.rsp3"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "response_egress",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_o0",
+              "index": 0,
+              "width_bits": 144,
+              "source": "reply.out0",
+              "sinks": [
+                "rs0.in"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_o1",
+              "index": 1,
+              "width_bits": 144,
+              "source": "reply.out1",
+              "sinks": [
+                "rs1.in"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "bank_read_requests",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_b0mrq",
+              "index": 0,
+              "width_bits": 48,
+              "source": "b0.mrq",
+              "sinks": [
+                "mrd.i0"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b1mrq",
+              "index": 1,
+              "width_bits": 48,
+              "source": "b1.mrq",
+              "sinks": [
+                "mrd.i1"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b2mrq",
+              "index": 2,
+              "width_bits": 48,
+              "source": "b2.mrq",
+              "sinks": [
+                "mrd.i2"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b3mrq",
+              "index": 3,
+              "width_bits": 48,
+              "source": "b3.mrq",
+              "sinks": [
+                "mrd.i3"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "bank_writebacks",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_b0mwb",
+              "index": 0,
+              "width_bits": 560,
+              "source": "b0.mwb",
+              "sinks": [
+                "mwr.i0"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b1mwb",
+              "index": 1,
+              "width_bits": 560,
+              "source": "b1.mwb",
+              "sinks": [
+                "mwr.i1"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b2mwb",
+              "index": 2,
+              "width_bits": 560,
+              "source": "b2.mwb",
+              "sinks": [
+                "mwr.i2"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b3mwb",
+              "index": 3,
+              "width_bits": 560,
+              "source": "b3.mwb",
+              "sinks": [
+                "mwr.i3"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "bank_refill_data",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_b0fill",
+              "index": 0,
+              "width_bits": 520,
+              "source": "fdemux.o0",
+              "sinks": [
+                "b0.fill"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b1fill",
+              "index": 1,
+              "width_bits": 520,
+              "source": "fdemux.o1",
+              "sinks": [
+                "b1.fill"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b2fill",
+              "index": 2,
+              "width_bits": 520,
+              "source": "fdemux.o2",
+              "sinks": [
+                "b2.fill"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b3fill",
+              "index": 3,
+              "width_bits": 520,
+              "source": "fdemux.o3",
+              "sinks": [
+                "b3.fill"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        },
+        {
+          "id": "bank_writeback_ack",
+          "display": "indexed_bundle",
+          "electrical_join": false,
+          "members": [
+            {
+              "net_id": "t_b0ack",
+              "index": 0,
+              "width_bits": 8,
+              "source": "akdemux.o0",
+              "sinks": [
+                "b0.ack"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b1ack",
+              "index": 1,
+              "width_bits": 8,
+              "source": "akdemux.o1",
+              "sinks": [
+                "b1.ack"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b2ack",
+              "index": 2,
+              "width_bits": 8,
+              "source": "akdemux.o2",
+              "sinks": [
+                "b2.ack"
+              ],
+              "boundary_ports": []
+            },
+            {
+              "net_id": "t_b3ack",
+              "index": 3,
+              "width_bits": 8,
+              "source": "akdemux.o3",
+              "sinks": [
+                "b3.ack"
+              ],
+              "boundary_ports": []
+            }
+          ]
+        }
+      ],
+      "singleton_or_hidden_nets": [
+        {
+          "class": "singleton",
+          "net_id": "t_rsp0",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "rs0.out",
+          "sinks": [
+            "@.rsp0"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_rsp1",
+          "kind": "data",
+          "width_bits": 144,
+          "source": "rs1.out",
+          "sinks": [
+            "@.rsp1"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_isn",
+          "kind": "data",
+          "width_bits": 4,
+          "source": "issue.nptr",
+          "sinks": [
+            "rp_issue.d"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_isp",
+          "kind": "data",
+          "width_bits": 4,
+          "source": "rp_issue.q",
+          "sinks": [
+            "issue.ptr"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_rpn",
+          "kind": "data",
+          "width_bits": 4,
+          "source": "reply.nptr",
+          "sinks": [
+            "rp_reply.d"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_rpp",
+          "kind": "data",
+          "width_bits": 4,
+          "source": "rp_reply.q",
+          "sinks": [
+            "reply.ptr"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_mrn",
+          "kind": "data",
+          "width_bits": 2,
+          "source": "mrd.nptr",
+          "sinks": [
+            "rp_mrd.d"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_mrp",
+          "kind": "data",
+          "width_bits": 2,
+          "source": "rp_mrd.q",
+          "sinks": [
+            "mrd.ptr"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_mwn",
+          "kind": "data",
+          "width_bits": 2,
+          "source": "mwr.nptr",
+          "sinks": [
+            "rp_mwr.d"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_mwp",
+          "kind": "data",
+          "width_bits": 2,
+          "source": "rp_mwr.q",
+          "sinks": [
+            "mwr.ptr"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_memrd",
+          "kind": "data",
+          "width_bits": 48,
+          "source": "mrd.o",
+          "sinks": [
+            "@.mem_rd"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_memwr",
+          "kind": "data",
+          "width_bits": 560,
+          "source": "mwr.o",
+          "sinks": [
+            "@.mem_wr"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_memfill",
+          "kind": "data",
+          "width_bits": 520,
+          "source": "@.mem_fill",
+          "sinks": [
+            "fdemux.in"
+          ]
+        },
+        {
+          "class": "singleton",
+          "net_id": "t_memack",
+          "kind": "data",
+          "width_bits": 8,
+          "source": "@.mem_ack",
+          "sinks": [
+            "akdemux.in"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_reqv0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "@.req0_v",
+          "sinks": [
+            "rq0.push"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_full0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rq0.full",
+          "sinks": [
+            "rdy0.a"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rdy0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rdy0.y",
+          "sinks": [
+            "@.req0_rdy"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_qe0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rq0.empty",
+          "sinks": [
+            "issue.e0"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_sel0",
+          "kind": "control",
+          "width_bits": 2,
+          "source": "bs0.sel",
+          "sinks": [
+            "issue.sel0"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_pop0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "issue.pop0",
+          "sinks": [
+            "rq0.pop"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_push0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "reply.push0",
+          "sinks": [
+            "rs0.push"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rsf0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rs0.full",
+          "sinks": [
+            "reply.f0"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rse0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rs0.empty",
+          "sinks": [
+            "rsv0.a"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rspv0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rsv0.y",
+          "sinks": [
+            "@.rsp0_v"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rrdy0",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "@.rsp0_rdy",
+          "sinks": [
+            "rs0.pop"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_reqv1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "@.req1_v",
+          "sinks": [
+            "rq1.push"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_full1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rq1.full",
+          "sinks": [
+            "rdy1.a"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rdy1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rdy1.y",
+          "sinks": [
+            "@.req1_rdy"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_qe1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rq1.empty",
+          "sinks": [
+            "issue.e1"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_sel1",
+          "kind": "control",
+          "width_bits": 2,
+          "source": "bs1.sel",
+          "sinks": [
+            "issue.sel1"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_pop1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "issue.pop1",
+          "sinks": [
+            "rq1.pop"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_push1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "reply.push1",
+          "sinks": [
+            "rs1.push"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rsf1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rs1.full",
+          "sinks": [
+            "reply.f1"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rse1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rs1.empty",
+          "sinks": [
+            "rsv1.a"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rspv1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "rsv1.y",
+          "sinks": [
+            "@.rsp1_v"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rrdy1",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "@.rsp1_rdy",
+          "sinks": [
+            "rs1.pop"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0full",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b0.full",
+          "sinks": [
+            "issue.busy0"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0rse",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b0.rspe",
+          "sinks": [
+            "reply.e0"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0rsg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "reply.g0",
+          "sinks": [
+            "b0.rsp_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0mre",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b0.mrqe",
+          "sinks": [
+            "mrd.e0"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0rdg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mrd.g0",
+          "sinks": [
+            "b0.rd_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0mwv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b0.mwbv",
+          "sinks": [
+            "mwr.v0"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0wbg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mwr.g0",
+          "sinks": [
+            "b0.wb_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0fv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "fdemux.fv0",
+          "sinks": [
+            "b0.fillv"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b0fqf",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b0.fqfull",
+          "sinks": [
+            "fdemux.f0"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1full",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b1.full",
+          "sinks": [
+            "issue.busy1"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1rse",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b1.rspe",
+          "sinks": [
+            "reply.e1"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1rsg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "reply.g1",
+          "sinks": [
+            "b1.rsp_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1mre",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b1.mrqe",
+          "sinks": [
+            "mrd.e1"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1rdg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mrd.g1",
+          "sinks": [
+            "b1.rd_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1mwv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b1.mwbv",
+          "sinks": [
+            "mwr.v1"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1wbg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mwr.g1",
+          "sinks": [
+            "b1.wb_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1fv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "fdemux.fv1",
+          "sinks": [
+            "b1.fillv"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b1fqf",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b1.fqfull",
+          "sinks": [
+            "fdemux.f1"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2full",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b2.full",
+          "sinks": [
+            "issue.busy2"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2rse",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b2.rspe",
+          "sinks": [
+            "reply.e2"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2rsg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "reply.g2",
+          "sinks": [
+            "b2.rsp_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2mre",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b2.mrqe",
+          "sinks": [
+            "mrd.e2"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2rdg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mrd.g2",
+          "sinks": [
+            "b2.rd_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2mwv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b2.mwbv",
+          "sinks": [
+            "mwr.v2"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2wbg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mwr.g2",
+          "sinks": [
+            "b2.wb_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2fv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "fdemux.fv2",
+          "sinks": [
+            "b2.fillv"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b2fqf",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b2.fqfull",
+          "sinks": [
+            "fdemux.f2"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3full",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b3.full",
+          "sinks": [
+            "issue.busy3"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3rse",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b3.rspe",
+          "sinks": [
+            "reply.e3"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3rsg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "reply.g3",
+          "sinks": [
+            "b3.rsp_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3mre",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b3.mrqe",
+          "sinks": [
+            "mrd.e3"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3rdg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mrd.g3",
+          "sinks": [
+            "b3.rd_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3mwv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b3.mwbv",
+          "sinks": [
+            "mwr.v3"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3wbg",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mwr.g3",
+          "sinks": [
+            "b3.wb_gnt"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3fv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "fdemux.fv3",
+          "sinks": [
+            "b3.fillv"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_b3fqf",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "b3.fqfull",
+          "sinks": [
+            "fdemux.f3"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_ise",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "issue.fire",
+          "sinks": [
+            "rp_issue.en"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_rpe",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "reply.fire",
+          "sinks": [
+            "rp_reply.en"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_mre",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mrd.fire",
+          "sinks": [
+            "rp_mrd.en"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_mwe",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mwr.fire",
+          "sinks": [
+            "rp_mwr.en"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_memrdv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mrd.ov",
+          "sinks": [
+            "@.mem_rd_v"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_memwrv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "mwr.ov",
+          "sinks": [
+            "@.mem_wr_v"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_memfillv",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "@.mem_fill_v",
+          "sinks": [
+            "fdemux.v"
+          ]
+        },
+        {
+          "class": "hidden_semantic",
+          "net_id": "t_memfillrdy",
+          "kind": "control",
+          "width_bits": 1,
+          "source": "fdemux.rdy",
+          "sinks": [
+            "@.mem_fill_rdy"
+          ]
+        }
+      ],
+      "relative_relations": [
+        {
+          "kind": "left_of",
+          "subject": "g_front",
+          "object": "bank_array",
+          "reason": "Request admission and bank selection precede Bank entry but should remain compact."
+        },
+        {
+          "kind": "right_of",
+          "subject": "g_lower",
+          "object": "bank_array",
+          "reason": "Keep shared memory resources on the memory-facing side of the Bank array; individual read/write arbiters remain separately placed within the group."
+        },
+        {
+          "kind": "below",
+          "subject": "g_egress",
+          "object": "bank_array",
+          "reason": "Completion and requester response queues should stay near Bank response sources."
+        },
+        {
+          "kind": "above",
+          "subject": "g_lower",
+          "object": "bank_array",
+          "reason": "Memory-side transfers should use a dedicated region adjacent to the Bank array."
+        },
+        {
+          "kind": "near",
+          "subject": "rp_issue",
+          "object": "issue",
+          "reason": "Keep dispatch round-robin state adjacent to its owning dispatcher."
+        },
+        {
+          "kind": "near",
+          "subject": "rp_reply",
+          "object": "reply",
+          "reason": "Keep response round-robin state adjacent to its owning arbiter."
+        },
+        {
+          "kind": "near",
+          "subject": "rp_mrd",
+          "object": "mrd",
+          "reason": "Keep read-arbiter round-robin state adjacent to its owner."
+        },
+        {
+          "kind": "near",
+          "subject": "rp_mwr",
+          "object": "mwr",
+          "reason": "Keep write-arbiter round-robin state adjacent to its owner."
+        }
+      ],
+      "route_zones": [
+        {
+          "interface_id": "request_ingress",
+          "between": [
+            "g_front",
+            "request_fifo_array"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for request_ingress; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        },
+        {
+          "interface_id": "request_heads",
+          "between": [
+            "request_fifo_array",
+            "issue"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for request_heads; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        },
+        {
+          "interface_id": "bank_requests",
+          "between": [
+            "issue",
+            "bank_array"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for bank_requests; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        },
+        {
+          "interface_id": "bank_responses",
+          "between": [
+            "bank_array",
+            "reply"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for bank_responses; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        },
+        {
+          "interface_id": "response_egress",
+          "between": [
+            "reply",
+            "response_fifo_array"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for response_egress; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        },
+        {
+          "interface_id": "bank_read_requests",
+          "between": [
+            "bank_array",
+            "mrd"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for bank_read_requests; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        },
+        {
+          "interface_id": "bank_writebacks",
+          "between": [
+            "bank_array",
+            "mwr"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for bank_writebacks; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        },
+        {
+          "interface_id": "bank_refill_data",
+          "between": [
+            "fdemux",
+            "bank_array"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for bank_refill_data; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        },
+        {
+          "interface_id": "bank_writeback_ack",
+          "between": [
+            "akdemux",
+            "bank_array"
+          ],
+          "intent": "Reserve a dedicated conceptual channel for bank_writeback_ack; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+        }
+      ],
+      "absolute_coordinates": "none",
+      "rendering": "NOT_RUN: production CLI has no Diagram Plan input contract; this experiment validates declarative relative intent only",
+      "limitations": [
+        "does not prove the proposed relations are optimal",
+        "does not generate placement, pins, or routes",
+        "does not prove circuit protocol correctness or visual readability",
+        "resource roles are plan claims with stated evidence basis, not independent RTL verification"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "proposal-1",
+  "status": "design-proposal",
+  "module": "JpegGrayEncoder",
+  "nets": [
+    {"id":"pixel_data","kind":"data","width":8,"source":"pixel_in.data","sinks":["FrameIngress.capture.data"],"contract":"raster samples"},
+    {"id":"pixel_valid","kind":"control","width":1,"source":"pixel_in.valid","sinks":["FrameIngress.capture.valid"],"contract":"input handshake"},
+    {"id":"pixel_ready","kind":"control","width":1,"source":"FrameIngress.capture.ready","sinks":["pixel_in.ready"],"contract":"backpressure"},
+    {"id":"sof","kind":"control","width":1,"source":"pixel_in.sof","sinks":["FrameIngress.frame_counter"],"contract":"first accepted frame sample"},
+    {"id":"eol","kind":"control","width":1,"source":"pixel_in.eol","sinks":["FrameIngress.row_counter"],"contract":"last accepted row sample"},
+    {"id":"stripe_write_data","kind":"data","width":8,"source":"FrameIngress.edge_replicator","sinks":["FrameIngress.stripe_banks"],"contract":"selected sample write"},
+    {"id":"stripe_address","kind":"address","width":12,"source":"FrameIngress.address_generator","sinks":["FrameIngress.stripe_banks"],"contract":"sample index 0..4095"},
+    {"id":"stripe_read_data","kind":"data","width":8,"source":"FrameIngress.stripe_banks","sinks":["FrameIngress.block_reader"],"contract":"ordered tile samples"},
+    {"id":"pixel_tile","kind":"data","width":512,"source":"FrameIngress.block_reader","sinks":["FrameIngress.tile_pingpong.write"],"contract":"one complete 8x8 tile; two banks allow concurrent read/write"},
+    {"id":"tile_vector","kind":"data","width":64,"source":"FrameIngress.tile_pingpong.read","sinks":["Transform.level_shift"],"contract":"8 samples per vector, gathered in 8 vector issues"},
+    {"id":"centered_vector","kind":"data","width":64,"source":"Transform.level_shift","sinks":["Transform.fdct8"],"contract":"8 signed 8-bit lanes; sample minus 128"},
+    {"id":"fdct_first_pass","kind":"data","width":216,"source":"Transform.fdct8","sinks":["Transform.transpose"],"contract":"8 signed 27-bit Q16 intermediate lanes"},
+    {"id":"transpose_vector","kind":"data","width":216,"source":"Transform.transpose","sinks":["Transform.fdct8"],"contract":"orthogonal vector for second pass; signed 27-bit Q16"},
+    {"id":"fdct_coeff_vector","kind":"data","width":224,"source":"Transform.fdct8","sinks":["QuantizeAndScan.quantizer"],"contract":"8 signed 28-bit Q16 coefficients"},
+    {"id":"quant_position","kind":"address","width":48,"source":"QuantizeAndScan.position","sinks":["QuantizeAndScan.quant_table_replicas"],"contract":"eight 6-bit frequency addresses"},
+    {"id":"quant_step","kind":"data","width":64,"source":"QuantizeAndScan.quant_table_replicas","sinks":["QuantizeAndScan.quantizer"],"contract":"eight parallel positive 8-bit entries"},
+    {"id":"quant_coeff_vector","kind":"data","width":96,"source":"QuantizeAndScan.quantizer","sinks":["QuantizeAndScan.coefficient_buffer"],"contract":"8 signed 12-bit lanes; range proof required"},
+    {"id":"scan_coeff","kind":"data","width":12,"source":"QuantizeAndScan.zigzag_scanner","sinks":["Entropy.encoder"],"contract":"one signed coefficient in zig-zag order"},
+    {"id":"dc_predictor_feedback","kind":"data","width":12,"source":"Entropy.predictor","sinks":["Entropy.difference"],"contract":"same-component prior quantized DC"},
+    {"id":"huffman_symbol","kind":"data","width":8,"source":"Entropy.encoder","sinks":["Entropy.huffman_rom"],"contract":"DC category or AC run/size"},
+    {"id":"code_and_amplitude","kind":"data","width":24,"source":"Entropy.huffman_rom","sinks":["Entropy.bit_packer"],"contract":"table code and coefficient amplitude bits"},
+    {"id":"entropy_byte","kind":"data","width":8,"source":"Entropy.bit_packer","sinks":["ContainerAndOutput.byte_stuffer"],"contract":"entropy data only"},
+    {"id":"scan_byte_stuffed","kind":"data","width":8,"source":"ContainerAndOutput.byte_stuffer","sinks":["ContainerAndOutput.output_mux"],"contract":"insert 00 after entropy FF"},
+    {"id":"marker_byte","kind":"data","width":8,"source":"ContainerAndOutput.marker_sequencer","sinks":["ContainerAndOutput.output_mux"],"contract":"SOI/DQT/SOF0/DHT/SOS/EOI; bypass stuffing"},
+    {"id":"ordered_output_byte","kind":"data","width":8,"source":"ContainerAndOutput.output_mux","sinks":["ContainerAndOutput.output_fifo"],"contract":"marker/scan byte order"},
+    {"id":"output_data","kind":"data","width":32,"source":"ContainerAndOutput.output_fifo","sinks":["jpeg_out.data"],"contract":"up to four ordered bytes"},
+    {"id":"output_ready","kind":"control","width":1,"source":"jpeg_out.ready","sinks":["ContainerAndOutput.output_fifo"],"contract":"output backpressure"},
+    {"id":"stall_feedback","kind":"control","width":1,"source":"ContainerAndOutput.output_fifo","sinks":["Entropy","QuantizeAndScan","Transform","FrameIngress"],"contract":"preserve all in-flight state"}
+  ],
+  "notes": [
+    "This is a hierarchy-level proposal, not a validated netlist.",
+    "Handshake fanout and each SRAM enable/address port must be expanded before Circuit IR conversion.",
+    "Provisional arithmetic widths are intentionally marked unresolved."
+  ]
+}
+

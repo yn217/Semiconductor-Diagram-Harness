@@ -1,0 +1,266 @@
+{
+  "schema": "semiconductor-operation-ir/0.1-proposal",
+  "id": "MCS-OP08",
+  "status": "TRACE_VERIFIED_CROSSWALK_PROPOSED_LAYOUT_CANDIDATE_REJECTED",
+  "behavior_source": "synthetic event-model log; not RTL simulation or protocol sign-off",
+  "provenance": {
+    "circuit_revision": "mcs1-hierarchical-proposal-0.1",
+    "circuit_sha256": "49f6e354aa6c2da24ec9bd01ea94526eea23aa9d103f548327c7376f1f9e3515",
+    "event_model_sha256": "133fa9a0ea76e43a6d30ebffa2c63df135a9c435b64540af315253bf6672ddde",
+    "event_log_path": "model-logs/mcs-op08-local-stall-with-composed-n-e-credit-controlled-forwarding.jsonl",
+    "event_log_sha256": "82e9b4d024ccc21d4898d45cec91ce5edadcd3afdcbe489eb1670c4aed0627f4",
+    "base_layout_path": "artifacts/candidate-35fe122-noc3-recheck/modules/m-4e4f4333.layout.json",
+    "base_layout_sha256": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03",
+    "operation_input_path": "op08-native-operations.json",
+    "operation_input_sha256": "1ead30a690b802a69966105c50bb83545f4cd7174d5e3ab703ca95cc59ea4b70",
+    "base_candidate_validation": "FAIL",
+    "harness_commit": "NOT_RECORDED_IN_BASE_MANIFEST"
+  },
+  "geometry_policy": "All operation states reference the same candidate base layout. Operation state data must not change resource coordinates or dimensions.",
+  "binding_policy": "manual_review_proposed; simulator events have no native Circuit IR identifiers; bindings are not asserted as directly emitted by the model",
+  "states": [
+    {
+      "id": "credit_wait_30ns",
+      "time_ps": 30000,
+      "observed": [
+        {
+          "timePs": 30000,
+          "event": "no_credit_hold",
+          "fifo": "h2r_vc1",
+          "vc": 1,
+          "route": "E",
+          "headId": "RT-4-vc1"
+        },
+        {
+          "timePs": 30000,
+          "event": "downstream_credit_return",
+          "port": "E",
+          "vc": 1,
+          "flitId": "RT-0-vc1",
+          "creditFf": 1
+        }
+      ],
+      "assertions": [
+        "RT-4-vc1 is held for E/VC1 because available credit is zero",
+        "an E/VC1 credit return for RT-0-vc1 is observed at the same timestamp"
+      ],
+      "bindings": {
+        "hold": [
+          {
+            "module_id": "NOC3",
+            "resource_id": "east_output_credit_bank",
+            "relation": "credit state resource; exact event-to-port binding not emitted by model"
+          },
+          {
+            "module_id": "NOC3",
+            "net_id": "east_egress_credit_available",
+            "relation": "proposed credit-availability observation"
+          }
+        ],
+        "credit_return": [
+          {
+            "module_id": "MCS1",
+            "net_id": "east_egress_credit_return_by_vc",
+            "relation": "boundary credit-return signal"
+          },
+          {
+            "module_id": "NOC3",
+            "net_id": "east_egress_credit_return",
+            "relation": "router input to credit state"
+          }
+        ]
+      },
+      "displayable_routes": [],
+      "omitted_hidden_control_nets": [
+        "east_egress_credit_return",
+        "east_egress_credit_available"
+      ],
+      "status": "STATE_OBSERVED_BUT_CONTROL_OVERLAY_UNSUPPORTED"
+    },
+    {
+      "id": "credit_update_and_resume_31ns",
+      "time_ps": 31000,
+      "observed": [
+        {
+          "timePs": 31000,
+          "event": "credit_count_update",
+          "port": "E",
+          "vc": 1,
+          "returned": 1,
+          "available": 1
+        },
+        {
+          "timePs": 31000,
+          "event": "read_take",
+          "fifo": "h2r_vc1",
+          "value": {
+            "id": "RT-4-vc1",
+            "vc": 1,
+            "raw": "0x8812000000000004"
+          },
+          "vc": 1,
+          "route": "E",
+          "grant": "NOC3.Local input / E output / VC1",
+          "credit": {
+            "port": "E",
+            "vc": 1,
+            "available": 0
+          },
+          "rbin": 5,
+          "rgray": 7
+        }
+      ],
+      "assertions": [
+        "E/VC1 available credit becomes 1",
+        "the same RT-4-vc1 head is taken toward E at 31 ns"
+      ],
+      "bindings": {
+        "resumed_data": [
+          {
+            "module_id": "NOC3",
+            "net_id": "local_input_selected_data",
+            "sink": "crossbar_3x3.local_data",
+            "relation": "selected Local input data into crossbar"
+          },
+          {
+            "module_id": "NOC3",
+            "net_id": "east_transmit_flit",
+            "relation": "crossbar E output data"
+          }
+        ],
+        "credit_return": [
+          {
+            "module_id": "MCS1",
+            "net_id": "east_egress_credit_return_by_vc",
+            "relation": "boundary credit-return signal"
+          },
+          {
+            "module_id": "NOC3",
+            "net_id": "east_egress_credit_return",
+            "relation": "router input to credit state"
+          }
+        ]
+      },
+      "displayable_routes": [
+        "NOC3.local_input_selected_data@crossbar_3x3.local_data",
+        "NOC3.east_transmit_flit"
+      ],
+      "omitted_hidden_control_nets": [
+        "east_egress_credit_return",
+        "east_egress_credit_available"
+      ],
+      "status": "DATA_PATH_CROSSWALK_AVAILABLE_CONTROL_OVERLAY_UNSUPPORTED"
+    },
+    {
+      "id": "local_vc0_full_north_vc1_forward_72_74ns",
+      "time_range_ps": [
+        72000,
+        74000
+      ],
+      "observed": [
+        {
+          "timePs": 72000,
+          "event": "fifo_state",
+          "fifo": "r2h_vc0",
+          "occupancy": 16,
+          "wbin": 16,
+          "rbin": 0,
+          "wgray": 24,
+          "rgray": 0,
+          "wsync": [
+            0,
+            0
+          ],
+          "rsync": [
+            8,
+            8
+          ],
+          "full": true,
+          "empty": false,
+          "headId": "RT-0-vc0",
+          "writeBusy": false,
+          "readBusy": false
+        },
+        {
+          "timePs": 74000,
+          "event": "read_take",
+          "fifo": "h2r_vc1",
+          "value": {
+            "id": "RT-15-vc1",
+            "vc": 1,
+            "raw": "0x809200000000000f"
+          },
+          "vc": 1,
+          "route": "N",
+          "grant": "NOC3.Local input / N output / VC1",
+          "credit": {
+            "port": "N",
+            "vc": 1,
+            "available": 0
+          },
+          "rbin": 16,
+          "rgray": 24
+        }
+      ],
+      "assertions": [
+        "HostBridge r2h_vc0 occupancy reaches 16 and full=true at 72 ns",
+        "RT-15-vc1 is taken toward N at 74 ns while r2h_vc0 is full"
+      ],
+      "bindings": {
+        "local_backpressure": [
+          {
+            "module_id": "HostBridge",
+            "resource_id": "r2h_vc0",
+            "relation": "model FIFO whose occupancy/full state is logged"
+          },
+          {
+            "module_id": "HostBridge",
+            "net_id": "host_rx_ready_by_vc",
+            "relation": "proposed host-side readiness relation"
+          },
+          {
+            "module_id": "NOC3",
+            "net_id": "local_out_vc0_data",
+            "relation": "Local VC0 data boundary"
+          }
+        ],
+        "vc1_forward_while_full": [
+          {
+            "module_id": "NOC3",
+            "net_id": "local_input_selected_data",
+            "sink": "crossbar_3x3.local_data",
+            "relation": "selected Local input data into crossbar"
+          },
+          {
+            "module_id": "NOC3",
+            "net_id": "north_transmit_flit",
+            "relation": "crossbar N output data"
+          }
+        ]
+      },
+      "displayable_routes": [
+        "NOC3.local_input_selected_data@crossbar_3x3.local_data",
+        "NOC3.north_transmit_flit"
+      ],
+      "omitted_hidden_control_nets": [
+        "NOC3.local_input_selected_valid",
+        "NOC3.north_grant_accept",
+        "NOC3.local_out_vc0_ready"
+      ],
+      "status": "DATA_PATH_CROSSWALK_AVAILABLE_CROSS_MODULE_BACKPRESSURE_RELATION_NOT_ROUTED"
+    }
+  ],
+  "limitations": [
+    "The candidate layout validation is FAIL; it is not accepted for design use.",
+    "The trace log is produced by a hand-authored reference model which does not load Circuit IR.",
+    "Event-to-resource/Net correspondences are analyst-proposed; only that the referenced IDs exist and have compatible endpoints is mechanically checked.",
+    "The standard overlay command was attempted against this candidate and reran automatic layout; it failed with no feasible placement before writing overlay images.",
+    "The current overlay schema highlights routed data Net paths only. It cannot draw a stalled/no-transfer state or expose hidden control Nets and observed state values."
+  ],
+  "native_overlay_attempt": {
+    "command": "node harness/cli.js overlay artifacts/candidate-35fe122-noc3-recheck artifacts/op08-native-overlay-on-noc3-recheck op08-native-operations.json",
+    "result": "FAIL",
+    "reason": "no feasible placement [{\"variant\":\"center\",\"error\":\"no automatic route local_in_vc1_data\"},{\"variant\":\"right\",\"error\":\"no automatic route local_in_vc1_data\"},{\"variant\":\"fold\",\"error\":\"no automatic route local_in_vc1_data\"},{\"variant\":\"grid\",\"error\":\"no automatic route local_out_vc0_data\"},{\"variant\":\"columns\",\"error\":\"no automatic route local_in_vc1_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":true,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"node overlap HostBridge host_if\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":48,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":true,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":52,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":60,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":90,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":110,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":90,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":112,\"fbReserve\":40,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":34,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":46,\"gapY\":24,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":20,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":28,\"blockGap\":26},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":20},\"error\":\"no automatic route host_rx_data\"},{\"variant\":\"structured\",\"params\":{\"spread\":false,\"pitch\":32,\"fold\":false,\"gapX\":44,\"multiGap\":96,\"trunkOffset\":100,\"fbReserve\":40,\"gapY\":24,\"blockGap\":34},\"error\":\"no automatic route host_rx_data\"}]",
+    "emitted_overlay_svgs": []
+  }
+}

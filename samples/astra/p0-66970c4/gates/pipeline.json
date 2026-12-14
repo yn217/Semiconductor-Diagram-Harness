@@ -1,0 +1,407 @@
+{
+  "revision": "mask-v1",
+  "results": [
+    {
+      "id": "check_pairA",
+      "start": "Launch",
+      "end": "pairA",
+      "clock_domain": "core",
+      "condition": "Mode stable, all lanes enabled",
+      "transaction": "Same mask input vector",
+      "expected": 3,
+      "module_id": "mask",
+      "status": "MATCH",
+      "spread": 0,
+      "paths": [
+        {
+          "port": "b",
+          "nets": [
+            "Launch_inv1b",
+            "inv1b_term1",
+            "term1_p1r1",
+            "p1r1_p1r2",
+            "p1r2_p1r3",
+            "p1r3_pairA"
+          ],
+          "ff": [
+            "p1r1",
+            "p1r2",
+            "p1r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "b",
+          "nets": [
+            "Launch_inv1a",
+            "inv1a_term1",
+            "term1_p1r1",
+            "p1r1_p1r2",
+            "p1r2_p1r3",
+            "p1r3_pairA"
+          ],
+          "ff": [
+            "p1r1",
+            "p1r2",
+            "p1r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "a",
+          "nets": [
+            "Launch_inv0b",
+            "inv0b_term0",
+            "term0_p0r1",
+            "p0r1_p0r2",
+            "p0r2_p0r3",
+            "p0r3_pairA"
+          ],
+          "ff": [
+            "p0r1",
+            "p0r2",
+            "p0r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "a",
+          "nets": [
+            "Launch_inv0a",
+            "inv0a_term0",
+            "term0_p0r1",
+            "p0r1_p0r2",
+            "p0r2_p0r3",
+            "p0r3_pairA"
+          ],
+          "ff": [
+            "p0r1",
+            "p0r2",
+            "p0r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        }
+      ]
+    },
+    {
+      "id": "check_pairB",
+      "start": "Launch",
+      "end": "pairB",
+      "clock_domain": "core",
+      "condition": "Mode stable, all lanes enabled",
+      "transaction": "Same mask input vector",
+      "expected": 3,
+      "module_id": "mask",
+      "status": "MATCH",
+      "spread": 0,
+      "paths": [
+        {
+          "port": "b",
+          "nets": [
+            "Launch_inv3b",
+            "inv3b_term3",
+            "term3_p3r1",
+            "p3r1_p3r2",
+            "p3r2_p3r3",
+            "p3r3_pairB"
+          ],
+          "ff": [
+            "p3r1",
+            "p3r2",
+            "p3r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "b",
+          "nets": [
+            "Launch_inv3a",
+            "inv3a_term3",
+            "term3_p3r1",
+            "p3r1_p3r2",
+            "p3r2_p3r3",
+            "p3r3_pairB"
+          ],
+          "ff": [
+            "p3r1",
+            "p3r2",
+            "p3r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "a",
+          "nets": [
+            "Launch_inv2b",
+            "inv2b_term2",
+            "term2_p2r1",
+            "p2r1_p2r2",
+            "p2r2_p2r3",
+            "p2r3_pairB"
+          ],
+          "ff": [
+            "p2r1",
+            "p2r2",
+            "p2r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "a",
+          "nets": [
+            "Launch_inv2a",
+            "inv2a_term2",
+            "term2_p2r1",
+            "p2r1_p2r2",
+            "p2r2_p2r3",
+            "p2r3_pairB"
+          ],
+          "ff": [
+            "p2r1",
+            "p2r2",
+            "p2r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        }
+      ]
+    },
+    {
+      "id": "check_choose",
+      "start": "Launch",
+      "end": "choose",
+      "clock_domain": "core",
+      "condition": "Mode stable, all lanes enabled",
+      "transaction": "Same mask input vector",
+      "expected": 3,
+      "module_id": "mask",
+      "status": "MATCH",
+      "spread": 0,
+      "paths": [
+        {
+          "port": "lower",
+          "nets": [
+            "Launch_inv3b",
+            "inv3b_term3",
+            "term3_p3r1",
+            "p3r1_p3r2",
+            "p3r2_p3r3",
+            "p3r3_pairB",
+            "pairB_choose"
+          ],
+          "ff": [
+            "p3r1",
+            "p3r2",
+            "p3r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "lower",
+          "nets": [
+            "Launch_inv3a",
+            "inv3a_term3",
+            "term3_p3r1",
+            "p3r1_p3r2",
+            "p3r2_p3r3",
+            "p3r3_pairB",
+            "pairB_choose"
+          ],
+          "ff": [
+            "p3r1",
+            "p3r2",
+            "p3r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "lower",
+          "nets": [
+            "Launch_inv2b",
+            "inv2b_term2",
+            "term2_p2r1",
+            "p2r1_p2r2",
+            "p2r2_p2r3",
+            "p2r3_pairB",
+            "pairB_choose"
+          ],
+          "ff": [
+            "p2r1",
+            "p2r2",
+            "p2r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "lower",
+          "nets": [
+            "Launch_inv2a",
+            "inv2a_term2",
+            "term2_p2r1",
+            "p2r1_p2r2",
+            "p2r2_p2r3",
+            "p2r3_pairB",
+            "pairB_choose"
+          ],
+          "ff": [
+            "p2r1",
+            "p2r2",
+            "p2r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "upper",
+          "nets": [
+            "Launch_inv1b",
+            "inv1b_term1",
+            "term1_p1r1",
+            "p1r1_p1r2",
+            "p1r2_p1r3",
+            "p1r3_pairA",
+            "pairA_choose"
+          ],
+          "ff": [
+            "p1r1",
+            "p1r2",
+            "p1r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "upper",
+          "nets": [
+            "Launch_inv1a",
+            "inv1a_term1",
+            "term1_p1r1",
+            "p1r1_p1r2",
+            "p1r2_p1r3",
+            "p1r3_pairA",
+            "pairA_choose"
+          ],
+          "ff": [
+            "p1r1",
+            "p1r2",
+            "p1r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "upper",
+          "nets": [
+            "Launch_inv0b",
+            "inv0b_term0",
+            "term0_p0r1",
+            "p0r1_p0r2",
+            "p0r2_p0r3",
+            "p0r3_pairA",
+            "pairA_choose"
+          ],
+          "ff": [
+            "p0r1",
+            "p0r2",
+            "p0r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        },
+        {
+          "port": "upper",
+          "nets": [
+            "Launch_inv0a",
+            "inv0a_term0",
+            "term0_p0r1",
+            "p0r1_p0r2",
+            "p0r2_p0r3",
+            "p0r3_pairA",
+            "pairA_choose"
+          ],
+          "ff": [
+            "p0r1",
+            "p0r2",
+            "p0r3"
+          ],
+          "stages": 3,
+          "expected": 3,
+          "delta": 0,
+          "nominal_delta": 0,
+          "reasons": [],
+          "status": "MATCH"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2796 @@
+{
+  "diagram_id": "axi4-4x4-five-channel-connectivity-overview",
+  "plan_id": "axi4-4x4-manager-target-fabric-overview",
+  "plan_sha256": "9984cba373ee4401149d08e9c61257991e27ada17c5b357b4706db114d41979d",
+  "source_revision": "axi4x4-v1",
+  "source_sha256": "741661acfe086ba0dee9cb371b4d15a3ac982ad9fad655cf471ca310c95ead3d",
+  "source_origin": "spec-derived",
+  "view_purpose": "Distinguish five independent AXI4 channel fabrics across four managers and four targets while showing repeated endpoint-side resources and the separate DECERR path.",
+  "view_scope": "Top-level 4×4 proposal; 78 internal resources collapse into manager/target array roles for this overview; operation and channel-detail views remain separate.",
+  "instance_count": 78,
+  "net_count": 181,
+  "indexed_net_count": 80,
+  "singleton_net_count": 101,
+  "matrix_cells": {
+    "aw": [
+      {
+        "net_id": "m0_aw_to_s0",
+        "width_bits": 54,
+        "source": "m0_aw_decode.s0",
+        "sinks": [
+          "s0_aw_arb.i_0"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_aw_decode.s0",
+            "array_id": "manager_aw_decode",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s0_aw_arb.i_0",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_aw_to_s1",
+        "width_bits": 54,
+        "source": "m0_aw_decode.s1",
+        "sinks": [
+          "s1_aw_arb.i_0"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_aw_decode.s1",
+            "array_id": "manager_aw_decode",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s1_aw_arb.i_0",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_aw_to_s2",
+        "width_bits": 54,
+        "source": "m0_aw_decode.s2",
+        "sinks": [
+          "s2_aw_arb.i_0"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_aw_decode.s2",
+            "array_id": "manager_aw_decode",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s2_aw_arb.i_0",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_aw_to_s3",
+        "width_bits": 54,
+        "source": "m0_aw_decode.s3",
+        "sinks": [
+          "s3_aw_arb.i_0"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_aw_decode.s3",
+            "array_id": "manager_aw_decode",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s3_aw_arb.i_0",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_aw_to_s0",
+        "width_bits": 54,
+        "source": "m1_aw_decode.s0",
+        "sinks": [
+          "s0_aw_arb.i_1"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_aw_decode.s0",
+            "array_id": "manager_aw_decode",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s0_aw_arb.i_1",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_aw_to_s1",
+        "width_bits": 54,
+        "source": "m1_aw_decode.s1",
+        "sinks": [
+          "s1_aw_arb.i_1"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_aw_decode.s1",
+            "array_id": "manager_aw_decode",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s1_aw_arb.i_1",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_aw_to_s2",
+        "width_bits": 54,
+        "source": "m1_aw_decode.s2",
+        "sinks": [
+          "s2_aw_arb.i_1"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_aw_decode.s2",
+            "array_id": "manager_aw_decode",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s2_aw_arb.i_1",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_aw_to_s3",
+        "width_bits": 54,
+        "source": "m1_aw_decode.s3",
+        "sinks": [
+          "s3_aw_arb.i_1"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_aw_decode.s3",
+            "array_id": "manager_aw_decode",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s3_aw_arb.i_1",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_aw_to_s0",
+        "width_bits": 54,
+        "source": "m2_aw_decode.s0",
+        "sinks": [
+          "s0_aw_arb.i_2"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_aw_decode.s0",
+            "array_id": "manager_aw_decode",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s0_aw_arb.i_2",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_aw_to_s1",
+        "width_bits": 54,
+        "source": "m2_aw_decode.s1",
+        "sinks": [
+          "s1_aw_arb.i_2"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_aw_decode.s1",
+            "array_id": "manager_aw_decode",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s1_aw_arb.i_2",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_aw_to_s2",
+        "width_bits": 54,
+        "source": "m2_aw_decode.s2",
+        "sinks": [
+          "s2_aw_arb.i_2"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_aw_decode.s2",
+            "array_id": "manager_aw_decode",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s2_aw_arb.i_2",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_aw_to_s3",
+        "width_bits": 54,
+        "source": "m2_aw_decode.s3",
+        "sinks": [
+          "s3_aw_arb.i_2"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_aw_decode.s3",
+            "array_id": "manager_aw_decode",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s3_aw_arb.i_2",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_aw_to_s0",
+        "width_bits": 54,
+        "source": "m3_aw_decode.s0",
+        "sinks": [
+          "s0_aw_arb.i_3"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_aw_decode.s0",
+            "array_id": "manager_aw_decode",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s0_aw_arb.i_3",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_aw_to_s1",
+        "width_bits": 54,
+        "source": "m3_aw_decode.s1",
+        "sinks": [
+          "s1_aw_arb.i_3"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_aw_decode.s1",
+            "array_id": "manager_aw_decode",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s1_aw_arb.i_3",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_aw_to_s2",
+        "width_bits": 54,
+        "source": "m3_aw_decode.s2",
+        "sinks": [
+          "s2_aw_arb.i_3"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_aw_decode.s2",
+            "array_id": "manager_aw_decode",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s2_aw_arb.i_3",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_aw_to_s3",
+        "width_bits": 54,
+        "source": "m3_aw_decode.s3",
+        "sinks": [
+          "s3_aw_arb.i_3"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_aw_decode.s3",
+            "array_id": "manager_aw_decode",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s3_aw_arb.i_3",
+            "array_id": "subordinate_aw_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      }
+    ],
+    "ar": [
+      {
+        "net_id": "m0_ar_to_s0",
+        "width_bits": 54,
+        "source": "m0_ar_decode.s0",
+        "sinks": [
+          "s0_ar_arb.i_0"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_ar_decode.s0",
+            "array_id": "manager_ar_decode",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s0_ar_arb.i_0",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_ar_to_s1",
+        "width_bits": 54,
+        "source": "m0_ar_decode.s1",
+        "sinks": [
+          "s1_ar_arb.i_0"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_ar_decode.s1",
+            "array_id": "manager_ar_decode",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s1_ar_arb.i_0",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_ar_to_s2",
+        "width_bits": 54,
+        "source": "m0_ar_decode.s2",
+        "sinks": [
+          "s2_ar_arb.i_0"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_ar_decode.s2",
+            "array_id": "manager_ar_decode",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s2_ar_arb.i_0",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_ar_to_s3",
+        "width_bits": 54,
+        "source": "m0_ar_decode.s3",
+        "sinks": [
+          "s3_ar_arb.i_0"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_ar_decode.s3",
+            "array_id": "manager_ar_decode",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s3_ar_arb.i_0",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_ar_to_s0",
+        "width_bits": 54,
+        "source": "m1_ar_decode.s0",
+        "sinks": [
+          "s0_ar_arb.i_1"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_ar_decode.s0",
+            "array_id": "manager_ar_decode",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s0_ar_arb.i_1",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_ar_to_s1",
+        "width_bits": 54,
+        "source": "m1_ar_decode.s1",
+        "sinks": [
+          "s1_ar_arb.i_1"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_ar_decode.s1",
+            "array_id": "manager_ar_decode",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s1_ar_arb.i_1",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_ar_to_s2",
+        "width_bits": 54,
+        "source": "m1_ar_decode.s2",
+        "sinks": [
+          "s2_ar_arb.i_1"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_ar_decode.s2",
+            "array_id": "manager_ar_decode",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s2_ar_arb.i_1",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_ar_to_s3",
+        "width_bits": 54,
+        "source": "m1_ar_decode.s3",
+        "sinks": [
+          "s3_ar_arb.i_1"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_ar_decode.s3",
+            "array_id": "manager_ar_decode",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s3_ar_arb.i_1",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_ar_to_s0",
+        "width_bits": 54,
+        "source": "m2_ar_decode.s0",
+        "sinks": [
+          "s0_ar_arb.i_2"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_ar_decode.s0",
+            "array_id": "manager_ar_decode",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s0_ar_arb.i_2",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_ar_to_s1",
+        "width_bits": 54,
+        "source": "m2_ar_decode.s1",
+        "sinks": [
+          "s1_ar_arb.i_2"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_ar_decode.s1",
+            "array_id": "manager_ar_decode",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s1_ar_arb.i_2",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_ar_to_s2",
+        "width_bits": 54,
+        "source": "m2_ar_decode.s2",
+        "sinks": [
+          "s2_ar_arb.i_2"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_ar_decode.s2",
+            "array_id": "manager_ar_decode",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s2_ar_arb.i_2",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_ar_to_s3",
+        "width_bits": 54,
+        "source": "m2_ar_decode.s3",
+        "sinks": [
+          "s3_ar_arb.i_2"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_ar_decode.s3",
+            "array_id": "manager_ar_decode",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s3_ar_arb.i_2",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_ar_to_s0",
+        "width_bits": 54,
+        "source": "m3_ar_decode.s0",
+        "sinks": [
+          "s0_ar_arb.i_3"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_ar_decode.s0",
+            "array_id": "manager_ar_decode",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s0_ar_arb.i_3",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_ar_to_s1",
+        "width_bits": 54,
+        "source": "m3_ar_decode.s1",
+        "sinks": [
+          "s1_ar_arb.i_3"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_ar_decode.s1",
+            "array_id": "manager_ar_decode",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s1_ar_arb.i_3",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_ar_to_s2",
+        "width_bits": 54,
+        "source": "m3_ar_decode.s2",
+        "sinks": [
+          "s2_ar_arb.i_3"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_ar_decode.s2",
+            "array_id": "manager_ar_decode",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s2_ar_arb.i_3",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_ar_to_s3",
+        "width_bits": 54,
+        "source": "m3_ar_decode.s3",
+        "sinks": [
+          "s3_ar_arb.i_3"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_ar_decode.s3",
+            "array_id": "manager_ar_decode",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s3_ar_arb.i_3",
+            "array_id": "subordinate_ar_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      }
+    ],
+    "w": [
+      {
+        "net_id": "m0_w_to_s0",
+        "width_bits": 145,
+        "source": "m0_w_router.s0",
+        "sinks": [
+          "s0_w_arb.i_0"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_w_router.s0",
+            "array_id": "manager_w_router",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s0_w_arb.i_0",
+            "array_id": "subordinate_w_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_w_to_s1",
+        "width_bits": 145,
+        "source": "m0_w_router.s1",
+        "sinks": [
+          "s1_w_arb.i_0"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_w_router.s1",
+            "array_id": "manager_w_router",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s1_w_arb.i_0",
+            "array_id": "subordinate_w_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_w_to_s2",
+        "width_bits": 145,
+        "source": "m0_w_router.s2",
+        "sinks": [
+          "s2_w_arb.i_0"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_w_router.s2",
+            "array_id": "manager_w_router",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s2_w_arb.i_0",
+            "array_id": "subordinate_w_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m0_w_to_s3",
+        "width_bits": 145,
+        "source": "m0_w_router.s3",
+        "sinks": [
+          "s3_w_arb.i_0"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m0_w_router.s3",
+            "array_id": "manager_w_router",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "s3_w_arb.i_0",
+            "array_id": "subordinate_w_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_w_to_s0",
+        "width_bits": 145,
+        "source": "m1_w_router.s0",
+        "sinks": [
+          "s0_w_arb.i_1"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_w_router.s0",
+            "array_id": "manager_w_router",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s0_w_arb.i_1",
+            "array_id": "subordinate_w_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_w_to_s1",
+        "width_bits": 145,
+        "source": "m1_w_router.s1",
+        "sinks": [
+          "s1_w_arb.i_1"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_w_router.s1",
+            "array_id": "manager_w_router",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s1_w_arb.i_1",
+            "array_id": "subordinate_w_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_w_to_s2",
+        "width_bits": 145,
+        "source": "m1_w_router.s2",
+        "sinks": [
+          "s2_w_arb.i_1"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_w_router.s2",
+            "array_id": "manager_w_router",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s2_w_arb.i_1",
+            "array_id": "subordinate_w_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m1_w_to_s3",
+        "width_bits": 145,
+        "source": "m1_w_router.s3",
+        "sinks": [
+          "s3_w_arb.i_1"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m1_w_router.s3",
+            "array_id": "manager_w_router",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "s3_w_arb.i_1",
+            "array_id": "subordinate_w_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_w_to_s0",
+        "width_bits": 145,
+        "source": "m2_w_router.s0",
+        "sinks": [
+          "s0_w_arb.i_2"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_w_router.s0",
+            "array_id": "manager_w_router",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s0_w_arb.i_2",
+            "array_id": "subordinate_w_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_w_to_s1",
+        "width_bits": 145,
+        "source": "m2_w_router.s1",
+        "sinks": [
+          "s1_w_arb.i_2"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_w_router.s1",
+            "array_id": "manager_w_router",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s1_w_arb.i_2",
+            "array_id": "subordinate_w_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_w_to_s2",
+        "width_bits": 145,
+        "source": "m2_w_router.s2",
+        "sinks": [
+          "s2_w_arb.i_2"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_w_router.s2",
+            "array_id": "manager_w_router",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s2_w_arb.i_2",
+            "array_id": "subordinate_w_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m2_w_to_s3",
+        "width_bits": 145,
+        "source": "m2_w_router.s3",
+        "sinks": [
+          "s3_w_arb.i_2"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m2_w_router.s3",
+            "array_id": "manager_w_router",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "s3_w_arb.i_2",
+            "array_id": "subordinate_w_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_w_to_s0",
+        "width_bits": 145,
+        "source": "m3_w_router.s0",
+        "sinks": [
+          "s0_w_arb.i_3"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_w_router.s0",
+            "array_id": "manager_w_router",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s0_w_arb.i_3",
+            "array_id": "subordinate_w_arb",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_w_to_s1",
+        "width_bits": 145,
+        "source": "m3_w_router.s1",
+        "sinks": [
+          "s1_w_arb.i_3"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_w_router.s1",
+            "array_id": "manager_w_router",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s1_w_arb.i_3",
+            "array_id": "subordinate_w_arb",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_w_to_s2",
+        "width_bits": 145,
+        "source": "m3_w_router.s2",
+        "sinks": [
+          "s2_w_arb.i_3"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_w_router.s2",
+            "array_id": "manager_w_router",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s2_w_arb.i_3",
+            "array_id": "subordinate_w_arb",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "m3_w_to_s3",
+        "width_bits": 145,
+        "source": "m3_w_router.s3",
+        "sinks": [
+          "s3_w_arb.i_3"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "m3_w_router.s3",
+            "array_id": "manager_w_router",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "s3_w_arb.i_3",
+            "array_id": "subordinate_w_arb",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      }
+    ],
+    "b": [
+      {
+        "net_id": "s0_b_to_m0",
+        "width_bits": 6,
+        "source": "s0_b_demux.m0",
+        "sinks": [
+          "m0_b_arb.i_0"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s0_b_demux.m0",
+            "array_id": "subordinate_b_demux",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "m0_b_arb.i_0",
+            "array_id": "manager_b_merge",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "s0_b_to_m1",
+        "width_bits": 6,
+        "source": "s0_b_demux.m1",
+        "sinks": [
+          "m1_b_arb.i_0"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s0_b_demux.m1",
+            "array_id": "subordinate_b_demux",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "m1_b_arb.i_0",
+            "array_id": "manager_b_merge",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "s0_b_to_m2",
+        "width_bits": 6,
+        "source": "s0_b_demux.m2",
+        "sinks": [
+          "m2_b_arb.i_0"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s0_b_demux.m2",
+            "array_id": "subordinate_b_demux",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "m2_b_arb.i_0",
+            "array_id": "manager_b_merge",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "s0_b_to_m3",
+        "width_bits": 6,
+        "source": "s0_b_demux.m3",
+        "sinks": [
+          "m3_b_arb.i_0"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s0_b_demux.m3",
+            "array_id": "subordinate_b_demux",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "m3_b_arb.i_0",
+            "array_id": "manager_b_merge",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "s1_b_to_m0",
+        "width_bits": 6,
+        "source": "s1_b_demux.m0",
+        "sinks": [
+          "m0_b_arb.i_1"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s1_b_demux.m0",
+            "array_id": "subordinate_b_demux",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "m0_b_arb.i_1",
+            "array_id": "manager_b_merge",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "s1_b_to_m1",
+        "width_bits": 6,
+        "source": "s1_b_demux.m1",
+        "sinks": [
+          "m1_b_arb.i_1"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s1_b_demux.m1",
+            "array_id": "subordinate_b_demux",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "m1_b_arb.i_1",
+            "array_id": "manager_b_merge",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "s1_b_to_m2",
+        "width_bits": 6,
+        "source": "s1_b_demux.m2",
+        "sinks": [
+          "m2_b_arb.i_1"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s1_b_demux.m2",
+            "array_id": "subordinate_b_demux",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "m2_b_arb.i_1",
+            "array_id": "manager_b_merge",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "s1_b_to_m3",
+        "width_bits": 6,
+        "source": "s1_b_demux.m3",
+        "sinks": [
+          "m3_b_arb.i_1"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s1_b_demux.m3",
+            "array_id": "subordinate_b_demux",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "m3_b_arb.i_1",
+            "array_id": "manager_b_merge",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "s2_b_to_m0",
+        "width_bits": 6,
+        "source": "s2_b_demux.m0",
+        "sinks": [
+          "m0_b_arb.i_2"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s2_b_demux.m0",
+            "array_id": "subordinate_b_demux",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "m0_b_arb.i_2",
+            "array_id": "manager_b_merge",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "s2_b_to_m1",
+        "width_bits": 6,
+        "source": "s2_b_demux.m1",
+        "sinks": [
+          "m1_b_arb.i_2"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s2_b_demux.m1",
+            "array_id": "subordinate_b_demux",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "m1_b_arb.i_2",
+            "array_id": "manager_b_merge",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "s2_b_to_m2",
+        "width_bits": 6,
+        "source": "s2_b_demux.m2",
+        "sinks": [
+          "m2_b_arb.i_2"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s2_b_demux.m2",
+            "array_id": "subordinate_b_demux",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "m2_b_arb.i_2",
+            "array_id": "manager_b_merge",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "s2_b_to_m3",
+        "width_bits": 6,
+        "source": "s2_b_demux.m3",
+        "sinks": [
+          "m3_b_arb.i_2"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s2_b_demux.m3",
+            "array_id": "subordinate_b_demux",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "m3_b_arb.i_2",
+            "array_id": "manager_b_merge",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "s3_b_to_m0",
+        "width_bits": 6,
+        "source": "s3_b_demux.m0",
+        "sinks": [
+          "m0_b_arb.i_3"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s3_b_demux.m0",
+            "array_id": "subordinate_b_demux",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "m0_b_arb.i_3",
+            "array_id": "manager_b_merge",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "s3_b_to_m1",
+        "width_bits": 6,
+        "source": "s3_b_demux.m1",
+        "sinks": [
+          "m1_b_arb.i_3"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s3_b_demux.m1",
+            "array_id": "subordinate_b_demux",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "m1_b_arb.i_3",
+            "array_id": "manager_b_merge",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "s3_b_to_m2",
+        "width_bits": 6,
+        "source": "s3_b_demux.m2",
+        "sinks": [
+          "m2_b_arb.i_3"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s3_b_demux.m2",
+            "array_id": "subordinate_b_demux",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "m2_b_arb.i_3",
+            "array_id": "manager_b_merge",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "s3_b_to_m3",
+        "width_bits": 6,
+        "source": "s3_b_demux.m3",
+        "sinks": [
+          "m3_b_arb.i_3"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s3_b_demux.m3",
+            "array_id": "subordinate_b_demux",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "m3_b_arb.i_3",
+            "array_id": "manager_b_merge",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      }
+    ],
+    "r": [
+      {
+        "net_id": "s0_r_to_m0",
+        "width_bits": 135,
+        "source": "s0_r_demux.m0",
+        "sinks": [
+          "m0_r_arb.i_0"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s0_r_demux.m0",
+            "array_id": "subordinate_r_demux",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "m0_r_arb.i_0",
+            "array_id": "manager_r_merge",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "s0_r_to_m1",
+        "width_bits": 135,
+        "source": "s0_r_demux.m1",
+        "sinks": [
+          "m1_r_arb.i_0"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s0_r_demux.m1",
+            "array_id": "subordinate_r_demux",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "m1_r_arb.i_0",
+            "array_id": "manager_r_merge",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "s0_r_to_m2",
+        "width_bits": 135,
+        "source": "s0_r_demux.m2",
+        "sinks": [
+          "m2_r_arb.i_0"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s0_r_demux.m2",
+            "array_id": "subordinate_r_demux",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "m2_r_arb.i_0",
+            "array_id": "manager_r_merge",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "s0_r_to_m3",
+        "width_bits": 135,
+        "source": "s0_r_demux.m3",
+        "sinks": [
+          "m3_r_arb.i_0"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s0_r_demux.m3",
+            "array_id": "subordinate_r_demux",
+            "array_index": 0,
+            "mapping_note": "Source-side array index 0."
+          },
+          {
+            "endpoint": "m3_r_arb.i_0",
+            "array_id": "manager_r_merge",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "s1_r_to_m0",
+        "width_bits": 135,
+        "source": "s1_r_demux.m0",
+        "sinks": [
+          "m0_r_arb.i_1"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s1_r_demux.m0",
+            "array_id": "subordinate_r_demux",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "m0_r_arb.i_1",
+            "array_id": "manager_r_merge",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "s1_r_to_m1",
+        "width_bits": 135,
+        "source": "s1_r_demux.m1",
+        "sinks": [
+          "m1_r_arb.i_1"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s1_r_demux.m1",
+            "array_id": "subordinate_r_demux",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "m1_r_arb.i_1",
+            "array_id": "manager_r_merge",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "s1_r_to_m2",
+        "width_bits": 135,
+        "source": "s1_r_demux.m2",
+        "sinks": [
+          "m2_r_arb.i_1"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s1_r_demux.m2",
+            "array_id": "subordinate_r_demux",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "m2_r_arb.i_1",
+            "array_id": "manager_r_merge",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "s1_r_to_m3",
+        "width_bits": 135,
+        "source": "s1_r_demux.m3",
+        "sinks": [
+          "m3_r_arb.i_1"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s1_r_demux.m3",
+            "array_id": "subordinate_r_demux",
+            "array_index": 1,
+            "mapping_note": "Source-side array index 1."
+          },
+          {
+            "endpoint": "m3_r_arb.i_1",
+            "array_id": "manager_r_merge",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "s2_r_to_m0",
+        "width_bits": 135,
+        "source": "s2_r_demux.m0",
+        "sinks": [
+          "m0_r_arb.i_2"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s2_r_demux.m0",
+            "array_id": "subordinate_r_demux",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "m0_r_arb.i_2",
+            "array_id": "manager_r_merge",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "s2_r_to_m1",
+        "width_bits": 135,
+        "source": "s2_r_demux.m1",
+        "sinks": [
+          "m1_r_arb.i_2"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s2_r_demux.m1",
+            "array_id": "subordinate_r_demux",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "m1_r_arb.i_2",
+            "array_id": "manager_r_merge",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "s2_r_to_m2",
+        "width_bits": 135,
+        "source": "s2_r_demux.m2",
+        "sinks": [
+          "m2_r_arb.i_2"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s2_r_demux.m2",
+            "array_id": "subordinate_r_demux",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "m2_r_arb.i_2",
+            "array_id": "manager_r_merge",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "s2_r_to_m3",
+        "width_bits": 135,
+        "source": "s2_r_demux.m3",
+        "sinks": [
+          "m3_r_arb.i_2"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s2_r_demux.m3",
+            "array_id": "subordinate_r_demux",
+            "array_index": 2,
+            "mapping_note": "Source-side array index 2."
+          },
+          {
+            "endpoint": "m3_r_arb.i_2",
+            "array_id": "manager_r_merge",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      },
+      {
+        "net_id": "s3_r_to_m0",
+        "width_bits": 135,
+        "source": "s3_r_demux.m0",
+        "sinks": [
+          "m0_r_arb.i_3"
+        ],
+        "member_index": 0,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s3_r_demux.m0",
+            "array_id": "subordinate_r_demux",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "m0_r_arb.i_3",
+            "array_id": "manager_r_merge",
+            "array_index": 0,
+            "mapping_note": "Sink-side array index 0."
+          }
+        ]
+      },
+      {
+        "net_id": "s3_r_to_m1",
+        "width_bits": 135,
+        "source": "s3_r_demux.m1",
+        "sinks": [
+          "m1_r_arb.i_3"
+        ],
+        "member_index": 1,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s3_r_demux.m1",
+            "array_id": "subordinate_r_demux",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "m1_r_arb.i_3",
+            "array_id": "manager_r_merge",
+            "array_index": 1,
+            "mapping_note": "Sink-side array index 1."
+          }
+        ]
+      },
+      {
+        "net_id": "s3_r_to_m2",
+        "width_bits": 135,
+        "source": "s3_r_demux.m2",
+        "sinks": [
+          "m2_r_arb.i_3"
+        ],
+        "member_index": 2,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s3_r_demux.m2",
+            "array_id": "subordinate_r_demux",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "m2_r_arb.i_3",
+            "array_id": "manager_r_merge",
+            "array_index": 2,
+            "mapping_note": "Sink-side array index 2."
+          }
+        ]
+      },
+      {
+        "net_id": "s3_r_to_m3",
+        "width_bits": 135,
+        "source": "s3_r_demux.m3",
+        "sinks": [
+          "m3_r_arb.i_3"
+        ],
+        "member_index": 3,
+        "endpoint_array_index_map": [
+          {
+            "endpoint": "s3_r_demux.m3",
+            "array_id": "subordinate_r_demux",
+            "array_index": 3,
+            "mapping_note": "Source-side array index 3."
+          },
+          {
+            "endpoint": "m3_r_arb.i_3",
+            "array_id": "manager_r_merge",
+            "array_index": 3,
+            "mapping_note": "Sink-side array index 3."
+          }
+        ]
+      }
+    ]
+  },
+  "singleton_nets": [
+    {
+      "net_id": "m0_aw_in",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "@.m0_aw",
+      "sinks": [
+        "m0_awq.d"
+      ]
+    },
+    {
+      "net_id": "m0_aw_q",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "m0_awq.q",
+      "sinks": [
+        "m0_aw_decode.aw"
+      ]
+    },
+    {
+      "net_id": "m0_w_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "@.m0_w",
+      "sinks": [
+        "m0_wq.d"
+      ]
+    },
+    {
+      "net_id": "m0_w_q",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "m0_wq.q",
+      "sinks": [
+        "m0_w_router.w"
+      ]
+    },
+    {
+      "net_id": "m0_ar_in",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "@.m0_ar",
+      "sinks": [
+        "m0_arq.d"
+      ]
+    },
+    {
+      "net_id": "m0_ar_q",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "m0_arq.q",
+      "sinks": [
+        "m0_ar_decode.ar"
+      ]
+    },
+    {
+      "net_id": "m0_route_tag",
+      "width_bits": 11,
+      "kind": "data",
+      "source": "m0_aw_decode.route_tag",
+      "sinks": [
+        "m0_aw_routeq.d"
+      ]
+    },
+    {
+      "net_id": "m0_route_head",
+      "width_bits": 11,
+      "kind": "data",
+      "source": "m0_aw_routeq.q",
+      "sinks": [
+        "m0_w_router.route"
+      ]
+    },
+    {
+      "net_id": "m1_aw_in",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "@.m1_aw",
+      "sinks": [
+        "m1_awq.d"
+      ]
+    },
+    {
+      "net_id": "m1_aw_q",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "m1_awq.q",
+      "sinks": [
+        "m1_aw_decode.aw"
+      ]
+    },
+    {
+      "net_id": "m1_w_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "@.m1_w",
+      "sinks": [
+        "m1_wq.d"
+      ]
+    },
+    {
+      "net_id": "m1_w_q",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "m1_wq.q",
+      "sinks": [
+        "m1_w_router.w"
+      ]
+    },
+    {
+      "net_id": "m1_ar_in",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "@.m1_ar",
+      "sinks": [
+        "m1_arq.d"
+      ]
+    },
+    {
+      "net_id": "m1_ar_q",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "m1_arq.q",
+      "sinks": [
+        "m1_ar_decode.ar"
+      ]
+    },
+    {
+      "net_id": "m1_route_tag",
+      "width_bits": 11,
+      "kind": "data",
+      "source": "m1_aw_decode.route_tag",
+      "sinks": [
+        "m1_aw_routeq.d"
+      ]
+    },
+    {
+      "net_id": "m1_route_head",
+      "width_bits": 11,
+      "kind": "data",
+      "source": "m1_aw_routeq.q",
+      "sinks": [
+        "m1_w_router.route"
+      ]
+    },
+    {
+      "net_id": "m2_aw_in",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "@.m2_aw",
+      "sinks": [
+        "m2_awq.d"
+      ]
+    },
+    {
+      "net_id": "m2_aw_q",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "m2_awq.q",
+      "sinks": [
+        "m2_aw_decode.aw"
+      ]
+    },
+    {
+      "net_id": "m2_w_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "@.m2_w",
+      "sinks": [
+        "m2_wq.d"
+      ]
+    },
+    {
+      "net_id": "m2_w_q",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "m2_wq.q",
+      "sinks": [
+        "m2_w_router.w"
+      ]
+    },
+    {
+      "net_id": "m2_ar_in",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "@.m2_ar",
+      "sinks": [
+        "m2_arq.d"
+      ]
+    },
+    {
+      "net_id": "m2_ar_q",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "m2_arq.q",
+      "sinks": [
+        "m2_ar_decode.ar"
+      ]
+    },
+    {
+      "net_id": "m2_route_tag",
+      "width_bits": 11,
+      "kind": "data",
+      "source": "m2_aw_decode.route_tag",
+      "sinks": [
+        "m2_aw_routeq.d"
+      ]
+    },
+    {
+      "net_id": "m2_route_head",
+      "width_bits": 11,
+      "kind": "data",
+      "source": "m2_aw_routeq.q",
+      "sinks": [
+        "m2_w_router.route"
+      ]
+    },
+    {
+      "net_id": "m3_aw_in",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "@.m3_aw",
+      "sinks": [
+        "m3_awq.d"
+      ]
+    },
+    {
+      "net_id": "m3_aw_q",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "m3_awq.q",
+      "sinks": [
+        "m3_aw_decode.aw"
+      ]
+    },
+    {
+      "net_id": "m3_w_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "@.m3_w",
+      "sinks": [
+        "m3_wq.d"
+      ]
+    },
+    {
+      "net_id": "m3_w_q",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "m3_wq.q",
+      "sinks": [
+        "m3_w_router.w"
+      ]
+    },
+    {
+      "net_id": "m3_ar_in",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "@.m3_ar",
+      "sinks": [
+        "m3_arq.d"
+      ]
+    },
+    {
+      "net_id": "m3_ar_q",
+      "width_bits": 52,
+      "kind": "data",
+      "source": "m3_arq.q",
+      "sinks": [
+        "m3_ar_decode.ar"
+      ]
+    },
+    {
+      "net_id": "m3_route_tag",
+      "width_bits": 11,
+      "kind": "data",
+      "source": "m3_aw_decode.route_tag",
+      "sinks": [
+        "m3_aw_routeq.d"
+      ]
+    },
+    {
+      "net_id": "m3_route_head",
+      "width_bits": 11,
+      "kind": "data",
+      "source": "m3_aw_routeq.q",
+      "sinks": [
+        "m3_w_router.route"
+      ]
+    },
+    {
+      "net_id": "s0_aw_out",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "s0_aw_arb.q",
+      "sinks": [
+        "@.s0_aw"
+      ]
+    },
+    {
+      "net_id": "s0_ar_out",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "s0_ar_arb.q",
+      "sinks": [
+        "@.s0_ar"
+      ]
+    },
+    {
+      "net_id": "s0_w_adapter_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "s0_w_arb.q",
+      "sinks": [
+        "s0_w_width.wide"
+      ]
+    },
+    {
+      "net_id": "s0_w_out",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "s0_w_width.narrow",
+      "sinks": [
+        "@.s0_w"
+      ]
+    },
+    {
+      "net_id": "s0_b_in",
+      "width_bits": 8,
+      "kind": "data",
+      "source": "@.s0_b",
+      "sinks": [
+        "s0_b_demux.b"
+      ]
+    },
+    {
+      "net_id": "s0_r_in",
+      "width_bits": 137,
+      "kind": "data",
+      "source": "@.s0_r",
+      "sinks": [
+        "s0_r_width.narrow"
+      ]
+    },
+    {
+      "net_id": "s0_r_adapter_out",
+      "width_bits": 137,
+      "kind": "data",
+      "source": "s0_r_width.wide",
+      "sinks": [
+        "s0_r_demux.r"
+      ]
+    },
+    {
+      "net_id": "s1_aw_out",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "s1_aw_arb.q",
+      "sinks": [
+        "@.s1_aw"
+      ]
+    },
+    {
+      "net_id": "s1_ar_out",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "s1_ar_arb.q",
+      "sinks": [
+        "@.s1_ar"
+      ]
+    },
+    {
+      "net_id": "s1_w_adapter_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "s1_w_arb.q",
+      "sinks": [
+        "s1_w_width.wide"
+      ]
+    },
+    {
+      "net_id": "s1_w_out",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "s1_w_width.narrow",
+      "sinks": [
+        "@.s1_w"
+      ]
+    },
+    {
+      "net_id": "s1_b_in",
+      "width_bits": 8,
+      "kind": "data",
+      "source": "@.s1_b",
+      "sinks": [
+        "s1_b_demux.b"
+      ]
+    },
+    {
+      "net_id": "s1_r_in",
+      "width_bits": 137,
+      "kind": "data",
+      "source": "@.s1_r",
+      "sinks": [
+        "s1_r_width.narrow"
+      ]
+    },
+    {
+      "net_id": "s1_r_adapter_out",
+      "width_bits": 137,
+      "kind": "data",
+      "source": "s1_r_width.wide",
+      "sinks": [
+        "s1_r_demux.r"
+      ]
+    },
+    {
+      "net_id": "s2_aw_out",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "s2_aw_arb.q",
+      "sinks": [
+        "@.s2_aw"
+      ]
+    },
+    {
+      "net_id": "s2_ar_out",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "s2_ar_arb.q",
+      "sinks": [
+        "@.s2_ar"
+      ]
+    },
+    {
+      "net_id": "s2_w_adapter_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "s2_w_arb.q",
+      "sinks": [
+        "s2_w_width.wide"
+      ]
+    },
+    {
+      "net_id": "s2_w_out",
+      "width_bits": 73,
+      "kind": "data",
+      "source": "s2_w_width.narrow",
+      "sinks": [
+        "@.s2_w"
+      ]
+    },
+    {
+      "net_id": "s2_b_in",
+      "width_bits": 8,
+      "kind": "data",
+      "source": "@.s2_b",
+      "sinks": [
+        "s2_b_demux.b"
+      ]
+    },
+    {
+      "net_id": "s2_r_in",
+      "width_bits": 73,
+      "kind": "data",
+      "source": "@.s2_r",
+      "sinks": [
+        "s2_r_width.narrow"
+      ]
+    },
+    {
+      "net_id": "s2_r_adapter_out",
+      "width_bits": 137,
+      "kind": "data",
+      "source": "s2_r_width.wide",
+      "sinks": [
+        "s2_r_demux.r"
+      ]
+    },
+    {
+      "net_id": "s3_aw_out",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "s3_aw_arb.q",
+      "sinks": [
+        "@.s3_aw"
+      ]
+    },
+    {
+      "net_id": "s3_ar_out",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "s3_ar_arb.q",
+      "sinks": [
+        "@.s3_ar"
+      ]
+    },
+    {
+      "net_id": "s3_w_adapter_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "s3_w_arb.q",
+      "sinks": [
+        "s3_w_width.wide"
+      ]
+    },
+    {
+      "net_id": "s3_w_out",
+      "width_bits": 73,
+      "kind": "data",
+      "source": "s3_w_width.narrow",
+      "sinks": [
+        "@.s3_w"
+      ]
+    },
+    {
+      "net_id": "s3_b_in",
+      "width_bits": 8,
+      "kind": "data",
+      "source": "@.s3_b",
+      "sinks": [
+        "s3_b_demux.b"
+      ]
+    },
+    {
+      "net_id": "s3_r_in",
+      "width_bits": 73,
+      "kind": "data",
+      "source": "@.s3_r",
+      "sinks": [
+        "s3_r_width.narrow"
+      ]
+    },
+    {
+      "net_id": "s3_r_adapter_out",
+      "width_bits": 137,
+      "kind": "data",
+      "source": "s3_r_width.wide",
+      "sinks": [
+        "s3_r_demux.r"
+      ]
+    },
+    {
+      "net_id": "error_aw_in",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "error_aw_arb.q",
+      "sinks": [
+        "decerr_responder.aw"
+      ]
+    },
+    {
+      "net_id": "error_ar_in",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "error_ar_arb.q",
+      "sinks": [
+        "decerr_responder.ar"
+      ]
+    },
+    {
+      "net_id": "error_w_in",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "error_w_arb.q",
+      "sinks": [
+        "decerr_responder.w"
+      ]
+    },
+    {
+      "net_id": "error_b_out",
+      "width_bits": 8,
+      "kind": "data",
+      "source": "decerr_responder.b",
+      "sinks": [
+        "error_b_demux.b"
+      ]
+    },
+    {
+      "net_id": "error_r_out",
+      "width_bits": 137,
+      "kind": "data",
+      "source": "decerr_responder.r",
+      "sinks": [
+        "error_r_demux.r"
+      ]
+    },
+    {
+      "net_id": "m0_aw_to_error",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "m0_aw_decode.error",
+      "sinks": [
+        "error_aw_arb.i_0"
+      ]
+    },
+    {
+      "net_id": "m0_ar_to_error",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "m0_ar_decode.error",
+      "sinks": [
+        "error_ar_arb.i_0"
+      ]
+    },
+    {
+      "net_id": "m0_w_to_error",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "m0_w_router.error",
+      "sinks": [
+        "error_w_arb.i_0"
+      ]
+    },
+    {
+      "net_id": "m1_aw_to_error",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "m1_aw_decode.error",
+      "sinks": [
+        "error_aw_arb.i_1"
+      ]
+    },
+    {
+      "net_id": "m1_ar_to_error",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "m1_ar_decode.error",
+      "sinks": [
+        "error_ar_arb.i_1"
+      ]
+    },
+    {
+      "net_id": "m1_w_to_error",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "m1_w_router.error",
+      "sinks": [
+        "error_w_arb.i_1"
+      ]
+    },
+    {
+      "net_id": "m2_aw_to_error",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "m2_aw_decode.error",
+      "sinks": [
+        "error_aw_arb.i_2"
+      ]
+    },
+    {
+      "net_id": "m2_ar_to_error",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "m2_ar_decode.error",
+      "sinks": [
+        "error_ar_arb.i_2"
+      ]
+    },
+    {
+      "net_id": "m2_w_to_error",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "m2_w_router.error",
+      "sinks": [
+        "error_w_arb.i_2"
+      ]
+    },
+    {
+      "net_id": "m3_aw_to_error",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "m3_aw_decode.error",
+      "sinks": [
+        "error_aw_arb.i_3"
+      ]
+    },
+    {
+      "net_id": "m3_ar_to_error",
+      "width_bits": 54,
+      "kind": "data",
+      "source": "m3_ar_decode.error",
+      "sinks": [
+        "error_ar_arb.i_3"
+      ]
+    },
+    {
+      "net_id": "m3_w_to_error",
+      "width_bits": 145,
+      "kind": "data",
+      "source": "m3_w_router.error",
+      "sinks": [
+        "error_w_arb.i_3"
+      ]
+    },
+    {
+      "net_id": "m0_b_merge",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "m0_b_arb.q",
+      "sinks": [
+        "m0_bq.d"
+      ]
+    },
+    {
+      "net_id": "m0_b_out",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "m0_bq.q",
+      "sinks": [
+        "@.m0_b"
+      ]
+    },
+    {
+      "net_id": "m0_r_merge",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "m0_r_arb.q",
+      "sinks": [
+        "m0_rq.d"
+      ]
+    },
+    {
+      "net_id": "m0_r_out",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "m0_rq.q",
+      "sinks": [
+        "@.m0_r"
+      ]
+    },
+    {
+      "net_id": "m1_b_merge",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "m1_b_arb.q",
+      "sinks": [
+        "m1_bq.d"
+      ]
+    },
+    {
+      "net_id": "m1_b_out",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "m1_bq.q",
+      "sinks": [
+        "@.m1_b"
+      ]
+    },
+    {
+      "net_id": "m1_r_merge",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "m1_r_arb.q",
+      "sinks": [
+        "m1_rq.d"
+      ]
+    },
+    {
+      "net_id": "m1_r_out",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "m1_rq.q",
+      "sinks": [
+        "@.m1_r"
+      ]
+    },
+    {
+      "net_id": "m2_b_merge",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "m2_b_arb.q",
+      "sinks": [
+        "m2_bq.d"
+      ]
+    },
+    {
+      "net_id": "m2_b_out",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "m2_bq.q",
+      "sinks": [
+        "@.m2_b"
+      ]
+    },
+    {
+      "net_id": "m2_r_merge",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "m2_r_arb.q",
+      "sinks": [
+        "m2_rq.d"
+      ]
+    },
+    {
+      "net_id": "m2_r_out",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "m2_rq.q",
+      "sinks": [
+        "@.m2_r"
+      ]
+    },
+    {
+      "net_id": "m3_b_merge",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "m3_b_arb.q",
+      "sinks": [
+        "m3_bq.d"
+      ]
+    },
+    {
+      "net_id": "m3_b_out",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "m3_bq.q",
+      "sinks": [
+        "@.m3_b"
+      ]
+    },
+    {
+      "net_id": "m3_r_merge",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "m3_r_arb.q",
+      "sinks": [
+        "m3_rq.d"
+      ]
+    },
+    {
+      "net_id": "m3_r_out",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "m3_rq.q",
+      "sinks": [
+        "@.m3_r"
+      ]
+    },
+    {
+      "net_id": "error_b_to_m0",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "error_b_demux.m0",
+      "sinks": [
+        "m0_b_arb.i_4"
+      ]
+    },
+    {
+      "net_id": "error_r_to_m0",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "error_r_demux.m0",
+      "sinks": [
+        "m0_r_arb.i_4"
+      ]
+    },
+    {
+      "net_id": "error_b_to_m1",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "error_b_demux.m1",
+      "sinks": [
+        "m1_b_arb.i_4"
+      ]
+    },
+    {
+      "net_id": "error_r_to_m1",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "error_r_demux.m1",
+      "sinks": [
+        "m1_r_arb.i_4"
+      ]
+    },
+    {
+      "net_id": "error_b_to_m2",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "error_b_demux.m2",
+      "sinks": [
+        "m2_b_arb.i_4"
+      ]
+    },
+    {
+      "net_id": "error_r_to_m2",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "error_r_demux.m2",
+      "sinks": [
+        "m2_r_arb.i_4"
+      ]
+    },
+    {
+      "net_id": "error_b_to_m3",
+      "width_bits": 6,
+      "kind": "data",
+      "source": "error_b_demux.m3",
+      "sinks": [
+        "m3_b_arb.i_4"
+      ]
+    },
+    {
+      "net_id": "error_r_to_m3",
+      "width_bits": 135,
+      "kind": "data",
+      "source": "error_r_demux.m3",
+      "sinks": [
+        "m3_r_arb.i_4"
+      ]
+    }
+  ],
+  "drawing_semantics": {
+    "each_matrix_dot_is_one_independent_candidate_net_path": true,
+    "matrix_dots_are_not_electrically_joined": true,
+    "matrix_is_not_a_claim_of_one_physical_central_crossbar_instance": true,
+    "only_80_manager_target_channel_nets_are_drawn_as_matrix_cells": true,
+    "remaining_101_nets_are_indexed_in_sidecar_and_resource_groups_are_summarized": true,
+    "decerr_resource_group_is_not_a_new_single_box_instance": true
+  },
+  "limits": [
+    "Synthetic AXI4 proposal; not RTL, assertion, or protocol sign-off.",
+    "Payload-only Circuit IR omits explicit VALID/READY connectivity.",
+    "Overview matrix marks independent candidate Net pairs; it does not depict simultaneous grants, sparse decode policy, or detailed channel arbitration.",
+    "101 internal/boundary Nets retain exact endpoints in the sidecar but are not individually routed in this overview.",
+    "No cycle-accurate implementation behavior, same-ID ordering mechanism, unaligned width conversion, or performance guarantee is proven."
+  ],
+  "diagram_artifacts": {
+    "svg_sha256": "f17b81ab6ef44ea363a50d1a67105929da486d38c44c3fa1c65e6aa4035d3c28",
+    "png_sha256": "89d314f7eccbfe342a17ddd42ba83ba7b185598925476f02afeed20e84ff5292"
+  }
+}

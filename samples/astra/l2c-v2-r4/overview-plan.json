@@ -1,0 +1,653 @@
+{
+  "schema_version": "diagram-planning-experiment/0.1",
+  "id": "l2c-v2-r4-architecture-overview",
+  "source": {
+    "path": "samples/astra/l2c-v2-r4/circuit.json",
+    "sha256": "851fb76bc62ca87e485888ff67c3c8222b8df1bd928403b991883b361944a28a",
+    "revision": "l2cv2-r4",
+    "module_id": "L2C2",
+    "origin": "fixture"
+  },
+  "view": {
+    "purpose": "Explain the L2C top-level resource topology: two requester ports, four repeated banks, shared memory/read/write arbitration, fill/ack return paths, and response egress.",
+    "audience": "Cache microarchitecture designers and RTL reviewers",
+    "scope": "Accepted l2c-v2-r4 top module only (24 instances, 110 Nets); Bank2 internals are represented by the four Bank2 instances and are expanded in a separate detail view.",
+    "abstraction": "Keep the four Banks as an indexed repeated resource; bundle only corresponding independent Net members and keep their exact Net IDs and endpoint indexes in the manifest. Retain hidden control Nets semantically for placement and topology checks; do not show them in this data-path overview. Preserve four independent round-robin state registers as real resources."
+  },
+  "resource_roles": [
+    {
+      "instance_id": "rq0",
+      "role": "Req FIFO 0 — 4 x 200 upstream request queue",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rdy0",
+      "role": "Ready 0 = NOT full — req_rdy is active-high ready (inverse of queue full)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "bs0",
+      "role": "Bank select 0 — bank = PA[7:6] (line interleave)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rs0",
+      "role": "Rsp FIFO 0 — 4 x 144 upstream response queue; full stops the response arbiter. The requester drains it with rsp_rdy independently of req_rdy (see the requester contract in the circuit assumptions)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rsv0",
+      "role": "Rsp valid 0 = NOT empty — rsp_v is active-high valid",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rq1",
+      "role": "Req FIFO 1 — 4 x 200 upstream request queue",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rdy1",
+      "role": "Ready 1 = NOT full — req_rdy is active-high ready (inverse of queue full)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "bs1",
+      "role": "Bank select 1 — bank = PA[7:6] (line interleave)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rs1",
+      "role": "Rsp FIFO 1 — 4 x 144 upstream response queue; full stops the response arbiter. The requester drains it with rsp_rdy independently of req_rdy (see the requester contract in the circuit assumptions)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rsv1",
+      "role": "Rsp valid 1 = NOT empty — rsp_v is active-high valid",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "issue",
+      "role": "Bank dispatch — 2 x 4 RR; a requester is popped (granted) only if its queue is not empty and its bank is not full; a requester that loses stays queued. Head-of-line blocking: each requester queue is popped in order, so a head request to a full bank blocks the younger requests behind it even for non-full banks; the dispatch is shared (the two requesters compete per bank, round robin)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "reply",
+      "role": "Response arb — 4 x 2 RR by requester ID; grants g_b only if the destination Rsp FIFO is not full; losers keep their bank Response Q entry",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "mrd",
+      "role": "Mem read arb — 4 to 1 RR; grant returns to the bank (pops its Read Q)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "mwr",
+      "role": "Mem write arb — 4 to 1 RR; grant returns to the bank",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rp_issue",
+      "role": "RR pointer (dispatch) — 1 bit per bank x 2 requesters; loaded only when en=1 (fire = a request was popped); never every cycle (CSC-009)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rp_reply",
+      "role": "RR pointer (response) — 2 bits per requester; loaded only when en=1 (fire = a response was granted and pushed)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rp_mrd",
+      "role": "RR pointer (mem read) — 2 bits; loaded only when en=1 (fire = a read was granted)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "rp_mwr",
+      "role": "RR pointer (mem write) — 2 bits; loaded only when en=1 (fire = a write was granted)",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "fdemux",
+      "role": "Fill demux — by bank bits in fill ID; rdy = fill queue of the addressed bank not full",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "akdemux",
+      "role": "Ack demux — by bank bits in ack ID",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "b0",
+      "role": "Bank 0 — 32 KiB, 2-way",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "b1",
+      "role": "Bank 1 — 32 KiB, 2-way",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "b2",
+      "role": "Bank 2 — 32 KiB, 2-way",
+      "basis": "IR"
+    },
+    {
+      "instance_id": "b3",
+      "role": "Bank 3 — 32 KiB, 2-way",
+      "basis": "IR"
+    }
+  ],
+  "functional_groups": [
+    {
+      "id": "g_front",
+      "purpose": "Upstream request queues, bank select, dispatch",
+      "members": [
+        "rq0",
+        "rq1",
+        "rdy0",
+        "rdy1",
+        "bs0",
+        "bs1",
+        "issue",
+        "rp_issue"
+      ]
+    },
+    {
+      "id": "g_egress",
+      "purpose": "Response arbitration and upstream response queues",
+      "members": [
+        "reply",
+        "rp_reply",
+        "rs0",
+        "rs1",
+        "rsv0",
+        "rsv1"
+      ]
+    },
+    {
+      "id": "g_lower",
+      "purpose": "Memory read and write arbiters, fill and ack demux",
+      "members": [
+        "mrd",
+        "mwr",
+        "rp_mrd",
+        "rp_mwr",
+        "fdemux",
+        "akdemux"
+      ]
+    }
+  ],
+  "boundary_groups": [],
+  "arrays": [
+    {
+      "id": "request_fifo_array",
+      "members": [
+        {
+          "instance_id": "rq0",
+          "index": 0
+        },
+        {
+          "instance_id": "rq1",
+          "index": 1
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep the two requester ingress queues in stable requester order."
+    },
+    {
+      "id": "response_fifo_array",
+      "members": [
+        {
+          "instance_id": "rs0",
+          "index": 0
+        },
+        {
+          "instance_id": "rs1",
+          "index": 1
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep each response queue aligned with its requester index."
+    },
+    {
+      "id": "bank_array",
+      "members": [
+        {
+          "instance_id": "b0",
+          "index": 0
+        },
+        {
+          "instance_id": "b1",
+          "index": 1
+        },
+        {
+          "instance_id": "b2",
+          "index": 2
+        },
+        {
+          "instance_id": "b3",
+          "index": 3
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Represent four identical Bank2 instances as one ordered resource array; compare row, column, 2x2 and staggered representations."
+    },
+    {
+      "id": "bank_select_array",
+      "members": [
+        {
+          "instance_id": "bs0",
+          "index": 0
+        },
+        {
+          "instance_id": "bs1",
+          "index": 1
+        }
+      ],
+      "order": "ascending_index",
+      "layout_intent": "Keep each requester address selector associated with the same-index request queue."
+    }
+  ],
+  "relations": [
+    {
+      "kind": "left_of",
+      "subject": "g_front",
+      "object": "bank_array",
+      "reason": "Request admission and bank selection precede Bank entry but should remain compact."
+    },
+    {
+      "kind": "right_of",
+      "subject": "g_lower",
+      "object": "bank_array",
+      "reason": "Keep shared memory resources on the memory-facing side of the Bank array; individual read/write arbiters remain separately placed within the group."
+    },
+    {
+      "kind": "below",
+      "subject": "g_egress",
+      "object": "bank_array",
+      "reason": "Completion and requester response queues should stay near Bank response sources."
+    },
+    {
+      "kind": "above",
+      "subject": "g_lower",
+      "object": "bank_array",
+      "reason": "Memory-side transfers should use a dedicated region adjacent to the Bank array."
+    },
+    {
+      "kind": "near",
+      "subject": "rp_issue",
+      "object": "issue",
+      "reason": "Keep dispatch round-robin state adjacent to its owning dispatcher."
+    },
+    {
+      "kind": "near",
+      "subject": "rp_reply",
+      "object": "reply",
+      "reason": "Keep response round-robin state adjacent to its owning arbiter."
+    },
+    {
+      "kind": "near",
+      "subject": "rp_mrd",
+      "object": "mrd",
+      "reason": "Keep read-arbiter round-robin state adjacent to its owner."
+    },
+    {
+      "kind": "near",
+      "subject": "rp_mwr",
+      "object": "mwr",
+      "reason": "Keep write-arbiter round-robin state adjacent to its owner."
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "request_ingress",
+      "purpose": "Two independent 200-bit requester inputs enter the matching request FIFOs.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_req0",
+          "index": 0
+        },
+        {
+          "net_id": "t_req1",
+          "index": 1
+        }
+      ]
+    },
+    {
+      "id": "request_heads",
+      "purpose": "Each request FIFO output fans out to its bank selector and the matching dispatch input.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_q0",
+          "index": 0
+        },
+        {
+          "net_id": "t_q1",
+          "index": 1
+        }
+      ]
+    },
+    {
+      "id": "bank_requests",
+      "purpose": "Dispatch sends one independent 200-bit request to each Bank index.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_b0req",
+          "index": 0
+        },
+        {
+          "net_id": "t_b1req",
+          "index": 1
+        },
+        {
+          "net_id": "t_b2req",
+          "index": 2
+        },
+        {
+          "net_id": "t_b3req",
+          "index": 3
+        }
+      ]
+    },
+    {
+      "id": "bank_responses",
+      "purpose": "Each Bank returns an independent 144-bit response to the shared response arbiter.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_b0rsp",
+          "index": 0
+        },
+        {
+          "net_id": "t_b1rsp",
+          "index": 1
+        },
+        {
+          "net_id": "t_b2rsp",
+          "index": 2
+        },
+        {
+          "net_id": "t_b3rsp",
+          "index": 3
+        }
+      ]
+    },
+    {
+      "id": "response_egress",
+      "purpose": "The shared response arbiter routes output index 0/1 to the matching response FIFO.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_o0",
+          "index": 0
+        },
+        {
+          "net_id": "t_o1",
+          "index": 1
+        }
+      ]
+    },
+    {
+      "id": "bank_read_requests",
+      "purpose": "Each Bank provides a 48-bit read request to the shared memory-read arbiter.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_b0mrq",
+          "index": 0
+        },
+        {
+          "net_id": "t_b1mrq",
+          "index": 1
+        },
+        {
+          "net_id": "t_b2mrq",
+          "index": 2
+        },
+        {
+          "net_id": "t_b3mrq",
+          "index": 3
+        }
+      ]
+    },
+    {
+      "id": "bank_writebacks",
+      "purpose": "Each Bank provides an independent 560-bit writeback payload to the shared write arbiter.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_b0mwb",
+          "index": 0
+        },
+        {
+          "net_id": "t_b1mwb",
+          "index": 1
+        },
+        {
+          "net_id": "t_b2mwb",
+          "index": 2
+        },
+        {
+          "net_id": "t_b3mwb",
+          "index": 3
+        }
+      ]
+    },
+    {
+      "id": "bank_refill_data",
+      "purpose": "The fill demultiplexer routes the 520-bit returned line to one indexed Bank.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_b0fill",
+          "index": 0
+        },
+        {
+          "net_id": "t_b1fill",
+          "index": 1
+        },
+        {
+          "net_id": "t_b2fill",
+          "index": 2
+        },
+        {
+          "net_id": "t_b3fill",
+          "index": 3
+        }
+      ]
+    },
+    {
+      "id": "bank_writeback_ack",
+      "purpose": "The acknowledgement demultiplexer routes the 8-bit token to one indexed Bank.",
+      "display": "indexed_bundle",
+      "electrical_join": false,
+      "members": [
+        {
+          "net_id": "t_b0ack",
+          "index": 0
+        },
+        {
+          "net_id": "t_b1ack",
+          "index": 1
+        },
+        {
+          "net_id": "t_b2ack",
+          "index": 2
+        },
+        {
+          "net_id": "t_b3ack",
+          "index": 3
+        }
+      ]
+    }
+  ],
+  "singleton_nets": [
+    "t_rsp0",
+    "t_rsp1",
+    "t_isn",
+    "t_isp",
+    "t_rpn",
+    "t_rpp",
+    "t_mrn",
+    "t_mrp",
+    "t_mwn",
+    "t_mwp",
+    "t_memrd",
+    "t_memwr",
+    "t_memfill",
+    "t_memack"
+  ],
+  "hidden_semantic_nets": [
+    "t_reqv0",
+    "t_full0",
+    "t_rdy0",
+    "t_qe0",
+    "t_sel0",
+    "t_pop0",
+    "t_push0",
+    "t_rsf0",
+    "t_rse0",
+    "t_rspv0",
+    "t_rrdy0",
+    "t_reqv1",
+    "t_full1",
+    "t_rdy1",
+    "t_qe1",
+    "t_sel1",
+    "t_pop1",
+    "t_push1",
+    "t_rsf1",
+    "t_rse1",
+    "t_rspv1",
+    "t_rrdy1",
+    "t_b0full",
+    "t_b0rse",
+    "t_b0rsg",
+    "t_b0mre",
+    "t_b0rdg",
+    "t_b0mwv",
+    "t_b0wbg",
+    "t_b0fv",
+    "t_b0fqf",
+    "t_b1full",
+    "t_b1rse",
+    "t_b1rsg",
+    "t_b1mre",
+    "t_b1rdg",
+    "t_b1mwv",
+    "t_b1wbg",
+    "t_b1fv",
+    "t_b1fqf",
+    "t_b2full",
+    "t_b2rse",
+    "t_b2rsg",
+    "t_b2mre",
+    "t_b2rdg",
+    "t_b2mwv",
+    "t_b2wbg",
+    "t_b2fv",
+    "t_b2fqf",
+    "t_b3full",
+    "t_b3rse",
+    "t_b3rsg",
+    "t_b3mre",
+    "t_b3rdg",
+    "t_b3mwv",
+    "t_b3wbg",
+    "t_b3fv",
+    "t_b3fqf",
+    "t_ise",
+    "t_rpe",
+    "t_mre",
+    "t_mwe",
+    "t_memrdv",
+    "t_memwrv",
+    "t_memfillv",
+    "t_memfillrdy"
+  ],
+  "hidden_semantic_kinds": [],
+  "route_zones": [
+    {
+      "interface_id": "request_ingress",
+      "between": [
+        "g_front",
+        "request_fifo_array"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for request_ingress; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    },
+    {
+      "interface_id": "request_heads",
+      "between": [
+        "request_fifo_array",
+        "issue"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for request_heads; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    },
+    {
+      "interface_id": "bank_requests",
+      "between": [
+        "issue",
+        "bank_array"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for bank_requests; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    },
+    {
+      "interface_id": "bank_responses",
+      "between": [
+        "bank_array",
+        "reply"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for bank_responses; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    },
+    {
+      "interface_id": "response_egress",
+      "between": [
+        "reply",
+        "response_fifo_array"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for response_egress; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    },
+    {
+      "interface_id": "bank_read_requests",
+      "between": [
+        "bank_array",
+        "mrd"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for bank_read_requests; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    },
+    {
+      "interface_id": "bank_writebacks",
+      "between": [
+        "bank_array",
+        "mwr"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for bank_writebacks; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    },
+    {
+      "interface_id": "bank_refill_data",
+      "between": [
+        "fdemux",
+        "bank_array"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for bank_refill_data; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    },
+    {
+      "interface_id": "bank_writeback_ack",
+      "between": [
+        "akdemux",
+        "bank_array"
+      ],
+      "intent": "Reserve a dedicated conceptual channel for bank_writeback_ack; expand the indexed members near their endpoints and keep Net identity/electrical independence."
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "status": "NATIVE_RENDERER_API_PROBE; NOT PRODUCTION_OPERATION_IR",
+  "renderer_commit": "35fe12291ab57bba494873472176be7a678ddc8e",
+  "circuit_revision": "mcs1-hierarchical-proposal-0.1",
+  "binding_status": "AUDITED_CANDIDATE_BINDING; NOT_PRODUCTION_OPERATION_IR",
+  "model_log_sha256": "82e9b4d024ccc21d4898d45cec91ce5edadcd3afdcbe489eb1670c4aed0627f4",
+  "circuit_sha256": "49f6e354aa6c2da24ec9bd01ea94526eea23aa9d103f548327c7376f1f9e3515",
+  "outputs": [
+    {
+      "module_id": "NOC3",
+      "id": "op08_31ns_e_read_take",
+      "layout_sha256": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03",
+      "event_evidence": [
+        {
+          "id": "op08-same-head-resumes",
+          "timePs": 31000,
+          "event": "read_take",
+          "payload": {
+            "id": "RT-4-vc1",
+            "vc": 1,
+            "raw": "0x8812000000000004"
+          },
+          "route": "E",
+          "binding_limit": "The event identifies FIFO dequeue of the same head and a textual grant label. The associated route is cross-checked against the Circuit IR path candidate, not a simulator-emitted Net reference.",
+          "circuit_data_net_ids": [
+            "local_input_selected_data",
+            "east_transmit_flit"
+          ]
+        }
+      ],
+      "rendered_net_refs": [
+        "local_input_selected_data@crossbar_3x3.local_data",
+        "east_transmit_flit"
+      ],
+      "exact_base_markup_retained": true,
+      "svg_sha256": "70a3a28dd1f3e71e5323e10eb38b0af6f58caa30c7c6ca34d3dd74439703a436",
+      "svg": "op08_31ns_e_read_take.svg",
+      "png": "op08_31ns_e_read_take.png"
+    },
+    {
+      "module_id": "NOC3",
+      "id": "op08_74ns_n_read_take",
+      "layout_sha256": "9f5908dda09724e188dda88c1d651dfd59ca99a9f6f6014ba7343302d8d9dd03",
+      "event_evidence": [
+        {
+          "id": "op08-vc1-progress-while-local-full",
+          "timePs": 74000,
+          "event": "read_take",
+          "payload": {
+            "id": "RT-15-vc1",
+            "vc": 1,
+            "raw": "0x809200000000000f"
+          },
+          "route": "N",
+          "binding_limit": "This event shows HostBridge VC1 FIFO dequeue while r2h_vc0 is full in the model. The N/E route resources and wires are a candidate path crosswalk; the log contains no IR identifiers or separate output arbitration trace event.",
+          "circuit_data_net_ids": [
+            "local_input_selected_data",
+            "north_transmit_flit"
+          ]
+        }
+      ],
+      "rendered_net_refs": [
+        "local_input_selected_data@crossbar_3x3.local_data",
+        "north_transmit_flit"
+      ],
+      "exact_base_markup_retained": true,
+      "svg_sha256": "a354fdb28e4415be901d80d0bfef9e4fc332162f05f32470331adc975a3a960b",
+      "svg": "op08_74ns_n_read_take.svg",
+      "png": "op08_74ns_n_read_take.png"
+    },
+    {
+      "module_id": "HostBridge",
+      "id": "op08_86ns_local_vc0_read_take",
+      "layout_sha256": "69c021065760dc36f7e1ec23f5b2dcedbb91ce87069b53c6fd044d6fc59df14c",
+      "event_evidence": [
+        {
+          "id": "op08-local-vc0-dequeue-after-85ns",
+          "timePs": 86000,
+          "event": "read_take",
+          "payload": {
+            "id": "RT-0-vc0",
+            "vc": 0,
+            "raw": "0x0012000000000000"
+          },
+          "route": "Local",
+          "binding_limit": "The log establishes a dequeue at 86 ns. It has no explicit host-ready-return event, so readiness restoration is not claimed.",
+          "circuit_data_net_ids": [
+            "r2h_vc0_r_data"
+          ]
+        }
+      ],
+      "rendered_net_refs": [
+        "r2h_vc0_r_data"
+      ],
+      "exact_base_markup_retained": true,
+      "svg_sha256": "7f4a1bcf202c25b50528035d84ad108f81511b3801b24e2ba1adbc1a784cdd37",
+      "svg": "op08_86ns_local_vc0_read_take.svg",
+      "png": "op08_86ns_local_vc0_read_take.png"
+    }
+  ],
+  "unsupported": [
+    "30 ns no_credit_hold and downstream_credit_return: existing overlay accepts routed Net highlights only; it has no event-state/stall symbol.",
+    "31 ns credit_count_update and available=1: hidden control/state; no typed state annotation or control-Net reveal.",
+    "72 ns r2h_vc0.full=true: no FIFO occupancy/full-state overlay field.",
+    "Arbiter grant and VC-specific credit counter state: no typed grant/state field; captions cannot assert them as rendered circuit semantics."
+  ]
+}
