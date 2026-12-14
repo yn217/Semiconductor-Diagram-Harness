@@ -7,7 +7,7 @@ import { runAgent } from '../harness/agent/loop.js'
 import { fixtureModel } from '../harness/agent/model.js'
 import { drawApply } from '../harness/draw/index.js'
 import { generate } from '../harness/run.js'
-import { operationNetColor, operationPathColor, operationSharedPathColor } from '../harness/operation-presentation.js'
+import { OPERATION_SHARED_NET_COLOR, operationNetColor, operationPathColor, operationSharedPathColor } from '../harness/operation-presentation.js'
 
 const call = (name, input = {}) => ({ name, input })
 const fixture = (name) => JSON.parse(readFileSync('tests/fixtures/tiny/' + name, 'utf8'))
@@ -18,7 +18,7 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
   writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'tiny-runtime', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
     { id: 'fifo-write', time: 7, kind: 'transfer', instances: ['queue'], signals: ['payload', 'top_input'], path_groups: [{ id: 'payload-path', label: 'Payload', signals: ['payload'] }, { id: 'input-path', label: 'Input', signals: ['top_input'] }], ports: ['sink', 'topInput'], states: { stall: false, backpressure: false }, resource_states: [{ instance: 'queue', values: { occupancy: 3, full: false }, status: 'ready', status_detail: 'write accepted' }], label: 'Write accepted' },
-    { id: 'credit-wait', time: 8, kind: 'credit-wait', instances: ['queue', 'register'], signals: ['payload'], path_groups: [{ id: 'payload-path', label: 'Payload', signals: ['payload'] }], net_states: [{ signal: 'payload', status: 'waiting', status_detail: 'credit=0' }], states: { stall: true, backpressure: true }, resource_states: [
+    { id: 'credit-wait', time: 8, kind: 'credit-wait', instances: ['queue', 'register'], signals: ['payload'], path_groups: [{ id: 'payload-wait', label: 'Payload waiting', signals: ['payload'] }], net_states: [{ signal: 'payload', status: 'waiting', status_detail: 'credit=0' }], states: { stall: true, backpressure: true }, resource_states: [
       { instance: 'queue', values: { occupancy: 4, full: true, credit: 0 }, status: 'full', status_detail: 'credit=0' },
       { instance: 'register', values: { available_credits: 0 }, status: 'credit-wait', status_detail: 'VC0 has no downstream credit' },
     ], label: 'Blocked at full FIFO' },
@@ -37,10 +37,11 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
     { tool_calls: [call('validate')] }, // Current Claude Agent Core requests one more validation after the first candidate.
     { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'fifo-op', event_id: 'fifo-write' })] },
     { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'fifo-op', event_id: 'credit-wait' })] },
+    { tool_calls: [call('operation_overlay', { trace: 'trace.json', bindings: 'bindings.json', id: 'fifo-op' })] },
     { tool_calls: [call('finish', { summary: 'Overlay generated' })] },
   ]
   const out = process.env.OPERATION_DIRECT_OUT || join(mkdtempSync(join(tmpdir(), 'direct-op-run-')), 'run')
-  const result = runAgent(input, out, { model: fixtureModel(turns), reviewerModel: approve, method: 'direct', maxSteps: 9 })
+  const result = runAgent(input, out, { model: fixtureModel(turns), reviewerModel: approve, method: 'direct', maxSteps: 10 })
   const overlayStep = result.steps.find((s) => s.tool === 'operation_overlay')
   assert.equal(overlayStep?.tool_status, 'OK', JSON.stringify(overlayStep))
   const candidate = result.candidates[0].dir
@@ -79,10 +80,14 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   assert.match(stateSvg, /Hold register: CREDIT WAIT VC0 has no downstream credit · available_credits=0/)
   assert.match(stateSvg, /class="op-resource-status" data-event="credit-wait" data-instance="r" data-status="credit-wait"/)
   assert.match(stateSvg, /class="op-resource-status" data-event="credit-wait" data-instance="q" data-status="full"/)
-  assert.match(stateSvg, /class="op-active" data-control="false" data-net="n_q" data-path-group="payload-path"[^>]*data-net-state="waiting"[^>]*stroke="#[0-9a-f]{6}"[^>]*stroke-dasharray="7 5"/)
-  assert.ok(stateSvg.includes(`stroke="${operationPathColor('payload-path')}"`))
+  assert.match(stateSvg, /class="op-active" data-control="false" data-net="n_q" data-path-group="payload-wait"[^>]*data-net-state="waiting"[^>]*stroke="#[0-9a-f]{6}"[^>]*stroke-dasharray="7 5"/)
+  assert.ok(stateSvg.includes(`stroke="${operationPathColor('payload-wait')}"`))
   assert.match(stateSvg, /stroke="#c54b09" stroke-width="3"/)
   assert.equal(JSON.parse(readFileSync(join(stateOverlay, 'manifest.json'), 'utf8')).geometry_modified, false)
+  const combinedSvg = readFileSync(join(candidate, 'operation-overlays/fifo-op/overlay.svg'), 'utf8')
+  assert.match(combinedSvg, /data-net="n_q" data-path-groups="payload-path,payload-wait"/)
+  assert.ok(combinedSvg.includes(`stroke="${OPERATION_SHARED_NET_COLOR}"`))
+  assert.match(combinedSvg, /data-net="n_q"[^>]*data-net-state="waiting"[^>]*stroke-dasharray="7 5"/)
   assert.equal(result.subagents.filter((s) => s.role === 'operation_image_reviewer').length, 0) // Reviewer orchestration remains Claude-owned and is not part of this adapter test.
 })
 
