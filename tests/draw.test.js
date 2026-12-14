@@ -14,7 +14,7 @@ import { fixtureModel } from '../harness/agent/model.js'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'draw-'))
 const TINY = 'tests/fixtures/tiny'
-const spec1 = () => JSON.parse(readFileSync(join(TINY, 'spec-1sheet.json'), 'utf8'))
+const spec1 = () => { const s = JSON.parse(readFileSync(join(TINY, 'spec-1sheet.json'), 'utf8')); for (const w of s.sheets[0].wires) w.route = 'straight'; return s } // these tests draw deliberately bad geometry
 const spec2 = () => JSON.parse(readFileSync(join(TINY, 'spec-2sheet.json'), 'utf8'))
 const call = (name, input = {}) => ({ name, input })
 const apply = (spec) => drawApply(TINY, spec, join(tmp(), 'cand'))

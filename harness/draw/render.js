@@ -114,6 +114,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     if (p.label === false) continue
     const lab = p.label ?? key.slice(key.indexOf('.') + 1), size = p.size ?? 12, inside = p.inside !== false
     if (p.label_at) { body.push(text(p.label_at[0], p.label_at[1], lab, { size, anchor: p.label_at[2] ?? 'start', fill: '#333', cls: 'plab' })); continue }
+    if (p.at && !p.outside) { body.push(text(pos.x + 12, pos.y + 4, lab, { size: 13, weight: 'bold', anchor: 'start', cls: 'plab' })); continue }
     if (p.at) { // boundary name: outside the line end (opposite to where the wire lies)
       const o = -1, nw = pos.nw, sz = p.size ?? 13
       const tx = nw[0] ? pos.x + o * nw[0] * 8 : pos.x, ty = nw[1] ? pos.y + o * nw[1] * (nw[1] > 0 ? 8 : 14) + (nw[1] > 0 ? 0 : 0) : pos.y + 4
@@ -140,7 +141,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   const pendingLabels = [], autoWires = [], autoTrack = new Map(), autoStats = {}
   for (const [net, w] of wireSpecs) {
     const r = IR.nets[net], sp = r && pins[epKey(r.source)]
-    const mis = !w.via && !w.routes && sp && (w.sinks ?? r.sinks.map(epKey)).some((k) => pins[k] && Math.abs(pins[k].x - sp.x) > 0.5 && Math.abs(pins[k].y - sp.y) > 0.5)
+    const mis = w.route !== 'straight' && sheet.route !== 'straight' && !w.via && !w.routes && sp && (w.sinks ?? r.sinks.map(epKey)).some((k) => pins[k] && Math.abs(pins[k].x - sp.x) > 0.5 && Math.abs(pins[k].y - sp.y) > 0.5)
     if (mis) autoWires.push([net, w]); else drawWire(net, w)
   }
   for (const [net, w] of autoWires) drawWire(net, w, true)

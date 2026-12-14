@@ -80,7 +80,7 @@ export function expandPinlists(lists, { blocks, IR, posOf, issue, listed, onPin 
         const off = abs != null ? abs - base : offs[j] + (B ? 0 : 0)
         if (B && (off < -0.01 || off > len + 0.01)) issue('pins', [k], `pinlist ${tag}: pin ${k} at offset ${round1(off)} lies outside side ${L.side} of ${bid} (length ${len}); enlarge the block or shift the partner`, { fix: 'blocks' })
         const item = { id: k, side: L.side, ...(L.label !== undefined ? { label: L.label } : {}), ...(L.inside !== undefined ? { inside: L.inside } : {}), ...(L.size ? { size: L.size } : {}) }
-        if (B) { item.block = bid; item.offset = round1(off) } else item.at = horiz ? [L.at[0], round1(base + off)] : [round1(base + off), L.at[1]]
+        if (B) { item.block = bid; item.offset = round1(off) } else { item.outside = true; item.at = horiz ? [L.at[0], round1(base + off)] : [round1(base + off), L.at[1]] }
         out.push(item); listed.add(k); onPin?.(item)
       })
     }
