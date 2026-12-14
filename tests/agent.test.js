@@ -84,6 +84,29 @@ test('Agent Core renders a trace overlay on the candidate after validate without
   assert.match(readFileSync(join(overlay, 'overlay.svg'), 'utf8'), /ram\.occupancy=3/)
 })
 
+test('DMA2 Agent Core reuses routed layout and typed operation evidence', () => {
+  const out = join(tmp(), 'dma2-agent')
+  const result = runAgent('examples/dma2', out, {
+    model: fixtureModel('examples/dma2/model/agent-operation-script.json'),
+    maxSteps: 10,
+    maxModelCalls: 10,
+  })
+  assert.equal(result.verdict, 'BLOCKED')
+  const overlayStep = result.steps.find((s) => s.tool === 'operation_overlay')
+  assert.equal(overlayStep?.tool_status, 'OK', overlayStep?.reason)
+  const candidateDir = result.candidates.at(-1).dir
+  const validation = JSON.parse(readFileSync(join(candidateDir, 'validation.json')))
+  assert.equal(validation.status, 'BLOCKED')
+  assert.equal(validation.summary.fail_must, 0)
+  assert.equal(validation.rule_results.find((r) => r.rule_id === 'LAY-002')?.status, 'PASS')
+  const overlay = join(candidateDir, 'operation-overlays', 'dma2-write-pair-cycle_0')
+  const manifest = JSON.parse(readFileSync(join(overlay, 'manifest.json')))
+  assert.equal(manifest.provenance.kind, 'reference_model')
+  assert.equal(manifest.placement_recomputed, false)
+  assert.equal(manifest.selected_event_id, 'cycle_0')
+  assert.ok(existsSync(join(overlay, 'overlay.png')))
+})
+
 test('over-limit fix for the same cause is refused, whatever the model calls it', () => {
   const rf = (name) => ({ failed_net: name, cause: 'channel_full', region: { x: 100, y: 100, w: 60, h: 60 } })
   const t = new Task({ max_fixes_per_cause: 2 })
