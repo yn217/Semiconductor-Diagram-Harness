@@ -1,0 +1,84 @@
+{
+  "verdict": "approve",
+  "schema_version": "image-review/0.1",
+  "images": [
+    {
+      "geometry_modified": false,
+      "event_id": "vc0-stall-vc1-grant",
+      "path": "candidates/001-noc5-credit-overlay/operation-overlays/credit-stall-vc0-stall-vc1-grant/overlay.png",
+      "sha256": "0F58553F01231DE313D24ABBAF1212753795AA1BA672EF0BD50AECD035B4599C",
+      "finding": "Brown CREDIT WAIT on the E credit unit is visible and distinct from the red W VC0 STALL marker.",
+      "routing_recomputed": false,
+      "base_layout_hash": "95cd27501cd9a13b7d70902dbaa3807ff45b2e9e5baf4ece9eb27949bd257d3b",
+      "verdict": "approve",
+      "operation_ir_hash": "b3cdda6c97076e38fb27d60ed15b4d4e786c966e298734aebed6f6024bf11af1",
+      "base_diagram_hash": "142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8",
+      "placement_recomputed": false
+    },
+    {
+      "geometry_modified": false,
+      "event_id": "vc1-flit-through-east",
+      "path": "candidates/001-noc5-credit-overlay/operation-overlays/credit-stall-vc1-flit-through-east/overlay.png",
+      "sha256": "C30E6F4E9E7A1BC91DA136AF320A56928A932A719B9AE09CE5B52BCD10023E53",
+      "finding": "CREDIT WAIT remains explicit while the E transfer path is highlighted.",
+      "routing_recomputed": false,
+      "base_layout_hash": "95cd27501cd9a13b7d70902dbaa3807ff45b2e9e5baf4ece9eb27949bd257d3b",
+      "verdict": "approve",
+      "operation_ir_hash": "b3cdda6c97076e38fb27d60ed15b4d4e786c966e298734aebed6f6024bf11af1",
+      "base_diagram_hash": "142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8",
+      "placement_recomputed": false
+    },
+    {
+      "geometry_modified": false,
+      "event_id": "east-vc0-credit-return",
+      "path": "candidates/001-noc5-credit-overlay/operation-overlays/credit-stall-east-vc0-credit-return/overlay.png",
+      "sha256": "A7CBF4D4E590F2AB08491971D1A5FDD5ED4E6BC3DB1A6CD3BB747AAB72CA3D9E",
+      "finding": "CREDIT RETURN is clear in the header and at the E credit resource.",
+      "routing_recomputed": false,
+      "base_layout_hash": "95cd27501cd9a13b7d70902dbaa3807ff45b2e9e5baf4ece9eb27949bd257d3b",
+      "verdict": "approve",
+      "operation_ir_hash": "b3cdda6c97076e38fb27d60ed15b4d4e786c966e298734aebed6f6024bf11af1",
+      "base_diagram_hash": "142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8",
+      "placement_recomputed": false
+    },
+    {
+      "geometry_modified": false,
+      "event_id": "vc0-resumes",
+      "path": "candidates/001-noc5-credit-overlay/operation-overlays/credit-stall-vc0-resumes/overlay.png",
+      "sha256": "25092D0D0BE09657644ACA14669DD8655E92E43FD4CA635BEA36061A993F7EF4",
+      "finding": "The green resumed marker is distinct from the earlier stall state.",
+      "routing_recomputed": false,
+      "base_layout_hash": "95cd27501cd9a13b7d70902dbaa3807ff45b2e9e5baf4ece9eb27949bd257d3b",
+      "verdict": "approve",
+      "operation_ir_hash": "b3cdda6c97076e38fb27d60ed15b4d4e786c966e298734aebed6f6024bf11af1",
+      "base_diagram_hash": "142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8",
+      "placement_recomputed": false
+    },
+    {
+      "geometry_modified": false,
+      "event_id": "vc0-flit-through-east",
+      "path": "candidates/001-noc5-credit-overlay/operation-overlays/credit-stall-vc0-flit-through-east/overlay.png",
+      "sha256": "F3E08CCB5BAFC39D6286A5E3ACC6F753B3C8D7784416BE2C6441335CDD26E869",
+      "finding": "The active W-to-E route and selected E output are visually prominent.",
+      "routing_recomputed": false,
+      "base_layout_hash": "95cd27501cd9a13b7d70902dbaa3807ff45b2e9e5baf4ece9eb27949bd257d3b",
+      "verdict": "approve",
+      "operation_ir_hash": "b3cdda6c97076e38fb27d60ed15b4d4e786c966e298734aebed6f6024bf11af1",
+      "base_diagram_hash": "142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8",
+      "placement_recomputed": false
+    }
+  ],
+  "scope": "Visual legibility and status-marker differentiation only; no electrical or trace correctness claim.",
+  "base_diagram_hash": "142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8",
+  "base_layout_hash": "95cd27501cd9a13b7d70902dbaa3807ff45b2e9e5baf4ece9eb27949bd257d3b",
+  "agent_core": {
+    "model": "fixture",
+    "reason": "Fixture designer and no full Agent Core reviewer; image-only review does not alter this verdict.",
+    "verdict": "BLOCKED"
+  },
+  "reviewer": {
+    "model": "gpt-6-luna",
+    "provider": "OpenAI Codex CLI",
+    "mode": "separate image-only review"
+  }
+}

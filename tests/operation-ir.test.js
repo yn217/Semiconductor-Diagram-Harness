@@ -272,6 +272,8 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
   assert.equal(traceJson.provenance.kind, 'reference_model')
   assert.equal(traceJson.provenance.tool_sha256, createHash('sha256').update(readFileSync('examples/noc5-v2-r2/model/credit-stall-reference-model.mjs')).digest('hex'))
   assert.deepEqual(traceJson.events.map((e) => e.time), [0, 1, 2, 3, 4])
+  assert.equal(traceJson.events[0].resource_states.find((state) => state.instance === 'ouE')?.status, 'credit-wait')
+  assert.equal(traceJson.events[2].resource_states[0].status, 'credit-return')
   const registry = createRegistry()
   const context = {
     circuitDir: circuitInput, runDir: root,

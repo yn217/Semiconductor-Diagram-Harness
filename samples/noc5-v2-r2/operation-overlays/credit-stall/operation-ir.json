@@ -9,8 +9,8 @@
     "tool": "noc5-v2-r2-credit-stall-reference-model",
     "version": "1.0.0",
     "scenario": "understanding.md §§1,2a T3-T4; assumptions: E/VC0 credit=0, E/VC1=1, W VC0/VC1 occupancy=1 each; downstream E/VC0 credit arrives at model cycle 2; modeled stages, not measured RTL cycles",
-    "tool_sha256": "a3dc5db95c5cdf50531fce2d0613e461d8237c64501451c2fe986ccce5fd72b3",
-    "artifact_sha256": "6a038b4aa9305fbb5144fb3460c74a0f12cf8833ae7e7f626077eab398fad7e2"
+    "tool_sha256": "a9b21687ee075ac92f6b2892c4ffd74c109e01fac64c3d0b9ad57b9d9d8bd75d",
+    "artifact_sha256": "ec40d9df950c02493e45a25b9c93d311e585c590234e4c4f067ec1ed6a86cc6f"
   },
   "timebase": "model-cycle",
   "events": [
@@ -47,7 +47,9 @@
           "instance_ref": "ouE",
           "values": {
             "credits": "VC0:0,VC1:0"
-          }
+          },
+          "status": "credit-wait",
+          "status_detail": "VC0 has no downstream credit"
         },
         {
           "instance_ref": "iuW",
@@ -108,7 +110,9 @@
           "instance_ref": "ouE",
           "values": {
             "credits": "VC0:0,VC1:0"
-          }
+          },
+          "status": "credit-wait",
+          "status_detail": "VC0 remains ineligible"
         },
         {
           "instance_ref": "iuW",

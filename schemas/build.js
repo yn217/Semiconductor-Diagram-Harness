@@ -317,7 +317,7 @@ const schemas = {
         resource_states: list(obj({
           instance_ref: id,
           values: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
-          status: { enum: ['stall', 'backpressure', 'credit-return', 'resumed', 'selected', 'full', 'ready'] },
+          status: { enum: ['stall', 'backpressure', 'credit-wait', 'credit-return', 'resumed', 'selected', 'full', 'ready'] },
           status_detail: str,
         }, ['status', 'status_detail']), 0),
         control_net_refs: list(id),
@@ -354,7 +354,7 @@ const schemas = {
       resource_states: list(obj({
         instance_ref: id,
         values: map({ anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }] }),
-        status: { enum: ['stall', 'backpressure', 'credit-return', 'resumed', 'selected', 'full', 'ready'] },
+        status: { enum: ['stall', 'backpressure', 'credit-wait', 'credit-return', 'resumed', 'selected', 'full', 'ready'] },
         status_detail: str,
       }, ['status', 'status_detail']), 0),
       predecessors: list(id),

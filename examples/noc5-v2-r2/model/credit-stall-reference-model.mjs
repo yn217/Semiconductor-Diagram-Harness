@@ -41,7 +41,7 @@ add({
   ports: ['iuW.sa_gnt', 'sa.gnt3', 'ouE.dec_vc', 'ouE.cred_ok'],
   states: { 'W/VC0': 'stall:no-credit', 'W/VC1': 'grant:E' },
   resource_states: [
-    { instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` } },
+    { instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` }, status: 'credit-wait', status_detail: 'VC0 has no downstream credit' },
     { instance: 'iuW', values: { fifo: `VC0:${occupancy.vc0},VC1:${occupancy.vc1}` }, status: 'stall', status_detail: 'VC0' },
     { instance: 'sa', values: { winner: 'W/VC1', blocked: 'W/VC0' }, status: 'selected', status_detail: 'W/VC1 → E' },
   ], label: 'E credit mask; VC1 granted',
@@ -54,7 +54,7 @@ add({
   ports: ['iuW.xin', 'xbar.in3', 'xbar.out1', 'ouE.flit', 'ouE.tx'],
   states: { 'payload': 'W/VC1 to E', 'W/VC0': 'still-stalled' },
   resource_states: [
-    { instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` } },
+    { instance: 'ouE', values: { credits: `VC0:${credits.vc0},VC1:${credits.vc1}` }, status: 'credit-wait', status_detail: 'VC0 remains ineligible' },
     { instance: 'iuW', values: { fifo: `VC0:${occupancy.vc0},VC1:${occupancy.vc1}` }, status: 'stall', status_detail: 'VC0' },
   ], predecessors: ['vc0-stall-vc1-grant'], label: 'VC1 traverses switch and link',
 })

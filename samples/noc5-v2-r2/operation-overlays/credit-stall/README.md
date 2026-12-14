@@ -6,7 +6,7 @@ This is an end-to-end reference-model example of the shared Operation IR path on
 
 The small deterministic model emits five states from the credit rules in `examples/noc5-v2-r2/understanding.md`:
 
-1. E/VC0 has no credit and stalls while W/VC1 is granted.
+1. E/VC0 has no credit and stalls while W/VC1 is granted; the E credit counter is explicitly marked `CREDIT WAIT` with VC0's unavailable-credit reason.
 2. The VC1 flit traverses W input → crossbar → E output.
 3. An external E/VC0 credit returns; `cinE` and the E credit-availability control are included.
 4. W/VC0 becomes eligible and is granted.
@@ -66,3 +66,7 @@ This is an explicit **reference model**, not an RTL simulation log. Initial cred
 The base NoC drawing remains visually weak and validation is `BLOCKED`. An independent image-only review approved all five current overlay states. It confirmed the status markers are on the mapped W input, allocator, and E output resources; the solid W→crossbar→E data paths are clear on transfer events; and the legend makes dashed control references distinct from data flow on stall, credit-return, and resume events. It noted that the base's explanatory text block remains dense. A first status-pill attempt was rejected because it visually associated W/VC0 with the neighboring S input unit; the current small in-box markers and per-instance caption lines resolve that ambiguity. Control lines are routed as temporary overlays and may cross dimmed base wires using the existing no-join convention. This sample is evidence that the operation overlay path works, not a visual-quality pass for the base diagram. Image review cannot verify circuit connectivity or protocol timing.
 
 All five manifests share base layout hash `95cd27501cd9a13b7d70902dbaa3807ff45b2e9e5baf4ece9eb27949bd257d3b` and base diagram hash `142bb84be11cea93cb1d074bf11b411298b887c9c50af93a9aebf5753767c4c8`; each reports `placement_recomputed: false`. Independent review: blind image-only review completed 2026-12-14; findings are summarized above for the five `overlay.png` files in this directory.
+
+## Explicit credit-wait state (2026-12-14)
+
+`resource_states[].status` now accepts `credit-wait`, rendered as a brown marker and `CREDIT WAIT` label. The NOC5 reference model attaches this status to the E output credit resource while VC0 has zero credits, including while VC1 proceeds, then records `credit-return` when the token arrives. The Agent Core script consumes the generated JSONL trace and reuses one Operation IR for five states. Reproduce the saved run with the commands above; the latest JSONL run and PNGs are in [`agent-core-credit-wait-jsonl`](agent-core-credit-wait-jsonl/). Agent Core correctly remains `BLOCKED` because this run uses the fixture designer and has no full harness reviewer; the separate image-only reviewer approved all five images. Its SHA-bound per-image record is [`independent-image-review-codex.json`](agent-core-credit-wait-jsonl/independent-image-review-codex.json), with the detailed review in the adjacent Markdown file. All five outputs have the same base layout and diagram hashes and report no geometry, placement, or routing recomputation. The overlay update does not change the base's existing BLOCKED visual-quality state.

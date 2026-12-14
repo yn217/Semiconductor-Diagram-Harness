@@ -4,7 +4,7 @@ import { check, hash, json, validate } from './model.js'
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const TRACE_EVIDENCE_KINDS = ['rtl_simulation', 'behavioral_model', 'reference_model', 'authored']
-const RESOURCE_STATUSES = ['stall', 'backpressure', 'credit-return', 'resumed', 'selected', 'full', 'ready']
+const RESOURCE_STATUSES = ['stall', 'backpressure', 'credit-wait', 'credit-return', 'resumed', 'selected', 'full', 'ready']
 const TRACE_EVENT_FIELDS = new Set(['id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'net_states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
 const RESOURCE_STATE_FIELDS = new Set(['instance', 'values', 'status', 'status_detail'])
 const TRACE_NET_STATE_FIELDS = new Set(['signal', 'status', 'status_detail'])

@@ -429,7 +429,7 @@ export function overlay(view, l, op, digest, top) {
   }
   const { x, y, w, h } = view.frame
   const statusNames = {
-    stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-return': 'CREDIT RETURN',
+    stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-wait': 'CREDIT WAIT', 'credit-return': 'CREDIT RETURN',
     resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
   }
   // The SVG renderer's font metrics are narrower than the fallback fonts used
@@ -462,7 +462,7 @@ export function overlay(view, l, op, digest, top) {
   if (captionGroups.length) {
     layer += box({ x: x + 10, y: y - headerHeight + 6, w: w - 20, h: headerHeight - 12 }, '#fff1de', 'class="op-state-panel" stroke="#c54b09" stroke-width="1.2" rx="6"')
     layer += `<text class="op-caption-title" x="${x + 16}" y="${y - headerHeight + 21}" text-anchor="start" fill="${accent}" font-size="12" font-weight="700">${esc(op.operation + ' / Operation Overlay')}</text>`
-    layer += `<text x="${x + 16}" y="${y - headerHeight + 34}" text-anchor="start" fill="#566b7f" font-size="9">Solid=active / dashed=waiting or held / purple=control / dots: red=stall or backpressure, purple=full, amber=credit return, green=ready/resumed/selected</text>`
+    layer += `<text x="${x + 16}" y="${y - headerHeight + 34}" text-anchor="start" fill="#566b7f" font-size="9">Solid=active / dashed=waiting or held / purple=control / dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready/resumed/selected</text>`
     visibleCaptionLines.forEach(({ id, line }, index) => {
       layer += `<g class="op-caption" data-event="${esc(id)}"><text x="${x + 16}" y="${y - headerHeight + 21 + (index + 2) * 12}" text-anchor="start" fill="${accent}" font-size="10" font-weight="${line.startsWith('STEP ') ? 700 : 400}">${esc(line)}</text></g>`
     })
@@ -527,7 +527,8 @@ export function overlay(view, l, op, digest, top) {
     check(r, 'unknown Operation IR resource-state instance ' + instanceId)
     const state = states.at(-1)
     const fill = state.status === 'stall' || state.status === 'backpressure' ? '#b53b36'
-      : state.status === 'credit-return' ? '#c17a1a' : state.status === 'full' ? '#6e4b94' : '#26735f'
+      : state.status === 'credit-wait' ? '#8a5e24'
+        : state.status === 'credit-return' ? '#c17a1a' : state.status === 'full' ? '#6e4b94' : '#26735f'
     const label = [statusNames[state.status], state.detail].filter(Boolean).join(' ')
     layer += `<g class="op-resource-status" data-instance="${esc(instanceId)}" data-status="${esc(state.status)}" data-step="${state.sequence}" data-placement="outside-upper-left"><title>${esc(label)}</title><circle cx="${r.x + 7}" cy="${r.y - 7}" r="4.5" fill="${fill}" stroke="white" stroke-width="1.25"/></g>`
   }

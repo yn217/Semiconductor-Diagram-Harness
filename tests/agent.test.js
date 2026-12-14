@@ -221,7 +221,11 @@ test('NOC5 Agent Core adopts a generated base and emits stateful overlays withou
     else canonicalIr = eventIr
   }
   assert.deepEqual(JSON.parse(readFileSync(join(overlayRoot, 'credit-stall.operation-ir.json'), 'utf8')), canonicalIr)
-  assert.deepEqual(JSON.parse(readFileSync(join(overlayRoot, 'credit-stall.operation-source.json'), 'utf8')).trace, 'model/credit-stall-trace.json')
+  assert.deepEqual(JSON.parse(readFileSync(join(overlayRoot, 'credit-stall.operation-source.json'), 'utf8')).trace, 'model/credit-stall-trace.jsonl')
+  const creditWait = canonicalIr.events.find((event) => event.id === 'vc0-stall-vc1-grant').resource_states.find((state) => state.instance_ref === 'ouE')
+  const creditReturn = canonicalIr.events.find((event) => event.id === 'east-vc0-credit-return').resource_states.find((state) => state.instance_ref === 'ouE')
+  assert.equal(creditWait?.status, 'credit-wait')
+  assert.equal(creditReturn?.status, 'credit-return')
   assert.equal(readFileSync(join(candidateDir, 'diagram.svg'), 'utf8'), sourceSvg)
   assert.equal(readFileSync(join(candidateDir, 'layout.json'), 'utf8'), sourceLayout)
 })

@@ -24,7 +24,7 @@ function compositePagePng(baseBytes, operationSvg, width, height, topMargin) {
   return canvas.toBuffer('image/png')
 }
 const operationStatusNames = {
-  stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-return': 'CREDIT RETURN',
+  stall: 'STALL', backpressure: 'BACKPRESSURE', 'credit-wait': 'CREDIT WAIT', 'credit-return': 'CREDIT RETURN',
   resumed: 'RESUMED', selected: 'SELECTED', full: 'FULL', ready: 'READY',
 }
 function compactOperationValues(values, limit = 4) {
@@ -37,7 +37,8 @@ const operationRouteColors = ['#c54b09', '#1769aa', '#8b4f9f', '#008577', '#b12c
 const operationRouteColor = (index) => operationRouteColors[index % operationRouteColors.length]
 const operationStatusColor = (status) =>
   status === 'stall' || status === 'backpressure' ? '#b53b36'
-    : status === 'credit-return' ? '#c17a1a' : status === 'full' ? '#6e4b94' : '#26735f'
+    : status === 'credit-wait' ? '#8a5e24'
+      : status === 'credit-return' ? '#c17a1a' : status === 'full' ? '#6e4b94' : '#26735f'
 
 function activeNets(svg, netId, dataColor = operationRouteColor(0), isControlRef = false, netState = null) {
   const stateColor = netState?.status === 'blocked' ? '#b53b36' : netState?.status === 'waiting' ? '#64748b' : netState?.status === 'held' ? '#8a5e24' : dataColor
@@ -288,7 +289,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         lines.push(...resources)
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
       }) : []
-    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift('Solid=active / dashed=waiting or held / purple=control / dots: red=stall or backpressure, purple=full, amber=credit return, green=ready/resumed/selected')
+    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift('Solid=active / dashed=waiting or held / purple=control / dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready/resumed/selected')
     if (captionLines.length && hasIndexedBundleRef) captionLines.unshift('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
     if (captionLines.length > 8) captionLines.splice(8, captionLines.length - 8, 'Additional event details are retained in Operation IR.')
     const headerHeight = captionLines.length ? 20 + captionLines.length * 18 : 0
