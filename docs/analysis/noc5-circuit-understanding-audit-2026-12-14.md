@@ -151,4 +151,18 @@ An independent source review, performed without reading this audit first, return
 
 The independent review also matched the 25 questions to the exact v2-r2 source: per-VC FIFO placement, coordinate-to-Route-Compute wiring, distinct VA/SA resources, select/grant register endpoints, and top-level input/crossbar/output paths are present in the IR. Behavior claims such as head/body/tail allocation, credit gating and return, loser hold, parallel grants, and pipeline alignment are fixture-level spec/model claims, not implementation-verified facts. FIFO pointer implementation, exact active-edge timing, cycle alignment, and deadlock-freedom remain UNKNOWN. The full itemized table above should be read with these evidence classes; it is not an RTL signoff.
 
-This revalidation confirms the screenshot's source version and resolves the earlier candidate-comparison ambiguity: the current `samples/astra/noc5-pr15-35fe122` target-view candidates use a different 51-Net fixture and are not geometry alternatives for this 122-Net v2-r2 image. No formal v2-r2 redraw or Operation Overlay was started because the circuit-understanding verdict remains conditional for even an overview and not approved for operational behavior. No files from the fetched commit were checked out or changed.
+This revalidation confirms the screenshot's source version and resolves the earlier candidate-comparison ambiguity: the current `samples/astra/noc5-pr15-35fe122` target-view candidates use a different 51-Net fixture and are not geometry alternatives for this 122-Net v2-r2 image. No production diagram or Operation Overlay was approved because the circuit-understanding verdict is conditional for a fixture-only overview and not approved for operational behavior.
+
+## 2026-12-15 fixture-only view concept comparison
+
+To compare structural compositions without implying behavioral approval, three explicitly labeled, manually authored view-concept renderings were generated from the exact v2-r2 source snapshot in `samples/astra/noc5-v2-r2-target/`. Each mapping records all 122 top-level Nets and 248 endpoints; 20 data Nets are drawn individually and 102 control Nets are represented only by indexed summaries. This is a concept-level mapping, not verification that every visible line's geometry is a complete electrical schematic.
+
+An independent reviewer received only the three PNG images (no source, titles, or candidate intent) and assessed visual readability:
+
+- Candidate A (shared fabric): **CONDITIONAL**; aligned lanes and crossbar are clear, but lower allocator/control labels crowd one another.
+- Candidate B (compass ports): **FAIL**; port tiles, allocator area, arrows and labels overlap, making endpoints ambiguous.
+- Candidate C (separated data/control planes): **PASS for visual legibility only**; clean parallel lanes and group separation, with excess vertical whitespace.
+
+Candidate C is only the most legible visual concept in this comparison; it is not an approved view or a finding of circuit correctness. The reviewer was not asked to validate function, endpoint mapping, stage/cycle alignment, or whether control grouping reflects a real architecture. No input/resource behavior was inferred from geometry. The drawings remain synthetic-fixture concept artifacts, not production drawings, RTL diagrams, or operation views. Reproduction command and evidence limits are in the target directory README.
+
+This updates the earlier “no redraw” status precisely: a small, manual concept comparison now exists, while a formal/approved diagram and behavior overlay remain unstarted. No RTL/simulation evidence or Gate implementation was added. The Circuit Understanding Gate acceptance criteria in Issue #38 remain open.
