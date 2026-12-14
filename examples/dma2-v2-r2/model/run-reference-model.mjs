@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs'
+import { writeOperationTraceJsonl } from '../../../harness/operation-ir.js'
 
 // Small executable model of the shared AW arbiter / W-order queue contract.
 // It does not model RTL timing, AXI handshakes, or the full DMA datapath.
@@ -83,12 +84,14 @@ while ((pending.length || awQueue.length) && cycle < 32) {
 if (pending.length || awQueue.length) throw new Error('reference model did not drain within cycle limit')
 if (accepted.join(',') !== written.join(',')) throw new Error(`W order violation: AW ${accepted} != W ${written}`)
 
-writeFileSync(out, JSON.stringify({
+const trace = {
   id: 'dma2-aw-w-order', timebase: 'model-cycle',
   provenance: {
     kind: 'reference_model', tool: 'dma2-aw-w-reference-model', version: '1.0.0',
     scenario: 'two concurrent channel bursts; AW grants are queued and W follows grant order',
   },
   events,
-}, null, 2) + '\n')
+}
+if (/\.(?:jsonl|ndjson)$/i.test(out)) writeOperationTraceJsonl(trace, out)
+else writeFileSync(out, JSON.stringify(trace, null, 2) + '\n', { flag: 'wx' })
 console.log(`reference model PASS: ${events.length} cycle events; AW order ${accepted.join('→')} = W order ${written.join('→')}`)

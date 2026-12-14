@@ -7,9 +7,7 @@ const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 // JSONL uses one explicit trace header followed by event records. The event
 // payload has the same source-ID fields as the JSON trace format; the compiler
 // below remains the single place that resolves and validates Circuit IDs.
-export function readOperationTrace(file) {
-  const text = readFileSync(file, 'utf8')
-  if (!/\.(?:jsonl|ndjson)$/i.test(file)) return JSON.parse(text)
+function parseOperationTraceJsonl(text) {
   const records = text.split(/\r?\n/).map((line, i) => ({ line: line.trim(), number: i + 1 })).filter((x) => x.line)
   check(records.length > 0, 'trace JSONL is empty')
   const parseRecord = ({ line, number }) => {
@@ -32,6 +30,7 @@ export function readOperationTrace(file) {
     check(Object.keys(value).every((key) => allowedEvent.has(key)), `trace JSONL line ${record.number} has unsupported event fields`)
     check(typeof value.id === 'string' && value.id.trim(), `trace JSONL line ${record.number} requires a non-empty event id`)
     check(typeof value.kind === 'string' && value.kind.trim(), `trace JSONL line ${record.number} requires an event kind`)
+    if (value.time !== undefined) check(typeof value.time === 'number' || typeof value.time === 'string', `trace JSONL line ${record.number} field time must be a number or string`)
     for (const key of ['instances', 'signals', 'ports', 'predecessors']) {
       if (value[key] === undefined) continue
       check(Array.isArray(value[key]) && value[key].every((item) => typeof item === 'string'), `trace JSONL line ${record.number} field ${key} must be an array of source IDs`)
@@ -49,6 +48,31 @@ export function readOperationTrace(file) {
   })
   check(events.length > 0, 'trace JSONL has no event records')
   return { id: header.id, timebase: header.timebase, provenance: header.provenance, events }
+}
+
+export function stringifyOperationTraceJsonl(trace) {
+  check(trace && typeof trace === 'object' && !Array.isArray(trace), 'operation trace must be an object')
+  const allowedTrace = new Set(['id', 'timebase', 'provenance', 'events'])
+  check(Object.keys(trace).every((key) => allowedTrace.has(key)), 'operation trace has unsupported fields')
+  const records = [
+    { record: 'trace', schema_version: 'operation-trace/0.1', id: trace.id, timebase: trace.timebase, provenance: trace.provenance },
+    ...(Array.isArray(trace.events) ? trace.events.map((event) => ({ ...event, record: 'event' })) : []),
+  ]
+  const text = records.map((record) => JSON.stringify(record)).join('\n') + '\n'
+  parseOperationTraceJsonl(text)
+  return text
+}
+
+export function writeOperationTraceJsonl(trace, outPath) {
+  const text = stringifyOperationTraceJsonl(trace)
+  writeFileSync(outPath, text, { flag: 'wx' })
+  return text
+}
+
+export function readOperationTrace(file) {
+  const text = readFileSync(file, 'utf8')
+  if (!/\.(?:jsonl|ndjson)$/i.test(file)) return JSON.parse(text)
+  return parseOperationTraceJsonl(text)
 }
 
 // Compile a tool-neutral event trace through an explicit source-ID crosswalk.

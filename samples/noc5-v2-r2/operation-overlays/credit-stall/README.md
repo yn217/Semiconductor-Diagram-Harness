@@ -33,9 +33,10 @@ From the repository root, generate the reference-model trace and a fresh base ru
 ```powershell
 $runTag = [guid]::NewGuid().ToString('N')
 $run = Join-Path $env:TEMP "noc5-v2-r2-operation-run-$runTag"
-node examples/noc5-v2-r2/model/credit-stall-reference-model.mjs
+$modelRun = Join-Path $run 'model'
+node examples/noc5-v2-r2/model/credit-stall-reference-model.mjs $modelRun
 node harness/cli.js generate examples/noc5-v2-r2 $run
-node harness/cli.js operation-ir $run examples/noc5-v2-r2/model/credit-stall-trace.json examples/noc5-v2-r2/model/credit-stall-bindings.json (Join-Path $run 'operation-ir.json')
+node harness/cli.js operation-ir $run (Join-Path $modelRun 'credit-stall-trace.jsonl') (Join-Path $modelRun 'credit-stall-bindings.json') (Join-Path $run 'operation-ir.json')
 node harness/cli.js overlay $run (Join-Path $run 'vc1-transfer') (Join-Path $run 'operation-ir.json') --event vc1-flit-through-east
 node harness/cli.js overlay $run (Join-Path $run 'credit-return') (Join-Path $run 'operation-ir.json') --event east-vc0-credit-return
 ```

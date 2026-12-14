@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { writeOperationTraceJsonl } from '../../../harness/operation-ir.js'
 
 const circuit = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
 const top = circuit.modules.find((m) => m.id === circuit.top_module_id)
@@ -116,5 +117,6 @@ const bindings = {
 const out = resolve(process.argv[2] ?? dirname(fileURLToPath(import.meta.url)))
 mkdirSync(out, { recursive: true })
 writeFileSync(resolve(out, 'credit-stall-trace.json'), JSON.stringify(trace, null, 2) + '\n')
+writeOperationTraceJsonl(trace, resolve(out, 'credit-stall-trace.jsonl'))
 writeFileSync(resolve(out, 'credit-stall-bindings.json'), JSON.stringify(bindings, null, 2) + '\n')
 console.log(`wrote ${events.length} modeled events for ${top.id}`)

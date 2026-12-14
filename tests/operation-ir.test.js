@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRegistry } from '../harness/agent/tools.js'
 import { toolAllowed } from '../harness/agent/subagents.js'
+import { readOperationTrace } from '../harness/operation-ir.js'
 
 const root = mkdtempSync(join(tmpdir(), 'operation-ir-'))
 const cli = (...args) => spawnSync(process.execPath, ['harness/cli.js', ...args], { encoding: 'utf8' })
@@ -203,19 +204,20 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
   cpSync('samples/noc5-v2-r2/operation-overlays/credit-stall/base-run', base, { recursive: true })
   const beforeSvg = readFileSync(join(base, 'diagram.svg'), 'utf8')
   const beforeLayout = readFileSync(join(base, 'layout.json'), 'utf8')
-  const modelDir = join(root, 'noc5-r2-model')
-  mkdirSync(modelDir)
+  const circuitInput = join(root, 'noc5-r2-input')
+  cpSync('examples/noc5-v2-r2', circuitInput, { recursive: true })
+  const modelDir = join(circuitInput, 'model')
   const model = spawnSync(process.execPath, ['examples/noc5-v2-r2/model/credit-stall-reference-model.mjs', modelDir], { encoding: 'utf8' })
   assert.equal(model.status, 0, model.stderr)
-  const trace = join(modelDir, 'credit-stall-trace.json')
+  const trace = join(modelDir, 'credit-stall-trace.jsonl')
   const bindings = join(modelDir, 'credit-stall-bindings.json')
-  const traceJson = json(trace)
+  const traceJson = readOperationTrace(trace)
   assert.equal(traceJson.provenance.kind, 'reference_model')
   assert.equal(traceJson.provenance.tool_sha256, createHash('sha256').update(readFileSync('examples/noc5-v2-r2/model/credit-stall-reference-model.mjs')).digest('hex'))
   assert.deepEqual(traceJson.events.map((e) => e.time), [0, 1, 2, 3, 4])
   const registry = createRegistry()
   const context = {
-    circuitDir: 'examples/noc5-v2-r2', runDir: root,
+    circuitDir: circuitInput, runDir: root,
     current: { id: 'noc5-r2-reference', dir: base, status: 'RENDERED' },
   }
   const validated = registry.call('validate', {}, context)
@@ -224,7 +226,7 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
   const manifests = []
   for (const [event, id] of [['vc1-flit-through-east', 'transfer'], ['east-vc0-credit-return', 'credit']]) {
     const rendered = registry.call('operation_overlay', {
-      trace: 'model/credit-stall-trace.json', bindings: 'model/credit-stall-bindings.json',
+      trace: 'model/credit-stall-trace.jsonl', bindings: 'model/credit-stall-bindings.json',
       id: 'credit-stall-' + id, event_id: event,
     }, context)
     assert.equal(rendered.status, 'OK', rendered.reason)
@@ -233,7 +235,9 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
     assert.equal(ir.module_id, 'NOC5')
     assert.ok(ir.events[0].control_net_refs.includes('sagntW'))
     assert.ok(ir.events[2].control_net_refs.includes('cinE'))
-    assert.deepEqual(ir, json('samples/noc5-v2-r2/operation-overlays/credit-stall/operation-ir.json'))
+    const expectedIr = json('samples/noc5-v2-r2/operation-overlays/credit-stall/operation-ir.json')
+    assert.equal(ir.id, expectedIr.id)
+    assert.deepEqual(ir.events, expectedIr.events)
     const manifest = json(join(rendered.overlay_dir, 'manifest.json'))
     manifests.push(manifest)
     assert.equal(manifest.placement_recomputed, false)

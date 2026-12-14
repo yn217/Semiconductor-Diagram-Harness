@@ -63,13 +63,9 @@ test('Agent Core Operation Overlay consumes JSONL on the frozen DMA2 direct base
   cpSync('samples/dma2-v2-r2-operation-agent/candidates/001-dma2-v2-r2-claude-base', base, { recursive: true })
   cpSync('examples/dma2-v2-r2/model/aw-w-bindings.json', join(input, 'bindings.json'))
 
-  const modelTrace = JSON.parse(readFileSync('examples/dma2-v2-r2/model/aw-w-trace.json', 'utf8'))
   const tracePath = join(input, 'aw-w.jsonl')
-  const records = [
-    { record: 'trace', schema_version: 'operation-trace/0.1', id: modelTrace.id, timebase: modelTrace.timebase, provenance: modelTrace.provenance },
-    ...modelTrace.events.map((event) => ({ record: 'event', ...event })),
-  ]
-  writeFileSync(tracePath, records.map((record) => JSON.stringify(record)).join('\n') + '\n')
+  const modeled = spawnSync(process.execPath, ['examples/dma2-v2-r2/model/run-reference-model.mjs', tracePath], { encoding: 'utf8' })
+  assert.equal(modeled.status, 0, modeled.stderr || modeled.stdout)
   const before = readFileSync(join(base, 'sheets', 'base.svg'), 'utf8')
   const registry = createRegistry({ method: 'direct' })
   const context = {
@@ -88,6 +84,6 @@ test('Agent Core Operation Overlay consumes JSONL on the frozen DMA2 direct base
   assert.equal(manifest.provenance.kind, 'reference_model')
   assert.equal(manifest.placement_recomputed, false)
   assert.equal(manifest.geometry_modified, false)
-  assert.equal(ir.events.length, modelTrace.events.length)
+  assert.equal(ir.events.length, readOperationTrace(tracePath).events.length)
   assert.ok(readFileSync(join(result.overlay_dir, 'overlay.png')).length > 0)
 })

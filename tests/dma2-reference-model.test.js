@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
+import { readOperationTrace } from '../harness/operation-ir.js'
 
 test('DMA2 AW/W reference trace labels only transfers that occur on that cycle', () => {
   const out = join(mkdtempSync(join(tmpdir(), 'dma2-aw-w-model-')), 'trace.json')
@@ -26,4 +27,9 @@ test('DMA2 AW/W reference trace labels only transfers that occur on that cycle',
   assert.match(trace.events[4].label, /final beat; queue popped/)
   assert.deepEqual(trace.events.filter((e) => e.signals.some((s) => /^aw_ch/.test(s))).map((e) => e.signals.find((s) => /^aw_ch/.test(s))), ['aw_ch0', 'aw_ch1'])
   assert.deepEqual(trace.events.flatMap((e) => e.signals.filter((s) => /^w_ch/.test(s))), ['w_ch0', 'w_ch0', 'w_ch1', 'w_ch1'])
+
+  const jsonl = join(mkdtempSync(join(tmpdir(), 'dma2-aw-w-model-jsonl-')), 'trace.jsonl')
+  const jsonlResult = spawnSync(process.execPath, ['examples/dma2-v2-r2/model/run-reference-model.mjs', jsonl], { encoding: 'utf8' })
+  assert.equal(jsonlResult.status, 0, jsonlResult.stderr || jsonlResult.stdout)
+  assert.deepEqual(readOperationTrace(jsonl), trace)
 })
