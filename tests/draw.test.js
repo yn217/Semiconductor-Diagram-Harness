@@ -104,7 +104,7 @@ test('patch semantics: upsert by id, merge fields, remove, rep expansion, small 
 function ctxOf() { const d = tmp(); return { circuitDir: TINY, runDir: d, executions: 0 } }
 
 test('draw_patch refuses unknown ids with the accepted ids of that scope; nothing is applied', () => {
-  const reg = createRegistry({ method: 'direct' }), c = ctxOf()
+  const reg = createRegistry({ method: 'direct', secondCandidate: false }), c = ctxOf()
   assert.equal(reg.call('draw_patch', { candidate_id: 'A', reset: true, sheet_def: { id: 's', size: [800, 300] } }, c).status, 'OK')
   let r = reg.call('draw_patch', { set: { wires: [{ net: 'n_nope' }] } }, c)
   assert.equal(r.status, 'REFUSED'); assert.match(r.reason, /unknown ids \(nothing applied\).*accepted: .*n_in, n_q/)
@@ -118,12 +118,12 @@ test('draw_patch refuses unknown ids with the accepted ids of that scope; nothin
   assert.match(r.reason, /spec invalid/)
   assert.equal(c.draw.draft.sheets[0].blocks, undefined)
   assert.equal(reg.call('draw_patch', { candidate_id: 'B', set: {} }, c).status, 'REFUSED') // a draft exists
-  assert.equal(createRegistry({ method: 'direct' }).call('draw_patch', { set: {} }, ctxOf()).status, 'REFUSED') // no candidate_id
+  assert.equal(createRegistry({ method: 'direct', secondCandidate: false }).call('draw_patch', { set: {} }, ctxOf()).status, 'REFUSED') // no candidate_id
   assert.equal(createRegistry().call('draw_patch', {}, ctxOf()).status, 'REFUSED') // plan method does not offer it
 })
 
 test('candidates: draw_apply stores them, from:<id> rolls back / branches, validate cannot waive checker errors', () => {
-  const reg = createRegistry({ method: 'direct' }), c = ctxOf()
+  const reg = createRegistry({ method: 'direct', secondCandidate: false }), c = ctxOf()
   const s = spec1()
   const bad = JSON.parse(JSON.stringify(s)); bad.sheets[0].pins.find((p) => p.id === 'q.in').offset = 52
   const sheetDef = (sp) => ({ candidate_id: 'A', reset: true, sheet_def: { id: 'main', size: sp.sheets[0].size, title: 'T' }, set: { blocks: sp.sheets[0].blocks, pins: sp.sheets[0].pins, wires: sp.sheets[0].wires } })
@@ -216,7 +216,7 @@ test('direct loop: apply with errors -> patch -> clean apply -> validate -> inde
     { tool_calls: [call('finish', { summary: 'done' })] },
   ]
   const out = join(tmp(), 'run')
-  const m = runAgent(tinyDir(), out, { model: fixtureModel(turns), reviewerModel: fixtureModel([() => reviewerReply('approve')]), method: 'direct' })
+  const m = runAgent(tinyDir(), out, { model: fixtureModel(turns), reviewerModel: fixtureModel([() => reviewerReply('approve')]), method: 'direct', secondCandidate: false })
   assert.equal(m.method, 'direct')
   assert.deepEqual(m.steps.filter((s) => s.tool_status === 'REFUSED' || s.tool_status === 'ERROR'), [])
   const applies = m.steps.filter((s) => s.tool === 'draw_apply')
@@ -241,7 +241,7 @@ test('direct loop: remaining checker errors can never become PASS, even when the
     { tool_calls: [call('validate')] }, // refused in DIAGNOSE: the model cannot jump to review
     { tool_calls: [call('finish')] },
   ]
-  const m = runAgent(tinyDir(), join(tmp(), 'run'), { model: fixtureModel(turns), reviewerModel: fixtureModel([() => reviewerReply('approve')]), method: 'direct' })
+  const m = runAgent(tinyDir(), join(tmp(), 'run'), { model: fixtureModel(turns), reviewerModel: fixtureModel([() => reviewerReply('approve')]), method: 'direct', secondCandidate: false })
   assert.equal(m.verdict, 'FAIL')
   assert.ok(m.reasons.some((r) => /DRAW-SVG/.test(r)))
   assert.equal(m.steps.find((s) => s.tool === 'validate').tool_status, 'REFUSED')
@@ -257,7 +257,7 @@ test('direct loop: a reviewer "changes" verdict leads to a new patch (REVIEW -> 
     { tool_calls: [call('draw_apply')] }, { tool_calls: [call('validate')] },
     { tool_calls: [call('finish')] },
   ]
-  const m = runAgent(tinyDir(), join(tmp(), 'run'), { model: fixtureModel(turns), reviewerModel: fixtureModel([() => reviewerReply('changes'), () => reviewerReply('approve')]), method: 'direct' })
+  const m = runAgent(tinyDir(), join(tmp(), 'run'), { model: fixtureModel(turns), reviewerModel: fixtureModel([() => reviewerReply('changes'), () => reviewerReply('approve')]), method: 'direct', secondCandidate: false })
   assert.deepEqual(m.steps.filter((s) => s.tool_status === 'REFUSED'), [])
   assert.equal(m.candidates.length, 2)
   assert.equal(m.best_candidate, 'B')
@@ -278,21 +278,22 @@ test('draw_view: the next designer call gets a sandbox with ONLY view.png, remov
     withPeek('later', [call('finish')]),
   ])
   const out = join(tmp(), 'run')
-  const m = runAgent(tinyDir(), out, { model, method: 'direct' })
+  const m = runAgent(tinyDir(), out, { model, method: 'direct', secondCandidate: false })
   const after = seen.find((s) => s.tag === 'after-view')
   assert.deepEqual(after.files, ['view.png'])
   assert.ok(!existsSync(after.sandbox), 'sandbox removed after the call')
-  assert.equal(seen.filter((s) => s.sandbox).length, 1)
+  assert.equal(seen.filter((s) => s.sandbox).length, 2) // the picture after draw_apply (automatic) and the zoom
+  assert.deepEqual(seen.find((s) => s.tag === 'view-call').files, ['view.png'])
   assert.equal(seen.find((s) => s.tag === 'later').sandbox, null)
-  assert.equal(m.views.length, 1)
-  assert.equal(m.views[0].region.join(), '100,60,300,200')
+  assert.equal(m.views.length, 2)
+  assert.equal(m.views[1].region.join(), '100,60,300,200')
   assert.equal(m.model_calls.length, seen.length)
   // the direct designer sees draw tools only; the plan designer never sees them
   assert.ok(after.names.includes('draw_view') && !after.names.includes('plan_apply') && !after.names.includes('measure'))
 })
 
 test('draw_view refuses before anything is rendered, and does not leak a path in its reply', () => {
-  const reg = createRegistry({ method: 'direct' }), c = ctxOf()
+  const reg = createRegistry({ method: 'direct', secondCandidate: false }), c = ctxOf()
   assert.equal(reg.call('draw_view', {}, c).status, 'REFUSED')
   reg.call('draw_patch', { candidate_id: 'A', reset: true, sheet_def: { id: 'main', size: [900, 380] }, set: { blocks: spec1().sheets[0].blocks } }, c)
   reg.call('draw_apply', {}, c)

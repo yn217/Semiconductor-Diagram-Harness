@@ -81,3 +81,18 @@ test('errors are grouped by cause, worst first, with a level; systemic causes sa
   assert.equal(g.length, 2); assert.equal(g[0].count, 30); assert.equal(g[0].level, 'pins'); assert.match(g[0].systemic, /one level up/)
   assert.equal(g[1].level, 'blocks')
 })
+
+import { createRegistry } from '../harness/agent/tools.js'
+test('draw_apply reply: grouped causes, concept check, repeat warning, picture attached, big patches accepted', () => {
+  const reg = createRegistry({ method: 'direct' }), c = { circuitDir: XB, runDir: tmp(), executions: 0 }
+  reg.call('write_concept', { text: 'Concept: one ribbon per demux-mux pair.' }, c)
+  const blocks = [{ id: 'dm0', rect: [100, 40, 110, 440] }, { id: 'mx0', rect: [640, 120, 110, 250] }]
+  const pinlists = [{ id: 'a', block: 'dm0', side: 'R', ports: [{ to: 'mx0' }], pitch: 20, start: 30 }, { id: 'b', block: 'mx0', side: 'L', ports: [{ to: 'dm0' }], pitch: 20, start: 30 }]
+  assert.equal(reg.call('draw_patch', { candidate_id: 'A', reset: true, sheet_def: { id: 's', size: [900, 520] }, set: { blocks, pinlists, wires: nets8.map((net) => ({ net })) } }, c).status, 'OK') // 12 items in one call
+  const r1 = reg.call('draw_apply', {}, c)
+  assert.ok(r1.groups.length >= 1 && r1.groups[0].count >= r1.groups.at(-1).count && r1.groups[0].level)
+  assert.match(r1.concept_check, /ribbons\/bundles/)
+  assert.ok(c.pendingView && c.pendingView.candidate_id === 'A')
+  const r2 = reg.call('draw_apply', {}, c)
+  assert.match(r2.repeat, /did not improve/)
+})
