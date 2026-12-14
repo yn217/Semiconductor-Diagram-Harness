@@ -14,6 +14,34 @@ const module = circuit.modules.find((m) => m.id === 'NOC5')
 const svgEscape = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const directions = ['N','E','S','W','L']
 const drawnIds = directions.flatMap((p) => [`rx${p}`,`head${p}`,`out${p}`,`tx${p}`,`back${p}`,`credit${p}`]).concat('select')
+const endpoint = (instanceId, portId) => ({ instance_id: instanceId, port_id: portId })
+const pathBinding = (id) => {
+  if (id === 'select') return { source: endpoint('sa','select'), sink: endpoint('x','select'), start: {x:890,y:1110}, end: {x:890,y:1003} }
+  const p = id.at(-1)
+  const y = 245 + directions.indexOf(p) * 164
+  const bindings = {
+    [`rx${p}`]: { source: endpoint(null,`rx${p}`), sink: endpoint(`i${p}`, 'rx'), start:{x:184,y:y-29}, end:{x:222,y:y-29} },
+    [`back${p}`]: { source: endpoint(`i${p}`,'back'), sink: endpoint(null,`back${p}`), start:{x:222,y:y+39}, end:{x:184,y:y+39} },
+    [`head${p}`]: { source: endpoint(`i${p}`,'head'), sink: endpoint('x',`head${p}`), start:{x:492,y}, end:{x:680,y} },
+    [`out${p}`]: { source: endpoint('x',`out${p}`), sink: endpoint(`o${p}`,'out'), start:{x:1100,y}, end:{x:1280,y} },
+    [`tx${p}`]: { source: endpoint(`o${p}`,'tx'), sink: endpoint(null,`tx${p}`), start:{x:1550,y:y-29}, end:{x:1615,y:y-29} },
+    [`credit${p}`]: { source: endpoint(null,`credit${p}`), sink: endpoint(`o${p}`,'credit'), start:{x:1615,y:y+39}, end:{x:1550,y:y+39} },
+  }
+  return bindings[id]
+}
+const routeEnds = (d) => {
+  const tokens = d.match(/[MHV]|-?\d+(?:\.\d+)?/g)
+  let x, y
+  for (let i=0;i<tokens.length;) {
+    const cmd=tokens[i++]
+    if (cmd==='M') { x=Number(tokens[i++]); y=Number(tokens[i++]) }
+    else if (cmd==='H') x=Number(tokens[i++])
+    else if (cmd==='V') y=Number(tokens[i++])
+    else throw new Error(`unsupported route command ${cmd}`)
+  }
+  return {x,y}
+}
+const drawnPathBindings = []
 const portFor = (ep) => ep.instance_id == null
   ? module.ports.find((p) => p.id === ep.port_id)
   : module.instances.find((i) => i.id === ep.instance_id)?.ports.find((p) => p.id === ep.port_id)
@@ -34,7 +62,20 @@ for (const net of module.nets) {
 const body = []
 const t = (x, y, value, cls = 'body', anchor = 'start') => body.push(`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${svgEscape(value)}</text>`)
 const rect = (x, y, w, h, cls, rx = 10) => body.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${cls}"/>`)
-const line = (d, cls, id, lx, ly) => { body.push(`<path d="${d}" class="${cls}"/>`); t(lx, ly, id, 'net') }
+const line = (d, cls, id, lx, ly) => {
+  const net = module.nets.find((n) => n.id === id)
+  const binding = pathBinding(id)
+  if (!net || !binding || net.sinks.length !== 1) throw new Error(`${id}: missing single-sink source mapping`)
+  const same = (a,b) => a.instance_id === b.instance_id && a.port_id === b.port_id
+  if (!same(net.source,binding.source) || !same(net.sinks[0],binding.sink)) throw new Error(`${id}: declared endpoints differ from Circuit IR`)
+  const ends = routeEnds(d)
+  if (ends.x !== binding.end.x || ends.y !== binding.end.y) throw new Error(`${id}: SVG route endpoint does not meet mapped sink anchor`)
+  const first = d.match(/^M\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/)
+  if (!first || Number(first[1]) !== binding.start.x || Number(first[2]) !== binding.start.y) throw new Error(`${id}: SVG route start does not meet mapped source anchor`)
+  body.push(`<path d="${d}" class="${cls}" data-net-id="${id}" data-source-instance="${binding.source.instance_id ?? ''}" data-source-port="${binding.source.port_id}" data-sink-instance="${binding.sink.instance_id ?? ''}" data-sink-port="${binding.sink.port_id}"/>`)
+  drawnPathBindings.push({net_id:id,source:binding.source,sink:binding.sink,start:binding.start,end:ends})
+  t(lx, ly, id, 'net')
+}
 const centerY = (p) => 245 + directions.indexOf(p) * 164
 
 body.push('<rect width="1800" height="1260" fill="#fff"/>')
@@ -136,6 +177,7 @@ const netMap = {
   checked_endpoint_references:endpoints,
   drawn_net_ids:drawnIds,
   omitted_net_ids:omitted,
+  drawn_path_bindings:drawnPathBindings,
   nets:module.nets.map((n)=>({net_id:n.id,kind:n.kind,payload_width_bits:n.payload_width_bits??null,physical_width_bits:n.physical_width_bits??n.width_bits??null,source:n.source,sinks:n.sinks})),
 }
 fs.writeFileSync(path.join(out,'noc5-architecture-target.net-map.json'),JSON.stringify(netMap,null,2)+'\n')
