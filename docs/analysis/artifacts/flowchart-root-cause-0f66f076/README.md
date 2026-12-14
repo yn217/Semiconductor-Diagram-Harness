@@ -7,5 +7,6 @@ These files are evidence for `docs/analysis/flowchart-root-cause.md`.
 - `B-direct-manifest.json`: model call log and weekly-quota block; no image was produced.
 - `C-plan-1.json`, `C-plan-2.json`: saved candidate plans submitted to current `plan-apply`.
 - `C-plan-*-result.json` and `C-plan-*-diagnostic.svg`: exact rejection reasons. They are failed candidates, not diagrams.
+- `E-planapi-autoplace.*`: a targeted probe omitting a control-only grouped member (`va`) from an otherwise saved placement; plan auto-placement runs, but final group-frame validation rejects the result.
 
 Input commit: `0f66f0763101ee199330cd49f62bf0daeebfc707`. Source `circuit.json` and generated A `circuit.json` are semantically equal after JSON parsing; their serialized-byte hashes differ because generation normalizes serialization. `plan-apply` hashes the source file bytes directly.

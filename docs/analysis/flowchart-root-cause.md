@@ -15,13 +15,16 @@
 
 | ID | 入力と方法 | 結果 | 判定 |
 |---|---|---|---|
-| A | `node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/A-current-noc5-v2-r2 --auto` | PNG/SVG/Layoutを生成。Circuit IR SHA-256 `C10A0D479978F83AB2C7BA59B143A5DC6EC7808A393DD36A4B107FF2BBE3166A`。PNG `11A777188F441F12587A7BF12924EDB5C8F18F8D429D12D493F24CBD7FA5CF4A`。検査206件: PASS 43、MUST fail 0、SHOULD fail 2、未実装75、入力不足30、手動30、部分1。総合 `BLOCKED`。 | 画像は読めるが不合格。Allocator / per-port state registersが主データ構造から離れた大きな縦列になり、制御依存の説明が長いフッターへ集約される。配置・情報密度は設計図として不足。 |
+| A | `node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/A-current-noc5-v2-r2 --auto` | PNG/SVG/Layoutを生成。Circuit IR SHA-256 `C10A0D479978F83AB2C7BA59B143A5DC6EC7808A393DD36A4B107FF2BBE3166A`。PNG `11A777188F441F12587A7BF12924EDB5C8F18F8D429D12D493F24CBD7FA5CF4A`。幾何指標: 総配線長2548、交差0、折点0、評価面積790560、縦横比1.205、peak density 1.08、充填率0.22。検査206件: PASS 43、MUST fail 0、SHOULD fail 2、未実装75、入力不足30、手動30、部分1。総合 `BLOCKED`。 | 機械指標では配線長・交差・折点が良く見えるが、画像は不合格。Allocator / per-port state registersが主データ構造から離れた縦列になり、制御依存の説明が長いフッターへ集約される。面積790560に対し充填率0.22で空白も大きい。幾何スコアだけでは意味的な読みやすさを承認できない実例。 |
 | B | 同じIRに`--method direct`を指定。モデル呼び出し上限8、実行上限5分。 | 2回連続CLI失敗後`BLOCKED`。実際のエラーはアカウントのweekly limit（2026-12-20 05:00 JST reset表示）。出力画像なし。 | 未実施。予算制限を回避する再試行はしていない。 |
 | C | 過去のAI Layout Plan `001-cand-1.json` / `002-cand-2.json` を最新入力へ `plan-apply`。 | 両方REJECTED。1案はIRに存在しない25個の境界instance IDを参照。もう1案は`g_xbar`と`coord`/`va`/`sa`、およびgroup同士が交差。画像はDiagnosticのみ。 | 実行可能候補なし。AIの構想がExecutorの有効なLayout Planになっていない証拠。AI構想＋Executorの描画品質比較は未成立。 |
 | D1 | Aと同じ入力・`--view detail` | SVG、PNG、LayoutがAとバイト一致。 | View比較になっていない。`detail`は既定View。 |
 | D2 | 同入力・`--view interface` | `view.json`はinterfaceだが、bundles 0、instance map 0、hidden nets 0。SVG/PNG/LayoutはAとバイト一致。 | この入力で表示構造に差が出なかった。候補Netがないことは確認したが、View/階層変更の有効性を示す実験ではない。 |
-| E | 現行コードとNOC5 Circuit IRを照合 | 24 instances、122 nets（`data` 20、`control` 102）。`visible()`は`data/address/bundle`のみtrue。`placer.js`の`edgesOf()`も同じ関数で絞り、その辺だけをlayered placement、共有・feedback判定に渡す。 | **原因をコードで確認。** 制御線を描かないViewは、制御関係を配置に使う完全な意味グラフから分離されていない。配置器には102のcontrol netsが辺として渡らない。 |
+| E1 | 現行コードとNOC5 Circuit IRを照合 | 24 instances、122 nets（`data` 20、`control` 102）。`visible()`は`data/address/bundle`のみtrue。`placer.js`の`edgesOf()`も同じ関数で絞り、その辺だけをlayered placement、共有・feedback判定に渡す。 | **原因をコードで確認。** 通常の`--auto`配置辺に102 control netsは渡らない。 |
+| E2 | Aの保存Layoutから`va`（control-only）だけを省いたLayout Planを作り、現行`plan-apply`へ入力 | `va`は制御Net上の配置済み相手に近接自動配置されるが、最終検査で`g_alloc`が`iuN/E/S/W/L`と境界rx、および`g_in`のGroup枠に重なるとしてREJECTED。 | Plan APIの自動近接配置は仕様化されているが、group memberを近傍配置した際のGroup frame再配置/競合解決を完了できない。成功画像なし。再現Plan/結果/diagnosticは保存済み。 |
 | F | 独立レビューで修正したIRを同じ作図方式に適用 | このターンではRTL/一次資料と照合済みのGolden IRを作れず、実施なし。 | 未実施。 |
+
+`node --test tests/planapi.test.js`: 15/15 PASS（219.66 s）。既存テストは非grouped AFIFO control-only instanceの近傍配置を確認する。E2のgrouped NoC5 `va` caseは対象外で、現行APIがREJECTEDするnegative evidenceを新たに保存した。全回帰suiteは実行していない。
 
 Aの再現画像: [NoC5 v2-r2 current baseline](artifacts/flowchart-root-cause-0f66f076/noc5-v2-r2-current.png)。A/Dの同じPNG hashは、同一画像を示す。検査件数と主要artifact hashは[検証要約](artifacts/flowchart-root-cause-0f66f076/A-validation-summary.json)に保存した。Cの候補と拒否理由、Bの実行ログは同じ artifacts ディレクトリ内にある。
 
@@ -39,9 +42,11 @@ Aの再現画像: [NoC5 v2-r2 current baseline](artifacts/flowchart-root-cause-0
 
 ### 3. View IRと配置計画
 
-**確認済み原因:** `harness/model.js`の`visible()`は描画対象を選ぶ一方、`harness/placer.js`の`edgesOf()`が同関数で辺を選別している。現在の`structuredPlan()`はその辺集合から連結、階層rank、macro group内配置を計算する。これは「配線を隠すが依存関係は配置に残す」責務分離ではない。NoC5のcontrol 102本が配置辺として除外される。
+**確認済みアーキテクチャ:** `docs/32-view-planning.md`は配置・配線・描画engineの入力をView IRのみと定義する。`harness/model.js`の`visible()`はdata/address/bundleだけを描画対象とし、`harness/placer.js`の`edgesOf()`と`harness/structure.js`も同じpredicateで辺を作る。NoC5 r2のcontrol 102本は通常`--auto`のrank、feedback、connected、macro-group内配置へ入らない。これは偶発的なif漏れではなく、現在のView/Engine境界による設計上の制約である。
 
-これにより、データ辺が乏しい制御インスタンスは、同じ機能groupに明示的に結び付けられない限り、データ配置上孤立しやすい。画像のallocatorと制御register列の離隔はこの経路と整合する。ただし個別instanceの座標変化を、今回control辺を含む対照配置で測っていないため、**control辺除外が当該座標を直接生んだとの因果効果は有力仮説**に留める。
+**仕様と経路の差:** `docs/35-ai-layout-plan.md`は、Layout Planで位置指定を省略した制御Net専用instanceを、control netを共有する配置済みinstanceの隣へ置き、`auto_placed.near`を記録するよう定める。`harness/planapi.js`は全top-level Netからpartnerを探してこの近接配置を行う。一方、標準`--auto`の`structuredPlan()`は制御onlyの未group instanceをheader rowへ、group memberをvisible-edgeだけによるmacro内配置へ送る。つまり制御依存の近接配置はAI Layout Plan経路にはあるが、標準自動配置経路には揃っていない。
+
+データ辺が乏しい制御資源の扱いをViewから配置まで切り離せていないこと、加えてauto/planの異なる配置契約が孤立した資源配置につながる主要因として確認できた。画像のallocatorと制御register列の離隔はこの経路と整合する。ただしcontrol依存をauto配置へ導入した対照画像はなく、各座標への因果効果は未実験である。
 
 配置器はlayered/topological rankとbarycenter順序を使う。この設計は直列パイプラインを表す回路では妥当な場合もあるが、意味的な共有・方角・資源中心性より可視データ依存を優先しやすい。今回の画像の主データパスが左から右の工程列に見える一因としてコード上の仕組みは存在する。ただし別配置とのmatched comparisonがないため、単独の根本原因とは確定しない。
 
@@ -55,7 +60,7 @@ Aは206検査のうち必須失敗ゼロでも、未実装75、入力不足30、
 
 ## 原因切り分けの総括
 
-1. **直接確認できた設計上の根本欠陥:** 表示用`visible()`が、描画だけでなく配置グラフ構築にも流用され、非表示の制御辺が配置制約から消える。
+1. **直接確認できた設計上の根本原因:** View IRだけを全下流工程へ渡す境界により、標準図で非表示の制御辺が通常の配置/構造グラフからも消える。仕様も配置engineがView IRだけを入力にするよう定めている。
 2. **直接確認できた図面上の課題:** control-only関係を大量の説明文として図の末尾に羅列する。
 3. **実装経路として確認できたリスク:** layered layoutが依存方向をrankへ変換し、可視データ経路を横方向の列へ並べやすい。NoC5には共有資源や反復Portの構造表現が必要だが、現行認識だけではcredit/arbiter役割が不足。
 4. **未確定:** Circuit IRのresource粒度/意味の誤りが、図のflow-like外観の主要因であるか。IRからRTLへのsource traceと、同一IRの独立作図比較がまだない。
@@ -67,6 +72,8 @@ Aは206検査のうち必須失敗ゼロでも、未実装75、入力不足30、
 3. `layout-plan`検査を改善する。受理前に全instance coverage、ID、group hierarchy/overlap、port legalityを検証し、AIに有効ID集合を渡す。C候補の二つの失敗を回帰fixtureにする。
 4. control線を非表示にする場合、長文接続表をデフォルトで図面へ焼き込まない。必要なときだけ対応表/別viewとして出す。機能資源は通常図に残し、近接配置は完全な依存グラフから計画する。
 5. 対照実験は同一commit・Circuit IR・View・表示instance/net・抽象度で行う。AI枠制限が解除された後にのみB/Cを最大3案で再試行する。A/Cで同一表示条件を作れなければ比較結果をPASSにしない。
+6. `--auto`と`plan-apply`の制御only resource placementを同じ構造依存契約に揃える。NoC5のAllocatorとSA→ST register関係で近接配置を実測し、表示されるdata routesのhashと接続同一性を確認する。
+7. `plan-apply`の省略control-only member配置について、同じfunctional groupの残りmemberとnear partnerに対するGroup frame計算を修正する。`va`省略のREJECTED fixtureを回帰条件に含める。
 
 ## 残る比較と完了条件
 
@@ -95,4 +102,5 @@ node harness/cli.js plan-apply examples/noc5-v2-r2 samples/agent-runs/noc5-v2-r2
 node harness/cli.js plan-apply examples/noc5-v2-r2 samples/agent-runs/noc5-v2-r2-run2/plans/002-cand-2.json samples/goal-flowchart/C-plan-2
 node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/D-detail-noc5-v2-r2 --auto --view detail
 node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/D-interface-noc5-v2-r2 --auto --view interface
+node harness/cli.js plan-apply examples/noc5-v2-r2 docs/analysis/artifacts/flowchart-root-cause-0f66f076/E-planapi-autoplace.json samples/goal-flowchart/E-planapi-autoplace
 ```
