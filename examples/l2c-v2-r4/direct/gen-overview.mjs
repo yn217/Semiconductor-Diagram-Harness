@@ -11,12 +11,12 @@ import { fileURLToPath } from 'node:url'
 const dir = fileURLToPath(new URL('.', import.meta.url))
 const ir = loadIR(dir + '../circuit.json', 'L2C2')
 const IRN = {}; for (const n of ir.nets) IRN[n.id] = n
-const W = 1606, H = 900
+const YS = 20, W = 1320, H = 920
 const S = new Scene(W, H)
 const COL = { rq: '#1f5fa8', rsp: '#2a8a4a', rd: '#8e44ad', wb: '#c0392b', fl: '#0e8a8a', ak: '#d17b00', fe: '#4a5260' }
 const DK = { rq: '#123f78', rsp: '#17592e', rd: '#5b2a73', wb: '#8a2218', fl: '#09605f', ak: '#7d4a00', fe: '#2b2f36' }
-const P = 200, PXC = c => 420 + P * c, ROW0 = 326, RP = 92, CH = 48, ym = k => ROW0 + RP * k + CH / 2
-const BB = 272, RT = 300, RB = ym(3) + 40, MT = RB + 28
+const P = 200, PXC = c => 128 + P * c, BXL = c => PXC(c) - 8, BWD = 190, ROW0 = 326 + YS + 4, RP = 92, CH = 48, ym = k => ROW0 + RP * k + CH / 2
+const BB = 272 + YS + 4, RT = 300 + YS + 4, BTOP = 82 + YS, RB = ym(3) + 40, MT = RB + 28
 const out = []
 const f = n => Number(n.toFixed(1))
 const pt = p => p.slice(0, 2).map(f).join(',')
@@ -44,52 +44,52 @@ function rb(id, sym, x, y, w, h, lines, ty) {
   lines.forEach((t, i) => S.text(x + w / 2, c + 17 * i, t, { size: i ? 13 : 15, weight: i ? 'normal' : 'bold', fill: i ? '#333' : '#111' }))
 }
 // requester front chains (k = 0, 1) and response chains
-const CY = [84, 194]
+const CY = [84 + YS, 194 + YS], FQX = 250, FXR = BXL(3) + BWD + 64, PADR = 1210
 for (let r = 0; r < 2; r++) {
   const y0 = CY[r]
   inst('pad_rq' + r, 'top', 'box', 14, y0, 110, 70, ['req' + r + ' port', `req${r}, req${r}_v`, `req${r}_rdy`], { did: 'top', size: 14, fill: '#fff' })
-  inst('rq' + r, 'fifo', 'fifo', 190, y0, 160, 70, ['Req FIFO ' + r, '4 x 200 bit'], { fill: '#eef3fa' })
+  inst('rq' + r, 'fifo', 'fifo', FQX, y0, 160, 70, ['Req FIFO ' + r, '4 x 200 bit'], { fill: '#eef3fa' })
   S.inst('rdy' + r, 'compute', 'inv', 130, y0 + 80, 50, 24, [], { flip: true })
-  inst('rs' + r, 'fifo', 'fifo', 868, y0, 160, 70, ['Rsp FIFO ' + r, '4 x 144 bit'], { fill: '#eef3fa' })
-  S.inst('rsv' + r, 'compute', 'inv', 1058, y0 + 80, 50, 24, [])
-  inst('pad_rs' + r, 'top', 'box', 1168, y0, 110, 70, ['rsp' + r + ' port', `rsp${r}, rsp${r}_v`, `rsp${r}_rdy`], { did: 'top', size: 14, fill: '#fff' })
+  inst('rs' + r, 'fifo', 'fifo', FXR, y0, 140, 70, ['Rsp FIFO ' + r, '4 x 144 bit'], { fill: '#eef3fa' })
+  S.inst('rsv' + r, 'compute', 'inv', FXR + 158, y0 + 80, 50, 24, [])
+  inst('pad_rs' + r, 'top', 'box', PADR, y0, 100, 70, ['rsp' + r + ' port', `rsp${r}, rsp${r}_v`, `rsp${r}_rdy`], { did: 'top', size: 14, fill: '#fff' })
 }
-rb('issue', 'demux', PXC(0) - 14, 82, 188, BB - 82, ['Bank dispatch', '2 to 4, round robin', 'bank = PA[7:6]'])
-rb('reply', 'arbiter', PXC(1) - 14, 82, 188, BB - 82, ['Response arbiter', '4 to 2, round robin', 'RR pointer'])
-const mem = (id, c, h, sym, t1, t2) => rb(id, sym, PXC(c) - 14, MT, 188, h, [t1, t2], 40)
+rb('issue', 'demux', BXL(2), BTOP, BWD, BB - BTOP, ['Bank dispatch', '2 to 4, round robin', 'bank = PA[7:6]'])
+rb('reply', 'arbiter', BXL(3), BTOP, BWD, BB - BTOP, ['Response arbiter', '4 to 2, round robin', 'RR pointer'])
+const mem = (id, c, h, sym, t1, t2) => rb(id, sym, BXL(c), MT, BWD, h, [t1, t2], 40)
 const MH = 70
-mem('mrd', 2, MH, 'arbiter', 'Mem read arbiter', '4 to 1, round robin'); mem('mwr', 3, MH, 'arbiter', 'Mem write arbiter', '4 to 1, round robin')
+mem('mrd', 0, MH, 'arbiter', 'Mem read arbiter', '4 to 1, round robin'); mem('mwr', 1, MH, 'arbiter', 'Mem write arbiter', '4 to 1, round robin')
 mem('fdemux', 4, MH, 'demux', 'Fill demux', '1 to 4, by bank bits'); mem('akdemux', 5, MH, 'demux', 'Ack demux', '1 to 4, by bank bits')
 const MB = MT + MH   // bottom edge of memory blocks
 const PADY = MB + 44
 // bank rows
 for (let k = 0; k < 4; k++) {
-  S.under.push(`<rect x="14" y="${ym(k) - 30}" width="${W - 28}" height="60" rx="8" fill="#f1f5fa" stroke="#d3dbe6" stroke-width="1"/>`)
+  S.under.push(`<rect class="row-frame" x="14" y="${ym(k) - 30}" width="${W - 28}" height="60" rx="8" fill="#f1f5fa" stroke="#d3dbe6" stroke-width="1"/>`)
   S.text(24, ym(k) - 2, 'Bank ' + k, { size: 16, weight: 'bold', anchor: 'start', fill: '#111' }); S.text(24, ym(k) + 15, `PA[7:6] = ${k}`, { size: 12, anchor: 'start', fill: '#333' })
 }
-for (let r = 0; r < 2; r++) { const y0 = CY[r], xi = PXC(0) - 14, xr = PXC(1) - 14 + 188
-  S.text(xi + 6, y0 + 30, `in${r}, e${r}`, { size: 12, anchor: 'start', fill: '#222' }); S.text(xi + 6, y0 + 60, `pop${r}`, { size: 12, anchor: 'start', fill: '#222' })
-  S.text(xr - 6, y0 + 30, `out${r}, push${r}`, { size: 12, anchor: 'end', fill: '#222' }); S.text(xr - 6, y0 + 60, `f${r}`, { size: 12, anchor: 'end', fill: '#222' }) }
+for (let r = 0; r < 2; r++) { const y0 = CY[r], xi = BXL(2), xr = BXL(3) + BWD
+  S.text(xi + 6, y0 + 30, `in${r}, e${r}`, { size: 12, anchor: 'start', fill: '#222' }); S.text(xi + 6, y0 + 56, `pop${r}`, { size: 12, anchor: 'start', fill: '#222' })
+  S.text(xr - 6, y0 + 30, `out${r}, push${r}`, { size: 12, anchor: 'end', fill: '#222' }); S.text(xr - 6, y0 + 56, `f${r}`, { size: 12, anchor: 'end', fill: '#222' }) }
 // ------------------------------------------------------------------ indexed interface buses
 // [bank port, net suffix, block port prefix, label]
 const IFS = [
-  { id: 'rq', c: 0, blk: 'issue', top: true, payDir: 'b2a', cell: ['Request', 'req, full'], pay: [['req', 'req', 'req']], comp: [['full', 'full', 'busy']], bl: ['req[0..3]', 'busy[0..3]'] },
-  { id: 'rsp', c: 1, blk: 'reply', top: true, payDir: 'a2b', cell: ['Response', 'rsp, rspe, gnt'], pay: [['rsp', 'rsp', 'rsp'], ['rspe', 'rse', 'e']], comp: [['rsp_gnt', 'rsg', 'g']], bl: ['rsp,e[0..3]', 'g[0..3]'] },
-  { id: 'rd', c: 2, blk: 'mrd', top: false, payDir: 'a2b', cell: ['Read cmd', 'mrq, mrqe, gnt'], pay: [['mrq', 'mrq', 'i'], ['mrqe', 'mre', 'e']], comp: [['rd_gnt', 'rdg', 'g']], bl: ['i,e[0..3]', 'g[0..3]'] },
-  { id: 'wb', c: 3, blk: 'mwr', top: false, payDir: 'a2b', cell: ['Write-back', 'mwb, mwbv, gnt'], pay: [['mwb', 'mwb', 'i'], ['mwbv', 'mwv', 'v']], comp: [['wb_gnt', 'wbg', 'g']], bl: ['i,v[0..3]', 'g[0..3]'] },
+  { id: 'rq', c: 2, blk: 'issue', top: true, payDir: 'b2a', cell: ['Request', 'req, full'], pay: [['req', 'req', 'req']], comp: [['full', 'full', 'busy']], bl: ['req[0..3]', 'busy[0..3]'] },
+  { id: 'rsp', c: 3, blk: 'reply', top: true, payDir: 'a2b', cell: ['Response', 'rsp, rspe, gnt'], pay: [['rsp', 'rsp', 'rsp'], ['rspe', 'rse', 'e']], comp: [['rsp_gnt', 'rsg', 'g']], bl: ['rsp,e[0..3]', 'g[0..3]'] },
+  { id: 'rd', c: 0, blk: 'mrd', top: false, payDir: 'a2b', cell: ['Read cmd', 'mrq, mrqe, gnt'], pay: [['mrq', 'mrq', 'i'], ['mrqe', 'mre', 'e']], comp: [['rd_gnt', 'rdg', 'g']], bl: ['i,e[0..3]', 'g[0..3]'] },
+  { id: 'wb', c: 1, blk: 'mwr', top: false, payDir: 'a2b', cell: ['Write-back', 'mwb, mwbv, gnt'], pay: [['mwb', 'mwb', 'i'], ['mwbv', 'mwv', 'v']], comp: [['wb_gnt', 'wbg', 'g']], bl: ['i,v[0..3]', 'g[0..3]'] },
   { id: 'fl', c: 4, blk: 'fdemux', top: false, payDir: 'b2a', cell: ['Fill', 'fill, fillv, fqfull'], pay: [['fill', 'fill', 'o'], ['fillv', 'fv', 'fv']], comp: [['fqfull', 'fqf', 'f']], bl: ['o,fv[0..3]', 'f[0..3]'] },
   { id: 'ak', c: 5, blk: 'akdemux', top: false, payDir: 'b2a', cell: ['Ack', 'ack'], pay: [['ack', 'ack', 'o']], comp: [], bl: ['o[0..3]', ''] },
 ]
-const PD = 24, CD0 = 104, CDP = 22, CB = 170, CX = 30, CWD = 114   // payload drop pitch; companion drops start/pitch; companion bar x; cell x / width
+const PD = 20, CD0 = 100, CDP = 20, CB = 160, CX = 30, CWD = 104   // payload drop pitch; companion drops start/pitch; companion bar x; cell x / width
 for (const I of IFS) {
   const px = PXC(I.c), col = COL[I.id], dk = DK[I.id]
-  for (let k = 0; k < 4; k++) inst(`b${k}c${I.c}`, 'module', 'box', px + CX, ym(k) - CH / 2, CWD, CH, I.cell, { did: 'b' + k, fill: '#eaf1fb', size: 13, lh: 15 })
+  for (let k = 0; k < 4; k++) inst(`b${k}c${I.c}`, 'module', 'box', px + CX, ym(k) - CH / 2, CWD, CH, I.cell, { did: 'b' + k, fill: '#eaf1fb', size: 13, size2: 12, lh: 15 })
   const roles = [['payload', I.pay, I.payDir]]
   if (I.comp.length) roles.push(['companion', I.comp, I.payDir === 'a2b' ? 'b2a' : 'a2b'])
   let g = `<g class="xbus" data-xbus="${I.id}" data-end-a="b{k}" data-end-b="${I.blk}" data-index-from="0" data-index-to="3">`
   for (const [role, ms, dr] of roles) {
     const pay = role === 'payload'
-    const trSt = pay ? { sw: 6.5, as: 11, dash: '' } : lineSt(ms, role, 't_b0'), stSt = pay ? { sw: 2.4, as: 8, dash: '' } : lineSt(ms, role, 't_b0')
+    const trSt = pay ? { sw: 6.5, as: 15, dash: '' } : lineSt(ms, role, 't_b0'), stSt = pay ? { sw: 2.4, as: 8, dash: '' } : lineSt(ms, role, 't_b0')
     const bx = pay ? px : px + CB
     const dropX = k => pay ? px + PD * k : px + CD0 + CDP * k
     const cellPinX = pay ? px + CX : px + CX + CWD
@@ -107,7 +107,7 @@ for (const I of IFS) {
     for (let k = 0; k < 4; k++) {
       const yy = ym(k), pinA = [cellPinX, yy], joinA = [bx, yy]
       const stubA = dr === 'a2b' ? [pinA, joinA] : [joinA, pinA]
-      lg += `<g class="tap" data-end="a" data-index="${k}" data-pins="${ms.map(m => `b${k}.${m[0]}`).join(',')}" data-pin="${pt(pinA)}">${polyl('stub', stubA, stSt, col)}${arrow(stubA[1], stubA[0], stSt.as, col)}${txt('tap-label', pay ? px + 3 : px + CX + CWD + 2, yy - 5, `[${k}]`, dk)}</g>`
+      lg += `<g class="tap" data-end="a" data-index="${k}" data-pins="${ms.map(m => `b${k}.${m[0]}`).join(',')}" data-pin="${pt(pinA)}">${polyl('stub', stubA, stSt, col)}${arrow(stubA[1], stubA[0], stSt.as, col)}${txt('tap-label', pay ? px + 3 : px + CX + CWD + 5, yy - 5, `[${k}]`, dk)}</g>`
       ms.forEach(m => port(`b${k}.${m[0]}`, pinA, pay ? 'L' : 'R', dr === 'a2b' ? 'out' : 'in'))
       const pinB = [dropX(k), by], joinB = [dropX(k), yb]
       const stubB = dr === 'a2b' ? [joinB, pinB] : [pinB, joinB]
@@ -115,7 +115,7 @@ for (const I of IFS) {
       ms.forEach(m => port(`${I.blk}.${m[2]}${k}`, pinB, I.top ? 'B' : 'T', dr === 'a2b' ? 'in' : 'out'))
     }
     // bundle labels beside the bar (in the row gap), slash mark on the bar: four dedicated nets
-    const gk = pay ? 1 : 0, gy = ym(gk) + 40
+    const gk = pay ? 1 : 0, gy = ym(gk) + 47
     lg += `<line class="deco" x1="${bx - 5}" y1="${f(gy - 8)}" x2="${bx + 5}" y2="${f(gy - 18)}" stroke="${dk}" stroke-width="1.8"/>`
     ms.forEach((m, i) => { const l = `${m[0]} 4 x ${wd('t_b0' + m[1])}`; lg += txt('xlabel', pay ? bx + 10 : bx - 8, gy + 14 * i - 4, l, dk, pay ? 'start' : 'end', `data-member="${m[0]}" font-weight="bold"`) })
     lg += '</g>'
@@ -124,7 +124,7 @@ for (const I of IFS) {
   g += '</g>'
   out.push(g)
   const bx0 = PXC(I.c)
-  if (I.top) { S.text(bx0 + 6, BB - 8, I.bl[0], { size: 12, anchor: 'start', fill: '#222' }); if (I.bl[1]) S.text(bx0 + 137, BB - 8, I.bl[1], { size: 12, fill: '#222' }) }
+  if (I.top) { S.text(bx0 + 6, BB - 6, I.bl[0], { size: 12, anchor: 'start', fill: '#222' }); if (I.bl[1]) S.text(bx0 + 137, BB - 6, I.bl[1], { size: 12, fill: '#222' }) }
   else { S.text(bx0 + 36, MT + 15, I.bl[0], { size: 12, fill: '#222' }); if (I.bl[1]) S.text(bx0 + 137, MT + 15, I.bl[1], { size: 12, fill: '#222' }) }
 }
 // ------------------------------------------------------------------ plain links (front chains and external ports)
@@ -149,12 +149,12 @@ const FC = COL.fe
 for (let r = 0; r < 2; r++) {
   const y0 = CY[r], yp = y0 + 26, yc = y0 + 56, R = String(r)
   // port -> FIFO
-  L2({ name: 'in' + r, A: 'top', B: 'rq' + r, dr: 'a2b', col: FC, members: [[`req`, `t_req${r}`, `top.req${r}`, `rq${r}.in`], [`req_v`, `t_reqv${r}`, `top.req${r}_v`, `rq${r}.push`]], pinsA: [`top.req${r}`, `top.req${r}_v`], pinsB: [`rq${r}.in`, `rq${r}.push`], ptA: [124, yp], ptB: [190, yp, 'L'], labels: [['req', 157, yp - 8, 'req 200'], ['req_v', 157, yp + 15, 'req_v 1']] })
+  L2({ name: 'in' + r, A: 'top', B: 'rq' + r, dr: 'a2b', col: FC, members: [[`req`, `t_req${r}`, `top.req${r}`, `rq${r}.in`], [`req_v`, `t_reqv${r}`, `top.req${r}_v`, `rq${r}.push`]], pinsA: [`top.req${r}`, `top.req${r}_v`], pinsB: [`rq${r}.in`, `rq${r}.push`], ptA: [124, yp], ptB: [FQX, yp, 'L'], labels: [['req', (124 + FQX) / 2, yp - 8, 'req 200'], ['req_v', (124 + FQX) / 2, yp + 15, 'req_v 1']] })
   // FIFO full -> NOT -> req_rdy
-  L2({ name: 'full' + r, A: 'rq' + r, B: 'rdy' + r, dr: 'a2b', col: FC, members: [['full', `t_full${r}`, `rq${r}.full`, `rdy${r}.a`]], pinsA: [`rq${r}.full`], pinsB: [`rdy${r}.a`], ptA: [270, y0 + 70, 'B'], ptB: [180, y0 + 92, 'R'], trunk: [[270, y0 + 70], [270, y0 + 92], [180, y0 + 92]], labels: [['full', 232, y0 + 87, 'full 1', 'start']].map(l => [l[0], 276, y0 + 87, l[3], 'start']) })
+  L2({ name: 'full' + r, A: 'rq' + r, B: 'rdy' + r, dr: 'a2b', col: FC, members: [['full', `t_full${r}`, `rq${r}.full`, `rdy${r}.a`]], pinsA: [`rq${r}.full`], pinsB: [`rdy${r}.a`], ptA: [FQX + 80, y0 + 70, 'B'], ptB: [180, y0 + 92, 'R'], trunk: [[FQX + 80, y0 + 70], [FQX + 80, y0 + 92], [180, y0 + 92]], labels: [['full', FQX + 86, y0 + 87, 'full 1', 'start']] })
   L2({ name: 'rdy' + r, A: 'rdy' + r, B: 'top', dr: 'a2b', col: FC, members: [['y', `t_rdy${r}`, `rdy${r}.y`, `top.req${r}_rdy`]], pinsA: [`rdy${r}.y`], pinsB: [`top.req${r}_rdy`], ptA: [130, y0 + 92, 'L'], ptB: [69, y0 + 70, 'B'], trunk: [[130, y0 + 92], [69, y0 + 92], [69, y0 + 70]], labels: [['y', 75, y0 + 88, 'rdy 1', 'start']] })
   // FIFO -> dispatch (payload) and pop (companion)
-  const xi = PXC(0) - 14
+  const xi = BXL(2)
   out.push(`<g class="xbus" data-xbus="q${r}" data-end-a="rq${r}" data-end-b="issue">`)
   out.pop()
   const q = { name: 'q' + r, A: 'rq' + r, B: 'issue' }
@@ -164,20 +164,20 @@ for (let r = 0; r < 2; r++) {
   // reply -> rs FIFO (payload push) and full (companion)
   rLink(r, y0)
   // rs FIFO -> port
-  L2({ name: 'rsp' + r, A: 'rs' + r, B: 'top', dr: 'a2b', col: FC, members: [['rsp', `t_rsp${r}`, `rs${r}.out`, `top.rsp${r}`]], pinsA: [`rs${r}.out`], pinsB: [`top.rsp${r}`], ptA: [1028, yp, 'R'], ptB: [1168, yp, 'L'], labels: [['rsp', 1098, yp - 8, 'rsp 144']] })
-  L2({ name: 'rrdy' + r, A: 'rs' + r, B: 'top', role: 'payload', dr: 'b2a', col: FC, wide: false, members: [['rsp_rdy', `t_rrdy${r}`, `top.rsp${r}_rdy`, `rs${r}.pop`]], pinsA: [`rs${r}.pop`], pinsB: [`top.rsp${r}_rdy`], ptA: [1028, yc, 'R'], ptB: [1168, yc, 'L'], labels: [['rsp_rdy', 1098, yc + 16, 'rsp_rdy 1']] })
-  L2({ name: 'empty' + r, A: 'rs' + r, B: 'rsv' + r, dr: 'a2b', col: FC, members: [['empty', `t_rse${r}`, `rs${r}.empty`, `rsv${r}.a`]], pinsA: [`rs${r}.empty`], pinsB: [`rsv${r}.a`], ptA: [948, y0 + 70, 'B'], ptB: [1058, y0 + 92, 'L'], trunk: [[948, y0 + 70], [948, y0 + 92], [1058, y0 + 92]], labels: [['empty', 954, y0 + 87, 'empty 1', 'start']].map(l => [l[0], 980, y0 + 88 + 17, l[3], 'start']) })
-  L2({ name: 'rspv' + r, A: 'rsv' + r, B: 'top', dr: 'a2b', col: FC, members: [['y', `t_rspv${r}`, `rsv${r}.y`, `top.rsp${r}_v`]], pinsA: [`rsv${r}.y`], pinsB: [`top.rsp${r}_v`], ptA: [1108, y0 + 92, 'R'], ptB: [1223, y0 + 70, 'B'], trunk: [[1108, y0 + 92], [1223, y0 + 92], [1223, y0 + 70]], labels: [['y', 1130, y0 + 88 + 17, 'rsp_v 1', 'start']] })
+  L2({ name: 'rsp' + r, A: 'rs' + r, B: 'top', dr: 'a2b', col: FC, members: [['rsp', `t_rsp${r}`, `rs${r}.out`, `top.rsp${r}`]], pinsA: [`rs${r}.out`], pinsB: [`top.rsp${r}`], ptA: [FXR + 140, yp, 'R'], ptB: [PADR, yp, 'L'], labels: [['rsp', (FXR + 140 + PADR) / 2, yp - 8, 'rsp 144']] })
+  L2({ name: 'rrdy' + r, A: 'rs' + r, B: 'top', role: 'payload', dr: 'b2a', col: FC, wide: false, members: [['rsp_rdy', `t_rrdy${r}`, `top.rsp${r}_rdy`, `rs${r}.pop`]], pinsA: [`rs${r}.pop`], pinsB: [`top.rsp${r}_rdy`], ptA: [FXR + 140, yc, 'R'], ptB: [PADR, yc, 'L'], labels: [['rsp_rdy', (FXR + 140 + PADR) / 2, yc + 16, 'rsp_rdy 1']] })
+  L2({ name: 'empty' + r, A: 'rs' + r, B: 'rsv' + r, dr: 'a2b', col: FC, members: [['empty', `t_rse${r}`, `rs${r}.empty`, `rsv${r}.a`]], pinsA: [`rs${r}.empty`], pinsB: [`rsv${r}.a`], ptA: [FXR + 70, y0 + 70, 'B'], ptB: [FXR + 158, y0 + 92, 'L'], trunk: [[FXR + 70, y0 + 70], [FXR + 70, y0 + 92], [FXR + 158, y0 + 92]], labels: [['empty', FXR + 90, y0 + 105, 'empty 1', 'start']] })
+  L2({ name: 'rspv' + r, A: 'rsv' + r, B: 'top', dr: 'a2b', col: FC, members: [['y', `t_rspv${r}`, `rsv${r}.y`, `top.rsp${r}_v`]], pinsA: [`rsv${r}.y`], pinsB: [`top.rsp${r}_v`], ptA: [FXR + 208, y0 + 92, 'R'], ptB: [PADR + 50, y0 + 70, 'B'], trunk: [[FXR + 208, y0 + 92], [PADR + 50, y0 + 92], [PADR + 50, y0 + 70]], labels: [['y', FXR + 216, y0 + 105, 'rsp_v 1', 'start']] })
 }
 function qLink(r, y0, xi) {
   const yp = y0 + 26, yc = y0 + 56
-  const pay = { name: 'q' + r + 'p', A: 'rq' + r, B: 'issue', dr: 'a2b', col: FC, members: [['q', `t_q${r}`, `rq${r}.out`, `issue.in${r}`], ['qe', `t_qe${r}`, `rq${r}.empty`, `issue.e${r}`]], pinsA: [`rq${r}.out`, `rq${r}.empty`], pinsB: [`issue.in${r}`, `issue.e${r}`], ptA: [350, yp, 'R'], ptB: [xi, yp, 'L'], labels: [['q', 378, yp - 8, 'q 200'], ['qe', 378, yp + 15, 'qe 1']] }
-  out.push(...pairBus('q' + r, 'rq' + r, 'issue', [pay, { name: 'pop', A: 'rq' + r, B: 'issue', role: 'companion', dr: 'b2a', col: FC, members: [['pop', `t_pop${r}`, `issue.pop${r}`, `rq${r}.pop`]], pinsA: [`rq${r}.pop`], pinsB: [`issue.pop${r}`], ptA: [350, yc, 'R'], ptB: [xi, yc, 'L'], labels: [['pop', 378, yc + 16, 'pop 1']] }]))
+  const pay = { name: 'q' + r + 'p', A: 'rq' + r, B: 'issue', dr: 'a2b', col: FC, members: [['q', `t_q${r}`, `rq${r}.out`, `issue.in${r}`], ['qe', `t_qe${r}`, `rq${r}.empty`, `issue.e${r}`]], pinsA: [`rq${r}.out`, `rq${r}.empty`], pinsB: [`issue.in${r}`, `issue.e${r}`], ptA: [FQX + 160, yp, 'R'], ptB: [xi, yp, 'L'], labels: [['q', (FQX + 160 + xi) / 2, yp - 8, 'q 200'], ['qe', (FQX + 160 + xi) / 2, yp + 15, 'qe 1']] }
+  out.push(...pairBus('q' + r, 'rq' + r, 'issue', [pay, { name: 'pop', A: 'rq' + r, B: 'issue', role: 'companion', dr: 'b2a', col: FC, members: [['pop', `t_pop${r}`, `issue.pop${r}`, `rq${r}.pop`]], pinsA: [`rq${r}.pop`], pinsB: [`issue.pop${r}`], ptA: [FQX + 160, yc, 'R'], ptB: [xi, yc, 'L'], labels: [['pop', (FQX + 160 + xi) / 2, yc + 16, 'pop 1']] }]))
 }
 function rLink(r, y0) {
-  const yp = y0 + 26, yc = y0 + 56, xr = PXC(1) - 14 + 188
-  const pay = { name: 'o' + r, A: 'reply', B: 'rs' + r, dr: 'a2b', col: FC, members: [['o', `t_o${r}`, `reply.out${r}`, `rs${r}.in`], ['push', `t_push${r}`, `reply.push${r}`, `rs${r}.push`]], pinsA: [`reply.out${r}`, `reply.push${r}`], pinsB: [`rs${r}.in`, `rs${r}.push`], ptA: [xr, yp, 'R'], ptB: [868, yp, 'L'], labels: [['o', 826, yp - 8, 'out 144'], ['push', 826, yp + 15, 'push 1']] }
-  out.push(...pairBus('o' + r, 'reply', 'rs' + r, [pay, { name: 'rsf', A: 'reply', B: 'rs' + r, role: 'companion', dr: 'b2a', col: FC, members: [['full', `t_rsf${r}`, `rs${r}.full`, `reply.f${r}`]], pinsA: [`reply.f${r}`], pinsB: [`rs${r}.full`], ptA: [xr, yc, 'R'], ptB: [868, yc, 'L'], labels: [['full', 826, yc + 16, 'full 1']] }]))
+  const yp = y0 + 26, yc = y0 + 56, xr = BXL(3) + BWD
+  const pay = { name: 'o' + r, A: 'reply', B: 'rs' + r, dr: 'a2b', col: FC, members: [['o', `t_o${r}`, `reply.out${r}`, `rs${r}.in`], ['push', `t_push${r}`, `reply.push${r}`, `rs${r}.push`]], pinsA: [`reply.out${r}`, `reply.push${r}`], pinsB: [`rs${r}.in`, `rs${r}.push`], ptA: [xr, yp, 'R'], ptB: [FXR, yp, 'L'], labels: [['o', (xr + FXR) / 2, yp - 8, 'out 144'], ['push', (xr + FXR) / 2, yp + 15, 'push 1']] }
+  out.push(...pairBus('o' + r, 'reply', 'rs' + r, [pay, { name: 'rsf', A: 'reply', B: 'rs' + r, role: 'companion', dr: 'b2a', col: FC, members: [['full', `t_rsf${r}`, `rs${r}.full`, `reply.f${r}`]], pinsA: [`reply.f${r}`], pinsB: [`rs${r}.full`], ptA: [xr, yc, 'R'], ptB: [FXR, yc, 'L'], labels: [['full', (xr + FXR) / 2, yc + 16, 'full 1']] }]))
 }
 // two lines between the same two instances -> one xbus with payload and companion lines
 function pairBus(name, A, B, lines) {
@@ -206,7 +206,7 @@ function pairBus(name, A, B, lines) {
 }
 const memPad = (id, x, w, lines) => inst(id, 'top', 'box', x, PADY, w, 62, lines, { did: 'top', size: 14, fill: '#fff' })
 {
-  const px2 = PXC(2), px3 = PXC(3), px4 = PXC(4), px5 = PXC(5)
+  const px2 = PXC(0), px3 = PXC(1), px4 = PXC(4), px5 = PXC(5)
   memPad('pad_mrd', px2 + 19, 150, ['mem_rd ports', 'mem_rd, mem_rd_v'])
   memPad('pad_mwr', px3 + 19, 150, ['mem_wr ports', 'mem_wr, mem_wr_v'])
   memPad('pad_fill', px4 + 4, 186, ['mem_fill ports', 'mem_fill, mem_fill_v', 'mem_fill_rdy'])
@@ -228,14 +228,9 @@ const memPad = (id, x, w, lines) => inst(id, 'top', 'box', x, PADY, w, 62, lines
 // per-label font override for pairBus text anchor: labels accept [member,x,y,text,anchor]
 // ------------------------------------------------------------------ title, parameters, legend
 title(S, 'L2C2 overview: 2 requesters, 4 identical banks, shared dispatch / response / memory blocks', 'Four dedicated nets per interface (one per bank, never time-shared): hollow bundle = 4 nets, strand [k] leaves to Bank k. Details: front.svg, mem.svg, bank.svg')
-const PXL = 1290
-S.under.push(`<rect class="group-frame" x="${PXL}" y="76" width="304" height="214" rx="8" fill="#eef1f6" stroke="none"/>`)
-S.text(PXL + 14, 98, 'Key parameters', { size: 15, weight: 'bold', anchor: 'start', fill: '#111' })
-;['4 banks by PA[7:6], 32 KiB 2-way each', '2 requesters; Req FIFO 4 x 200 bit,', 'Rsp FIFO 4 x 144 bit', 'Dispatch 2 to 4, response arbiter 4 to 2,', 'mem read / write arbiter 4 to 1:', 'all round robin, one RR pointer register', 'each (drawn on front.svg, mem.svg)', 'Not modelled: memory READY, errors,', 'coherence'].forEach((t, i) => S.text(PXL + 14, 122 + 20 * i, t, { size: 12, anchor: 'start', fill: '#222' }))
-// in-bank hint (annotation, not wires)
-S.under.push(`<rect class="group-frame" x="120" y="${ym(0) - 20}" width="206" height="${ym(3) - ym(0) + 40}" rx="8" fill="#fff6df" stroke="none"/>`)
-;['Inside bank k (not wires here):', 'request, hit: response', 'miss: read cmd -> memory ->', '  fill -> response', 'evicted line: write-back,', '  memory ack returns', 'details: bank.svg'].forEach((t, i) => S.text(130, ym(0) + 4 + 22 * i + (i ? 4 : 0), t, { size: 12, anchor: 'start', fill: i ? '#5a4300' : '#3a2c00', weight: i ? 'normal' : 'bold' }))
-legend(S, 14, MT - 6, 700, { roles: ['payload', 'valid', 'back'], ifaces: ['rq', 'rsp', 'rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['inv', 'fifo', 'arb', 'demux'], bundle: true, compact: true })
+S.text(W / 2, 70, 'Per bank: PA[7:6], 32 KiB 2-way. Arbiters and demuxes are round robin, one RR pointer register each (front.svg, mem.svg). Not modelled: memory READY, errors, coherence.', { size: 12, fill: '#333' })
+S.text(W / 2, 86, 'Inside a bank (bank.svg, not wires here): hit -> response; miss -> read cmd -> memory -> fill -> response; evicted line -> write-back, memory ack returns.', { size: 12, fill: '#333' })
+legend(S, BXL(2), ym(3) + 34, 2 * P - 12, { roles: ['payload', 'valid', 'back'], ifaces: ['rq', 'rsp', 'rd', 'wb', 'fl', 'ak', 'fe'], symbols: ['inv', 'fifo', 'arb', 'demux'], bundle: true, short: true, names: { fe: 'front end' } })
 markNotation(S)
 S.wires.push(...out)
 save(S, dir, 'overview')

@@ -123,8 +123,8 @@ test('negative overview: payload must be the dominant stroke (companion thicker;
   assert.ok(runOv(o).some(e => /rq.*payload stroke \(6.5\) must be thicker than companion stroke \(7.5\)/.test(e)))
   o = inBus('rq', p => p.replace('data-role="payload"', 'data-role="TMP"').replace('data-role="companion"', 'data-role="payload"').replace('data-role="TMP"', 'data-role="companion"'))
   assert.ok(runOv(o).some(e => /widest member \(200 bit\) is on a companion line|must be thicker/.test(e)))
-  o = inBus('rq', p => p.replace(/data-size="7"/g, 'data-size="14"'))
-  assert.ok(runOv(o).some(e => /payload arrowhead \(11\) must be larger than companion arrowhead \(14\)/.test(e)))
+  o = inBus('rq', p => p.replace(/data-size="7"/g, 'data-size="17"'))
+  assert.ok(runOv(o).some(e => /payload arrowhead \(15\) must be larger than companion arrowhead \(17\)/.test(e)))
 })
 test('negative overview: wrong width and width label', () => {
   let o = inBus('wb', p => p.replace('data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="560"', 'data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="56"'))

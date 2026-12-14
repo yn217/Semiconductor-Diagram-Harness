@@ -78,6 +78,7 @@ export function legend(S, x, y, w, o) {
   const txt = {
     payload: 'payload: thick solid line (data bus, never dashed)', valid: 'valid: thin solid line (travels with its payload)', back: 'back: thin dashed line (handshake against the flow: ready, grant, full, busy, pop)',
   }
+  if (o.short) Object.assign(txt, { payload: 'payload: thick solid (data bus)', valid: 'valid: thin solid (with its payload)', back: 'back: thin dashed (against the flow)' })   // narrow legends (overview)
   for (const r of roles) {
     const st = { sw: ROLE[r].sw, dash: ROLE[r].dash }, asz = ROLE[r].asz
     parts.push(`<g data-legend-role="${r}">${sample(x + 14, cy, st, '#333')}</g>${arrowAt(x + 68, cy, asz, '#333')}`)
@@ -85,19 +86,20 @@ export function legend(S, x, y, w, o) {
   }
   if (o.bundle) {
     parts.push(`<g data-legend-role="bundle"><line x1="${x + 14}" y1="${cy}" x2="${x + 68}" y2="${cy}" stroke="#333" stroke-width="7"/></g><line x1="${x + 14}" y1="${cy}" x2="${x + 68}" y2="${cy}" stroke="#fff" stroke-width="3"/><line x1="${x + 38}" y1="${cy + 7}" x2="${x + 44}" y2="${cy - 7}" stroke="#333" stroke-width="1.6"/>`)
-    S.text(x + 82, cy + 4, 'hollow stroke + slash: bundle of 4 dedicated nets; strand [k] = bank k', { size: 13, anchor: 'start', fill: '#222' }); cy += 24
+    S.text(x + 82, cy + 4, o.short ? 'bundle: 4 nets, strand [k] = bank k' : 'hollow stroke + slash: bundle of 4 dedicated nets; strand [k] = bank k', { size: 13, anchor: 'start', fill: '#222' }); cy += 24
   }
-  S.text(x + 12, cy + 4, o.compact ? 'Arrowhead = flow. Colour:' : 'Arrowhead = direction of flow. Colour = interface:', { size: 13, anchor: 'start', fill: '#222' }); if (!o.compact) cy += 22
+  S.text(x + 12, cy + 4, o.short ? 'Arrowhead = flow. Colour = interface:' : o.compact ? 'Arrowhead = flow. Colour:' : 'Arrowhead = direction of flow. Colour = interface:', { size: 13, anchor: 'start', fill: '#222' }); if (!o.compact) cy += 22
   let ix = o.compact ? x + 190 : x + 14
   for (const i of ifaces) {
     const I = IFACE[i]
     parts.push(`<g data-legend-iface="${i}" data-col="${I.col}"><line x1="${ix}" y1="${cy}" x2="${ix + 26}" y2="${cy}" stroke="${I.col}" stroke-width="3.4"/></g>`)
-    S.text(ix + 32, cy + 4, I.name, { size: 13, anchor: 'start', fill: I.dk }); ix += 44 + I.name.length * 7.4
+    const nm = o.names?.[i] || I.name
+    S.text(ix + 32, cy + 4, nm, { size: 13, anchor: 'start', fill: I.dk }); ix += 44 + nm.length * 7.4
     if (ix > x + w - 100) { ix = x + 14; cy += 20 }
   }
   cy += 22
   if (syms.length) {
-    const cap = { inv: 'NOT', fifo: 'FIFO', rr: 'RR pointer register', arb: 'arbiter (rectangle)', demux: 'demux (slim)' }
+    const cap = o.short ? { inv: 'NOT', fifo: 'FIFO', rr: 'RR pointer register', arb: 'arbiter', demux: 'demux' } : { inv: 'NOT', fifo: 'FIFO', rr: 'RR pointer register', arb: 'arbiter (rectangle)', demux: 'demux (slim)' }
     let sx = x + 14
     for (const s of syms) {
       if (s === 'inv') parts.push(`<polygon points="${sx},${cy - 9} ${sx},${cy + 9} ${sx + 18},${cy}" fill="#f6f8fb" stroke="#2b2f36" stroke-width="1.8"/><circle cx="${sx + 22.5}" cy="${cy}" r="4.5" fill="#fff" stroke="#2b2f36" stroke-width="1.8"/>`)
