@@ -213,7 +213,7 @@ const B3 = (() => {
     flags: [[130, 245, 'D', 'stall', 'bk_stall', 's0.hold'], [120, 400, 'D', 'go', 'bk_go', 'ifs.ins']],
     frames: [['Hazard checks', 6, 372, 160, 478, ['sscmp', 'ifs', 'rcmp', 'rbcmp']]],
     texts: [[1312, 908, 'Sheet 4 of 5 (bank.svg): data paths. Sheet 5 (admission.svg): Admission, Refill age and the stall conditions.', { size: 12, anchor: 'end', cls: 'sheetref' }]],
-    notes: [40, 64, ['Stalls only in Admission, S0 (sheet 5). Store hit wins the array write and the reply port.', 'Refill waits (bounded by Refill age). Not modelled: ECC, byte lanes, coherence, mem READY.', 'Dot = fan-out. Pentagon flag = wire drawn on sheet 5. Dotted = empty (1 = no data).', 'Thin solid, 1 = true: valid (hv sv mv cv), event (f0 beat done fin), wait (wreq rreq).', 'sec = secondary miss; slot, rcnt = 3-, 2-bit indices; rblk (dashed): 1 = refill blocked.']],
+    notes: [40, 64, ['Stalls only in Admission, S0 (sheet 5). Store hit wins the array write port; hit wins the reply port.', 'Refill waits (bounded by Refill age). Not modelled: ECC, byte lanes, coherence, mem READY.', 'Dot = fan-out. Pentagon flag = wire drawn on sheet 5. Dotted = empty (1 = no data).', 'Thin solid, 1 = true: valid (hv sv mv cv), event (f0 beat done fin), wait (wreq rreq).', 'sec = secondary miss; slot, rcnt = 3-, 2-bit indices; rblk (dashed): 1 = refill blocked.']],
     legendAt: [700, 58, 610] }
 })()
 PLANS.B3 = B3
