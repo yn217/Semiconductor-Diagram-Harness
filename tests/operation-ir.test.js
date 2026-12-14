@@ -60,6 +60,21 @@ test('compile generic trace and render over immutable saved layout', () => {
   assert.match(svg, /data-net="mode"/)
   assert.ok(readFileSync(join(overlayDir, 'overlay.png')).length > 0)
 
+  const longText = Array(18).fill('credit wait state remains associated with the selected FIFO and grant').join(' ')
+  const longTrace = join(circuitDir, 'long-caption-trace.json'), longIr = join(root, 'long-caption-op.json')
+  writeFileSync(longTrace, JSON.stringify({ id: 'long-caption', events: [
+    { id: 'long-caption-event', time: 9, kind: 'transfer', instances: ['mul'], signals: ['product'], states: { note: longText }, label: longText },
+  ] }))
+  assert.equal(cli('operation-ir', base, longTrace, bindings, longIr).status, 0)
+  const longOverlay = join(root, 'long-caption-overlay')
+  const longResult = cli('overlay', base, longOverlay, longIr, '--event', 'long-caption-event')
+  assert.equal(longResult.status, 0, longResult.stderr)
+  const longSvg = readFileSync(join(longOverlay, 'overlay.svg'), 'utf8')
+  const captionGroup = longSvg.match(/<g class="op-caption" data-event="long-caption-event">([\s\S]*?)<\/g>/)?.[1]
+  assert.ok(captionGroup)
+  assert.ok((captionGroup.match(/<text /g) ?? []).length > 1)
+  assert.equal(readFileSync(join(base, 'diagram.svg'), 'utf8'), before)
+
   const selectedDir = join(root, 'overlay-e1')
   const selected = cli('overlay', base, selectedDir, irFile, '--event', 'e1')
   assert.equal(selected.status, 0, selected.stderr)

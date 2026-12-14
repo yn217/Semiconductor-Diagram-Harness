@@ -31,6 +31,32 @@ function box({ x, y, w, h }, fill, attrs = '') {
 function text(x, y, s, size = 12, anchor = 'middle', color = ink) {
   return `<text x="${x}" y="${y + size * 0.34}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${esc(s)}</text>`
 }
+function wrapCaption(value, maxWidth, size) {
+  const rows = []
+  let row = ''
+  for (const word of String(value).split(/\s+/).filter(Boolean)) {
+    if (width(word, size) > maxWidth) {
+      if (row) rows.push(row)
+      row = ''
+      let part = ''
+      for (const char of word) {
+        if (part && width(part + char, size) > maxWidth) {
+          rows.push(part)
+          part = char
+        } else part += char
+      }
+      row = part
+      continue
+    }
+    const next = row ? row + ' ' + word : word
+    if (row && width(next, size) > maxWidth) {
+      rows.push(row)
+      row = word
+    } else row = next
+  }
+  if (row || !rows.length) rows.push(row)
+  return rows
+}
 // RT-005: a white band under each wire, drawn in route order, so a wire that
 // crosses an earlier one visibly interrupts it (no join). Ends are trimmed
 // so box borders and pins stay intact; junction dots are drawn on top.
@@ -358,6 +384,7 @@ export function overlay(view, l, op, digest, top) {
     }
   }
   const { x, y, w, h } = view.frame
+  let captionY = y + h + 31
   let layer =
     '<g id="operation">' +
     text(
@@ -385,12 +412,18 @@ export function overlay(view, l, op, digest, top) {
       ...(step.resource_states ?? []).flatMap((r) => Object.entries(r.values).map(([k, v]) => `${r.instance_ref}.${k}=${v}`)),
     ].join('  ')
     const caption = sequence + '   ' + (step.text || step.id) + when + (stateText ? `  /  ${stateText}` : '')
-    check(width(caption) < w - 30, 'caption too long ' + step.id)
-    layer += box(
-      { x: x + 10, y: y + h + 31 + i * 25, w: width(caption) + 10, h: 20 },
+    const captionLines = wrapCaption(caption, Math.max(20, w - 40), 12)
+    const captionWidth = Math.min(w - 20, Math.max(...captionLines.map((line) => width(line, 12))) + 10)
+    const captionHeight = captionLines.length * 15 + 6
+    layer += `<g class="op-caption" data-event="${esc(step.id)}">` + box(
+      { x: x + 10, y: captionY, w: captionWidth, h: captionHeight },
       '#fff1de',
     )
-    layer += text(x + 15, y + h + 41 + i * 25, caption, 12, 'start', accent)
+    captionLines.forEach((line, lineIndex) => {
+      layer += text(x + 15, captionY + 8 + lineIndex * 15, line, 12, 'start', accent)
+    })
+    layer += '</g>'
+    captionY += captionHeight + 4
     for (const ref of step.net_refs) {
       const [net, sink] = ref.split('@')
       const paths = allRoutes.filter(
@@ -470,9 +503,5 @@ export function overlay(view, l, op, digest, top) {
     `<style>#base rect,#base polyline,#base path,#base circle{opacity:${OVERLAY.base}}#base text{opacity:${OVERLAY.baseText}}` +
     traces +
     '</style>'
-  return svg(
-    { ...view, base: style + view.base },
-    layer + '</g>',
-    34 + 25 * op.steps.length,
-  )
+  return svg({ ...view, base: style + view.base }, layer + '</g>', captionY - (y + h) + 4)
 }

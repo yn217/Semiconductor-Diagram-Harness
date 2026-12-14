@@ -525,7 +525,6 @@ export function routeControlOverlay(top, l, plan, requested) {
   // Operation wires are a temporary overlay and may cross the dimmed base
   // nets (the drawing's crossing convention is no-join). Keep only other
   // overlay wires as route obstacles; node rectangles remain hard obstacles.
-  const wires = []
   const terminal = (e, other) => {
     const rect = l.node_rects[e.instance_id], pin = plan.pins?.[key(e)]
     if (rect) return pin ? [pinPoint(rect, pin), { w: 0, h: 0 }] : [plan.centers[e.instance_id], rect]
@@ -544,6 +543,7 @@ export function routeControlOverlay(top, l, plan, requested) {
   for (const net of top.nets.filter((n) => wanted.has(n.id))) {
     check(['control', 'clock', 'reset'].includes(net.kind), 'not a control net: ' + net.id)
     const stroke = 1.5
+    const netWires = []
     const [start, src] = terminal(net.source, net.sinks[0])
     const distance = (sink) => terminal(sink, net.source)[0].reduce((d, v, i) => d + Math.abs(v - start[i]), 0)
     const targets = [...net.sinks].sort((a, b) => distance(b) - distance(a))
@@ -555,8 +555,8 @@ export function routeControlOverlay(top, l, plan, requested) {
       const routeObstacles = obstacles.filter((o) => o.id !== net.source.instance_id && o.id !== sink.instance_id)
       // Simultaneously selected control nets may cross one another; crossings
       // remain no-join in the SVG. Nodes, unlike wires, are never crossed.
-      const branch = i ? branchRoute(end, dst, routeObstacles, [], stroke, net.id, true) : null
-      const via = branch ? branch.via : findRoute(start, end, src, dst, routeObstacles, [], stroke, net.id, undefined, true)
+      const branch = i ? branchRoute(end, dst, routeObstacles, netWires, stroke, net.id, true) : null
+      const via = branch ? branch.via : findRoute(start, end, src, dst, routeObstacles, netWires, stroke, net.id, undefined, true)
       const points = branch
         ? [branch.start, ...via, anchor(end, via.at(-1) ?? branch.start, dst, net.id)]
         : [anchor(start, via[0] ?? end, src, net.id), ...via, anchor(end, via.at(-1) ?? start, dst, net.id)]
@@ -565,7 +565,7 @@ export function routeControlOverlay(top, l, plan, requested) {
       result.push(route)
       for (const seg of segments(points)) {
         const box = strip(seg, stroke / 2 + 1)
-        wires.push({ ...box, vertical: seg[0][0] === seg[1][0], id: net.id })
+        netWires.push({ ...box, vertical: seg[0][0] === seg[1][0], id: net.id })
       }
     }
   }

@@ -30,7 +30,8 @@ Each image uses the same saved base geometry. Control nets are purple and dashed
 From the repository root, generate the reference-model trace and a fresh base run, then compile and render one event at a time:
 
 ```powershell
-$run = Join-Path $env:TEMP 'noc5-v2-r2-operation-run'
+$runTag = [guid]::NewGuid().ToString('N')
+$run = Join-Path $env:TEMP "noc5-v2-r2-operation-run-$runTag"
 node examples/noc5-v2-r2/model/credit-stall-reference-model.mjs
 node harness/cli.js generate examples/noc5-v2-r2 $run
 node harness/cli.js operation-ir $run examples/noc5-v2-r2/model/credit-stall-trace.json examples/noc5-v2-r2/model/credit-stall-bindings.json (Join-Path $run 'operation-ir.json')
@@ -49,7 +50,7 @@ Copy-Item samples/noc5-v2-r2/operation-overlays/credit-stall/base-run (Join-Path
 node harness/cli.js agent $nocInput $nocAgent --model fixture --script examples/noc5-v2-r2/model/agent-operation-script.json --max 1 --max-calls 12
 ```
 
-The Agent Core `adopt_candidate` tool accepts only a candidate directory inside the circuit input tree whose Circuit IR matches the current input. It copies the candidate into the agent run, then validation and Operation IR rendering use those saved files. This path deliberately does not invoke the plan executor, placement or visible-net router. The reproducible fixture emits all five stall, transfer, credit-return and resume states from one cached Operation IR; the expected final verdict remains `BLOCKED` because the base's quality checks are unresolved and no independent image review is supplied.
+The Agent Core `adopt_candidate` tool accepts only a candidate directory inside the circuit input tree whose Circuit IR matches the current input. It copies the candidate into the agent run, then validation and Operation IR rendering use those saved files. This path deliberately does not invoke the plan executor, placement or visible-net router. The reproducible fixture emits all five stall, transfer, credit-return and resume states from one cached Operation IR; the expected final verdict remains `BLOCKED` because the base's quality checks are unresolved and no independent image review is supplied. To request the installed Claude CLI as an independent base-and-overlay image reviewer, add `--reviewer command --max-calls 20`; reviewer calls are charged to the Agent Core model-call limit.
 
 The current base generation reports `BLOCKED` because many quality rules remain unimplemented or lack inputs. It still produces the saved SVG/Layout used by the overlay. `placement.json` has automatic mode and no input centers; the overlay recovers final centers from the frozen Layout and reports `placement_recomputed: false`.
 
