@@ -212,8 +212,8 @@ const B3 = (() => {
     labL: ['store', 'miss', 'maddr', 'hit', 'refwr', 'commit', 'refrsp', 'ways', 'pending', 'wb'],
     flags: [[130, 245, 'D', 'stall', 'bk_stall', 's0.hold'], [120, 400, 'D', 'go', 'bk_go', 'ifs.ins']],
     frames: [['Hazard checks', 6, 372, 160, 478, ['sscmp', 'ifs', 'rcmp', 'rbcmp']]],
-    texts: [[1312, 908, 'Sheet 1 of 2 (bank.svg): data paths. Sheet 2 (admission.svg): Admission, Refill age and the stall conditions.', { size: 12, anchor: 'end', cls: 'sheetref' }]],
-    notes: [40, 64, ['Stalls are decided only in Admission, at S0 (sheet 2); nothing after S0 stalls.', 'Store hit wins the array write port, hit wins the reply port; the refill', 'waits (bounded by Refill age). Not modelled: ECC, byte lanes, coherence,', 'memory-side READY. Dot = fan-out of one net. Pentagon flag on a pin = its wire', 'is drawn on sheet 2 (the flag text is the net).']],
+    texts: [[1312, 908, 'Sheet 4 of 5 (bank.svg): data paths. Sheet 5 (admission.svg): Admission, Refill age and the stall conditions.', { size: 12, anchor: 'end', cls: 'sheetref' }]],
+    notes: [40, 64, ['Stalls are decided only in Admission, at S0 (sheet 5); nothing after S0 stalls.', 'Store hit wins the array write port, hit wins the reply port; the refill', 'waits (bounded by Refill age). Not modelled: ECC, byte lanes, coherence,', 'memory-side READY. Dot = fan-out of one net. Pentagon flag on a pin = its wire', 'is drawn on sheet 5 (flag text = net). Dotted = empty (1 = no data).']],
     legendAt: [700, 58, 610] }
 })()
 PLANS.B3 = B3

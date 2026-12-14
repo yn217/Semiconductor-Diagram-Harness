@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { checkSheets, checkNotation } from '../scripts/check-direct-bundles.mjs'
+import { checkSheets, checkNotation, checkPolarity, emptyNetIds } from '../scripts/check-direct-bundles.mjs'
 
 const D = 'examples/l2c-v2-r4/'
 const mod = JSON.parse(readFileSync(D + 'circuit.json', 'utf8')).modules.find(m => m.id === 'L2C2')
@@ -123,7 +123,7 @@ test('negative overview: payload must be the dominant stroke (companion thicker;
   assert.ok(runOv(o).some(e => /rq.*payload stroke \(6.5\) must be thicker than companion stroke \(7.5\)/.test(e)))
   o = inBus('rq', p => p.replace('data-role="payload"', 'data-role="TMP"').replace('data-role="companion"', 'data-role="payload"').replace('data-role="TMP"', 'data-role="companion"'))
   assert.ok(runOv(o).some(e => /widest member \(200 bit\) is on a companion line|must be thicker/.test(e)))
-  o = inBus('rq', p => p.replace(/data-size="7"/g, 'data-size="17"'))
+  o = inBus('rq', p => p.replace(/data-size="10"/g, 'data-size="17"'))
   assert.ok(runOv(o).some(e => /payload arrowhead \(15\) must be larger than companion arrowhead \(17\)/.test(e)))
 })
 test('negative overview: wrong width and width label', () => {
@@ -209,4 +209,32 @@ test('text: sheets without the notation marker are not checked', () => {
 test('text: a text inside a box, clear of its border, is accepted', () => {
   const [x, y] = /data-inst="b0" data-symbol="[a-z]+" data-bbox="([\d.]+),([\d.]+)/.exec(mem).slice(1).map(Number)
   assert.ok(!tx(mem, `<text x="${x + 8}" y="${y + 16}" font-size="12" text-anchor="start">ok</text>`).some(e => /"ok"/.test(e)))
+})
+
+// ---- polarity (N5): empty flags (1 = no data) are a role of their own, never drawn or explained as valid ----
+test('polarity: the empty pins of the circuit are exactly the nets drawn with role empty; none is drawn as valid', () => {
+  const ids = [...emptyNetIds(mod)].sort()
+  assert.deepEqual(ids, ['t_b0mre', 't_b0rse', 't_b1mre', 't_b1rse', 't_b2mre', 't_b2rse', 't_b3mre', 't_b3rse', 't_qe0', 't_qe1', 't_rse0', 't_rse1'])
+  const ov = readFileSync(D + 'direct/overview.svg', 'utf8')
+  assert.deepEqual(checkPolarity([ov, front, mem], mod), [])
+  for (const svg of [ov, front, mem]) assert.ok(/data-legend-role="empty"/.test(svg), 'every sheet that draws an empty net has the empty legend entry')
+})
+test('negative polarity: an empty net (t_b0mre, mrqe) drawn or explained as valid is reported', () => {
+  const m = once(mem, '<g data-net="t_b0mre"', '<g data-net="t_b0mre" data-nrole-was="empty"').replace(/(<g data-net="t_b0mre"[^>]*?) data-nrole="empty"/, '$1 data-nrole="valid"')
+  assert.ok(checkPolarity([front, m], mod).some(e => /t_b0mre comes from an empty pin.*"valid"/.test(e)))
+})
+test('negative polarity: a valid net drawn as empty is reported', () => {
+  const m = mem.replace(/(<g data-net="t_b0mwv"[^>]*?) data-nrole="valid"/, '$1 data-nrole="empty"')
+  assert.notEqual(m, mem)
+  assert.ok(checkPolarity([front, m], mod).some(e => /t_b0mwv is drawn as "empty"/.test(e)))
+})
+test('negative polarity: an empty net drawn with a solid line, and a legend without the empty entry', () => {
+  const m = mem.replace(/(<g data-net="t_b0mre"[^>]*><polyline class="wire"[^>]*?) stroke-dasharray="[^"]*"/, '$1')
+  assert.notEqual(m, mem); assert.ok(nerr(front, m).some(e => /t_b0mre is an empty flag but not drawn dotted/.test(e)))
+  const l = mem.replace('<g data-legend-role="empty">', '<g data-legend-role="TMP">')
+  assert.notEqual(l, mem); assert.ok(nerr(front, l).some(e => /role "empty" is drawn but has no legend entry/.test(e)))
+})
+test('negative polarity: a back handshake drawn dotted is reported (dotted means empty)', () => {
+  const m = mem.replace(/(<g data-net="t_b0rdg"[^>]*><polyline class="wire"[^>]*?) stroke-dasharray="[^"]*"/, '$1 stroke-dasharray="2 3"')
+  assert.notEqual(m, mem); assert.ok(nerr(front, m).some(e => /t_b0rdg is a back handshake but drawn dotted/.test(e)))
 })

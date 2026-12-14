@@ -3,7 +3,8 @@
 // (4) drawing the legend with legend(), (5) marking the root svg with data-notation="v1" (done by markNotation()).
 // scripts/check-direct-bundles.mjs (checkNotation) then verifies that sheets agree on the style of each net and that the legend matches the drawing.
 //
-// ROLE (line weight and dash)            payload: thick solid line (data bus); valid: thin solid (valid/enable travelling with its payload);
+// ROLE (line weight and dash)            payload: thick solid line (data bus); valid: thin solid (1 = data present, travelling with its payload);
+//                                         empty: thin DOTTED (1 = NO data, travelling with its payload; opposite polarity of valid, never explained as valid);
 //                                         back: thin dashed (handshake against the flow: ready, grant, full, busy, pop). Payload is never dashed.
 // ARROWHEAD                               at the receiving end of every stroke; size follows the role (payload largest).
 // COLOUR (interface)                      rq request, rsp response, rd read command, wb write-back, fl fill, ak ack, fe requester/response front end + internal control.
@@ -21,15 +22,16 @@ export const IFACE = {
   fe: { col: '#4a5260', dk: '#2b2f36', name: 'front end, internal' },
 }
 export const ROLE = {
-  payload: { sw: 3.4, swNarrow: 2.2, asz: 10, dash: '', label: 'payload' },
-  valid: { sw: 1.5, swNarrow: 1.5, asz: 7, dash: '', label: 'valid' },
-  back: { sw: 1.5, swNarrow: 1.5, asz: 7, dash: '7 4', label: 'back' },
+  payload: { sw: 3.4, swNarrow: 2.2, asz: 13, dash: '', label: 'payload' },
+  valid: { sw: 1.5, swNarrow: 1.5, asz: 10, dash: '', label: 'valid' },
+  empty: { sw: 1.5, swNarrow: 1.5, asz: 10, dash: '2 3', label: 'empty' },
+  back: { sw: 1.5, swNarrow: 1.5, asz: 10, dash: '7 4', label: 'back' },
 }
 // circuit-specific mapping net id -> [interface, role] (L2C2). Everything else in the notation is circuit independent.
 const RULES = [
   [/^t_b\dreq$/, 'rq', 'payload'], [/^t_b\dfull$/, 'rq', 'back'],
-  [/^t_b\drsp$/, 'rsp', 'payload'], [/^t_b\drse$/, 'rsp', 'valid'], [/^t_b\drsg$/, 'rsp', 'back'],
-  [/^t_b\dmrq$/, 'rd', 'payload'], [/^t_b\dmre$/, 'rd', 'valid'], [/^t_b\drdg$/, 'rd', 'back'],
+  [/^t_b\drsp$/, 'rsp', 'payload'], [/^t_b\drse$/, 'rsp', 'empty'], [/^t_b\drsg$/, 'rsp', 'back'],
+  [/^t_b\dmrq$/, 'rd', 'payload'], [/^t_b\dmre$/, 'rd', 'empty'], [/^t_b\drdg$/, 'rd', 'back'],
   [/^t_b\dmwb$/, 'wb', 'payload'], [/^t_b\dmwv$/, 'wb', 'valid'], [/^t_b\dwbg$/, 'wb', 'back'],
   [/^t_b\dfill$/, 'fl', 'payload'], [/^t_b\dfv$/, 'fl', 'valid'], [/^t_b\dfqf$/, 'fl', 'back'],
   [/^t_b\dack$/, 'ak', 'payload'],
@@ -39,17 +41,17 @@ const RULES = [
   [/^t_memack$/, 'ak', 'payload'],
   // Bank2 internal nets (bank.svg, admission.svg): interface = the path the signal belongs to
   [/^bk_(req|query|ways|store|lruupd|rsv)$/, 'rq', 'payload'], [/^bk_(sv|tchv|pq)$/, 'rq', 'valid'], [/^bk_lqf$/, 'rq', 'back'],
-  [/^bk_(hit|ret|rsp|refrsp)$/, 'rsp', 'payload'], [/^bk_(hv|rvld|rspe)$/, 'rsp', 'valid'], [/^bk_(rsgnt|rsqf)$/, 'rsp', 'back'],
-  [/^bk_(miss|maddr|read)$/, 'rd', 'payload'], [/^bk_(mv|sec|rqe|wbhit|fidx|mfree)$/, 'rd', 'valid'], [/^bk_(rdgnt|mfull|wcf)$/, 'rd', 'back'],
+  [/^bk_(hit|ret|rsp|refrsp)$/, 'rsp', 'payload'], [/^bk_(hv|rvld)$/, 'rsp', 'valid'], [/^bk_rspe$/, 'rsp', 'empty'], [/^bk_(rsgnt|rsqf)$/, 'rsp', 'back'],
+  [/^bk_(miss|maddr|read)$/, 'rd', 'payload'], [/^bk_(mv|sec|wbhit|fidx|mfree)$/, 'rd', 'valid'], [/^bk_rqe$/, 'rd', 'empty'], [/^bk_(rdgnt|mfull|wcf)$/, 'rd', 'back'],
   [/^bk_(victim|wb)$/, 'wb', 'payload'], [/^bk_(vvalid|ov|wfree)$/, 'wb', 'valid'], [/^bk_(wbgnt|wfull)$/, 'wb', 'back'],
   [/^bk_ack$/, 'ak', 'payload'],
   [/^bk_(fill|refwr|commit|pending)$/, 'fl', 'payload'], [/^bk_(fillv|cv|rfire|rbeat|wreq|rreq|blk|slot|rcnt|done|rcf|rstv)$/, 'fl', 'valid'], [/^bk_(wg|rg|fqfull)$/, 'fl', 'back'],
   [/^bk_ents$/, 'fe', 'payload'], [/^bk_(fin|sset|infl|go)$/, 'fe', 'valid'], [/^bk_stall$/, 'fe', 'back'],
   [/^t_(is|rp|mr|mw)[nep]$/, 'fe', 'valid'],
   [/^t_req\d$/, 'fe', 'payload'], [/^t_reqv\d$/, 'fe', 'valid'], [/^t_full\d$/, 'fe', 'back'], [/^t_rdy\d$/, 'fe', 'back'],
-  [/^t_q\d$/, 'fe', 'payload'], [/^t_qe\d$/, 'fe', 'valid'], [/^t_pop\d$/, 'fe', 'back'], [/^t_sel\d$/, 'fe', 'valid'],
+  [/^t_q\d$/, 'fe', 'payload'], [/^t_qe\d$/, 'fe', 'empty'], [/^t_pop\d$/, 'fe', 'back'], [/^t_sel\d$/, 'fe', 'valid'],
   [/^t_o\d$/, 'fe', 'payload'], [/^t_push\d$/, 'fe', 'valid'], [/^t_rsf\d$/, 'fe', 'back'], [/^t_rrdy\d$/, 'fe', 'back'],
-  [/^t_rsp\d$/, 'fe', 'payload'], [/^t_rse\d$/, 'fe', 'valid'], [/^t_rspv\d$/, 'fe', 'valid'],
+  [/^t_rsp\d$/, 'fe', 'payload'], [/^t_rse\d$/, 'fe', 'empty'], [/^t_rspv\d$/, 'fe', 'valid'],
 ]
 export function classify(id) { for (const [re, i, r] of RULES) if (re.test(id)) return { iface: i, role: r }; throw new Error('notation: no class for net ' + id) }
 // style of one drawn net: options for Scene.wire
@@ -77,20 +79,20 @@ export function title(S, text, sub) {
 // returns the height used. Every item is a <g data-legend-...> wrapping one <line> (checked against the drawing by checkNotation).
 export function legend(S, x, y, w, o) {
   const roles = o.roles || ['payload', 'valid', 'back'], ifaces = o.ifaces || [], syms = o.symbols || []
-  let cy = y + 42
+  let cy = y + 36
   const parts = []
   parts.push(`<rect class="legend-frame" x="${x}" y="${y}" width="${w}" height="__H__" rx="8" fill="#fff" stroke="#c4ccd8" stroke-width="1"/>`)
-  S.text(x + 12, y + 18, (o.title || 'Legend (same on every sheet)'), { size: 14, weight: 'bold', anchor: 'start', fill: '#111' })
+  S.text(x + 12, y + 18, (o.title || 'Legend'), { size: 14, weight: 'bold', anchor: 'start', fill: '#111' })
   const sample = (px, py, st, col) => `<line x1="${px}" y1="${py}" x2="${px + 54}" y2="${py}" stroke="${col}" stroke-width="${st.sw}"${st.dash ? ` stroke-dasharray="${st.dash}"` : ''}/>`
   const arrowAt = (px, py, size, col) => `<polygon points="${px},${py} ${px - size},${py - size * 0.45} ${px - size},${py + size * 0.45}" fill="${col}"/>`
   const txt = {
-    payload: 'payload: thick solid line (data bus, never dashed)', valid: 'valid: thin solid line (travels with its payload)', back: 'back: thin dashed line (handshake against the flow: ready, grant, full, busy, pop)',
+    payload: 'payload: thick solid line (data bus, never dashed)', valid: 'valid: thin solid line, 1 = data present (travels with its payload)', empty: 'empty: thin dotted line, 1 = NO data (travels with its payload; not a valid)', back: 'back: thin dashed (against the flow): full/busy/stall 1 = stop; rdy/grant 1 = go',
   }
-  if (o.short) Object.assign(txt, { payload: 'payload: thick solid (data bus)', valid: 'valid: thin solid (with its payload)', back: 'back: thin dashed (against the flow)' })   // narrow legends (overview)
+  if (o.short) Object.assign(txt, { payload: 'payload: thick solid (data bus)', valid: 'valid: thin solid, 1 = data present', empty: 'empty: thin dotted, 1 = NO data', back: 'back: thin dashed (against the flow)' })   // narrow legends (overview)
   for (const r of roles) {
     const st = { sw: ROLE[r].sw, dash: ROLE[r].dash }, asz = ROLE[r].asz
     parts.push(`<g data-legend-role="${r}">${sample(x + 14, cy, st, '#333')}</g>${arrowAt(x + 68, cy, asz, '#333')}`)
-    S.text(x + 82, cy + 4, txt[r], { size: 13, anchor: 'start', fill: '#222' }); cy += 20
+    S.text(x + 82, cy + 4, txt[r], { size: 13, anchor: 'start', fill: '#222' }); cy += 18
   }
   if (o.bundle) {
     parts.push(`<g data-legend-role="bundle"><line x1="${x + 14}" y1="${cy}" x2="${x + 68}" y2="${cy}" stroke="#333" stroke-width="7"/></g><line x1="${x + 14}" y1="${cy}" x2="${x + 68}" y2="${cy}" stroke="#fff" stroke-width="3"/><line x1="${x + 38}" y1="${cy + 7}" x2="${x + 44}" y2="${cy - 7}" stroke="#333" stroke-width="1.6"/>`)
@@ -100,12 +102,12 @@ export function legend(S, x, y, w, o) {
   let ix = o.compact ? x + 190 : x + 14
   for (const i of ifaces) {
     const I = IFACE[i]
+    if (ix + 44 + (o.names?.[i] || I.name).length * 7.4 > x + w - 6) { ix = x + 14; cy += 20 }   // wrap before an item that would leave the frame
     parts.push(`<g data-legend-iface="${i}" data-col="${I.col}"><line x1="${ix}" y1="${cy}" x2="${ix + 26}" y2="${cy}" stroke="${I.col}" stroke-width="3.4"/></g>`)
     const nm = o.names?.[i] || I.name
     S.text(ix + 32, cy + 4, nm, { size: 13, anchor: 'start', fill: I.dk }); ix += 44 + nm.length * 7.4
-    if (ix > x + w - 100) { ix = x + 14; cy += 20 }
   }
-  cy += 22
+  cy += 20
   if (syms.length) {
     const cap = o.short ? { inv: 'NOT', fifo: 'FIFO', rr: 'RR pointer register', arb: 'arbiter', demux: 'demux' } : { inv: 'NOT', fifo: 'FIFO', rr: 'RR pointer register', arb: 'arbiter (rectangle)', demux: 'demux (slim)' }
     let sx = x + 14
@@ -114,6 +116,7 @@ export function legend(S, x, y, w, o) {
       else if (s === 'fifo') parts.push(`<rect x="${sx}" y="${cy - 9}" width="30" height="18" rx="3" fill="#f6f8fb" stroke="#2b2f36" stroke-width="1.8"/><rect x="${sx + 4}" y="${cy + 1}" width="5" height="5" fill="#dbe6f5" stroke="#2b2f36"/><rect x="${sx + 11}" y="${cy + 1}" width="5" height="5" fill="#dbe6f5" stroke="#2b2f36"/><rect x="${sx + 18}" y="${cy + 1}" width="5" height="5" fill="#dbe6f5" stroke="#2b2f36"/>`)
       else if (s === 'rr') parts.push(`<rect x="${sx}" y="${cy - 9}" width="26" height="18" fill="#f6f8fb" stroke="#2b2f36" stroke-width="1.8"/><path d="M${sx} ${cy + 3} l6 4 l-6 4" fill="none" stroke="#2b2f36" stroke-width="1.4"/>`)
       else if (s === 'arb') parts.push(`<rect x="${sx}" y="${cy - 9}" width="30" height="18" rx="3" fill="#f6f8fb" stroke="#2b2f36" stroke-width="1.8"/>`)
+      else if (s === 'demux' && o.demuxBox) parts.push(`<rect x="${sx}" y="${cy - 9}" width="30" height="18" rx="3" fill="#f6f8fb" stroke="#2b2f36" stroke-width="1.8"/>`)
       else if (s === 'demux') parts.push(`<path d="M${sx} ${cy - 7} L${sx + 5} ${cy - 11} L${sx + 13} ${cy - 11} L${sx + 18} ${cy - 7} L${sx + 18} ${cy + 7} L${sx + 13} ${cy + 11} L${sx + 5} ${cy + 11} L${sx} ${cy + 7} Z" fill="#f6f8fb" stroke="#2b2f36" stroke-width="1.8"/>`)
       const cw = cap[s].length * 6.8 + 8
       S.text(sx + (s === 'inv' ? 32 : 36), cy + 4, cap[s], { size: 13, anchor: 'start', fill: '#222' }); sx += 36 + cw + 14

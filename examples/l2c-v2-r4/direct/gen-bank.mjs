@@ -67,9 +67,9 @@ for (const n of pending) {
 }
 for (const [lab, x, y, w, h, mem] of plan.frames || []) groupFrame(S, lab, x, y, w, h, mem)
 for (const [x, y, d, lab, nid, port] of plan.flags || []) offpage(S, x, y, d, lab, nid, port)
-title(S, 'Bank2 internal view (one of 4 identical banks)')
+title(S, 'Sheet 4/5: bank internals (module Bank2, one of 4 identical banks): data paths')
 const [lx, ly, lw] = plan.legendAt
-const lh = legend(S, lx, ly, lw, { ifaces: ['rq', 'rsp', 'rd', 'wb', 'ak', 'fl', 'fe'], compact: true })
+const lh = legend(S, lx, ly, lw, { roles: ['payload', 'valid', 'empty', 'back'], ifaces: ['rq', 'rsp', 'rd', 'wb', 'ak', 'fl', 'fe'], compact: true })
 const [nx, ny, nl] = plan.notes; nl.forEach((t, i) => S.text(nx, ny + i * 18, t, { size: 12, anchor: 'start', fill: '#333' }))
 for (const t of plan.texts || []) S.text(t[0], t[1], t[2], t[3] || {})
 markNotation(S)
