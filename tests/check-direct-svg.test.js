@@ -109,3 +109,95 @@ test('regression: older checks still fail (width, arrow, endpoint)', () => {
   assert.match(run(svg().replace('data-tip="400,170" points="400,170 389,165 389,175"', 'data-tip="400,170" points="400,170 411,165 411,175"')).out, /arrowhead/)
 })
 
+
+// ---- label attribution (nearest wire must be the own net, clearly)
+test('label whose nearest wire is another net is reported (wrong attribution)', () => {
+  // label of n2 sits 7 px above the wire of n1 (y=130) and 20 px from its own wire (y=170)
+  const s = svg().replace('x="300" y="162" font-size="12" text-anchor="middle">n2', 'x="300" y="147" font-size="12" text-anchor="middle">n2')
+  const r = run(s); assert.equal(r.code, 1); assert.match(r.out, /label "n2 · 4" \(net n2\): nearest wire is net n1/)
+})
+test('label about equally near to two nets is reported (ambiguous attribution)', () => {
+  const s = svg().replace('x="300" y="162" font-size="12" text-anchor="middle">n2', 'x="300" y="154.4" font-size="12" text-anchor="middle">n2')
+  const r = run(s); assert.equal(r.code, 1); assert.match(r.out, /ambiguous attribution/)
+})
+test('label clearly nearer to its own wire passes', () => {
+  assert.equal(run(svg()).code, 0)
+})
+
+// ---- mux/demux symbol, stubs, junction dots (second IR: A -> mux X -> B, one net with two sinks)
+const IR2 = {
+  modules: [{
+    id: 'M2', ports: [],
+    instances: [
+      { id: 'A', type: 'module', label: 'A', ports: [port('o', 'out'), port('p', 'out')] },
+      { id: 'X', type: 'switch', label: 'mux X', ports: [port('i', 'in'), port('o', 'out'), port('sel', 'in')] },
+      { id: 'B', type: 'module', label: 'B', ports: [port('i', 'in'), port('q', 'in')] }
+    ],
+    nets: [
+      { id: 'n1', kind: 'data', payload_width_bits: 8, source: { instance_id: 'A', port_id: 'o' }, sinks: [{ instance_id: 'X', port_id: 'i' }, { instance_id: 'B', port_id: 'q' }] },
+      { id: 'n2', kind: 'data', payload_width_bits: 8, source: { instance_id: 'X', port_id: 'o' }, sinks: [{ instance_id: 'B', port_id: 'i' }] },
+      { id: 'n3', kind: 'control', payload_width_bits: 1, source: { instance_id: 'A', port_id: 'p' }, sinks: [{ instance_id: 'X', port_id: 'sel' }] }
+    ]
+  }]
+}
+const ir2Path = join(dir, 'ir2.json'); writeFileSync(ir2Path, JSON.stringify(IR2))
+const arrow = (x, y, dx, dy) => `<polygon class="arrow" data-tip="${x},${y}" points="${x},${y} ${x - 11 * dx + 5 * dy},${y - 11 * dy - 5 * dx} ${x - 11 * dx - 5 * dy},${y - 11 * dy + 5 * dx}"/>`
+function svg2({ oX = 330, junction = true, n3 = true, stub = false, stubNet = 'n3', declare = '', selPin = true } = {}) {
+  const o = ['<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300">']
+  o.push('<g data-inst="A" data-symbol="module" data-bbox="100,100,100,100"><rect x="100" y="100" width="100" height="100"/></g>')
+  o.push('<g data-inst="B" data-symbol="module" data-bbox="500,100,100,100"><rect x="500" y="100" width="100" height="100"/></g>')
+  o.push('<g data-inst="X" data-symbol="mux" data-bbox="300,100,30,100"><polygon points="300,100 330,120 330,180 300,200"/></g>')
+  const pins = [['A.o', 'out', 200, 130], ['A.p', 'out', 200, 170], ['X.i', 'in', 300, 130], ['X.o', 'out', oX, 150], ['B.i', 'in', 500, 150], ['B.q', 'in', 500, 120]]
+  if (selPin) pins.push(['X.sel', 'in', 315, 110])
+  for (const [id, d, x, y] of pins) o.push(`<circle class="port" data-port="${id}" data-dir="${d}" cx="${x}" cy="${y}" r="2"/>`)
+  o.push('<g data-net="n1" data-from="A.o" data-to="X.i,B.q" data-width="8" data-kind="data">')
+  o.push('<polyline class="wire" points="200,130 300,130"/>' + arrow(300, 130, 1, 0))
+  o.push('<polyline class="wire" points="200,130 250,130 250,90 450,90 450,120 500,120"/>' + arrow(500, 120, 1, 0))
+  o.push('<text class="wlabel" x="275" y="123" font-size="12" text-anchor="middle">n1 · 8</text></g>')
+  if (junction) o.push('<circle class="junction" cx="250" cy="130" r="3.5"/>')
+  o.push('<g data-net="n2" data-from="X.o" data-to="B.i" data-width="8" data-kind="data">')
+  o.push(`<polyline class="wire" points="${oX},150 500,150"/>` + arrow(500, 150, 1, 0))
+  o.push('<text class="wlabel" x="420" y="168" font-size="12" text-anchor="middle">n2 · 8</text></g>')
+  if (n3) {
+    o.push('<g data-net="n3" data-from="A.p" data-to="X.sel" data-width="1" data-kind="control">')
+    o.push('<polyline class="wire" points="200,170 230,170 230,60 315,60 315,110"/>' + arrow(315, 110, 0, 1))
+    o.push('<text class="wlabel" x="270" y="53" font-size="12" text-anchor="middle">n3 · 1</text></g>')
+  } else o.push(`<g class="omitted" data-items="n3${declare}" data-reason="test"/>`)
+  if (stub) o.push(`<g class="stub" data-port="X.sel" data-net="${stubNet}"><line x1="315" y1="110" x2="315" y2="88"/><text x="315" y="83" font-size="12" text-anchor="middle">${stubNet} · 1</text></g>`)
+  o.push('</svg>')
+  return o.join('\n')
+}
+const runIR2 = s => { const p = join(dir, `m${k++}.svg`); writeFileSync(p, s); const r = spawnSync(process.execPath, [SCRIPT, p, ir2Path, 'M2'], { encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr } }
+
+test('mux fixture with outline pins, junction dot and wired selector passes', () => {
+  const r = runIR2(svg2()); assert.equal(r.code, 0, r.out)
+})
+test('mux pin off the symbol outline is reported', () => {
+  const r = runIR2(svg2({ oX: 340 })); assert.equal(r.code, 1); assert.match(r.out, /pin X\.o is \d+\.\d px off the mux outline/)
+})
+test('multi-sink net branch without junction dot is reported', () => {
+  const r = runIR2(svg2({ junction: false })); assert.equal(r.code, 1); assert.match(r.out, /n1: branch point \(250,130\) of a multi-sink net has no junction dot/)
+})
+test('mux pin neither wired nor stubbed nor declared is reported; stub or declaration fixes it', () => {
+  const bad = runIR2(svg2({ n3: false, declare: '' })); assert.equal(bad.code, 1); assert.match(bad.out, /pin X\.sel of mux is neither wired nor stubbed nor declared/)
+  assert.equal(runIR2(svg2({ n3: false, stub: true })).code, 0)
+  assert.equal(runIR2(svg2({ n3: false, declare: ',pin:X.sel' })).code, 0)
+})
+test('stub on a net that does not touch the pin, or does not exist, is reported', () => {
+  assert.match(runIR2(svg2({ n3: false, stub: true, stubNet: 'n2' })).out, /stub on X\.sel: net n2 does not touch this pin/)
+  assert.match(runIR2(svg2({ n3: false, stub: true, stubNet: 'nx' })).out, /net nx does not exist in IR/)
+})
+test('IR mux port not drawn on any sheet and not declared is reported', () => {
+  const r = runIR2(svg2({ n3: false, selPin: false })); assert.equal(r.code, 1); assert.match(r.out, /mux\/demux pin X\.sel is not drawn on any sheet and not declared/)
+})
+
+// ---- measure-direct-svg.mjs
+test('measure-direct-svg reports bends, crossings, straight share and lane gap', async () => {
+  const { parseSheet, measure } = await import('../scripts/measure-direct-svg.mjs')
+  const net = (id, pts) => `<g data-net="${id}"><polyline class="wire" points="${pts}"/></g>`
+  const svgText = '<svg width="400" height="300">' + net('a', '10,50 200,50') + net('b', '100,10 100,100') + net('c', '10,200 60,200 60,250') + net('d', '10,230 150,230') + '</svg>'
+  const m = measure(parseSheet(svgText))
+  assert.equal(m.wires, 4); assert.equal(m.bends, 1); assert.equal(m.crossings, 2)
+  assert.equal(m.straightShare, 0.75); assert.equal(m.wireLength, 190 + 90 + 100 + 140)
+  assert.equal(m.minLaneGap, 30); assert.equal(m.pageArea, 120000)
+})

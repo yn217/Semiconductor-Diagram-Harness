@@ -10,12 +10,12 @@ import { fileURLToPath } from 'node:url'
 const dir = fileURLToPath(new URL('.', import.meta.url))
 const ir = loadIR(dir + '../circuit.json', 'L2C2')
 const IRN = {}; for (const n of ir.nets) IRN[n.id] = n
-const W = 1960, H = 962
+const W = 1960, H = 972
 const S = new Scene(W, H)
 const COL = { rq: '#1f5fa8', rsp: '#2a8a4a', rd: '#8e44ad', wb: '#c0392b', fl: '#0e8a8a', ak: '#d17b00', fe: '#4a5260' }
 const DK = { rq: '#123f78', rsp: '#17592e', rd: '#5b2a73', wb: '#8a2218', fl: '#09605f', ak: '#7d4a00', fe: '#2b2f36' }
-const PXC = c => 470 + 250 * c, ROW0 = 362, RP = 96, CH = 56, ym = k => ROW0 + RP * k + CH / 2
-const BB = 300, RT = 328, MT = 752, RB = 724
+const PXC = c => 470 + 250 * c, ROW0 = 334, RP = 108, CH = 56, ym = k => ROW0 + RP * k + CH / 2
+const BB = 272, RT = 300, RB = ym(3) + 46, MT = RB + 28
 const out = []
 const f = n => Number(n.toFixed(1))
 const pt = p => p.slice(0, 2).map(f).join(',')
@@ -34,8 +34,15 @@ const wd = id => IRN[id].payload_width_bits
 
 // ------------------------------------------------------------------ instances
 const inst = (id, type, sym, x, y, w, h, lines, o = {}) => S.inst(id, type, sym, x, y, w, h, lines, { size: 14, ...o })
+// plain rectangle block (arbiters and demuxes are rectangles: docs/38 section 7), symbol kept in data-symbol
+function rb(id, sym, x, y, w, h, lines, ty) {
+  S.boxes[id] = { x, y, w, h }
+  S.body.push(`<g data-inst="${id}" data-symbol="${sym}" data-bbox="${x},${y},${w},${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#f6f8fb" stroke="#2b2f36" stroke-width="1.8"/></g>`)
+  const c = y + (ty ?? (h / 2 - 8))
+  lines.forEach((t, i) => S.text(x + w / 2, c + 18 * i, t, { size: i ? 13 : 15, weight: i ? 'normal' : 'bold', fill: i ? '#333' : '#111' }))
+}
 // requester front chains (k = 0, 1) and response chains
-const CY = [112, 222]
+const CY = [84, 194]
 for (let r = 0; r < 2; r++) {
   const y0 = CY[r]
   inst('pad_rq' + r, 'top', 'box', 14, y0, 110, 70, ['req' + r + ' port', `req${r}, req${r}_v`, `req${r}_rdy`], { did: 'top', size: 14, fill: '#fff' })
@@ -45,18 +52,12 @@ for (let r = 0; r < 2; r++) {
   inst('rsv' + r, 'compute', 'box', 1190, y0 + 80, 50, 24, ['NOT'], { size: 12, fill: '#fff' })
   inst('pad_rs' + r, 'top', 'box', 1300, y0, 110, 70, ['rsp' + r + ' port', `rsp${r}, rsp${r}_v`, `rsp${r}_rdy`], { did: 'top', size: 14, fill: '#fff' })
 }
-inst('issue', 'switch', 'demux', PXC(0) - 14, 110, 220, BB - 110, ['Bank dispatch', '2 to 4, round robin', 'bank = PA[7:6]'], { size: 15, fill: '#f6f8fb' })
-inst('reply', 'switch', 'mux', PXC(1) - 14, 110, 220, BB - 110, ['Response arbiter', '4 to 2, round robin', 'RR pointer'], { size: 15, fill: '#f6f8fb' })
-// bottom blocks as trapezoids (wide edge = bank side terminals)
-const trap = (id, c, h, t1, t2, t3) => {
-  const x = PXC(c) - 14, w = 220, y = MT, ins = 36
-  S.boxes[id] = { x, y, w, h }
-  S.body.push(`<g data-inst="${id}" data-symbol="${id === 'mrd' || id === 'mwr' ? 'arbiter' : 'demux'}" data-bbox="${x},${y},${w},${h}"><path d="M${x} ${y} L${x + w} ${y} L${x + w - ins} ${y + h} L${x + ins} ${y + h} Z" fill="#f6f8fb" stroke="#2b2f36" stroke-width="1.8" stroke-linejoin="round"/></g>`)
-  S.text(x + w / 2, y + 44, t1, { size: 15, weight: 'bold', fill: '#111' }); S.text(x + w / 2, y + 62, t2, { size: 13, fill: '#333' }); if (t3) S.text(x + w / 2, y + 78, t3, { size: 12, fill: '#333' })
-}
+rb('issue', 'demux', PXC(0) - 14, 82, 220, BB - 82, ['Bank dispatch', '2 to 4, round robin', 'bank = PA[7:6]'])
+rb('reply', 'arbiter', PXC(1) - 14, 82, 220, BB - 82, ['Response arbiter', '4 to 2, round robin', 'RR pointer'])
+const mem = (id, c, h, sym, t1, t2) => rb(id, sym, PXC(c) - 14, MT, 220, h, [t1, t2], 52)
 const MH = 86
-trap('mrd', 2, MH, 'Mem read arbiter', '4 to 1, round robin'); trap('mwr', 3, MH, 'Mem write arbiter', '4 to 1, round robin')
-trap('fdemux', 4, MH, 'Fill demux', '1 to 4, by bank bits'); trap('akdemux', 5, MH, 'Ack demux', '1 to 4, by bank bits')
+mem('mrd', 2, MH, 'arbiter', 'Mem read arbiter', '4 to 1, round robin'); mem('mwr', 3, MH, 'arbiter', 'Mem write arbiter', '4 to 1, round robin')
+mem('fdemux', 4, MH, 'demux', 'Fill demux', '1 to 4, by bank bits'); mem('akdemux', 5, MH, 'demux', 'Ack demux', '1 to 4, by bank bits')
 const MB = MT + MH   // bottom edge of memory blocks
 const PADY = MB + 50
 // bank rows
@@ -124,7 +125,7 @@ for (const I of IFS) {
       ms.forEach(m => port(`${I.blk}.${m[2]}${k}`, pinB, I.top ? 'B' : 'T', dr === 'a2b' ? 'in' : 'out'))
     }
     // width labels: payload left of its bar (gap between rows 1 and 2), companion right of its bar (gap between rows 0 and 1)
-    ms.forEach((m, i) => { const l = `${m[0].replace(/^(rsp|rd|wb)_gnt$/, 'gnt')} ${wd('t_b0' + m[1])}`; lg += pay ? txt('xlabel', px - 4, ym(1) + 38 + 13 * i, l, dk, 'end', `data-member="${m[0]}"`) : txt('xlabel', px + 196, ym(0) + 38 + 13 * i, l, dk, 'start', `data-member="${m[0]}"`) })
+    ms.forEach((m, i) => { const l = `${m[0]} 4 x ${wd('t_b0' + m[1])}`; lg += txt('xlabel', bx, (pay ? ym(1) : ym(0)) + 49 + 14 * i, l, dk, 'middle', `data-member="${m[0]}" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="5"`) })
     lg += '</g>'
     g += lg
   }
@@ -243,7 +244,7 @@ S.text(PXL + 14, 106, 'Key parameters', { size: 15, weight: 'bold', anchor: 'sta
 ;['4 banks, selected by PA[7:6]; each 32 KiB, 2-way', '2 requesters; Req FIFO 4 x 200 bit, Rsp FIFO 4 x 144 bit', 'Bank dispatch 2 to 4, response arbiter 4 to 2,', '   mem read arbiter 4 to 1, mem write arbiter 4 to 1:', '   all round robin, one RR pointer register each', 'Widths: req 200, rsp 144, mrq 48, mwb 560,', '   fill 520, ack 8; handshakes are 1 bit', 'Not modelled: memory READY, errors, coherence'].forEach((t, i) => S.text(PXL + 14, 130 + 20 * i, t, { size: 13, anchor: 'start', fill: '#222' }))
 
 // legend (below the banks, left)
-const LX = 20, LY = 748
+const LX = 20, LY = MT - 4
 S.under.push(`<rect x="${LX}" y="${LY - 24}" width="620" height="190" rx="8" fill="#fff" stroke="#9aa5b5" stroke-width="1.4" stroke-dasharray="7 5"/>`)
 S.text(LX + 14, LY - 2, 'How to read', { size: 15, weight: 'bold', anchor: 'start', fill: '#111' })
 const lg = (y, st, col, t) => { S.body.push(`<line x1="${LX + 14}" y1="${y}" x2="${LX + 84}" y2="${y}" stroke="${col}" stroke-width="${st.sw}"${st.dash ? ` stroke-dasharray="${st.dash}"` : ''}/>`); S.body.push(arrow([LX + 84, y], [LX + 70, y], st.as, col)); S.text(LX + 98, y + 4, t, { size: 13, anchor: 'start', fill: '#222' }) }

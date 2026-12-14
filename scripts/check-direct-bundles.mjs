@@ -24,6 +24,7 @@ import { readFileSync } from 'node:fs'
 const attrs = s => { const a = {}; for (const m of s.matchAll(/([\w:-]+)="([^"]*)"/g)) a[m[1]] = m[2]; return a }
 const epKey = e => (e.instance_id || 'top') + '.' + e.port_id
 const num = x => Number(x)
+const SLIM = 48
 
 export function parseSheet(svg) {
   const bundles = [], nets = [], ports = {}, ifb = [], bbox = {}
@@ -69,6 +70,7 @@ export function checkSheets(irModule, svgs) {
       if (num(n.a['data-width']) !== r.payload_width_bits) err(`${tag}: net ${id} drawn width ${n.a['data-width']}, IR ${r.payload_width_bits}`)
     }
     for (const I of sh.ifb) checkIf(I, sh, tag, IR, err, info)
+    checkShapes(svg, tag, err)
     const boxes = boxesOf(svg); for (const X of parseXbus(svg)) checkXbus(X, sh, boxes, tag, IR, err, info, covered, sinksDrawn)
     for (const B of sh.bundles) {
       const name = B.a['data-bundle'], lo = num(B.a['data-index-from']), hi = num(B.a['data-index-to'])
@@ -277,6 +279,7 @@ function checkXbus(X, sh, boxes, tag, IR, err, info, covered, sinksDrawn) {
       const IRw = IR[ms[0]?.['data-net-id']]?.payload_width_bits
       if (!lab.length) err(`${la}: no width label for member ${mn}`)
       else if (IRw !== undefined && !new RegExp('(^|\\D)' + IRw + '(\\D|$)').test(lab[0].text)) err(`${la}: width label of ${mn} ("${lab[0].text.trim()}") lacks IR width ${IRw}`)
+      else if (indexed) { const lm = /(\d+)\s*x\s*(\d+)/.exec(lab[0].text); if (!lm) err(`${la}: width label of ${mn} ("${lab[0].text.trim()}") must read "N x W" (N independent nets of W bits)`); else if (num(lm[1]) !== idxs.length || num(lm[2]) !== IRw) err(`${la}: width label of ${mn} says ${lm[1]} x ${lm[2]}, IR gives ${idxs.length} x ${IRw}`) }
     }
     for (const x of L.members) if (!names.includes(x['data-xmember'])) err(`${la}: member ${x['data-xmember']} not listed in data-members`)
     if (!L.trunk || L.trunk.pts.length < 2) { err(`${la}: no trunk polyline`); continue }
@@ -329,4 +332,16 @@ function checkXbus(X, sh, boxes, tag, IR, err, info, covered, sinksDrawn) {
     }
   }
   info.push(`${at}: ${X.lines.length} line(s), ${idxs.length} index(es)`)
+}
+
+// Symbol shapes (docs/38 section 7): arbiters are plain rectangles; mux/demux may be cut/slanted only when slim (short side <= SLIM px);
+// every other symbol with a non-rectangular outline (path or polygon as the outline) is rejected when it is wide. Inverters and small
+// compute symbols (short side <= SLIM) are allowed.
+function checkShapes(svg, tag, err) {
+  for (const m of svg.matchAll(/<g data-inst="([^"]+)" data-symbol="([^"]+)" data-bbox="([^"]+)">(.*?)<\/g>/g)) {
+    const [, id, sym, bb, inner] = m, [, , w, h] = bb.split(',').map(Number)
+    if (!/<(path|polygon)\b/.test(inner)) continue
+    if (sym === 'arbiter') err(`${tag}: instance ${id} is an arbiter drawn with a cut or slanted outline; arbiters must be plain rectangles`)
+    else if ((sym === 'mux' || sym === 'demux') && Math.min(w, h) > SLIM) err(`${tag}: instance ${id} (${sym}) has a cut or slanted outline but is not slim (${w} x ${h}); use a slim fixed-width symbol or a labelled rectangle`)
+  }
 }

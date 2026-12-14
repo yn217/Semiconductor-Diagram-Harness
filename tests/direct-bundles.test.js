@@ -129,7 +129,7 @@ test('negative overview: payload must be the dominant stroke (companion thicker;
 test('negative overview: wrong width and width label', () => {
   let o = inBus('wb', p => p.replace('data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="560"', 'data-net-id="t_b3mwb" data-from="b3.mwb" data-to="mwr.i3" data-width="56"'))
   assert.ok(runOv(o).some(e => /mwb\[3\].*declared width 56, IR 560/.test(e)))
-  o = inBus('wb', p => p.replace('>mwb 560<', '>mwb 56<'))
+  o = inBus('wb', p => p.replace('>mwb 4 x 560<', '>mwb 4 x 56<'))
   assert.ok(runOv(o).some(e => /width label of mwb/.test(e)))
 })
 test('negative overview: external port link with a wrong pin, and FIFO link reversed', () => {
@@ -137,4 +137,18 @@ test('negative overview: external port link with a wrong pin, and FIFO link reve
   assert.ok(runOv(o).some(e => /mrd_o.*pins top.mem_wr,top.mem_rd_v but IR endpoints are top.mem_rd,top.mem_rd_v/.test(e)))
   o = inBus('q0', p => p.replace('data-dir="a2b"', 'data-dir="b2a"'))
   assert.ok(runOv(o).some(e => /q0.*opposite direction/.test(e) || /declared b2a/.test(e)))
+})
+
+test('negative overview: arbiter or wide demux drawn with a cut/slanted outline is rejected (docs/38 section 7)', () => {
+  let o = ov.replace(/(<g data-inst="mrd" data-symbol="arbiter" data-bbox="[^"]*">)<rect/, '$1<path d="M0 0 L9 9 Z"/><rect')
+  assert.notEqual(o, ov); assert.ok(runOv(o).some(e => /instance mrd is an arbiter drawn with a cut or slanted outline/.test(e)))
+  o = ov.replace(/(<g data-inst="fdemux" data-symbol="demux" data-bbox="[^"]*">)<rect/, '$1<polygon points="0,0 9,9 0,9"/><rect')
+  assert.notEqual(o, ov); assert.ok(runOv(o).some(e => /instance fdemux \(demux\) has a cut or slanted outline but is not slim/.test(e)))
+  assert.deepEqual(runOv().filter(e => /outline/.test(e)), [])
+})
+test('negative overview: bus width label must say N independent nets x width ("4 x 200")', () => {
+  let o = inBus('rq', p => p.replace('>req 4 x 200<', '>req 3 x 200<'))
+  assert.ok(runOv(o).some(e => /width label of req says 3 x 200, IR gives 4 x 200/.test(e)))
+  o = inBus('rq', p => p.replace('>req 4 x 200<', '>req 200<'))
+  assert.ok(runOv(o).some(e => /must read "N x W"/.test(e)))
 })
