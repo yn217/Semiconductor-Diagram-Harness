@@ -1,0 +1,1342 @@
+{
+  "schema_version": "0.1",
+  "revision": "mask-v1",
+  "source": "Synthetic mask datapath / docs/24-gates.md",
+  "assumptions": [
+    "32 bit lanes, same transaction at launch. Mode is stable during transfer. Positive-edge D flip-flops."
+  ],
+  "top_module_id": "mask",
+  "modules": [
+    {
+      "id": "mask",
+      "name": "Mask combine  /  32 parallel bits",
+      "instances": [
+        {
+          "id": "Launch",
+          "type": "interface",
+          "label": "Launch",
+          "ports": [
+            {
+              "id": "q0",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q2",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q3",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q4",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q5",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q6",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q7",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q8",
+              "direction": "out",
+              "width_bits": 1,
+              "kind": "control"
+            }
+          ]
+        },
+        {
+          "id": "term0",
+          "type": "compute",
+          "label": "term0",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q2",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "inv0a",
+          "type": "compute",
+          "label": "inv0a",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "inv0b",
+          "type": "compute",
+          "label": "inv0b",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "p0r1",
+          "type": "register",
+          "label": "p0r1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "p0r2",
+          "type": "register",
+          "label": "p0r2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "p0r3",
+          "type": "register",
+          "label": "p0r3",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "term1",
+          "type": "compute",
+          "label": "term1",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q2",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "OR"
+        },
+        {
+          "id": "inv1a",
+          "type": "compute",
+          "label": "inv1a",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "inv1b",
+          "type": "compute",
+          "label": "inv1b",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "p1r1",
+          "type": "register",
+          "label": "p1r1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "p1r2",
+          "type": "register",
+          "label": "p1r2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "p1r3",
+          "type": "register",
+          "label": "p1r3",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "term2",
+          "type": "compute",
+          "label": "term2",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q2",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "XOR"
+        },
+        {
+          "id": "inv2a",
+          "type": "compute",
+          "label": "inv2a",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "inv2b",
+          "type": "compute",
+          "label": "inv2b",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "p2r1",
+          "type": "register",
+          "label": "p2r1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "p2r2",
+          "type": "register",
+          "label": "p2r2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "p2r3",
+          "type": "register",
+          "label": "p2r3",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "term3",
+          "type": "compute",
+          "label": "term3",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q2",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "AND"
+        },
+        {
+          "id": "inv3a",
+          "type": "compute",
+          "label": "inv3a",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "inv3b",
+          "type": "compute",
+          "label": "inv3b",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "p3r1",
+          "type": "register",
+          "label": "p3r1",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "p3r2",
+          "type": "register",
+          "label": "p3r2",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "p3r3",
+          "type": "register",
+          "label": "p3r3",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "DFF",
+          "clock_domain": "core"
+        },
+        {
+          "id": "choose",
+          "type": "switch",
+          "label": "choose",
+          "ports": [
+            {
+              "id": "sel",
+              "direction": "in",
+              "width_bits": 1,
+              "kind": "control"
+            },
+            {
+              "id": "upper",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "lower",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q3",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "SEL",
+          "select": {
+            "signal": "mode",
+            "meaning": "High selects upper pair, low selects lower pair",
+            "one": "upper",
+            "zero": "lower"
+          }
+        },
+        {
+          "id": "pairA",
+          "type": "compute",
+          "label": "pairA",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q2",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NAND"
+        },
+        {
+          "id": "pairB",
+          "type": "compute",
+          "label": "pairB",
+          "ports": [
+            {
+              "id": "a",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "b",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q2",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOR"
+        },
+        {
+          "id": "complement",
+          "type": "compute",
+          "label": "complement",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            },
+            {
+              "id": "q1",
+              "direction": "out",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ],
+          "gate": "NOT"
+        },
+        {
+          "id": "Result",
+          "type": "interface",
+          "label": "Result",
+          "ports": [
+            {
+              "id": "d",
+              "direction": "in",
+              "width_bits": 32,
+              "kind": "data"
+            }
+          ]
+        }
+      ],
+      "nets": [
+        {
+          "id": "Launch_inv0a",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q0"
+          },
+          "sinks": [
+            {
+              "instance_id": "inv0a",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "inv0a_term0",
+          "source": {
+            "instance_id": "inv0a",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "term0",
+              "port_id": "a"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "Launch_inv0b",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "inv0b",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "inv0b_term0",
+          "source": {
+            "instance_id": "inv0b",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "term0",
+              "port_id": "b"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "term0_p0r1",
+          "source": {
+            "instance_id": "term0",
+            "port_id": "q2"
+          },
+          "sinks": [
+            {
+              "instance_id": "p0r1",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p0r1_p0r2",
+          "source": {
+            "instance_id": "p0r1",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "p0r2",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p0r2_p0r3",
+          "source": {
+            "instance_id": "p0r2",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "p0r3",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "Launch_inv1a",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q2"
+          },
+          "sinks": [
+            {
+              "instance_id": "inv1a",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "inv1a_term1",
+          "source": {
+            "instance_id": "inv1a",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "term1",
+              "port_id": "a"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "Launch_inv1b",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q3"
+          },
+          "sinks": [
+            {
+              "instance_id": "inv1b",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "inv1b_term1",
+          "source": {
+            "instance_id": "inv1b",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "term1",
+              "port_id": "b"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "term1_p1r1",
+          "source": {
+            "instance_id": "term1",
+            "port_id": "q2"
+          },
+          "sinks": [
+            {
+              "instance_id": "p1r1",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p1r1_p1r2",
+          "source": {
+            "instance_id": "p1r1",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "p1r2",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p1r2_p1r3",
+          "source": {
+            "instance_id": "p1r2",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "p1r3",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "Launch_inv2a",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q4"
+          },
+          "sinks": [
+            {
+              "instance_id": "inv2a",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "inv2a_term2",
+          "source": {
+            "instance_id": "inv2a",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "term2",
+              "port_id": "a"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "Launch_inv2b",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q5"
+          },
+          "sinks": [
+            {
+              "instance_id": "inv2b",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "inv2b_term2",
+          "source": {
+            "instance_id": "inv2b",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "term2",
+              "port_id": "b"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "term2_p2r1",
+          "source": {
+            "instance_id": "term2",
+            "port_id": "q2"
+          },
+          "sinks": [
+            {
+              "instance_id": "p2r1",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p2r1_p2r2",
+          "source": {
+            "instance_id": "p2r1",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "p2r2",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p2r2_p2r3",
+          "source": {
+            "instance_id": "p2r2",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "p2r3",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "Launch_inv3a",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q6"
+          },
+          "sinks": [
+            {
+              "instance_id": "inv3a",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "inv3a_term3",
+          "source": {
+            "instance_id": "inv3a",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "term3",
+              "port_id": "a"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "Launch_inv3b",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q7"
+          },
+          "sinks": [
+            {
+              "instance_id": "inv3b",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "inv3b_term3",
+          "source": {
+            "instance_id": "inv3b",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "term3",
+              "port_id": "b"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "term3_p3r1",
+          "source": {
+            "instance_id": "term3",
+            "port_id": "q2"
+          },
+          "sinks": [
+            {
+              "instance_id": "p3r1",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p3r1_p3r2",
+          "source": {
+            "instance_id": "p3r1",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "p3r2",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p3r2_p3r3",
+          "source": {
+            "instance_id": "p3r2",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "p3r3",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "mode",
+          "source": {
+            "instance_id": "Launch",
+            "port_id": "q8"
+          },
+          "sinks": [
+            {
+              "instance_id": "choose",
+              "port_id": "sel"
+            }
+          ],
+          "kind": "control",
+          "physical_width_bits": 1,
+          "payload_width_bits": 1
+        },
+        {
+          "id": "p0r3_pairA",
+          "source": {
+            "instance_id": "p0r3",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "pairA",
+              "port_id": "a"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p1r3_pairA",
+          "source": {
+            "instance_id": "p1r3",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "pairA",
+              "port_id": "b"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "pairA_choose",
+          "source": {
+            "instance_id": "pairA",
+            "port_id": "q2"
+          },
+          "sinks": [
+            {
+              "instance_id": "choose",
+              "port_id": "upper"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p2r3_pairB",
+          "source": {
+            "instance_id": "p2r3",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "pairB",
+              "port_id": "a"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "p3r3_pairB",
+          "source": {
+            "instance_id": "p3r3",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "pairB",
+              "port_id": "b"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "pairB_choose",
+          "source": {
+            "instance_id": "pairB",
+            "port_id": "q2"
+          },
+          "sinks": [
+            {
+              "instance_id": "choose",
+              "port_id": "lower"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "choose_complement",
+          "source": {
+            "instance_id": "choose",
+            "port_id": "q3"
+          },
+          "sinks": [
+            {
+              "instance_id": "complement",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        },
+        {
+          "id": "complement_Result",
+          "source": {
+            "instance_id": "complement",
+            "port_id": "q1"
+          },
+          "sinks": [
+            {
+              "instance_id": "Result",
+              "port_id": "d"
+            }
+          ],
+          "kind": "data",
+          "physical_width_bits": 32,
+          "payload_width_bits": 32
+        }
+      ],
+      "ports": [],
+      "groups": [],
+      "pipelines": [
+        {
+          "id": "check_pairA",
+          "start": "Launch",
+          "end": "pairA",
+          "clock_domain": "core",
+          "condition": "Mode stable, all lanes enabled",
+          "transaction": "Same mask input vector",
+          "expected": 3
+        },
+        {
+          "id": "check_pairB",
+          "start": "Launch",
+          "end": "pairB",
+          "clock_domain": "core",
+          "condition": "Mode stable, all lanes enabled",
+          "transaction": "Same mask input vector",
+          "expected": 3
+        },
+        {
+          "id": "check_choose",
+          "start": "Launch",
+          "end": "choose",
+          "clock_domain": "core",
+          "condition": "Mode stable, all lanes enabled",
+          "transaction": "Same mask input vector",
+          "expected": 3
+        }
+      ]
+    }
+  ]
+}

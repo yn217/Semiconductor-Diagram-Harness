@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1330" viewBox="0 0 1840 1330"><rect width="1840" height="1330" fill="#fff"/>
+<rect x="0" y="0" width="1840" height="88" rx="0" fill="#edf3f9" stroke="none" stroke-width="0" />
+<text x="32" y="38" text-anchor="start" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#173450">AXI4 crossbar proposal · 4 managers × 4 subordinates</text>
+<text x="32" y="67" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="500" fill="#526c86">Five independent channel relations · 40-bit address · 128-bit managers · target data width: 128 / 128 / 64 / 64 bit</text>
+<text x="1808" y="36" text-anchor="end" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#526c86">ARCHITECTURE OVERVIEW</text>
+<text x="1808" y="62" text-anchor="end" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#526c86">78 resources · 181 Nets</text>
+<text x="920" y="119" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#526c86">MANAGER ↔ TARGET CHANNEL MEMBERSHIP · EACH DOT IS ONE DISTINCT NET, NOT A JOIN</text>
+<rect x="30" y="140" width="344" height="438" rx="10" fill="#fbfcfe" stroke="#9aaec2" stroke-width="1.5" />
+<text x="48" y="169" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#3971a6">AW · 54 bit</text>
+<text x="48" y="192" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="600" fill="#526c86">M → S · 4 × 4</text>
+<text x="48" y="218" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">Address decode → target AW arbiter</text>
+<text x="100" y="276" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M0</text>
+<text x="118" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S0</text>
+<text x="100" y="324" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M1</text>
+<text x="166" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S1</text>
+<text x="100" y="372" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M2</text>
+<text x="214" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S2</text>
+<text x="100" y="420" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M3</text>
+<text x="262" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S3</text>
+<rect x="109" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="118" cy="271" r="3.5" fill="#3971a6"/>
+<rect x="157" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="166" cy="271" r="3.5" fill="#3971a6"/>
+<rect x="205" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="214" cy="271" r="3.5" fill="#3971a6"/>
+<rect x="253" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="262" cy="271" r="3.5" fill="#3971a6"/>
+<rect x="109" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="118" cy="319" r="3.5" fill="#3971a6"/>
+<rect x="157" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="166" cy="319" r="3.5" fill="#3971a6"/>
+<rect x="205" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="214" cy="319" r="3.5" fill="#3971a6"/>
+<rect x="253" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="262" cy="319" r="3.5" fill="#3971a6"/>
+<rect x="109" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="118" cy="367" r="3.5" fill="#3971a6"/>
+<rect x="157" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="166" cy="367" r="3.5" fill="#3971a6"/>
+<rect x="205" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="214" cy="367" r="3.5" fill="#3971a6"/>
+<rect x="253" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="262" cy="367" r="3.5" fill="#3971a6"/>
+<rect x="109" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="118" cy="415" r="3.5" fill="#3971a6"/>
+<rect x="157" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="166" cy="415" r="3.5" fill="#3971a6"/>
+<rect x="205" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="214" cy="415" r="3.5" fill="#3971a6"/>
+<rect x="253" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#3971a6" stroke-width="1.5" />
+<circle cx="262" cy="415" r="3.5" fill="#3971a6"/>
+<text x="202" y="496" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#3971a6">16 distinct Net IDs</text>
+<text x="202" y="519" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">independent pair candidates</text>
+<text x="202" y="552" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">arbitration / ID steering is elsewhere</text>
+<rect x="392" y="140" width="344" height="438" rx="10" fill="#fbfcfe" stroke="#9aaec2" stroke-width="1.5" />
+<text x="410" y="169" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#248780">AR · 54 bit</text>
+<text x="410" y="192" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="600" fill="#526c86">M → S · 4 × 4</text>
+<text x="410" y="218" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">Address decode → target AR arbiter</text>
+<text x="462" y="276" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M0</text>
+<text x="480" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S0</text>
+<text x="462" y="324" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M1</text>
+<text x="528" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S1</text>
+<text x="462" y="372" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M2</text>
+<text x="576" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S2</text>
+<text x="462" y="420" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M3</text>
+<text x="624" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S3</text>
+<rect x="471" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="480" cy="271" r="3.5" fill="#248780"/>
+<rect x="519" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="528" cy="271" r="3.5" fill="#248780"/>
+<rect x="567" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="576" cy="271" r="3.5" fill="#248780"/>
+<rect x="615" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="624" cy="271" r="3.5" fill="#248780"/>
+<rect x="471" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="480" cy="319" r="3.5" fill="#248780"/>
+<rect x="519" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="528" cy="319" r="3.5" fill="#248780"/>
+<rect x="567" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="576" cy="319" r="3.5" fill="#248780"/>
+<rect x="615" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="624" cy="319" r="3.5" fill="#248780"/>
+<rect x="471" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="480" cy="367" r="3.5" fill="#248780"/>
+<rect x="519" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="528" cy="367" r="3.5" fill="#248780"/>
+<rect x="567" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="576" cy="367" r="3.5" fill="#248780"/>
+<rect x="615" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="624" cy="367" r="3.5" fill="#248780"/>
+<rect x="471" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="480" cy="415" r="3.5" fill="#248780"/>
+<rect x="519" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="528" cy="415" r="3.5" fill="#248780"/>
+<rect x="567" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="576" cy="415" r="3.5" fill="#248780"/>
+<rect x="615" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#248780" stroke-width="1.5" />
+<circle cx="624" cy="415" r="3.5" fill="#248780"/>
+<text x="564" y="496" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#248780">16 distinct Net IDs</text>
+<text x="564" y="519" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">independent pair candidates</text>
+<text x="564" y="552" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">arbitration / ID steering is elsewhere</text>
+<rect x="754" y="140" width="344" height="438" rx="10" fill="#fbfcfe" stroke="#9aaec2" stroke-width="1.5" />
+<text x="772" y="169" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#c07a2c">W · 145 bit</text>
+<text x="772" y="192" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="600" fill="#526c86">M → S · 4 × 4</text>
+<text x="772" y="218" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">AW-order token W router → target W arbiter</text>
+<text x="824" y="276" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M0</text>
+<text x="842" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S0</text>
+<text x="824" y="324" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M1</text>
+<text x="890" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S1</text>
+<text x="824" y="372" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M2</text>
+<text x="938" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S2</text>
+<text x="824" y="420" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M3</text>
+<text x="986" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S3</text>
+<rect x="833" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="842" cy="271" r="3.5" fill="#c07a2c"/>
+<rect x="881" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="890" cy="271" r="3.5" fill="#c07a2c"/>
+<rect x="929" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="938" cy="271" r="3.5" fill="#c07a2c"/>
+<rect x="977" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="986" cy="271" r="3.5" fill="#c07a2c"/>
+<rect x="833" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="842" cy="319" r="3.5" fill="#c07a2c"/>
+<rect x="881" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="890" cy="319" r="3.5" fill="#c07a2c"/>
+<rect x="929" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="938" cy="319" r="3.5" fill="#c07a2c"/>
+<rect x="977" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="986" cy="319" r="3.5" fill="#c07a2c"/>
+<rect x="833" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="842" cy="367" r="3.5" fill="#c07a2c"/>
+<rect x="881" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="890" cy="367" r="3.5" fill="#c07a2c"/>
+<rect x="929" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="938" cy="367" r="3.5" fill="#c07a2c"/>
+<rect x="977" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="986" cy="367" r="3.5" fill="#c07a2c"/>
+<rect x="833" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="842" cy="415" r="3.5" fill="#c07a2c"/>
+<rect x="881" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="890" cy="415" r="3.5" fill="#c07a2c"/>
+<rect x="929" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="938" cy="415" r="3.5" fill="#c07a2c"/>
+<rect x="977" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#c07a2c" stroke-width="1.5" />
+<circle cx="986" cy="415" r="3.5" fill="#c07a2c"/>
+<text x="926" y="496" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#c07a2c">16 distinct Net IDs</text>
+<text x="926" y="519" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">independent pair candidates</text>
+<text x="926" y="552" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">arbitration / ID steering is elsewhere</text>
+<rect x="1116" y="140" width="344" height="438" rx="10" fill="#fbfcfe" stroke="#9aaec2" stroke-width="1.5" />
+<text x="1134" y="169" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#80639b">B · 6 bit</text>
+<text x="1134" y="192" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="600" fill="#526c86">S → M · 4 × 4</text>
+<text x="1134" y="218" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">Target B ID demux → manager B merge</text>
+<text x="1186" y="276" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S0</text>
+<text x="1204" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M0</text>
+<text x="1186" y="324" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S1</text>
+<text x="1252" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M1</text>
+<text x="1186" y="372" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S2</text>
+<text x="1300" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M2</text>
+<text x="1186" y="420" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S3</text>
+<text x="1348" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M3</text>
+<rect x="1195" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1204" cy="271" r="3.5" fill="#80639b"/>
+<rect x="1243" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1252" cy="271" r="3.5" fill="#80639b"/>
+<rect x="1291" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1300" cy="271" r="3.5" fill="#80639b"/>
+<rect x="1339" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1348" cy="271" r="3.5" fill="#80639b"/>
+<rect x="1195" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1204" cy="319" r="3.5" fill="#80639b"/>
+<rect x="1243" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1252" cy="319" r="3.5" fill="#80639b"/>
+<rect x="1291" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1300" cy="319" r="3.5" fill="#80639b"/>
+<rect x="1339" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1348" cy="319" r="3.5" fill="#80639b"/>
+<rect x="1195" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1204" cy="367" r="3.5" fill="#80639b"/>
+<rect x="1243" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1252" cy="367" r="3.5" fill="#80639b"/>
+<rect x="1291" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1300" cy="367" r="3.5" fill="#80639b"/>
+<rect x="1339" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1348" cy="367" r="3.5" fill="#80639b"/>
+<rect x="1195" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1204" cy="415" r="3.5" fill="#80639b"/>
+<rect x="1243" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1252" cy="415" r="3.5" fill="#80639b"/>
+<rect x="1291" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1300" cy="415" r="3.5" fill="#80639b"/>
+<rect x="1339" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#80639b" stroke-width="1.5" />
+<circle cx="1348" cy="415" r="3.5" fill="#80639b"/>
+<text x="1288" y="496" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#80639b">16 distinct Net IDs</text>
+<text x="1288" y="519" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">independent pair candidates</text>
+<text x="1288" y="552" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">arbitration / ID steering is elsewhere</text>
+<rect x="1478" y="140" width="344" height="438" rx="10" fill="#fbfcfe" stroke="#9aaec2" stroke-width="1.5" />
+<text x="1496" y="169" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#a34c4c">R · 135 bit</text>
+<text x="1496" y="192" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="600" fill="#526c86">S → M · 4 × 4</text>
+<text x="1496" y="218" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">Target R ID demux → manager R merge</text>
+<text x="1548" y="276" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S0</text>
+<text x="1566" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M0</text>
+<text x="1548" y="324" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S1</text>
+<text x="1614" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M1</text>
+<text x="1548" y="372" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S2</text>
+<text x="1662" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M2</text>
+<text x="1548" y="420" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">S3</text>
+<text x="1710" y="249" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#173450">M3</text>
+<rect x="1557" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1566" cy="271" r="3.5" fill="#a34c4c"/>
+<rect x="1605" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1614" cy="271" r="3.5" fill="#a34c4c"/>
+<rect x="1653" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1662" cy="271" r="3.5" fill="#a34c4c"/>
+<rect x="1701" y="262" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1710" cy="271" r="3.5" fill="#a34c4c"/>
+<rect x="1557" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1566" cy="319" r="3.5" fill="#a34c4c"/>
+<rect x="1605" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1614" cy="319" r="3.5" fill="#a34c4c"/>
+<rect x="1653" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1662" cy="319" r="3.5" fill="#a34c4c"/>
+<rect x="1701" y="310" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1710" cy="319" r="3.5" fill="#a34c4c"/>
+<rect x="1557" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1566" cy="367" r="3.5" fill="#a34c4c"/>
+<rect x="1605" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1614" cy="367" r="3.5" fill="#a34c4c"/>
+<rect x="1653" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1662" cy="367" r="3.5" fill="#a34c4c"/>
+<rect x="1701" y="358" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1710" cy="367" r="3.5" fill="#a34c4c"/>
+<rect x="1557" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1566" cy="415" r="3.5" fill="#a34c4c"/>
+<rect x="1605" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1614" cy="415" r="3.5" fill="#a34c4c"/>
+<rect x="1653" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1662" cy="415" r="3.5" fill="#a34c4c"/>
+<rect x="1701" y="406" width="18" height="18" rx="9" fill="#fff" stroke="#a34c4c" stroke-width="1.5" />
+<circle cx="1710" cy="415" r="3.5" fill="#a34c4c"/>
+<text x="1650" y="496" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#a34c4c">16 distinct Net IDs</text>
+<text x="1650" y="519" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">independent pair candidates</text>
+<text x="1650" y="552" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">arbitration / ID steering is elsewhere</text>
+<text x="920" y="614" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#526c86">REPEATED RESOURCE ARRAYS · GROUP SUMMARIES, NOT NEW HARDWARE INSTANCES</text>
+<rect x="30" y="635" width="432" height="160" rx="9" fill="#e9f1fa" stroke="#8da8c4" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="46" y="660" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">MANAGER 0</text>
+<text x="46" y="685" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">3 ingress queues · AW/AR decode + ID extension</text>
+<text x="46" y="707" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">AW-order route FIFO · W target router</text>
+<text x="46" y="729" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">B/R response merge · B/R holding queues</text>
+<text x="46" y="765" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#173450">11 source resources · manager index 0</text>
+<rect x="482" y="635" width="432" height="160" rx="9" fill="#e9f1fa" stroke="#8da8c4" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="498" y="660" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">MANAGER 1</text>
+<text x="498" y="685" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">3 ingress queues · AW/AR decode + ID extension</text>
+<text x="498" y="707" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">AW-order route FIFO · W target router</text>
+<text x="498" y="729" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">B/R response merge · B/R holding queues</text>
+<text x="498" y="765" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#173450">11 source resources · manager index 1</text>
+<rect x="934" y="635" width="432" height="160" rx="9" fill="#e9f1fa" stroke="#8da8c4" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="950" y="660" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">MANAGER 2</text>
+<text x="950" y="685" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">3 ingress queues · AW/AR decode + ID extension</text>
+<text x="950" y="707" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">AW-order route FIFO · W target router</text>
+<text x="950" y="729" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">B/R response merge · B/R holding queues</text>
+<text x="950" y="765" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#173450">11 source resources · manager index 2</text>
+<rect x="1386" y="635" width="432" height="160" rx="9" fill="#e9f1fa" stroke="#8da8c4" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1402" y="660" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">MANAGER 3</text>
+<text x="1402" y="685" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">3 ingress queues · AW/AR decode + ID extension</text>
+<text x="1402" y="707" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">AW-order route FIFO · W target router</text>
+<text x="1402" y="729" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">B/R response merge · B/R holding queues</text>
+<text x="1402" y="765" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#173450">11 source resources · manager index 3</text>
+<rect x="30" y="812" width="432" height="145" rx="9" fill="#eef4ec" stroke="#91a986" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="46" y="838" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">SUBORDINATE 0 · 128-bit data</text>
+<text x="46" y="863" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">AW/AR/W arbitration · W/R width handling</text>
+<text x="46" y="885" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">B/R response ID demultiplexing</text>
+<text x="46" y="927" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#173450">7 source resources · target index 0</text>
+<rect x="482" y="812" width="432" height="145" rx="9" fill="#eef4ec" stroke="#91a986" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="498" y="838" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">SUBORDINATE 1 · 128-bit data</text>
+<text x="498" y="863" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">AW/AR/W arbitration · W/R width handling</text>
+<text x="498" y="885" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">B/R response ID demultiplexing</text>
+<text x="498" y="927" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#173450">7 source resources · target index 1</text>
+<rect x="934" y="812" width="432" height="145" rx="9" fill="#eef4ec" stroke="#91a986" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="950" y="838" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">SUBORDINATE 2 · 64-bit data</text>
+<text x="950" y="863" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">AW/AR/W arbitration · W/R width handling</text>
+<text x="950" y="885" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">B/R response ID demultiplexing</text>
+<text x="950" y="927" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#173450">7 source resources · target index 2</text>
+<rect x="1386" y="812" width="432" height="145" rx="9" fill="#eef4ec" stroke="#91a986" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1402" y="838" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#173450">SUBORDINATE 3 · 64-bit data</text>
+<text x="1402" y="863" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">AW/AR/W arbitration · W/R width handling</text>
+<text x="1402" y="885" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">B/R response ID demultiplexing</text>
+<text x="1402" y="927" text-anchor="start" font-family="Arial,sans-serif" font-size="10" font-weight="600" fill="#173450">7 source resources · target index 3</text>
+<rect x="30" y="979" width="1780" height="197" rx="10" fill="#f7edf0" stroke="#b9939e" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="50" y="1007" text-anchor="start" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#173450">UNMAPPED ADDRESS · ONE SHARED DECERR RESOURCE GROUP</text>
+<text x="50" y="1035" text-anchor="start" font-family="Arial,sans-serif" font-size="12" font-weight="500" fill="#526c86">Four manager AW / AR / W routes enter separate error arbiters; one responder drains W through WLAST and returns DECERR B / zero-data R through ID demultiplexers.</text>
+<rect x="60" y="1060" width="530" height="72" rx="7" fill="#fff" stroke="#b9939e" stroke-width="1.3" />
+<text x="325" y="1088" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="650" fill="#173450">error_aw_arb · error_ar_arb · error_w_arb</text>
+<text x="325" y="1112" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">4 indexed manager inputs</text>
+<rect x="630" y="1060" width="530" height="72" rx="7" fill="#fff" stroke="#b9939e" stroke-width="1.3" />
+<text x="895" y="1088" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="650" fill="#173450">decerr_responder · AW / AR / W handling</text>
+<text x="895" y="1112" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">one logical responder; timing is unspecified</text>
+<rect x="1200" y="1060" width="530" height="72" rx="7" fill="#fff" stroke="#b9939e" stroke-width="1.3" />
+<text x="1465" y="1088" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="650" fill="#173450">error_b_demux · error_r_demux</text>
+<text x="1465" y="1112" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="500" fill="#526c86">B / R routed by appended manager tag</text>
+<text x="920" y="1208" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">80 matrix Net paths + 20 DECERR Net relations summarized; all 181 exact endpoints are retained in net-mapping.json.</text>
+<text x="920" y="1231" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">Matrix cells are independent top-level Net relationships, not electrical joins, grants in one cycle, or a single physical crossbar block.</text>
+<text x="30" y="1296" text-anchor="start" font-family="Arial,sans-serif" font-size="11" font-weight="500" fill="#526c86">Synthetic architecture evaluation proposal · payload-only IR omits VALID/READY wires · operation detail and 101 non-matrix Nets are not expanded here</text>
+</svg>

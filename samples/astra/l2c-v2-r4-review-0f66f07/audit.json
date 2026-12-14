@@ -1,0 +1,1200 @@
+{
+  "circuit_revision": "l2cv2-r4",
+  "top_module": "L2C2",
+  "top_instances": 24,
+  "top_nets": 110,
+  "all_module_instances": 86,
+  "all_module_nets": 303,
+  "repeated_bank_module_occurrences": [
+    "L2C2.b0",
+    "L2C2.b1",
+    "L2C2.b2",
+    "L2C2.b3"
+  ],
+  "operation_views": 8,
+  "operation_steps": 97,
+  "steps_without_runtime_binding": [],
+  "steps_with_multiple_runtime_bindings": [
+    {
+      "operation": "Read hit",
+      "index": 4,
+      "id": "bk_req",
+      "description": "Bank request",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_req",
+        "L2C2.b1:bk_req",
+        "L2C2.b2:bk_req",
+        "L2C2.b3:bk_req"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 5,
+      "id": "bk_query",
+      "description": "S0 to arrays",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_query",
+        "L2C2.b1:bk_query",
+        "L2C2.b2:bk_query",
+        "L2C2.b3:bk_query"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 6,
+      "id": "ar_set",
+      "description": "Set decode PA[15:8]",
+      "owner_modules": [
+        "Arrays2"
+      ],
+      "candidates": [
+        "L2C2.b0.array:ar_set",
+        "L2C2.b1.array:ar_set",
+        "L2C2.b2.array:ar_set",
+        "L2C2.b3.array:ar_set"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 7,
+      "id": "bk_ways",
+      "description": "Tags, data, V/D, LRU, pending read",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_ways",
+        "L2C2.b1:bk_ways",
+        "L2C2.b2:bk_ways",
+        "L2C2.b3:bk_ways"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 8,
+      "id": "lk_eq0",
+      "description": "Tag compare",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_eq0",
+        "L2C2.b1.probe:lk_eq0",
+        "L2C2.b2.probe:lk_eq0",
+        "L2C2.b3.probe:lk_eq0"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 9,
+      "id": "lk_hit",
+      "description": "Hit",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_hit",
+        "L2C2.b1.probe:lk_hit",
+        "L2C2.b2.probe:lk_hit",
+        "L2C2.b3.probe:lk_hit"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 10,
+      "id": "lk_word",
+      "description": "Word select",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_word",
+        "L2C2.b1.probe:lk_word",
+        "L2C2.b2.probe:lk_word",
+        "L2C2.b3.probe:lk_word"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 11,
+      "id": "lk_hitrsp",
+      "description": "Hit response",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_hitrsp",
+        "L2C2.b1.probe:lk_hitrsp",
+        "L2C2.b2.probe:lk_hitrsp",
+        "L2C2.b3.probe:lk_hitrsp"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 12,
+      "id": "bk_hit",
+      "description": "To reply arb",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_hit",
+        "L2C2.b1:bk_hit",
+        "L2C2.b2:bk_hit",
+        "L2C2.b3:bk_hit"
+      ]
+    },
+    {
+      "operation": "Read hit",
+      "index": 13,
+      "id": "bk_ret",
+      "description": "Response Q",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_ret",
+        "L2C2.b1:bk_ret",
+        "L2C2.b2:bk_ret",
+        "L2C2.b3:bk_ret"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 3,
+      "id": "bk_ways",
+      "description": "Array read",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_ways",
+        "L2C2.b1:bk_ways",
+        "L2C2.b2:bk_ways",
+        "L2C2.b3:bk_ways"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 4,
+      "id": "lk_ms",
+      "description": "No tag match",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_ms",
+        "L2C2.b1.probe:lk_ms",
+        "L2C2.b2.probe:lk_ms",
+        "L2C2.b3.probe:lk_ms"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 5,
+      "id": "lk_rsv",
+      "description": "Victim way reserved",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_rsv",
+        "L2C2.b1.probe:lk_rsv",
+        "L2C2.b2.probe:lk_rsv",
+        "L2C2.b3.probe:lk_rsv"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 6,
+      "id": "bk_miss",
+      "description": "Miss record to MSHR",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_miss",
+        "L2C2.b1:bk_miss",
+        "L2C2.b2:bk_miss",
+        "L2C2.b3:bk_miss"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 7,
+      "id": "ms_alloc",
+      "description": "CAM and allocate slot",
+      "owner_modules": [
+        "Mshr2"
+      ],
+      "candidates": [
+        "L2C2.b0.miss:ms_alloc",
+        "L2C2.b1.miss:ms_alloc",
+        "L2C2.b2.miss:ms_alloc",
+        "L2C2.b3.miss:ms_alloc"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 8,
+      "id": "ms_cmd",
+      "description": "Pack read command",
+      "owner_modules": [
+        "Mshr2"
+      ],
+      "candidates": [
+        "L2C2.b0.miss:ms_cmd",
+        "L2C2.b1.miss:ms_cmd",
+        "L2C2.b2.miss:ms_cmd",
+        "L2C2.b3.miss:ms_cmd"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 9,
+      "id": "ms_read",
+      "description": "Read Q to bank port",
+      "owner_modules": [
+        "Mshr2"
+      ],
+      "candidates": [
+        "L2C2.b0.miss:ms_read",
+        "L2C2.b1.miss:ms_read",
+        "L2C2.b2.miss:ms_read",
+        "L2C2.b3.miss:ms_read"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 15,
+      "id": "rf_slot",
+      "description": "Fill ID gives MSHR slot",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_slot",
+        "L2C2.b1.install:rf_slot",
+        "L2C2.b2.install:rf_slot",
+        "L2C2.b3.install:rf_slot"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 16,
+      "id": "bk_pending",
+      "description": "Waiters read",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_pending",
+        "L2C2.b1:bk_pending",
+        "L2C2.b2:bk_pending",
+        "L2C2.b3:bk_pending"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 17,
+      "id": "rf_upd",
+      "description": "Install line",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_upd",
+        "L2C2.b1.install:rf_upd",
+        "L2C2.b2.install:rf_upd",
+        "L2C2.b3.install:rf_upd"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 18,
+      "id": "bk_commit",
+      "description": "Write arrays",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_commit",
+        "L2C2.b1:bk_commit",
+        "L2C2.b2:bk_commit",
+        "L2C2.b3:bk_commit"
+      ]
+    },
+    {
+      "operation": "Read miss with refill",
+      "index": 19,
+      "id": "bk_refrsp",
+      "description": "Replay response",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_refrsp",
+        "L2C2.b1:bk_refrsp",
+        "L2C2.b2:bk_refrsp",
+        "L2C2.b3:bk_refrsp"
+      ]
+    },
+    {
+      "operation": "Eviction with writeback",
+      "index": 3,
+      "id": "lk_evict",
+      "description": "Victim is valid and dirty",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_evict",
+        "L2C2.b1.probe:lk_evict",
+        "L2C2.b2.probe:lk_evict",
+        "L2C2.b3.probe:lk_evict"
+      ]
+    },
+    {
+      "operation": "Eviction with writeback",
+      "index": 4,
+      "id": "lk_victim",
+      "description": "Victim line",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_victim",
+        "L2C2.b1.probe:lk_victim",
+        "L2C2.b2.probe:lk_victim",
+        "L2C2.b3.probe:lk_victim"
+      ]
+    },
+    {
+      "operation": "Eviction with writeback",
+      "index": 5,
+      "id": "bk_victim",
+      "description": "Push to WB buffer",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_victim",
+        "L2C2.b1:bk_victim",
+        "L2C2.b2:bk_victim",
+        "L2C2.b3:bk_victim"
+      ]
+    },
+    {
+      "operation": "Eviction with writeback",
+      "index": 6,
+      "id": "bk_maddr",
+      "description": "Miss PA checked against WB buffer",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_maddr",
+        "L2C2.b1:bk_maddr",
+        "L2C2.b2:bk_maddr",
+        "L2C2.b3:bk_maddr"
+      ]
+    },
+    {
+      "operation": "Eviction with writeback",
+      "index": 7,
+      "id": "bk_wbhit",
+      "description": "Same line pending: wait tag in Read Q entry",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_wbhit",
+        "L2C2.b1:bk_wbhit",
+        "L2C2.b2:bk_wbhit",
+        "L2C2.b3:bk_wbhit"
+      ]
+    },
+    {
+      "operation": "Eviction with writeback",
+      "index": 8,
+      "id": "bk_wb",
+      "description": "Writeback from buffer",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_wb",
+        "L2C2.b1:bk_wb",
+        "L2C2.b2:bk_wb",
+        "L2C2.b3:bk_wb"
+      ]
+    },
+    {
+      "operation": "Eviction with writeback",
+      "index": 13,
+      "id": "wb_fx",
+      "description": "Frees WB entry and clears wait tags",
+      "owner_modules": [
+        "WbBuf"
+      ],
+      "candidates": [
+        "L2C2.b0.wbuf:wb_fx",
+        "L2C2.b1.wbuf:wb_fx",
+        "L2C2.b2.wbuf:wb_fx",
+        "L2C2.b3.wbuf:wb_fx"
+      ]
+    },
+    {
+      "operation": "Refill with two waiters, program order",
+      "index": 2,
+      "id": "rf_slot",
+      "description": "Slot from fill ID",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_slot",
+        "L2C2.b1.install:rf_slot",
+        "L2C2.b2.install:rf_slot",
+        "L2C2.b3.install:rf_slot"
+      ]
+    },
+    {
+      "operation": "Refill with two waiters, program order",
+      "index": 3,
+      "id": "rf_w0",
+      "description": "Waiter 0 (load)",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_w0",
+        "L2C2.b1.install:rf_w0",
+        "L2C2.b2.install:rf_w0",
+        "L2C2.b3.install:rf_w0"
+      ]
+    },
+    {
+      "operation": "Refill with two waiters, program order",
+      "index": 4,
+      "id": "rf_w1",
+      "description": "Waiter 1 (store to same word)",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_w1",
+        "L2C2.b1.install:rf_w1",
+        "L2C2.b2.install:rf_w1",
+        "L2C2.b3.install:rf_w1"
+      ]
+    },
+    {
+      "operation": "Refill with two waiters, program order",
+      "index": 5,
+      "id": "rf_l0",
+      "description": "Line after store 0 only: snapshot for waiter 0",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_l0",
+        "L2C2.b1.install:rf_l0",
+        "L2C2.b2.install:rf_l0",
+        "L2C2.b3.install:rf_l0"
+      ]
+    },
+    {
+      "operation": "Refill with two waiters, program order",
+      "index": 6,
+      "id": "rf_upd",
+      "description": "Line after stores 0 and 1: installed, answers waiter 1",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_upd",
+        "L2C2.b1.install:rf_upd",
+        "L2C2.b2.install:rf_upd",
+        "L2C2.b3.install:rf_upd"
+      ]
+    },
+    {
+      "operation": "Refill with two waiters, program order",
+      "index": 7,
+      "id": "rf_sel",
+      "description": "Waiter select",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_sel",
+        "L2C2.b1.install:rf_sel",
+        "L2C2.b2.install:rf_sel",
+        "L2C2.b3.install:rf_sel"
+      ]
+    },
+    {
+      "operation": "Refill with two waiters, program order",
+      "index": 8,
+      "id": "rf_word",
+      "description": "Waiter word",
+      "owner_modules": [
+        "Refill2"
+      ],
+      "candidates": [
+        "L2C2.b0.install:rf_word",
+        "L2C2.b1.install:rf_word",
+        "L2C2.b2.install:rf_word",
+        "L2C2.b3.install:rf_word"
+      ]
+    },
+    {
+      "operation": "Refill with two waiters, program order",
+      "index": 9,
+      "id": "bk_refrsp",
+      "description": "Response to reply arb",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_refrsp",
+        "L2C2.b1:bk_refrsp",
+        "L2C2.b2:bk_refrsp",
+        "L2C2.b3:bk_refrsp"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 1,
+      "id": "bk_query",
+      "description": "Request held at S0",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_query",
+        "L2C2.b1:bk_query",
+        "L2C2.b2:bk_query",
+        "L2C2.b3:bk_query"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 2,
+      "id": "bk_pq",
+      "description": "Both ways pending (npend)",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_pq",
+        "L2C2.b1:bk_pq",
+        "L2C2.b2:bk_pq",
+        "L2C2.b3:bk_pq"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 3,
+      "id": "bk_stall",
+      "description": "Admission stalled",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_stall",
+        "L2C2.b1:bk_stall",
+        "L2C2.b2:bk_stall",
+        "L2C2.b3:bk_stall"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 4,
+      "id": "bk_ents",
+      "description": "In-flight entries (S1..S3 only)",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_ents",
+        "L2C2.b1:bk_ents",
+        "L2C2.b2:bk_ents",
+        "L2C2.b3:bk_ents"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 5,
+      "id": "bk_blk",
+      "description": "Refill block compares entries only, not S0",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_blk",
+        "L2C2.b1:bk_blk",
+        "L2C2.b2:bk_blk",
+        "L2C2.b3:bk_blk"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 6,
+      "id": "bk_rfire",
+      "description": "Refill beat 0 fires",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_rfire",
+        "L2C2.b1:bk_rfire",
+        "L2C2.b2:bk_rfire",
+        "L2C2.b3:bk_rfire"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 7,
+      "id": "ar_pclr",
+      "description": "Pending bit cleared",
+      "owner_modules": [
+        "Arrays2"
+      ],
+      "candidates": [
+        "L2C2.b0.array:ar_pclr",
+        "L2C2.b1.array:ar_pclr",
+        "L2C2.b2.array:ar_pclr",
+        "L2C2.b3.array:ar_pclr"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 8,
+      "id": "bk_rcf",
+      "description": "S0 waits one cycle for the refill write",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_rcf",
+        "L2C2.b1:bk_rcf",
+        "L2C2.b2:bk_rcf",
+        "L2C2.b3:bk_rcf"
+      ]
+    },
+    {
+      "operation": "Stalled request released by refill",
+      "index": 9,
+      "id": "bk_go",
+      "description": "S0 admitted",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_go",
+        "L2C2.b1:bk_go",
+        "L2C2.b2:bk_go",
+        "L2C2.b3:bk_go"
+      ]
+    },
+    {
+      "operation": "LRU write with two writers",
+      "index": 1,
+      "id": "bk_lruupd",
+      "description": "Touch of the finished request",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_lruupd",
+        "L2C2.b1:bk_lruupd",
+        "L2C2.b2:bk_lruupd",
+        "L2C2.b3:bk_lruupd"
+      ]
+    },
+    {
+      "operation": "LRU write with two writers",
+      "index": 2,
+      "id": "ar_lruw",
+      "description": "Into LRU touch Q",
+      "owner_modules": [
+        "Arrays2"
+      ],
+      "candidates": [
+        "L2C2.b0.array:ar_lruw",
+        "L2C2.b1.array:ar_lruw",
+        "L2C2.b2.array:ar_lruw",
+        "L2C2.b3.array:ar_lruw"
+      ]
+    },
+    {
+      "operation": "LRU write with two writers",
+      "index": 3,
+      "id": "ar_lqo",
+      "description": "Queued touch to LRU arbiter",
+      "owner_modules": [
+        "Arrays2"
+      ],
+      "candidates": [
+        "L2C2.b0.array:ar_lqo",
+        "L2C2.b1.array:ar_lqo",
+        "L2C2.b2.array:ar_lqo",
+        "L2C2.b3.array:ar_lqo"
+      ]
+    },
+    {
+      "operation": "LRU write with two writers",
+      "index": 4,
+      "id": "bk_commit",
+      "description": "Array write (refill or store) wins the port",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_commit",
+        "L2C2.b1:bk_commit",
+        "L2C2.b2:bk_commit",
+        "L2C2.b3:bk_commit"
+      ]
+    },
+    {
+      "operation": "LRU write with two writers",
+      "index": 5,
+      "id": "ar_lwr",
+      "description": "LRU field of the write",
+      "owner_modules": [
+        "Arrays2"
+      ],
+      "candidates": [
+        "L2C2.b0.array:ar_lwr",
+        "L2C2.b1.array:ar_lwr",
+        "L2C2.b2.array:ar_lwr",
+        "L2C2.b3.array:ar_lwr"
+      ]
+    },
+    {
+      "operation": "LRU write with two writers",
+      "index": 6,
+      "id": "ar_lqp",
+      "description": "Touch popped only when no array write",
+      "owner_modules": [
+        "Arrays2"
+      ],
+      "candidates": [
+        "L2C2.b0.array:ar_lqp",
+        "L2C2.b1.array:ar_lqp",
+        "L2C2.b2.array:ar_lqp",
+        "L2C2.b3.array:ar_lqp"
+      ]
+    },
+    {
+      "operation": "LRU write with two writers",
+      "index": 7,
+      "id": "ar_lwe",
+      "description": "LRU write enable",
+      "owner_modules": [
+        "Arrays2"
+      ],
+      "candidates": [
+        "L2C2.b0.array:ar_lwe",
+        "L2C2.b1.array:ar_lwe",
+        "L2C2.b2.array:ar_lwe",
+        "L2C2.b3.array:ar_lwe"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 2,
+      "id": "bk_pq",
+      "description": "One way pending: admitted",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_pq",
+        "L2C2.b1:bk_pq",
+        "L2C2.b2:bk_pq",
+        "L2C2.b3:bk_pq"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 3,
+      "id": "lk_eq0",
+      "description": "Pending way cannot match",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_eq0",
+        "L2C2.b1.probe:lk_eq0",
+        "L2C2.b2.probe:lk_eq0",
+        "L2C2.b3.probe:lk_eq0"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 4,
+      "id": "lk_ms",
+      "description": "Tag miss",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_ms",
+        "L2C2.b1.probe:lk_ms",
+        "L2C2.b2.probe:lk_ms",
+        "L2C2.b3.probe:lk_ms"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 5,
+      "id": "bk_miss",
+      "description": "Miss record to MSHR CAM",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_miss",
+        "L2C2.b1:bk_miss",
+        "L2C2.b2:bk_miss",
+        "L2C2.b3:bk_miss"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 6,
+      "id": "ms_hit",
+      "description": "CAM hit: secondary",
+      "owner_modules": [
+        "Mshr2"
+      ],
+      "candidates": [
+        "L2C2.b0.miss:ms_hit",
+        "L2C2.b1.miss:ms_hit",
+        "L2C2.b2.miss:ms_hit",
+        "L2C2.b3.miss:ms_hit"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 7,
+      "id": "ms_merge",
+      "description": "Merge: waiter count +1, sec",
+      "owner_modules": [
+        "Mshr2"
+      ],
+      "candidates": [
+        "L2C2.b0.miss:ms_merge",
+        "L2C2.b1.miss:ms_merge",
+        "L2C2.b2.miss:ms_merge",
+        "L2C2.b3.miss:ms_merge"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 8,
+      "id": "bk_sec",
+      "description": "sec to Lookup",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_sec",
+        "L2C2.b1:bk_sec",
+        "L2C2.b2:bk_sec",
+        "L2C2.b3:bk_sec"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 9,
+      "id": "lk_sec",
+      "description": "Gates the victim logic",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_sec",
+        "L2C2.b1.probe:lk_sec",
+        "L2C2.b2.probe:lk_sec",
+        "L2C2.b3.probe:lk_sec"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 10,
+      "id": "lk_pm",
+      "description": "Primary miss = 0",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_pm",
+        "L2C2.b1.probe:lk_pm",
+        "L2C2.b2.probe:lk_pm",
+        "L2C2.b3.probe:lk_pm"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 11,
+      "id": "lk_rsv",
+      "description": "No second way reserved",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_rsv",
+        "L2C2.b1.probe:lk_rsv",
+        "L2C2.b2.probe:lk_rsv",
+        "L2C2.b3.probe:lk_rsv"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 12,
+      "id": "lk_evict",
+      "description": "No dirty victim pushed",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_evict",
+        "L2C2.b1.probe:lk_evict",
+        "L2C2.b2.probe:lk_evict",
+        "L2C2.b3.probe:lk_evict"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 13,
+      "id": "bk_vvalid",
+      "description": "WB push suppressed",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_vvalid",
+        "L2C2.b1:bk_vvalid",
+        "L2C2.b2:bk_vvalid",
+        "L2C2.b3:bk_vvalid"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 14,
+      "id": "lk_tchv",
+      "description": "No LRU touch",
+      "owner_modules": [
+        "Lookup2"
+      ],
+      "candidates": [
+        "L2C2.b0.probe:lk_tchv",
+        "L2C2.b1.probe:lk_tchv",
+        "L2C2.b2.probe:lk_tchv",
+        "L2C2.b3.probe:lk_tchv"
+      ]
+    },
+    {
+      "operation": "Secondary miss, merge, no second reservation",
+      "index": 15,
+      "id": "ar_pclr",
+      "description": "Refill later clears the one pending bit",
+      "owner_modules": [
+        "Arrays2"
+      ],
+      "candidates": [
+        "L2C2.b0.array:ar_pclr",
+        "L2C2.b1.array:ar_pclr",
+        "L2C2.b2.array:ar_pclr",
+        "L2C2.b3.array:ar_pclr"
+      ]
+    },
+    {
+      "operation": "MSHR full stall",
+      "index": 3,
+      "id": "bk_mfull",
+      "description": "No free MSHR credit",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_mfull",
+        "L2C2.b1:bk_mfull",
+        "L2C2.b2:bk_mfull",
+        "L2C2.b3:bk_mfull"
+      ]
+    },
+    {
+      "operation": "MSHR full stall",
+      "index": 4,
+      "id": "bk_stall",
+      "description": "Stall at S0, bank full",
+      "owner_modules": [
+        "Bank2"
+      ],
+      "candidates": [
+        "L2C2.b0:bk_stall",
+        "L2C2.b1:bk_stall",
+        "L2C2.b2:bk_stall",
+        "L2C2.b3:bk_stall"
+      ]
+    }
+  ],
+  "steps_with_unique_runtime_binding": 28,
+  "operation_record_shape": "[net_or_point_id, prose_description] tuples (no event objects)",
+  "has_timestamps_or_cycles": false,
+  "has_structured_state_values": false,
+  "secondary_miss_connectivity": {
+    "Mshr2_ms_merge": {
+      "source": {
+        "instance_id": "allocr",
+        "port_id": "merge"
+      },
+      "sinks": [
+        {
+          "instance_id": "wc",
+          "port_id": "inc"
+        },
+        {
+          "instance_id": null,
+          "port_id": "sec"
+        }
+      ]
+    },
+    "Bank2_bk_sec": {
+      "source": {
+        "instance_id": "miss",
+        "port_id": "sec"
+      },
+      "sinks": [
+        {
+          "instance_id": "probe",
+          "port_id": "sec"
+        }
+      ]
+    },
+    "Lookup2_lk_sec": {
+      "source": {
+        "instance_id": null,
+        "port_id": "sec"
+      },
+      "sinks": [
+        {
+          "instance_id": "choose",
+          "port_id": "sec"
+        },
+        {
+          "instance_id": "lrupd",
+          "port_id": "sec"
+        }
+      ]
+    },
+    "Lookup2_lk_pm": {
+      "source": {
+        "instance_id": "choose",
+        "port_id": "pm"
+      },
+      "sinks": [
+        {
+          "instance_id": "rsvg",
+          "port_id": "pm"
+        }
+      ]
+    },
+    "Lookup2_lk_evict": {
+      "source": {
+        "instance_id": "choose",
+        "port_id": "evict"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "vvalid"
+        }
+      ]
+    },
+    "Lookup2_lk_rsv": {
+      "source": {
+        "instance_id": "rsvg",
+        "port_id": "rsv"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "rsv"
+        }
+      ]
+    },
+    "Lookup2_lk_tchv": {
+      "source": {
+        "instance_id": "lrupd",
+        "port_id": "tchv"
+      },
+      "sinks": [
+        {
+          "instance_id": null,
+          "port_id": "tchv"
+        }
+      ]
+    },
+    "Bank2_bk_victim": {
+      "source": {
+        "instance_id": "probe",
+        "port_id": "victim"
+      },
+      "sinks": [
+        {
+          "instance_id": "wbuf",
+          "port_id": "victim"
+        }
+      ]
+    },
+    "Bank2_bk_vvalid": {
+      "source": {
+        "instance_id": "probe",
+        "port_id": "vvalid"
+      },
+      "sinks": [
+        {
+          "instance_id": "wbuf",
+          "port_id": "push"
+        }
+      ]
+    },
+    "Bank2_bk_rsv": {
+      "source": {
+        "instance_id": "probe",
+        "port_id": "rsv"
+      },
+      "sinks": [
+        {
+          "instance_id": "array",
+          "port_id": "pset"
+        }
+      ]
+    },
+    "Bank2_bk_tchv": {
+      "source": {
+        "instance_id": "probe",
+        "port_id": "tchv"
+      },
+      "sinks": [
+        {
+          "instance_id": "array",
+          "port_id": "lruv"
+        }
+      ]
+    }
+  }
+}
