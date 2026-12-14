@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { mkdtempSync, writeFileSync, readFileSync, cpSync, mkdirSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readOperationTrace } from '../harness/operation-ir.js'
+import { readOperationTrace, stringifyOperationTraceJsonl } from '../harness/operation-ir.js'
 import { createRegistry } from '../harness/agent/tools.js'
 import { operationPathColor } from '../harness/operation-presentation.js'
 
@@ -40,6 +40,26 @@ test('compile JSONL event records through explicit Circuit ID bindings', () => {
   assert.equal(JSON.parse(readFileSync(irPath, 'utf8')).events.length, 1)
 })
 
+test('JSONL writer round-trips every supported event field and rejects malformed annotations', () => {
+  const trace = {
+    id: 'writer-roundtrip', timebase: 'cycle',
+    provenance: { kind: 'rtl_simulation', tool: 'sim-test', version: '2', scenario: 'backpressure', tool_sha256: 'a'.repeat(64) },
+    events: [{
+      id: 'cycle_0', time: 0, kind: 'transfer', instances: ['bank0'], signals: ['bank0_rsp'], ports: ['bank0_rsp_port'],
+      path_groups: [{ id: 'response', label: 'Bank response', transaction_id: 'txn-0', signals: ['bank0_rsp'] }],
+      states: { stall: true }, net_states: [{ signal: 'bank0_rsp', status: 'waiting', status_detail: 'credit=0' }],
+      resource_states: [{ instance: 'bank0', values: { fifo_occupancy: 4 }, status: 'full', status_detail: 'backpressure' }],
+      predecessors: [], concurrent_group: 'flit-0', label: 'Response waits for credit',
+    }],
+  }
+  const text = stringifyOperationTraceJsonl(trace)
+  const file = join(dir, 'writer-roundtrip.jsonl')
+  writeFileSync(file, text)
+  assert.deepEqual(readOperationTrace(file), trace)
+  assert.throws(() => stringifyOperationTraceJsonl({ ...trace, events: [{ ...trace.events[0], label: 7 }] }), /label must be a non-empty string/)
+  assert.throws(() => stringifyOperationTraceJsonl({ ...trace, provenance: { ...trace.provenance, source_name: 'unsupported' } }), /provenance has unsupported fields/)
+})
+
 test('reject empty, header-only, malformed and unsupported JSONL records', () => {
   const path = join(dir, 'bad.jsonl')
   const header = JSON.stringify({ record: 'trace', schema_version: 'operation-trace/0.1', id: 'run43', timebase: 'cycle', provenance: { kind: 'behavioral_model' } })
@@ -56,15 +76,19 @@ test('reject empty, header-only, malformed and unsupported JSONL records', () =>
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: { occupancy: 1 }, status: 'ready' }, { instance: 'bank0', values: { occupancy: 4 }, status: 'full' }] }) + '\n', /resource_states must not duplicate targets/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', signals: ['bank0_rsp'], net_states: [{ signal: 'bank0_rsp', status: 'active' }, { signal: 'bank0_rsp', status: 'blocked' }] }) + '\n', /net_states must not duplicate targets/],
     [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', states: { occupancy: [0, 1] } }) + '\n', /state values must be scalar/],
+    [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', label: 7 }) + '\n', /label must be a non-empty string/],
+    [header + '\n' + JSON.stringify({ record: 'event', id: 'event0', kind: 'transfer', concurrent_group: '' }) + '\n', /concurrent_group must be a non-empty string/],
     [JSON.stringify({ record: 'trace', schema_version: '0.0' }) + '\n', /must be an operation-trace\/0.1 header/],
     [JSON.stringify({ record: 'trace', schema_version: 'operation-trace/0.1', id: 'run43', timebase: 'cycle' }) + '\n', /requires provenance/],
+    [JSON.stringify({ record: 'trace', schema_version: 'operation-trace/0.1', id: 'run43', timebase: 'cycle', provenance: { kind: 'rtl_simulation', source_name: 'unknown' } }) + '\n', /provenance has unsupported fields/],
+    [JSON.stringify({ record: 'trace', schema_version: 'operation-trace/0.1', id: 'run43', timebase: 'cycle', provenance: { kind: 'rtl_simulation', tool_sha256: 'bad' } }) + '\n', /tool_sha256 must be a lowercase SHA-256 hex digest/],
   ]) {
     writeFileSync(path, contents)
     assert.throws(() => readOperationTrace(path), message)
   }
 })
 
-test('JSON trace input rejects unsupported and silently dropped state fields', () => {
+test('JSON trace input rejects unsupported fields and malformed metadata', () => {
   const path = join(dir, 'bad.json')
   const base = { id: 'run44', provenance: { kind: 'authored' }, events: [{ id: 'event0', kind: 'transfer', resource_states: [{ instance: 'bank0', values: { occupancy: 1 } }] }] }
   for (const [trace, message] of [
@@ -72,6 +96,10 @@ test('JSON trace input rejects unsupported and silently dropped state fields', (
     [{ ...base, events: [{ ...base.events[0], resource_states: [{ instance: 'bank0', values: {}, invented: true }] }] }, /resource state has unsupported fields/],
     [{ ...base, events: [{ ...base.events[0], resource_states: [{ instance: 'bank0', values: { occupancy: 1 }, status: 'ready' }, { instance: 'bank0', values: { occupancy: 4 }, status: 'full' }] }] }, /resource_states must not duplicate targets/],
     [{ ...base, events: [{ ...base.events[0], signals: ['bank0_rsp'], net_states: [{ signal: 'bank0_rsp', status: 'active' }, { signal: 'bank0_rsp', status: 'blocked' }] }] }, /net_states must not duplicate targets/],
+    [{ ...base, events: [{ ...base.events[0], label: 7 }] }, /label must be a non-empty string/],
+    [{ ...base, events: [{ ...base.events[0], concurrent_group: '' }] }, /concurrent_group must be a non-empty string/],
+    [{ ...base, provenance: { kind: 'authored', source_name: 'unsupported' } }, /provenance has unsupported fields/],
+    [{ ...base, provenance: { kind: 'authored', tool_sha256: 'bad' } }, /tool_sha256 must be a lowercase SHA-256 hex digest/],
   ]) {
     writeFileSync(path, JSON.stringify(trace))
     assert.throws(() => readOperationTrace(path), message)

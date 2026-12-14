@@ -15,6 +15,21 @@ function validateUniqueStateTargets(items, property, label, description) {
   check(new Set(targets).size === targets.length, `${label} ${description} must not duplicate targets`)
 }
 
+function validateTraceProvenance(provenance, label) {
+  check(provenance && typeof provenance === 'object' && !Array.isArray(provenance), `${label} provenance must be an object`)
+  const allowed = new Set(['kind', 'tool', 'version', 'scenario', 'tool_sha256'])
+  check(Object.keys(provenance).every((key) => allowed.has(key)), `${label} provenance has unsupported fields`)
+  check(TRACE_EVIDENCE_KINDS.includes(provenance.kind), `${label} provenance.kind must classify the evidence`)
+  for (const key of ['tool', 'version', 'scenario']) if (provenance[key] !== undefined) check(typeof provenance[key] === 'string' && provenance[key].trim(), `${label} provenance.${key} must be a non-empty string`)
+  if (provenance.tool_sha256 !== undefined) check(typeof provenance.tool_sha256 === 'string' && /^[0-9a-f]{64}$/.test(provenance.tool_sha256), `${label} provenance.tool_sha256 must be a lowercase SHA-256 hex digest`)
+}
+
+function validateTraceAnnotations(event, label) {
+  for (const key of ['concurrent_group', 'label']) {
+    if (event[key] !== undefined) check(typeof event[key] === 'string' && event[key].trim(), `${label} ${key} must be a non-empty string`)
+  }
+}
+
 function validateTraceResourceState(state, label) {
   check(state && typeof state === 'object' && !Array.isArray(state), `${label} resource state must be an object`)
   check(Object.keys(state).every((key) => RESOURCE_STATE_FIELDS.has(key)), `${label} resource state has unsupported fields`)
@@ -56,8 +71,7 @@ function validateJsonOperationTrace(trace) {
   if (trace.id !== undefined) check(typeof trace.id === 'string' && trace.id.trim(), 'operation trace id must be a non-empty string')
   if (trace.timebase !== undefined) check(typeof trace.timebase === 'string' && trace.timebase.trim(), 'operation trace timebase must be a non-empty string')
   if (trace.provenance !== undefined) {
-    check(trace.provenance && typeof trace.provenance === 'object' && !Array.isArray(trace.provenance), 'operation trace provenance must be an object')
-    check(TRACE_EVIDENCE_KINDS.includes(trace.provenance.kind), 'operation trace provenance.kind must classify the evidence')
+    validateTraceProvenance(trace.provenance, 'operation trace')
   }
   check(Array.isArray(trace.events) && trace.events.length > 0, 'operation trace events must be a non-empty array')
   for (const [i, event] of trace.events.entries()) {
@@ -85,7 +99,7 @@ function validateJsonOperationTrace(trace) {
       event.net_states.forEach((state) => validateTraceNetState(state, label))
       validateUniqueStateTargets(event.net_states, 'signal', label, 'net_states')
     }
-    for (const key of ['concurrent_group', 'label']) if (event[key] !== undefined) check(typeof event[key] === 'string' && event[key].trim(), `${label} ${key} must be a non-empty string`)
+    validateTraceAnnotations(event, label)
   }
   return trace
 }
@@ -107,7 +121,7 @@ function parseOperationTraceJsonl(text) {
   check(typeof header.id === 'string' && header.id.trim(), 'trace JSONL header requires a non-empty id')
   check(typeof header.timebase === 'string' && header.timebase.trim(), 'trace JSONL header requires a non-empty timebase')
   check(header.provenance && typeof header.provenance === 'object' && !Array.isArray(header.provenance), 'trace JSONL header requires provenance')
-  check(TRACE_EVIDENCE_KINDS.includes(header.provenance.kind), 'trace JSONL provenance.kind must classify the evidence')
+  validateTraceProvenance(header.provenance, 'trace JSONL line 1')
   const events = records.slice(1).map((record) => {
     const value = parseRecord(record)
     check(value?.record === 'event', `trace JSONL line ${record.number} must be an event record`)
@@ -139,6 +153,7 @@ function parseOperationTraceJsonl(text) {
       check(value.states && typeof value.states === 'object' && !Array.isArray(value.states), `trace JSONL line ${record.number} field states must be an object`)
       check(Object.values(value.states).every((v) => v === null || ['string', 'number', 'boolean'].includes(typeof v)), `trace JSONL line ${record.number} state values must be scalar`)
     }
+    validateTraceAnnotations(value, `trace JSONL line ${record.number}`)
     const { record: _record, ...event } = value
     return event
   })
@@ -150,6 +165,7 @@ export function stringifyOperationTraceJsonl(trace) {
   check(trace && typeof trace === 'object' && !Array.isArray(trace), 'operation trace must be an object')
   const allowedTrace = new Set(['id', 'timebase', 'provenance', 'events'])
   check(Object.keys(trace).every((key) => allowedTrace.has(key)), 'operation trace has unsupported fields')
+  validateJsonOperationTrace(trace)
   const records = [
     { record: 'trace', schema_version: 'operation-trace/0.1', id: trace.id, timebase: trace.timebase, provenance: trace.provenance },
     ...(Array.isArray(trace.events) ? trace.events.map((event) => ({ ...event, record: 'event' })) : []),
