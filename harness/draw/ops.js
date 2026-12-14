@@ -87,3 +87,115 @@ export function expandPinlists(lists, { blocks, IR, posOf, issue, listed, onPin 
   }
   return out
 }
+
+// ---------------------------------------------------------------------------------------------
+// Orthogonal auto paths (never diagonal) with lanes per channel. Deterministic, simple (<= 3 segments), NOT a router:
+// when no clean simple path exists the caller reports it and the designer gives waypoints (via).
+// Conflict rules mirror scripts/check-direct-svg.mjs so that an accepted lane also passes the checker.
+export const MIN_LANE = 14, STUB = 12
+const hor = (a, b) => Math.abs(a[1] - b[1]) <= 0.5
+const ovl = (a, b, c, d, k) => Math.min(Math.max(a[k], b[k]), Math.max(c[k], d[k])) - Math.max(Math.min(a[k], b[k]), Math.min(c[k], d[k]))
+export function makeRouter({ boxes = [], pinPositions = () => [], minLane = MIN_LANE }) {
+  const segs = []
+  const add = (net, pts) => { for (let i = 0; i + 1 < pts.length; i++) segs.push({ net, a: pts[i], b: pts[i + 1] }) }
+  // hard: collisions the checkers report; cross: crossings with other nets (soft, minimised)
+  function score(net, pts, own = []) {
+    let hard = 0, cross = 0
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1], h = hor(a, b)
+      for (const s of segs) {
+        if (s.net === net) continue
+        const sh = hor(s.a, s.b)
+        if (h && sh) { const d = Math.abs(a[1] - s.a[1]); if (d < 1 ? ovl(a, b, s.a, s.b, 0) > 2 : d < minLane && ovl(a, b, s.a, s.b, 0) > 6) hard++ }
+        else if (!h && !sh) { const d = Math.abs(a[0] - s.a[0]); if (d < 1 ? ovl(a, b, s.a, s.b, 1) > 2 : d < minLane && ovl(a, b, s.a, s.b, 1) > 6) hard++ }
+        else {
+          const [H, V] = h ? [[a, b], [s.a, s.b]] : [[s.a, s.b], [a, b]]
+          const inX = V[0][0] > Math.min(H[0][0], H[1][0]) + 1 && V[0][0] < Math.max(H[0][0], H[1][0]) - 1
+          const inY = H[0][1] > Math.min(V[0][1], V[1][1]) + 1 && H[0][1] < Math.max(V[0][1], V[1][1]) - 1
+          if (inX && inY) cross++
+          else { // endpoint of one lying on the other: looks like a junction of different nets
+            const on = (p, q0, q1) => (hor(q0, q1) ? Math.abs(p[1] - q0[1]) < 1 && p[0] > Math.min(q0[0], q1[0]) + 1 && p[0] < Math.max(q0[0], q1[0]) - 1 : Math.abs(p[0] - q0[0]) < 1 && p[1] > Math.min(q0[1], q1[1]) + 1 && p[1] < Math.max(q0[1], q1[1]) - 1)
+            if ([a, b].some((p) => on(p, s.a, s.b)) || [s.a, s.b].some((p) => on(p, a, b))) hard++
+          }
+        }
+      }
+      const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1])
+      for (const bx of boxes) {
+        if (own.includes(bx.inst)) continue
+        if (x1 > bx.x + 1 && x0 < bx.x + bx.w - 1 && y1 > bx.y + 1 && y0 < bx.y + bx.h - 1) hard++
+      }
+      for (const p of pinPositions()) if (!(p.nets ?? []).includes(net) && p.x >= x0 - 1 && p.x <= x1 + 1 && p.y >= y0 - 1 && p.y <= y1 + 1 && (Math.abs(p.x - a[0]) < 1 || Math.abs(p.y - a[1]) < 1)) hard++
+    }
+    return { hard, cross }
+  }
+  return { add, score, segs }
+}
+
+// candidate track coordinates along one axis (multiples of step, nearest to the middle first)
+function tracks(P1, nP, Q1, nQ, g, step) {
+  let lo = -Infinity, hi = Infinity
+  if (nP > 0) lo = Math.max(lo, P1 + g); else hi = Math.min(hi, P1 - g)
+  if (nQ > 0) lo = Math.max(lo, Q1 + g); else hi = Math.min(hi, Q1 - g)
+  if (lo > hi) return []
+  const out = []
+  if (isFinite(lo) && isFinite(hi)) {
+    const mid = (lo + hi) / 2
+    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-6; v += step) out.push(v)
+    if (!out.length) out.push(mid)
+    out.sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid))
+  } else if (isFinite(lo)) for (let v = Math.ceil(lo / step) * step, k = 0; k < 40; k++, v += step) out.push(v)
+  else for (let v = Math.floor(hi / step) * step, k = 0; k < 40; k++, v -= step) out.push(v)
+  return out.slice(0, 60)
+}
+const swap = (p) => [p[1], p[0]]
+
+// One connection P -> Q. nP = unit vector pointing from pin P to where its wire lies (source leaves along it);
+// nQ = same for the sink pin (the wire arrives travelling -nQ). Returns {pts, kind} or {fail}.
+export function elbow(P, nP, Q, nQ, { router, net, own = [], fixed = null }) {
+  const straight = nP[0] === -nQ[0] && nP[1] === -nQ[1] && ((nP[1] === 0 && Math.abs(P[1] - Q[1]) < 0.5 && (Q[0] - P[0]) * nP[0] > 0) || (nP[0] === 0 && Math.abs(P[0] - Q[0]) < 0.5 && (Q[1] - P[1]) * nP[1] > 0))
+  if (straight) return { pts: [P, Q], kind: 'straight' }
+  const opts = []
+  if (nP[1] === 0 && nQ[1] === 0) opts.push(0)          // H-V-H
+  else if (nP[0] === 0 && nQ[0] === 0) opts.push(1)     // V-H-V
+  const cands = []
+  for (const ax of opts) {
+    const p = ax ? swap(P) : P, q = ax ? swap(Q) : Q
+    const np = ax ? nP[1] : nP[0], nq = ax ? nQ[1] : nQ[0]
+    const list = fixed != null ? [fixed] : tracks(p[0], np, q[0], nq, STUB, MIN_LANE)
+    for (const v of list) {
+      const m = [p, [v, p[1]], [v, q[1]], q]
+      cands.push({ pts: m.map((x) => (ax ? swap(x) : x)).filter((x, i, a) => !i || x[0] !== a[i - 1][0] || x[1] !== a[i - 1][1]), kind: ax ? 'V-H-V' : 'H-V-H', v })
+    }
+  }
+  if (!opts.length) { // L shape: one horizontal and one vertical leg
+    const m = nP[1] === 0 ? [P, [Q[0], P[1]], Q] : [P, [P[0], Q[1]], Q]
+    const dP = nP[1] === 0 ? (Q[0] - P[0]) * nP[0] : (Q[1] - P[1]) * nP[1]
+    const dQ = nP[1] === 0 ? (Q[1] - P[1]) * -nQ[1] : (Q[0] - P[0]) * -nQ[0]
+    if (dP >= STUB && dQ >= STUB) cands.push({ pts: m, kind: 'L' })
+  }
+  let best = null
+  for (const c of cands) {
+    const s = router.score(net, c.pts, own)
+    if (s.hard) continue
+    if (!best || s.cross < best.cross) best = { ...c, cross: s.cross }
+    if (s.cross === 0) break
+  }
+  if (best) return { pts: best.pts, kind: best.kind, v: best.v, cross: best.cross }
+  return { fail: cands.length ? 'every simple path collides (lanes taken, a block or a pin in the way)' : 'no simple path for these pin sides/positions (pins face away from each other)' }
+}
+
+// Sinks of one net that share the vertical track of an H-V-H path get identical leading vertices (branch points are
+// vertices, so the renderer can put junction dots and the checker finds them). Straight sinks on the trunk row get the fork vertex too.
+export function shareTrunk(paths) {
+  const P = paths[0]?.[0]; if (!P) return paths
+  const vs = [...new Set(paths.filter((p) => p.length === 4 && p[1][0] === p[2][0] && p[1][1] === P[1]).map((p) => p[1][0]))]
+  for (const v of vs) {
+    const mine = paths.filter((p) => p.length === 4 && p[1][0] === v && p[1][1] === P[1])
+    for (const sgn of [-1, 1]) {
+      const grp = mine.filter((p) => Math.sign(p[2][1] - P[1]) === sgn).sort((a, b) => Math.abs(a[2][1] - P[1]) - Math.abs(b[2][1] - P[1]))
+      grp.forEach((p, i) => { const pre = grp.slice(0, i).map((q) => [v, q[2][1]]); p.splice(2, 0, ...pre) })
+    }
+    for (const p of paths) if (p.length === 2 && Math.abs(p[1][1] - P[1]) < 0.5 && (p[1][0] - P[0]) * (v - P[0]) > 0 && Math.abs(p[1][0] - P[0]) > Math.abs(v - P[0])) p.splice(1, 0, [v, P[1]])
+  }
+  return paths
+}

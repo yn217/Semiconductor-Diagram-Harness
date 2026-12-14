@@ -4,7 +4,7 @@
 // pin directions, bundle/xbus member endpoints and directions.
 import { symbolSvg, symbolIssues, COLORS, FONT, esc } from './symbols.js'
 import { expandRep } from './spec.js'
-import { expandPinlists } from './ops.js'
+import { expandPinlists, makeRouter, elbow, shareTrunk, SIDE_V } from './ops.js'
 
 const f = (n) => Number(Number(n).toFixed(1))
 const pt = (p) => p.slice(0, 2).map(f).join(',')
@@ -72,12 +72,12 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
 
   // ---- pins: position = block rect + side + offset (or absolute "at"). Port circles are invisible.
   const pinPos = (p) => {
-    if (p.at) return { x: p.at[0], y: p.at[1], side: p.side ?? 'L' }
+    if (p.at) { const sd = p.side ?? 'L'; return { x: p.at[0], y: p.at[1], side: sd, boundary: true, nw: SIDE_V[sd].map((v) => -v + 0) } }
     const b = blocks[p.block ?? p.id.slice(0, p.id.indexOf('.'))]
     if (!b) return null
     const [x, y, w, h] = b.rect, o = p.offset ?? 0
     const at = { L: [x, y + o], R: [x + w, y + o], T: [x + o, y], B: [x + o, y + h] }[p.side]
-    return at ? { x: at[0], y: at[1], side: p.side } : null
+    return at ? { x: at[0], y: at[1], side: p.side, nw: SIDE_V[p.side] } : null
   }
   const explicit = expandRep(sheet.pins), known = new Map(), reports = []
   for (const p of explicit) { const q = pinPos(p); if (q) known.set(p.id, q) }
@@ -120,7 +120,16 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     const prev = wireSpecs.get(w.net)
     wireSpecs.set(w.net, { ...(prev ?? {}), ...w })
   }
-  for (const [net, w] of wireSpecs) drawWire(net, w)
+  const router = makeRouter({ boxes: Object.values(blocks).map((b) => ({ id: b.id, inst: b.inst, x: b.rect[0], y: b.rect[1], w: b.rect[2], h: b.rect[3] })), pinPositions: () => Object.entries(pins).map(([k, p]) => ({ x: p.x, y: p.y, nets: pinNets[k] ?? [] })) })
+  const pinNets = {}
+  for (const n of IR.mod.nets) for (const e of [n.source, ...n.sinks]) (pinNets[epKey(e)] ??= []).push(n.id)
+  const autoWires = [], autoTrack = new Map(), autoStats = {}
+  for (const [net, w] of wireSpecs) {
+    const r = IR.nets[net], sp = r && pins[epKey(r.source)]
+    const mis = !w.via && !w.routes && sp && (w.sinks ?? r.sinks.map(epKey)).some((k) => pins[k] && Math.abs(pins[k].x - sp.x) > 0.5 && Math.abs(pins[k].y - sp.y) > 0.5)
+    if (mis) autoWires.push([net, w]); else drawWire(net, w)
+  }
+  for (const [net, w] of autoWires) drawWire(net, w, true)
 
   function renderBundle(B) {
     const [lo, hi] = B.index ?? [0, 0], names = []
@@ -167,7 +176,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     under.push(`<g class="bundle" data-bundle="${esc(B.id)}" data-index-from="${lo}" data-index-to="${hi}" data-end-a="${esc(A)}" data-end-b="${esc(Bb)}" data-members="${esc(names.join(','))}">${headers.join('')}${bands}${memberDecl.join('')}</g>`)
   }
 
-  function drawWire(net, w) {
+  function drawWire(net, w, auto = false) {
     const r = IR.nets[net]
     if (!r) { issue('id', [net], `wire: net "${net}" does not exist in the circuit`, { accepted: cap(Object.keys(IR.nets)), fix: 'wire' }); return }
     const src = epKey(r.source), s = pins[src]
@@ -181,16 +190,27 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
     const dash = w.dash ?? st.dash
     const sw = st.width ?? (ctl ? 1.3 : width > 64 ? 2.8 : 2.2)
     const mid = 'm' + col.slice(1) + (ctl ? 'c' : 'd'); markers.add(mid + '|' + col + '|' + (ctl ? 7 : 9))
-    let g = `<g data-net="${esc(net)}" data-from="${esc(src)}" data-to="${esc(sinks.join(','))}" data-width="${width}" data-kind="${ctl ? 'control' : 'data'}">`
-    const paths = []
+    let g = `<g data-net="${esc(net)}"${auto ? ' data-route="auto"' : ''} data-from="${esc(src)}" data-to="${esc(sinks.join(','))}" data-width="${width}" data-kind="${ctl ? 'control' : 'data'}">`
+    const paths = [], okSinks = []
     for (const k of sinks) {
       const t = pins[k]
       if (!t) { issue('pin', [net, k], `wire ${net}: sink pin ${k} is not defined on sheet ${sheet.id}; add it to pins, or draw this sink on another sheet (wire "sinks" subset)`, { fix: 'pins' }); continue }
-      const pts = dedupe([[s.x, s.y], ...(w.via ?? []), ...((w.routes ?? {})[k] ?? []), [t.x, t.y]])
+      let pts
+      if (auto) {
+        const own = [r.source, ...r.sinks].map((e) => e.instance_id).filter(Boolean)
+        const e = elbow([s.x, s.y], s.nw, [t.x, t.y], t.nw, { router, net, own, fixed: autoTrack.get(net) })
+        if (e.fail) { issue('wire', [net, k], `wire ${net} -> ${k}: no clean simple path (${e.fail}); give via waypoints or move the pins`, { fix: 'wire' }); pts = [[s.x, s.y], [t.x, t.y]] }
+        else { pts = e.pts; if (e.v != null && !autoTrack.has(net)) autoTrack.set(net, e.v); autoStats[e.kind] = (autoStats[e.kind] ?? 0) + 1 }
+      } else pts = dedupe([[s.x, s.y], ...(w.via ?? []), ...((w.routes ?? {})[k] ?? []), [t.x, t.y]])
+      router.add(net, pts)
       paths.push(pts); wires[net + '>' + k] = pts
+      okSinks.push(k)
+    }
+    if (auto && paths.length > 1) { shareTrunk(paths); for (const [i, k] of sinks.entries()) if (wires[net + '>' + k] && paths[i]) wires[net + '>' + k] = paths[i] }
+    paths.forEach((pts, ii) => { const k = okSinks[ii]
       g += `<polyline class="wire" data-to="${esc(k)}" points="${pts.map(pt).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${typeof dash === 'string' ? dash : '9 5'}"` : ''}/>`
       if (pts.length >= 2) g += arrowHead(pts.at(-1), pts.at(-2), ctl ? 8 : 10, col, 'arrow')
-    }
+    })
     for (let i = 1; i < paths.length; i++) for (let j = 0; j < i; j++) { // branch junctions of one net
       const a = paths[i], b = paths[j]; let n = 0
       while (n < a.length && n < b.length && a[n][0] === b[n][0] && a[n][1] === b[n][1]) n++
@@ -280,6 +300,7 @@ export function renderSheet(sheet, spec, IR, ctxIn = {}) {
   }
   for (const o of expandRep(sheet.omitted)) body.push(`<g class="omitted" data-items="${esc((o.items ?? []).join(','))}" data-reason="${esc(o.reason ?? '')}"/>`)
 
+  if (Object.keys(autoStats).length) reports.push({ kind: 'auto_paths', ...autoStats })
   return { under: under.join(''), body: body.join(''), wires: wiresSvg.join(''), markers, W, H, issues, reports, geom: { blocks, pins, wires } }
 }
 
