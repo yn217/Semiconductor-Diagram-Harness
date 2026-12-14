@@ -61,6 +61,7 @@ test('direct Agent Core compiles generic state trace into overlay on frozen draw
   assert.match(stateSvg, /data-instance="q"/)
   assert.match(stateSvg, /credit=0/)
   assert.match(stateSvg, /Input FIFO: FULL credit=0/)
+  assert.match(stateSvg, /Input FIFO: FULL credit=0 · occupancy=4, full=true, credit=0/)
   assert.match(stateSvg, /class="op-resource-status" data-event="credit-wait" data-instance="q" data-status="full"/)
   assert.match(stateSvg, /class="op-active" data-control="false" data-net="n_q" data-net-state="waiting"[^>]*stroke="#64748b"[^>]*stroke-dasharray="7 5"/)
   assert.match(stateSvg, /stroke="#c54b09" stroke-width="3"/)
@@ -198,7 +199,7 @@ test('direct Operation Overlay separates concurrent data Nets from control refer
   assert.match(svg, /data-net="n_q"[^>]*points="[^"]+"[^>]*stroke="#c54b09"/)
   assert.match(svg, /data-control="true" data-net="c_sel"[^>]*stroke="#7046a3"[^>]*stroke-width="2\.8"[^>]*stroke-dasharray="7 5"/)
   assert.match(svg, /data-net="c_sel"[^>]*fill="#7046a3"/)
-  assert.match(svg, /State marker: typed resource status/)
+  assert.match(svg, /Active: solid \/ Waiting or held: dashed \/ Control: purple \/ Dot: resource state/)
   assert.match(svg, /data-status="ready"[\s\S]*?>READY<\/text>/)
 })
 

@@ -280,7 +280,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
           return `${label}: ${[status, values].filter(Boolean).join(' · ')}`
         })
         const lines = [`STEP ${sequence} OF ${op.events.length}  ${e.label || e.kind}${time}`]
-        if ((e.net_refs ?? []).length || (e.control_net_refs ?? []).length) lines.push('Solid color: active data / Muted dashed: waiting or held Net / Purple dashed: control / State marker: resource status')
+        if ((e.net_refs ?? []).length || (e.control_net_refs ?? []).length) lines.push('Active: solid / Waiting or held: dashed / Control: purple / Dot: resource state')
         if (hasIndexedBundleRef) lines.push('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
         if (state) lines.push(`Event: ${state}`)
         if (ports) lines.push(ports)
