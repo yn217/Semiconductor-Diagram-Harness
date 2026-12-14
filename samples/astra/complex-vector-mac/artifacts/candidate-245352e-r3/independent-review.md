@@ -45,3 +45,13 @@ High-priority generic follow-up for the harness owner:
 6. Re-run the exact same fixture after a generic fix, then check transfer to L2, NoC or DMA. Do not add fixture-specific coordinates or relax the MUST gate.
 
 No harness source was changed. This evaluation adds a review of the generated artifacts only.
+
+## Recheck on Claude integration head `0f66f076`
+
+On 2026-12-14, the same fixture input was passed to the standard auto-generation CLI from the clean Claude integration checkout at `0f66f0763101ee199330cd49f62bf0daeebfc707` (package version 0.10.0, Node 24.18.0):
+
+```powershell
+node harness/cli.js generate '<candidate-245352e-r3 fixture directory>' '<candidate-0f66f076-auto output directory>' --auto
+```
+
+The CLI rendered the result but returned **FAIL** on rule violations. Its manifest has the same artifact hash as this reviewed candidate (`e889e2823f70191e7042da9715f1b6a69ceb135584f2e00f711423494d742be6`); all 20 per-file hashes match, including the preview PNG. Therefore the independent visual findings above also apply to this run. This establishes reproducibility on the current Claude integration head, not an improvement or an accepted golden image. The fixture is synthetic and is not RTL simulation evidence.
