@@ -23,7 +23,7 @@ PR #24監査の画像所見では、方向別Input/Output Unitと中央5×5 Cros
 
 | ID | 入力と方法 | 結果 | 判定 |
 |---|---|---|---|
-| A | `node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/A-current-noc5-v2-r2 --auto` | PNG/SVG/Layoutを生成。Circuit IR SHA-256 `C10A0D479978F83AB2C7BA59B143A5DC6EC7808A393DD36A4B107FF2BBE3166A`。PNG `11A777188F441F12587A7BF12924EDB5C8F18F8D429D12D493F24CBD7FA5CF4A`。幾何指標: 総配線長2548、交差0、折点0、評価面積790560、縦横比1.205、peak density 1.08、充填率0.22。検査206件: PASS 43、MUST fail 0、SHOULD fail 2、未実装75、入力不足30、手動30、部分1。総合 `BLOCKED`。 | 機械指標では配線長・交差・折点が良く見えるが、画像は不合格。Allocator / per-port state registersが主データ構造から離れた縦列になり、制御依存の説明が長いフッターへ集約される。面積790560に対し充填率0.22で空白も大きい。幾何スコアだけでは意味的な読みやすさを承認できない実例。 |
+| A | `node harness/cli.js generate examples/noc5-v2-r2 samples/goal-flowchart/A-current-noc5-v2-r2 --auto` | PNG/SVG/Layoutを生成。Circuit IR SHA-256 `C10A0D479978F83AB2C7BA59B143A5DC6EC7808A393DD36A4B107FF2BBE3166A`。PNG `11A777188F441F12587A7BF12924EDB5C8F18F8D429D12D493F24CBD7FA5CF4A`。42試行の内訳はcenter/right/fold/grid/columnsが各1回で全て`xinS` routing失敗、lanegridが4回で全てRX境界block重複、structuredが33回で全て同一構造familyのparameter調整。manifestにarray2d/comb/mirror/tree/xbar/lanes候補は現れない。選択案の指標: 総配線長2548、交差0、折点0、面積790560、縦横比1.205、peak density 1.08、充填率0.22、repeat mismatch 1。検査206件: PASS 43、MUST fail 0、SHOULD fail 2、未実装75、入力不足30、手動30、部分1。総合`BLOCKED`。 | 42試行は42種類のfloorplan比較ではない。実行manifestにある成功候補はstructured一系統だけで、非選択41案の個別画像も保存されていない。幾何指標では良く見えても、画像は不合格。Allocator/state registersが主データ構造から離れた縦列になり、制御依存は長いフッターに集約される。面積に対し充填率0.22と空白も大きく、幾何only評価の限界を示す。 |
 | B | 同じIRに`--method direct`を指定。モデル呼び出し上限8、実行上限5分。 | 2回連続CLI失敗後`BLOCKED`。実際のエラーはアカウントのweekly limit（2026-12-20 05:00 JST reset表示）。出力画像なし。 | 未実施。予算制限を回避する再試行はしていない。 |
 | C | 過去のAI Layout Plan `001-cand-1.json` / `002-cand-2.json` を最新入力へ `plan-apply`。 | 両方REJECTED。1案はIRに存在しない25個の境界instance IDを参照。もう1案は`g_xbar`と`coord`/`va`/`sa`、およびgroup同士が交差。画像はDiagnosticのみ。 | 実行可能候補なし。AIの構想がExecutorの有効なLayout Planになっていない証拠。AI構想＋Executorの描画品質比較は未成立。 |
 | D1 | Aと同じ入力・`--view detail` | SVG、PNG、LayoutがAとバイト一致。 | View比較になっていない。`detail`は既定View。 |
@@ -34,7 +34,7 @@ PR #24監査の画像所見では、方向別Input/Output Unitと中央5×5 Cros
 
 `node --test tests/planapi.test.js`: 15/15 PASS（219.66 s）。既存テストは非grouped AFIFO control-only instanceの近傍配置を確認する。E2のgrouped NoC5 `va` caseは対象外で、現行APIがREJECTEDするnegative evidenceを新たに保存した。全回帰suiteは実行していない。
 
-Aの再現画像: [NoC5 v2-r2 current baseline](artifacts/flowchart-root-cause-0f66f076/noc5-v2-r2-current.png)。A/Dの同じPNG hashは、同一画像を示す。検査件数と主要artifact hashは[検証要約](artifacts/flowchart-root-cause-0f66f076/A-validation-summary.json)に保存した。Cの候補と拒否理由、Bの実行ログは同じ artifacts ディレクトリ内にある。
+Aの再現画像: [NoC5 v2-r2 current baseline](artifacts/flowchart-root-cause-0f66f076/noc5-v2-r2-current.png)。A/Dの同じPNG hashは、同一画像を示す。42試行のfamily内訳と画像保存範囲は[候補サマリー](artifacts/flowchart-root-cause-0f66f076/A-attempt-summary.json)、検査件数と主要artifact hashは[検証要約](artifacts/flowchart-root-cause-0f66f076/A-validation-summary.json)に保存した。Cの候補と拒否理由、Bの実行ログは同じ artifacts ディレクトリ内にある。
 
 ## 原因の所在（確認事実と仮説を分離）
 
