@@ -1,0 +1,200 @@
+{
+  "schema_version": "0.1",
+  "kind": "independent_image_only",
+  "reviewer": {
+    "tool": "Codex CLI",
+    "version": "0.160.0",
+    "model": "gpt-6-luna",
+    "mode": "ephemeral, read-only, isolated temporary working directory"
+  },
+  "reviewed_at": "2026-12-14T19:03:28.3117569+09:00",
+  "review_scope": "Five rendered NoC Operation Overlay PNGs; reviewer received only these images and the visual-review prompt.",
+  "prompt_sha256": "b7b5e425fef7f4c67765bccb31169e6e18e2ae936a43c28fa8c005a378011041",
+  "schema_sha256": "e10db095734392ca7d09e0297d3600d31925488a09e398a5150e1fe52b579014",
+  "excluded_context": [
+    "Circuit IR",
+    "saved layout and routing data",
+    "Operation IR",
+    "trace and bindings",
+    "designer intent/messages"
+  ],
+  "result": "APPROVED_FOR_VISUAL_READABILITY",
+  "limitations": [
+    "Does not verify circuit connectivity or protocol timing.",
+    "The base diagram explanatory text remains dense.",
+    "The trace is a bounded reference model, not RTL simulation.",
+    "Agent Core fixture execution remains BLOCKED and is not a live-AI result."
+  ],
+  "images": [
+    {
+      "event_id": "vc0-stall-vc1-grant",
+      "path": "01-vc0-stall/overlay.png",
+      "sha256": "8519bc11629a70b80fa7945668d7d22f03470e34003a638e4c52869c5bbaef6b",
+      "verdict": "APPROVE",
+      "answers": [
+        {
+          "id": "1",
+          "answer": "yes",
+          "comment": "The stalled W input is marked in red, and the purple dashed control path is visually distinct from data paths."
+        },
+        {
+          "id": "2",
+          "answer": "yes",
+          "comment": "Step 1 and the credit, FIFO, and allocator states are legible in the overlay header."
+        },
+        {
+          "id": "3",
+          "answer": "no",
+          "comment": "No clear clipping, overlap, or ambiguous marker is visible."
+        },
+        {
+          "id": "4",
+          "answer": "yes",
+          "comment": "The base router and its port labels remain readable."
+        },
+        {
+          "id": "5",
+          "answer": "yes",
+          "comment": "The overlay is acceptable as a readable operation overlay."
+        }
+      ],
+      "findings": []
+    },
+    {
+      "event_id": "vc1-flit-through-east",
+      "path": "02-vc1-transfer/overlay.png",
+      "sha256": "923bd820edbe4f5c673ab80deb3a9f56ca564f02d5e4c477365172ebe6243ac4",
+      "verdict": "APPROVE",
+      "answers": [
+        {
+          "id": "1",
+          "answer": "yes",
+          "comment": "The active W-to-E transfer is orange; the dashed purple control path is distinct."
+        },
+        {
+          "id": "2",
+          "answer": "yes",
+          "comment": "Step 2 and the payload, credit, and stall states are legible in the header."
+        },
+        {
+          "id": "3",
+          "answer": "no",
+          "comment": "No clear clipping, overlap, or ambiguous marker is visible."
+        },
+        {
+          "id": "4",
+          "answer": "yes",
+          "comment": "The base router and its port labels remain readable."
+        },
+        {
+          "id": "5",
+          "answer": "yes",
+          "comment": "The overlay is acceptable as a readable operation overlay."
+        }
+      ],
+      "findings": []
+    },
+    {
+      "event_id": "east-vc0-credit-return",
+      "path": "03-credit-return/overlay.png",
+      "sha256": "b7178ac9846fe445e2bd493875e8f0e087c4444dad6c9a999a6249cf4319b460",
+      "verdict": "APPROVE",
+      "answers": [
+        {
+          "id": "1",
+          "answer": "yes",
+          "comment": "The credit-return event is marked in amber and separated from the data paths."
+        },
+        {
+          "id": "2",
+          "answer": "yes",
+          "comment": "Step 3 and the credit state are legible in the header."
+        },
+        {
+          "id": "3",
+          "answer": "no",
+          "comment": "No clear clipping, overlap, or ambiguous marker is visible."
+        },
+        {
+          "id": "4",
+          "answer": "yes",
+          "comment": "The base router and its port labels remain readable."
+        },
+        {
+          "id": "5",
+          "answer": "yes",
+          "comment": "The overlay is acceptable as a readable operation overlay."
+        }
+      ],
+      "findings": []
+    },
+    {
+      "event_id": "vc0-resumes",
+      "path": "04-vc0-resume/overlay.png",
+      "sha256": "bd8e7482f3a5639c82f7721aa98252c7511947237bb7610596ce020a2dc50cbe",
+      "verdict": "APPROVE",
+      "answers": [
+        {
+          "id": "1",
+          "answer": "yes",
+          "comment": "The resumed W input is marked in green, distinct from the dashed purple control path."
+        },
+        {
+          "id": "2",
+          "answer": "yes",
+          "comment": "Step 4 and the credit, FIFO, and allocator states are legible in the header."
+        },
+        {
+          "id": "3",
+          "answer": "no",
+          "comment": "No clear clipping, overlap, or ambiguous marker is visible."
+        },
+        {
+          "id": "4",
+          "answer": "yes",
+          "comment": "The base router and its port labels remain readable."
+        },
+        {
+          "id": "5",
+          "answer": "yes",
+          "comment": "The overlay is acceptable as a readable operation overlay."
+        }
+      ],
+      "findings": []
+    },
+    {
+      "event_id": "vc0-flit-through-east",
+      "path": "05-vc0-transfer/overlay.png",
+      "sha256": "7370a134cffe9f5cead4158fa4b9d397c21992e08aec08d9c05c6c589f39326a",
+      "verdict": "APPROVE",
+      "answers": [
+        {
+          "id": "1",
+          "answer": "yes",
+          "comment": "The active W-to-E transfer is orange, while the dashed purple control path remains distinct."
+        },
+        {
+          "id": "2",
+          "answer": "yes",
+          "comment": "Step 5 and the payload and credit-use states are legible in the header."
+        },
+        {
+          "id": "3",
+          "answer": "no",
+          "comment": "No clear clipping, overlap, or ambiguous marker is visible."
+        },
+        {
+          "id": "4",
+          "answer": "yes",
+          "comment": "The base router and its port labels remain readable."
+        },
+        {
+          "id": "5",
+          "answer": "yes",
+          "comment": "The overlay is acceptable as a readable operation overlay."
+        }
+      ],
+      "findings": []
+    }
+  ]
+}

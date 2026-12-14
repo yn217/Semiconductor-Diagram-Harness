@@ -24,6 +24,7 @@ Each image uses the same saved base geometry. The selected-event caption is atta
 - [VC0 resume](04-vc0-resume/overlay.png)
 - [VC0 transfer](05-vc0-transfer/overlay.png)
 - [Independent image review with PNG hashes](image-review.json)
+- [Independent review of the current renderer outputs](image-review-codex-cli-r2.json)
 - [Base validation](base-run/validation.json)
 
 ## Reproduce
@@ -53,6 +54,8 @@ node harness/cli.js agent $nocInput $nocAgent --model fixture --script examples/
 ```
 
 The Agent Core `adopt_candidate` tool accepts only a candidate directory inside the circuit input tree whose Circuit IR matches the current input. It copies the candidate into the agent run, then validation and Operation IR rendering use those saved files. This path deliberately does not invoke the plan executor, placement or visible-net router. The reproducible fixture emits all five stall, transfer, credit-return and resume states from one cached Operation IR; the expected final verdict remains `BLOCKED` because the base's quality checks are unresolved and no independent image review is supplied. To request the installed Claude CLI as an independent base-and-overlay image reviewer, add `--reviewer command --max-calls 20`; reviewer calls are charged to the Agent Core model-call limit.
+
+On 2026-12-14 the documented standard Agent Core CLI flow was rerun from a fresh temporary circuit input and generated all five event overlays. The Agent Core run returned the expected `BLOCKED` verdict because it used the fixture model and no reviewer was configured. Each event manifest retained the same saved base layout and diagram hashes and reports `geometry_modified=false`, `placement_recomputed=false`, and `routing_recomputed=false`. All five refreshed PNGs were independently reviewed image-only and approved; see `image-review-codex-cli-r2.json` for the exact image hashes and review scope.
 
 The current base generation reports `BLOCKED` because many quality rules remain unimplemented or lack inputs. It still produces the saved SVG/Layout used by the overlay. `placement.json` has automatic mode and no input centers; the overlay recovers final centers from the frozen Layout and reports `placement_recomputed: false`.
 

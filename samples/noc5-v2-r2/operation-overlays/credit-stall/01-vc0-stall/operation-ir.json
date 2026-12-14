@@ -9,8 +9,8 @@
     "tool": "noc5-v2-r2-credit-stall-reference-model",
     "version": "1.0.0",
     "scenario": "understanding.md §§1,2a T3-T4; assumptions: E/VC0 credit=0, E/VC1=1, W VC0/VC1 occupancy=1 each; downstream E/VC0 credit arrives at model cycle 2; modeled stages, not measured RTL cycles",
-    "tool_sha256": "15a8fc06b5cb17123005cc6b03ce8eb7719cab5e351093a2bf8509ac0513604e",
-    "artifact_sha256": "4d8056815fc8493476ed7b7ce5884ad616c087c5e013028fc3f76dae0f2efab5"
+    "tool_sha256": "a3dc5db95c5cdf50531fce2d0613e461d8237c64501451c2fe986ccce5fd72b3",
+    "artifact_sha256": "6a038b4aa9305fbb5144fb3460c74a0f12cf8833ae7e7f626077eab398fad7e2"
   },
   "timebase": "model-cycle",
   "events": [
@@ -53,14 +53,18 @@
           "instance_ref": "iuW",
           "values": {
             "fifo": "VC0:1,VC1:0"
-          }
+          },
+          "status": "stall",
+          "status_detail": "VC0"
         },
         {
           "instance_ref": "sa",
           "values": {
             "winner": "W/VC1",
             "blocked": "W/VC0"
-          }
+          },
+          "status": "selected",
+          "status_detail": "W/VC1 → E"
         }
       ],
       "label": "E credit mask; VC1 granted"
@@ -110,7 +114,9 @@
           "instance_ref": "iuW",
           "values": {
             "fifo": "VC0:1,VC1:0"
-          }
+          },
+          "status": "stall",
+          "status_detail": "VC0"
         }
       ],
       "label": "VC1 traverses switch and link"
@@ -146,7 +152,9 @@
           "instance_ref": "ouE",
           "values": {
             "credits": "VC0:1,VC1:0"
-          }
+          },
+          "status": "credit-return",
+          "status_detail": "VC0 +1"
         }
       ],
       "label": "Downstream returns E/VC0 credit"
@@ -190,13 +198,17 @@
           "instance_ref": "iuW",
           "values": {
             "fifo": "VC0:0,VC1:0"
-          }
+          },
+          "status": "resumed",
+          "status_detail": "VC0"
         },
         {
           "instance_ref": "sa",
           "values": {
             "winner": "W/VC0"
-          }
+          },
+          "status": "selected",
+          "status_detail": "W/VC0 → E"
         }
       ],
       "label": "VC0 resumes after credit"
@@ -241,7 +253,9 @@
           "instance_ref": "ouE",
           "values": {
             "credits": "VC0:0,VC1:0"
-          }
+          },
+          "status": "selected",
+          "status_detail": "VC0 transfer"
         }
       ],
       "label": "VC0 traverses switch and link"
