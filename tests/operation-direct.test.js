@@ -181,9 +181,9 @@ test('direct Operation Overlay separates concurrent data Nets from control refer
   const input = mkdtempSync(join(tmpdir(), 'direct-op-styles-'))
   cpSync('tests/fixtures/tiny/circuit.json', join(input, 'circuit.json'))
   writeFileSync(join(input, 'trace.json'), JSON.stringify({ id: 'typed-operation', timebase: 'cycle', provenance: { kind: 'reference_model', tool: 'fixture', version: '1' }, events: [
-    { id: 'parallel-transfer', time: 12, kind: 'transfer', instances: ['queue'], signals: ['payload', 'select'], states: { stall: false }, resource_states: [{ instance: 'queue', values: { occupancy: 2 }, status: 'ready' }], label: 'Parallel transfer and selection' },
+    { id: 'parallel-transfer', time: 12, kind: 'transfer', instances: ['queue'], signals: ['payload', 'select', 'top_input'], states: { stall: false }, resource_states: [{ instance: 'queue', values: { occupancy: 2 }, status: 'ready' }], label: 'Parallel transfer and selection' },
   ] }))
-  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q', select: 'c_sel' }, ports: {} }))
+  writeFileSync(join(input, 'bindings.json'), JSON.stringify({ module_id: 'T', instances: { queue: 'q' }, nets: { payload: 'n_q', select: 'c_sel', top_input: 'n_in' }, ports: {} }))
   const spec = fixture('spec-1sheet.json')
   spec.candidate_id = 'direct-op-styles'
   spec.sheets[0].wires = spec.sheets[0].wires.filter((wire) => wire.net !== 'c_sel')
@@ -202,9 +202,14 @@ test('direct Operation Overlay separates concurrent data Nets from control refer
   assert.equal(result.steps.find((step) => step.tool === 'operation_overlay')?.tool_status, 'OK')
   const svg = readFileSync(join(result.candidates[0].dir, 'operation-overlays/style-operation-parallel-transfer/overlay.svg'), 'utf8')
   assert.match(svg, /data-net="n_q"[^>]*points="[^"]+"[^>]*stroke="#c54b09"/)
+  assert.match(svg, /data-net="n_in"[^>]*points="[^"]+"[^>]*stroke="#c54b09"/)
+  assert.equal((svg.match(/class="op-marker" data-event="parallel-transfer"/g) ?? []).length, 1)
+  assert.match(svg, /orange outline=participating/)
+  assert.match(svg, /class="op-caption"[^>]*>amber=credit return, green=ready\/resumed\/selected<\/text><text class="op-caption"/)
   assert.match(svg, /data-control="true" data-net="c_sel"[^>]*stroke="#7046a3"[^>]*stroke-width="2\.8"[^>]*stroke-dasharray="7 5"/)
   assert.match(svg, /data-net="c_sel"[^>]*fill="#7046a3"/)
-  assert.match(svg, /dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready\/resumed\/selected/)
+  assert.match(svg, /dots: red=stall or backpressure, brown=credit wait, purple=full,/)
+  assert.match(svg, /amber=credit return, green=ready\/resumed\/selected/)
   assert.match(svg, /data-status="ready"[\s\S]*?>READY<\/text>/)
 })
 

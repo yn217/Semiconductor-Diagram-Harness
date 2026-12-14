@@ -53,6 +53,16 @@ The latest Claude v0.12 direct base was independently reviewed with the same fiv
 
 The direct Overlay renderer now distinguishes simultaneous data Nets with a stable per-Net palette and uses purple dashed lines for control references, including temporary control routes. Typed resource statuses are shown as labeled markers instead of data-path-colored box outlines. This resolves the earlier image-review finding that the W-order queue looked like part of the highlighted data path. These styles are shared by direct-SVG overlays and are not DMA2-specific.
 
+An additional generic rendering correction assigns one highlight color per event across all of its referenced data Nets, so a multi-Net path no longer changes color at each logical stage. Each event has one numbered anchor; participating Instances continue to use the separate orange outline and typed status marker. The style key now explains these marks and wraps to the sheet width. Targeted direct Overlay tests cover multi-Net color continuity, one event anchor, control/data distinction, and wrapped legend text.
+
+The v2 image run and independent image-only Codex reviews are recorded at [latest-claude-v12-r2-event-anchor-v2](../samples/dma2-v2-r2-operation-agent/latest-claude-v12-r2-event-anchor-v2/). Reproduce it with:
+
+```powershell
+node harness/cli.js agent examples/dma2-v2-r2 samples/dma2-v2-r2-operation-agent/latest-claude-v12-r2-event-anchor-v2 --method direct --model fixture --script examples/dma2-v2-r2/model/agent-operation-script.json --max 2 --max-calls 20
+```
+
+The run adopts Claude's committed direct SVG and generates all five cycle images from one Operation IR. All five manifests retain the same base SVG and report `geometry_modified=false`, `placement_recomputed=false`, and `routing_recomputed=false`. The independent image-only review approved cycle 1 and requested changes on cycles 0, 2, 3, and 4: remaining concerns are dense/faint base annotations and uncertain event-index semantics. This run therefore demonstrates generic event rendering and frozen-base reuse, not finished DMA2 visual quality. The CLI remains `BLOCKED` because the run uses a fixture designer and has no configured Agent Core reviewer; these independent visual reviews do not establish RTL correctness.
+
 The CLI uses Claude's committed `direct/top.svg` and PNG without drawing again. This reference model covers only AW contention and W ordering; it is not RTL simulation and says nothing about FIFO pressure or other DMA datapath states. The Agent Core replay remains `BLOCKED` because its reviewer model was not configured. A separate blind image-only review approved all five final event images; per-image results and SHA-256 bindings are retained beside those images under `samples/dma2-v2-r2-operation-agent/`. This visual approval does not override the Agent Core run verdict or establish RTL correctness.
 
 The legacy `operations.json` / overlay path remains compatible.

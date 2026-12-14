@@ -249,8 +249,11 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
   for (const [i, saved] of result.sheets.entries()) {
     const baseSvg = readFileSync(saved.svg, 'utf8')
     let routes = ''
-    const dataNetIds = [...new Set(events.flatMap((e) => e.net_refs))]
-    const netColors = new Map(dataNetIds.map((net, index) => [net, operationRouteColor(index)]))
+    const netColors = new Map()
+    events.forEach((event, index) => {
+      const color = operationRouteColor(index)
+      for (const net of event.net_refs ?? []) if (!netColors.has(net)) netColors.set(net, color)
+    })
     for (const net of netIds) {
       const isControl = events.some((e) => e.control_net_refs.includes(net))
       const netState = [...events].reverse().flatMap((e) => e.net_states ?? []).find((state) => state.net_ref === net)
@@ -289,7 +292,7 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
         lines.push(...resources)
         return lines.flatMap((line) => wrapOperationText(line, Math.max(32, Math.floor((width - 64) / 8))))
       }) : []
-    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift('Solid=active / dashed=waiting or held / purple=control / dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready/resumed/selected')
+    if (captionLines.length && events.some((e) => (e.net_refs ?? []).length || (e.control_net_refs ?? []).length)) captionLines.unshift(...wrapOperationText('Solid=event data path / dashed=waiting or held / purple dashed=control / orange outline=participating resource / number=event anchor / dots: red=stall or backpressure, brown=credit wait, purple=full, amber=credit return, green=ready/resumed/selected', Math.max(32, Math.floor((width - 64) / 8))))
     if (captionLines.length && hasIndexedBundleRef) captionLines.unshift('Indexed bundle guide is an abstraction; only the selected Net/index tap is active.')
     if (captionLines.length > 8) captionLines.splice(8, captionLines.length - 8, 'Additional event details are retained in Operation IR.')
     const headerHeight = captionLines.length ? 20 + captionLines.length * 18 : 0
@@ -307,17 +310,14 @@ export function generateFrozenDirectOverlay(candidateDir, outDir, operationFile,
       const first = refs.map((net) => activeNets(baseSvg, net)[0]).find(Boolean)
       const point = first?.match(/points="(-?[\d.]+),(-?[\d.]+)/)
       const n = eventId === null ? seq : selectedIndex + 1
-      const marked = new Set()
       if (point) {
         const x = Number(point[1]), y = Number(point[2])
         body += `<g class="op-marker" data-event="${esc(e.id)}"><circle cx="${x}" cy="${y}" r="9" fill="#c54b09"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
-        marked.add(instanceIds.find((id) => (e.instance_refs ?? []).includes(id)))
-      }
-      for (const id of [...new Set([...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((r) => r.instance_ref)])]) {
-        if (marked.has(id)) continue
-        const boxes = activeInstances(baseSvg, id)
-        if (boxes.length !== 1) continue
-        for (const [x, y, w] of boxes) {
+      } else {
+        const fallback = [...new Set([...(e.instance_refs ?? []), ...(e.resource_states ?? []).map((r) => r.instance_ref)])]
+          .flatMap((id) => activeInstances(baseSvg, id).map((box) => ({ id, box })))
+        if (fallback.length === 1) {
+          const { id, box: [x, y, w] } = fallback[0]
           const cx = x + w - 10, cy = y + 10
           body += `<g class="op-marker" data-event="${esc(e.id)}" data-instance="${esc(id)}"><circle cx="${cx}" cy="${cy}" r="9" fill="#c54b09"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${n}</text></g>`
         }
