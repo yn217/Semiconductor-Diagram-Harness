@@ -6,6 +6,8 @@
 // minimum lane gap (parallel segments of different nets overlapping >6 px), wire density near pins (foreign segments within 30 px
 // of a pin: mean and max), pins without any wire end or stub ("unconnected").
 // Text size is estimated (0.60 em per char, 1.0 for full-width), like the checker.
+// Page budget: --page=WxH (mm, default 277x190): effectivePt = smallest font-size x fit scale (sheet fitted whole onto the page),
+// fittedPageFill = share of the page the fitted sheet covers, contentFill = content bounding box / sheet area.
 import { readFileSync } from 'node:fs'
 
 const attrs = s => { const a = {}; for (const m of s.matchAll(/([\w:-]+)="([^"]*)"/g)) a[m[1]] = m[2]; return a }
@@ -42,7 +44,7 @@ export function parseSheet(svg) {
   return S
 }
 
-export function measure(S) {
+export function measure(S, page = [277, 190]) {
   const boxes = S.insts.map(i => { const [x, y, w, h] = i.a['data-bbox'].split(',').map(Number); return { id: i.id, x, y, w, h } })
   const segs = [], wires = []
   for (const n of S.nets) for (const w of n.wires) {
@@ -100,7 +102,10 @@ export function measure(S) {
   for (const b of boxes) { xs.push(b.x, b.x + b.w); ys.push(b.y, b.y + b.h) }
   for (const s of segs) { xs.push(s.a[0], s.b[0]); ys.push(s.a[1], s.b[1]) }
   const cw = Math.max(...xs) - Math.min(...xs), ch = Math.max(...ys) - Math.min(...ys)
+  const fs0 = S.texts.filter(t => t.content.trim()).map(t => +(t.a['font-size'] || 16)), minFs = fs0.length ? Math.min(...fs0) : 0
+  const sc = S.W && S.H ? Math.min(page[0] / S.W, page[1] / S.H) : 0
   return {
+    effectivePt: +(minFs * sc * 72 / 25.4).toFixed(2), fittedPageFill: +((S.W * sc) * (S.H * sc) / (page[0] * page[1])).toFixed(3), contentFill: +(cw * ch / (S.W * S.H || 1)).toFixed(3),
     pageArea: S.W * S.H, contentArea: Math.round(cw * ch), boxes: boxes.length, emptyMean: +mean.toFixed(3), emptyWorst: worst ? `${worst.id} ${worst.r.toFixed(2)}` : '-',
     wireLength: Math.round(totalLen), wires: wires.length, bends, crossings, straightShare: +(straight / (wires.length || 1)).toFixed(3),
     minLaneGap: minLane === Infinity ? null : +minLane.toFixed(1), densityMean: +(dens.reduce((t, v) => t + v, 0) / (dens.length || 1)).toFixed(2), densityMax: Math.max(0, ...dens),
@@ -110,10 +115,11 @@ export function measure(S) {
 
 if (process.argv[1] && process.argv[1].endsWith('measure-direct-svg.mjs')) {
   const args = process.argv.slice(2), json = args.includes('--json')
+  const pg = (args.find(a => a.startsWith('--page=')) || '--page=277x190').slice(7).split('x').map(Number)
   const files = args.filter(a => !a.startsWith('--')).flatMap(a => a.split(',')).filter(Boolean)
   if (!files.length) { console.error('usage: measure-direct-svg.mjs <svg[,svg]> [--json]'); process.exit(2) }
   const out = {}
-  for (const f of files) out[f.split(/[\\/]/).pop()] = measure(parseSheet(readFileSync(f, 'utf8')))
+  for (const f of files) out[f.split(/[\\/]/).pop()] = measure(parseSheet(readFileSync(f, 'utf8')), pg)
   if (json) console.log(JSON.stringify(out, null, 1))
   else for (const [k, m] of Object.entries(out)) { console.log('== ' + k); for (const [a, b] of Object.entries(m)) console.log(`  ${a}: ${Array.isArray(b) ? b.join(' ') : b}`) }
 }

@@ -28,15 +28,15 @@ const IR = {
 const irPath = join(dir, 'ir.json'); writeFileSync(irPath, JSON.stringify(IR))
 
 // nets: [{ id, y, from, to, width }]; extra: raw svg appended; omit: nets listed in `drawn`
-function svg({ nets = [{ id: 'n1', y: 130, from: 'o', to: 'i', width: 8 }, { id: 'n2', y: 170, from: 'p', to: 'q', width: 4 }], extra = '', sheetref = false } = {}) {
-  const o = ['<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300">']
+function svg({ nets = [{ id: 'n1', y: 130, from: 'o', to: 'i', width: 8 }, { id: 'n2', y: 170, from: 'p', to: 'q', width: 4 }], extra = '', sheetref = false, size = [600, 300] } = {}) {
+  const o = [`<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}">`]
   o.push('<g data-inst="A" data-symbol="module" data-bbox="100,100,100,100"><rect x="100" y="100" width="100" height="100"/><text x="150" y="190" font-size="14" text-anchor="middle">A</text></g>')
   o.push('<g data-inst="B" data-symbol="module" data-bbox="400,100,100,100"><rect x="400" y="100" width="100" height="100"/><text x="450" y="190" font-size="14" text-anchor="middle">B</text></g>')
   for (const n of nets) {
     o.push(`<circle class="port" data-port="A.${n.from}" data-dir="out" cx="200" cy="${n.y}" r="2"/>`)
     o.push(`<circle class="port" data-port="B.${n.to}" data-dir="in" cx="400" cy="${n.y}" r="2"/>`)
-    o.push(`<g data-net="${n.id}" data-from="A.${n.from}" data-to="B.${n.to}" data-width="${n.width}" data-kind="data">`)
-    o.push(`<polyline class="wire" points="200,${n.y} 400,${n.y}"/>`)
+    o.push(`<g data-net="${n.id}" data-from="A.${n.from}" data-to="B.${n.to}" data-width="${n.width}" data-kind="data"${n.path ? ` data-path="${n.path}"` : ''}>`)
+    o.push(`<polyline class="wire" points="200,${n.y} 400,${n.y}"${n.stroke ? ` stroke="${n.stroke}"` : ''}${n.dash ? ' stroke-dasharray="5 3"' : ''}/>`)
     o.push(`<polygon class="arrow" data-tip="400,${n.y}" points="400,${n.y} 389,${n.y - 5} 389,${n.y + 5}"/>`)
     o.push(`<text class="wlabel" x="300" y="${n.y - 8}" font-size="12" text-anchor="middle">${n.id} · ${n.width}</text>`)
     o.push('</g>')
@@ -200,4 +200,52 @@ test('measure-direct-svg reports bends, crossings, straight share and lane gap',
   assert.equal(m.wires, 4); assert.equal(m.bends, 1); assert.equal(m.crossings, 2)
   assert.equal(m.straightShare, 0.75); assert.equal(m.wireLength, 190 + 90 + 100 + 140)
   assert.equal(m.minLaneGap, 30); assert.equal(m.pageArea, 120000)
+})
+
+// ---- page budget (effective pt on the target page), legend and colour meaning
+let ey = 0
+const E = (kind, attrs, label) => `<g class="legend-entry" data-kind="${kind}" ${attrs}><text x="20" y="${(ey += 30) % 240 + 20}" font-size="12">${label}x${ey}</text></g>`
+const legend = (...e) => `<g class="legend">${e.join('')}</g><!--/legend-->`
+const P1 = [{ id: 'n1', y: 130, from: 'o', to: 'i', width: 8, path: 'read', stroke: '#009E73' }, { id: 'n2', y: 170, from: 'p', to: 'q', width: 4, path: 'write', stroke: '#D55E00' }]
+const LEG = [E('path', 'data-path="read" data-stroke="#009E73"', 'read'), E('path', 'data-path="write" data-stroke="#D55E00"', 'write')]
+
+test('page budget: text below the minimum pt on the target page fails, option sets page and minimum', () => {
+  const big = svg({ size: [2000, 1000] })       // 12 units -> 12 x 0.1385 mm x 2.835 = 4.7 pt on 277x190
+  let r = run(big); assert.equal(r.code, 1); assert.match(r.out, /effective text size 4\.7 pt .* below the minimum 7 pt/)
+  r = run(big, ['--min-pt=4']); assert.equal(r.code, 0, r.out)
+  r = run(big, ['--page=600x400']); assert.equal(r.code, 0, r.out)     // a larger target page makes the same sheet legible
+  r = run(svg()); assert.equal(r.code, 0, r.out); assert.match(r.out, /page budget .* pt/)
+})
+
+test('declared pt exception is a WARNING, never silent; below the declared value it fails again', () => {
+  const big = svg({ size: [1500, 1000] })      // 6.3 pt
+  let r = run(big, ['--accept-pt=6.3:approved image']); assert.equal(r.code, 0, r.out); assert.match(r.out, /WARNING: .*DECLARED EXCEPTION.*approved image/)
+  r = run(svg({ size: [2000, 1000] }), ['--accept-pt=6.3:approved image']); assert.equal(r.code, 1); assert.match(r.out, /below the minimum 7 pt/)
+})
+
+test('legend: matching legend passes; unused entry, missing entry, wrong colour, unused dash entry fail', () => {
+  let r = run(svg({ nets: P1, extra: legend(...LEG) })); assert.equal(r.code, 0, r.out)
+  r = run(svg({ nets: P1, extra: legend(...LEG, E('path', 'data-path="status" data-stroke="#CC79A7"', 's')) })); assert.equal(r.code, 1); assert.match(r.out, /legend path "status" has no net drawn/)
+  r = run(svg({ nets: P1, extra: legend(LEG[0]) })); assert.equal(r.code, 1); assert.match(r.out, /nets of path "write" are drawn .* but have no legend entry/)
+  r = run(svg({ nets: P1, extra: legend(E('path', 'data-path="read" data-stroke="#0072B2"', 'r'), LEG[1]) })); assert.equal(r.code, 1); assert.match(r.out, /legend says path "read" is #0072B2 but its nets are drawn #009e73/)
+  r = run(svg({ nets: P1, extra: legend(...LEG, E('dash', '', 'control')) })); assert.equal(r.code, 1); assert.match(r.out, /legend has an entry for dashed wire but none is drawn/)
+  r = run(svg({ nets: [{ ...P1[0], dash: 1 }, P1[1]], extra: legend(...LEG) })); assert.equal(r.code, 1); assert.match(r.out, /dashed wire is drawn but has no legend entry/)
+  r = run(svg({ nets: P1, extra: legend(...LEG, E('fill', 'data-fill="#eef3fb"', 'inst')) })); assert.equal(r.code, 1); assert.match(r.out, /legend entry for fill #eef3fb .* is not used on this sheet/)
+})
+
+test('colour meaning: one path, one colour, one meaning over the set and --colour-with sheets', () => {
+  const a = svg({ nets: P1 }), swapped = svg({ nets: [{ ...P1[0], stroke: '#D55E00' }, { ...P1[1], stroke: '#009E73' }] })
+  let r = run([a, swapped]); assert.equal(r.code, 1); assert.match(r.out, /colour meaning: path "read" is drawn in several colours/)
+  const other = join(dir, 'other-module.svg'); writeFileSync(other, swapped)
+  r = run(a, ['--colour-with=' + other]); assert.equal(r.code, 1); assert.match(r.out, /colour meaning/)
+  const clash = svg({ nets: [{ ...P1[0], path: 'status' }, P1[1]] })     // colour #009E73 now stands for 'read' and 'status'
+  r = run([a, clash]); assert.equal(r.code, 1); assert.match(r.out, /colour #009e73 stands for several paths/)
+  r = run([svg({ nets: [P1[0]], sheetref: true }), svg({ nets: [P1[1]], sheetref: true })]); assert.equal(r.code, 0, r.out)
+})
+
+test('measure-direct-svg reports effective pt and page fill', async () => {
+  const { parseSheet, measure } = await import('../scripts/measure-direct-svg.mjs')
+  const m = measure(parseSheet('<svg width="1500" height="1000"><text x="1" y="2" font-size="12">a</text></svg>'))
+  assert.equal(m.effectivePt, 6.28); assert.ok(m.fittedPageFill > 0.9 && m.fittedPageFill < 1)
+  assert.equal(measure(parseSheet('<svg width="1500" height="1000"><text x="1" y="2" font-size="12">a</text></svg>'), [554, 380]).effectivePt, 12.56)
 })
