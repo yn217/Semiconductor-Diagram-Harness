@@ -27,6 +27,23 @@ export function readOperationTrace(file) {
   const events = records.slice(1).map((record) => {
     const value = parseRecord(record)
     check(value?.record === 'event', `trace JSONL line ${record.number} must be an event record`)
+    check(!Array.isArray(value), `trace JSONL line ${record.number} event must be an object`)
+    const allowedEvent = new Set(['record', 'id', 'time', 'kind', 'instances', 'signals', 'ports', 'states', 'resource_states', 'predecessors', 'concurrent_group', 'label'])
+    check(Object.keys(value).every((key) => allowedEvent.has(key)), `trace JSONL line ${record.number} has unsupported event fields`)
+    check(typeof value.id === 'string' && value.id.trim(), `trace JSONL line ${record.number} requires a non-empty event id`)
+    check(typeof value.kind === 'string' && value.kind.trim(), `trace JSONL line ${record.number} requires an event kind`)
+    for (const key of ['instances', 'signals', 'ports', 'predecessors']) {
+      if (value[key] === undefined) continue
+      check(Array.isArray(value[key]) && value[key].every((item) => typeof item === 'string'), `trace JSONL line ${record.number} field ${key} must be an array of source IDs`)
+    }
+    if (value.resource_states !== undefined) {
+      check(Array.isArray(value.resource_states), `trace JSONL line ${record.number} field resource_states must be an array`)
+      for (const state of value.resource_states) {
+        check(state && typeof state === 'object' && !Array.isArray(state), `trace JSONL line ${record.number} resource state must be an object`)
+        check(typeof state.instance === 'string' && state.values && typeof state.values === 'object' && !Array.isArray(state.values), `trace JSONL line ${record.number} resource state requires instance and values`)
+      }
+    }
+    if (value.states !== undefined) check(value.states && typeof value.states === 'object' && !Array.isArray(value.states), `trace JSONL line ${record.number} field states must be an object`)
     const { record: _record, ...event } = value
     return event
   })
