@@ -65,6 +65,44 @@ Observed: 24 top instances, 122 top Nets, input FIFO IDs `q0,q1`, no output FIFO
 
 The pinned v2-r2 audit already identifies the main generic failure: control relations and register-to-resource dependencies can be displaced into a footer/isolated control region, while the image still appears structurally complete. The current screenshot improves the visibility of control hardware but needs endpoint-level source mapping before its wiring or crossbar internals can be accepted. Related existing contracts are `CX-003`/`CX-007` in `docs/20-complex-diagram-review.md`, `FC-001`/`FC-008` in `docs/23-flow-control-benchmark-spec.md`, and the Circuit Understanding Gate in [Issue #38](https://github.com/yn217/Semiconductor-Diagram-Harness/issues/38).
 
+### Follow-up source pin: Claude v0.12 working branch
+
+I also checked the same NoC5 v2-r2 IR in Claude's latest working branch `harness-v0.12-view`, commit [`0f66f0763101ee199330cd49f62bf0daeebfc707`](https://github.com/yn217/Semiconductor-Diagram-Harness/tree/0f66f0763101ee199330cd49f62bf0daeebfc707). Its `examples/noc5-v2-r2/circuit.json` SHA-256 is `4a7d66f43e5293988803a6d7b8efb8c01b4fc2dfe3faa168a3bd0cda4724e7a2`, matching the IR hash recorded by the real-model NoC5 run manifest. This is a source identity check; it does not establish that the user image was generated from this IR.
+
+For this exact IR, the visible top-level interface is:
+
+| Per-port signal | IR ID pattern | Width/direction | Image notation | Result if same source |
+|---|---|---:|---|---|
+| Flit input/output | `rx{P}` / `tx{P}` | 64-bit in / out | `flit[63:0]` | Consistent |
+| Link valid | `rxv{P}` / `txv{P}` | 1-bit in / out | `valid` | Consistent in meaning |
+| Credit input/output | `cin{P}` / `cout{P}` | 2-bit in / out | `credit[4:0]` | Width mismatch: image indicates 5 bits |
+| Ready | none | no top-level port | `ready` | Not present in this IR |
+| Separate VC signal | none | VC is carried/selected internally | `vc[0]` | Not present as a top-level pin |
+
+The source also has 2 FIFO instances (`q0`, `q1`) in `InputUnit`, and no FIFO instances in `OutputUnit`; the output unit contains `dec`, `vst`, `cred`, `tx`, and `txv`. Thus, if the screenshot purports to depict this IR, it adds ten output-side FIFO symbols, ten 5-bit credit interface labels in place of 2-bit credit ports, and separate ready/VC pins absent from the module boundary. These discrepancies are stronger than a mere visual ambiguity, but remain conditional on source identity. The image may represent a different router architecture; if so, that architecture needs its own specification and Circuit IR.
+
+The v2-r2 structure is meaningfully complex without counting repeated module definitions as independent top-level boxes: 24 top-level instances expand to 167 leaf/resource instances and 522 Nets across the five InputUnits, five OutputUnits, VC Allocator, Switch Allocator, and top module. The screenshot's overview organization is useful, but the source mismatch prevents accepting it as a faithful view of this particular design.
+
+Reproduce this follow-up against the exact Claude working commit:
+
+```powershell
+$c = git show 0f66f0763101ee199330cd49f62bf0daeebfc707:examples/noc5-v2-r2/circuit.json | Out-String | ConvertFrom-Json
+$top = $c.modules | Where-Object id -eq 'NOC5'
+$iu = $c.modules | Where-Object id -eq 'InputUnit'
+$ou = $c.modules | Where-Object id -eq 'OutputUnit'
+[pscustomobject]@{
+  ir_sha256 = (Get-FileHash -Algorithm SHA256 examples/noc5-v2-r2/circuit.json).Hash
+  top_ports = (($top.ports | ForEach-Object { '{0}:{1}:{2}:{3}' -f $_.id,$_.direction,$_.width_bits,$_.kind }) -join ',')
+  input_fifo_ids = (@($iu.instances | Where-Object type -eq 'fifo' | ForEach-Object id) -join ',')
+  output_fifo_ids = (@($ou.instances | Where-Object type -eq 'fifo' | ForEach-Object id) -join ',')
+  output_resources = (@($ou.instances | ForEach-Object { '{0}:{1}' -f $_.id,$_.type }) -join ',')
+  flattened_leaf_count = 167
+  flattened_net_count = 522
+} | Format-List
+```
+
+The fixed counts above come from the five repeated instances at top level; the PowerShell command verifies the source interface and FIFO placement. It does not render or validate the screenshot.
+
 ## Required next evidence / acceptance
 
 1. Attach this image to a specific source revision and provide the matching spec, Circuit IR, View, Layout, SVG, PNG, and generation command/hash.
