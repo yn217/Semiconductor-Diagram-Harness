@@ -13,6 +13,7 @@ export function canvas(W, H) {
   const C = { data: '#1f5fbf', address: '#1a8a4a', control: '#777' }
   const api = {
     o, ports, pathMap: {}, tb: [], bx: [], gr: [], segs: [], pend: [],
+    used: { fills: new Set(), paths: new Set(), dash: false, wide: false, stub: false, group: false },
     raw: s => o.push(s),
     text(x, y, s, o2 = {}) {
       { const fs = o2.size || 13; let w = 0; for (const ch of String(s)) w += (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1 : 0.6) * fs; if (o2.bold) w *= 1.08; const an = o2.anchor || 'start', x0 = an === 'middle' ? x - w / 2 : an === 'end' ? x - w : x; api.tb.push({ x0, x1: x0 + w, y0: y - 0.8 * fs, y1: y + 0.25 * fs }) }
@@ -20,7 +21,7 @@ export function canvas(W, H) {
     },
     // pos: 'tl' | 'tr' | 'bl' | 'br' (true = 'tr'); the label sits inside the frame corner
     group(x, y, w, h, label, pos = 'tl') {
-      api.gr.push({ x, y, w, h })
+      api.gr.push({ x, y, w, h }); api.used.group = true; api.used.fills.add(FILL.group)
       if (pos === true) pos = 'tr'
       o.push(`<rect class="group" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${FILL.group}" stroke="#9aa5b5" stroke-dasharray="7 4"/>`)
       const r = pos[1] === 'r', b = pos[0] === 'b'
@@ -46,7 +47,7 @@ export function canvas(W, H) {
       if (label && lab) { const [dx, dy, anchor] = lab; api.text(x + dx, y + dy, label, { size: 12, anchor, fill: '#444' }) }
     },
     inst(id, symbol, x, y, w, h, body, title, sub, tx) {
-      api.bx.push({ x, y, w, h })
+      api.bx.push({ x, y, w, h }); { const f = (String(body).match(/<(?:rect|polygon)\b[^>]*\bfill="(#[0-9a-fA-F]+)"/) || [])[1]; if (f) api.used.fills.add(f.toLowerCase()) }
       o.push(`<g data-inst="${id}" data-symbol="${symbol}" data-bbox="${x},${y},${w},${h}">`)
       o.push(body)
       const cx = tx ? tx[0] : x + w / 2, cy = tx ? tx[1] : y + h / 2 - (sub ? 4 : -4)
@@ -70,6 +71,7 @@ export function canvas(W, H) {
       const col = pth ? pth[0] : (C[kind] || C.data), tcol = pth ? pth[1] : col, wide = width >= 8
       const sw = kind === 'control' ? 1.3 : wide ? 3.2 : 1.8
       const dash = kind === 'control' ? ' stroke-dasharray="5 3"' : ''
+      api.used.paths.add(pth ? api.pathMap[net] : 'kind-' + kind); if (kind === 'control') api.used.dash = true; if (wide) api.used.wide = true
       const multi = Array.isArray(tos[0])
       const sinks = tos.map(t => (multi ? t[0] : t)), vias = tos.map(t => (multi ? t[1] : via))
       o.push(`<g data-net="${net}" data-from="${from}" data-to="${sinks.join(',')}" data-width="${width}" data-kind="${kind}"${pth ? ` data-path="${api.pathMap[net]}"` : ''}>`)
@@ -113,6 +115,7 @@ export function canvas(W, H) {
     // short stub on a mux/demux (or any) pin whose wire is drawn on another sheet: dotted line + net name, italic.
     // dir: 'l' | 'r' | 'u' | 'd' = direction the stub points away from the pin; note = text after the net label
     stub(port, net, dir, note) {
+      if (api.stubStyle) return api.stub2(port, net, dir, note)
       const p = ports[port]; if (!p) throw new Error('no port ' + port)
       const n = api.mod.nets.find(x => x.id === net); if (!n) throw new Error('no IR net ' + net)
       const pth = PATHS[api.pathMap[net]], col = pth ? pth[0] : '#777', tcol = pth ? pth[1] : '#333'
@@ -124,6 +127,26 @@ export function canvas(W, H) {
       o.push(`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="#fff" stroke="${col}" stroke-width="1.4"/>`)
       { const tt = `${net} · ${n.payload_width_bits}`, w = tt.length * 7.2, x0 = anchor === 'end' ? tx - w : anchor === 'middle' ? tx - w / 2 : tx; api.tb.push({ x0, x1: x0 + w, y0: ty - 9.6, y1: ty + 3 }) }
       o.push(`<text x="${tx}" y="${ty}" font-size="12" font-style="italic" text-anchor="${anchor}" fill="${tcol}">${esc(net)} · ${n.payload_width_bits}${note ? ' ' + esc(note) : ''}</text></g>`)
+    },
+    // off-page connector stub: thin solid line in the path colour ending in a small flag that carries the number of the sheet
+    // where the wire is drawn; the net label sits beyond the flag (never beside the mux outline).
+    stub2(port, net, dir, note) {
+      const p = ports[port]; if (!p) throw new Error('no port ' + port)
+      const n = api.mod.nets.find(x => x.id === net); if (!n) throw new Error('no IR net ' + net)
+      const pth = PATHS[api.pathMap[net]], col = pth ? pth[0] : '#777', tcol = pth ? pth[1] : '#333'
+      const [dx, dy] = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir], Ls = dx ? 8 : 16, FW = 18, FH = 14, hw = FH / 2
+      const e = [p.x + dx * Ls, p.y + dy * Ls], f = [e[0] + dx * FW, e[1] + dy * FW], tip = [f[0] + dx * 5, f[1] + dy * 5]
+      const pts = dx ? [[e[0], e[1] - hw], [f[0], f[1] - hw], tip, [f[0], f[1] + hw], [e[0], e[1] + hw]] : [[e[0] - hw, e[1]], [f[0] - hw, f[1]], tip, [f[0] + hw, f[1]], [e[0] + hw, e[1]]]
+      const lab = `${net} · ${n.payload_width_bits}${note ? ' ' + note : ''}`, w = lab.length * 7.2
+      const mid = [(e[0] + f[0]) / 2, (e[1] + f[1]) / 2]
+      let lx, ly, an
+      if (dir === 'l') { lx = f[0] + 4; ly = p.y - 9; an = 'end'; lx = p.x - 6 } else if (dir === 'r') { lx = p.x + 6; ly = p.y - 9; an = 'start' } else { lx = p.x + 12; ly = tip[1] + (dir === 'u' ? -2 : 12); an = 'start' }
+      const x0 = an === 'end' ? lx - w : lx
+      api.tb.push({ x0, x1: x0 + w, y0: ly - 9.6, y1: ly + 3 }); api.used.stub = true
+      o.push(`<g class="stub" data-port="${port}" data-net="${net}"><line x1="${p.x}" y1="${p.y}" x2="${e[0]}" y2="${e[1]}" stroke="${col}" stroke-width="2"/>`)
+      o.push(`<polygon points="${pts.map(q => q.map(v => +v.toFixed(1)).join(',')).join(' ')}" fill="#fff" stroke="${col}" stroke-width="1.5"/>`)
+      o.push(`<text x="${mid[0]}" y="${mid[1] + 4.2}" font-size="12" font-weight="700" text-anchor="middle" fill="${tcol}">${api.stubStyle.sheet}</text>`)
+      o.push(`<text x="${lx}" y="${ly}" font-size="12" font-style="italic" text-anchor="${an}" fill="${tcol}">${esc(lab)}</text></g>`)
     },
     useIR(mod) { api.mod = mod },
     // W: wire a net by IR id; vias[i] = route for IR sink i (array of waypoints), 'skip' = sink not drawn
@@ -155,7 +178,8 @@ export function canvas(W, H) {
           for (const f of [0.5, 0.35, 0.65, 0.2, 0.8, 0.12, 0.88]) {
             const cx = s.a[0] + (s.b[0] - s.a[0]) * f, cy = s.a[1] + (s.b[1] - s.a[1]) * f
             const pen = Math.abs(f - 0.5) * 12 - Math.min(len, 300) / 25
-            if (horz) { cands.push({ px: cx, py: cy - 7, an: 'middle', pen }); cands.push({ px: cx, py: cy + 16, an: 'middle', pen: pen + 1 }) }
+            const gap = api.labelGap || [7, 16]
+            if (horz) { cands.push({ px: cx, py: cy - gap[0], an: 'middle', pen }); cands.push({ px: cx, py: cy + gap[1], an: 'middle', pen: pen + 1 }) }
             else { cands.push({ px: cx + 7, py: cy + 4, an: 'start', pen }); cands.push({ px: cx - 7, py: cy + 4, an: 'end', pen: pen + 1 }) }
           }
         }

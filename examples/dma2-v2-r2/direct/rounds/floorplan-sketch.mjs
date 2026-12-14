@@ -87,7 +87,7 @@ export function sketch(name, plan, FW, FH) {
     return best.pts.slice(1, -1)
   }
   for (const n of nets.slice().sort((a, b) => b.w - a.w)) {
-    const vias = n.snk.map(t => (PORT[n.src] && PORT[t]) ? route(PORT[n.src], PORT[t], n.id) : 'skip')
+    const irn = mod.nets.find(x => x.id === n.id), vias = irn.sinks.map(e => { const t = ep(e); return (PORT[n.src] && PORT[t]) ? route(PORT[n.src], PORT[t], n.id) : 'skip' })
     try { c.W(n.id, vias) } catch (e) { console.log("W fail", n.id, e.message) }
   }
   const svg = c.done()

@@ -31,6 +31,7 @@ export function parseSheet(svg) {
     if (tag === 'text') { if (close) lastText = null; else { lastText = { a, content: '', inst: curInst && curInst.id, net: curNet && curNet.id }; S.texts.push(lastText); if (self) lastText = null } continue }
     if (close) { if (tag === 'g') { if (curNet && curNet.depth-- === 0) curNet = null; else if (curInst && curInst.depth-- === 0) curInst = null; else if (stub && stub.depth-- === 0) stub = null } continue }
     if (tag === 'g') {
+      if (/\bomitted\b/.test(a.class || '')) { for (const it of (a['data-items'] || '').split(',')) if (it.trim().startsWith('pin:')) S.stubs.add(it.trim().slice(4)); continue }
       if (/\bstub\b/.test(a.class || '')) { S.stubs.add(a['data-port']); if (!self) stub = { depth: 0 }; continue }
       if (a['data-net'] !== undefined) { curNet = { id: a['data-net'], a, wires: [], depth: 0 }; S.nets.push(curNet) }
       else if (a['data-inst'] !== undefined) { curInst = { id: a['data-inst'], a, depth: 0 }; S.insts.push(curInst) }
