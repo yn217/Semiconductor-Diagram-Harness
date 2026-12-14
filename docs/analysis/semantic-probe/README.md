@@ -32,3 +32,5 @@ NoC5 の ouE/cred は出力VCごとの空き数。SA許可で減算し隣接側�
 node harness/cli.js analyze examples/dma2-v2-r2 runs/state-dma と node harness/cli.js analyze examples/noc5-v2-r2 runs/state-noc を使用。analysis.json の semantic_links.state_dependencies は保持内容、仕様上の役割、各端子、階層を横断する実接続を含む。役割の根拠は入力の semantic-links.json に明記した。build は宣言があれば配置前に照合し、出力に宣言と semantic-report.json を保存する。宣言なしでは意味は未検査。旧版の analyze 限定という記録はこの変更以前のもの。
 
 DMA2 の58件、NoC5 の80件は選択した接続条件。前者では w_ord.out が w_mux.sel を駆動。後者では5個の cred を区別し、ouE/cred.ok から ouE/cred_ok、crokE、sa/cr1 を経て5入力へ到達する。実測時系列や内部演算の証明は含まない。node --test tests/semantic-links.test.js tests/analyze.test.js で11件成功。正常な全図生成、Direct SVG経路、全回帰は未検証。
+
+生成結果の semantic-placement.json は、状態依存をトップ図で見える資源の組に投影し、枠の間隔を測る。NoC5のOutput UnitとSAを例に、5つのArbiterへ枝分かれする依存を1組として数え、各経路の根拠は保持する。同一ブロック内は対象外。図に端点がない依存は unresolved に残す。値は図のpx単位の矩形間隔であり、配線長やタイミングを表さない。比較時には計測された組と未解決の範囲を揃える。限定テストで矩形の移動に対し25 pxから5 pxへ変化することを確認。現段階では配置候補の採点に加算していない。

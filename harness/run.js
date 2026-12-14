@@ -1,3 +1,4 @@
+import { measureStateProximity } from './semantic-placement.js'
 import { verifyLinks } from './semantic-links.js'
 import { automatic, makeView, hierarchy, markOperationNets, timing } from './hierarchy.js'
 import { viewer } from './viewer.js'
@@ -119,7 +120,7 @@ export function build(dir, operationFile, placement = modeOf(dir), viewText = vi
   const { l, view, attempts } = current
   const files = {
     'circuit.json': json(circuit),
-    ...(semantics ? { 'semantic-links.json': json(obligations), 'semantic-report.json': json(semantics) } : {}),
+    ...(semantics ? { 'semantic-links.json': json(obligations), 'semantic-report.json': json(semantics), 'semantic-placement.json': json(measureStateProximity(circuit.top_module_id, semantics, l)) } : {}),
     'placement.json': json(plan),
     'layout.json': json(l),
     'assumptions.json': json(circuit.assumptions),
