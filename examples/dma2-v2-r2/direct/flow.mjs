@@ -6,13 +6,13 @@ import { canvas } from './lib.mjs'
 import { slimMux, legendUsed } from './symbols.mjs'
 const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
 const mod = ir.modules.find(m => m.id === 'Chan')
-const PW = 1340, PH = 915, FX = 10, FY = 10, FR = 1330, FB = 820
+const PW = 1340, PH = 870, FX = 10, FY = 10, FR = 1330, FB = 775
 const PATH = {
   descriptor: 'head kick rd dar dvf dgnt dv desc dfull dout dqe ldp cmd meta arsel',
-  read: 'r rr rar rvf rgnt rtick wtick beat rdone ar arvo argnt',
+  read: 'r rr rar rvf rgnt rtick beat rdone ar arvo argnt',
   write: 'daw dw aw w awvd wvd awvo wvo awgnt wacc awsel agd wad',
   status: 'sa sw awvs wvs wbsel ags was b done',
-  release: 'ord release rvr dne',
+  release: 'ord wtick release rvr dne',
   flow: 'hold stall tfr tfw tft'
 }
 export const FLOW_NOTES = [
@@ -68,7 +68,7 @@ export function flowSheet() {
   slimMux(c, { id: 'wmux', kind: 'mux', x: 820, y: 500, h: 130, wide: 'L', wideP: [['i1', 12, 'in'], ['v1', 32, 'in'], ['i0', 90, 'in'], ['v0', 110, 'in']], narrowP: [['o', 40, 'out'], ['vo', 80, 'out']], edgeP: [['sel', 15, 'top', 'in']], title: 'wmux', titleXY: [880, 512, 'middle'] })
   ctl('wdec', 950, 490, 110, 104, 'wdec', 'accept|source')
   pin('wdec', 'sel', 'T', 990, 'in'); pin('wdec', 'advs', 'T', 1040, 'out'); pin('wdec', 'vo', 'L', 580, 'in'); pin('wdec', 'advd', 'B', 1000, 'out'); pin('wdec', 'acc', 'R', 580, 'in')
-  slimMux(c, { id: 'awmux', kind: 'mux', x: 1255, y: 90, h: 90, wide: 'L', wideP: [['i1', 18, 'in'], ['i0', 68, 'in']], narrowP: [['o', 43, 'out']], edgeP: [['sel', 15, 'top', 'in']], title: 'awmux', titleXY: [1270, 84, 'middle'] })
+  slimMux(c, { id: 'awmux', kind: 'mux', x: 1255, y: 90, h: 90, wide: 'L', wideP: [['i1', 18, 'in'], ['i0', 68, 'in']], narrowP: [['o', 43, 'out']], edgeP: [['sel', 15, 'bottom', 'in']], title: 'awmux', titleXY: [1270, 84, 'middle'] })
   ctl('awpri', 1130, 250, 100, 70, 'awpri', 'status|wins'); ctl('awdec', 1130, 350, 114, 90, 'awdec', 'grant|source')
   pin('awpri', 'vs', 'L', 272, 'in'); pin('awpri', 'vd', 'L', 296, 'in'); pin('awpri', 'v', 'R', 272, 'out'); pin('awpri', 'sel', 'R', 296, 'out')
   pin('awdec', 'advs', 'L', 372, 'out'); pin('awdec', 'advd', 'L', 412, 'out'); pin('awdec', 'sel', 'R', 372, 'in'); pin('awdec', 'gnt', 'R', 404, 'in')
@@ -82,8 +82,8 @@ export function flowSheet() {
   W('dvf', [[[230, y('fetch.arv')], [230, y('arpri.dv')]]])
   W('dgnt', [[[250, y('ardec.advd')], [250, y('fetch.gnt')]]])
   W('rvf'); W('rgnt')
-  W('arsel', [null, [[x('arpri.sel'), y('arpri.sel') - 14], [70, y('arpri.sel') - 14], [70, y('ardec.sel')]]])
-  W('arvo'); W('argnt')
+  W('arsel', [null, [[x('arpri.sel'), y('arpri.sel') - 14], [76, y('arpri.sel') - 14], [76, y('ardec.sel')]]])
+  W('arvo', [], ['arvo', 0, 0, 'middle', [40, 276]]); W('argnt')
   W('dqe', [[[x('dq.empty'), y('issue.ce')]], 'skip']); W('ldp', [[[x('dq.pop'), y('issue.pop')]], null])
   W('release'); W('rvr'); W('dne')
   W('hold'); W('tft', [[[x('ret.tfull'), y('hor.tf')]]]); W('tfr'); W('tfw', [[[x('wr.tfull'), y('hor.wf')]]])
@@ -103,6 +103,9 @@ export function flowSheet() {
   W('wacc')
   for (const [p, n, d] of [['armux.o', 'ar', 'l'], ['awmux.o', 'aw', 'r'], ['wmux.o', 'w', 'r']]) c.stub(p, n, d, n === 'ar' ? undefined : false)
   for (const [p, n, d] of [['armux.i0', 'dar', 'r'], ['armux.i1', 'rar', 'r'], ['awmux.i0', 'daw', 'l'], ['awmux.i1', 'sa', 'l'], ['wmux.i0', 'dw', 'l'], ['wmux.i1', 'sw', 'l']]) c.stub(p, n, d, false)
+  // 1-bit meanings (circuit.json / understanding.md), written into the empty area left of rob
+  { const L = ['1-bit nets, 1 = true:', 'dqe: descriptor queue empty', 'dfull tfr tfw tft stall: full', 'hold: a ticket queue full, issue stops', 'valid: dv dvf rvf arvo awvs awvd', '  awvo wvs wvd wvo', 'grant: dgnt rgnt ags agd argnt awgnt', 'wad was wacc: W beat accepted', 'sel: 1 = descriptor (arsel) or', '  status (awsel wbsel) path', 'dne: status done; rvr: release valid', 'kick: start; ldp: load + pop dq']
+    L.forEach((t, i) => c.text(24, 560 + i * 16, t, { size: 12, bold: i === 0, fill: '#333' })) }
   c.omit('tkv', 'ticket valid strobe of rtick/wtick/ord (3 sinks); travels with the three ticket buses on sheet 1')
   c.omit('bvn', 'beat valid of rob.beat into wr; travels with beat on sheet 1')
   c.omit('cidn,inst:cid', 'constant channel id (parameter chan_id) fan-out to fetch/issue/wr/ret')

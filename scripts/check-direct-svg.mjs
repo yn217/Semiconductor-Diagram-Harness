@@ -134,6 +134,8 @@ const symOk = (it, b) => {
   }
 }
 
+const distSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) }
+const inPoly = (q, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c }
 // ---- per-sheet checks
 function checkSheet(S, name) {
   const E = m => errors.push((multi ? `[${name}] ` : '') + m)
@@ -225,6 +227,22 @@ function checkSheet(S, name) {
       if (vx && [b.x, b.x + b.w].some(ex => Math.abs(s.a[0] - ex) <= 1.5) && ov(s.a[1], s.b[1], b.y, b.y + b.h) > 6) E(`${s.net}: wire runs along the outline of box ${b.id} (vertical edge)`)
       if (hy && [b.y, b.y + b.h].some(ey => Math.abs(s.a[1] - ey) <= 1.5) && ov(s.a[0], s.b[0], b.x, b.x + b.w) > 6) E(`${s.net}: wire runs along the outline of box ${b.id} (horizontal edge)`)
     }
+    // generic: a wire may end at a block / symbol outline, never run through its inside (own blocks included; mux/demux by polygon)
+    for (const b of boxes) {
+      const inst = S.insts.find(i => i.id === b.id), poly = inst && inst.poly
+      const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); let hitAt = null
+      for (let k = 0; k <= Math.max(1, Math.round(L / 2)) && !hitAt; k++) {
+        const t = k / Math.max(1, Math.round(L / 2)), q = [s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t]
+        if (poly ? (inPoly(q, poly) && Math.min(...poly.map((v, i) => distSeg(q, v, poly[(i + 1) % poly.length]))) > 1.5) : (q[0] > b.x + 1.5 && q[0] < b.x + b.w - 1.5 && q[1] > b.y + 1.5 && q[1] < b.y + b.h - 1.5)) hitAt = q
+      }
+      if (hitAt && !(ownBoxes[s.net] && !ownBoxes[s.net].has(b.id) && !poly)) E(`${s.net}: wire runs through the inside of ${poly ? 'symbol' : 'block'} ${b.id} at (${Math.round(hitAt[0])},${Math.round(hitAt[1])}); it may only end at the outline`)
+    }
+    for (const g of S.groups) {   // a wire must not run on a group border
+      const vx = Math.abs(s.a[0] - s.b[0]) < 0.5, hy = Math.abs(s.a[1] - s.b[1]) < 0.5
+      const ov = (p0, p1, q0, q1) => Math.min(Math.max(p0, p1), q1) - Math.max(Math.min(p0, p1), q0)
+      if (vx && [g.x, g.x + g.w].some(ex => Math.abs(s.a[0] - ex) <= 2.5) && ov(s.a[1], s.b[1], g.y, g.y + g.h) > 4) E(`${s.net}: wire runs on the border of ${g.id} (vertical edge x=${s.a[0]})`)
+      if (hy && [g.y, g.y + g.h].some(ey => Math.abs(s.a[1] - ey) <= 2.5) && ov(s.a[0], s.b[0], g.x, g.x + g.w) > 4) E(`${s.net}: wire runs on the border of ${g.id} (horizontal edge y=${s.a[1]})`)
+    }
     for (const [id, p] of Object.entries(ports)) {
       const n = nets.find(q => q.id === s.net); const mine = n && ((n.a['data-from'] === id) || (n.a['data-to'] || '').split(',').includes(id))
       if (mine) continue
@@ -299,7 +317,6 @@ function checkSheet(S, name) {
   for (const n of nets) for (const w of n.wires) for (const [id, p] of Object.entries(ports)) if (near(w[0], [p.x, p.y]) || near(w[w.length - 1], [p.x, p.y])) wired.add(id)
   const declaredPin = new Set()
   for (const o of S.omits) for (const it of (o['data-items'] || '').split(',').map(x => x.trim())) if (it.startsWith('pin:')) declaredPin.add(it.slice(4))
-  const distSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) }
   for (const inst of S.insts) {
     if (!['mux', 'demux'].includes(inst.a['data-symbol'])) continue
     const it = irInst[inst.id]

@@ -3,8 +3,9 @@
 // colours = the same data-path meaning as top / chan (read data green, slot release / ticket olive, flow control grey),
 // title / notes / legend in the style of the chan sheets. Old x positions go through X() (gaps without lanes shortened, boxes keep their width).
 import { readFileSync, writeFileSync } from 'node:fs'
-import { canvas } from './lib.mjs'
+import { canvas, FILL } from './lib.mjs'
 import { legendUsed } from './symbols.mjs'
+
 const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 'utf8'))
 const mod = ir.modules.find(m => m.id === 'Rob')
 const PW = 1340, PH = 915, FX = 10, FR = 1330, FB = 730
@@ -21,13 +22,16 @@ const X = x => { for (let i = 0; i + 1 < BP.length; i++) { const [a, A] = BP[i],
 const L = [8, 4, 'start'], Rr = [-8, 4, 'end'], DN = [0, -8, 'middle']
 c.raw(`<rect x="${FX}" y="10" width="${FR - FX}" height="${FB - 10}" rx="12" fill="#fff" stroke="#333" stroke-width="2.2"/>`)
 c.text(24, 34, 'Rob: reorder buffer (internals of the rob block in Chan)', { bold: 1, size: 16 })
-{ const gx = X(130), gw = X(960) - X(130); c.group(gx, 270, gw, 380, 'In-order release', 'tl') }
+{ const gx = X(130), gw = X(950) - X(130); c.group(gx, 270, gw, 380, 'In-order release', 'tl') }
 
 const P = (inst, n, x, y, d, lab, pos) => c.pin(inst, n, X(x), y, d, lab, pos)
 for (const [n, y, d] of [['r', 130, 'in'], ['rtick', 545, 'in'], ['tkv', 575, 'in'], ['tfull', 640, 'out']]) P('top', n, 20, y, d)
 for (const [n, y, d] of [['beat', 150, 'out'], ['rdone', 420, 'out'], ['bv', 560, 'out'], ['stall', 640, 'in']]) P('top', n, 1480, y, d)
 const BODY = { rect: (x, w, y, h, a) => c.rectBody(x, y, w, h, a || undefined), ram: (x, w, y, h) => c.ramBody(x, y, w, h), fifo: (x, w, y, h, a) => c.fifoBody(x, y, w, h, a), ctl: (x, w, y, h) => c.ctlBody(x, y, w, h) }
-const blk = (id, sym, x, y, w, h, kind, arg, t, sub, tx) => { const x0 = X(x), w0 = X(x + w) - X(x); c.inst(id, sym, x0, y, w0, h, BODY[kind](x0, w0, y, h, arg), t, sub, [X(tx[0]), tx[1]]) }
+const blk = (id, sym, x, y, w, h, kind, arg, t, sub, tx) => { const x0 = X(x), w0 = X(x + w) - X(x); let body = BODY[kind](x0, w0, y, h, arg)
+  // memory row lines must not run through the text: a plate in the box fill under title and sub-lines (pin labels stay outside it)
+  if (kind === 'ram') { const n = sub ? sub.split('|').length : 0, tw = Math.max(...[t, ...(sub ? sub.split('|') : [])].map(s => s.length)) * 6.6 + 12, cx = X(tx[0]); body += `<rect x="${(cx - tw / 2).toFixed(1)}" y="${tx[1] - 14}" width="${tw.toFixed(1)}" height="${18 + n * 15}" fill="${FILL.memory}" stroke="none"/>` }
+  c.inst(id, sym, x0, y, w0, h, body, t, sub, [X(tx[0]), tx[1]]) }
 blk('rdec', 'compute', 140, 100, 140, 130, 'rect', '#f1f1f1', 'rdec', 'ID -> slot|RLAST flag', [210, 170])
 P('rdec', 'r', 140, 130, 'in', 'r', L); for (const [n, y] of [['entry', 120], ['slot', 150], ['we', 180], ['rlast', 210]]) P('rdec', n, 280, y, 'out', n, Rr)
 blk('rob', 'memory', 420, 90, 200, 120, 'ram', 0, 'rob', '8 slots x 16 beats|x 128 b', [520, 150])
@@ -66,9 +70,10 @@ const NOTES = [
   'rdec: strips the slot from the R ID, flags the last beat (RLAST); beats go into rob at (slot, beat) and RLAST sets the burst-complete bit of that slot.',
   'drain: serves the head of the issue-order queue (order) when its complete bit is set and skid is not full. Per beat: re (read rob, push skid).',
   'At the last beat: pop removes the order entry (order.pop) and, on a separate wire, clears the complete bit (valid.clv); rslot selects the slot (valid.clr, rob.rslot);',
-  'done = {valid, err, slot} goes to retire (rdone). xfer moves skid output to the data buffer in WrGen unless it is full (stall); bv = beat valid. Net widths: entry 131, beat 129, head 16, done 5.'
+  'done = {valid, err, slot} goes to retire (rdone). xfer moves skid output to the data buffer in WrGen unless it is full (stall); bv = beat valid. Net widths: entry 131, beat 129, head 16, done 5.',
+  '1-bit nets, 1 = true: oe = order queue empty (nothing to drain); se = skid empty (nothing to move); sfull = skid full; stall = data buffer full; tfull = order queue full; we / re = beat write / read; spop, pop = pop strobe.'
 ]
 const ly = FB + 22
 c.sheetref(24, ly, [NOTES[0]]); NOTES.slice(1).forEach((t, i) => c.text(24, ly + 16 + i * 16, t, { size: 12 }))
-legendUsed(c, 24, ly + 16 + 4 * 16 + 26, 1290)
+legendUsed(c, 24, ly + 16 + 5 * 16 + 26, 1290, { crossNote: true })
 writeFileSync(new URL('./rob.svg', import.meta.url), c.done())

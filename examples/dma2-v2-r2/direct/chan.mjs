@@ -13,13 +13,13 @@ const ir = JSON.parse(readFileSync(new URL('../circuit.json', import.meta.url), 
 const mod = ir.modules.find(m => m.id === 'Chan')
 const OUT = (process.argv.find(a => a.startsWith('--out=')) || '--out=').slice(6)
 const PW = 1340, FX = 10, FY = 10, FR = 1330
-const FBk = k => k === 'data' ? 735 : 820, PHk = k => k === 'data' ? 830 : 915   // data sheet has no empty band at the bottom (width, not height, sets the pt)
+const FBk = k => k === 'data' ? 735 : 775, PHk = k => k === 'data' ? 830 : 915   // data sheet has no empty band at the bottom (width, not height, sets the pt)
 const PATH = {
   descriptor: 'head kick rd dar dvf dgnt dv desc dfull dout dqe ldp cmd meta arsel',
-  read: 'r rr rar rvf rgnt rtick wtick beat rdone ar arvo argnt',
+  read: 'r rr rar rvf rgnt rtick beat rdone ar arvo argnt',
   write: 'daw dw aw w awvd wvd awvo wvo awgnt wacc awsel agd wad',
   status: 'sa sw awvs wvs wbsel ags was b done',
-  release: 'ord release rvr dne',
+  release: 'ord wtick release rvr dne',
   flow: 'hold stall tfr tfw tft'
 }
 function sheet(kind) {
@@ -143,8 +143,8 @@ export { sheet, PATH }
 
 const NOTES = {
   data: [
-    'Sheet 1/2 (this sheet): all 23 data and address nets. Selects and valids of the muxes are flag stubs (wires on sheet 2); on sheet 2 every mux data pin carries a flag to sheet 1. Block positions are identical on both sheets.',
-    'rsplit: R beats by ID bit isDesc, descriptor beats to fetch (rd), data beats to rob (rr).   armux / awmux / wmux: descriptor or status path wins over the data path (select on sheet 2).'
+    'Sheet 1/2 (this sheet): all 23 data and address nets. Selects and valids of the muxes are flag stubs (wires on sheet 2); on sheet 2 every mux data pin carries a flag to sheet 1. Block positions differ on sheet 2.',
+    'rsplit: R beats by ID bit isDesc, descriptor beats to fetch (rd), data beats to rob (rr).   armux / awmux / wmux: descriptor or status path wins over the data path (select on sheet 2; sel = 1 picks the descriptor / status path).'
   ],
   flow: FLOW_NOTES
 }
@@ -152,6 +152,6 @@ for (const k of ['data', 'flow']) {
   const c = k === 'flow' ? flowSheet() : sheet(k).c
   const ly = FBk(k) + 22
   c.sheetref(24, ly, [NOTES[k][0]]); c.text(24, ly + 16, NOTES[k][1], { size: 12 })
-  legendUsed(c, 24, ly + 16 + 26, 1290)
+  legendUsed(c, 24, ly + 16 + 26, 1290, { crossNote: true })
   writeFileSync(new URL(`./chan-${k}${OUT}.svg`, import.meta.url), c.done())
 }
