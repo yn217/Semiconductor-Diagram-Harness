@@ -8,6 +8,8 @@ The DMA2 AW/W reference model demonstrates this for cycles where address arbitra
 
 The NoC5 r2 credit reference model also groups W-to-E flit traversal events from VC0 and VC1 under the stable semantic ID `w-to-e-flit`, while retaining each event's distinct transaction ID and Circuit Net references. Separate event overlays use the same group color, including when one is rendered by itself. The focused test checks those IDs, the shared physical Net reference, stable group color, and unchanged saved base hashes. Regenerate with `node examples/noc5-v2-r2/model/credit-stall-reference-model.mjs examples/noc5-v2-r2/model`; this is reference-model evidence. The newly generated NoC images have not been independently visually reviewed, and this does not approve the NoC base diagram.
 
+The L2C Agent Core authored read trace is exercised with semantic path groups in a focused test without changing its saved trace or hash-bound historical reviews. Read-hit and read-miss/refill events are grouped per transaction; five selected event overlays use the same deterministic group color across the frozen four-bank base and preserve its diagram hash. A resized generated miss-command image was inspected for rendering behavior only; the legacy base still has substantial route crossings and whitespace, and the new output has not received an independent image review. This does not establish cache-model or RTL correctness.
+
 Operation IR stores behavior events separately from a rendered base diagram. It is tied to a Circuit revision/hash and module, but is not tied to a layout hash. A revised base layout can therefore use the same event IR as long as the Circuit IR remains the same.
 
 ## Compile a model trace

@@ -334,6 +334,60 @@ test('NOC5 r2 credit reference trace compiles and overlays hidden controls on it
   assert.equal(readFileSync(join(base, 'layout.json'), 'utf8'), beforeLayout)
 })
 
+test('L2C semantic path groups keep one color across separate frozen-base event overlays', () => {
+  const trace = json('samples/l2c-operation-agent/trace.json')
+  const paths = {
+    'hit-request': ['client-0-read', 'in0', 'req0'],
+    'hit-response': ['client-0-read', 'rsp0', 'out0'],
+    'miss-request': ['client-1-read-miss', 'in1', 'req2'],
+    'miss-command': ['client-1-read-miss', 'cmd2', 'memory'],
+    'refill-arrival': ['client-1-read-miss', 'response', 'fill2'],
+    'refill-response': ['client-1-read-miss', 'rsp2', 'out1'],
+  }
+  for (const event of trace.events) {
+    const [id, ...signals] = paths[event.id]
+    event.path_groups = [{ id, label: id === 'client-0-read' ? 'Client 0 read' : 'Client 1 read miss', transaction_id: id, signals }]
+  }
+  const traceFile = join(root, 'l2c-path-group-trace.jsonl')
+  const records = [
+    { record: 'trace', schema_version: 'operation-trace/0.1', id: trace.id, timebase: trace.timebase, provenance: trace.provenance },
+    ...trace.events.map((event) => ({ ...event, record: 'event' })),
+  ]
+  writeFileSync(traceFile, records.map((record) => JSON.stringify(record)).join('\n') + '\n')
+  const irFile = join(root, 'l2c-path-groups.operation-ir.json')
+  const compiled = cli('operation-ir', 'samples/l2c-operation-agent', traceFile, 'samples/l2c-operation-agent/bindings.json', irFile)
+  assert.equal(compiled.status, 0, compiled.stderr)
+  const ir = json(irFile)
+  assert.equal(ir.events.length, 6)
+  assert.ok(ir.events.every((event) => event.path_groups?.length === 1))
+
+  const base = join(root, 'l2c-path-group-frozen-base')
+  cpSync('samples/l2c-operation-agent/base-run', base, { recursive: true })
+  const beforeSvg = readFileSync(join(base, 'diagram.svg'), 'utf8')
+  const hashes = new Set()
+  const colors = new Map()
+  for (const id of Object.keys(paths)) {
+    const out = join(root, 'l2c-path-group-' + id)
+    const rendered = cli('overlay', base, out, irFile, '--event', id)
+    assert.equal(rendered.status, 0, rendered.stderr)
+    const event = ir.events.find((item) => item.id === id)
+    const group = event.path_groups[0]
+    const color = operationPathColor(group.id)
+    const svg = readFileSync(join(out, 'overlay.svg'), 'utf8')
+    assert.ok(svg.includes(`data-path-group="${group.id}"`), id)
+    assert.ok(svg.includes(`stroke="${color}"`), id)
+    if (colors.has(group.id)) assert.equal(colors.get(group.id), color)
+    colors.set(group.id, color)
+    const manifest = json(join(out, 'manifest.json'))
+    hashes.add(manifest.base_diagram_hash)
+    assert.equal(manifest.placement_recomputed, false)
+    assert.ok(readFileSync(join(out, 'overlay.png')).length > 0)
+  }
+  assert.deepEqual([...colors.keys()].sort(), ['client-0-read', 'client-1-read-miss'])
+  assert.equal(hashes.size, 1)
+  assert.equal(readFileSync(join(base, 'diagram.svg'), 'utf8'), beforeSvg)
+})
+
 test('render a submodule Operation IR on the exact saved hierarchical base', () => {
   const base = join(root, 'tile-base')
   const generated = cli('generate', 'examples/tile', base)
