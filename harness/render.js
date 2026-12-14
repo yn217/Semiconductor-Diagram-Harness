@@ -342,11 +342,11 @@ export function render(top, l) {
   if (cores.length) s += '<g class="bundle-mark">' + cores.join('') + '</g>'
   return { base: s + '</g>', frame }
 }
-export function svg({ base, frame }, layer = '', extra = 0) {
+export function svg({ base, frame }, layer = '', extra = 0, topExtra = 0) {
   const { x, y, w, h } = frame
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - 10} ${y - 10} ${w + 20} ${h + 20 + extra}" font-family="${font}, Meiryo, Noto Sans CJK JP, sans-serif">` +
-    box({ x: x - 10, y: y - 10, w: w + 20, h: h + 20 + extra }, 'white') +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - 10} ${y - 10 - topExtra} ${w + 20} ${h + 20 + extra + topExtra}" font-family="${font}, Meiryo, Noto Sans CJK JP, sans-serif">` +
+    box({ x: x - 10, y: y - 10 - topExtra, w: w + 20, h: h + 20 + extra + topExtra }, 'white') +
     base +
     layer +
     '</svg>'
@@ -384,21 +384,35 @@ export function overlay(view, l, op, digest, top) {
     }
   }
   const { x, y, w, h } = view.frame
-  let captionY = y + h + 31
-  let layer =
-    '<g id="operation">' +
-    text(
-      x + 10,
-      y + h + 17,
-      op.operation + '  /  Transfer steps',
-      14,
-      'start',
-      accent,
-    )
-  check(
-    width(op.operation + '  /  Transfer steps', 14) < w - 20,
-    'operation title too long',
-  )
+  const captionWidthLimit = Math.max(20, Math.min(w - 40, 720))
+  const captionGroups = []
+  for (const [i, step] of op.steps.entries()) {
+    const sequence = step.sequence ?? i + 1
+    const when = step.time === undefined ? '' : `  @ ${step.time}`
+    const order = op.steps.length > 1 ? `STEP ${sequence} OF ${op.steps.length}` : `STEP ${sequence}`
+    const segments = [`${order}  ${step.text || step.id}${when}`]
+    segments.push(...Object.entries(step.states ?? {}).map(([k, v]) => `Event: ${k}=${v}`))
+    segments.push(...(step.resource_states ?? []).flatMap((r) =>
+      Object.entries(r.values).map(([k, v]) => `${instanceLabels.get(r.instance_ref) ?? r.instance_ref}: ${k}=${v}`),
+    ))
+    captionGroups.push({ id: step.id, lines: segments.flatMap((segment) => wrapCaption(segment, captionWidthLimit, 12)) })
+  }
+  const captionLineCount = 1 + captionGroups.reduce((sum, group) => sum + group.lines.length, 0)
+  const headerHeight = 24 + captionLineCount * 15
+  let layer = '<g id="operation">'
+  if (captionGroups.length) {
+    layer += box({ x: x + 10, y: y - headerHeight + 6, w: w - 20, h: headerHeight - 12 }, '#fff1de', 'class="op-state-panel" stroke="#c54b09" stroke-width="1.2" rx="6"')
+    layer += `<text class="op-caption-title" x="${x + 16}" y="${y - headerHeight + 21}" text-anchor="start" fill="${accent}" font-size="12" font-weight="700">${esc(op.operation + ' / Operation Overlay')}</text>`
+    let lineIndex = 1
+    for (const group of captionGroups) {
+      layer += `<g class="op-caption" data-event="${esc(group.id)}">`
+      group.lines.forEach((line) => {
+        layer += `<text x="${x + 16}" y="${y - headerHeight + 21 + lineIndex * 15}" text-anchor="start" fill="${accent}" font-size="12" font-weight="${line.startsWith('STEP ') ? 700 : 400}">${esc(line)}</text>`
+        lineIndex++
+      })
+      layer += '</g>'
+    }
+  }
   for (const [i, step] of op.steps.entries()) {
     const sequence = step.sequence ?? i + 1
     check(
@@ -406,27 +420,6 @@ export function overlay(view, l, op, digest, top) {
       'step order ' + step.id,
     )
     steps.add(step.id)
-    const when = step.time === undefined ? '' : `  @ ${step.time}`
-    const captionWidthLimit = Math.max(20, Math.min(w - 40, 720))
-    const captionSegments = [
-      sequence + '   ' + (step.text || step.id) + when,
-      ...Object.entries(step.states ?? {}).map(([k, v]) => `${k}=${v}`),
-      ...(step.resource_states ?? []).flatMap((r) =>
-        Object.entries(r.values).map(([k, v]) => `${instanceLabels.get(r.instance_ref) ?? r.instance_ref}: ${k}=${v}`),
-      ),
-    ]
-    const captionLines = captionSegments.flatMap((segment) => wrapCaption(segment, captionWidthLimit, 12))
-    const captionWidth = Math.min(w - 20, Math.max(...captionLines.map((line) => width(line, 12))) + 10)
-    const captionHeight = captionLines.length * 15 + 6
-    layer += `<g class="op-caption" data-event="${esc(step.id)}">` + box(
-      { x: x + 10, y: captionY, w: captionWidth, h: captionHeight },
-      '#fff1de',
-    )
-    captionLines.forEach((line, lineIndex) => {
-      layer += text(x + 15, captionY + 8 + lineIndex * 15, line, 12, 'start', accent)
-    })
-    layer += '</g>'
-    captionY += captionHeight + 4
     for (const ref of step.net_refs) {
       const [net, sink] = ref.split('@')
       const paths = allRoutes.filter(
@@ -485,5 +478,5 @@ export function overlay(view, l, op, digest, top) {
     `<style>#base rect,#base polyline,#base path,#base circle{opacity:${OVERLAY.base}}#base text{opacity:${OVERLAY.baseText}}` +
     traces +
     '</style>'
-  return svg({ ...view, base: style + view.base }, layer + '</g>', captionY - (y + h) + 4)
+  return svg({ ...view, base: style + view.base }, layer + '</g>', 0, headerHeight)
 }
