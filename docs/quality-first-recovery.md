@@ -19,3 +19,24 @@ Codex: 承認済み基本図のhash/座標/配線を保持。基本図の欠陥�
 
 ## QFR-006 汎用化と完了
 目標図との差から汎用配置・配線・View制約を実装し、回路名/座標ハードコード禁止。DMA2/NoC5全対象ステップ、L2C回帰、未見回路1件、負例、全テスト、実モデル独立レビューを実施。実行不能はBLOCKED。比較画像、IR/hash、再現コマンド、レビュー、残課題を保存。#15/#47統合は#48契約と品質承認後に判断。既存Issueを再利用し重複実装を避ける。
+
+## QFR-007 回路理解・Viewの因果監査 (P0)
+NoC5の基本図では10個のSA→ST Registerが縦積み、Allocator/Coordinateが孤立、制御接続が脚注に列挙される。これは理解不足、Viewによる情報喪失、配置意図の伝達不足のいずれでも起こり得る。画像だけで原因を断定しない。
+- 現行#15/#47の実装・実行ログ・中間成果物を監査し、既存IR/制約/配置APIの実装と実使用を区別する。
+- NoC5のFIFO/VC/RC/VA/SA/ST/LT、Credit、Select/Grant、競合・並列性、状態保持・解除、cycle境界を仕様/RTL/モデルの根拠と対応付ける。独立担当が原資料から検証し、一般論による補完禁止。UNKNOWN/BLOCKEDを明示。
+- 構造理解、意味理解、View、配置意図、Solver、Router、Renderer、Reviewのどこで情報が失われるか、具体的な証拠で分類。
+- 制御信号の一律省略を禁止する方向でView方針を検証。機能理解に必須の接続は当該Viewまたは対応する制御Viewで表現し、孤立資源を検出。内部クロック省略方針は維持。集約は個別インスタンス/Netとの対応を保持。
+
+## QFR-008 次世代アーキテクチャ候補 (PoC、未採用)
+AIは意味理解・図の目的・抽象度・機能グループ・相対配置構想を担当し、詳細座標・直交配線・ラベル衝突回避は決定的アルゴリズムを主体とする仮説を検証する。AIの直接座標方式も比較対象に残す。
+候補データフロー: Source → Circuit IR → Semantic information → Diagram Intent → View IR → Layout Intent → Constraint Compiler → hierarchical Placement Solver → Orthogonal Router → Renderer → independent verification → approved base → Operation Overlay。
+名称は論理的責務であり、新規ファイル/IRを必須化しない。既存のCircuit Understanding Gate、View IR、Plan schema、配置制約、Agent Core、Hard Gate、Operation IR、Rendererを調査し再利用。全面書き直し・重複実装禁止。
+Layout Intent候補: column_order, same_row/column, align_by_index, near, separate, between, symmetric, repeated_structure, pipeline_stage, feedback_corridor, bundle。実ID参照、根拠、hard/soft区分、優先順位、適用範囲、矛盾診断を持つ。配置不能時は制約緩和を黙って行わず上流へ返す。
+機能領域のfloorplan→グループ配置→端子割当→概略配線/混雑→詳細配置配線の順を検討。ELK/Sugiyama、CP-SAT/MILP/Cassowary、既存Router/A*/libavoidは候補であり導入決定ではない。依存追加前に既存方式との差と小規模PoCの結果を提示。
+
+## QFR-009 比較実験と採用判定 (P0)
+同一Circuit IR・View・表示条件・記号・予算でDMA2/NoC5を比較する。
+A 現行方式、B AI直接座標、C AIなしグラフ配置、D AI意味/相対配置意図＋制約Solver、E 人間承認の目標図（品質参照、生成方式とは区別）。
+配置方式の比較とView変更の比較は別実験にする。各方式の入力hash、commit、モデル/設定、seed、時間/試行数、介入回数、全候補、失敗、SVG/PNG、接続/Hard Gate、配線長/曲がり/交差/密度/反復整列/面積、独立画像読解を記録。未実行はBLOCKED、fixtureと実モデルを分離。Eが未承認なら暫定参照と明示。
+Dの採用はAより意味的可読性が明確に向上し、接続正確性/Hard Gateを悪化させず、時間・介入・他指標のトレードオフを説明できる場合に限る。L2Cと未見回路で汎用性を確認し、ユーザー承認後に本格統合。勝者を事前決定しない。
+Claude: 既存アーキテクチャ監査、配置PoC。Codex: 独立回路理解監査、比較評価、Overlay契約維持。#48で共有境界を合意。既存#18/#28/#34/#38/#43/#32を利用し、同じPoCを二重実装しない。QFR-005の停止条件を適用し、品質改善の証拠がない大規模実装を開始しない。
