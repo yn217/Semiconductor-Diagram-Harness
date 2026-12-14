@@ -1,0 +1,596 @@
+{
+ "circuit": "examples/axi-xbar-r2",
+ "note": "Hand-written expressiveness proof for the generic drawing operations (pinlists, ribbons, auto paths). Not a model run; never part of the designer prompt or tools.",
+ "patches": [
+  {
+   "candidate_id": "ops-fixture",
+   "reset": true,
+   "sheet_def": {
+    "id": "m0",
+    "size": [
+     960,
+     640
+    ],
+    "title": "AXI crossbar 2x3: manager M0 (sheet 1 of 2)",
+    "title_at": [
+     20,
+     22,
+     "start"
+    ],
+    "sheetref": "Sheet m1 shows manager M1 against the same subordinates S0 to S2 and the address map link to M1"
+   },
+   "set": {
+    "blocks": [
+     {
+      "id": "amap",
+      "rect": [
+       130,
+       36,
+       180,
+       46
+      ],
+      "symbol": "memory",
+      "text": [
+       "Address map"
+      ],
+      "text_at": [
+       208,
+       52
+      ]
+     },
+     {
+      "id": "dm0",
+      "rect": [
+       130,
+       122,
+       180,
+       438
+      ],
+      "text": [
+       "M0 demux"
+      ],
+      "text_at": [
+       208,
+       341
+      ],
+      "size": 14
+     },
+     {
+      "id": "mx0",
+      "rect": [
+       680,
+       122,
+       180,
+       134
+      ],
+      "text": [
+       "S0 mux"
+      ],
+      "text_at": [
+       758,
+       189
+      ],
+      "size": 14
+     },
+     {
+      "id": "mx1",
+      "rect": [
+       680,
+       274,
+       180,
+       134
+      ],
+      "text": [
+       "S1 mux"
+      ],
+      "text_at": [
+       758,
+       341
+      ],
+      "size": 14
+     },
+     {
+      "id": "mx2",
+      "rect": [
+       680,
+       426,
+       180,
+       134
+      ],
+      "text": [
+       "S2 mux"
+      ],
+      "text_at": [
+       758,
+       493
+      ],
+      "size": 14
+     }
+    ],
+    "pinlists": [
+     {
+      "id": "amapB",
+      "block": "amap",
+      "side": "B",
+      "ports": [
+       "rules"
+      ]
+     },
+     {
+      "id": "dm0T",
+      "block": "dm0",
+      "side": "T",
+      "ports": [
+       "rules"
+      ],
+      "align": [
+       "amap"
+      ]
+     },
+     {
+      "id": "dm0L",
+      "block": "dm0",
+      "side": "L",
+      "ports": [
+       "aw",
+       "w",
+       "ar",
+       "b",
+       "r"
+      ]
+     },
+     {
+      "id": "dm0R",
+      "block": "dm0",
+      "side": "R",
+      "ports": [
+       {
+        "to": "mx0"
+       },
+       {
+        "to": "mx1"
+       },
+       {
+        "to": "mx2"
+       }
+      ],
+      "pitch": 14,
+      "start": 18,
+      "gap": 40
+     },
+     {
+      "id": "mxL",
+      "blocks": [
+       "mx0",
+       "mx1",
+       "mx2"
+      ],
+      "side": "L",
+      "ports": [
+       {
+        "to": "dm0"
+       }
+      ],
+      "align": [
+       "dm0"
+      ]
+     },
+     {
+      "id": "mxR",
+      "blocks": [
+       "mx0",
+       "mx1",
+       "mx2"
+      ],
+      "side": "R",
+      "ports": [
+       "aw",
+       "w",
+       "ar",
+       "b",
+       "r"
+      ]
+     },
+     {
+      "id": "bdL",
+      "side": "L",
+      "at": [
+       64,
+       0
+      ],
+      "pitch": 40,
+      "ports": [
+       "top.m0_aw",
+       "top.m0_w",
+       "top.m0_ar",
+       "top.m0_b",
+       "top.m0_r"
+      ],
+      "align": [
+       "dm0"
+      ]
+     },
+     {
+      "id": "bdR0",
+      "side": "R",
+      "at": [
+       895,
+       0
+      ],
+      "pitch": 40,
+      "ports": [
+       "top.s0_aw",
+       "top.s0_w",
+       "top.s0_ar",
+       "top.s0_b",
+       "top.s0_r"
+      ],
+      "align": [
+       "mx0"
+      ]
+     },
+     {
+      "id": "bdR1",
+      "side": "R",
+      "at": [
+       895,
+       0
+      ],
+      "pitch": 40,
+      "ports": [
+       "top.s1_aw",
+       "top.s1_w",
+       "top.s1_ar",
+       "top.s1_b",
+       "top.s1_r"
+      ],
+      "align": [
+       "mx1"
+      ]
+     },
+     {
+      "id": "bdR2",
+      "side": "R",
+      "at": [
+       895,
+       0
+      ],
+      "pitch": 40,
+      "ports": [
+       "top.s2_aw",
+       "top.s2_w",
+       "top.s2_ar",
+       "top.s2_b",
+       "top.s2_r"
+      ],
+      "align": [
+       "mx2"
+      ]
+     }
+    ],
+    "ribbons": [
+     {
+      "id": "rib",
+      "pairs": [
+       {
+        "a": "dm0",
+        "b": "mx0"
+       },
+       {
+        "a": "dm0",
+        "b": "mx1"
+       },
+       {
+        "a": "dm0",
+        "b": "mx2"
+       }
+      ]
+     }
+    ],
+    "wires": [
+     {
+      "net": "amap",
+      "sinks": [
+       "dm0.rules"
+      ]
+     },
+     {
+      "net": "m0_aw"
+     },
+     {
+      "net": "m0_w"
+     },
+     {
+      "net": "m0_ar"
+     },
+     {
+      "net": "m0_b"
+     },
+     {
+      "net": "m0_r"
+     },
+     {
+      "net": "s0_aw"
+     },
+     {
+      "net": "s0_w"
+     },
+     {
+      "net": "s0_ar"
+     },
+     {
+      "net": "s0_b"
+     },
+     {
+      "net": "s0_r"
+     },
+     {
+      "net": "s1_aw"
+     },
+     {
+      "net": "s1_w"
+     },
+     {
+      "net": "s1_ar"
+     },
+     {
+      "net": "s1_b"
+     },
+     {
+      "net": "s1_r"
+     },
+     {
+      "net": "s2_aw"
+     },
+     {
+      "net": "s2_w"
+     },
+     {
+      "net": "s2_ar"
+     },
+     {
+      "net": "s2_b"
+     },
+     {
+      "net": "s2_r"
+     }
+    ]
+   }
+  },
+  {
+   "sheet_def": {
+    "id": "m1",
+    "size": [
+     960,
+     640
+    ],
+    "title": "AXI crossbar 2x3: manager M1 (sheet 2 of 2)",
+    "title_at": [
+     20,
+     22,
+     "start"
+    ],
+    "sheetref": "Sheet m0 shows manager M0, subordinate boundary pins s0 to s2 and the address map link to M0"
+   },
+   "set": {
+    "blocks": [
+     {
+      "id": "amap",
+      "rect": [
+       130,
+       36,
+       180,
+       46
+      ],
+      "symbol": "memory",
+      "text": [
+       "Address map"
+      ],
+      "text_at": [
+       208,
+       52
+      ]
+     },
+     {
+      "id": "dm1",
+      "rect": [
+       130,
+       122,
+       180,
+       438
+      ],
+      "text": [
+       "M1 demux"
+      ],
+      "text_at": [
+       208,
+       341
+      ],
+      "size": 14
+     },
+     {
+      "id": "mx0",
+      "rect": [
+       680,
+       122,
+       180,
+       134
+      ],
+      "text": [
+       "S0 mux"
+      ],
+      "text_at": [
+       758,
+       189
+      ],
+      "size": 14
+     },
+     {
+      "id": "mx1",
+      "rect": [
+       680,
+       274,
+       180,
+       134
+      ],
+      "text": [
+       "S1 mux"
+      ],
+      "text_at": [
+       758,
+       341
+      ],
+      "size": 14
+     },
+     {
+      "id": "mx2",
+      "rect": [
+       680,
+       426,
+       180,
+       134
+      ],
+      "text": [
+       "S2 mux"
+      ],
+      "text_at": [
+       758,
+       493
+      ],
+      "size": 14
+     }
+    ],
+    "pinlists": [
+     {
+      "id": "amapB",
+      "block": "amap",
+      "side": "B",
+      "ports": [
+       "rules"
+      ]
+     },
+     {
+      "id": "dm1T",
+      "block": "dm1",
+      "side": "T",
+      "ports": [
+       "rules"
+      ],
+      "align": [
+       "amap"
+      ]
+     },
+     {
+      "id": "dm1L",
+      "block": "dm1",
+      "side": "L",
+      "ports": [
+       "aw",
+       "w",
+       "ar",
+       "b",
+       "r"
+      ]
+     },
+     {
+      "id": "dm1R",
+      "block": "dm1",
+      "side": "R",
+      "ports": [
+       {
+        "to": "mx0"
+       },
+       {
+        "to": "mx1"
+       },
+       {
+        "to": "mx2"
+       }
+      ],
+      "pitch": 14,
+      "start": 18,
+      "gap": 40
+     },
+     {
+      "id": "mxL",
+      "blocks": [
+       "mx0",
+       "mx1",
+       "mx2"
+      ],
+      "side": "L",
+      "ports": [
+       {
+        "to": "dm1"
+       }
+      ],
+      "align": [
+       "dm1"
+      ]
+     },
+     {
+      "id": "bdL",
+      "side": "L",
+      "at": [
+       64,
+       0
+      ],
+      "pitch": 40,
+      "ports": [
+       "top.m1_aw",
+       "top.m1_w",
+       "top.m1_ar",
+       "top.m1_b",
+       "top.m1_r"
+      ],
+      "align": [
+       "dm1"
+      ]
+     }
+    ],
+    "ribbons": [
+     {
+      "id": "rib",
+      "pairs": [
+       {
+        "a": "dm1",
+        "b": "mx0"
+       },
+       {
+        "a": "dm1",
+        "b": "mx1"
+       },
+       {
+        "a": "dm1",
+        "b": "mx2"
+       }
+      ]
+     }
+    ],
+    "wires": [
+     {
+      "net": "amap",
+      "sinks": [
+       "dm1.rules"
+      ]
+     },
+     {
+      "net": "m1_aw"
+     },
+     {
+      "net": "m1_w"
+     },
+     {
+      "net": "m1_ar"
+     },
+     {
+      "net": "m1_b"
+     },
+     {
+      "net": "m1_r"
+     }
+    ]
+   }
+  }
+ ]
+}

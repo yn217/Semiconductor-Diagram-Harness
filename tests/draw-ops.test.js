@@ -96,3 +96,18 @@ test('draw_apply reply: grouped causes, concept check, repeat warning, picture a
   const r2 = reg.call('draw_apply', {}, c)
   assert.match(r2.repeat, /did not improve/)
 })
+
+test('proof without a model: axi-xbar-r2 top from 2 big patches + 1 apply, 0 errors in both checkers, inside the page budget', () => {
+  const F = JSON.parse(readFileSync('tests/fixtures/axi-xbar-r2-top.ops-patches.json', 'utf8'))
+  const reg = createRegistry({ method: 'direct' }), c = { circuitDir: F.circuit, runDir: tmp(), executions: 0 }
+  const size = JSON.stringify(F.patches).length
+  assert.equal(F.patches.length, 2); assert.ok(size < 4000, 'spec size ' + size)
+  for (const p of F.patches) assert.equal(reg.call('draw_patch', p, c).status, 'OK')
+  const r = reg.call('draw_apply', {}, c)
+  assert.equal(r.errors_total, 0, JSON.stringify(r.groups))
+  assert.deepEqual(r.checkers, { 'check-direct-svg': 0, 'check-direct-bundles': 0, render: 0 })
+  assert.ok(!r.warnings, JSON.stringify(r.warnings)) // inside 1346 x 925, nothing clipped
+  const svg = readFileSync(join(r.dir, 'sheets', 'm0.svg'), 'utf8') + readFileSync(join(r.dir, 'sheets', 'm1.svg'), 'utf8')
+  assert.equal((svg.match(/data-ifbundle=/g) ?? []).length, 6) // one ribbon per demux-mux pair
+  assert.equal((svg.match(/<g data-net="/g) ?? []).length, 74 + 1) // 74 nets, amap.rules drawn on both sheets (split by sink)
+})
